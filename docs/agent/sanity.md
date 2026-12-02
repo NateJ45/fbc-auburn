@@ -337,6 +337,17 @@ wall checks `tests/builder-blocks.spec.ts`.
   it out. No photo: before launch the slot names the shot (`photoBreakShot()` in `src/data/shot-list.ts`);
   after launch it draws nothing. Motion: `docs/agent/animation.md`, "Photo break". Put one between two long
   text sections; `scripts/content/inner-rhythm.mjs` places the first four.
+- **Plan your Sunday (who is coming)**, `plannerSection` (2026-12-02, Auburn classic), under "Your first
+  visit". A small line, a heading (empty reads "Your first Sunday, planned in a minute"), an optional line,
+  an optional tall photo, 1 to 12 steps (a time from the quarter-hour list, what happens, a short note, and
+  "Who is this step for": Everyone, Baby, Kids or Teen) and an optional button. Drawn by
+  `PlannerBlock.astro`: round chips (Grown-ups always on; a Baby, Kids or Teen chip appears only once a
+  step is for that group; Kids starts on) over a white card listing the morning in time order with "For
+  you and your kids" worked out (`src/lib/planner.ts`, `planner.test.ts`). With no script every step shows
+  and the chips stay hidden. "Add to my calendar" (`/sunday.ics`) sits beside the button once a Sunday
+  time is confirmed. Its button is the navy one, never the page's red. Own cream band, no look,
+  `SELF_CONTAINED_TYPES`; `who` is in `NON_STEGA_FIELDS`. Scaffold capability `planner`. Home's copy is
+  written by `scripts/content/home-classic.mjs`.
 - **Image + text, Layout** (`imageTextSection.layout`, 2026-11-21): "Side by side" (the default; unset
   means it) or "Panel": the photo fills one half edge to edge and the words sit on the Feature navy in the
   other, equal heights, no gap; below 1024px the photo stacks above. Photos only (hidden for a drawing or no

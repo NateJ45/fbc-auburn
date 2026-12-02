@@ -997,6 +997,51 @@ const SECTIONS: Record<string, unknown>[] = [
     line: 'Come as you are.',
     link: cta('Plan your visit'),
   },
+  // scaffold: planner
+  // Plan your Sunday (2026-12-02): a photo, everyone rows and one row for each group, typed out of
+  // order so the fixture shows the sort.
+  {
+    _type: 'plannerSection',
+    _key: 'bb-planner',
+    eyebrow: 'Plan your visit',
+    intro: 'Choose who is coming and see where to go and when.',
+    image: image('People talking after the service'),
+    rows: [
+      {
+        _key: 'r1',
+        _type: 'plannerRow',
+        startTime: '11:00',
+        title: 'Worship',
+        note: 'About an hour. Sit anywhere.',
+      },
+      {
+        _key: 'r2',
+        _type: 'plannerRow',
+        startTime: '09:30',
+        title: 'Park and come in',
+        note: 'Someone will meet you at the door.',
+      },
+      {
+        _key: 'r3',
+        _type: 'plannerRow',
+        startTime: '09:45',
+        title: 'Nursery',
+        note: 'Open until worship ends.',
+        who: 'baby',
+      },
+      {
+        _key: 'r4',
+        _type: 'plannerRow',
+        startTime: '09:45',
+        title: 'Kids class',
+        note: 'Grouped by age.',
+        who: 'kids',
+      },
+      { _key: 'r5', _type: 'plannerRow', startTime: '09:45', title: 'Youth class', who: 'teen' },
+    ],
+    button: cta('Let the pastor know'),
+  },
+  // scaffold:end
 ];
 
 // Variants of the event-page blocks for tests/builder-blocks.spec.ts: the photo opening banner, an

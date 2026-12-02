@@ -35,7 +35,7 @@ The core component set, by role. All in `src/components/` unless noted.
 
 **Page chrome:**
 
-- `Header.astro` -- two-row desktop (eyebrow strip + main nav), single-row mobile. Sticky-with-hide-on-scroll-down behavior wired via `.site-header`. The eyebrow strip carries availability status, email, and phone; on mobile the availability shows a compact pill.
+- `Header.astro` -- two-row desktop (utility row + main nav), single-row mobile. Sticky-with-hide-on-scroll-down behavior wired via `.site-header`. Since Auburn classic (2026-12-02) the utility row (still the `site-header__eyebrow` hook class) shows on every page, Home included, from 1024px: Watch live (the live stream link, else /sermons/), Events, Give and the confirmed phone, right-aligned and muted; it folds away once the page scrolls. On mobile the availability shows a compact pill.
 - `Footer.astro` -- a responsive link grid, brand logo, auto-year copyright, and "Site by..." credit on a thin bottom bar.
 - `MobileNav.tsx` -- shadcn Sheet drawer (`client:idle`; the closed Sheet server-renders its trigger, so the hamburger is in the server HTML). Primary CTA, tagline, nav links, email + phone + socials + theme toggle, logo at bottom.
 - `BaseLayout.astro` -- anti-FOUC theme bootstrap, View Transitions, the native-scroll press listener, scroll-reveal observer, sticky-header scroll listener.

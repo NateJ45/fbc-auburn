@@ -1628,10 +1628,34 @@ html:has(.auburn-menu[open]) {
   }
 }
 /* Board E pages open on their own hairline under the header (Home's masthead, the inner pages'
-   BoardPageHead), so the bar has no stripe, no tinted eyebrow strip (the tagline is in the footer) and no
-   rule until it scrolls. */
-.site-header .site-header__stripe,
+   BoardPageHead), so the bar has no stripe and no rule until it scrolls. */
+.site-header .site-header__stripe {
+  display: none;
+}
+/* The utility row (Auburn classic, 2026-12-02): a thin line of quiet links above the bar on every
+   page, right-aligned, muted until hovered (the mockup's .util). Desktop only (Header.astro's
+   lg:block); it folds away once the page scrolls so the compact bar stays a single row. */
 .site-header .site-header__eyebrow {
+  border-bottom: 1px solid var(--border);
+}
+.site-header__utility {
+  gap: 22px;
+  min-height: 38px;
+  font-size: 0.875rem;
+}
+.site-header__utility a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.site-header__utility a:hover,
+.site-header__utility a[aria-current='page'] {
+  color: var(--primary);
+}
+.site-header[data-scrolled] .site-header__eyebrow {
   display: none;
 }
 .site-header:not([data-scrolled]) .site-header__row {
@@ -1644,12 +1668,12 @@ html:has(.auburn-menu[open]) {
 .site-footer {
   --foreground: #f1e8de;
   --muted: #2b130b;
-  --muted-foreground: #b6c0cf;
-  --border: #24344d;
-  --border-soft: #24344d;
+  --muted-foreground: #cdb8a8;
+  --border: #4a2a1e;
+  --border-soft: #4a2a1e;
   --link: #ffffff;
   --primary: #e3bfa6;
-  --accent: #1b2d47;
+  --accent: #3d2117;
   /* A light focus ring on ink (WCAG 1.4.11): about 9:1 here. */
   --ring: #e3bfa6;
   background: #2b130b;
@@ -1744,7 +1768,7 @@ html.motion .sill.is-laid .sill-brick {
   position: relative;
   overflow: hidden;
   padding: var(--pad-card);
-  border: 1px solid #24344d;
+  border: 1px solid #4a2a1e;
   border-radius: var(--radius-card);
   background: #2b130b;
   font-variant-numeric: tabular-nums lining-nums;
@@ -1807,7 +1831,7 @@ html.motion .sill.is-laid .sill-brick {
 .sf-sunday__where {
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid #24344d;
+  border-top: 1px solid #4a2a1e;
   color: #d5dae3;
 }
 .sf-sunday__where p {
@@ -1816,7 +1840,7 @@ html.motion .sill.is-laid .sill-brick {
 .sf-sunday__findus {
   margin-top: 8px !important;
   font-size: var(--fs-small);
-  color: #b6c0cf;
+  color: #cdb8a8;
 }
 .sf-sunday__links {
   display: flex;
@@ -1839,7 +1863,7 @@ html.motion .sill.is-laid .sill-brick {
 .site-footer__links {
   grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
   gap: 24px 28px;
-  border-top: 1px solid #24344d;
+  border-top: 1px solid #4a2a1e;
 }
 .site-footer__links > nav,
 .site-footer__links > div {
@@ -1886,10 +1910,10 @@ html.motion .sill.is-laid .sill-brick {
 
 .sf-bottom {
   position: relative;
-  border-top: 1px solid #24344d;
+  border-top: 1px solid #4a2a1e;
   background: #2b130b;
   font-size: var(--fs-small);
-  color: #b6c0cf;
+  color: #cdb8a8;
 }
 .sf-bottom__inner {
   display: flex;

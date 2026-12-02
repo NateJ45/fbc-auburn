@@ -56,6 +56,8 @@ export const SELF_CONTAINED_TYPES = new Set([
   'candlelightSection',
   // The photo break is a photo across the page, so it draws its own band (2026-11-21).
   'photoBreakSection',
+  // Plan your Sunday draws its own cream band with a white card (2026-12-02).
+  'plannerSection', // scaffold: planner
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',
   'privacyPolicySection',

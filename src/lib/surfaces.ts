@@ -161,15 +161,15 @@ export const SECTION_SURFACES: SurfacePair[] = [
   },
   // The Stone look (2026-10-18): the pale tint the church's sky panels use, with dark
   // text; flat #F1E8DE since 2026-10-27 (it was pale blue brick, tile-sky.svg). The pair
-  // is still MEASURED on --stone, the darkest colour that brick had (#D3DCE8), so the
+  // is still MEASURED on --stone, the darkest colour that brick had (#E4D6C8), so the
   // gate stays strict.
   {
     value: 'stone',
     title: 'Stone',
     hint: 'The pale stepping-stone band an editor can ask for with the Stone look. Dark text.',
     className: 'surface-stone',
-    dot: '#D3DCE8',
-    dotDark: '#D3DCE8',
+    dot: '#E4D6C8',
+    dotDark: '#E4D6C8',
     dotInk: '#2B130B',
     themeStatic: true,
     inCadence: true,

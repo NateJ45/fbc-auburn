@@ -30,6 +30,7 @@ import { ClockIcon } from '@sanity/icons/Clock';
 import { ImagesIcon } from '@sanity/icons/Images';
 import { MoonIcon } from '@sanity/icons/Moon';
 import { ExpandIcon } from '@sanity/icons/Expand';
+import { UsersIcon } from '@sanity/icons/Users'; // scaffold: planner
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
 import { TIME_OPTIONS } from '../../lib/builder-blocks';
@@ -40,6 +41,14 @@ import {
   CANDLE_OPTIONS,
   CANDLELIGHT_HEADING,
 } from '../../lib/candlelight';
+// scaffold: planner
+import {
+  PLANNER_CARD_TITLE,
+  PLANNER_HEADING,
+  PLANNER_MAX_ROWS,
+  PLANNER_WHO_OPTIONS,
+} from '../../lib/planner';
+// scaffold:end
 
 const timeField = (name: string, title: string, description?: string) =>
   defineField({
@@ -431,12 +440,116 @@ export const photoBreakSection = defineType({
   },
 });
 
+// scaffold: planner
+// ── Plan your Sunday (2026-12-02) ────────────────────────────────────────────
+// The Auburn classic planner: a visitor taps who is coming (grown-ups, a baby, kids, a teenager)
+// and a card shows their Sunday morning in time order. The pastor types the rows; the chip labels,
+// which chips show (only groups with a row), the order and the "For you and your kids" line are
+// worked out (src/lib/planner.ts, rule 13). It draws its own cream band with a white card, so it
+// takes no look and sits outside the cadence (SELF_CONTAINED_TYPES). `who` and `startTime` are
+// dropdowns that drive the drawing, so both are in NON_STEGA_FIELDS (rule 8b).
+const plannerRow = defineArrayMember({
+  name: 'plannerRow',
+  title: 'Step',
+  type: 'object',
+  fields: [
+    timeField('startTime', 'Time', 'Pick from the list. Steps are shown in time order.'),
+    defineField({
+      name: 'title',
+      title: 'What happens',
+      type: 'string',
+      description: 'Like "Adult Sunday School" or "Worship".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'note',
+      title: 'A short note (optional)',
+      type: 'string',
+      description: 'One line under it, like "About an hour. Sit anywhere."',
+      validation: (R) => R.max(140),
+    }),
+    defineField({
+      name: 'who',
+      title: 'Who is this step for',
+      type: 'string',
+      initialValue: 'everyone',
+      description:
+        'Everyone steps always show. A Baby, Kids or Teen step shows when the visitor taps that button, and the button only appears once a step is for that group.',
+      options: { list: PLANNER_WHO_OPTIONS, layout: 'radio', direction: 'horizontal' },
+    }),
+  ],
+  preview: {
+    select: { time: 'startTime', title: 'title', who: 'who' },
+    prepare: ({ time, title, who }) => ({
+      title: [time, title].filter(Boolean).join('  ') || 'A step',
+      subtitle: who && who !== 'everyone' ? `For: ${who}` : 'For everyone',
+    }),
+  },
+});
+
+export const plannerSection = defineType({
+  name: 'plannerSection',
+  title: 'Plan your Sunday (who is coming)',
+  type: 'object',
+  icon: UsersIcon,
+  description:
+    'Visitors tap who is coming (grown-ups, a baby, kids, a teenager) and see their Sunday morning, step by step, in time order.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      initialValue: PLANNER_HEADING,
+      description: `Left empty, it reads "${PLANNER_HEADING}".`,
+      validation: (R) => R.max(80),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A line under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    imageWithAlt({
+      name: 'image',
+      title: 'Photo beside it (optional)',
+      description:
+        'A tall photo of people on a Sunday morning. Left empty, the planner fills the width.',
+    }),
+    defineField({
+      name: 'rows',
+      title: 'The steps',
+      type: 'array',
+      of: [plannerRow],
+      description: `Up to ${PLANNER_MAX_ROWS}. The card's title is "${PLANNER_CARD_TITLE}".`,
+      validation: (R) => R.min(1).max(PLANNER_MAX_ROWS),
+    }),
+    defineField({
+      name: 'button',
+      title: 'Button under the card (optional)',
+      type: 'ctaBlock',
+      description:
+        'Like "Let the pastor know". An "Add to my calendar" link sits beside it on its own once a Sunday time is confirmed.',
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', rows: 'rows' },
+    prepare: ({ title, rows }) => ({
+      title: title || PLANNER_HEADING,
+      subtitle: `Plan your Sunday, ${Array.isArray(rows) ? rows.length : 0} steps`,
+    }),
+  },
+});
+// scaffold:end
+
 export const builderSectionSchemas = [
   eventDetailsSection,
   scheduleSection,
   photoCardsSection,
   candlelightSection,
   photoBreakSection,
+  plannerSection, // scaffold: planner
 ];
 
 /**
@@ -446,6 +559,7 @@ export const builderSectionSchemas = [
  */
 export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] }[] = [
   { name: 'basics', title: 'Basics', of: ['photoCardsSection'] },
+  { name: 'visit', title: 'Your first visit', of: ['plannerSection'] }, // scaffold: planner
   { name: 'media', title: 'Media', of: ['photoBreakSection'] },
   {
     name: 'dates',

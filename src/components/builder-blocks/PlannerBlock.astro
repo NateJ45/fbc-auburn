@@ -1,0 +1,185 @@
+---
+// Safe to edit by hand
+// scaffold-file: planner
+// Plan your Sunday (plannerSection, 2026-12-02): the Auburn classic planner. A visitor taps who is
+// coming and a white card shows their Sunday morning in time order. The pastor types the rows in
+// the Studio; the chips, the order and the "For you and your kids" line come from
+// src/lib/planner.ts (rule 13). Styles: src/styles/planner.css.
+//
+// Without script every row shows and the chips stay hidden, so the card still reads as the whole
+// morning. With script the chips appear (Grown-ups is always on and cannot be switched off), the
+// default groups switch on, and each tap hides or shows that group's rows. The card is a polite
+// live region, so a screen reader hears the new line.
+//
+// "Add to my calendar" is /sunday.ics, shown only once a Sunday time is confirmed (as on the This
+// Sunday card), so we never put a provisional time in someone's calendar.
+import '@/styles/planner.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { site } from '@/data/site';
+import { ctaHref } from '@/lib/church-cta-href';
+import { getChurchFacts } from '@/lib/church-data';
+import { sundayIcs } from '@/lib/church-facts';
+import { churchDataNow } from '@/lib/church-feeds';
+import type { ProjectedPlannerSection } from '@/lib/builderBlocks.types';
+import {
+  PLANNER_CARD_TITLE,
+  PLANNER_EVERYONE_CHIP,
+  PLANNER_GROUPS,
+  PLANNER_HEADING,
+  plannerChips,
+  plannerDefaults,
+  plannerFor,
+  plannerRows,
+} from '@/lib/planner';
+
+interface Props {
+  block: ProjectedPlannerSection;
+  headingId: string;
+}
+const { block, headingId } = Astro.props;
+
+const rows = plannerRows(block.rows);
+const chips = plannerChips(rows);
+const defaults = plannerDefaults(chips);
+const tagOf = (who: string) => PLANNER_GROUPS.find((g) => g.value === who)?.tag ?? '';
+const heading = block.heading?.trim() || PLANNER_HEADING;
+const eyebrow = block.eyebrow?.trim();
+const intro = block.intro?.trim();
+const hasPhoto = Boolean(block.image?.asset);
+const button = block.button?.label ? block.button : null;
+const facts = await getChurchFacts();
+const hasCalendar = sundayIcs({ ...facts, title: site.name }, churchDataNow(), site.url) !== null;
+---
+
+{rows.length > 0 && (
+  <section
+    class:list={['planner', hasPhoto && 'planner--photo']}
+    data-builder-block="plannerSection"
+    data-planner
+    data-defaults={defaults.join(' ')}
+    aria-labelledby={headingId}
+  >
+    <div class="planner__in">
+      {hasPhoto && (
+        <div class="planner__photo">
+          <SanityImage
+            source={block.image}
+            width={900}
+            sizes="(min-width: 64rem) 40vw, 100vw"
+            quality={72}
+            loading="lazy"
+            class="planner__img"
+          />
+        </div>
+      )}
+      <div class="planner__body">
+        {eyebrow && <p class="planner__eyebrow">{eyebrow}</p>}
+        <h2 class="planner__heading" id={headingId}>
+          {heading}
+        </h2>
+        {intro && <p class="planner__intro">{intro}</p>}
+        {chips.length > 0 && (
+          <div
+            class="planner__who"
+            role="group"
+            aria-label="Who is coming"
+            data-planner-chips
+            hidden
+          >
+            <button type="button" class="planner__chip" aria-pressed="true" aria-disabled="true">
+              {PLANNER_EVERYONE_CHIP}
+            </button>
+            {chips.map((c) => (
+              <button
+                type="button"
+                class="planner__chip"
+                aria-pressed={defaults.includes(c.value) ? 'true' : 'false'}
+                data-planner-chip={c.value}
+              >
+                {c.chip}
+              </button>
+            ))}
+          </div>
+        )}
+        <div class="planner__card" aria-live="polite">
+          <h3 class="planner__card-title">{PLANNER_CARD_TITLE}</h3>
+          <p class="planner__for" data-planner-for hidden={chips.length === 0}>
+            {plannerFor(defaults)}
+          </p>
+          <ol class="planner__steps">
+            {rows.map((r) => (
+              <li class="planner__step" data-planner-row={r.who}>
+                <time class="planner__time">{r.time}</time>
+                <div>
+                  <b class="planner__title">
+                    {r.title}
+                    {r.who !== 'everyone' && <i class="planner__tag">{tagOf(r.who)}</i>}
+                  </b>
+                  {r.note && <span class="planner__note">{r.note}</span>}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {(button || hasCalendar) && (
+            <div class="planner__actions">
+              {button && (
+                <a class="btn-auburn btn-auburn--navy press-tactile" href={ctaHref(button)}>
+                  {button.label}
+                </a>
+              )}
+              {hasCalendar && (
+                <a
+                  class="btn-auburn btn-auburn--secondary press-tactile"
+                  href="/sunday.ics"
+                  download
+                >
+                  Add to my calendar
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import { plannerFor } from '@/lib/planner';
+
+  // Wire every planner on the page. Re-run after each View Transitions swap; a root that is
+  // already wired is skipped.
+  function initPlanners() {
+    document.querySelectorAll<HTMLElement>('[data-planner]').forEach((root) => {
+      if (root.dataset.plannerReady) return;
+      root.dataset.plannerReady = '';
+      const chipRow = root.querySelector<HTMLElement>('[data-planner-chips]');
+      if (!chipRow) return;
+      const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-planner-chip]')];
+      const rows = [...root.querySelectorAll<HTMLElement>('[data-planner-row]')];
+      const line = root.querySelector<HTMLElement>('[data-planner-for]');
+      const on = new Set((root.dataset.defaults ?? '').split(' ').filter(Boolean));
+      const render = () => {
+        for (const c of chips)
+          c.setAttribute('aria-pressed', String(on.has(c.dataset.plannerChip ?? '')));
+        for (const r of rows) {
+          const who = r.dataset.plannerRow ?? 'everyone';
+          r.hidden = who !== 'everyone' && !on.has(who);
+        }
+        if (line) line.textContent = plannerFor([...on]);
+      };
+      for (const c of chips) {
+        c.addEventListener('click', () => {
+          const k = c.dataset.plannerChip ?? '';
+          if (on.has(k)) on.delete(k);
+          else on.add(k);
+          render();
+        });
+      }
+      chipRow.hidden = false;
+      render();
+    });
+  }
+  initPlanners();
+  document.addEventListener('astro:page-load', initPlanners);
+</script>

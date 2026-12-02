@@ -109,1538 +109,258 @@ Row 60 was rolled out to every live family repo on 2026-09-29/30, each port merg
 with its own before/after evidence (see the card's "Rollout" section). ncs-church-starter is
 archived and nixoncreativestudio has no Sanity, hence `n/a`.
 
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 174 | Form recipient addresses set in the Studio, kept in D1, confirmed by email              | n/a     | no          | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | no             |
-| 175 | Staff view by role; the staff list adds to it; "Simple view" marks from the Studio      | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 176 | People tool: invite a Helper or an Administrator from the Studio                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 175 | Staff view by role; the staff list adds to it; "Simple view" marks from the Studio      | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 170 | Popups: one at a time, date-windowed, after 4 s and some scroll (`popup.ts`)            | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 168 | Site settings logo rules and a square icon that becomes the favicon set at build        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 169 | Share cards drawn at build (hash cache, Chrome fallback, og-default if no browser)      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 168 | Site settings logo rules and a square icon that becomes the favicon set at build        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 167 | Social links read by URL host (16 platforms + plain link icon, WhatsApp rule)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 177 | `buildIcs` exceptions: EXDATE skips a date, RECURRENCE-ID moves one occurrence          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 178 | An optional button left empty no longer blocks Publish (`ctaBlock`, `CtaLink`)          | n/a     | no          | yes      | no               | no            | n/a            | no                 | no                  | yes            |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 171 | Short links into `_redirects` at build time, plus a Studio QR code action               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| #   | Card                                                                                    | wcp     | presacademy | starter  | reid-design-site | mas-monograms | 2ndpreschicago | ncs-church-starter | nixoncreativestudio | stonesteps-50k |
-| --- | --------------------------------------------------------------------------------------- | ------- | ----------- | -------- | ---------------- | ------------- | -------------- | ------------------ | ------------------- | -------------- |
-| 1   | with-workerd build wrapper                                                              | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 2   | free-dist prebuild unlock                                                               | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 3   | page-parity harness                                                                     | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 4   | sanity-lib seed/patch plumbing                                                          | partial | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 5   | stale-types CI guard                                                                    | yes     | yes         | yes      | yes              | yes           | yes            | yes                | n/a                 | yes            |
-| 6   | Nightly Sanity backup workflow                                                          | yes     | yes         | template | yes              | yes           | yes            | template           | n/a                 | template       |
-| 7   | Uptime workflow                                                                         | yes     | yes         | template | yes              | yes           | yes            | template           | yes                 | template       |
-| 8   | Playwright + axe + reflow suite                                                         | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 9   | contrast.ts + theme-token gate                                                          | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 10  | Embedded-studio live-preview stack                                                      | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 11  | Preview click interceptor                                                               | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 12  | Parity-gated page-builder conversion                                                    | partial | yes         | partial  | partial          | no            | no             | no                 | no                  | partial        |
-| 13  | react/react-dom exact pin                                                               | no      | yes         | yes      | yes              | yes           | no             | yes                | yes                 | yes            |
-| 14  | wrangler legacy_env pin                                                                 | no      | yes         | yes      | yes              | staged        | no             | yes                | no                  | yes            |
-| 15  | PENDING.md / TESTING.md docs registry                                                   | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | yes            |
-| 16  | Quarterly slop sweep                                                                    | no      | no          | no       | no               | no            | no             | no                 | no                  | no             |
-| 17  | In-canvas section controls (overlay insert/drag/duplicate/remove)                       | partial | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 18  | Chrome options (editable header/footer content)                                         | yes     | yes         | yes      | yes              | staged        | no             | yes                | n/a                 | yes            |
-| 19  | Shareable draft links                                                                   | no      | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 20  | publishAt scheduled publishing (free-tier)                                              | no      | no          | template | no               | no            | no             | template           | n/a                 | template       |
-| 21  | Pages as first-class objects (duplicate / archive / SEO panel)                          | partial | no          | yes      | partial          | no            | no             | yes                | n/a                 | yes            |
-| 22  | Redirects on rename                                                                     | yes     | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 23  | Editor-defined forms                                                                    | yes     | no          | yes      | no               | no            | no             | yes                | no                  | yes            |
-| 24  | Saved sections (section presets)                                                        | partial | no          | yes      | no               | no            | no             | yes                | n/a                 | yes            |
-| 25  | Pre-publish page checks                                                                 | partial | no          | yes      | yes              | no            | no             | yes                | n/a                 | yes            |
-| 26  | Appearance controls (surfaces, accents, rich twins, layout)                             | partial | yes         | partial  | partial          | no            | no             | yes                | no                  | partial        |
-| 27  | Undo & redo                                                                             | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 28  | Floating in-canvas controls (accent word, "Edit here")                                  | yes     | yes         | partial  | partial          | no            | no             | no                 | n/a                 | partial        |
-| 29  | Instant preview text                                                                    | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29a | Local edit-state channel (LiveDraftBridge)                                              | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29b | Refresh scheduler (single-flight / stale discard / floor)                               | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29c | Preview morph (in-place reconcile)                                                      | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 29d | Staleness counts every channel                                                          | no      | yes         | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 30  | One branch vocabulary (main only; staging abandoned 2026-10-03)                         | yes     | yes         | yes      | yes              | yes           | yes            | yes                | yes                 | no             |
-| 31  | Studio welcome tour (StudioTour)                                                        | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 32  | Branded tool headings (ToolHeading)                                                     | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | yes            |
-| 33  | Year-scoped lists for accumulating types                                                | yes     | yes         | no       | no               | no            | no             | no                 | n/a                 | no             |
-| 34  | Studio search weights (__experimental_search)                                           | yes     | yes         | no       | yes              | no            | no             | no                 | n/a                 | no             |
-| 35  | The family test standard (gates, suites, budgets)                                       | yes     | yes         | yes      | yes              | yes           | yes            | no                 | yes                 | yes            |
-| 36  | sync-check as a CI gate                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 37a | Drift opens its own PR (propose-drift in CI)                                            | yes     | yes         | n/a      | yes              | yes           | yes            | no                 | yes                 | no             |
-| 39a | Restore drill + off-site backup copy                                                    | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 40a | Public-data audit in CI                                                                 | yes     | yes         | yes      | yes              | yes           | yes            | no                 | n/a                 | yes            |
-| 37  | Visual regression on a fixed-data styleguide                                            | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 38  | Studio Checkup (what needs attention)                                                   | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 39  | Year-rollover wizard                                                                    | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 40  | Studio Welcome pane (task cards)                                                        | yes     | no          | no       | no               | no            | no             | n/a                | no                  | yes            |
-| 41  | Guide handbook held as repo data                                                        | yes     | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 42  | External link health, on its own schedule                                               | yes     | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 43  | Contrast for what axe declines to judge                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 44  | Fork residue audit                                                                      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 45  | The site's own contact endpoint                                                         | yes     | staged      | yes      | no               | no            | no             | no                 | no                  | yes            |
-| 46  | Share cards in the brand's real typeface                                                | no      | no          | yes      | fork             | no            | no             | n/a                | no                  | yes            |
-| 47  | The icon set, from one drawing                                                          | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 48  | Domain cutover script + zone audit                                                      | no      | no          | yes      | no               | no            | no             | n/a                | no                  | partial        |
-| 49  | Automation patterns (import-and-deploy, record-and-bake)                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 50  | Production deploy workflow                                                              | partial | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 51  | Compressed static server for Lighthouse                                                 | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 52  | Radix islands hydrate at client:idle, not client:only                                   | n/a     | partial     | yes      | yes              | no            | no             | n/a                | yes                 | partial        |
-| 53  | One accent splitter (heading-accent absorbs scriptAccent)                               | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 54  | Analytics component (GA4 + Cloudflare beacon, canonical)                                | no      | no          | yes      | yes              | no            | no             | n/a                | yes                 | yes            |
-| 55  | Build reads always use the Sanity CDN; a PROD fetch error throws                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | yes            |
-| 56  | No page-level `.catch()` swallows the PROD throw                                        | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | partial        |
-| 57  | Preview cookie's value is checked, not its presence                                     | no      | no          | yes      | yes              | no            | no             | no                 | n/a                 | no             |
-| 58  | GA4 fires only on the production hostname                                               | n/a     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | no                  | no             |
-| 59  | `_headers`: one rule per path; /_astro/* owns its cache                                 | yes     | n/a         | yes      | yes              | n/a           | n/a            | n/a                | yes                 | n/a            |
-| 60  | `astro dev` on Windows: repair @sanity/astro's dedupe alias                             | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | n/a                 | yes            |
-| 61  | Reduced motion zeroes transitions; a spec holds it                                      | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | yes            |
-| 62  | Dependabot config: grouped, pinned stack ignored                                        | yes     | yes         | yes      | yes              | yes           | yes            | n/a                | yes                 | no             |
-| 63  | `astro dev`: pre-bundle what the first render discovers                                 | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 64  | Tailwind `@source not` for baselines and docs                                           | n/a     | no          | yes      | yes              | no            | n/a            | n/a                | no                  | yes            |
-| 65  | dynamicList slices at a literal max, trims in the component                             | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 66  | `confirmed` flag + Provisional badge for unsourced content                              | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 67  | Tinted-chip variant-matrix contrast gate                                                | yes     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 68  | Never regenerate package-lock.json; `npm ci`                                            | yes     | no          | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 69  | No `--` inside an SVG/XML comment                                                       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 70  | CI: parallel gates, sharded Playwright, scheduled Lighthouse                            | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 71  | Tracked `.claude/settings.json` deny rules + shared conventions import                  | no      | yes         | yes      | yes              | partial       | no             | n/a                | no                  | yes            |
-| 72  | Layout variants: structure as a brand.config axis                                       | no      | no          | yes      | no               | no            | no             | no                 | no                  | no             |
-| 73  | Design directions before reskin (brief, references, mockups)                            | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 74  | page-parity `--exclude` (parity-glob helper + test)                                     | no      | no          | yes      | no               | no            | no             | n/a                | no                  | yes            |
-| 75  | Playwright fixture: Sanity images from a disk cache                                     | no      | no          | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 76  | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                   | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 77  | Preview morph keeps client-state classes (reveal state)                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 78  | `preview-stega.ts` exports `RUN_SOURCE`                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 79  | Redirect destinations keep `?query` and `#fragment`                                     | no      | yes         | yes      | yes              | n/a           | no             | n/a                | n/a                 | yes            |
-| 80  | `sync-check` skips `_worktrees/` folders                                                | no      | no          | yes      | no               | no            | no             | n/a                | no                  | no             |
-| 81  | llms-full identity from brand config; audit shared field consts                         | no      | yes         | yes      | no               | no            | no             | n/a                | n/a                 | yes            |
-| 82  | Invisible 44px hit area for small links                                                 | no      | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 83  | `measure-tap-targets.mjs` 390px tap-target scan                                         | no      | yes         | yes      | no               | yes           | no             | n/a                | yes                 | no             |
-| 84  | Linux-runner font-swap layout-shift check (fallback faces, preload)                     | no      | no          | no       | yes              | no            | no             | n/a                | no                  | no             |
-| 85  | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                        | n/a     | n/a         | n/a      | n/a              | n/a           | no             | n/a                | n/a                 | yes            |
-| 86  | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                  | n/a     | partial     | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 87  | Dead-weight scan: unused kits and packages inflate every page's CSS                     | n/a     | yes         | no       | no               | no            | yes            | n/a                | staged              | no             |
-| 88  | Cloudflare beacon starts after load and idle, not deferred in head                      | n/a     | no          | no       | no               | no            | no             | n/a                | staged              | no             |
-| 89  | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)          | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | no                  | yes            |
-| 90  | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                         | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 91  | One text/picture column split (`.split`) and `measure-columns.mjs`                      | no      | no          | yes      | yes              | no            | no             | n/a                | no                  | yes            |
-| 92  | Dependabot pins `astro` with its adapter; formatters in their own group                 | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | yes                 | yes            |
-| 93  | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                      | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | n/a                 | staged         |
-| 94  | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                 | n/a     | staged      | yes      | staged           | staged        | no             | n/a                | staged              | staged         |
-| 95  | `audit:data`: live data vs compiled schema; `_type` backfill                            | n/a     | no          | yes      | no               | fork          | no             | n/a                | n/a                 | no             |
-| 96  | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)               | n/a     | staged      | yes      | staged           | staged        | n/a            | n/a                | staged              | staged         |
-| 97  | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 98  | Date labels independent of build-machine timezone (`formatDate`)                        | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 99  | Scaffold markers stay out of PORTABLE files; styleguide wall marked                     | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 100 | Scaffold prunes the Lighthouse, smoke and uptime route lists                            | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 101 | Preview renders "no document" inside the layout, so Presentation connects               | n/a     | open        | yes      | open             | open          | n/a            | n/a                | n/a                 | open           |
-| 102 | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)           | n/a     | yes         | yes      | yes              | n/a           | no             | n/a                | staged              | n/a            |
-| 103 | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                       | n/a     | yes         | yes      | yes              | yes           | no             | n/a                | n/a                 | yes            |
-| 104 | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                 | n/a     | no          | yes      | n/a              | no            | no             | n/a                | n/a                 | no             |
-| 105 | A text hero (no photo, or editorial) still renders its buttons                          | n/a     | no          | yes      | no               | no            | no             | n/a                | n/a                 | no             |
-| 106 | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 107 | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page           | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | partial             | yes            |
-| 108 | The header logo renders with JS off (`<noscript>` light variant)                        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 109 | Authoring kit: page templates, picture picker, patterns, synced sections                | n/a     | yes         | yes      | yes              | partial       | n/a            | n/a                | no                  | yes            |
-| 110 | Studio looks like the site: name, mark, colours, status line, help panel                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | no             |
-| 111 | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 112 | React 19.3.1, one copy in the tree                                                      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 113 | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it            | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 114 | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                       | n/a     | yes         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | yes            |
-| 115 | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos              | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 116 | Studio as the site's admin: paper, navy chrome, fonts, text in site type                | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 117 | Studio workflow: change note, expiring preview links, Messages, table panes             | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 118 | Studio Home banner: navy welcome, mark, motif, the site's lettering                     | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 119 | Studio icons by meaning, a picture on every list row                                    | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 120 | Studio edges: own /studio page and splash, site words, navbar wordmark                  | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | n/a                 | yes            |
-| 121 | Custom code in its own box; opt-in on-page and site-wide code                           | n/a     | yes         | yes      | no               | yes           | n/a            | n/a                | no                  | no             |
-| 122 | Hidden and password pages; Checkup link, heading and orphan checks                      | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 123 | Studio writing help (Claude API), Before you publish panel, AI visitors                 | n/a     | no          | yes      | no               | yes           | n/a            | n/a                | n/a                 | no             |
-| 124 | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 125 | Studio on a phone (PWA), Post a photo, Earlier versions from backups                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 126 | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | yes            |
-| 127 | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | yes            |
-| 128 | Studio design language (studio.look), shared UI pieces, Site Guide redesign             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 129 | Studio signs in by token (kit routes need it); recentIgnoreTypes                        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 130 | Real screenshots in the Site Guide: per-site shot registry                              | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 131 | Every Studio surface in the design language (first pass)                                | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 132 | Studio design pass two: Home, Post a photo, tour, splash, offline page                  | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 133 | Studio polish from a signed-in review: Home's ways-in tiles                             | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 134 | Field "How to" chip to the Site Guide; icons on every field group                       | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 135 | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS           | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 136 | Visitors card reads GA4 via studio-status; Search Console card on Home                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 137 | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data              | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 138 | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)           | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 139 | Warn when a site's `studio.look` is still the neutral marker and stone                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 140 | Success toasts carry the Is-it-live stones (KitToastBody)                               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 141 | Quick update's yes/no field is a drawn switch, not a native checkbox                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 142 | How-to chip on date and datetime fields (they draw their own header)                    | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 146 | The Trash desk item shows a page of its own when empty (trashListItem)                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 145 | Home is a full-width dashboard: status rail at the right, main column, mobile-first     | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 147 | Checkup in columns by level, with a count strip (LevelSummary)                          | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 148 | Quick update uses a wide pane: tile grid, and the form with a path rail beside it       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 149 | AI suggestion and the private-page password status are the kit's callouts               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | n/a                 | no             |
-| 151 | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row           | n/a     | n/a         | yes      | no               | no            | n/a            | no                 | no                  | no             |
-| 152 | Church Trac pattern: form band, page reader, link boxes (church sites, no code)         | n/a     | n/a         | n/a      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 153 | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)       | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 154 | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms               | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 156 | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                  | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | no             |
-| 160 | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                 | n/a     | yes         | yes      | yes              | no            | n/a            | n/a                | n/a                 | yes            |
-| 161 | `snapshot.mjs run` reads the project id from the snapshot when the job env has none     | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | n/a                 | yes            |
-| 162 | `studio.look.splash: motif`: the site's own art replaces the splash's stone path        | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | no                  | yes            |
-| 163 | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                   | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 164 | American spelling in every string a visitor or editor reads; CSP line-length guard      | n/a     | yes         | yes      | yes              | yes           | n/a            | n/a                | yes                 | yes            |
-| 165 | Search index waits for Pagefind to finish writing, and fails on a cut-short script      | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 166 | Searching the original spelling drops Pagefind's loose pages (no word matched)          | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 172 | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP        | n/a     | n/a         | yes      | n/a              | n/a           | n/a            | n/a                | n/a                 | n/a            |
-| 173 | Builder kit: twelve smaller blocks, grouped templates, patterns as code, withSiteGroups | n/a     | no          | yes      | no               | no            | n/a            | n/a                | no                  | partial        |
+**One table (2026-10-27, card 186).** This section used to repeat the same table nine times, one
+copy per sync session, and the copies had drifted apart (about 1.2 MB of file). They are now one table. Where the
+copies disagreed the latest copy won; only row 109 differed (mas-monograms `yes` became `partial`, from the last
+copy), and rows 167 to 178 existed in some copies only, so the table is their union. Rows 155, 157, 158, 159, 179,
+180, 182, 182a, 183, 184, 185 and 186 are new, filled from each card's own "Applied" text and a grep of each
+repo's `origin/main`. Cards 28a, 28b, 38a, 143, 144 and 150 have no row on purpose (audits and one-line fixes).
+
+The columns `wcp`, `2ndpreschicago` and `ncs-church-starter` were dropped: all three repos are retired, and
+their cells are in git history (the version of this file before card 186). `fbc-auburn` (the origin of cards
+99 and up) and `fbcm` are new columns. Their cells were filled on 2026-10-27 by reading each repo's
+`origin/main`: `yes` = every file the card names is present, and a PORTABLE one is byte-identical to the
+starter's; `partial` = some of the files are present, or a PORTABLE one has drifted (also the rule for a fork the
+card records, such as Auburn's own button budget on row 158); `no` = none are present. Rows whose cards name no
+file (6, 7, 14, 16, 31, 32, 34, 39, 40, 68, 181) were checked by hand. The older notes below that say "first-baptist-auburn
+has no column" or "fbcm is not a column" describe the matrix as it was when they were written.
+
+| #    | Card                                                                                      | presacademy | starter  | reid-design-site | mas-monograms | nixoncreativestudio | stonesteps-50k | fbc-auburn | fbcm    |
+| ---- | ----------------------------------------------------------------------------------------- | ----------- | -------- | ---------------- | ------------- | ------------------- | -------------- | ---------- | ------- |
+| 1    | with-workerd build wrapper                                                                | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 2    | free-dist prebuild unlock                                                                 | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 3    | page-parity harness                                                                       | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 4    | sanity-lib seed/patch plumbing                                                            | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 5    | stale-types CI guard                                                                      | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 6    | Nightly Sanity backup workflow                                                            | yes         | template | yes              | yes           | n/a                 | template       | yes        | yes     |
+| 7    | Uptime workflow                                                                           | yes         | template | yes              | yes           | yes                 | template       | yes        | yes     |
+| 8    | Playwright + axe + reflow suite                                                           | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 9    | contrast.ts + theme-token gate                                                            | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 10   | Embedded-studio live-preview stack                                                        | yes         | yes      | yes              | staged        | n/a                 | yes            | yes        | yes     |
+| 11   | Preview click interceptor                                                                 | yes         | yes      | yes              | staged        | n/a                 | yes            | yes        | yes     |
+| 12   | Parity-gated page-builder conversion                                                      | yes         | partial  | partial          | no            | no                  | partial        | yes        | yes     |
+| 13   | react/react-dom exact pin                                                                 | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 14   | wrangler legacy_env pin                                                                   | yes         | yes      | yes              | staged        | no                  | yes            | yes        | yes     |
+| 15   | PENDING.md / TESTING.md docs registry                                                     | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 16   | Quarterly slop sweep                                                                      | no          | no       | no               | no            | no                  | no             | no         | no      |
+| 17   | In-canvas section controls (overlay insert/drag/duplicate/remove)                         | yes         | yes      | yes              | staged        | n/a                 | yes            | yes        | yes     |
+| 18   | Chrome options (editable header/footer content)                                           | yes         | yes      | yes              | staged        | n/a                 | yes            | yes        | yes     |
+| 19   | Shareable draft links                                                                     | no          | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 20   | publishAt scheduled publishing (free-tier)                                                | no          | template | no               | no            | n/a                 | template       | yes        | yes     |
+| 21   | Pages as first-class objects (duplicate / archive / SEO panel)                            | no          | yes      | partial          | no            | n/a                 | yes            | yes        | yes     |
+| 22   | Redirects on rename                                                                       | no          | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 23   | Editor-defined forms                                                                      | no          | yes      | no               | no            | no                  | yes            | yes        | no      |
+| 24   | Saved sections (section presets)                                                          | no          | yes      | no               | no            | n/a                 | yes            | yes        | yes     |
+| 25   | Pre-publish page checks                                                                   | no          | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 26   | Appearance controls (surfaces, accents, rich twins, layout)                               | yes         | partial  | partial          | no            | no                  | partial        | yes        | yes     |
+| 27   | Undo & redo                                                                               | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 28   | Floating in-canvas controls (accent word, "Edit here")                                    | yes         | partial  | partial          | no            | n/a                 | partial        | yes        | yes     |
+| 29   | Instant preview text                                                                      | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 29a  | Local edit-state channel (LiveDraftBridge)                                                | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 29b  | Refresh scheduler (single-flight / stale discard / floor)                                 | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 29c  | Preview morph (in-place reconcile)                                                        | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 29d  | Staleness counts every channel                                                            | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 30   | One branch vocabulary (main only; staging abandoned 2026-10-03)                           | yes         | yes      | yes              | yes           | yes                 | no             | yes        | yes     |
+| 31   | Studio welcome tour (StudioTour)                                                          | yes         | no       | no               | no            | n/a                 | yes            | yes        | yes     |
+| 32   | Branded tool headings (ToolHeading)                                                       | yes         | no       | no               | no            | n/a                 | yes            | yes        | yes     |
+| 33   | Year-scoped lists for accumulating types                                                  | yes         | no       | no               | no            | n/a                 | no             | yes        | yes     |
+| 34   | Studio search weights (__experimental_search)                                             | yes         | no       | yes              | no            | n/a                 | no             | no         | no      |
+| 35   | The family test standard (gates, suites, budgets)                                         | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 36   | sync-check as a CI gate                                                                   | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 37   | Visual regression on a fixed-data styleguide                                              | no          | yes      | no               | no            | no                  | yes            | yes        | partial |
+| 37a  | Drift opens its own PR (propose-drift in CI)                                              | yes         | n/a      | yes              | yes           | yes                 | no             | yes        | yes     |
+| 38   | Studio Checkup (what needs attention)                                                     | no          | no       | no               | no            | no                  | yes            | yes        | yes     |
+| 39   | Year-rollover wizard                                                                      | no          | no       | no               | no            | no                  | yes            | no         | no      |
+| 39a  | Restore drill + off-site backup copy                                                      | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 40   | Studio Welcome pane (task cards)                                                          | no          | no       | no               | no            | no                  | yes            | partial    | partial |
+| 40a  | Public-data audit in CI                                                                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 41   | Guide handbook held as repo data                                                          | no          | yes      | no               | no            | no                  | yes            | yes        | yes     |
+| 42   | External link health, on its own schedule                                                 | no          | yes      | fork             | no            | no                  | yes            | yes        | yes     |
+| 43   | Contrast for what axe declines to judge                                                   | no          | yes      | no               | no            | no                  | yes            | yes        | partial |
+| 44   | Fork residue audit                                                                        | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | yes        | yes     |
+| 45   | The site's own contact endpoint                                                           | staged      | yes      | no               | no            | yes                 | yes            | yes        | partial |
+| 46   | Share cards in the brand's real typeface                                                  | no          | yes      | fork             | no            | no                  | yes            | yes        | partial |
+| 47   | The icon set, from one drawing                                                            | no          | yes      | yes              | no            | no                  | yes            | yes        | yes     |
+| 48   | Domain cutover script + zone audit                                                        | no          | yes      | no               | no            | no                  | partial        | yes        | yes     |
+| 49   | Automation patterns (import-and-deploy, record-and-bake)                                  | no          | yes      | no               | no            | no                  | yes            | yes        | yes     |
+| 50   | Production deploy workflow                                                                | no          | yes      | no               | no            | no                  | yes            | yes        | yes     |
+| 51   | Compressed static server for Lighthouse                                                   | no          | yes      | no               | no            | no                  | yes            | yes        | yes     |
+| 52   | Radix islands hydrate at client:idle, not client:only                                     | partial     | yes      | yes              | no            | yes                 | partial        | yes        | yes     |
+| 53   | One accent splitter (heading-accent absorbs scriptAccent)                                 | no          | yes      | no               | no            | no                  | yes            | yes        | yes     |
+| 54   | Analytics component (GA4 + Cloudflare beacon, canonical)                                  | no          | yes      | yes              | no            | yes                 | yes            | yes        | yes     |
+| 55   | Build reads always use the Sanity CDN; a PROD fetch error throws                          | no          | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 56   | No page-level `.catch()` swallows the PROD throw                                          | no          | yes      | yes              | no            | n/a                 | partial        | partial    | partial |
+| 57   | Preview cookie's value is checked, not its presence                                       | no          | yes      | yes              | no            | n/a                 | no             | yes        | yes     |
+| 58   | GA4 fires only on the production hostname                                                 | n/a         | yes      | yes              | n/a           | no                  | no             | yes        | yes     |
+| 59   | `_headers`: one rule per path; /_astro/* owns its cache                                   | n/a         | yes      | yes              | n/a           | yes                 | n/a            | yes        | yes     |
+| 60   | `astro dev` on Windows: repair @sanity/astro's dedupe alias                               | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 61   | Reduced motion zeroes transitions; a spec holds it                                        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 62   | Dependabot config: grouped, pinned stack ignored                                          | yes         | yes      | yes              | yes           | yes                 | no             | yes        | yes     |
+| 63   | `astro dev`: pre-bundle what the first render discovers                                   | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | yes        | yes     |
+| 64   | Tailwind `@source not` for baselines and docs                                             | no          | yes      | yes              | no            | no                  | yes            | partial    | partial |
+| 65   | dynamicList slices at a literal max, trims in the component                               | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | yes        | partial |
+| 66   | `confirmed` flag + Provisional badge for unsourced content                                | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | yes        | no      |
+| 67   | Tinted-chip variant-matrix contrast gate                                                  | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 68   | Never regenerate package-lock.json; `npm ci`                                              | no          | yes      | yes              | yes           | n/a                 | no             | yes        | yes     |
+| 69   | No `--` inside an SVG/XML comment                                                         | no          | yes      | no               | no            | no                  | no             | yes        | yes     |
+| 70   | CI: parallel gates, sharded Playwright, scheduled Lighthouse                              | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 71   | Tracked `.claude/settings.json` deny rules + shared conventions import                    | yes         | yes      | yes              | partial       | no                  | yes            | yes        | yes     |
+| 72   | Layout variants: structure as a brand.config axis                                         | yes         | yes      | yes              | no            | no                  | partial        | yes        | partial |
+| 73   | Design directions before reskin (brief, references, mockups)                              | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 74   | page-parity `--exclude` (parity-glob helper + test)                                       | no          | yes      | no               | no            | no                  | yes            | yes        | yes     |
+| 75   | Playwright fixture: Sanity images from a disk cache                                       | no          | yes      | no               | no            | n/a                 | yes            | yes        | partial |
+| 76   | Visual suite webServer timeout from `PLAYWRIGHT_WEBSERVER_TIMEOUT_MS`                     | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 77   | Preview morph keeps client-state classes (reveal state)                                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 78   | `preview-stega.ts` exports `RUN_SOURCE`                                                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 79   | Redirect destinations keep `?query` and `#fragment`                                       | yes         | yes      | yes              | n/a           | n/a                 | yes            | yes        | yes     |
+| 80   | `sync-check` skips `_worktrees/` folders                                                  | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 81   | llms-full identity from brand config; audit shared field consts                           | yes         | yes      | no               | no            | n/a                 | yes            | yes        | partial |
+| 82   | Invisible 44px hit area for small links                                                   | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 83   | `measure-tap-targets.mjs` 390px tap-target scan                                           | yes         | yes      | no               | yes           | yes                 | no             | yes        | partial |
+| 84   | Linux-runner font-swap layout-shift check (fallback faces, preload)                       | no          | no       | yes              | no            | no                  | no             | yes        | yes     |
+| 85   | MapLibre 6.x: `setMissingStyleImageResolver` for generated icons                          | n/a         | n/a      | n/a              | n/a           | n/a                 | yes            | yes        | yes     |
+| 86   | Production-write second factor (NCS_PRODUCTION_WRITE) for data scripts                    | partial     | yes      | no               | no            | n/a                 | no             | yes        | partial |
+| 87   | Dead-weight scan: unused kits and packages inflate every page's CSS                       | yes         | no       | no               | no            | staged              | no             | yes        | partial |
+| 88   | Cloudflare beacon starts after load and idle, not deferred in head                        | no          | no       | no               | no            | staged              | no             | yes        | yes     |
+| 89   | Internal links end in a slash (`trailingSlash: 'always'`, `withTrailingSlash`)            | yes         | yes      | yes              | yes           | no                  | yes            | yes        | partial |
+| 90   | Sanity backup: 14-day artifact, docs-only weekdays, full weekly                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 91   | One text/picture column split (`.split`) and `measure-columns.mjs`                        | no          | yes      | yes              | no            | no                  | yes            | yes        | partial |
+| 92   | Dependabot pins `astro` with its adapter; formatters in their own group                   | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 93   | SanityImage srcset ladder starts at 160w; `sizes` trims dead steps                        | staged      | yes      | staged           | staged        | n/a                 | staged         | yes        | yes     |
+| 94   | Planned major stack upgrade (astro 7.3, adapter 14.3.4, wrangler 4.129)                   | staged      | yes      | staged           | staged        | staged              | staged         | yes        | partial |
+| 95   | `audit:data`: live data vs compiled schema; `_type` backfill                              | no          | yes      | no               | fork          | n/a                 | no             | yes        | partial |
+| 96   | GA4 skips automated browsers (WebDriver, Lighthouse, PageSpeed, GTmetrix)                 | staged      | yes      | staged           | staged        | staged              | staged         | yes        | yes     |
+| 97   | astro 7.4 with adapter 14.4.0 (wrangler stays 4.129)                                      | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 98   | Date labels independent of build-machine timezone (`formatDate`)                          | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 99   | Scaffold markers stay out of PORTABLE files; styleguide wall marked                       | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | partial    | partial |
+| 100  | Scaffold prunes the Lighthouse, smoke and uptime route lists                              | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | yes     |
+| 101  | Preview renders "no document" inside the layout, so Presentation connects                 | open        | yes      | open             | open          | n/a                 | open           | yes        | yes     |
+| 102  | Native scrolling replaces Lenis (router owns the reset; `data-smooth-scroll`)             | yes         | yes      | yes              | n/a           | staged              | n/a            | yes        | partial |
+| 103  | Sanity phase 2: `@sanity/ui` 4, `@sanity/icons` 5 (sanity 6.19.0)                         | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 104  | Reskin-safe forks: default fields and hrefs, layout gate, OG theme file                   | no          | yes      | n/a              | no            | n/a                 | no             | yes        | partial |
+| 105  | A text hero (no photo, or editorial) still renders its buttons                            | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 106  | Studio kit: Home, Site Guide, Checkup, staff view, Trash                                  | yes         | yes      | yes              | yes           | n/a                 | no             | yes        | yes     |
+| 107  | Hidden reveal states wait for `html.motion`, so no-JS shows the finished page             | yes         | yes      | yes              | partial       | partial             | yes            | yes        | yes     |
+| 108  | The header logo renders with JS off (`<noscript>` light variant)                          | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | yes        | yes     |
+| 109  | Authoring kit: page templates, picture picker, patterns, synced sections                  | yes         | yes      | yes              | partial       | no                  | yes            | yes        | yes     |
+| 110  | Studio looks like the site: name, mark, colours, status line, help panel                  | yes         | yes      | yes              | yes           | n/a                 | no             | yes        | yes     |
+| 111  | The Studio remembers: failed deploys, weekly ticks, Quick update, restore-doc             | yes         | yes      | no               | yes           | n/a                 | no             | yes        | yes     |
+| 112  | React 19.3.1, one copy in the tree                                                        | yes         | yes      | yes              | yes           | yes                 | yes            | partial    | partial |
+| 113  | SanityImage aims CSS crops at the hotspot; Church type, no priceRange for it              | yes         | yes      | no               | yes           | no                  | no             | yes        | yes     |
+| 114  | publish-due.mjs takes the write gate (scripts/lib/write-gate.mjs)                         | yes         | yes      | n/a              | n/a           | n/a                 | yes            | yes        | yes     |
+| 115  | Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, videos                | yes         | yes      | no               | yes           | n/a                 | no             | yes        | yes     |
+| 116  | Studio as the site's admin: paper, navy chrome, fonts, text in site type                  | yes         | yes      | no               | yes           | n/a                 | no             | yes        | yes     |
+| 117  | Studio workflow: change note, expiring preview links, Messages, table panes               | yes         | yes      | no               | yes           | n/a                 | no             | yes        | yes     |
+| 118  | Studio Home banner: navy welcome, mark, motif, the site's lettering                       | yes         | yes      | no               | yes           | n/a                 | yes            | yes        | yes     |
+| 119  | Studio icons by meaning, a picture on every list row                                      | yes         | yes      | no               | yes           | n/a                 | no             | yes        | yes     |
+| 120  | Studio edges: own /studio page and splash, site words, navbar wordmark                    | yes         | yes      | no               | yes           | n/a                 | yes            | yes        | yes     |
+| 121  | Custom code in its own box; opt-in on-page and site-wide code                             | yes         | yes      | no               | yes           | no                  | no             | yes        | partial |
+| 122  | Hidden and password pages; Checkup link, heading and orphan checks                        | no          | yes      | no               | yes           | n/a                 | no             | yes        | partial |
+| 123  | Studio writing help (Claude API), Before you publish panel, AI visitors                   | no          | yes      | no               | yes           | n/a                 | no             | yes        | partial |
+| 124  | Section looks (Standard, Quiet, Feature) instead of colours; photo viewer                 | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | partial |
+| 125  | Studio on a phone (PWA), Post a photo, Earlier versions from backups                      | no          | yes      | no               | no            | n/a                 | yes            | yes        | partial |
+| 126  | Visitor site search (Pagefind, opt-in) and share buttons, no third-party code             | no          | yes      | no               | no            | no                  | yes            | yes        | partial |
+| 127  | Email backbone: Cloudflare/Resend sender, newsletter (opt-in), RSVPs                      | no          | yes      | no               | no            | n/a                 | yes            | partial    | partial |
+| 128  | Studio design language (studio.look), shared UI pieces, Site Guide redesign               | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | partial |
+| 129  | Studio signs in by token (kit routes need it); recentIgnoreTypes                          | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 130  | Real screenshots in the Site Guide: per-site shot registry                                | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 131  | Every Studio surface in the design language (first pass)                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 132  | Studio design pass two: Home, Post a photo, tour, splash, offline page                    | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | partial |
+| 133  | Studio polish from a signed-in review: Home's ways-in tiles                               | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 134  | Field "How to" chip to the Site Guide; icons on every field group                         | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 135  | Home banner style slot (`homeBanner.style`) and documented hooks, no site CSS             | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 136  | Visitors card reads GA4 via studio-status; Search Console card on Home                    | no          | yes      | no               | no            | no                  | no             | yes        | yes     |
+| 137  | Spotlight tours, welcome, What's new, own clips, Quick update jobs as data                | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 138  | CI builds from a pinned content snapshot; scheduled live-watch (non-blocking)             | no          | yes      | no               | no            | no                  | no             | yes        | yes     |
+| 139  | Warn when a site's `studio.look` is still the neutral marker and stone                    | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 140  | Success toasts carry the Is-it-live stones (KitToastBody)                                 | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 141  | Quick update's yes/no field is a drawn switch, not a native checkbox                      | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 142  | How-to chip on date and datetime fields (they draw their own header)                      | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 145  | Home is a full-width dashboard: status rail at the right, main column, mobile-first       | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 146  | The Trash desk item shows a page of its own when empty (trashListItem)                    | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 147  | Checkup in columns by level, with a count strip (LevelSummary)                            | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 148  | Quick update uses a wide pane: tile grid, and the form with a path rail beside it         | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 149  | AI suggestion and the private-page password status are the kit's callouts                 | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 151  | Component type fixes: FAQ size through cn, 12px labels, safe-centred logo row             | n/a         | yes      | no               | no            | no                  | no             | yes        | partial |
+| 152  | Church Trac pattern: form band, page reader, link boxes (church sites, no code)           | n/a         | n/a      | n/a              | n/a           | n/a                 | n/a            | yes        | yes     |
+| 153  | Build-time script-src: hash every inline script into `_headers` (`build-csp.mjs`)         | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 154  | Search reads uploaded PDF/Word/text files, corrects typos, tries synonyms                 | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 155  | Print stylesheet and the regex-backslash guard                                            | no          | yes      | no               | no            | no                  | no             | yes        | no      |
+| 156  | Contact form no-JS post + error summary, FAQ landmark, dark-band rings                    | no          | yes      | no               | no            | no                  | no             | partial    | partial |
+| 157  | Phone menu on a native dialog, one dropdown model, transform-only header compaction       | no          | yes      | no               | no            | no                  | no             | yes        | no      |
+| 158  | One accent button per page, named section anchors, a 404 with search, calendar files      | yes         | yes      | yes              | no            | no                  | yes            | partial    | partial |
+| 159  | Page weight, cache and security headers, share images                                     | partial     | yes      | no               | partial       | no                  | partial        | partial    | no      |
+| 160  | Exact slashless `_redirects` rule for file-style sources (`/index.htm`)                   | yes         | yes      | yes              | no            | n/a                 | yes            | yes        | yes     |
+| 161  | `snapshot.mjs run` reads the project id from the snapshot when the job env has none       | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 162  | `studio.look.splash: motif`: the site's own art replaces the splash's stone path          | yes         | yes      | yes              | yes           | no                  | yes            | yes        | yes     |
+| 163  | `features.newsletter: false` hides Home's Newsletter card, RSVPs kept                     | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 164  | American spelling in every string a visitor or editor reads; CSP line-length guard        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | partial |
+| 165  | Search index waits for Pagefind to finish writing, and fails on a cut-short script        | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | no      |
+| 166  | Searching the original spelling drops Pagefind's loose pages (no word matched)            | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | partial |
+| 167  | Social links read by URL host (16 platforms + plain link icon, WhatsApp rule)             | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 168  | Site settings logo rules and a square icon that becomes the favicon set at build          | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | partial |
+| 169  | Share cards drawn at build (hash cache, Chrome fallback, og-default if no browser)        | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | partial |
+| 170  | Popups: one at a time, date-windowed, after 4 s and some scroll (`popup.ts`)              | no          | yes      | no               | no            | n/a                 | no             | partial    | partial |
+| 171  | Short links into `_redirects` at build time, plus a Studio QR code action                 | no          | yes      | no               | no            | no                  | no             | yes        | partial |
+| 172  | Embed provider registry: paste-and-go, unknown-script guard, per-build embed CSP          | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | partial |
+| 173  | Builder kit: twelve smaller blocks, grouped templates, patterns as code, withSiteGroups   | yes         | yes      | fork             | no            | no                  | partial        | partial    | partial |
+| 174  | Form recipient addresses set in the Studio, kept in D1, confirmed by email                | no          | yes      | n/a              | n/a           | n/a                 | no             | partial    | partial |
+| 175  | Staff view by role; the staff list adds to it; "Simple view" marks from the Studio        | no          | yes      | no               | no            | n/a                 | no             | yes        | yes     |
+| 176  | People tool: invite a Helper or an Administrator from the Studio                          | no          | yes      | no               | no            | n/a                 | no             | yes        | partial |
+| 177  | `buildIcs` exceptions: EXDATE skips a date, RECURRENCE-ID moves one occurrence            | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | partial |
+| 178  | An optional button left empty no longer blocks Publish (`ctaBlock`, `CtaLink`)            | yes         | yes      | yes              | no            | no                  | yes            | yes        | yes     |
+| 179  | An open Studio reloads itself after a deploy                                              | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 180  | A brick stone and printed flecks for the Studio's numbered steps                          | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 181  | Preview navigator drops the trailing slash, so instant text's bridge mounts               | yes         | yes      | yes              | n/a           | n/a                 | yes            | yes        | yes     |
+| 182  | Instant text in rich text boxes, and one render per edit                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 182a | Presentation's mutation refreshes no longer start renders                                 | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 183  | Section moves, removals, copies and picture swaps show in the preview at once             | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 184  | The preview renders the Studio's own copy of the draft                                    | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 185  | Type straight onto the page in the preview                                                | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 186  | sync-check finds the starter from clients/ and nested folders; PORTS matrix is one table  | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 187  | Small fixes: header rule, second header button, page switches, newsletter switch          | partial     | yes      | partial          | partial       | n/a                 | partial        | yes        | partial |
+| 188  | One scale, shape class contract, lining figures + metric fallbacks, `hero: board`         | partial     | yes      | partial          | partial       | partial             | partial        | partial    | yes     |
+| 189  | Photo hero: "Photo behind the words" style, short-facts card, silent background video     | partial     | yes      | partial          | no            | n/a                 | yes            | partial    | yes     |
+| 190  | Every main page a page builder: Contact, Privacy and Journal blocks                       | no          | yes      | no               | no            | n/a                 | no             | n/a        | no      |
+| 191  | Wayfinding: where-next rows, phone menu groups, compact footer, phone action bar          | partial     | yes      | partial          | partial       | n/a                 | partial        | partial    | partial |
+| 192  | Flow layer: lines rise, the rest fades up, photos drift, page lift (`layout.motion`)      | yes         | yes      | no               | no            | no                  | yes            | fork       | yes     |
+| 193  | Seven builder blocks: contact, progress, newsletter, calendar, icons, steps, hub          | yes         | yes      | fork             | no            | n/a                 | partial        | n/a        | partial |
+| 194  | Form builder: form document, Form block, /api/form/, D1 submissions, date and tick kinds  | no          | yes      | partial          | partial       | n/a                 | no             | partial    | no      |
+| 195  | Client notes: pre-launch pill, yellow placeholders, shot list, one off switch             | yes         | yes      | no               | no            | n/a                 | yes            | fork       | no      |
+| 196  | Business facts once, confirmed flags, open now, hours changes, hours and map blocks       | partial     | yes      | partial          | no            | n/a                 | yes            | partial    | partial |
+| 197  | Latest video and Documents blocks, page-weight budget spec, SVG path compactor            | partial     | yes      | partial          | partial       | partial             | yes            | partial    | partial |
+| 198  | Contact card fills from business facts; regex-backslash test skips scaffold-removed files | partial     | yes      | partial          | partial       | n/a                 | yes            | yes        | yes     |
+| 199  | Portable tests run in a site: starter-itself case skips, compactor never writes -0        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 200  | Heading accent matches whole words only ("test" no longer inside "TESTING")               | no          | yes      | yes              | no            | n/a                 | staged         | no         | no      |
+| 201  | Preview: new section gets its layout card, Move submenu width, vertical drag              | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 202  | Studio Home: the site's own cards in the status rail (kitConfig.homeRail)                 | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 203  | Photo hero shows the page's accent word, white under the same shade (accent prop, tokens) | yes         | yes      | yes              | n/a           | no                  | yes            | n/a        | yes     |
+| 204  | Stack refresh: astro 7.4.4, adapter 14.4.3, Sanity 6.21.0 set, tailwind-variants 4        | no          | yes      | no               | no            | no                  | no             | no         | no      |
+| 205  | CI Playwright browser cache keyed by runner image (ubuntu24 vs ubuntu26)                  | yes         | yes      | yes              | n/a           | n/a                 | yes            | yes        | yes     |
+| 206  | Playwright job pinned to ubuntu-24.04 while WebKit cannot launch on 26.04                 | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 207  | Starter default copy reads as a neutral placeholder, not a design studio                  | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | n/a        | n/a     |
+| 208  | Retire a stored field with a backup (retire-fields script), not "Remove field"            | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | no         | n/a     |
+| 209  | CI reads the Node version from .nvmrc (pinned 22.23.4)                                    | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 210  | Form submissions reported to the studio dashboard Inbox (`site-inbox.ts`)                 | yes         | yes      | n/a              | yes           | n/a                 | yes            | yes        | n/a     |
+| 211  | Parity masks the build-time DTSTAMP in an event calendar link                             | n/a         | yes      | n/a              | n/a           | n/a                 | yes            | no         | yes     |
+| 212  | CLS under 0.05 on every route, scrolled to the bottom (`tests/cls.spec.ts`)               | no          | yes      | no               | no            | yes                 | no             | no         | no      |
+| 213  | First-viewport H1s and media never start hidden; no reveal left part-faded                | no          | yes      | no               | no            | yes                 | no             | no         | no      |
+| 214  | Transitive Dependabot alerts cleared with scoped npm overrides (derived per site)         | open        | yes      | open             | open          | open                | open           | open       | open    |
+| 215  | Studio share tags; PNG cards shrunk, 600 KB warning (`finish-share-cards.mjs`)            | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 217  | GA4 event layer: link classifier, SiteEvents, per-site events map, privacy kinds          | yes         | yes      | yes              | yes           | no                  | yes            | no         | yes     |
+| 218  | Studio Report tool: Month, Quarter, Year against last year, per-site `config/board.ts`    | yes         | yes      | yes              | yes           | no                  | yes            | no         | yes     |
+| 219  | Quarterly Report email, sent by the studio-status Worker                                  | no          | n/a      | no               | no            | n/a                 | no             | no         | staged  |
+| 220  | Security overrides: tmp, zod, minimatch; drop extract-zip via @puppeteer/browsers 3       | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 221  | CI waits: full Lighthouse off push to main, `npm ci --no-audit --no-fund` everywhere      | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 222  | Video byte ranges: `src/worker.ts` wraps Astro, so iPhones get a 206 for clips            | yes         | yes      | yes              | yes           | partial             | yes            | yes        | yes     |
+| 223  | Sticky header scroll room and axe 2.2 tags                                                | partial     | yes      | partial          | partial       | partial             | yes            | yes        | yes     |
+| 224  | Sticky CTA chip renders into body, stays while focused                                    | n/a         | yes      | open             | n/a           | n/a                 | n/a            | yes        | n/a     |
+| 225  | Declare `proxy-agent` as a devDependency so Dependabot's lockfile still passes `npm ci`   | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 226  | Dependabot lockfile repair workflow: CI's npm rebuilds a lock Dependabot's npm broke      | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 227  | Header row uses the section gutter (`px-m`), so the wordmark lines up with headings       | fork        | yes      | fork             | fork          | fork                | no             | no         | yes     |
+| 228  | Rich-text body keeps a reading measure (`max-w-[40em]`) at full content width             | fork        | yes      | yes              | n/a           | n/a                 | no             | no         | yes     |
+| 229  | Contrast spec measures only painted text (clip-path inset); decorative flag on ancestor   | n/a         | yes      | n/a              | n/a           | n/a                 | fork           | yes        | fork    |
+| 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -6396,6 +5116,40 @@ gate that could see it.
 
 ---
 
+### Addendum, 2026-11-09: nixoncreativestudio, a static site with a custom Worker
+
+nixoncreativestudio applied the card on 2026-11-09 (nixoncreativestudio PRs #260 and #261),
+live-verified: a labelled test landed in D1 with `notified = 1` and Email Sending's activity
+log shows it Delivered. Three differences worth knowing for the next site of this shape:
+
+1. **The endpoint is NOT an Astro route.** The site builds `output: 'static'` and deploys
+   static assets plus a hand-written `src/worker.ts` (added to `dist/client/wrangler.json`
+   after the build, with `run_worker_first` limited to the paths that need code). A
+   `prerender = false` route switches the whole build to Astro's server layout
+   (`dist/server/wrangler.json`) and breaks that post-build step. So the handler lives in
+   `src/contact-endpoint.ts`, called from the Worker's `fetch` for `/api/contact/`, and
+   `/api/contact` + `/api/contact/` join `run_worker_first`. The pure lib and the migration
+   are still the canonical copies. Local D1 for this layout: `d1 execute --local -c
+dist/client/wrangler.json --file migrations/...`, because `migrations apply` cannot find
+   the migrations beside that generated config.
+2. **Email Sending on a root domain whose MX is Google Workspace.** Onboarding puts its
+   bounce MX, SPF and DKIM on `cf-bounce` / `cf-bounce._domainkey`, so Google keeps the apex
+   MX. Onboarding ALSO offers `_dmarc` `v=DMARC1; p=reject;`. The zone already had a
+   `p=quarantine` record with Cloudflare DMARC reports, and activation left that record alone
+   (verified against the authoritative nameserver afterwards). Check it on every onboarding:
+   two `_dmarc` records make receivers ignore DMARC entirely. Also check WHICH name was
+   onboarded: an `alerts.` subdomain was already onboarded in the account, and a `From` on the
+   bare root is refused until the root itself is onboarded.
+3. **A fallback delivery used to hide the primary failure.** With Web3Forms as the
+   server-side fallback, a row it delivered read `notified = 1` with `notify_error` null, the
+   same as an Email Sending delivery. PR #261 records `sent via web3forms; email failed:
+<reason>` and logs a warning. Generalise that into the starter's route when it next changes.
+   Separately, Email Sending's activity log can lag several minutes behind a send, so an empty
+   log right after a test is not a failure: read the D1 row first.
+
+This site's form has a dozen fields; a site-owned `src/lib/inquiry.ts` folds the extras into
+`message` as `Label: value` lines, the same approach as presacademy's `form-to-contact.ts`.
+
 ## Card 46: The share card was never in the brand's typeface (2026-09-13)
 
 **Canonical:** `scripts/lib/render-og.mjs`
@@ -6895,6 +5649,11 @@ happened yet.
 | heading carries a stega run               | the run lands inside `word` and renders | run stripped, halves clean             |
 | `(undefined, 'x')`                        | throws `TypeError`                      | `found: false`, `heading: ''`          |
 | miss                                      | `{found, before, word, after}`          | plus `heading`, the original untouched |
+
+**Superseded in part by card 200 (2026-10-27):** both matchers in the table above were bare
+substring searches, so `('TESTING', 'test')` was a hit that split one word across two
+typefaces. `splitHeadingAccent` now only takes a match with a non-letter, non-digit on both
+sides; case-insensitivity and first-occurrence-wins are unchanged.
 
 **The merge, and the two ways it could have changed the site.** Only two rows above are
 behaviour changes on a live page rather than fixes, and both were checked before the
@@ -9505,6 +8264,14 @@ times: a time of day needs the site's zone, never UTC, so pass it explicitly the
 **Status, 2026-10-17.** Starter: `yes` with this PR. Sites: `no`. Every live site in the matrix formats dates at build time
 (presacademy 16 files, stonesteps-50k 17, fbcm 8, reid-design-site 5, mas-monograms 5, nixoncreativestudio 3), so each one
 has the bug on a local build.
+
+**Status, 2026-11-20.** Every site `yes`, one PR each, each built under `TZ=America/New_York` and `TZ=UTC` with no date
+text differing: presacademy #185 (event times now in `site.timeZone`), stonesteps-50k #221 (race day label in
+`site.timeZone`; the helper had already arrived with card 193), fbcm #164 (privacy only; the Sunday labels run in the
+visitor's browser), reid-design-site #235, mas-monograms #184, nixoncreativestudio #427 (its local-noon parses were
+already day-safe; moved to the helper for one rule). Where a UTC build of the old `main` was compared, production output
+was unchanged. Lesson from the run: never `git stash` in a worktree to build a baseline; the stash stack is shared, and a
+failed stash let one agent pop another session's entry. Build the baseline in its own detached worktree.
 
 ## Card 99: scaffold markers stay out of PORTABLE files (2026-10-17)
 
@@ -12667,7 +11434,7 @@ again, or on a site that made the table under another number, changes nothing. U
 step is needed and `CONTACT_TO` decides. On Cloudflare Email Sending a new destination must also be verified in
 Cloudflare before mail reaches it.
 
-**Not ported:** Auburn's own form builder (`church-form.ts`, `/api/form/`, `FORM_RECIPIENTS`, the "Who forms can go
+**Not ported (since ported, generalised, by card 194):** Auburn's own form builder (`church-form.ts`, `/api/form/`, `FORM_RECIPIENTS`, the "Who forms can go
 to" list) and its "date" and "tick any that apply" question kinds stay in Auburn. They do not slot into the PORTABLE
 `custom-form-fields.ts` kinds list cleanly: Auburn adds them as separate schema types (`formDateQuestion`,
 `formTickQuestion`) read by `_type`, not as new `kind` values, with structured answers (an ISO date and its words,
@@ -12842,6 +11609,213 @@ and a 4px band along the bottom, both clipped inside; an outlined (waiting) ston
 `print-flecks.svg` copied to `public/studio-banner/`). fbcm and stonesteps-50k: the marked copies only, no look
 change.
 
+## Card 182: Instant text in rich text boxes, and one render per edit (2026-10-26)
+
+**Origin:** first-baptist-auburn, the deployed Studio: typing in a section's rich text box (Home, "Meet Pastor Jacob",
+Text) took 3 to 5 seconds to show in the preview, while a heading in the same section showed in about 0.2 s.
+
+**Cause.** `diffStringFields` stepped over every portable text array, so rich text only ever reached the page through
+the soft refresh (Sanity's query-visibility signal, the 1200 ms refresh floor and a ~0.9 s server render). The skip was
+there because marks, splits and merges move text between spans, and patching one span after that can show a sentence
+that never existed.
+
+**Fix.** `src/lib/preview-text-diff.ts` (PORTABLE) and its test. A block is diffed span by span when, with each span's
+`text` blanked, it is identical to its old self (style, list, level, markDefs, and the same spans in the same order with
+the same marks). Plain typing changes nothing else, so every span change is reported at its full path
+(`body[_key=="b"].children[_key=="s"].text`), which is exactly the path stega puts on that span's text node, and
+`applyTextChange` still writes only where the node reads exactly the old value. A split, merge, new mark, new link, style
+change, new block or any non-block item skips the block and is left to the refresh. No new request of any kind: it
+reuses the draft the frame already receives.
+
+**One render per edit.** Measured on the same Studio: one keystroke started three `/preview` renders 1.2 s apart (the
+refresh floor) and only the third, at about 3.4 s, was accepted. The first started on the instant-text bump, a second
+before Sanity could serve the edit to a query, so it read old data; the second was discarded because the autosave
+re-sent the same draft under a new `_rev` and that counted as an edit. `preview-refresh.ts` (PORTABLE) gains
+`onKnownChange` (bump the sequence, schedule nothing), which `VisualEditingOverlay.tsx` now uses for instant-text
+documents, so only the SSE `change` (query visibility) starts a render; `preview-text-diff.ts` gains `sameContent`,
+which `useInstantText.ts` uses to ignore a snapshot whose content did not change. A structural edit (a picture, a
+section added or moved) now shows one render after the SSE signal, and each edit costs one set of Sanity reads
+instead of three.
+
+**Proved:** unit tests (span change reported at its path; two changed spans; split, mark, style and link changes
+skipped; new blocks and non-block items skipped; a known change starts nothing, one keystroke costs one render started
+by the SSE change, a known change still discards an in-flight render; `sameContent` ignores `_rev`). Deployed check on first-baptist-auburn recorded on its site PR.
+
+**Applied:** starter (this card). Every site carrying `preview-text-diff.ts` and `preview-refresh.ts` needs the new
+copies (first-baptist-auburn, fbcm, mas-monograms-rebuild, presacademy, reid-design-site, stonesteps-50k), plus the
+two per-repo edits: `onKnownChange` in `VisualEditingOverlay.tsx` and the `sameContent` early return in
+`useInstantText.ts`.
+
+## Card 181: The preview navigator drops the trailing slash, so instant text works (2026-10-26)
+
+**Origin:** first-baptist-auburn (NateJ45/fbc-auburn#235). Measured on the deployed Auburn Studio: zero
+`pa:live-draft` messages while typing. With `trailingSlash: 'always'` the Presentation frame reports `/preview/`
+and `/preview/about/`, while `PreviewNavigator`'s row hrefs are `/preview` and `/preview/about`. No row ever
+matched, so no row lit up, `currentRow` stayed null and `LiveDraftBridge` (the Studio-to-frame keystroke channel
+behind instant text, cards 29-29d) never mounted. Every edit fell back to the listen path, 3 to 5 seconds.
+
+**Fix.** `src/sanity/components/PreviewNavigator.tsx` (not PORTABLE):
+`const current = toPreviewPath(params.preview).replace(/(.)\/+$/, '$1');` with a comment saying why. The `(.)`
+keeps a bare `/` intact. One line added to `.claude/rules/preview-stack.md` under the `useEditState` rule.
+
+**Who needs it:** any site with `trailingSlash: 'always'` and this navigator. A site without `trailingSlash`
+(fbcm) gets slashless frame paths, so the line is harmless there and optional. presacademy and reid-design-site
+set `'always'` and have the bug too (presacademy's navigator is older and splits the query by hand; port the
+same strip there).
+
+**Applied:** first-baptist-auburn (origin, #235), starter (this card), stonesteps-50k (#175;
+`.claude/rules/live-preview.md` carries the note), presacademy (#141, on its older `split('?')` line), reid-design-site
+(#186), fbcm (#126, harmless there; `docs/agent/preview.md` carries the note).
+
+## Card 182a: Presentation's mutation refreshes no longer start renders (2026-10-26)
+
+**Origin:** first-baptist-auburn, deployed Studio, checking card 182: one keystroke in a rich text box still started three
+`/preview` renders 1.2 s apart (at about 1.0, 2.2 and 3.4 s); the text itself showed in 0.34 s.
+
+**Cause.** `@sanity/visual-editing` calls the overlay's `refresh` handler with `source: 'mutation'` for every autosave,
+once at once and again 1000 ms later (its `Refresh` component), and `VisualEditingOverlay.tsx` answered each with
+`softRefresh()`. Both calls arrive before the edit is visible to a query, so each started a render of old data that the
+SSE `change` then made stale.
+
+**Fix.** `VisualEditingOverlay.tsx` (per repo): for `mutation`, call `onKnownChange` (marks a running render stale) and
+return `false`, which tells the library nothing was done; `manual` (the refresh button) still renders. The SSE
+`change` is the one trigger. Docs: `.claude/rules/preview-stack.md`.
+
+**Proved:** deployed check recorded on the first-baptist-auburn PR (renders per keystroke before and after).
+
+**Applied:** starter (this card). Every site with the preview overlay needs the same edit in `VisualEditingOverlay.tsx`
+(first-baptist-auburn, fbcm, mas-monograms-rebuild, presacademy, reid-design-site, stonesteps-50k). No PORTABLE file
+changes, so no sync-check ordering.
+
+## Card 183: Section moves, removals, copies and picture swaps show in the preview at once (2026-10-26)
+
+**Origin:** first-baptist-auburn, after card 182: typed text showed in about 0.2 s, but a structural edit (drag a
+section, remove one, duplicate one, pick a different picture) still waited for the Studio autosave (~1 s), Sanity's
+query visibility and a ~0.4 s `/preview` render before anything moved. First of three cards (184 renders from the
+Studio draft, 185 types directly on the page).
+
+**Why not Sanity's own mechanism.** Sanity's Astro guide reloads the page on every edit, and `useOptimistic` in
+`@sanity/visual-editing` re-renders a React tree from the optimistic document. This site's sections are server-rendered
+Astro, so there is no tree to re-render. The in-canvas drag still goes through Sanity: its optimistic patch reaches the
+frame through the actor, the same as any other edit, and this card moves the DOM to match.
+
+**Fix.** The frame already holds both snapshots of the draft (the local `pa:live-draft` channel and the optimistic
+actor, `useInstantText`), so the structural diff runs beside the text diff and costs no request.
+`src/lib/preview-structure.ts` (PORTABLE, with its test) decides what to do; `src/components/preview/overlay/instantStructure.ts`
+does it:
+
+- **Sections**, by the `_key` in each wrapper's `data-sanity` (`sectionEditAttr`): moved with `insertBefore` (the node
+  keeps its revealed classes and decoded images), hidden when removed, deep-cloned for a copy. A copy gets the NEW
+  item's `data-sanity`, so the morph matches it to the server's real section by key and only patches it, plus
+  `data-preview-clone`, which the morph's attribute sync drops once the server's copy lands. Its text still carries the
+  original's stega until then, so instant text skips every text node inside a clone.
+- **Pictures**: when an image field's `asset._ref` changes, every `<img>` (and `<picture>` source) inside that
+  section's wrapper that shows the old asset is pointed at the new one. The CDN file name comes from the ref
+  (`image-<id>-<w>x<h>-<ext>` is `<id>-<w>x<h>.<ext>`), the query (`w`, `q`, `auto`, `fit`) is kept, and a free height
+  is rescaled to the new aspect.
+
+**Safety, the instant-text contract.** A plan is made only when the array changed by moves, removals and copies of a
+section already on the page (deep-equal ignoring `_key`); one new item of any other kind, a key on the page twice (a
+synced section's group), or a keyless item, and nothing is touched. A copy is not made of a section holding an island,
+script, iframe, video or form. A picture is swapped only when the old asset appears once in that section and the
+section references no other document, and never onto a URL with a `rect` (a crop worked out for the old picture).
+Crop, hotspot, the surface cadence, dividers and heading ids wait for the refresh. A render that read the query index
+a version behind can still be accepted, so after each soft refresh the newest draft is re-planned against the page for
+up to three refreshes, and dropped as soon as the page agrees (the same idea as instant text's pending swaps). The
+scheduler is untouched: only the SSE `change` starts a render (card 182).
+
+**Proved:** unit tests (attribute parse and re-key; reorder, removal, duplicate with new nested keys, unknown insert,
+no-op, skipped section, synced group, keyless item, stale-render re-plan; image ref diff by `_key`, appear/disappear
+ignored; one-occurrence and no-reference guard; URL swap keeps the query, refuses `rect` and foreign hosts; srcset all
+or nothing; aspect height). Local `wrangler dev` of first-baptist-auburn `/preview/christmas/` (8 sections), drafts
+posted through the `pa:live-draft` channel, Playwright: reorder 103 ms, picture 6 ms, duplicate 112 ms, remove 11 ms
+after the message; before this card none of the four showed within 1.5 s. Requests during the four edits: 0 `/preview`
+renders, 0 Sanity API calls (1 CDN fetch, the new picture), the same as before. Then one real soft refresh (server HTML
+still in the OLD order, no copy, old picture): one `/preview` render, morphed in, and the order, the copy and the
+picture all held. Deployed check recorded on the Auburn site PR.
+
+**Applied:** starter (this card). Every site carrying instant text needs `preview-structure.ts` (+ test) and
+`overlay/instantStructure.ts` (first-baptist-auburn, fbcm, mas-monograms-rebuild, presacademy, reid-design-site,
+stonesteps-50k), plus three per-repo edits in `useInstantText.ts`: call `instantStructure().apply(previous, next)`
+after `notify` in `applyDocument`, call `instantStructure().afterRefresh(lastSeen.current)` first in the
+`SOFT_REFRESH_EVENT` handler, and skip text nodes inside `[data-preview-clone]` in `nodeIndex`. A site whose sections
+live in another array, or whose wrappers are not `sectionEditAttr` divs, passes its field name to
+`createInstantStructure` or gets no instant structure (missed, never wrong).
+
+## Card 184: The preview renders the Studio's own copy of the draft (2026-10-26)
+
+**Origin:** first-baptist-auburn, the deployed Studio after cards 181 to 183: typing showed in 0.34 s, moves, copies
+and picture swaps were instant (card 183), but any other structural edit (a new section, a toggle, a changed list, a
+new link) waited for the one server render, and that render could not start until Sanity could serve the edit: the
+Studio autosave (about 1 s of throttle), then the query index (the `/preview/live` SSE fires 0.9 to 1.5 s after the
+keystroke), then the render (done at about 1.4 s after the SSE).
+
+**Research (Sanity docs and the installed packages).** Presentation's loader live mode (`@sanity/core-loader`
+`enableLiveMode`, `@sanity/react-loader` `useLiveMode`, the `loader/query-listen` comlink messages) runs the frontend's
+registered query in the Studio. Read in sanity 6's `LiveQueries.js`: it FETCHES the query from the API on Live Content
+API events (`lastLiveEventId`, `tag: presentation-loader`) and "turbo-charges" the result with
+`applySourceDocuments`, rewriting leaf values from the Studio's local copy through the Content Source Map. So Sanity's
+own fast path is leaf values only (what our instant text already does) plus an API refetch for anything structural, and
+it hands JSON to a client-rendered frontend, which a server-rendered Astro preview does not have. `useOptimistic` is the
+same idea for app-side mutations. `defineLive` and sync tags are a cache-invalidation signal, not faster data. None of
+it removes the wait; rendering the Studio's own draft on the server does.
+
+**Fix.**
+
+- `src/lib/preview-posted-draft.ts` (PORTABLE, new, with tests): the request gate (`postedDraftRequestAllowed`: POST,
+  `x-preview-posted-draft: 1`, `application/json`, `Origin` equal to the site, `Sec-Fetch-Site` same-origin when sent,
+  `MAX_POSTED_DRAFT_BYTES` 512 KB), `parsePostedDraft` (exactly `{ document }`, a `drafts.` id), `readPostedDraft`,
+  `postedDraftMatchesPage` (the path's own `_id` and `_type`), and `withPostedDraftMappings`.
+- `src/lib/preview-live-draft.ts` (PORTABLE): `POSTED_DRAFT_HEADER`, `LOCAL_COVER_MS` (5 s), `parseChangeSignal`,
+  `localChannelCovers`.
+- `src/lib/cms-preview.ts` (per repo): `previewFetchPostedDraft(pageFilter, fields, params, draft, type)` runs
+  `{"id": <filter>[0]._id, "doc": $postedDraft<fields>}`: ONE request, the same count as before. GROQ dereferences
+  `_ref`s inside a parameter object like inside a stored document (checked against the live API), so pictures, synced
+  sections and picked pages resolve from the dataset as before; only the page's own fields come from the post.
+- Stega: the API's source map covers the dereferenced documents and leaves parameter values unmapped (checked:
+  `$['d']['title']` absent, `$['d']['s']['title']` mapped to `siteSettings`). `withPostedDraftMappings` walks the
+  result beside the draft (object keys, array items by `_key`) and maps a string only where the draft holds the same
+  string at that path, which is the mapping the API writes for a stored draft
+  (`$['pageBuilder'][?(@._key=='k')]['heading']`), then `stegaEncodeSourceMap` runs with the client's own filter
+  (`NON_STEGA_FIELDS` included). A renamed or computed value gets no stega rather than a guessed one; API mappings are
+  never overwritten. Click-to-edit and instant text keep working on a render from a posted draft.
+- `src/pages/preview/[...slug].astro` (per repo): `pageFilter` split out of `docQuery`; with `draftMode`,
+  `readPostedDraft` then `previewFetchPostedDraft`, falling back to the old `previewFetch` on null or an error.
+  `Cache-Control: no-store` unchanged.
+- `src/pages/preview/live.ts` (per repo): the `change` event's data is `{"id": "<documentId>"}` (id-shaped strings
+  only, else `{}`). Still `visibility: 'query'`, still signal-only.
+- `src/components/preview/VisualEditingOverlay.tsx` (per repo): a `message` listener keeps the newest local draft of
+  THIS page (`drafts.<pageId>`, `sameContent` ignores an autosave's new `_rev`) and calls the scheduler's `onChange`,
+  so the local channel starts the render (same 80 ms debounce, 1200 ms floor, single flight, stale discard; the tick is
+  deferred a task so instant text's `onKnownChange` bump for the same message can never land after the start). The
+  soft refresh POSTs that draft. While a local draft arrived within `LOCAL_COVER_MS`, the SSE `change` and the
+  `mutation` refresh about this page are ignored outright: even `onKnownChange` would discard the render that HAS the
+  edit. Other documents, an id-less event, a quiet channel and `document: null` go back to the SSE path.
+
+**Safety choices.** The posted body is the editor's own draft rendered back to the editor behind the same
+`isStudioPreview` cookie; the header plus JSON content type means no cross-site form can send it without a CORS
+preflight that is never answered (the page can render a Custom code block, so this matters). Only the page's own
+fields are trusted from it; everything referenced is read from the dataset. Alternative considered and rejected:
+evaluating the projection in the Worker with `groq-js` over the draft plus fetched references (no source map at all,
+and transitive references cost extra round trips). Alternative for later: a dedicated short `LOCAL_COVER_MS` if a slow
+autosave ever lets a redundant SSE render through (harmless, it renders the same words).
+
+**Proved:** unit tests (gate accepts only the same-origin JSON post and rejects form content types, a foreign Origin,
+cross-site, oversize; envelope and `drafts.` id; page match by id and type; identity mappings give the stored-draft
+stega for strings, keyed items moved by the projection, list items and portable text spans, skip computed and
+underscore values, never override an API mapping, do not mutate the input; `parseChangeSignal`; `localChannelCovers`
+for this page only and only while live). `npm run check`, `npm run test:unit` and `npm run build` green in the starter
+and first-baptist-auburn. Request count per edit: unchanged by construction (one page read per render, one render per
+edit, the SSE render for the same edit skipped). Timing from edit to structural change: to be recorded on the deployed
+Auburn Studio (the local `wrangler dev` run needs the token in `.dev.vars`, which a deny rule keeps out of worktrees).
+
+**Applied:** starter (this card), first-baptist-auburn (branch `port/card-184`). Every site with the preview stack and
+LiveDraftBridge (fbcm, mas-monograms-rebuild, presacademy, reid-design-site, stonesteps-50k) needs the two PORTABLE
+files plus the four per-repo edits above (`cms-preview.ts`, the preview route's fetch, `live.ts`'s `changeData`, the
+overlay's listener, POST and two `localChannelCovers` checks). A site whose preview route fetches more than one
+document by path needs the posted draft applied to the page document only. Site PRs wait for the starter merge
+(sync-check).
+
 ## Card 185: Type straight onto the page in the preview (2026-10-26)
 
 **Origin:** first-baptist-auburn, the "as close to Squarespace as possible, without more Sanity quota" goal for the
@@ -12922,3 +11896,1642 @@ and the card 184 overlay (fbcm, mas-monograms-rebuild, presacademy, reid-design-
 PORTABLE files plus the four per-repo edits above (`InlineText.tsx`, the resolver line, the two `underCaret` skips in
 `useInstantText.ts`, and the overlay's `heldForEdit` plus done listener). A site whose resolver is shaped differently
 only needs `InlineText` added to whatever it returns. Site PRs wait for the starter merge (sync-check).
+
+## Card 186: sync-check finds the starter from clients/, and the applied-to matrix is one table (2026-10-27)
+
+**Origin:** the Auburn-to-family port run (2026-10-27), housekeeping before cards 187 onward.
+
+**Problem 1: a silent self-check.** `scripts/sync-check.mjs` looked for the starter at `<site>/../ncs-astro-sanity-starter`
+and then fell back to its own repo root. On this PC the starter is at `Projects/internal/ncs-astro-sanity-starter` and a
+site is at `Projects/clients/<site>` or `Projects/clients/<group>/<site>`, so the sibling lookup never hit. Run from a
+site's own copy of the script, the fallback was the site itself: the output said `[self-check]` in small print and
+every marked file reported `SAME`, whatever the drift. Green, and it checked nothing.
+
+**Fix.** `sync-check.mjs` (PORTABLE) now resolves the starter in this order: `NCS_STARTER_DIR`; the site itself when
+its `package.json` name is `ncs-astro-sanity-starter` (so a starter worktree checks itself); a sibling folder; then
+each parent folder of the site, walking up, looking for `internal/ncs-astro-sanity-starter` or
+`ncs-astro-sanity-starter` (it must be a real starter, by `package.json` name); then the script's own repo. If the
+result is the site itself and the site is not the starter, the script exits 2 with a message naming
+`NCS_STARTER_DIR`, unless `--allow-self-check` is passed. `scripts/lib/sync-check-find-starter.test.mjs` covers the
+`clients/<site>` and `clients/<group>/<site>` layouts, the refused self-check, the flag, and the starter checking
+itself. `.claude/rules/library-of-record.md` documents the lookup.
+
+**Problem 2: PORTS.md repeated the matrix nine times.** Each sync session had pasted a fresh copy of the applied-to
+table, the copies disagreed (row 109 differed; rows 167 to 178 were in some copies only) and the file was 1.2 MB.
+
+**Fix.** One table under "## Applied-to matrix". Latest copy wins where copies differed; the reconciled rows and the
+method are in the note at the top of that section. Columns `wcp`, `2ndpreschicago` and `ncs-church-starter` (all
+retired) are gone, their history is in git. Columns `fbc-auburn` and `fbcm` are added and filled for every row from a
+read of each repo's `origin/main`. Rows 155, 157, 158, 159, 179, 180, 182, 182a, 183, 184, 185 and 186 are new. Every
+card section outside the matrix is unchanged (checked by comparing the line count of each `##` section before and
+after: only the matrix section differs). The file went from 1,225,367 to about 897,000 bytes.
+
+**Proved:** the new test file and the existing `sync-check-skip-dirs` test pass; run from the starter worktree,
+`sync-check` against `clients/first-baptist-auburn`, `clients/presacademy` and
+`clients/ReidDesignAstro/reid-design-site` now reports the starter as found in an ancestor folder and lists real
+drift instead of a false all-clear.
+
+**Applied:** starter (this card). `sync-check.mjs` is PORTABLE: every site copies the new version (a byte-identical
+copy; the site PRs in the Auburn port run do this). Until a site resyncs, its own old copy keeps the old fallback
+and should be run with `NCS_STARTER_DIR` set or from the starter (`node <starter>/scripts/sync-check.mjs <site>`).
+
+**Rollout (2026-10-27):** presacademy, reid-design-site, mas-monograms, nixoncreativestudio, stonesteps-50k, fbc-auburn and fbcm all took the new `sync-check.mjs` (fbcm added the `.ncs-starter` checkout to its CI first).
+
+## Card 187: Eleven small generic fixes from first-baptist-auburn (2026-10-27)
+
+**Origin:** first-baptist-auburn, the second of the Auburn-to-family port runs (inventory rows A8, A10, A38, A33, A18,
+A19, P2, S4, S5, G2, S12). Each is small and generic; none draws anything new on a site that does not opt in, except
+the header rule (A8), noted below.
+
+**What changed.**
+
+- **A38 `src/lib/cta-href.ts` (PORTABLE, new, with tests).** `ctaHref(cta, fallback)` resolves a `ctaBlock` to a path.
+  It used to live inside `CtaLink.astro`, so nothing else could ask where a button goes. It reads page routes from
+  `SINGLETON_LIVE_PATHS` (`nav-href.ts`), the same table the menus use, so a page type has one route. `CtaLink` now
+  calls it.
+- **A8 `cta-budget.ts` (PORTABLE).** `repeatsHeaderCta(href, header)`: a body button that goes to the page the header
+  button opens (while the header shows it) repeats it, so it draws secondary and does not spend the page's one accent
+  button; the accent passes to the next real step, or to nothing. `SectionRenderer` folds it into `drawsPrimary`.
+  This is the one visible change: a hero or closing band whose button goes where the header button goes (by default
+  both go to Contact) now draws outlined. A site that wants the old look points the header button elsewhere.
+- **A10 optional second header button.** Site settings > Navigation > "Second header button (optional)":
+  a label and a link (`headerSecondary`). `resolveSiteSettings` returns it as `null` until both halves are filled and
+  the link resolves, so the header and the phone menu draw it with one `&&` and an untouched site is byte-identical.
+  Drawn outlined (the secondary style), left of the header button on desktop and under it in the phone menu.
+- **A18 `src/lib/page-switches.ts` (PORTABLE, new, with tests).** "Show in the top menu" and "Show in the footer" on a
+  custom page were fetched (`getNavPages`) but never read. `mergePageSwitches` now appends a ticked page to the menu
+  (honoring "Where in the top menu": its own item, or under a Services or Resources dropdown when the menu has one)
+  and to the last footer column, never twice. `Header.astro` merges the menu. `Footer.astro` merges only when custom
+  footer columns are set; the built-in footer is bespoke markup with no column list to add to.
+- **A19 `src/lib/published-links.ts` (PORTABLE, new, with tests).** Rule plus helper: a hard-coded link to a page the
+  editor makes in the Studio carries `studio: '<slug>'` and is filtered through `linkableRows(rows, here, slugs, max)`
+  with `getAllPageSlugs()`, so a renamed, archived or unpublished page (or a CI build with no dataset) never leaves a
+  broken link, and the row after it takes its place. The starter has no such row yet; the where-next footer (card 191)
+  is the first consumer.
+- **P2 `src/lib/page-path.ts` (PORTABLE, new, with tests).** `publicPath()` strips `/preview` so anything that looks a
+  page up by its address behaves the same in the draft preview. `Header.astro` uses it, so Home's "active" state works
+  at `/preview/`.
+- **A33 `CopyEmailButton.astro`.** The React island and the Sonner `Toaster` are gone: one delegated click handler,
+  the icon turns into a tick, and a visually hidden live region says "Email address copied". React, the toast library
+  and its region no longer load on every page for one message. `ui/sonner.tsx` is left in place, unused.
+- **S4 one accent box and one subhead box per block.** `scriptAccentField()` (the older "Handwritten accent word")
+  now shows only on a block that already holds a word, on the four blocks that also have "Accent word in the heading"
+  (the hero has no twin, so it stays visible). `richTwin()` hides while empty, so only one "Subhead" box shows until
+  the in-canvas editor bolds a word. Hidden, never removed (rule 1): no stored value moves.
+- **S5 self-filling blocks.** The starter's `SELF_FILLING_SECTIONS` already listed its blocks; the rule is now written
+  at the list (add a block in the commit that adds it) and `authoring.test.ts` checks a fresh one of each raises no
+  "empty" finding.
+- **G2 search word breaks.** `{' '}` between the hero's two buttons and the closing band's two buttons (Pagefind read
+  "BookCall"), and the rule in `docs/agent/site-search.md`: decorative fact lines get `data-pagefind-ignore="all"`.
+  Flex rows, so nothing moves on screen.
+- **S12 `src/sanity/ownNewsletter.ts`.** One switch (`OWN_NEWSLETTER`, default true) hides every screen about the
+  website's own newsletter for a site whose list lives elsewhere: Home's card (`features.newsletter`), the Quick update
+  jobs, Content > Newsletter, the "+" menu, the Site Guide page and its field link. The schema type stays registered.
+  Extends card 163, which hid Home's card only.
+
+**Not done, and why.** Auburn's `give.ts` (the second header button repointed by one Church Trac field) is church
+wiring; the generic half is A10. Auburn's `OWN_NEWSLETTER_TOUR` has no starter tour, so only the constant exists.
+
+**Proved:** unit tests for each pure piece (`cta-budget`, `cta-href`, `page-switches`, `page-path`,
+`published-links`, `authoring`); `npm run typegen`, `npm run check`, `npm run test:unit` and `npm run build`;
+screenshots of the header at 375 and 1280 with and without the second button.
+
+**Applied:** starter (this card). first-baptist-auburn already runs the same ideas in its own files
+(`red-budget.ts`, `give.ts`, `ownNewsletter.ts`); its sync PR takes the PORTABLE copies. Other sites: the six PORTABLE
+files plus the per-site edits (`CtaLink`, `SectionRenderer`, `Header`, `Footer`, `MobileNav`, `CopyEmailButton`,
+`BaseLayout`, the schema fields and `siteSettings.ts`/`queries.ts`), in the Phase 2 rollout.
+
+**Rollout (2026-10-27):** Taken in part by most sites. fbc-auburn: whole. nixoncreativestudio: header rule skipped on purpose, rest n/a (no Sanity). Others: partial, the pieces their own layouts use.
+
+## Card 188: One scale, a shape class contract, metric-matched fallback fonts, and the board grammar as `hero: board` (2026-10-27)
+
+**Origin:** first-baptist-auburn (inventory rows A4, A5, A35, A6). Auburn's standardising pass (2026-10-24) found about
+a hundred distinct font sizes, five card radii and four section H2 sizes across its routes, and fixed it with one
+scale at the top of its brand stylesheet; its shape system made the church's phone photos read as one family; its
+re-audit (2026-10-26) cut title layout shift on five inner pages from about 0.05 to 0.002 with metric-matched fallback
+faces and set lining figures; and its board grammar gave every inner page one head, one ground and one left edge.
+Every family site gets the discipline here, styled in its own brand.
+
+**Fix.**
+
+- **The one scale (A4).** A `:root` block "The one scale" in `src/styles/globals.css`: text (`--fs-tag`, `-small`,
+  `-body`, `-lead`, `-button`, `-title`, `-title-sm`, `-numeral`), leading (`--lh-*`), `--figures`, corners
+  (`--radius-control`, `-card`, `-inner`, `-tag`, `-pill`), space (`--pad-card`, `--pad-panel`, `--gap-grid`,
+  `--gap-heading`), shadows (`--shadow-card`, `--shadow-raised`), the button measure (`--btn-height`,
+  `--btn-tracking`, `--tracking-label`) and the focus ring. The starter's values are the ones it already drew
+  (Tailwind's 12/14/16/18px, `rounded-sm` and `rounded-md` from `--radius`, its fluid spacing, the `.card-lift` hover
+  shadow), so naming them moved nothing. Tailwind's `--text-xs` to `--text-lg` now read the scale, the base heading
+  rule reads `--lh-heading`, and `.card-lift:hover` reads `--shadow-card` (its `.dark` twin became a token). The block
+  sits AFTER the palette's `:root` and `.dark` because `apply-brand` rewrites the first of each (found the hard way:
+  placed first, apply-brand failed on `--background`).
+- **Lining figures (A35).** `html { font-variant-numeric: var(--figures) }`, `normal` by default; a brand whose
+  display face has old-style figures sets `lining-nums tabular-nums` (Auburn does).
+- **Metric-matched fallback fonts (A35).** `scripts/font-fallback.mjs` and `scripts/lib/font-fallback.mjs` (PORTABLE,
+  new, tested; `npm run font-fallback`): reads the display font's Latin `.woff` from its `@fontsource` package with
+  `opentype.js` (already a dependency), computes capsize's frequency-weighted average width (capsize's latin table,
+  copied) and the hhea metrics, and writes `src/styles/font-fallbacks.css` with `"<Family> Fallback"` over Georgia
+  (Arial for a sans) and `"<Family> Fallback Times"` over Times New Roman. The local fonts' metrics are constants,
+  measured once from the Windows copies, so CI needs no system fonts. The starter now ships Libre Baskerville's
+  (115.97% / 83.64% / 23.28% over Georgia), named second in `fonts.display.familyValue` and `--font-display`. The test
+  reproduces Auburn's Young Serif numbers within 0.1% (Georgia) and 0.25% (Times).
+- **The shape contract (A5).** `src/styles/shapes.css` (PORTABLE, new): `.shape-step` (a picture in a card),
+  `.shape-gable` (a standalone picture: the brand's cut), `.shape-slab` / `--left` / `.shape-slab-host`,
+  `.shape-card` + `.shape-zoom`, `.shape-tile`, with Auburn's class names so its markup moves over unchanged. Geometry
+  and paint are tokens under `:where(:root)` (`--shape-feature-clip`, `--shape-feature-radius`, `--gable-pitch`,
+  `--shape-gable-polygon`, `--shape-slab`, `--shape-slab-inset`, `--shape-tile`, `--shape-zoom`); the defaults are
+  neutral (frames on the scale's corners, a muted slab and tile). Auburn's gable, red brick slab and pale tile become
+  its brand-layer token values. Class rules only, so a site that uses none renders as before.
+- **The board grammar (A6), opt-in.** `hero: board` joins the `layout` slot (rule 18: `site-layout.ts`, the schema
+  enum, the test). `Hero.astro` draws `src/components/board/BoardPageHead.astro` for any non-tall hero: eyebrow with
+  the brand marker (`BoardLabel.astro`), title (the hero's script accent words in `--board-accent`), subhead, buttons,
+  the photo beside the words in `.shape-gable` on the shared split's tracks (card 91); a tall home hero draws as
+  bleed. `layoutAttrs` puts `data-hero="board"` on `<html>` for this value only (the one hero whose grammar covers the
+  body), where `src/styles/board.css` draws the cadence's tinted bands on the page ground, and `SectionRenderer`
+  opens every section after the first with `BoardRule.astro` (not straight after a hero, not before a spacer) instead
+  of the cadence's divider. Brand knobs: `--board-marker` (a short primary bar; Auburn's three bricks),
+  `--board-marker-width/-height`, `--board-rule` (a hairline; `none` = Auburn's whitespace), `--board-rule-height`,
+  `--board-title-size`, `--board-accent`. Fixtures at the END of `/styleguide/layouts/` (a shot region placed earlier
+  moves the existing baselines): the board head (shot by the hero loop as `hero-board`, baselines generated in CI)
+  and an unshot shape-contract band.
+
+**Not ported, on purpose.** Auburn's brick title (StoneHeading), its Sunday times band, the stone icon beside a page
+title, its 88px title cap and phone-polish spacing rules: they are its brand, set through the tokens above or kept in
+its own layer. The board components and `board.css` are starter-owned (not PORTABLE): Auburn's versions draw its
+church pieces.
+
+**Proved:** `npm ci`, `npm run check` (0 errors), `npm run test:unit` (1690 + 163 pass, including the new
+`font-fallback` and board `site-layout` tests), `npm run build`. Parity against `origin/main`'s build: 17 of 19 pages
+PASS; the two DIFFs are intended (`styleguide/layouts` gains the board head and shapes fixtures;
+`styleguide/sections`' custom-code frame CSS names the new fallback faces in the display stack, which the frame does
+not define, so it still falls to Georgia). Pixels: `/`, `/about/`, `/contact/`, `/faq/`, `/journal/`, `/privacy/`,
+`/services/` and `/styleguide/` at 375 and 1280, full page, before against after: 0 pixels differ on all 16. The board
+variant (built with `hero: board`) shot at 320, 375 and 1280 on `/about/`, `/services/`, `/contact/`, `/` and
+`/styleguide/layouts/`: no horizontal overflow; `<html data-hero="board">`, one ground, rules between sections.
+`apply-brand` runs clean and is idempotent with the scale block in place.
+
+**Applied:** starter (this card). Every family site needs: the scale block (with its own values), `shapes.css` and
+the font-fallback scripts (PORTABLE), `npm run font-fallback` for its display font, and the `site-layout.ts` /
+schema change (PORTABLE, so site PRs wait for the starter merge). `hero: board` is offered per site; fbcm is the
+closest fit. first-baptist-auburn moves its gable, slab, tile and marker values into tokens over the PORTABLE files.
+
+**Rollout (2026-10-27):** fbcm: whole (arch shapes, Castoro fallbacks). reid, mas-monograms, stonesteps-50k, fbc-auburn: partial, each keeps its own fallback faces by hand. nixoncreativestudio: display fallback only (its body face is woff2-only, the next CLS lever). presacademy: skipped, already has its own fallbacks.
+
+## Card 189: "Photo behind the words": the photo hero, a short-facts card and a silent background video (2026-10-27)
+
+**Origin:** first-baptist-auburn (inventory rows A1, A2, A3). Auburn's Home opens on a full-width photograph with the
+welcome over it in white and its This Sunday card beside it (2026-10-23, `home/HomeHero.astro`); since 2026-10-26
+any page's opening banner can take the same treatment (`heroSection.heroStyle`, `PageHeroPhoto.astro`); and the
+hero can play a short silent clip over the photo, with a phone-sized copy (2026-10-25/26, `lib/hero-video.ts`).
+
+**Problem.** The starter's bleed hero already lays a photo under a scrim, but only as the site-wide hero shape, with no
+card beside the words, no clip, and no per-page choice: an event page could not open on a photo on a site whose hero
+is split, editorial or board. And nothing promised the white words stay readable on whatever photo an editor uploads.
+
+**Fix.**
+
+- **The style (A2).** `heroSection.heroStyle`: Standard (the default, `initialValue: 'standard'`) or "Photo behind
+  the words" (`'photo'`), in `NON_STEGA_FIELDS`. `Hero.astro` checks it first: `'photo'` with a background photo
+  draws `src/components/PhotoHero.astro`; anything else, or no photo, falls through to the hero exactly as before
+  (bleed, split, editorial, board), so no site moves until an editor picks it. Size Tall is the home shape (most of the
+  first screen), Short the inner-page shape. Buttons are the site's own `CtaLink` pair `onDark`, and the page's
+  accent budget (cards 158, 187) still decides the main one.
+- **The short-facts card (A1).** Auburn's This Sunday card made generic: `heroSection.glance` (shown only with the
+  photo style) holds a title, up to four short lines and a link, drawn as `.ph-card` on the site's card surface,
+  beside the words from 961px and under them on a phone. Empty means no card. Opening hours, the next date, a price
+  from: whatever the site's first screen should answer.
+- **The phone band (A1).** Under 961px the hero is a photo band (`--ph-band`, 44svh clamped 220 to 380px) with the
+  words starting on its darkened foot and the card after them; the two buttons stack full width under 521px.
+- **The contrast promise.** The shade is four tokens on `.ph-hero` (`--photo-scrim` = the brand's
+  `--color-accent-dark`, `--photo-scrim-text` 72%, `-deep` 88%, `-clear` 20%). The wide-screen shade holds the
+  text strength across the left 60% (the words keep the left 7/12 of the grid, card or not); the phone shade reaches
+  it 20px above where the words start. `src/lib/photo-hero.ts` + test (a unit gate) resolve the scrim to the brand's
+  hex in `globals.css` and fail unless white over a PURE WHITE photo under the text strength is 4.5:1 or better
+  (the starter: 6.48:1; the least passing strength is 62%), and check the shade uses the tokens only. axe cannot
+  judge text over an image (`contrast.spec.ts` counts and skips it), so the promise is held arithmetically.
+- **The background video (A3).** `backgroundVideo` and `backgroundVideoPhone` (files, .mp4 or .webm, photo style
+  only). `src/lib/hero-video.ts` (PORTABLE, tested): type and size checks (3 MB, 1 MB for the phone copy), the
+  fast-start check (reads the first 64 KB with one range request; warns when `mdat` comes before `moov`), the phone
+  pick (under 768px), and `heroVideoAllowed()` (no clip with reduced motion, Save-Data, 2G/3G, a measured downlink
+  under 1 Mbps, or print). `src/components/HeroVideo.astro` is rendered only when there is a clip, so other pages
+  carry no script: after `load` it builds a muted, looping, `preload="none"` video with the photo's `currentSrc` as
+  poster, under the shade at 0.99 opacity (the Windows overlay-plane trap), with a remembered Pause button (WCAG
+  2.2.2), off-screen pause and background-tab resume. The photo stays the LCP; the clip never blocks it.
+- **Wall and tests.** `/styleguide/photo-hero/home/` (tall, card, clip and phone copy) and `/styleguide/photo-hero/page/`
+  (short, no card): fixed data, noindex. `tests/photo-hero.spec.ts` (PORTABLE) answers the CDN with
+  `tests/visual/fixtures/layout-hero.jpg` and `hero-clip.mp4` (17 KB, made with ffmpeg, fast start) and checks the
+  frame, the card, reduced motion, poster, Pause, phone copy, slow link, 320px reflow and axe.
+
+**Files.** PORTABLE: `src/components/PhotoHero.astro`, `src/components/HeroVideo.astro`, `src/styles/photo-hero.css`,
+`src/lib/hero-video.ts` (+ test), `src/lib/photo-hero.ts` (+ test), `tests/photo-hero.spec.ts`. Starter-owned
+(merge by hand): `Hero.astro`, `SectionRenderer.astro`, `sections.ts` (`heroStyle`, `glance`, the two video fields,
+`heroVideoCheck`), `queries.ts` (the clips as url and mimeType, the card's link), `cms-preview.ts`, the wall page.
+Docs: `docs/agent/animation.md` "Photo hero video", `docs/agent/design-tokens.md` "The photo hero's shade".
+
+**Not ported, on purpose.** Auburn's This Sunday card (church facts; card 196's business facts can fill a glance card
+later), its town line, the "Stand-in photograph" label and the "Photo needed" hero note with a stock church clip
+(card 195's shot list covers pictures; a hero shot can be added per site), its name line, and its fixed 0.85/0.70
+navy shade (now the tokens). Auburn draws the hero on Home only through its board; the starter offers it on any page.
+
+**Proved:** `npm run typegen`, `npm run check` (0 errors), `npm run test:unit` (1781 + 166 pass, including the new
+`hero-video` and `photo-hero` tests), `npm run build` (CSP: 11 inline scripts, 706 bytes, unchanged; the clip's
+script is a bundled module from 'self'). Parity against card 188's build: 18 of 19 pages PASS, inline CSS checksums
+included (the purge drops every `.ph-` rule where unused); the one DIFF is `styleguide/sections`' build-time ICS
+timestamp, not this card. Full Playwright suite: 181 pass, the 9 new `photo-hero.spec.ts` among them. Screenshots at
+375 and 1280: the standard hero (unchanged), the tall photo hero with its card (still, the clip's poster), the same
+with the clip playing under the shade and the Pause button, and the short inner-page shape; no horizontal overflow.
+No new block type, so the heroSection thumbnail stays as shot.
+
+**Applied:** starter (this card). Sites take the PORTABLE files plus the schema, query and `Hero.astro` branch. A
+site that never picks the style renders as before. fbcm is the natural first user (a home photo hero with service
+times in the card); stonesteps-50k (race-day card: date, distance, entry link) and presacademy (open-house card) next.
+first-baptist-auburn's sync PR moves Home and `PageHeroPhoto` onto `PhotoHero.astro` with its This Sunday card as
+the glance slot's church filling, and renames its `hb-` hero classes to `ph-`.
+
+**Rollout (2026-10-27):** reid-design-site, stonesteps-50k and fbcm: opt-in, home page left on its existing hero. fbc-auburn: partial (own hero forks). presacademy and mas-monograms: skipped (own home layout). nixoncreativestudio: n/a.
+
+## Card 194: The form builder: forms an editor writes, a Form block, `/api/form/` and D1 submissions (2026-10-27)
+
+**Origin:** first-baptist-auburn (its form builder, 2026-10-18, and the date and "tick any that apply" questions,
+2026-10-26). Card 174 ported only the recipient addresses and said the builder was not ported; this card ports it,
+generalised: `church-form` becomes `site-form`, the "prayer" mode becomes "private", and no schema title or visitor
+line names a church.
+
+**Canonical:** PORTABLE `src/lib/site-form.ts`, `src/lib/site-form.test.ts`, `src/lib/site-form-fixtures.ts` (new);
+the already-PORTABLE `src/lib/studio-messages.ts` (+ test), `src/lib/cms-preview.ts` and `src/lib/studio-icons.ts`
+(changed, below). Non-marked, per site: `src/sanity/schemaTypes/form.ts` (the `form` document and the
+`formRecipients` Site settings field), `src/sanity/schemaTypes/formQuestionMore.ts` (`formDateQuestion`,
+`formTickQuestion`), `src/sanity/components/FormRecipientInput.tsx`, the `formSection` block in `sections.ts`,
+`src/components/sections/FormSection.astro`, `src/pages/api/form.ts`, `migrations/0005_form_submissions.sql`, and the
+wiring (schema index, desk structure "Content > Forms", `queries.ts` arm, `pageBuilder.types.ts`, `sectionCadence.ts`
+CONTENT, SectionRenderer branch, the `/styleguide/sections/` fixture and `public/section-thumbnails/formSection.jpg`).
+Docs: OPERATIONS.md ("Forms: the form builder"), `docs/agent/deployment.md`, `docs/agent/page-architecture.md`,
+`docs/claude/routes.md`.
+
+**What it does.**
+
+- **Content > Forms**: a form's name, a sentence above it, up to 12 questions (the shared six `formQuestion` kinds,
+  plus "A date" with "Only from today on", and "Tick any that apply" with 2 to 12 choices), who receives it (a code
+  from Site settings > Forms > Who forms can go to, `office` by default), name and email on or off, "send without my
+  name", the button words and the thank-you line. "Private" forms carry a Studio warning.
+- **The Form block** (`formSection`, insert group "Sign-ups") picks one form. It draws with the shared tokens (the
+  RsvpForm defaults, rule 17), asks `GET /api/form/` first and shows "please use the contact page" until mail can reach
+  a person. Errors show under each field with `aria-invalid`, and focus goes to the first. `?topic=<word>&about=<text>`
+  prefills the first matching list (a "pick one", else a "tick any") and the first paragraph box: the Contact form's
+  card 156 convention, now on every built form (row F4; the Contact form already had it).
+- **`/api/form/`**: body cap 64 KB (413), honeypot and timing check (silent 200), ten sends per visitor per 15
+  minutes per isolate (429 + Retry-After, `FailureLimiter` from card 122), the PUBLISHED form loaded by id (drafts
+  refused; `fixture-*` only with `MAIL_TEST_FIXTURES=1`), every answer checked against that form's questions on the
+  server (choices on the list, real dates, not before today on `site.timeZone`, 2,000 per answer, 12,000 in all),
+  Turnstile when set, then STORE in `form_submissions`, then email (D1 address from card 174, then the
+  `FORM_RECIPIENTS` secret, then `office`, then `CONTACT_TO`; Web3Forms as the fallback). A private form's name,
+  email and words are wiped from D1 once its email is accepted. Nothing is ever written to the dataset.
+- **Messages** (card 117) already listed `form_submissions`; `studio-messages.ts` now treats `mode = 'private'` like
+  `'prayer'` (no name, email or words read or shown), titled "Private message". `'prayer'` rows read as before.
+- The recipient panel (card 174) lists each `formRecipients` code beside the Contact form, and its route now passes the
+  `FORM_RECIPIENTS` secret's codes as fallbacks.
+- Rule 8b: `mode` and `recipient` joined `NON_STEGA_FIELDS`; `site-form.ts` also strips markers from every value
+  it compares.
+
+**Migration numbering.** The starter's D1 files are 0001 contact, 0002 message status, 0003 mail, 0004 form
+recipients, so the submissions table is **0005** here. FBC Auburn made the same table as `0002_form_submissions.sql`
+(its 0003 to 0005 are message status, mail and recipients). Both files are `CREATE TABLE IF NOT EXISTS` with the same
+columns, and `site-form.test.ts` accepts any `NNNN_form_submissions.sql` carrying the DDL. A site with Auburn's
+numbering keeps its file and does not add 0005 (or adds it: D1 runs it once as a no-op). A site taking this card
+fresh adds the table under its own next free number.
+
+**Switching it on.** The email backbone (card 127), then `npx wrangler d1 migrations apply <site>-contact --remote`.
+Optional: `FORM_RECIPIENTS` secret, Turnstile keys. With no migration the endpoint still emails (the store is skipped
+and logged).
+
+**Verified (2026-10-27):** `npm run typegen`, `npm run check`, `npm run build`, `npm run test:unit` (1,723 + 158 pass;
+31 new site-form tests, 1 new studio-messages test). `npm run preview` with a local D1 (all five migrations applied)
+and `MAIL_TEST_FIXTURES=1`: a good sign-up 200 and stored with its tick list and date in words; a bad one 422 with
+five field errors; a private one 200, emailed, then stored with name, email and answers NULL and `cleared = 1`;
+honeypot 200 and not stored; unknown form 404; a 70 KB body 413; malformed JSON 400; PUT 405; the eleventh send
+in the window 429. Both emails read correctly in the local mail folder. The block at 375 and 1280 px: no sideways
+scroll, the errors under their fields, and `?topic=setting-up&about=the%20fair` prefilled the list and the box.
+
+**Applied:** starter (this card). first-baptist-auburn: origin (`partial`: its `church-form.ts`, `FormBlock.astro`
+and `/api/form/` are the church versions; taking this card means swapping them for the marked files, keeping its own
+block for the Church Trac and phone lines, and its `0002` migration).
+
+**Who should take it.** Any site whose client wants more than one form (sign-ups, bookings, volunteer lists). Taking
+it: the three marked files plus the changed marked files, the schema, block, endpoint and wiring above, the migration
+under the site's next number, `npm run typegen`, a styleguide fixture and `npm run thumbnails`.
+---
+
+**Rollout (2026-10-27):** presacademy, reid-design-site, mas-monograms: partial (submissions and messages only). fbc-auburn: partial (reconciled with its own forms). stonesteps-50k and fbcm: skipped. nixoncreativestudio: n/a.
+
+## Card 195: Client notes, the pre-launch review layer (2026-10-27)
+
+**Origin:** First Baptist Auburn's "For Jacob" notes pill and shot list (inventory rows A36 and A37), generalised in the
+Auburn-to-family port run.
+
+**Problem.** Every new site waits on its client for wording, facts and photos, and the asking happens in email threads
+that lose track of which page needs what. Auburn built a review layer on the site itself and it worked, but it was
+named for one pastor, wrote church nouns into its copy, and shipped a Facebook-photo stand-in rule and a set of stock
+church photos with it.
+
+**What it is.** Three parts and one switch (`docs/agent/client-notes.md`): a notes pill per page
+(`ClientNotes.astro`, notes in `src/data/client-notes.ts`), yellow highlighting of `[Client: ...]`,
+`[Placeholder: ...]` and `[Photo: ...]` text wherever it sits in the page, and "Photo needed" boxes over empty or
+stand-in pictures (`ShotRequest.astro`, shots in `src/data/shot-list.ts`, wired into the Image and text block and
+the journal card). The client's name (`CLIENT_NAME`) and the marker words (`MARKERS`) are settings, not code.
+
+**Safe by default.** `CLIENT_NOTES_ON` ships `false`, so a site that does not opt in changes nothing (no markup, no
+script). When on, the layer also needs `site.url` to be a pre-launch address (`localhost`, `*.workers.dev`,
+`*.pages.dev`, `*.test`, `example.com`); the day `site.ts` takes the real domain it goes quiet, and
+`src/lib/client-notes.test.ts` fails until the switch is turned off, which blocks `deploy.yml` (it runs the unit tests
+first). Pill and boxes carry `data-pagefind-ignore`, the highlight is added in the browser after the search index is
+built, the pill does not print and the highlight drops to plain text on paper.
+
+**Files.** PORTABLE: `src/lib/client-notes.ts` (pure rules, guard), `src/components/ClientNotes.astro`,
+`src/components/ShotRequest.astro`, `src/styles/client-notes.css`. Per site, safe to edit: `src/data/client-notes.ts`, `src/data/shot-list.ts`.
+Tests: `src/lib/client-notes.test.ts`, `src/lib/shot-list.test.ts`.
+
+**Differences from Auburn.** Auburn keeps its own names (`PRE_LAUNCH_NOTES`, `ForJacob.astro`, `[Jacob: ...]`) and its
+Facebook stand-in rule until its sync PR renames them to this shape (add `'Jacob'` to `MARKERS`, widen
+`STAND_IN_FILE`). The starter drops the example video and the hero-specific helpers (Auburn's card 189 owns those) and
+ships no stock photos. Page lookups use `publicPath()` from card 187 (`lib/page-path.ts`).
+
+**Proved:** unit tests for the guard, paths, markers and shot rules; build with the switch off (no layer markup in the
+output) and with it on (pill, highlight and boxes), screenshots at 375 and 1280.
+
+**Applied:** starter (this card). Sites: turn it on only while a client is reviewing; Auburn's sync PR adopts the
+renamed files.
+
+**Rollout (2026-10-27):** stonesteps-50k: taken, switched off. fbc-auburn: pill kept as a fork. Every other live site: skipped (all live). nixoncreativestudio: n/a.
+
+## Card 192: The flow layer, opt-in as `layout.motion` (2026-10-27)
+
+**Origin:** first-baptist-auburn (inventory rows M1, M2). Auburn's flow layer (2026-10-24, tuned by its 2026-10-25
+audit to "gentle and quick"): headings rise line by line out of a mask, everything else fades up as it arrives,
+photos settle from a slight zoom and drift inside their frames, pages lift and rise between clicks, and every page
+but Home and the 404 gets one short 200ms fade. Built with no library: one IntersectionObserver, CSS keyframes and
+scroll timelines. Card 155 listed `flow-split` as not ported; it is now.
+
+**Fix.**
+
+- **A fifth layout slot, `motion`** (rule 18: `site-layout.ts`, the schema enum, `apply-brand`, the gate test):
+  `reveal` (default: today's reveals and cross-fade, no attribute, no script), `flow` (full on pages that pass
+  `flow="full"` to BaseLayout, so `<main data-flow-full>`: Home and the 404; calm elsewhere; page lift and rise),
+  `fade` (calm everywhere) and `none` (the head script never adds `html.motion`; hero stagger, slideshow zoom and
+  page cross-fade off). `layoutAttrs` emits `data-motion` for the three non-defaults; `hasFlow()` decides whether
+  BaseLayout renders `src/components/FlowMotion.astro`, the only thing that loads the script.
+- **PORTABLE, new:** `src/scripts/flow.ts`, `src/styles/flow.css` (imported by `globals.css`, every rule keyed on
+  `html[data-motion]` or a script-added class), `src/lib/flow-split.ts` + test, `FlowMotion.astro`,
+  `tests/flow-motion.spec.ts`.
+- **Motion tokens** in the one scale (card 188): `--motion-ease`, `--motion-fade`/`-distance`/`--motion-stagger-calm`,
+  `--motion-rise`/`-distance`/`--motion-stagger`, `--motion-line`/`-line-stagger`, `--motion-photo`/`-zoom`,
+  `--motion-side`/`-distance`, `--motion-page-out`/`-in`/`-distance`; the script reads the durations.
+- **Safety rules kept from Auburn:** hidden states are first frames of paused animations on script-added classes (JS
+  off, a failed script, reduced motion: nothing hidden); the first screen shows as it is at every width; transforms
+  and opacity only; splits only on real fonts and only if the height is unchanged; 600ms font cap; units land and
+  shed their classes; focus lands a unit at once; live preview never splits; print drops `html.motion`
+  (`print.css` rests units and masks; `print.spec.ts` probes `.flow` units when the layer is armed).
+- **Hooks for a site's motif:** `.flow-go` and `--flow-delay` on a starting unit, `data-flow-ms`, `data-flow="off" |
+"lines" | "side"`, `data-flow-item`, and `addFlowExtension(fn)`. `docs/agent/animation.md`, "The flow layer".
+- **Motion wall:** `/styleguide/motion/full/` and `/fade/` override the motion per page (BaseLayout `motion` prop), so
+  the spec runs on any build.
+
+**Not ported, on purpose.** Auburn's brick laying (titles, sill, markers), footer verse slide, building-sketch
+draw-in, Home hero scroll drift, This Sunday card slide and magnetic buttons (branding; the hooks above carry them);
+the desktop first-screen hold on full pages (the starter Hero has its own load stagger, and LCP stays untouched).
+
+**Proved:** `npm run check` (0 errors), `npm run test:unit` (1772 + 166 pass), `npm run build` (default: Home and
+inner pages load no flow script and carry no `data-motion`; the wall loads `FlowMotion`). `flow-motion.spec.ts` 9/9;
+native-scroll, print, reduced-motion, smoke, a11y green on both the default build and a local `motion: flow` build.
+Home, Playwright, 3 loads each, walking the whole page (LCP ms; CLS): default 1280 LCP 76-124, CLS 0.0003-0.0074;
+`flow` 1280 LCP 72-84, CLS 0.0003-0.0071; default 375 LCP 60-76, CLS 0.0010-0.0013; `flow` 375 LCP 60-96, CLS
+0.0010-0.0013. The remaining shift is the existing font swap in the hero and header (present under reduced motion
+too); shift caused inside `<main>` by the layer: 0 on the wall. Settled screenshots at 375 and 1280 of `/`, `/about/`
+and the wall: no horizontal overflow, no unit left armed.
+
+**Found on CI, fixed with this card (card 188's fallback fonts).** The CLS test failed on Linux runners only: the
+wall's first-screen h1 moved up 3px (CLS 0.0002 to 0.0016) about 100ms in, before the layer does anything. Linux has
+no Georgia or Times, so the display font fell back to plain serif, unscaled, and jumped when Libre Baskerville
+arrived. Reproduced on Windows with reduced motion (no layer) by blocking the Georgia face and drawing the h1 in
+unscaled Times: the same 229.8 to 226.8 move. `scripts/lib/font-fallback.mjs` now lists the metric twins after
+Times (`Liberation Serif`, `Tinos`) and Arial (`Liberation Sans`, `Arimo`), so Linux and ChromeOS get the scaled
+face too. The spec now prints each counted shift's node and rects when it fails.
+
+**Applied:** starter (this card). Sites take the PORTABLE files and `site-layout.ts` after the starter merges and
+pick a motion in their own character (`reveal` stays the safe default). first-baptist-auburn's sync PR moves onto the
+PORTABLE files and keeps its bricks, verse, sketch and hero drift as `addFlowExtension` / CSS hooks.
+
+**Rollout (2026-10-27):** fbcm: taken (reveal left as the default motion). fbc-auburn: its flow layer stays a fork. presacademy, reid-design-site, mas-monograms, stonesteps-50k: skipped. nixoncreativestudio: skipped, it has its own smooth-scroll and WebGL motion.
+
+## Card 191: Wayfinding: where-next rows, phone menu groups, a compact footer and a phone action bar (2026-10-27)
+
+**Origin:** first-baptist-auburn (inventory rows A11 to A14): `WhereNext.astro`, the grouped `MobileNav.astro`, the
+compact `Footer.astro` and `church/SundayBar.astro`, generalised in the Auburn-to-family port run.
+
+**Problem.** Pages ended at a dead end, the phone menu was one long list once a site passed eight pages, the footer
+was two screens tall on a phone, and the one thing a phone visitor came to do (book, visit, call) scrolled away with
+the page heading. Auburn fixed all four, but with its own routes typed into the component, church facts in the bar
+and its brand colours in the CSS.
+
+**What it is.** Four Site settings pieces (Navigation group), resolved by one pure file, `src/lib/wayfinding.ts`:
+
+- **Where next rows** (`whereNext`, `WhereNext.astro`): up to five links with a small note; the footer opens with the
+  first three that are not the page you are on (`page-path.ts`), and a row that names a Studio page (a picked page,
+  or a typed one-segment address no site route serves, per `reservedSlugs.ts`) shows only while that page is
+  published (`published-links.ts`, card 187). Big display-font rows, a fill sweep in `--primary`, hidden on a page
+  whose `<main>` holds a `[data-final-cta]` (one closing device per page).
+- **Phone menu groups** (`phoneMenuGroups`, `MobileNav.astro`): named groups of links; the drawer goes full width and
+  the links become big display-font rows under each group's name. Still the card 157 `<dialog>` (focus trap, Escape,
+  focus return); each group name is an `h2` that labels its `ul`; the current page is `aria-current="page"`; the
+  header button's page is not listed again. Desktop nav is untouched (rule 4).
+- **Footer style** (`footerStyle`: Columns or Compact, in `NON_STEGA_FIELDS`): compact puts the logo, tagline and the
+  second header button (card 187) in one brand row on top, packs the link groups two by two on phones with Get in
+  touch across the width, hides empty groups and drops the logo block at the foot.
+- **Phone action bar** (`actionBars`, `ActionBar.astro`): one short line and one button, picked for a page or for
+  every page (a page's own bar wins; a bar whose button points at the page you are on is not drawn). Phones only;
+  shows once `main [data-action-bar-anchor]` (else the `h1`) has scrolled away, hides while the footer is on screen,
+  pads for the safe-area inset, sets `html[data-action-bar-on]` so `scroll-padding-bottom` keeps focus clear of it and
+  lifts BackToTop and the journal's CTA chip above it. Inside `<footer>`, so it is in the contentinfo landmark.
+
+**Safe by default.** Every field is empty or unset on an untouched site, and Footer renders `WhereNext` and
+`ActionBar` only when they have something to draw (a rendered-but-empty `ActionBar` still shipped its script; caught by
+parity). Parity: 19/19 pages unchanged against the `origin/main` build (`styleguide/sections` differs only by its ICS
+`DTSTAMP` when the two builds straddle a minute).
+
+**Files.** PORTABLE: `src/lib/wayfinding.ts`, `src/lib/wayfinding.test.ts`. Per site, restyle freely:
+`src/components/WhereNext.astro`, `src/components/ActionBar.astro`. Edited: `MobileNav.astro`, `Header.astro`,
+`Footer.astro`, `globals.css` ("Phone menu groups", "Compact footer"), `siteSettings.ts` schema, `queries.ts`
+projection, `siteSettings.ts` types, `cms-preview.ts`. Fixture `/styleguide/wayfinding/`, spec
+`tests/wayfinding.spec.ts`.
+
+**Differences from Auburn.** Auburn's rows and bars are hard-coded tables (`ROWS`, `BARS`) and its bar line is the
+Sunday times from Church facts; here both are Site settings, and the bar's line is plain text until card 196 (business
+facts) gives it a derived one. Auburn's groups are its header dropdowns; here they are a separate phone-only list, so
+the desktop menu can stay flat. Auburn's sync PR can keep its church bar and move its rows into Site settings.
+
+**Proved:** 7 unit tests; `tests/wayfinding.spec.ts` (7, chromium: groups and axe in the open dialog, published-only
+rows, 2x2 phone footer, bar timing, bottom edge, 44px button and axe, never on desktop, 320px, a real route carries
+none of it); full Playwright suite green; screenshots at 375 (menu, footer, bar), 768 (menu) and 1280 (footer).
+
+**Applied:** starter (this card). Sites: opt in per site in the rollout; fbcm takes the church shape (groups, Sunday
+bar), the others a bar where there is one clear action (book, shop, register).
+
+**Rollout (2026-10-27):** Partial everywhere it applies: where-next rows, menu groups, action bar or Sunday bar, each only where the site has the matching fields. mas-monograms wrote its action bar settings under the write protocol. reid-design-site left the new fields empty for the client to fill. fbc-auburn keeps its own tables (needs a dataset write). nixoncreativestudio: n/a.
+
+## Card 193: Seven more builder blocks: contact card, progress bar, newsletter, calendar buttons, icon cards, steps on a path and a hub (2026-10-27)
+
+**Origin:** first-baptist-auburn (inventory rows A20, A21, A22, A25, A27, A28, A29). Card 173 ported the generic half of
+Auburn's block library; these seven were left because they leaned on Auburn's church facts, its stone icons and its
+brick art. They are the same blocks with the church nouns taken out, the pictures on card 188's shape classes and
+the numbers and links derived (rule 15).
+
+**Fix.** Seven blocks in `src/sanity/schemaTypes/builderSections.ts`, drawn by `src/components/builder-blocks/`
+(`BuilderBlock.astro` picks one) with `src/styles/builder-blocks-more.css`, types in `builderBlocks.types.ts`, and the
+logic in `src/lib/builder-blocks.ts` (tested in `builder-blocks.test.ts`). No colour field (rule 9); every block has
+`look` (the hub offers Standard and Quiet only), a fixture on `/styleguide/sections/`, a thumbnail and a place in the
+"+ Add item" menu (Basics, a new "Contact and updates" group, "Events and notices").
+
+- **Contact details** (`contactCardSection`, A25). Phone, email, address with a directions link, opening hours, a
+  column each. The phone and email default to Site settings and can be overridden on the block; "Lead with big Call and
+  Email buttons" puts two 56px buttons (`tel:` and `mailto:` through `CtaLink`) above the details, and Call is the
+  page's one accent button when the renderer hands it that (the accent predicate in `SectionRenderer.astro`). Self-
+  filling (in `SELF_FILLING_SECTIONS`). Auburn's version read the church facts and offered Text; the starter has no
+  facts store yet (card 196), so address and hours are typed on the block.
+- **Progress toward a goal** (`progressSection`, A27). Goal and so-far typed; percent, "to go", the as-of line and
+  the 20-step bar are derived (`progressState`, `asOfLabel`). Dollars or a plain count (`unit`, a NON_STEGA field).
+  One `role="progressbar"` with a spoken value. Auburn's stepping stones are plain steps here.
+- **Newsletter sign-up** (`newsletterSection`, A29). The card 127 backbone: the same `NewsletterSignup` island as the
+  footer, reading Site settings > Newsletter signup once. If the box is off, a typed sign-up page shows as a button, which
+  is also the route for a site whose list lives elsewhere (`OWN_NEWSLETTER = false`, cards 163 and 187: the Studio's own
+  newsletter screens hide, the block still works). Neither: it draws nothing.
+- **Add our calendar** (`calendarSubscribeSection` and `SubscribeButtons.astro`, A28). One typed feed (https, webcal,
+  or a path on this site such as a card 158 calendar file) becomes Google, Apple and Outlook subscribe links
+  (`subscribeLinks`, `feedAddress`; an `http` or `javascript:` address is refused). The starter publishes no site-wide
+  feed; a site with one (Auburn's Church Trac feed) points the block at it. `lib/ics.ts` supplies the files a `/`
+  path points to.
+- **Cards with icons** (`iconCardsSection`, A20). Open cards, three across, the icon the hero; a card can show a photo
+  instead (in `.shape-step`). **The icon set is per site:** `src/lib/block-icons.ts` ships 17 neutral line icons
+  (24px grid, `currentColor`), `BlockIcon.astro` draws them, the field is always named `icon`. A site with its own art
+  (Auburn's stones) replaces the list and, if the art is image files, the one component: `docs/agent/block-icons.md`.
+- **Steps on a path** (`stepsRailSection`, A21). Numbered steps joined by a dashed connector, an icon each, the first
+  step optionally on a card, a closing line and button. Kept SEPARATE from `processSection` on purpose: that block draws
+  the shared Process steps from their own collection (one list for the whole site, with illustrations); this one holds
+  its steps in the block, so any page can show a short path with nothing to maintain elsewhere. Extending
+  `processSection` with a rail style could not have held per-page steps.
+- **Groups of cards with an index** (`hubSection`, A22; Auburn's "Find your place"). Every group shows at once, a sticky
+  index jumps to one and a tiny script marks the group in view (`aria-current`); chips on a phone. Cards take
+  `.shape-step` or `.shape-tile` (card 188), the whole card is its link, every group and card has an anchor
+  (`hubIds`). "When" and "Where" are typed text here (Auburn derived them from church facts), and Auburn's forced "Ask
+  about" action is dropped: a card with no link is not a link.
+
+**Rules kept.** Rule 8b: `unit` joins `NON_STEGA_FIELDS` (`icon` was already there). Rule 15: percent, remaining,
+links, anchors, directions and the call and mail links are derived. Self-filling: contact card and newsletter. Setting
+keys: `unit`, `callButtons`, `firstStepCard`. Titles sit one heading level under the block's heading and move up when
+there is none.
+
+**Proved:** `npm run typegen`, `npm run check`, `npm run test:unit` (new tests: `telHref`, progress, feed addresses,
+subscribe links, hub ids; the authoring test now covers seven more fixtures and thumbnails), build, screenshots of the
+sections wall at 375 and 1280, axe and a 320px reflow sweep on the seven blocks.
+
+**Adopting it in a site.** Copy `src/components/builder-blocks/{ContactCard,Progress,Newsletter,CalendarSubscribe,
+IconCards,StepsRail,Hub}Block.astro`, `SubscribeButtons.astro`, `BlockIcon.astro`, `src/styles/builder-blocks-more.css`,
+`src/lib/block-icons.ts`, the additions to `builder-blocks.ts` (+ test), and `docs/agent/block-icons.md`. Hand-merge:
+the seven schemas and the insert groups in `builderSections.ts`; the types and the `BUILDER_BLOCK_TYPES` entries; the
+arms in `queries.ts`; `LOOKS_BY_TYPE`; `CONTENT_TYPES`; `NON_STEGA_FIELDS` (`unit`); the accent predicate in
+`SectionRenderer.astro`; `SELF_FILLING_SECTIONS` and `extraSettingKeys`; the `import` of the new stylesheet and the
+branches in `BuilderBlock.astro`; the fixtures. Swap the icon list for the site's own. A church site (fbcm, Auburn)
+keeps its church versions where they read the church facts, and takes `hubSection` and `stepsRailSection` only if it
+wants the generic ones.
+
+**Status, 2026-10-27.** Starter `yes`. Sites not applied yet (the per-site rollout follows the last starter card).
+
+**Rollout (2026-10-27):** fbcm and stonesteps-50k: six of seven blocks. presacademy, reid-design-site, mas-monograms: skipped (no builder kit, card 173). fbc-auburn and nixoncreativestudio: n/a.
+
+## Card 190: Every main page a page builder: Contact, Privacy and Journal (2026-10-27)
+
+**Origin:** first-baptist-auburn, "Every main page a page builder" (2026-10-26; inventory row A17). Auburn's Contact,
+Privacy and News and notes pages each kept a hero plus one fixed piece drawn in code (the form, the policy, the post
+list). The editor could not put a photo above the form or move the posts. Each page now has a Page layout like About,
+and the fixed piece became a block that holds it.
+
+**What changed.**
+
+- **Three blocks, each the old markup moved whole.** `contactFormSection` (`ContactFormSection.astro`: the form
+  column, the email and phone lines, the booking widget, "What happens next", and the sticky sidebar with the map),
+  `privacyPolicySection` (`PrivacyPolicy.astro`: the typed text and date, or the built-in policy whose wording branches
+  on the analytics this build ships) and `journalPostsSection` (`JournalPosts.astro`: category chips, the post grid with
+  the featured card, the newsletter sign-up). Schemas: `mainPageSections.ts` (Contact and Privacy, core) and
+  `journalPostsSection.ts` (`scaffold-file: journal`, so `npm run scaffold -- --remove journal` takes it along).
+  Neither carries a colour (rule 9); all three are SELF_CONTAINED in `sectionCadence.ts` and on
+  `SELF_FILLING_SECTIONS`, so the Studio never calls them empty.
+- **Offered on their own page only.** `CONTACT_`, `PRIVACY_` and `JOURNAL_SECTION_TYPES` in `richSections.ts` are the
+  About list plus that page's block. A custom page or a saved section never takes them (a second contact form is a
+  mistake). They sit in a "This page" group of the + Add menu.
+- **`pageBuilder` on `contactPage`, `privacyPage`, `journalPage`.** Own tab "Page layout", last in the tab list, with
+  `pageBuilderAuthoring`, so the three main pages get the kit's "Insert a saved section" button, the page warnings and
+  the grid picker like About. `SECTION_HOST_TYPES` lists them. Privacy's required hero headline, date and body are
+  required only while the layout is empty.
+- **The contact block reads the form's settings through a GROQ arm** (`SECTION_ARMS`, `queries.ts`): the questions,
+  the note above the form and "What happens next" stay on the Contact page's own tabs, and the block draws the same
+  form wherever it is placed.
+- **Preview.** The three singletons preview as builder pages once their layout has sections (`HYBRID_SINGLETONS` in
+  `preview/[...slug].astro`); with it empty they preview as before (hero fields and a note).
+- **`scripts/main-pages-builder.mjs` (+ `scripts/lib/main-pages-plan.mjs`, tested).** Seeds each Page layout from the
+  old fields: banner (the hero fields), the block, and for Journal the closing band (the final-CTA fields). Dry by
+  default; production needs `--apply` and `NCS_PRODUCTION_WRITE=yes`; backs up every touched document first; skips a
+  page whose layout is filled; stops on an unpublished draft. The old fields stay in the schema (rule 16).
+
+**Why existing content keeps rendering (the rule of this card).** The pages do NOT fall back to a DEFAULT_*_SECTIONS
+array like About. A singleton with an EMPTY Page layout draws exactly what it drew before: the same `Hero` from the
+hero fields, then the same block component fed by the document itself (`<ContactFormSection settings={page} />`,
+`<PrivacyPolicy lastUpdated body />`, `<JournalPosts />`, then the same `FinalCta`). The markup moved into the
+components unchanged, so the rendered HTML is the same. A site needs no migration and no data write to take this card.
+The script is for the day the editor should be able to move things.
+
+**Proved:** `npm run parity capture` on the pre-change build, `compare` on the new one: contact, privacy and journal
+(and every other page) PASS with zero diff. The unit tests (new `main-pages-plan` test, the thumbnail test now covering
+the three blocks), `astro check`, build, and the page-builder Playwright specs pass. Screenshots at 375 and 1280 of the
+classic layout and of a seeded layout (banner, block, extra band).
+
+**Adapting per site.**
+
+- Swap the plan's fallback words in `main-pages-plan.mjs` for the page's own (they are the starter's defaults).
+- A site that wants the editor to land on the new tab sets `default: true` on the `pageBuilder` group and hides the old
+  fields (`hidden: true, readOnly: true`) once its layout is filled, as Auburn did; the starter leaves the old tabs
+  visible so a site that does nothing sees nothing change.
+- A site whose contact page has no map or no sidebar passes `sidebar: false`, or removes the aside in
+  `ContactFormSection.astro`. A church has no "Studio location" label: reword it there.
+- `contactFormSection`'s settings projection reads fields the Contact page already had; if a site adds a field to the
+  Contact page, add it to the arm in `queries.ts` and to `ContactFormSettings`.
+- Journal's name is the site's own noun (Auburn: "News and notes", Dispatches, Notes from the shop): the block title in
+  `journalPostsSection.ts` and the three words in `journal/index.astro`.
+
+**Applied:** starter (this card). Sites take it in the Auburn port run's per-site phase; Auburn's own copies are the
+origin and differ only by church words, the hidden fossils and its `DEFAULT_*_SECTIONS` fallback.
+
+**Rollout (2026-10-27):** Skipped by presacademy, reid-design-site, mas-monograms, stonesteps-50k and fbcm (no starter page builder, or the extra layout adds CSS weight for little gain). fbc-auburn and nixoncreativestudio: n/a.
+
+## Card 196: Business facts typed once, open now, and hours changes that undo themselves (2026-10-27)
+
+**Origin:** First Baptist Auburn's church facts (inventory rows C1, C2, C3, A26 and A34): every fact typed once in
+Site settings with a `confirmed` flag and a "To confirm" tag, `dayPlan()` and "A different Sunday" dated changes,
+the times band, the drawn map card and the place line. Generalised here as their non-church form.
+
+**Problem.** A business site shows its address, phone and hours in four or five places (footer, Contact, a hero, a
+band, Google's structured data). Typed by hand in each, they drift; a holiday closure means editing the hours and
+remembering to change them back; and a new site built from an old flyer publishes guesses as facts.
+
+**What it is** (`docs/agent/business-facts.md`):
+
+- **Facts once.** Business info gains `street`, `zip`, `addressConfirmed`, `findUs`, `openingHours[]` (days,
+  opens, closes, optional label, `confirmed`), `hoursNote` and `hoursChanges[]`; Site settings gains
+  `phoneConfirmed` and `emailConfirmed`. `resolveBusinessFacts()` is the one reader; `placeLine()` gives
+  "Hamilton, OH".
+- **Confirmed flags.** `ToConfirm.astro` tags a fact whose box is unticked, and the LocalBusiness JSON-LD leaves it
+  out. Only an explicit untick counts by default (old data shows as before); `strict` is Auburn's way. Checkup's
+  existing `unconfirmedRule` (card 66) already reports the new flags.
+- **Open now.** `openState()` on `site.timeZone`: open until, or the next opening (skipping closures, spells past
+  midnight, 24 hours). Built as today's hours, made live in the browser by `src/scripts/business-live.ts`, which also
+  hides an expired change and marks today's row, so nothing stale shows between rebuilds.
+- **Hours changes.** Dated closures or different hours, applied everywhere by `dayHours()`, ignored after their last
+  day; never edit the usual week. Quick update: "Change the hours for a day".
+- **Blocks.** Opening hours (`hoursSection`: "Today beside the week" or "One slim band") and Map and directions
+  (`mapSection`: a drawn map, no map service, Google and Apple Maps buttons), both self-filling, in the new "Hours
+  and location" insert group. Footer and Contact show the address and hours only when set.
+- **Search engines.** `openingHoursSpecification` from confirmed rows plus upcoming changes as dated specials;
+  `streetAddress`, `postalCode`, `telephone` only when confirmed.
+
+**Safe by default.** A site with no hours and no street shows nothing new anywhere; existing data has no flags, which
+counts as confirmed, so live sites render as before.
+
+**Files.** PORTABLE: `src/lib/business-hours.ts`, `src/lib/business-facts.ts`, `src/lib/place-line.ts`. Safe to edit:
+`src/lib/business-data.ts`, `src/scripts/business-live.ts`, `src/components/business/*`, `src/styles/business.css`,
+`HoursBlock.astro`, `MapBlock.astro`. Schema: `businessInfo.ts`, `siteSettings.ts`, `builderSections.ts`;
+`NON_STEGA_FIELDS` gains `days`, `opens`, `closes`, `kind`. Tests: `business-hours.test.ts` (both DST changes and
+midnight in America/New_York, past-midnight spells, closures, JSON-LD), `business-facts.test.ts`,
+`tests/business-facts.spec.ts`.
+
+**Church mapping.** A gathering is an hours row with a label; "A different Sunday" is an hours change (an extra
+service has no equivalent yet). Auburn keeps its own church layer; the mapping table is in the doc.
+
+**Applied:** starter (this card). Sites: shops and studios with set hours (mas-monograms, reid-design-site) fill
+Business info and add the blocks where they help; presacademy can use the hours for its office; stonesteps-50k needs
+only the address and map; fbcm keeps church facts its own way.
+
+**Rollout (2026-10-27):** stonesteps-50k: whole. reid-design-site: fields added, left empty until the address and hours are confirmed. fbcm: reads its church facts through the shared reader. fbc-auburn: partial (place line). presacademy, mas-monograms: skipped (no public address or hours). nixoncreativestudio: n/a.
+
+## Card 197: Latest video block, Documents library, page-weight budget, SVG path compactor (2026-10-27)
+
+**Origin:** first-baptist-auburn, the last starter card of the Auburn-to-family port run (inventory rows C7, C10, B6,
+M4). Card 159 had filed three of these as Auburn-only; each has a generic core, ported here without the church words.
+
+**What changed.**
+
+- **C7 `latestVideoSection` ("Latest video").** `src/lib/youtube-feed.ts` (PORTABLE, with a test and an invented feed
+  fixture) reads a YouTube channel's public Atom feed at build time: no key, newest 15 uploads, one fetch per channel
+  per build, two tries with a timeout. `LatestVideo.astro` draws a thumbnail link that swaps to the `youtube-nocookie`
+  player on a press (no YouTube script on load, 16:9 reserved). The schema (`latestVideoSection.ts`, PORTABLE) takes a
+  channel ID or a pasted `/channel/UC...` link. **It shows nothing, not an empty box**, with no channel, a bad id, a
+  failing feed or a channel with nothing public, and the build never fails on a feed error (the card's build proof ran a
+  deliberately bad channel: two 404s logged, block absent, exit 0). Auburn's church parts (the "Last Sunday" label, the
+  upcoming-stream card, Church facts) stay in that repo.
+- **C10 `libraryDocument` + `documentsSection` ("Documents").** A Studio collection of downloadable files (title, a
+  free-text group, date, file, note, "take it down after" date, `publishAt`) and a block listing the newest current ones,
+  all groups or one. `src/lib/documents.ts` holds the rules (current, newest first, file label "PDF, 240 KB"); the GROQ
+  arm fetches the newest 60 inside the page query, so there is no new build-time read and the CI snapshot answers it.
+  **It is the eighth scaffold capability, `documents`** (rule 14): every registration site is marked, and
+  `npm run scaffold -- --remove documents --write` was run, then typegen, check, build and the unit tests (see Proved).
+  Auburn's fixed categories, "this week's bulletin" and search tags are not ported.
+- **B6 `tests/page-weight.spec.ts` (PORTABLE) + `tests/page-weight.config.json` (per site).** For every route in
+  `tests/routes.ts`: HTML, inline CSS, scripts, images, the LCP image, preloaded fonts (count, woff2, size) and JSON-LD
+  validity against budgets read from the config. Auburn's version pinned Auburn's own fonts and pages; this one pins
+  numbers.
+- **M4 `scripts/lib/svg-path-compact.mjs` (PORTABLE, with its test).** Shortest relative path data, rounded to a tenth of
+  a unit; arcs returned unchanged. The test proves every point of every SVG the repo ships stays put. Generic on its own
+  (card 159 listed it Auburn-only).
+- Both blocks have a `/styleguide/sections/` fixture (the video one a sample with no network) and a picker thumbnail;
+  `authoring.test.ts` now reads their schema files too. `docs/agent/video-documents-weight.md` is the reference.
+
+**Adapt per site.** Documents: the Studio label ("Document") and the heading default are plain words; rename for the
+trade ("Brochures", "Price lists") in `libraryDocument.ts` and `documentsSection.ts`. Video: a site with a full CSP
+needs `img-src https://i.ytimg.com` and `frame-src https://www.youtube-nocookie.com`. Page weight: set the budgets from the
+site's own numbers (+25 percent), and the `jsonLd` types per route. A site without Sanity (nixoncreativestudio) takes only
+the page-weight spec and the path compactor.
+
+**Proved:** `npm run typegen`, `check`, `test:unit` (youtube-feed, documents, svg-path-compact), `build`, the page-weight
+spec, `scaffold --remove documents --write` followed by typegen, check, build and unit tests on a throwaway copy of
+the branch, screenshots of both blocks at 375 and 1280 (no horizontal scroll), and a build with a bad channel.
+
+**Applied:** starter (this card). first-baptist-auburn runs its own church versions (`church-video.ts`, `downloads`,
+`page-weight.spec.ts`); its sync PR takes the PORTABLE copies only. Other sites in the Phase 2 rollout, in their own
+character: blocks and the documents capability where the site has Sanity; the spec and compactor everywhere.
+
+**Rollout (2026-10-27):** stonesteps-50k: whole. Page-weight budget taken by presacademy, reid-design-site, mas-monograms, nixoncreativestudio, fbc-auburn and fbcm; their Latest video and Documents blocks were skipped where there is no builder kit.
+
+## Card 199: PORTABLE tests and sync-check that assumed they ran in the starter (2026-10-27)
+
+**Origin:** rolling cards 186, 191 and 197 out to presacademy and stonesteps-50k.
+
+**Problem.** (1) `scripts/lib/sync-check-find-starter.test.mjs` (card 186) has a "starter checking itself" case that runs
+`sync-check` against the repo the test lives in, so in a site it failed (a site is not the starter). (2) The path
+compactor (card 197) kept `-0` from `Math.round` of a tiny negative, so its point-for-point test compared `-0` with `0`
+and failed on presacademy's `public/studio-art/cover-shelf-phone.svg`.
+
+**What changed.** The self-check case reads `package.json` and skips unless the name is `ncs-astro-sanity-starter`, so the
+file copies byte-exact to every site. `compactPath` normalises `-0` to `0` when it reads and when it writes, the test's
+own reader does the same, and a new case pins it. (3) `wayfinding.test.ts` (card 191) assumed `/contact/` and `/about/` are site routes; on stonesteps-50k they are Studio
+pages. It now lists them as published and uses `/studio/`, reserved everywhere, for the route case. (4) `sync-check.mjs`
+decided "I am the starter" from the package name alone, and stonesteps-50k kept that name, so a plain run silently
+self-checked. `isStarter()` now also needs a git `origin` URL naming the starter; the exit-2 guard is kept and tested
+(forked site refused, real checkout allowed). (5) On mas-monograms the compactor's own test failed with "favicon.svg: a path got longer": a repeated command whose
+number starts with a decimal point was written with a needless space, and a path already tight can come out longer.
+`compactPath` now glues that case and returns the original when its output is not shorter, so the site-wide test
+(no path gets longer) holds on any SVG. Sweep of the other PORTABLE tests for starter-only paths found none
+(they read files every site has, such as `public/_headers`, or build temp trees).
+
+**Applied:** starter (this card). Sites: copy the three PORTABLE files with the next sync.
+
+**Scope limits.** Sites that left the starter's page-builder foundations (cards 72, 158, 173: `SectionRenderer`, `sections.ts`, layout slots) could take only part of the cards 186 to 198 set; presacademy is the clearest case. Whether to re-found presacademy on the starter foundations is an open question for Nathan.
+
+**Matrix:** the 2026-10-27 rollout results for rows 186 to 198 are filled from each site's report; row 199 is `yes` for all seven sites (synced 2026-10-27, `sync-check` at 0 drift).
+
+**presacademy re-found 2026-10-27 (#146-#155).** presacademy was rebuilt on the starter's foundations in phases A to E, so its column is re-graded: the renderer layer, layout slots, section cadence, the accent budget and named anchors are in (72, 124, 158 `yes`); the builder kit and the empty-optional-button fix are in (173, 193, 178 `yes`); client notes installed OFF (195 `yes`); the flow layer runs as `layout.motion: fade` and the Academy's own entrance effects are at rest (192 `yes`); office facts exist but are empty until filled (196 `partial`); the photo hero is on inner pages only and the one scale is in with `hero: board` off (189, 188 `partial`); the Academy keeps its own form (194 `no`); the page-weight spec is in but the documents and video blocks are not (197 `partial`).
+
+## Card 198: The contact card fills itself from business facts, and the regex-backslash test survives scaffold removal (2026-10-27)
+
+**Origin:** follow-ups found while porting cards 193 and 196. Two small fixes, no new feature.
+
+**Problem.** (1) The Contact details block (card 193) typed its own address and hours while card 196 held the same
+facts once, so an editor filled them twice and they drifted. (2) `scripts/lib/regex-backslash.test.mjs` read every
+file `git ls-files` lists; after `npm run scaffold -- --remove <capability> --write` the removed files are deleted
+but still tracked until committed, so the test failed with ENOENT.
+
+**What changed.**
+
+- `ContactCardBlock.astro` reads `factsFor()` (card 196). Phone, email, address and hours default to the business
+  facts when the block's own field is empty; a field typed in the block still wins. Hours from the facts draw as
+  "Today 9 am to 5 pm" plus the live open-now status (`OpenStatus`, so "Opens tomorrow at 9 am" when closed) and the
+  hours note. A fact from the facts that is unticked carries the "To confirm" tag; the block's own words never do.
+  `strict` follows `resolveBusinessFacts` (Auburn passes it in its own reader). With no facts and nothing typed the
+  block still draws nothing. Studio descriptions say "leave empty to use Business info".
+- `onDisk()` in `scripts/lib/regex-backslash.mjs` (PORTABLE) drops tracked paths missing from the working tree; the
+  test uses it and has a case for it.
+- Wall fixture `contact-facts` and a Playwright test in `tests/builder-blocks.spec.ts`.
+
+**Action bar (card 191).** A bar with no text of its own shows `todayBarLine()` (`business-facts.ts`, PORTABLE): "Today 9 am to 5 pm" or "Closed today" on the site clock, wired in `Footer.astro`. Text typed on the bar wins; no hours, or any unconfirmed row, leaves the line empty.
+
+**Applied:** starter (this card). Sites: pick up with the card 196 rollout; fbcm keeps its church facts layer and
+passes `strict` through its own reader.
+
+**Rollout (2026-10-27):** stonesteps-50k, fbc-auburn and fbcm: whole. presacademy, reid-design-site, mas-monograms: partial (regex-test fix and facts reader where present). nixoncreativestudio: n/a.
+
+## Card 200: Heading accent matches whole words only (2026-10-27)
+
+**Origin:** stonesteps-50k, 2026-10-27 (NateJ45/stonesteps-50k#179). An editor set the
+handwritten accent to `test` on a heading reading `TESTING`. `splitHeadingAccent` searched
+with a case-insensitive `indexOf`, found `TEST` at index 0, and the heading rendered as
+`TEST` in the script face and `ING` in the display face. **Canonical:**
+`src/lib/heading-accent.ts` and `src/lib/heading-accent.test.ts` (both PORTABLE, card 53).
+
+**The fix.** A private `findWholeWord(hay, needle)` walks every `indexOf` hit and returns the
+first whose neighbours on both sides are not a letter or digit (`\p{L}` / `\p{N}`), or are the
+string's edge. So `test` misses `TESTING` and `Untested`, and on `Testing the test` it skips
+the partial hit and takes the later standalone word. Punctuation is a boundary, so `God` still
+matches in `God's` and `run` in `run.`. A multi-word phrase works the same way (`the hills`
+matches in `Run the hills hard`, not in `Run the hillside`). Case-insensitive matching and
+first-occurrence-wins are unchanged from card 53.
+
+**Help text.** Every accent field's description said "Must match exactly" or "(case-sensitive)",
+and both were wrong: matching has been case-insensitive since card 53. The descriptions now say
+the accent must be a whole word from the headline and that capitals do not matter. Same change
+in `docs/agent/editor-vs-hardcoded.md`.
+
+**Visible change on a live site.** Only a heading whose accent currently lands inside a longer
+word, which was already rendering wrongly. After the port that heading renders with no accent
+(or on a later whole-word hit). Before porting, check each site's content for an accent that is
+a fragment of a heading word on purpose; none is known.
+
+**Porting it.** Copy both PORTABLE files from the starter (`npm run sync-check` should then read
+SAME), then search the site's schemas for accent descriptions that say "case-sensitive" or
+"Must match exactly" and reword them. Unit tests: the new `whole-word matching` describe block
+(four cases).
+
+**Applied:** starter (this card), stonesteps-50k (PR #179, open). fbcm, first-baptist-auburn and
+presacademy carry `heading-accent.ts` and need the sync.
+
+## Card 201: Studio preview, a new section's layout card, the Move submenu and vertical drag (2026-10-27)
+
+**Origin:** reid-design-site, 2026-10-27 (NateJ45/reid-design-site#194), from the signed-in
+Presentation check after its refoundation. The Move sliver showed on first-baptist-auburn's
+deployed Studio too, and the new-section race follows from card 184 on every site.
+**Canonical:** `src/lib/preview-union-retry.ts` and its test,
+`src/components/preview/overlay/useUnionTypeRetry.ts`,
+`src/components/preview/overlay/submenuWidthFix.ts` (all four PORTABLE).
+
+**1. The layout card never opened on a NEW section.** @sanity/visual-editing 6.1.3 can only
+resolve a path into a page-builder item once the Studio has said which block type that `_key`
+is. It asks once per new keyed path (`visual-editing/schema-union-types`) and caches the
+question. Since card 184 the frame renders the Studio's posted draft before the commit is
+readable, so the one answer is "no type", every path inside the new section resolves to no
+field, and anything that needs a field (the layout card, card 28; inline typing, card 185)
+never mounts until the frame reloads. The handle still outlines and selects the field in the
+form, which is what the report looked like. **Fix:** `useUnionTypeRetry` watches for keyed
+`data-sanity` targets that were not there before and, 1.5 s and 4.5 s later, adds a hidden
+element with a throwaway keyed path (`<field>:ncs-retype-<n>`) on the same document for one
+second. A path the library has not seen makes it re-ask about every keyed path; the throwaway
+one resolves to nothing. The string handling is in `preview-union-retry.ts` (node test).
+
+**2. The Move submenu drew 8 px wide.** Upstream, @sanity/visual-editing 6.1.3 with
+@sanity/ui 4.4.9: the context menu's submenus are `MenuGroup` popovers with `constrainSize`
+and no portal, so they render inside the scrolling parent menu and the size step writes
+`max-width: 0px` inline. **Fix:** `installSubmenuWidthFix()` adds one stylesheet rule,
+`[data-ui="MenuGroup__popover"]{max-width:none !important;}`, in the preview only. Drop it
+when a release portals or unconstrains its submenus (right-click a section, hover Move).
+
+**3. A canvas drag did nothing.** The overlay picks the drag direction from the sections'
+boxes: if two start at the same height it decides "side by side" and only tracks left and
+right. A section that renders nothing (an empty row, a feed with no posts, a retired marker)
+is a zero-height box starting where the next one starts. **Fix:** `SECTION_DRAG_FLOW`
+(`{ 'data-sanity-drag-flow': 'vertical' }`) in `src/lib/preview-edit-attr.ts`, spread into
+every section wrapper's attributes. The wrapper exists only behind `editDoc`, so live pages
+are byte-identical (parity).
+
+**Porting it.** Copy the four PORTABLE files (`npm run sync-check` then reads SAME). In
+`VisualEditingOverlay.tsx` import both, call `useUnionTypeRetry()` and
+`useEffect(() => installSubmenuWidthFix(), [])` at the top of the component. Add
+`SECTION_DRAG_FLOW` to the site's `preview-edit-attr.ts` and spread it in every renderer
+that builds a `sectionEditAttr` wrapper (marker renderers and board layouts included). A
+site whose unit runner is vitest lists the new node:test file in its node test script and
+excludes it from vitest, as reid-design-site does.
+
+**Applied:** starter (#257), reid-design-site (#194 the origin, aligned in #195), first-baptist-auburn
+(#249), fbcm (#132), presacademy (#157), stonesteps-50k (#187), mas-monograms (#159; files and
+overlay only, it has no page-builder section wrappers). nixoncreativestudio: n/a (no Sanity).
+
+## Card 202: The site's own cards in Home's status rail (2026-10-28)
+
+**Origin:** stonesteps-50k, 2026-10-28. The race director wanted to pull corrected results in
+from RunSignUp himself, from the Studio's front page, instead of waiting for the nightly run.
+That card is race-only, but Home had nowhere for a site to put a card of its own without
+editing `HomeTool.tsx`, which is PORTABLE. **Canonical:** `src/sanity/kit/types.ts` and
+`src/sanity/kit/HomeTool.tsx` (both PORTABLE).
+
+**The slot.** `KitConfig.homeRail?: ComponentType[]`. Home draws each one, in order, under
+"Is it live?" in the right-hand rail (first on a phone, with the rest of the status). Each
+component takes no props; build it from `Panel` and `Quiet` (HomeCards.tsx) and `KitAction`
+(ui) so it reads as one of the kit's cards. Missing or empty, Home is unchanged, so a site
+takes the card with no config change.
+
+**Porting it.** Copy both PORTABLE files (`npm run sync-check` then reads SAME). Nothing else.
+
+**Applied:** starter (this card), stonesteps-50k (its "Race results" card and
+`/api/studio/results-import/` route). The other sites carry the two files and get the empty
+slot when they sync.
+
+## Card 203: The photo hero shows the page's accent word (2026-10-28)
+
+**Origin:** reid-design-site, 2026-10-28. Staci's pages set one headline word in her Waterfall
+script (`scriptAccent`), but card 189's photo hero drew the headline plain, so choosing "Photo
+behind the words" on Services or E-Design quietly dropped her accent. Reid's Studio help even
+said so. **Canonical:** `src/components/PhotoHero.astro`, `src/styles/photo-hero.css`,
+`src/lib/photo-hero.test.ts` (all PORTABLE).
+
+**The fix.** `PhotoHero` takes `accent` (one word or short phrase of the headline). The shared
+splitter (`splitHeadingAccent`, whole word, any case, stega-safe) wraps the first match in
+`.ph-accent`. No word, or no match, renders the headline exactly as before. The accent stays
+WHITE on the same shade as every other word, so card 189's contrast promise covers it; a site
+changes only the face through four tokens, whose defaults sit in a zero-specificity
+`:where(.ph-hero)` block so a site's own `.ph-hero` rule wins whatever order the CSS loads in: `--ph-accent-font` (default
+`var(--font-script)`), `--ph-accent-style`, `--ph-accent-weight`, `--ph-accent-size` (default
+`1em`). A site stylesheet may add face-only rules on `.ph-accent` (such as `font-synthesis`).
+
+**The guard.** `photo-hero.test.ts` now reads every rule naming `.ph-accent` in any `src/**`
+stylesheet or component `<style>` block, and every `--ph-accent-size`, and fails on a colour
+other than white, any opacity, a clipped, stroked, blended or filtered fill, or a size below the
+headline's (under 1em). `tests/photo-hero.spec.ts` checks the rendered word on the wall
+(`/styleguide/photo-hero/home/` now sets `scriptAccent: 'promise'`): white, opacity 1, at least
+the h1's size, and in a different face from the h1 (so the site's tokens really reached it).
+
+**Porting it.** Copy the three PORTABLE files, then in the site's own `Hero.astro` pass the word
+the site's hero already accents to `<PhotoHero accent={...} />`: the starter passes
+`scriptAccent` (not while the rotating first word runs); a site with its own accent field passes
+that. If the site's hero accent uses another face than `--font-script`, set the tokens on
+`.ph-hero` in the site's own stylesheet. Remove any Studio help that says the photo style drops
+the accent. Sites that never pass `accent` are unchanged.
+
+**Applied:** starter (this card), reid-design-site (Waterfall via the tokens).
+
+## Card 204: Stack refresh, astro 7.4.4, adapter 14.4.3, Sanity 6.21.0 (2026-10-30)
+
+**Origin:** starter, a planned stack session (rule 8). **Canonical:** `package.json`,
+`package-lock.json` (edited with `npm install`, never regenerated).
+
+**The move.** Every minor and patch the matched set allows, taken together:
+
+| Package                               | Was    | Now    | Note                                                       |
+| ------------------------------------- | ------ | ------ | ---------------------------------------------------------- |
+| `astro`                               | ^7.4.0 | ^7.4.4 | moves with the adapter                                     |
+| `@astrojs/cloudflare`                 | 14.4.0 | 14.4.3 | exact; still peers `astro ^7.4.0`, `wrangler ^4.125.0`     |
+| `sanity`, `@sanity/vision`            | 6.19.0 | 6.21.0 | depends on `@sanity/client ^8.11.0`                        |
+| `@sanity/ui`                          | 4.4.9  | 4.4.10 | `@sanity/visual-editing` 6.2.0 wants `^4.4.10`             |
+| `@sanity/client`                      | 8.9.0  | 8.14.1 |                                                            |
+| `@sanity/visual-editing` (+overrides) | 6.1.3  | 6.2.0  | both entries, same pass                                    |
+| `@sanity/astro`                       | 3.5.1  | 3.6.0  | dedupe regex still forward-slash only: card 60 stays       |
+| `@sanity/themer`                      | 0.10.4 | 0.10.6 |                                                            |
+| `sanity-plugin-media`                 | 6.3.5  | 6.6.0  |                                                            |
+| `sanity-plugin-asset-source-unsplash` | 7.0.29 | 7.0.30 |                                                            |
+| `tailwind-variants`                   | ^3.2.2 | ^4.0.0 | only plain `tv()` in the four Starwind `variants.ts` files |
+| `groq-js`                             | 2.0.0  | 2.0.1  | exact                                                      |
+
+Plus the unpinned minors (`@astrojs/mdx`, `@astrojs/react`, Tabler, lucide, motion, shadcn, sharp,
+yet-another-react-lightbox, eslint, typescript-eslint, tailwindcss, prettier and its astro plugin)
+and the transitive fixes Dependabot had open (fast-uri 3.1.9, follow-redirects 1.16.2,
+body-parser). Unchanged on purpose: `@sanity/icons` 5.2.3, `styled-components` 6.6.0,
+`@sanity/preview-url-secret` 4.1.5, `@sanity/orderable-document-list` 2.0.28 and
+`sanity-plugin-utils` 2.0.22 (already the latest), React 19.3.1 (latest).
+
+**Held back, with reasons.** `wrangler` stays `~4.129.0` (rule 8: the 4.14x and 4.15x lines bundle a
+miniflare 5 beta, and nothing needs them; the adapter's vite plugin already nests its own 4.151 for
+prerender). `typescript` 7 (breaks Astro's tooling, vault gotcha `typescript-not-7`). `primereact`
+11 (licence change, rule 8). `unpdf` 2 needs Node 24 and the family's CI runs Node 22.
+
+**npm trap.** Raising the `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser` and
+`typescript-eslint` ranges together in one `npm install` fails with ERESOLVE (the lockfile's
+`typescript-eslint` 8.72.0 pins the plugin at 8.72.0). Install with the old ranges, run
+`npm update typescript-eslint @typescript-eslint/eslint-plugin @typescript-eslint/parser`, then
+raise the ranges.
+
+**Verified.** `format:check`, `typegen` (no generated change), `npm run check`, `npm run build`,
+`test:unit`. One `@sanity/ui`, one `@sanity/icons`, one React, one `errors.md#` chunk. No
+`legacy_env` in `dist/server/wrangler.json`. A REAL `wrangler deploy` (4.129.1) to a throwaway
+Worker succeeded with only the expected `k2` warning; the homepage rendered with no console
+errors and `/studio` mounted (Sanity's own "Project not found" screen for the placeholder id).
+`astro dev` on Windows: `/studio` hydrated with no `MISSING_EXPORT` and no missing-export
+`c`. This also closes card 97's open item (it had only a dry run).
+
+**Porting it.** Per site, in one branch: copy the version changes above into `package.json`
+(both visual-editing entries), `npm install`, use the typescript-eslint two-step, then the
+rule 8 invariants and a real deploy to the site's staging or a throwaway Worker. A site on its
+own Starwind copy checks its `variants.ts` files for `twMergeConfig` or
+`tailwind-variants/lite` before taking tailwind-variants 4.
+
+**Applied:** starter (this card).
+
+## Card 205: The Playwright browser cache is keyed by runner image (2026-10-30)
+
+**Origin:** starter PR #263, 2026-10-30. GitHub began moving `ubuntu-latest` from 24.04 to
+26.04. One e2e shard landed on a 26.04 runner, restored `~/.cache/ms-playwright` from the key
+`playwright-Linux-1.64.1` (saved on 24.04), and every webkit-iphone test died at launch:
+`MiniBrowser: error while loading shared libraries: libicudata.so.74`. The other shards, still
+on 24.04, passed. Playwright ships a WebKit build per Ubuntu release, so a cache shared across
+releases hands one of them the wrong binary. **Canonical:** `.github/workflows/ci.yml` (not
+PORTABLE; each site's copy is edited by hand).
+
+**The fix.** The "Resolve Playwright version" step also writes `image=${ImageOS}` (`ubuntu24`,
+`ubuntu26`) to its outputs, and the cache key becomes
+`playwright-${{ runner.os }}-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}`.
+`env.ImageOS` cannot be read in an expression (the `env` context holds only workflow env), which
+is why it goes through a step output. Each image then saves and restores its own browsers; the
+first run on a new image misses once and downloads.
+
+**Porting it.** In each site's `ci.yml`, find `key: playwright-`, add the `image` line to the
+version step and the output to the key. A site whose cache key is already per image needs
+nothing. A red webkit shard showing `libicudata` or another missing `.so` while chromium passes
+is this bug.
+
+**Applied:** starter (this card), presacademy (#159), fbcm (#136), stonesteps-50k (#192),
+fbc-auburn (#256) and reid-design-site (#204), all 2026-10-30. mas-monograms and
+nixoncreativestudio are n/a (no `key: playwright-` cache in their CI).
+
+## Card 206: Pin the Playwright job to ubuntu-24.04 while WebKit cannot launch on 26.04 (2026-10-30)
+
+**Origin:** stonesteps-50k and fbc-auburn, 2026-10-30. GitHub's `ubuntu-latest` began resolving
+to ubuntu-26.04, where Playwright's WebKit dies on launch (`browserType.launch: Target page,
+context or browser has been closed`), so every `[webkit-iphone]` test failed and the required
+`test` check went red on every PR. **Canonical:** the e2e job in `.github/workflows/ci.yml`
+(not PORTABLE, so the sync-check ordering rule does not apply).
+
+**The fix.** Pin only the job that installs and runs Playwright WebKit to `runs-on: ubuntu-24.04`,
+with a dated comment. Leave every other job on `ubuntu-latest`. `visual.yml`,
+`update-visual-baselines.yml` and `lighthouse.yml` run Chromium only, so they are unaffected. The job
+is `e2e` in the starter, fbcm, presacademy, reid-design-site, fbc-auburn and stonesteps-50k, and
+`test` in mas-monograms and nixoncreativestudio. Each repo's `docs/PENDING.md` carries an
+"unpin later" entry.
+
+**Unpinning.** When a Playwright release supports 26.04, try `ubuntu-latest` on a branch in one
+repo, then remove the pin and the PENDING entry everywhere. Vault gotcha:
+`playwright-webkit-ubuntu-26-04`.
+
+**Applied:** starter (this card), reid-design-site, fbcm, presacademy, mas-monograms,
+nixoncreativestudio, stonesteps-50k (#191), fbc-auburn (#255).
+
+## Card 207: The starter's default copy reads as a placeholder, not a design studio (2026-10-30)
+
+**Origin:** the starter itself, 2026-10-30. Card 44 cleared the logo, palette, playbook and
+seeded lists, but the words a fresh clone draws with no content still sold interior design:
+the home hero "Design That Feels Like Home.", "About the Studio", a "Book a consultation"
+header and phone-menu button, "Ready to Love Your Space?", "From First Call to Final Reveal.",
+"Notes from the studio", footer columns headed "Studio / Work / Free tools & guides" (the last an empty heading on a fresh clone), "YOUR STUDIO" under the logo, schema `initialValue`s like "Rooms that feel finished." and "Words
+from real homes.", a process-step drawing of a sofa, a 404 fallback photo that was an asset in
+the original client's dataset, and a committed `public/llms-full.txt` that listed a $150
+consultation and E-Design. The deployed starter showed them. **Canonical:** none of these files
+is PORTABLE: `src/data/defaultSections.ts`, `src/lib/siteSettings.ts`, `FinalCta.astro`,
+`MobileNav.astro`, `ProcessStepIllustration.astro`, `src/pages/404.astro`, the page fallbacks,
+the schema defaults and `public/llms*.txt`.
+
+**The fix.** Every default is now a labelled placeholder ("Your Headline Goes Here.", "Get in
+touch", "Ready to Talk?", "News and Updates.", "Your Organisation") or structurally neutral. The
+process drawings are a notebook, a board, a pencil and a check mark. The built-in footer columns are Explore / More / Tools and guides, and a module-only column with nothing switched on draws an empty cell instead of a bare heading. The logo line says "YOUR TAGLINE". The 404 page has no
+fallback photo: with no image in the singleton it is one column of words. Palette, fonts and
+logos were already neutral (slate, Libre Baskerville and Inter, the "S" disc) and are unchanged.
+Services, FAQ and Journal stay as capabilities (`npm run scaffold -- --remove` drops them).
+
+**The audit.** Run in the starter, or in a fork before launch, to find default copy the fork
+never replaced:
+
+    git grep -n -i -E "feels like home|consultation|love your space|about the studio|final reveal|room overhaul|your space|notes from the studio|rooms that|real homes|e-design|studio name|happy client" -- src public scripts
+
+What is left in the starter is history (comments saying what was removed and why) and the
+anti-slop word lists, which name "investment in your space" on purpose.
+
+**Porting it.** Nothing to copy: a site's own copy replaced these defaults long ago. A fork should
+check its fallbacks still say its own words (the header button falls back to `FALLBACK_HEADER_CTA`
+in `src/lib/siteSettings.ts` when Site settings leaves it blank). No site repo carries the old
+404 photo asset id (checked 2026-10-30).
+
+**Applied:** starter (this card). Sites: n/a (own copy).
+
+## Card 208: Retire a stored field with a backup, never "Remove field" (2026-10-30)
+
+**Origin:** the starter, 2026-10-30, closing PENDING 33. Site settings carried `showEDesign`
+("E-Design"), a section switch for a module the starter forked from Reid Design. The module
+went to `archive/` on 2026-09-18, and its archived form (virtual-services) brings its own
+`showVirtualServices` switch, so nothing anywhere read `showEDesign`. A removed schema field
+does not clear its data: every dataset that ever saved it shows an "Unknown fields" banner whose
+"Remove field" button deletes data (rule 1, gotcha
+`removed-schema-field-leaves-data-and-unknown-fields-banner`). The family had no general script
+for the safe way out; each site wrote a one-off (MAS `fix-orphan-data.mjs`, Stone Steps
+`retire-27k-records.mjs`). **Canonical:** `scripts/retire-fields.mjs`,
+`scripts/lib/retire-fields-plan.mjs` and its test (all PORTABLE, new).
+
+**The script.** `node scripts/retire-fields.mjs --type <documentType> --field <path>`
+(`--field` repeats; plain dotted paths only, checked before they reach GROQ). It reads every
+document of the type, drafts included (`perspective: 'raw'`), that still holds a field, writes
+those documents VERBATIM to `scripts/.retired/<date>-<dataset>-<type>-<fields>.json` (or
+`--out <dir>`), prints one line per document with the value it will unset, and writes nothing
+else. `--apply` unsets, each patch guarded on the document's `_rev` so a document edited after
+the read is skipped and reported, not overwritten. Built on `sanity-lib`, so it is dry by default
+and `--apply` on production needs `NCS_PRODUCTION_WRITE=yes` in the same command (card 86).
+Run it again to verify: a finished retire prints "Nothing to retire".
+
+**Order.** Remove (or hide) the field in the schema and deploy FIRST, then run the script, or an
+editor with an old Studio tab open can save the value straight back. Back up the dataset before
+`--apply` (rule 16).
+
+**In the starter.** `showEDesign` is gone from `siteSettings.ts`, `sectionVisibility.ts` (and
+its test, now nine fields), `queries.ts`, `seed-core.mjs`, `documentBadges.tsx`
+(`eDesignPage`) and `sanity.types.ts`. The starter has no dataset of its own, so there was no
+data to unset here. Verified: unit tests for the pure half; against a dummy host the script
+refuses production `--apply` without the second factor, rejects a path like `a) || true`, and a
+dry run that cannot reach Sanity stops before writing a backup; parity 23/23 on every page but the
+time-stamped `/styleguide/sections/` (PENDING 34).
+
+**Porting it.** Copy the three files. A site that still has `showEDesign` in its own
+`siteSettings.ts` and does not sell E-Design (checked 2026-10-30: stonesteps-50k and
+first-baptist-auburn carry it; reid-design-site uses it for real and keeps it) removes the field,
+deploys, then runs
+`node scripts/retire-fields.mjs --type siteSettings --field sectionVisibility.showEDesign`, reads
+the plan, and applies it under the write protocol. Commit the backup file.
+
+**Applied:** starter (this card); stonesteps-50k (PR #194, code only; its stored values are still to be cleared with the script under the write protocol); fbc-auburn PR #257 open, red only on card 209 and 210 drift it does not touch. n/a: reid-design-site (sells E-Design and keeps the field), and presacademy, mas-monograms, nixoncreativestudio and fbcm, which never had the field (checked 2026-10-30).
+
+## Card 209: CI reads the Node version from `.nvmrc` (2026-10-30)
+
+**Origin:** starter PR #267, 2026-10-30. Card 204 moved the starter to astro 7.4.4, whose
+`engines` field requires Node `>=22.23.4`. Every workflow asked `actions/setup-node` for
+`node-version: 22`, which takes whatever 22.x the runner image has cached. The "Build and links"
+job landed on an image with 22.23.3 and `astro build` refused ("Node.js v22.23.3 is not supported
+by Astro! ... >=22.23.4"); a rerun on another runner passed. CI's Node version depended on which
+image a job drew. **Canonical:** `.nvmrc` (new) and every `.github/workflows/*.yml` (not
+PORTABLE; each site's copy is edited by hand).
+
+**The fix.** A repo-root `.nvmrc` holds one exact version, `22.23.4` (the first 22.x Astro 7.4.4
+accepts, Jod LTS). Every setup-node step reads it with `node-version-file: .nvmrc` instead of
+`node-version: 22`, so every job on every image runs the same Node, downloading it when the image
+has not cached it. `package.json` `engines.node` (and the root entry in `package-lock.json`) rises
+to `>=22.23.4` so a laptop on an older 22 gets npm's engine warning too. Moving Node later means
+one edit to `.nvmrc`, kept at or above the `engines` floor of `astro`.
+
+**Porting it.** In each site: add `.nvmrc` with the same version, replace every
+`node-version: 22` (or `'22'`, `22.x`) under `actions/setup-node` with
+`node-version-file: .nvmrc` (`grep -rn "node-version" .github/workflows/` should then print only
+those lines), and raise `engines.node` in `package.json` and the lockfile's root entry. A site
+still on an Astro below 7.4.4 can take the pin as is; 22.23.4 satisfies every earlier floor. A
+red build saying "Node.js v22.x is not supported by Astro" while a rerun passes is this bug.
+
+**Applied:** starter (this card). Sites (2026-10-31): fbcm #137, reid-design-site #205 and nixoncreativestudio #154 on their own; presacademy #161, mas-monograms #162, stonesteps-50k #193 and fbc-auburn #258 in one PR with card 210, because both cards were live on starter `main` and `sync-check` needs the pair. Each also resynced `docs/agent/studio-kit.md` (card 210's Inbox section).
+
+## Card 210: Form submissions reported to the studio dashboard Inbox (2026-10-30)
+
+**Origin:** studio-status, 2026-10-30. The dashboard was rebuilt with an Inbox (`/inbox`) that
+lists every site's enquiries in one place, and studio-status gained `SiteData.reportMessage`
+for it, but no site called it, so the page said "waiting for sites to report". The forms
+already store every submission in D1 and email it; this adds a notification, not a copy.
+**Canonical:** `src/lib/site-inbox.ts` and `src/lib/site-inbox.test.ts` (PORTABLE, new),
+`src/pages/api/contact.ts` and `src/pages/api/rsvp.ts` (PORTABLE), and the starter's
+`src/pages/api/form.ts` (safe to edit, so each site applies the same few lines).
+
+**The call.** After the route has stored the row (or sent the email), `reportToInbox(env,
+locals, { id, form, name, subject, preview })` calls `SITE_DATA.reportMessage(SITE_DATA_KEY,
+...)` inside `locals.cfContext.waitUntil`: the visitor's answer never waits on it, and a
+refusal or a throw is one `[inbox]` warning in the log. No binding, or a key that is not
+`[a-z0-9-]`, sends nothing. Ids are `contact-<row>`, `form-<row>`, `rsvp-<row>` (a random
+UUID when there is no database), so a retry is deduped on the dashboard.
+
+**Privacy.** Never the sender's email or phone. `inboxText()` replaces anything shaped like an
+address or a phone number with `[contact removed]`, strips control characters and cuts the
+preview to 200 characters on a word, before anything leaves the site; studio-status redacts
+again on arrival. A private form (mode Private) sends its title only. An RSVP sends the event,
+the name and "Going, party of 3" (or "Waiting list"). The contact preview is the message's start.
+
+**Porting it.** Copy the two new files, `contact.ts` and `rsvp.ts` (`sync-check` then reads
+SAME), and add the same lines to the site's `form.ts` if it has one. Match the site's own private mode there (fbc-auburn calls it `prayer`, so its check is `form.mode !== 'prayer'`). A site with its own route
+(mas-monograms' `/api/quote/`) calls `reportToInbox()` after its insert, with `form: 'quote'`.
+In `wrangler.jsonc`, set the `SITE_DATA` service binding (`{ "binding": "SITE_DATA",
+"service": "studio-status", "entrypoint": "SiteData" }`) and `"SITE_DATA_KEY"` in vars if card
+136 has not already; the key must be in studio-status's `SITE_DATA` map (a site with no GA4
+property still needs an entry, or the call answers `unknown-site`). Test with a site's own test
+path, never a real enquiry, and check `/inbox` on the dashboard.
+
+**Applied:** starter (this card); stonesteps-50k #193, presacademy #161, mas-monograms #162 (its
+quote route also needed mas-monograms#163, below), fbc-auburn #258 (binding on, key `auburn`; reports once its
+D1 and email bindings are switched on), all 2026-10-31 and shipped together with card 209.
+reid-design-site, nixoncreativestudio and fbcm have no form route. Verified with a `wrangler dev` Worker
+running `reportToInbox()` against the live binding: the row reached KV `inbox` with the email and phone
+replaced, then was removed.
+
+**Trap found while porting.** mas-monograms' `quote.ts` read `locals.runtime.env`, which the Astro 6+
+adapter throws on, so its quotes had failed with an empty 500 since adapter 14 (2026-10-13). A route that
+reports to the Inbox must read bindings from `cloudflare:workers` (gotcha
+`astro-7-cloudflare-ssr-session-env-csrf`).
+
+## Card 211: Parity ignores an event's build-time calendar stamp (2026-10-30)
+
+**Origin:** the starter, 2026-10-30 (PENDING 34). The builder kit's Event details block (card 173) links a `data:text/calendar` file, and RFC 5545 requires a `DTSTAMP` on every event: the
+moment the file was made, which for a static site is the build. So `npm run parity compare`
+failed `/styleguide/sections/` (and any page with that block) on every rebuild, and the only
+way through was `--exclude`, which is how a gate gets ignored. **Canonical:**
+`scripts/page-parity.mjs` (rule 7 in its header) and `scripts/lib/parity-ics.mjs` with its test
+(new, all PORTABLE).
+
+**The fix.** `stripCalendarStamps()` replaces the `DTSTAMP` value with `STAMP` in both
+spellings it can take on a page (`DTSTAMP%3A20261031T001201Z` inside a data URI, `DTSTAMP:...`
+as text). The property stays, and `DTSTART`, `DTEND`, `UID` and the summary are still
+compared, so a real change to the event still fails. It lives in its own module because
+importing `page-parity.mjs` runs its CLI. Proved: 24/24 on two builds a minute apart whose
+stamps differed.
+
+**Porting it.** Copy `scripts/page-parity.mjs`, `scripts/lib/parity-ics.mjs` and
+`scripts/lib/parity-ics.test.mjs`. Baselines are stored already normalised, so a site whose
+baseline holds a page with an Event details block recaptures that page once
+(`node scripts/page-parity.mjs capture <page>`) after a build; a site with none changes no
+baseline. Order: marked-file change, so the starter merges first and site PRs open after.
+
+**Applied:** starter (this card); fbcm (PR #138), stonesteps-50k (PR #194); fbc-auburn PR #257 open, red only on card 209 and 210 drift it does not touch. n/a: presacademy (no `page-parity.mjs`), and mas-monograms, reid-design-site and nixoncreativestudio, whose `page-parity.mjs` is an older unmarked fork without `parity-glob.mjs` (card 74); taking this card there means re-porting the whole harness first.
+
+## Card 212: CLS under 0.05 on every route, scrolled to the bottom (2026-10-31)
+
+**Origin:** nixoncreativestudio's overhaul (package 1.6, ported in 4.9), 2026-10-31.
+Lighthouse CI gates CLS at 0.1, on page load only, and only on the URLs in `lighthouserc.json`.
+A lazy image with no reserved box, a reveal that changes layout or a late font swap further down
+a page never showed up in it. **Canonical:** `tests/cls.spec.ts` (new, not marked PORTABLE yet).
+
+**The check.** A buffered `PerformanceObserver` collects every `layout-shift` entry from before
+first paint, skipping shifts within 500ms of input (`hadRecentInput`, the browser's own rule). The
+page is scrolled to the bottom a screen at a time (`behavior: 'instant'`, so rule 5's smooth
+scroll does not glide), then left to settle for a second. The score is the largest session window
+(shifts under 1s apart, at most 5s long), which is how web-vitals and Lighthouse compute CLS; the
+failure message also prints the total, so one burst and a slow drip read differently. Every run
+records its score as a `CLS` annotation in the HTML report. Limit 0.05 (the target in
+`docs/agent/performance.md`), at 1440 and 390px, on every route in `tests/routes.ts`. Chromium
+only: the Layout Instability API is not in WebKit, and the `webkit-iphone` project only matches
+the suites it names, so `playwright.config.ts` needs no change. The starter's own routes pass
+(16/16 locally).
+
+**Porting it.** Copy the file. It imports from `./fixtures` (card 75); a site without
+`tests/fixtures.ts` imports from `@playwright/test` instead. Run it once before pushing: a site
+with photographs is the one it is for, and a failure names the route and width. A site whose
+`playwright.config.ts` runs every spec on WebKit adds `testIgnore` for this file there.
+
+**Applied:** starter (this card); nixoncreativestudio (origin, on its `redesign` branch going to
+`main` in PR #198). Sites: not yet.
+
+## Card 213: First-viewport H1s and media never start hidden (2026-10-31)
+
+**Origin:** nixoncreativestudio's overhaul (Part A ruling 3, packages 1.7 and 1.8), 2026-10-31. A
+heading or picture in the first screen that starts at opacity 0, or clipped shut, waits on a
+script and a transition before it can paint: a later Largest Contentful Paint, and a blank first
+screen when the script is slow. The same site also found the straddle case: a `[data-reveal]`
+block crossing the fold at load missed the observer and sat part-faded until the visitor
+scrolled, which failed Lighthouse colour contrast on its /photography (accessibility 0.96).
+`docs/agent/animation.md` already said "don't add `data-reveal` above the fold"; nothing checked
+it. **Canonical:** `tests/first-viewport.spec.ts` (new, not marked PORTABLE yet).
+
+**The check.** Part 1: on every route, at 1440 and 320px, straight after `load` with no wait,
+every visible `h1`, `img`, `picture`, `video`, `canvas` and `iframe` whose box touches the first
+viewport has computed `opacity: 1` and `clip-path: none`, and so does every ancestor (an image in
+an opacity-0 wrapper is just as hidden). Part 2: at Lighthouse's mobile size (412px) and 1440,
+one second after load (past the 600ms reveal transition), no `[data-reveal]` on screen is below
+full opacity. Something hidden on purpose (rotating lines where only the active one shows, a
+hover-only tag) carries `data-first-viewport-exempt`, or the site adds its selector to `EXEMPT`.
+The starter's own routes pass (32/32 locally).
+
+**Porting it.** Copy the file (same `./fixtures` note as card 212). On a red run, the fix is in
+the page, not the test: drop `data-reveal` (or the site's own start-hidden class) from the hero's
+heading and media, and make sure the reveal script marks whatever is already on screen at load as
+visible. Site-specific checks belong under it in the site's copy, as the origin site's do (its
+case-study cover must load eager with `fetchpriority="high"`, and its hero ticker lines are
+exempt). A site with a scroll-driven (`animation-timeline: view()`) reveal checks Part 2 sooner,
+since nothing there is waiting on a transition; the origin site uses 300ms.
+
+**Applied:** starter (this card); nixoncreativestudio (origin, on its `redesign` branch going to
+`main` in PR #198, with its own site checks added). Sites: not yet.
+
+## Card 214: Clear the transitive Dependabot alerts Dependabot cannot fix, with `overrides` (2026-10-31)
+
+**Origin:** every repo in the family, 2026-10-31. Dependabot's security-update jobs failed with
+`security_update_not_possible` for `minimatch` and `undici` (mas-monograms run 41196462386: "The
+latest possible version that can be installed is 3.1.5 because of the following conflicting
+dependency"), and 25 to 55 alerts sat open per repo (starter 43). Almost all were transitive: a
+direct dependency pins the vulnerable copy exactly (`miniflare` pins `undici` 7.29.1 and `sharp`
+0.35.2, `@vercel/frameworks` pins `js-yaml` 3.13.1 and `smol-toml` 1.5.2, `@lhci/cli` asks for
+`uuid` ^8 and `tmp` ^0.1), or a stale lockfile holds a copy the range already allows
+(`undici` 7.29.0, `qs` 6.16.0, `ip-address` 10.7.3). Dependabot only edits a direct dependency, so
+it gives up. **Canonical:** the `overrides` block in the starter's `package.json` (not PORTABLE; each
+site derives its own from its own tree).
+
+**The order that worked.** 1. For each alert, `npm explain <pkg>` (or the lockfile) names the parent
+that wants the old copy. 2. If the parent's range already allows the patched version, only the
+lockfile is stale: `npm update <pkg>` moves it in place (no tree-wide update). 3. If the parent
+pins it exactly, add a scoped override (`"miniflare": { "undici": "7.30.1" }`) on the first patched
+version in the SAME major. Scope by parent, not globally, so a copy another parent needs is left
+alone. A package that two unrelated parents ask for in the same old version (`tmp`) takes a single
+top-level override, because a scoped override on the second parent (`external-editor`) left an
+`invalid` node that failed `npm ls`. 4. A cross-major override only where the parent's own use is
+small and exercised (see below). 5. `npm install` re-resolves only the affected edges; read
+`git diff --stat -- package-lock.json` and the version table before trusting it. The starter's
+lockfile moved 22 package versions, nearly all removals of a nested duplicate.
+
+**Starter result (2026-10-31).** 43 Dependabot alerts: 38 cleared by the lockfile (undici 23, js-yaml 5,
+smol-toml 3, sharp 2, tmp 2, qs 1, ip-address 1, uuid 1), 5 left. `npm audit` 62 to 48 total (the audit counts
+the whole tool tree, not just the Dependabot list). Gates green on the new lockfile: typegen (no
+diff in `sanity.types.ts`), `astro check`, lint, `format:check`, 1892 script and lib tests, and the
+full build. The overrides:
+
+```
+"miniflare": { "undici": "7.30.1", "sharp": "0.35.5" },
+"@module-federation/dts-plugin": { "undici": "7.30.1" },
+"linkinator": { "undici": "8.12.2" },
+"@vercel/frameworks": { "js-yaml": "3.15.2", "smol-toml": "1.9.1" },
+"@lhci/cli": { "uuid": "11.1.1" },
+"tmp": "0.2.6"
+```
+
+All are same-major except `uuid` (8 to 11, `@lhci/cli` uses only `uuid.v4()`) and `tmp` (0.0.33 and
+0.1.0 to 0.2.6; `@lhci/cli` uses only `tmp.fileSync`, `external-editor` only `tmp.fileSync`). Both were
+exercised directly (`uuid.v4()` returns 36 characters, `tmp.dirSync`/`fileSync` and
+`new ExternalEditor('x')` create and remove their files) against the nested tree, and the `lhci`
+CLI still starts.
+
+**Left, and why (do not retry these).** `extract-zip` (2, `@puppeteer/browsers` under `@lhci/cli`) and
+`deepmerge` (1, `shadcn`) have no patched version at all. `zod` 3.25.76 (alert asks 4.6.6): the parents,
+`sanity-plugin-media` and `chromium-bidi`, declare `zod` ^3, and 4 changes the schema API; it needs a
+parent release, not an override. `minimatch`: the top-level 10.2.6 would take 11 cleanly, but `glob`
+7 under `rimraf` 3 under `chrome-launcher` under `@lhci/cli` keeps a 3.1.5 copy (the "latest possible
+version is 3.1.5" Dependabot reports), and `minimatch` 3 to 11 changes the export shape, so the alert
+cannot close while `@lhci/cli` is in the tree. Never run `npm audit fix --force` (CLAUDE.md rule 8).
+
+**Porting it.** Do not copy the block. In each site run the lockfile through the rules above (the
+alert list is `gh api "repos/NateJ45/<repo>/dependabot/alerts?state=open&per_page=100"`), keep only
+the overrides whose parent is in that site's tree, run `npm install`, then `npm ls --all` (must exit 0; plain `npm ls` only checks the top level), the
+site's gates and the build. `package.json` and `package-lock.json` are the only files, so the site PR
+can open at once; no `PORTABLE:` file changes and `sync-check` is unaffected. Re-check after a
+`wrangler`/`miniflare` or `@vercel/frameworks` bump: once the parent ships the patched pin, delete
+its override.
+
+**Trap: a nested copy npm will not re-resolve.** After an override changes a version that is already
+nested in the lockfile (`@vercel/frameworks/node_modules/js-yaml`, `external-editor/node_modules/tmp`),
+`npm install` can leave the old copy in place and `npm ls --all` then prints `invalid`. Delete that
+entry (and its `node_modules` folder) from the lockfile and run `npm install` again; it resolves cleanly.
+A flat override that disagrees with a scoped one (mas-monograms' `undici` pinned to ^7 against a
+scoped `linkinator` 8) made `npm ls --all` report valid ranges as invalid; keep the scoped override
+out of a repo that already has the flat one.
+
+**Applied (2026-10-31, PRs open and green, none merged):** starter #278. Sites: presacademy #164,
+reid-design-site #208, mas-monograms #166, nixoncreativestudio #209 (lockfile only), stonesteps-50k #198,
+fbc-auburn #262, fbcm #139. Each derived its own overrides; the alerts left everywhere are `extract-zip`,
+`deepmerge`, `zod` 3 and `minimatch`. fbcm's alert list was still empty, so it was worked against the
+advisories of the sibling repos.
+
+## Card 215: A shared Studio link shows a picture, and no share card is too big to send (2026-11-04)
+
+**Origin:** reid-design-site, 2026-11-04 (its PR 213). A link to `/studio/` sent by text showed no picture, and its share cards were 400 to 700 KB. **Canonical:** `src/pages/studio/index.astro` (the tags), `scripts/finish-share-cards.mjs` (the recompression and the check), `tests/studio-app.spec.ts` (the guard). Starter only, not marked: `scripts/lib/finish-share-cards.test.mjs`.
+
+The Studio page does not use BaseLayout, so it had no Open Graph tags at all, on every site. Reid got a local postbuild step that injected them, because editing the PORTABLE page alone would have turned the other sites' sync-check red. The page now carries them itself: the name from `brand.config.json`, the image `/og-default.png`, made absolute from the Astro `site`. `noindex` stays.
+
+Some link previews (WhatsApp is the usual one) drop a picture over about 600 KB. Reid's PNG cards came down by about three quarters with `png({ compressionLevel: 9, adaptiveFiltering: true, effort: 10 })`, the same pixels. The script runs on `dist/client`, not inside a card generator, because the family draws cards several ways (`build-og-cards.mjs`, `generate-og-pages.mjs`, committed `public/og/*.png`, Reid's own `og-cards.mjs`). JPEG cards (the starter's and Auburn's) are never re-encoded, since that would lose quality; the check still covers them. A card that does not shrink keeps its original bytes.
+
+**Rules:** the check only warns. A share picture must never stop a deploy or an editor's Publish, so missing sharp costs the saving and nothing else. A picture on another host (a Sanity image) is not checked. Redirect stubs and Studio plumbing other than the page itself are skipped.
+
+**Adapt per site:** copy the two PORTABLE files and `tests/studio-app.spec.ts` where the site has it, then run `node scripts/finish-share-cards.mjs` as the last share-card step of `npm run build`, after anything that writes `dist/client/og/`. It needs `sharp`, which every family repo already has. Sites with no Studio (nixoncreativestudio) take the script only. Each site's `public/og-default.png` must be 1200x630, since the Studio tags declare that size.
+
+**Correction (card 215, same day):** the first version flagged two false alarms in site CI: a picture whose URL path is percent-encoded (fbcm's `post-h%C3%A4ndel-...png`, the path was not decoded), and a search engine's verification file with no `<head>` (nixoncreativestudio). Both fixed in the script.
+
+**Applied (2026-11-04):** starter #279. Sites: reid-design-site #214 (its `/studio/` injection step deleted, the script is now the PORTABLE copy), presacademy #167, mas-monograms #169, nixoncreativestudio #216 (script only, no Studio), stonesteps-50k #201, fbc-auburn #267, fbcm #142. fbcm's `lighthouse` failed on its PR on a CLS assertion that already fails on its `main`; it is not a required check there.
+
+**Found by the check:** presacademy has 7 pages whose `og:image` is not in the build (`404`, `accessibility`, the style guide pages). Not caused by this card: the check is the first thing to report them.
+
+## Card 216: The photo viewer's photo grows out of the gallery (2026-11-05)
+
+**Origin:** reid-design-site, 2026-11-05, the Portfolio design pass. **Canonical:** `src/components/Lightbox.astro`, `src/styles/lightbox.css`, `tests/lightbox.spec.ts`.
+
+A tap used to fade the viewer in from nowhere. Now the photo flies from its place in the gallery to full size while the dark room fades up around it, and shrinks back on close (the close button, Escape or the surround).
+
+**Rules:** only when the reader has not asked for reduced motion, and only when the big photo decodes within 300ms of the tap: a slow connection gets the old plain fade instead of waiting for an effect. It shrinks back only if that photo is still on screen, since stepping may have moved far from it. Focus, the Tab trap, arrows and swipes are unchanged.
+
+**Do not use a view transition here.** That was the first version, and it crashed WebKit's page every time when run over the modal `<dialog>` (Playwright WebKit on Windows, three of three). It also needed every other `view-transition-name` on the page switched off, or a site's page-transition names painted its header over the dialog. `element.animate()` needs neither and ran clean in Chromium and WebKit, and any browser with it gets the same result.
+
+**Test note:** a contrast scan must wait for `.is-growing` to clear, or it measures the room part way through fading in.
+
+**Adapt per site:** copy the three PORTABLE files. No markup or data change.
+
+**Applied (2026-11-05):** reid-design-site, fbc-auburn. nixoncreativestudio keeps its own unmarked Lightbox; not applied.
+
+## Card 217: A shared GA4 event layer: link classifier, SiteEvents, the site's own events map (2026-11-05)
+
+**Origin:** fbcm, 2026-10-19 (its `SiteEvents.astro` and `track.ts`, built to bring the church site level with the sites that already counted giving, contact and video clicks). **Canonical:** `src/lib/track.ts`, `src/components/analytics/SiteEvents.astro`, `src/lib/event-kinds.ts`, and their tests `src/lib/track.test.ts` and `src/lib/event-kinds.test.ts`. Starter only, not marked: `src/config/events.ts` (the per-site map), `docs/agent/analytics.md`.
+
+Every site had its own idea of which clicks to count, or none. Now one delegated listener reads a clicked link's address and sends a GA4 event through the existing gtag, so a link an editor adds in the Studio is counted with no setup. What counts as a giving, registering or other link is the site's own map; the shared code carries only generic rules. Events: `contact_click` (email, phone), `watch_click` (YouTube, Vimeo: streams, video, channel), `directions_click`, `download_click`, `outbound_click`, `give_click` and `register_click` (from the map), `form_view`, `embed_interact`, `generate_lead` (a form calls `track()`), `site_search` and `search_no_results` (`trackSearch()`), `article_progress` and `article_read` (reading depth and time), `page_not_found`, `js_error`. Parameters are in `docs/agent/analytics.md`.
+
+**Rules:**
+
+- **It sends only when the tag loaded.** `window.gtag` exists only on the production hostname, outside automated browsers, with `PUBLIC_GA_ID` set (cards 54, 58, 96). Nothing here adds a second guard or weakens that one, and `GoogleAnalytics.astro` is untouched.
+- **A bundled script, not an inline one.** `SiteEvents.astro` imports the classifier and the map, so it ships as a file under `/_astro/`, not as an inline script the CSP builder must hash. It runs once per full load and again on `astro:page-load`.
+- **The map decides; the shared code never names a client.** Site rules are tried first, in order, first match wins; then the built-in ones. `off` lists events a site does not send (a site with GA4 Enhanced Measurement on usually switches off `outbound_click` and `download_click` so nothing is counted twice). An event in `off` stops the match; it does not fall through to a later rule.
+- **Nothing personal is sent.** The kind of an email or phone link, never its address; form names, never contents; search words withheld when they look like an email address or a phone number.
+- **The privacy page names the kinds of event, derived.** `eventKinds()` turns the map minus `off` into plain phrases and `PrivacyPolicy.astro` adds the sentence whenever GA4 is on, on the same footing as card 54's cookie wording. An event with no wording of its own is named "other links the site marks", so none is sent unmentioned. A privacy body stored in Sanity that lists events by hand would go stale, so none should.
+- **Old sites keep working.** The starter's own search code (`site-search-client.ts`, card 126) is not changed, because it is PORTABLE and every site would go red; `trackSearch()` is there for a site's own search box.
+
+**Adapt per site:** copy the five PORTABLE files and `docs/agent/analytics.md`; render `<SiteEvents />` in `BaseLayout.astro` after `<Analytics />`; write `src/config/events.ts` (giving, registering, apps, social, a calendar file; `off`; custom selectors if the markup differs; a `describe` line for any event of its own); put `data-page-not-found` on the 404 section, `data-article-body` round an article's text and `data-track-form` on forms; call `track('generate_lead', ...)` in a form's success path. Check the privacy page reads right with GA4 on; if it states events in its own words, delete them and let the derived sentence stand. Pin the site's own rules in its e2e spec.
+
+**Applied (2026-11-05):** starter. fbcm staged: it moves onto the PORTABLE files with its former rules in its map (Church Center giving, Church Trac, app stores, social, calendar files), `outbound_click` and `download_click` off, so it sends exactly the events and parameters it did before; its privacy sentence is now derived.
+
+---
+
+## Card 218: The Report: a site's numbers by Month, Quarter or Year against the year before, in the Studio (2026-11-05)
+
+**Corrected 2026-11-05, on the first real data:** once the site's `since` date has passed, an event nobody has triggered reads 0 ("None counted since ..."), not "Not tracked yet". With no `since`, or an event the feed does not list, it stays null. Check on each site that its headline tiles can actually fire: First Baptist Muncie's forms sit in Church Trac frames, so its overview uses forms seen.
+
+**Origin:** the WordPress board report (tm-theme `includes/ncs-board.php`, `assets/admin/ncs-charts.*`), live on Theology Matters. Pilot here: fbcm. **Canonical:** `src/lib/studio-board.ts` and its test, `src/lib/studio-board-fixture.ts`, `src/pages/api/studio/board.ts`, `src/sanity/kit/board/` (`BoardScreen.tsx`, `BoardTool.tsx`, `BoardBench.tsx`, `boardCss.ts`), `src/pages/styleguide/report.astro`, `tests/board-report.spec.ts`. Changed: `src/sanity/kit/index.tsx`, `src/sanity/kit/types.ts`. Not marked, the same bytes as the WordPress themes and pinned by a hash in the unit test: `src/sanity/kit/board/ncs-charts.js`, `ncs-charts.css`. Each site's own: `src/config/board.ts`, the `board` and `features.report` lines in `kit.config.ts`, its `staffTools` and `toolOrder`, its Site Guide entry.
+
+Home's Visitors card answers "how was this week?". Nobody could answer "how was October, against last October?" without opening Google Analytics, and a raw GA4 number misleads an editor: a half-finished month against a whole one, a zero for something that was not counted yet.
+
+**Rules (the product; do not bend them):**
+
+- **Calendar periods, a year apart.** Month, Quarter or Year. A period still running is counted through yesterday, against the same days a year before, and says "so far, through ...". On its first day that one day counts as it stands.
+- **Null is not zero.** A measure before its `since` date, or an event with no count in all 24 months, reads "Not tracked yet", is never compared, and draws as a hatched band.
+- **Gaps are left out.** Months in `gaps` are dropped from charts and sparklines, and any period touching one, on either side of the comparison, loses its change and says why.
+- **The picker offers any period that holds a counted month,** so a site whose first month is not January still has that quarter and that year (the same rule as the WordPress file).
+- **Search Console keeps about sixteen months,** so an older year-before is not compared.
+- **A failure is never kept or drawn as zeros.** An answer with no page views in any month is how a Google Analytics failure arrives: the route treats it as a failure. The cache is the Cache API: about three hours, a month once the period is three days over, one hour when Search Console did not answer.
+- **No chart library, no jargon, no em-dashes.** Long explanations sit behind an "i" button. "Visitors" and "pages viewed", never "sessions". The spec reads the rendered text.
+- **The period is worked out on the server** from the site's config. The caller sends a kind and a key, never dates.
+
+**Adapt per site:** copy the PORTABLE files and the two chart-kit files byte for byte; write `src/config/board.ts` in the site's words (`event:<name>` must also be in the site's entry in studio-status `src/site-series-config.ts`); add `board: boardConfig` and `report: envVal('PUBLIC_BOARD_REPORT') === 'true'` to `kit.config.ts`, and `'report'` to `staffTools` and `toolOrder`; add the two chart-kit paths to `.prettierignore`; where the site has `src/lib/css-sources.test.ts`, add `BoardBench.tsx` to its `NO_TAILWIND` set; keep chart buttons out of backticks in a guide (`studio-guide-names.test.ts` checks backticked names); pass `PUBLIC_BOARD_REPORT` in `deploy.yml`'s build env and set the repository variable to `true`. Needs card 136's `SITE_DATA` binding and `SITE_DATA_KEY`. Check `/styleguide/report/?config=site`, then the real tool signed in.
+
+**Gates:** `studio-board.test.ts` (year boundary, quarter keys, leap day, running period, first day, null against 0, gap overlap on both sides, first month, picker, Search Console's limit, cache times, the kit's hashes); `tests/board-report.spec.ts` on the bench (Month, Quarter, Year, a period before tracking, a gap, type buttons, Table, Show more, "i", the not-connected and failed screens, 320 px, axe light and dark).
+
+**What the rollout taught (2026-11-06; check each on every site):**
+
+- **`since.all` is the first day Google has anything, never the deploy day.** The page, channel, place and search lists read it, so set to today they all say "Not tracked yet" (Presbyterian Academy, first deploy). A new event gets its own `'event:<name>'` key.
+- **A headline must be able to fire on the live site today.** Trace it to the line that sends it and look at what the page renders: Muncie's forms sit in frames; Presbyterian Academy's intro link is an email address until a Calendly link is set.
+- **Our own test runs are in the older GA4 months** under `localhost` (Reid Design 237 sessions in July 2026, Stone Steps 347 in September). The Worker's `hosts` setting per site leaves them out, so give every site's entry its hostnames and do not draw them as a gap. The Report will then read lower than GA4's unfiltered total for those months.
+- **A site's auto-discovered route sweep** picks up `/styleguide/report/` and fails on the bench's title: leave `styleguide` out of it (mas-monograms `tests/routes.ts`).
+- **`form_view` needs 40% of the marked element in view.** On a tall form put `data-track-form` on the first question and set `formSelector` (mas-monograms, reid-design-site).
+- **A site deployed by Workers Builds has no `deploy.yml` to pass the variable:** set `report: true` in its `kit.config.ts` with a comment; turning it off is a one-line commit.
+
+**Not covered, and why:** the signed-in tool against the real binding. Nothing local can reach `SITE_DATA`, so the route's live answer and the tool inside the Studio are checked by hand after the first deploy.
+
+**Applied (2026-11-06):** starter (off by default). LIVE for administrators on fbcm, stonesteps-50k, presacademy, mas-monograms and reid-design-site, each checked signed in against GA4. Auburn: see its row once its launch lands.
+
+## Card 219: The Report's quarterly email, sent by the studio-status Worker (2026-11-05)
+
+**Origin:** the WordPress board report's summary email. **Canonical:** `src/site-report-email.ts` in `internal/studio-status` (studio-status #62). Nothing in a site repo changes and no `PORTABLE:` file is involved.
+
+On the first days of January, April, July and October the Worker builds the quarter just ended (in January, the year too) from the series feed and mails a summary: about six headline numbers against the same period a year before, table-cell bar charts, and a link to the Studio Report. The Report's rules hold: "Not tracked yet" before a site's start date, 0 after it, no change when the earlier period was not counted.
+
+**Adapt per site:** an entry in `SITE_REPORT_EMAIL` (name, host, first month, time zone, `since`, `gaps`, tiles), kept in step by hand with the site's `src/config/board.ts`.
+
+**Turning it on:** recipients live in KV, never in a repo (`report-email-to:<site>`, a JSON list). The Worker also needs the `REPORT_EMAIL_FROM` var or secret, an address on a domain with Cloudflare Email Sending. No recipients or no sender: nothing sends.
+
+**Applied (2026-11-05):** fbcm entry deployed, not yet switched on. Email Sending has not yet been proved on this Worker: send a test before the first quarter is due.
+
+## Card 220: Clear the shared Dependabot alerts with four overrides and one bump (2026-11-06)
+
+**Origin:** a Dependabot sweep across the family, 2026-11-06. Eight repos held the same alerts and no PR, because each fix needs a package outside its parent's range, and Dependabot's own minimatch job failed on fbc-auburn. **Canonical:** `package.json` in the starter (`overrides` and `sanity-plugin-media`); no `PORTABLE:` file changes.
+
+| Alert                                 | Where it came from                                                      | Fix                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `tmp` < 0.2.7 (high)                  | Our own `"tmp": "0.2.6"` pin, added to clear an older alert             | Pin 0.2.7                                                       |
+| `zod` < 4.6.6 (high)                  | The 3.25.76 copy nested under `sanity-plugin-media` (runtime)           | `sanity-plugin-media` 6.6.2, which moved to zod 4               |
+| `zod` < 4.6.6 (high)                  | The 3.25.76 copy nested under `chromium-bidi` (dev, through Lighthouse) | `"chromium-bidi": { "zod": "4.6.7" }`                           |
+| `extract-zip` <= 2.0.1 (high, no fix) | `@puppeteer/browsers` 2 (dev, through Lighthouse)                       | `"@puppeteer/browsers": "3.2.6"`, which no longer depends on it |
+| `minimatch` >= 7 < 11.0.1 (medium)    | ESLint, `glob`, `@oclif/core`, ts-morph                                 | `"minimatch@>=7 <11.0.1": "11.0.5"`                             |
+
+**Not fixed:** `deepmerge` <= 4.3.1 (low), through `shadcn`. No patched version exists, so that alert stays open. The `minimatch` 3.1.5 copy under `rimraf` is outside the advisory's range and stays.
+
+**Rules:** the range key on `minimatch` leaves the 3.x copy alone; a plain `"minimatch"` key would force `rimraf` onto a major it was never written for. `minimatch` 11 and `@puppeteer/browsers` 3 are major jumps past what their parents ask for, so remove those overrides once the parents catch up. `@lhci/cli` 0.16 brings Lighthouse 13 and `puppeteer-core` 25, which would make both Lighthouse overrides unnecessary; it was left out here because a Lighthouse major can move the scores the budgets assert on.
+
+**Proved in the starter:** `npm run lint`, `astro check`, `test:unit` (1938 and 197 pass, none fail), the full build and `check:links` all pass on the new lockfile, `npm run typegen` leaves `sanity.types.ts` unchanged, and `puppeteer-core`, `lighthouse` and the `chromium-bidi` mapper all load. The PR's CI covers e2e and a real Lighthouse run.
+
+**Write the lockfile with CI's npm:** CI runs Node 22, whose npm is 10. `@puppeteer/browsers` 3 has an optional peer on `proxy-agent` >=8, and npm 12 on this PC left it out, so its lockfile passed `npm ci` locally and failed `npm ci` in every CI job with `Missing: proxy-agent@8.0.2 from lock file`. Run `npm install` and then `npx -y npm@10 install`, and test with `npx -y npm@10 ci --dry-run`. Both are needed: npm 10 alone left the nested `zod` 3.25.76 under `chromium-bidi` in the lock (presacademy, mas-monograms, stonesteps-50k, fbcm), and only the newer npm removed it. A plain `npm ci` under a newer npm proves nothing here.
+
+**Adapt per site:** add the same keys to the site's `overrides`, keep its other overrides, and set `sanity-plugin-media` to 6.6.2 if the site has it (`nixoncreativestudio` has no Sanity). Write the lockfile as above, then confirm the lockfile holds no `zod` under 4.6.6, no `extract-zip`, and `tmp` at 0.2.7. Older lockfiles can also hold `compression` and `fast-uri` below their fixes (fbcm): `npm update compression fast-uri`.
+
+## Card 221: Spend less waiting on CI: full Lighthouse off push, no audit in npm ci (2026-11-06)
+
+**Origin:** the starter, 2026-11-06, while checking whether Astro 7.4.7 and the TypeScript 7.1 beta would shorten any waits (they would not: `astro check` only runs in the `static` job, which is parallel to and shorter than `site` then `e2e`). **Canonical:** `.github/workflows/lighthouse.yml`, and `npm ci --no-audit --no-fund` in `deploy.yml`, `visual.yml`, `sanity-backup.yml` and `restore-doc.yml`.
+
+Two changes survived measurement against the last five successful runs per workflow:
+
+- **Full Lighthouse no longer runs on a push to `main`.** It took 269 to 554s per merge across the family, is not a required check (reid-design-site's ruleset excepted, on PRs), and repeats templates the PR sample has just audited. The PR sample, the weekly full run and `workflow_dispatch` stay. Cost: a score drop that the sample's pages do not show waits for Monday's run, or a manual dispatch. Stone Steps already ran this shape.
+- **`npm ci --no-audit --no-fund` is insurance, not a current saving.** The drop in install time came from card 220, not this flag. FBC Auburn deploys on plain `npm ci` took 53 to 84s with 43 audit findings and 22s with 14, right after the overrides merged; with the flag the next one took 26s. FBCM: 71 to 89s, then 28s, then 27s with the flag. Stone Steps: 49s, then 32s, then 21s. The correlation with the finding count is the likely reason, not proven, and each after figure is one run. Keep the flag because no workflow reads the audit, and the slow install could come back as advisories build up.
+
+**Tried and dropped:** `force-unsafe-io` for dpkg in the Playwright system library step. Unpacking took 14.9s against 12.7s without it. The step's real problem is slow mirrors (usually about 30s, sometimes 63, 108 or 219s), which fsync does not touch.
+
+**Correction (same day):** the first version of this card credited the flag for the faster Visual and Deploy installs, from runs taken before the rollout. The deploy logs above replaced that claim.
+
+**Rollout trap:** `restore-doc.yml` is `PORTABLE`, so merging its flag in the starter put six sites in drift until each took the same copy, and their required `build` check would fail in the meantime. Grep a workflow for `PORTABLE` before changing it, and open the site branches first.
+
+**Adapt per site:** in `lighthouse.yml` remove `push` and keep the path list under `pull_request`. Add the flags to each plain `run: npm ci`. Keep a site's own `lighthouserc.json` and sample URLs. Compare that site's next Deploy and Visual runs with its recent history.
+
+## Card 222: Video byte ranges, so a self-hosted clip can play on an iPhone (2026-11-07)
+
+**Status:** live 2026-11-07 on presacademy, reid-design-site, mas-monograms, stonesteps-50k, fbc-auburn and fbcm, each checked on the live site with a real clip (206 for mp4 and webm, `/studio/` 200). Not yet watched on a real iPhone.
+
+**Origin:** nixoncreativestudio.com, 2026-11-07. Cloudflare's static assets ignore a `Range` header and send the whole file with a 200 and no `Accept-Ranges`. Safari on an iPhone asks for the first bytes of a clip and expects a 206. Every family site with clips in `public/` answered 200 on the live check. Desktop browsers, Playwright on Chromium and Lighthouse all look fine, so nothing in CI could see it. The iPhone failure itself comes from Safari's documented behaviour; nobody has watched it fail on a device.
+
+**What it adds:**
+
+- `src/lib/video-ranges.ts` (`PORTABLE`, unit tested in `video-ranges.test.ts`): reads the range and builds the 206, the 416 or the plain 200.
+- `src/worker.ts` (`PORTABLE`): the site's Worker. Clips go through `video-ranges`. Everything else goes to the same `handle()` the adapter's default entry calls.
+- `wrangler.jsonc`: `"main": "./src/worker.ts"` and `"run_worker_first": ["/*.mp4", "/*.webm"]` under `assets`. The adapter carries both into `dist/server/wrangler.json`, and every other asset still skips the Worker.
+
+**Traps:**
+
+- `/**/*.mp4` does not match a clip at the root of `public/`. `/*.mp4` matches the root and subfolders. Measured in workerd.
+- A `.mp4` path with no file behind it must fall through to Astro, or it skips the 404 page and any route that serves files itself. A site's own R2 route is the case to check.
+- Test with `wrangler dev -c dist/server/wrangler.json`, never `http-server` or `astro preview`, which handle ranges themselves and hide the bug. Check: `curl -s -o /dev/null -D - -H 'Range: bytes=0-1' <clip url>` says `206 Partial Content`.
+- The Worker buffers the clip to slice it. That is fine for the family's clips, all well under the Worker memory limit. A long video belongs on a streaming host, not in `public/`.
+
+**Adapt per site:** copy the three files, then make the two `wrangler.jsonc` changes. On a site that runs Vitest (reid-design-site), add `src/lib/video-ranges.test.ts` to the `exclude` list in `vitest.config.ts` and to `test:kit`, because it is written for node:test. A site with a Worker export of its own (none today) merges it into `src/worker.ts` and forks the file. nixoncreativestudio is assets only, so it keeps its own unmarked `src/worker.ts` and adds the Worker after the build (`scripts/add-video-worker.mjs`); the matrix says `partial` for that reason.
+
+## Card 223: Sticky header scroll room and axe 2.2 tags (2026-11-08)
+
+**Status:** starter 2026-11-08 (#294). Applied the same day: fbc-auburn #275 (with follow-ups #276, #277), stonesteps-50k #211, fbcm #155. The axe tag half only, on the sites' own (unmarked) specs: nixoncreativestudio #246 (its own `tests/wcag22.spec.ts` covers 2.4.11), presacademy #176, mas-monograms #176, reid-design-site #225, all 2026-11-08. None of those four took `focus-not-obscured.spec.ts`; all four passed 2.4.11 in the live audit that day (presacademy and MAS already had `scroll-padding-top`). The same day the agent docs in the starter and every site moved their target from WCAG 2.1 AA to 2.2 AA (starter #296).
+
+**Origin:** the WCAG 2.2 AA sweep of the live sites, 2026-11-08, at 390 by 844. Success criterion 2.4.11 (Focus Not Obscured, Minimum) failed on Auburn. The header is sticky and the root had no `scroll-padding-top`, so tabbing BACKWARDS scrolled each focused link to y=0, under the 73px header. Going forwards, the fixed bottom Sunday bar and the journal chip covered links near the bottom, because there was no `scroll-padding-bottom` either. The starter had bottom padding for ActionBar only and nothing at the top. Separately, both axe suites ran `analyze()` with no tags, so the 2.2 rules (target-size, 2.5.8) were never named in the run.
+
+**What it adds:**
+
+- `html { scroll-padding-top }` in the stylesheet, one constant per header breakpoint: the header's SHOWING height (the scrolled state, after any compaction) plus about 12px.
+- `scroll-padding-bottom` for each fixed bottom element, set only while it shows: `html:has([data-sticky-chip][data-chip-visible])` for the StickyCTAChip (the island now carries both attributes), and the site's own bar the same way (Auburn: `html:has(.sundaybar:not([hidden]))`; the starter's ActionBar already does it with `html[data-action-bar-on]`).
+- `tests/focus-not-obscured.spec.ts` (`PORTABLE`): at 390 by 844 it Shift+Tabs up and Tabs down three routes and asserts, after every press, that `elementFromPoint` at nine points inside the focused element reaches it at least once. It fails on the old CSS (checked on Auburn) and passes on the new.
+- `tests/a11y.spec.ts` and `tests/a11y-dark.spec.ts` (`PORTABLE`): `.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])`.
+
+**Traps:**
+
+- The constants are measured, not derived. Measure the header with the page scrolled and the bar showing (`getBoundingClientRect().bottom`), at 390, 768, one pixel under the large breakpoint and at it, and at 1280. The unscrolled desktop header is taller than the scrolled one on a site with an eyebrow strip (the starter: 147px against 69px), and the page is at the top then, so the smaller number is the one that matters.
+- A fixed bar that is always in the DOM but `hidden` must not add padding. Key the rule on the shown state.
+- Do not rely on a single Tab direction in the test. Backwards exposes the header, forwards exposes the bottom bar.
+- scroll-padding and scroll-margin ADD. Any `scroll-mt-24` or `scroll-margin-top: calc(header + ...)` that already cleared the header now double counts and lands the anchor a header too low (it also broke the Hub block's scrollspy, whose active line is a third of the way down). Remove the header part from those margins, keep only what clears the sticky chip row.
+- Turning the tags on can surface target-size failures that were never reported. Fix them in the site, do not exclude the rule.
+
+**Adapt per site:** copy the new spec and the two edited specs, add the `scroll-padding` block to the site's own header CSS with its own measured heights, and add the `data-sticky-chip` attributes to `StickyCTAChip.tsx` if the site has the chip. Run the new spec before and after to see it fail then pass. nixoncreativestudio, presacademy, reid-design-site and mas-monograms keep their own unmarked a11y specs, so sync-check does not compare them; they carry the same tag list by hand.
+
+## Card 224: Sticky CTA chip renders into body, stays while focused (2026-11-08)
+
+**Status:** starter 2026-11-08. First site: fbc-auburn #276 and #277. reid-design-site in the same pass. Sites without the chip, or whose `<main>` carries no `view-transition-name` (fbcm), are n/a.
+
+**Origin:** the WCAG 2.2 recheck after card 223. On Auburn's journal pages the "Got a question?" chip took keyboard focus while invisible. Two causes. First, `<main>` and the footer both carry a `view-transition-name` (`main-content`, `site-footer`), which makes each a stacking context, so the chip (fixed, z-40, inside `<main>`) could rise no higher than `<main>`, and the footer, later in the page, painted over it at the foot of every page. Its own computed styles all looked fine; only `elementsFromPoint` and a screenshot showed it. Reid's live /services/ page had the same fault. Second, scrolling back above the threshold faded the chip out even while one of its links held focus.
+
+**What it adds:**
+
+- `StickyCTAChip.tsx` renders through `createPortal(..., document.body)` once mounted; the server renders nothing (the chip only ever shows after hydration and a scroll).
+- `visible = scrolledIn || focusInside`, with `onFocus` and an `onBlur` that checks `relatedTarget`, so the chip stays while focus is inside it.
+- `tests/sticky-chip.spec.ts`: on a journal entry at 390px it waits for `body > [data-sticky-chip]`, hit-tests the chip at the foot of the page, then focuses its link, scrolls to the top and expects it still showing.
+
+**Traps:**
+
+- Do NOT fix it by lifting `<main>` (`z-index: 1`). That was tried on Auburn (#277, first commit) and the visual suite caught it hiding the footer's brick course, which is meant to rise over the bottom of `<main>`.
+- A test that counts the chip straight after load now finds none: wait for it after a scroll.
+- The chip moves to the end of `<body>`, so it is last in the tab order, after the footer.
+
+**Adapt per site:** port the three edits to the site's own `StickyCTAChip.tsx` (Reid's is restyled, so edit rather than copy), add `data-sticky-chip` and `data-chip-visible` if the site lacks them, and point the test at a page that has the chip.
+
+## Card 225: Declare proxy-agent so Dependabot lockfiles pass npm ci (2026-11-12)
+
+**Status:** starter #300, 2026-11-12. Applied the same day: mas-monograms #179 (first, merged), fbc-auburn #294, stonesteps-50k #215, nixoncreativestudio #285, presacademy #178, fbcm #158. reid-design-site #229 (2026-11-12, after its own CI fix #228: its checks were red for an unrelated YouTube axe failure).
+
+**Origin:** every open Dependabot PR on every site was red for days, and none of them ever reached a build. Dependabot regenerates `package-lock.json` with its own npm and drops the nested `proxy-agent@8` that `@puppeteer/browsers` 3 (under `@lhci/cli`, via card 220) wants as an optional peer. `npm ci` then stops in seconds with `Missing: proxy-agent@8.0.2 from lock file`, and it looks like six broken checks.
+
+**What it adds:**
+
+- `"proxy-agent": "^8.0.2"` in `devDependencies`, so the package is a real top-level dependency and the lockfile keeps it however Dependabot regenerates it. The old nested copy under `@lhci/cli` stays at 6.5.0.
+- Checked before rolling out: with the change in place, an npm 10 `update fast-xml-parser --package-lock-only` (what Dependabot does) leaves `npm ci --dry-run` passing.
+
+**Traps:**
+
+- A PR that is already red from this needs the lockfile repaired once: `npm install`, then `npx -y npm@10 install`, then `npx -y npm@10 ci --dry-run` (see the gotcha `lockfile-from-newer-npm-fails-npm-ci-on-ci`). The change here only stops it happening again.
+- When two Dependabot PRs touch the lockfile, test the merged result before merging the second: merge main into it on a detached HEAD and run `npx -y npm@10 ci --dry-run`. A clean textual merge proves nothing.
+- Not verified until Dependabot opens its next PR on a repo with this change.
+
+**Adapt per site:** add the one line in sorted position, run `npm install` then `npx -y npm@10 install`, check `npx -y npm@10 ci --dry-run`. No file is `PORTABLE`.
+
+## Card 226: Dependabot lockfile repair workflow, so any dropped optional peer heals itself (2026-11-16)
+
+**Status:** starter #305, 2026-11-16. Ported the same day, byte for byte (sync-check SAME on each): fbcm #162, fbc-auburn #298, stonesteps-50k #219, presacademy #183, mas-monograms #183, reid-design-site #233, nixoncreativestudio #396. Not verified on a live Dependabot PR until Dependabot next opens one.
+
+**Origin:** every family repo, 2026-11-16, four days after card 225. All twelve Dependabot PRs on the six Sanity sites were red again with `Missing: ajv@8.20.0 from lock file`, even a prettier-only bump. Same mechanism as card 225, different package: `@hookform/resolvers` (nested under `sanity-plugin-media`) has an optional peer on `ajv` ^8, Dependabot's npm drops the nested `sanity-plugin-media/node_modules/ajv` entry, and CI's npm 10 refuses the lock. Declaring each package one at a time (card 225's cure) only fixes the package we have already met. See the vault gotcha `lockfile-from-newer-npm-fails-npm-ci-on-ci`. **Canonical:** `.github/workflows/dependabot-lockfile.yml` (PORTABLE).
+
+**What it does:** on a Dependabot PR only, it sets up the Node in `.nvmrc` (so the same npm as CI), runs `npm ci --dry-run`, and if that fails runs `npm install --package-lock-only --ignore-scripts`, proves the dry run now passes, commits `package-lock.json` to the PR branch as github-actions[bot] and dispatches `ci.yml` on the branch. Checked locally on the broken starter #303 commit: npm 10 `--package-lock-only` put back the two missing entries (26 lines) and `npx -y npm@10 ci --dry-run` then passed.
+
+**Why the dispatch:** a push made with `GITHUB_TOKEN` never fires `pull_request`, so CI would not run on the repaired commit and the required `build` and `test` checks would never report. `workflow_dispatch` is the one event `GITHUB_TOKEN` may trigger, and its check runs sit on the same head SHA, which is what the ruleset reads. No PAT or secret. `ci.yml` has no event-specific conditions, so a dispatched run is the full PR run.
+
+**Traps:**
+
+- Only `ci.yml` is dispatched. Lighthouse and visual are not required checks, and a dispatched Lighthouse runs the full non-PR mode (card 221).
+- Once the bot commits, Dependabot stops rebasing that PR by itself. Comment `@dependabot recreate` to start it over.
+- Card 225's `proxy-agent` line stays: it stops the break for that package, and this workflow catches the rest.
+- If the rebuilt lock still fails the dry run, the job goes red and commits nothing. Then repair by hand as in card 225.
+
+**Adapt per site:** copy the file byte for byte (it is PORTABLE). It needs `ci.yml` to keep its `workflow_dispatch` trigger and the repo to have an `.nvmrc`. Nothing else is per site.
+
+## Card 227: The header row uses the section gutter, so the wordmark lines up with every heading (2026-11-18)
+
+**Status:** starter, 2026-11-18. **Canonical:** `src/components/Header.astro` (the eyebrow strip and `.site-header__row`). Not PORTABLE.
+
+**Origin:** erin-schmerr-photography, 2026-11-18, the design critique of every route at 1440 and 375. The header row and the eyebrow strip used `px-l` (`clamp(2rem, 4vw, 3rem)`) while every section, the footer and the page heads use `px-m` (`clamp(1rem, 2vw, 1.5rem)`). Both sit in the same `max-w-content` box, so the wordmark started 1 to 1.5rem to the right of every heading below it: two left edges on every page, against rule 17 ("one left edge"). Erin fixed it in its own layer (`.site-header__row { padding-inline: var(--spacing-m) }`, PR #21); the starter now ships `px-m` on both rows.
+
+**Rules:** chrome and content share one gutter token. `node scripts/measure-columns.mjs` on a page should show the logo's left edge equal to the first heading's.
+
+**Adapt per site:** change `px-l` to `px-m` on the two `max-w-content` rows in `Header.astro` (or set the row's `padding-inline` in the site layer), then check the header at 1024 (the tightest desktop width) for crowding: the row loses 2 to 3rem of inner width. Refresh visual baselines. Sites with their own header grammar (presacademy's `px-4 sm:px-6 lg:px-12`, fbcm's `px-gutter`) only need to confirm the header and sections use the same token.
+
+**Applied:** cells filled from a grep of each repo's `origin/main` on 2026-11-18. fbcm already uses one token (`px-gutter`) for both. stonesteps-50k and fbc-auburn still carry the starter's `px-l`. presacademy, reid-design-site, mas-monograms and nixoncreativestudio have their own headers (`fork`, alignment not measured). erin-schmerr-photography (no column) has it through its site layer.
+
+## Card 228: A rich-text body keeps a reading measure at the full content width (2026-11-18)
+
+**Status:** starter, 2026-11-18. **Canonical:** `src/components/sections/RichTextSection.astro` (`proseClass`). Not PORTABLE.
+
+**Origin:** erin-schmerr-photography, 2026-11-18. A Text section at the default `width: 'wide'` drew its body across the whole `max-w-content` box, about 130 characters a line at `text-lg` on a 1440 screen, well past the 45 to 75 that read comfortably. `narrow` existed, but it narrows the heading too, and an editor has no reason to know it is the fix. Erin capped the body (PR #25); the starter now does the same.
+
+**What changed:** the PortableText body gets `max-w-[40em]` (about 70 characters at `text-lg`), and `mx-auto` when the section is centred so the measure centres with its heading. The section box, heading and `narrow` option are unchanged, so a page's left edge does not move, and narrow sections (already `max-w-prose`) render the same.
+
+**Adapt per site:** add the two classes to `proseClass`, build, and check a wide Text section at 1280 and 375. Run `npm run parity compare` and expect a diff only on pages with a wide Text section. Sites with their own rich-text grammar (reid-design-site and fbcm set a measure already; presacademy's `RichTextBlock.astro`) skip it.
+
+**Applied:** cells from a grep of `origin/main` on 2026-11-18. reid-design-site and fbcm already set a measure of their own. stonesteps-50k and fbc-auburn carry the starter's unbounded body. mas-monograms and nixoncreativestudio have no Text section. erin-schmerr-photography (no column) has it.
+
+## Card 229: The contrast spec measures only what is painted, and a decorative twin's children stay exempt (2026-11-20)
+
+**Status:** starter #308, 2026-11-20. Applied the same day, byte for byte (sync-check SAME, contrast spec green on a snapshot build): fbc-auburn #302. **Canonical:** `tests/contrast.spec.ts` (PORTABLE).
+
+**Origin:** erin-schmerr-photography, 2026-11-20, the test milestone after its funnel cover redesign. The cover's headline is two copies of the same words laid over each other: ink text clipped with `clip-path: inset()` to the paper side, and an `aria-hidden` paper-coloured twin clipped to the photo side. The spec measured each copy's whole box, so it judged ink against the photo and the paper twin against the paper, and failed text that no visitor ever sees there. Separately, the twin carried `data-contrast-decorative`, but its `<em>` children were still measured, because the exemption only looked at the element itself.
+
+**What changed:**
+
+- The decorative exemption accepts `data-contrast-decorative` on the element OR an ancestor (`el.closest(...)`). It still requires an `aria-hidden="true"` ancestor, so a flag cannot hide text that assistive tech reads.
+- Text over a photo or gradient is measured only on its PAINTED part: the box is intersected with every ancestor's `clip-path: inset()`. Each inset is resolved by the browser through an absolutely placed, hidden probe with the same four offsets, so `calc()`, `min()` and `em` need no parsing. Text clipped away entirely is skipped.
+
+**Traps:**
+
+- Only `inset()` is read. A `polygon()`, `circle()` or `path()` clip still measures the whole box (the stricter answer).
+- The probe briefly sets `position: relative` on a static ancestor and puts it back; nothing is left in the page.
+
+**Adapt per site:** copy the file byte for byte and run `node scripts/sync-check.mjs`; it should report SAME. Then run the contrast spec on a snapshot build: a page with no clipped text measures exactly as before. fbcm and stonesteps-50k keep deliberate forks without the marker (light-only loop; `pinClock`), so they take the two hunks by hand if they ever need them.
+
+**Applied:** erin-schmerr-photography (origin, no column; picks it up through its own PR #61). fbc-auburn #302. fbcm and stonesteps-50k carry unmarked forks of this file (`fork`); presacademy, reid-design-site, mas-monograms and nixoncreativestudio have no contrast spec (`n/a`).
+
+## Card 230: Full backups over 250 MiB go to R2 in parts, and the restore joins them (2026-11-30)
+
+**Origin:** fbcm, 2026-11-30. The first real full backup after its secrets were set exported a 1 GB encrypted tarball (documents plus a large photo library), and the off-site step failed: `wrangler r2 object put` refuses any file over 300 MiB. The GitHub artifact was fine; only the R2 copy, the one meant to outlive the account, was missing. **Canonical:** `scripts/restore-dataset.mjs`, `docs/RESTORE-DRILL.md`; the R2 step in `.github/workflows/sanity-backup.yml`.
+
+**What changed:**
+
+- The R2 step uploads a file of 250 MiB or less exactly as before (same key). A bigger one is cut with `split -b 250M -d -a 3` into `<file>.part-000`, `-001`, ... and each part is uploaded under the same prefix.
+- `restore-dataset.mjs`: when `--file` does not exist but `<file>.part-000` does, it reads the parts in order and joins them before decrypting. Proved by splitting a test file with the workflow's flags and rejoining it with the script's logic: byte-identical.
+- `RESTORE-DRILL.md` says how to fetch a split copy.
+
+**Traps:**
+
+- Only Monday full runs and manual runs reach R2, so a site can be broken here for weeks with every nightly run green. Look at the R2 step's log, not the run's colour.
+- Parts are not encrypted separately; each is a slice of the already encrypted file and is useless alone.
+
+**Adapt per site:** copy the two canonical files byte for byte, apply the R2-step hunk to the site's own `sanity-backup.yml` (its header comments are site-specific, so it is not a marked file), then `node scripts/sync-check.mjs`. Sites whose backups stay under 250 MiB see no change in R2.
+
+**Applied (card 230, 2026-11-30):** fbcm #166 (origin; manual full run put a 1 GB backup in R2 as four parts), presacademy #187, mas-monograms #186, reid-design-site #237 (canonical files only; it already sends big files through the S3 API), stonesteps-50k #223, fbc-auburn #311, erin-schmerr-photography #64 (no column). nixoncreativestudio has no Sanity backup (`n/a`); 2ndpreschicago is archived.
+
+## Card 231: A typo that only "matches" a lone letter still gets the corrected spelling (2026-12-02)
+
+**Origin:** fbc-auburn, 2026-12-02. Refreshing the CI snapshot brought in What we believe's "How to begin" ("A, B, C."), and the search spec's misspelt word ("cnotact") stopped being corrected: Pagefind 1.5 returned What we believe with one marked word, `C.`, so `missed()` saw a real match and never tried the site's own spelling. **Canonical:** `src/lib/site-search.ts` (`weakHit`, `PagefindResultData.content`), `src/lib/site-search-client.ts` (`missed(list, term)`), `src/lib/site-search.test.ts`.
+
+**What changed:**
+
+- `weakHit(term, content, locations)`: a hit counts only when some marked word is at least half as long as the longest word searched; no locations is still a miss. Unit-tested with the A, B, C case, a real match and a one-letter search.
+- `missed()` takes the term it searched and uses `weakHit` on the top result, for the typed search and the corrected one; `matchedOnly()` (the "Search for ... instead" path) drops weak hits the same way.
+
+**Traps:**
+
+- The failure is content-shaped: any page with a lone letter or initial ("C.", "J. Smith") can swallow a typo that starts with it. Nothing breaks until that page exists.
+- Git Bash heredocs drop the backslashes in `/\s+/` and `\p{L}`; write these with the editor.
+
+**Adapt per site:** copy the three canonical files byte for byte, then `node scripts/sync-check.mjs`. No site-specific part.
+
+**Applied (card 231, 2026-12-02):** fbc-auburn (origin, with its Auburn classic Home PR).

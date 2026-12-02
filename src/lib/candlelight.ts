@@ -66,7 +66,7 @@ export const CANDLELIGHT = {
   down: {
     ground: '#2B130B',
     heading: '#FBF6EF',
-    text: '#DBE3EE',
+    text: '#EAD9C8',
     control: '#FBF6EF',
   },
 } as const;

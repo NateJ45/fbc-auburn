@@ -14,7 +14,7 @@
 .hb {
   --hb-radius: var(--radius-card);
   --hb-ink: #2b130b;
-  --hb-body: #24344d;
+  --hb-body: #3d2117;
   --hb-muted: #6b5246;
   --hb-line: #e4d6c8;
   --hb-label-color: var(--auburn-deep);
@@ -25,6 +25,11 @@
   /* Light in every case (rule 3); pinned so a forced dark theme cannot turn links pale here. */
   --link: #33170e;
   --heading-solid: #33170e;
+  /* Body text too (2026-12-02): a block drawn through SectionRenderer on Home (Bring the kids) read
+     --foreground, which a forced dark theme turned pale on this white ground. */
+  --foreground: #2b130b;
+  --card-foreground: #2b130b;
+  --muted-foreground: #6b5246;
   background: #ffffff;
   color: var(--hb-ink);
   font-size: var(--fs-body);
@@ -146,7 +151,7 @@
   font-size: var(--fs-tag);
   font-weight: 700;
   letter-spacing: 0;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 /* The "To confirm" tag in NotConfirmed.astro's own shape and colours (2026-10-24: it was a white
    pill here and a sentence-case pill in the menu, three looks for one tag). */
@@ -220,7 +225,7 @@
 }
 /* Jacob's "how to find us" line: parking, the door (Church facts > address; empty hides it). */
 .hb-sunday__findus {
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .hb-sunday__where p {
   margin: 0;
@@ -644,7 +649,7 @@
   font-family: var(--font-display);
   font-size: 64px;
   line-height: 0.9;
-  color: #d3dce8;
+  color: #ead9c8;
 }
 .hb-note__by {
   display: flex;
@@ -662,7 +667,7 @@
 .hb-note__sign {
   margin: 0;
   font-size: var(--fs-small);
-  color: #d3dce8;
+  color: #ead9c8;
 }
 .hb-note__sign a {
   color: #ffffff;
