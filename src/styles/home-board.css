@@ -25,6 +25,11 @@
   /* Light in every case (rule 3); pinned so a forced dark theme cannot turn links pale here. */
   --link: #33170e;
   --heading-solid: #33170e;
+  /* Body text too (2026-12-02): a block drawn through SectionRenderer on Home (Bring the kids) read
+     --foreground, which a forced dark theme turned pale on this white ground. */
+  --foreground: #2b130b;
+  --card-foreground: #2b130b;
+  --muted-foreground: #6b5246;
   background: #ffffff;
   color: var(--hb-ink);
   font-size: var(--fs-body);
