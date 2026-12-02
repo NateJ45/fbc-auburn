@@ -3,7 +3,7 @@
    Schedule and Cards with photos, in the church library's grammar (church-blocks.css) and on
    Auburn's one scale (auburn.css :root, docs/agent/design-tokens.md). Every size, corner and gap
    is a token; the only fixed colours are the white and pale navy on the navy card, measured like
-   the This Sunday card's (white on #33170E is 11.5:1, #DBE3EE on it 9.4:1).
+   the This Sunday card's (white on #33170E is 11.5:1, #EAD9C8 on it 9.4:1).
 
    Mobile first: everything stacks, then goes side by side at 40rem (cards) and 64rem (the split,
    the schedule's days). Light only (rule 3). Prefixed ev-, sched- and pcard- so nothing here can
@@ -96,7 +96,7 @@
   font-size: var(--fs-tag);
   font-weight: 700;
   letter-spacing: 0;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .ev__when {
   display: grid;
@@ -115,7 +115,7 @@
   gap: 0 0.6rem;
   font-size: var(--fs-small);
   line-height: 1.45;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .ev__label::before {
   content: '·';
@@ -126,7 +126,7 @@
   font-size: var(--fs-tag);
   font-weight: 700;
   letter-spacing: 0;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .ev__place-lines {
   margin: 0;
@@ -362,7 +362,7 @@
   --cl-up-control: #33170e;
   --cl-down-ground: #2b130b;
   --cl-down-heading: #fbf6ef;
-  --cl-down-text: #dbe3ee;
+  --cl-down-text: #ead9c8;
   --cl-down-control: #fbf6ef;
   --cl-ground: var(--cl-up-ground);
   --cl-heading: var(--cl-up-heading);

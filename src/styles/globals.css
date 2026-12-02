@@ -257,11 +257,11 @@
   /* Stone: the pale tint, flat since 2026-10-27 (it was pale blue brick, tile-sky.svg). The pairs
      are still measured on --stone, the darkest colour that brick had, so the gate stays strict;
      the band paints --stone-paint. Ink text 13:1, blue headings and links 5.2:1. */
-  --stone: #d3dce8;
+  --stone: #e4d6c8;
   --stone-paint: #f1e8de;
   --stone-foreground: #2b130b;
   --stone-heading: #33170e;
-  --stone-muted-foreground: #3f4d63; /* captions, 7.4:1 */
+  --stone-muted-foreground: #5a4136; /* captions, 7.4:1 */
   --stone-link: #33170e;
   --stone-accent: #33170e;
 
@@ -641,7 +641,7 @@ html.motion [data-reveal].is-visible {
   --muted-foreground: var(--stone-muted-foreground);
   --card: #ffffff;
   --link: var(--stone-link);
-  --border: #d3dce8;
+  --border: #e4d6c8;
   --section-accent: var(--stone-accent);
   /* The flat tint; the pale blue brick went 2026-10-27 (brick is red wherever it is drawn as brick). */
   background-color: var(--stone-paint);

@@ -146,7 +146,7 @@
   font-size: var(--fs-tag);
   font-weight: 700;
   letter-spacing: 0;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 /* The "To confirm" tag in NotConfirmed.astro's own shape and colours (2026-10-24: it was a white
    pill here and a sentence-case pill in the menu, three looks for one tag). */
@@ -220,7 +220,7 @@
 }
 /* Jacob's "how to find us" line: parking, the door (Church facts > address; empty hides it). */
 .hb-sunday__findus {
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .hb-sunday__where p {
   margin: 0;
@@ -644,7 +644,7 @@
   font-family: var(--font-display);
   font-size: 64px;
   line-height: 0.9;
-  color: #d3dce8;
+  color: #ead9c8;
 }
 .hb-note__by {
   display: flex;
@@ -662,7 +662,7 @@
 .hb-note__sign {
   margin: 0;
   font-size: var(--fs-small);
-  color: #d3dce8;
+  color: #ead9c8;
 }
 .hb-note__sign a {
   color: #ffffff;
