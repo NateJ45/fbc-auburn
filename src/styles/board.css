@@ -225,8 +225,8 @@ main:is(:has(.board-head), :has(> .hb)) section.bg-muted {
 /* The inner-page rhythm pass (2026-11-21): on the inner pages the cadence's alternate band is
    white (--card, #FFFFFF), one of the three surfaces (DESIGN.md), so two text bands in a row read
    as two bands instead of one cream sheet. Home is untouched (its ground is already white, and
-   `.hb` is not a board-head page). The words stay the ground's ink: #16263D on white is 15.4:1.
-   The tint (#E9EEF5) stays the Stone look's, so the two never mean the same thing. A white band
+   `.hb` is not a board-head page). The words stay the ground's ink: #2B130B on white is 15.4:1.
+   The tint (#F1E8DE) stays the Stone look's, so the two never mean the same thing. A white band
    keeps its full top padding like a look band, so its edge sits clear of the words. */
 main:has(.board-head) section.bg-muted:not(.final-cta--light) {
   background-color: var(--card);

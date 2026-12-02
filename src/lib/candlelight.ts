@@ -58,16 +58,16 @@ export function candleHeights(count: number): number[] {
  */
 export const CANDLELIGHT = {
   up: {
-    ground: '#F4EFE7',
-    heading: '#1F3A5F',
-    text: '#4A5A73',
-    control: '#1F3A5F',
+    ground: '#F1E8DE',
+    heading: '#33170E',
+    text: '#6B5246',
+    control: '#33170E',
   },
   down: {
-    ground: '#16263D',
-    heading: '#FBF8F3',
+    ground: '#2B130B',
+    heading: '#FBF6EF',
     text: '#DBE3EE',
-    control: '#FBF8F3',
+    control: '#FBF6EF',
   },
 } as const;
 
@@ -75,7 +75,7 @@ export const CANDLELIGHT = {
 export const CANDLE_ART = {
   wax: '#FBF3E4',
   waxShade: '#EADCC4',
-  outline: '#1F3A5F',
+  outline: '#33170E',
   flameOuter: '#E8A93A',
   flameInner: '#B5503A',
 } as const;

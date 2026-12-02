@@ -21,9 +21,9 @@ export const prerender = false;
 /** Paper, navy and the brick red of the site (light only, rule 3). */
 const THEME: ConfirmTheme = {
   background: '#f6f3ee',
-  text: '#16263d',
-  heading: '#1f3a5f',
-  button: '#9a3b2a',
+  text: '#2b130b',
+  heading: '#33170e',
+  button: '#8e3519',
   buttonText: '#ffffff',
 };
 
