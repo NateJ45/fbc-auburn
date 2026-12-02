@@ -4,7 +4,7 @@
 // Plan your Sunday (plannerSection, 2026-12-02): the Auburn classic planner. A visitor taps who is
 // coming and a white card shows their Sunday morning in time order. The pastor types the rows in
 // the Studio; the chips, the order and the "For you and your kids" line come from
-// src/lib/planner.ts (rule 13). Styles: builder-blocks.css, "Plan your Sunday".
+// src/lib/planner.ts (rule 13). Styles: src/styles/planner.css.
 //
 // Without script every row shows and the chips stay hidden, so the card still reads as the whole
 // morning. With script the chips appear (Grown-ups is always on and cannot be switched off), the
@@ -13,6 +13,7 @@
 //
 // "Add to my calendar" is /sunday.ics, shown only once a Sunday time is confirmed (as on the This
 // Sunday card), so we never put a provisional time in someone's calendar.
+import '@/styles/planner.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { site } from '@/data/site';
 import { ctaHref } from '@/lib/church-cta-href';
