@@ -220,7 +220,7 @@ function isGroupActive(items: { href: string }[]) {
   <div class="site-header__stripe h-1 bg-primary" aria-hidden="true"></div>
 
   {/* Utility row (Auburn classic, 2026-12-02): a thin line above the bar on every page, Home
-      included, carrying the four things people come back for: Watch live, Events, Give and the
+      included, carrying the four things people come back for: Watch live (the live stream), Events, Give and the
       phone. Desktop only (lg up); phones find all four in the menu. It folds away once the page
       scrolls, so the compact bar stays one row (src/styles/auburn.css). The phone shows only once
       Church facts mark it confirmed, as everywhere else. */}
@@ -229,9 +229,17 @@ function isGroupActive(items: { href: string }[]) {
       class="site-header__utility mx-auto flex max-w-content items-center justify-end px-l"
       aria-label="Quick links"
     >
-      <a href="/watch/" aria-current={isActive('/watch/') ? 'page' : undefined}>
-        Watch live
-      </a>
+      {/* Where Sunday streams (Church facts > Live stream link, as the menu's watch row), else the
+          Sermons page; /watch/ itself is a redirect to /sermons/. */}
+      {liveSettings ? (
+        <a href={liveSettings.href} target="_blank" rel="noopener noreferrer">
+          Watch live
+        </a>
+      ) : (
+        <a href="/sermons/" aria-current={isActive('/sermons/') ? 'page' : undefined}>
+          Watch live
+        </a>
+      )}
       <a href="/events/" aria-current={isActive('/events/') ? 'page' : undefined}>
         Events
       </a>
