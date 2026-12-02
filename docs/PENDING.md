@@ -18,11 +18,14 @@ sequence).
 
 ### 1zt4. Auburn classic: header, Home order, Plan your visit (opened 2026-12-02)
 
-The classic palette is live (PR 1). Still to build from `docs/design-directions/2026-12-02-auburn-classic/`
-(README "Carry forward"): the header utility row on every page (Watch live, Events, Give, phone) and the
-menu as four dropdowns (I'm new, Ministries, About, Sermons) through `siteSettings.navItems`; Home in the
-classic order, with two new blocks (the Plan your Sunday planner and, if the footer rows do not serve, big
-link rows); Plan your visit's jump links, hero with the porch photo and the planner. Content goes in by
+The classic palette (PR 1) and Home and the header (PR 2: the utility row on every page, the Plan your
+Sunday planner, Home in the classic order by `scripts/content/home-classic.mjs`) are live. Still to build
+from `docs/design-directions/2026-12-02-auburn-classic/` (README "Carry forward"): Plan your visit (PR 3:
+jump links, hero with the porch photo, the planner, kids by age, what worship is like, find us, FAQ, "Tell
+us you're coming"; then point Home's planner button at its RSVP instead of `/contact/`). Smaller, any
+time: the menu's dropdown labels (live: New here, Get involved, This week, Reach us; the mockup's: I'm new,
+Ministries, About, Sermons; Nathan's call), a seasonal band on Home once the church confirms its Christmas
+times (a dated Notice), and the nursery row on Home's planner, a `[Jacob: ...]` ask. Content goes in by
 script under the write protocol, with a snapshot refresh in the same PR.
 
 ## Waiting on a human
