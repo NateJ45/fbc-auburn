@@ -17,7 +17,11 @@ export const SECTION_ANCHORS: Readonly<Record<string, string>> = {
   'wwb-short': 'the-gospel',
   'wwb-baptism': 'baptism',
   'wwb-baptist': 'baptist',
-  // Plan your visit
+  // Plan your visit (plan, find and coming added 2026-12-02 for the Auburn classic page: the hero's
+  // and Home's planner buttons land on them; #walk is the walk section's own id, WalkSection.astro)
+  'pyv-planner': 'plan',
+  'pyv-map': 'find',
+  'pyv-rsvp': 'coming',
   'pyv-kids': 'kids',
   'pyv-worship': 'worship',
   'pyv-here': 'getting-around',
