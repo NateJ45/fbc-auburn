@@ -112,6 +112,10 @@
   border: 1px solid #e4d6c8;
   border-radius: var(--radius-card);
   background: #ffffff;
+  /* The card is always white, so its outline button ("Add to my calendar", --link) is pinned to
+     brick: a remembered dark preference must not paint it pale on white (a11y-dark, 2026-12-02). */
+  --link: #8e3519;
+  --muted: #f1e8de;
 }
 .planner__card-title {
   margin: 0;
