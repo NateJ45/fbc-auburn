@@ -141,12 +141,14 @@
 }
 .planner__time {
   font-family: var(--font-display);
+  line-height: 1.2;
   font-size: 1.25rem;
   color: #8e3519;
 }
 .planner__title {
   display: block;
   font-weight: 600;
+  line-height: 1.4;
 }
 .planner__tag {
   margin-left: 8px;
@@ -160,8 +162,11 @@
   vertical-align: 1px;
 }
 .planner__note {
+  display: block;
+  margin-top: 2px;
   color: #6b5246;
   font-size: 0.97rem;
+  line-height: 1.5;
 }
 .planner__actions {
   display: flex;

@@ -10,7 +10,7 @@
 //   - adds the Plan your Sunday planner (plannerSection, key home-planner) where the "Your first
 //     Sunday" steps were. Its words are the steps' own (Pastor Jacob's facts already on the page);
 //     the one unconfirmed fact, the nursery, stays a [Jacob: ...] marker, never invented. The photo
-//     is the one A place to belong uses, until the photo Sunday.
+//     is the sanctuary (the old Worship step's picture), until the photo Sunday.
 //   - takes the "Your first Sunday" steps rail (home-first-sunday) off Home: the planner says the
 //     same thing for the visitor's own family. It is in the backup.
 //   - adds "Coming up" (eventsSection, key home-events): the next three dates from the church
@@ -37,11 +37,23 @@ const draft = await client.getDocument('drafts.homePage');
 if (draft) {
   throw new Error('homePage has an unpublished draft; publish or discard it in the Studio first.');
 }
-writeFileSync(join(dir, 'home-before-classic.json'), JSON.stringify(home, null, 2));
+// Timestamped, so a re-run (or a dry run after the write) never overwrites the first backup.
+const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+writeFileSync(join(dir, `home-before-classic-${stamp}.json`), JSON.stringify(home, null, 2));
 console.log(`Backed up homePage to ${dir}`);
 
 const byKey = new Map(home.pageBuilder.map((b) => [b._key, b]));
-const belong = byKey.get('home-belong');
+// The planner's photo: the sanctuary (pulpit, table and baptistry), the picture the old "Your first
+// Sunday" Worship step used, until the photo Sunday brings one of people. Not the A place to belong
+// photo (the food pantry tables), which read oddly beside a Sunday morning.
+const SANCTUARY = {
+  _type: 'image',
+  asset: {
+    _type: 'reference',
+    _ref: 'image-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080-jpg',
+  },
+  alt: 'The front of the sanctuary: the pulpit, the communion table and the baptistry behind',
+};
 
 const row = (key, startTime, title, note, who = 'everyone') => ({
   _type: 'plannerRow',
@@ -58,7 +70,7 @@ const planner = {
   eyebrow: 'Plan your visit',
   heading: 'Your first Sunday, planned in a minute',
   intro: 'Choose who is coming, and we will show you where to go and when.',
-  ...(belong?.image ? { image: belong.image } : {}),
+  image: SANCTUARY,
   rows: [
     row(
       'pl-door',
@@ -147,6 +159,11 @@ const RETIRED = new Set(['home-first-sunday']);
 
 const blocks = new Map(byKey);
 if (!blocks.has('home-planner')) blocks.set('home-planner', planner);
+// A planner already there keeps its words; only the photo is brought in line (2026-12-02).
+else if (blocks.get('home-planner').image?.asset?._ref !== SANCTUARY.asset._ref) {
+  blocks.set('home-planner', { ...blocks.get('home-planner'), image: SANCTUARY });
+  console.log('home-planner: photo set to the sanctuary');
+}
 if (!blocks.has('home-events')) blocks.set('home-events', events);
 for (const k of ORDER)
   if (!blocks.has(k)) throw new Error(`Home has no ${k}; read the document first.`);
