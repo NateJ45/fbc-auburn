@@ -163,12 +163,12 @@ const tag = shot.video ? 'Example video' : shot.example ? 'Example photo' : 'Pho
 
 <style is:global>
   .shot {
-    --shot-ink: #16263d;
+    --shot-ink: #2b130b;
     --shot-paper: #fffbe6;
     --shot-yellow: #ffe46b;
     /* Fixed, not the theme heading colour: the paper is always light, so its ink must not follow the
        stored dark tokens (contrast.spec.ts runs them). */
-    --shot-heading: #1f3a5f;
+    --shot-heading: #33170e;
     color: var(--shot-ink);
     font-family: var(--font-body);
   }
@@ -268,7 +268,7 @@ const tag = shot.video ? 'Example video' : shot.example ? 'Example photo' : 'Pho
   /* ---- frame with an example: the stock photo fills the slot, the note pins to a corner ---- */
   .shot--example {
     align-items: end;
-    background: var(--hb-ink, #16263d);
+    background: var(--hb-ink, #2b130b);
   }
   .shot__example {
     position: absolute;
@@ -288,7 +288,7 @@ const tag = shot.video ? 'Example video' : shot.example ? 'Example photo' : 'Pho
     border: 2px solid var(--shot-ink);
     border-radius: 12px;
     background: var(--shot-paper);
-    box-shadow: 0 12px 30px -14px rgb(15 34 56 / 0.6);
+    box-shadow: 0 12px 30px -14px rgb(43 19 11 / 0.6);
   }
   .shot__note--end {
     justify-self: end;
@@ -330,7 +330,7 @@ const tag = shot.video ? 'Example video' : shot.example ? 'Example photo' : 'Pho
     border: 2px solid var(--shot-ink);
     border-radius: 12px;
     background: var(--shot-paper);
-    box-shadow: 0 12px 30px -14px rgb(15 34 56 / 0.6);
+    box-shadow: 0 12px 30px -14px rgb(43 19 11 / 0.6);
   }
   .shot--tag .shot__body {
     display: grid;

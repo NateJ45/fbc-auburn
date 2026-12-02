@@ -1,19 +1,19 @@
 ---
 name: First Baptist Church of Auburn
-description: A warm, steady church site built from the stone-mosaic brand, with one stone moment per page, navy as the everyday colour and auburn for the mark and one call to action.
+description: A warm, steady church site built from the stone-mosaic brand, with one stone moment per page, deep brown as the everyday colour and brick for the mark and one call to action (Auburn classic palette, 2026-12-02).
 colors:
-  navy: '#1F3A5F'
-  navy-dark: '#16304D'
-  navy-mid: '#2C4F7C'
-  navy-light: '#7F98B8'
-  auburn: '#9A3B2A'
-  auburn-dark: '#7E2E20'
+  brown: '#33170E'
+  brown-dark: '#2B130B'
+  brown-mid: '#6B3A26'
+  brown-light: '#E3BFA6'
+  auburn: '#8E3519'
+  auburn-dark: '#702913'
   auburn-light: '#B5503A'
-  ink: '#16263D'
+  ink: '#2B130B'
   white: '#FFFFFF'
-  ground: '#FBF8F3'
-  ground-soft: '#F4EFE7'
-  ink-muted: '#4A5A73'
+  ground: '#FBF6EF'
+  ground-soft: '#F1E8DE'
+  ink-muted: '#6B5246'
   dark-ground: '#141823'
   dark-ground-raised: '#1C2333'
   dark-text: '#F4EFE7'
@@ -91,6 +91,14 @@ generous white space, honest about size. Must not look like the First Baptist Ch
 (cream paper and ink, titling caps, indigo and gold bands).
 
 ## Colors
+
+**Auburn classic palette (2026-12-02, `docs/design-directions/2026-12-02-auburn-classic/`).** The navy
+family below is retired and every role it held moved to a warm brown, one for one: navy `#1F3A5F` is
+now brown `#33170E` (H2s, solid buttons, the Feature band), navy dark and ink `#16304D` / `#16263D` are
+`#2B130B`, navy mid `#2C4F7C` is `#6B3A26`, light navy `#7F98B8` is `#E3BFA6`, the soft accent
+`#E6EBF2` is `#F6E3D6`. Auburn deepened to brick `#8E3519` (dark `#702913`) and is now also `--primary`
+and `--link`. Ground `#FBF6EF`, soft band `#F1E8DE`, lines `#E4D6C8`, muted text `#6B5246`. The prose
+below still says "navy" for the brown role; read it as that role. The fonts did not change.
 
 Decision 2026-10-21, applied the same day: the brand is **two families on a warm ground**.
 Auburn (`#9A3B2A`, dark `#7E2E20`, light `#B5503A`; the colour the church is named after and

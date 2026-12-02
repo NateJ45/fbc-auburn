@@ -13,18 +13,18 @@
 
 .hb {
   --hb-radius: var(--radius-card);
-  --hb-ink: #16263d;
+  --hb-ink: #2b130b;
   --hb-body: #24344d;
-  --hb-muted: #4a5a73;
-  --hb-line: #e6ded2;
+  --hb-muted: #6b5246;
+  --hb-line: #e4d6c8;
   --hb-label-color: var(--auburn-deep);
   --hb-gutter: var(--spacing-l);
   /* One gap between bands, top and bottom (48px on a phone to 80px on desktop), the same token the
      inner pages' sections are built from. */
   --hb-rhythm: var(--spacing-section-md);
   /* Light in every case (rule 3); pinned so a forced dark theme cannot turn links pale here. */
-  --link: #1f3a5f;
-  --heading-solid: #1f3a5f;
+  --link: #33170e;
+  --heading-solid: #33170e;
   background: #ffffff;
   color: var(--hb-ink);
   font-size: var(--fs-body);
@@ -175,7 +175,7 @@
 .hb-sunday .sunday-weather .sunday-weather__line {
   margin: 0;
   font-size: var(--fs-small);
-  color: #f4efe7;
+  color: #f1e8de;
 }
 .hb-sunday__times {
   display: grid;
@@ -241,15 +241,15 @@
 }
 /* Flat tints: the pebble textures were dropped in the Home audit (2026-10-17); the white panels
    and the stone icons carry the bands. */
-/* Audit 2026-10-25 (GD-H3, GD-M7): both card bands are the one tinted panel, flat #E9EEF5. The cream
+/* Audit 2026-10-25 (GD-H3, GD-M7): both card bands are the one tinted panel, flat #F1E8DE. The cream
    brick wall behind "Other ways in" is retired; it read as wallpaper behind the white cards. */
 .hb-band--sky {
   margin: 0 0 40px;
-  background: #e9eef5;
+  background: #f1e8de;
 }
 .hb-band--green,
 .hb-weekband {
-  background: #e9eef5;
+  background: #f1e8de;
 }
 
 /* The band's title, the same H2 as every other Home section (2026-11-20). */
@@ -367,7 +367,7 @@
 /* ---- Your first Sunday: the walk, as stacked photo panels (2026-11-20) ------------------------
    Each step is a panel: the numbered brick and words, then the step's photo (.split, rule 17).
    From 1024px the panels stack under the header as the page scrolls, each held a little lower
-   than the one before, so the steps pile up like courses. White and #E9EEF5 alternate, two of the
+   than the one before, so the steps pile up like courses. White and #F1E8DE alternate, two of the
    page's three surfaces. Below 1024px: one plain column, photo first. */
 .hb-walk__heading {
   max-width: 30ch;
@@ -398,7 +398,7 @@
   box-shadow: var(--shadow-card);
 }
 .hb-walk__panel:nth-child(even) {
-  background: #e9eef5;
+  background: #f1e8de;
 }
 @media (width >= 64rem) {
   .hb-walk__panel {
@@ -564,7 +564,7 @@
   margin: 0;
   overflow: hidden;
   border-radius: var(--hb-radius);
-  background: #e6ebf2;
+  background: #f6e3d6;
 }
 .hb-ph img {
   position: absolute;
@@ -579,7 +579,7 @@
   bottom: 12px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: #16263d;
+  background: #2b130b;
   color: #ffffff;
   font-size: var(--fs-tag);
   font-weight: 600;
@@ -720,9 +720,9 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    rgb(22 38 61 / 0.85),
-    rgb(22 38 61 / 0.35) 50%,
-    rgb(22 38 61 / 0) 78%
+    rgb(43 19 11 / 0.85),
+    rgb(43 19 11 / 0.35) 50%,
+    rgb(43 19 11 / 0) 78%
   );
 }
 .hb-watch__text {
@@ -766,7 +766,7 @@
   margin-bottom: 4px;
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  background: #9a3b2a;
+  background: #8e3519;
   color: #ffffff;
   font-size: var(--fs-tag);
   font-weight: 700;

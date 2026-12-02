@@ -237,13 +237,13 @@ const external = /^https?:\/\//i.test(href);
     padding: 0;
     border: 0;
     border-radius: var(--radius-card, 20px);
-    background: var(--background, #fbf8f3);
-    color: var(--foreground, #16263d);
-    box-shadow: var(--shadow-overlay, 0 24px 60px rgb(15 34 56 / 0.35));
+    background: var(--background, #fbf6ef);
+    color: var(--foreground, #2b130b);
+    box-shadow: var(--shadow-overlay, 0 24px 60px rgb(43 19 11 / 0.35));
     overflow: auto;
   }
   .site-popup::backdrop {
-    background: rgb(15 34 56 / 0.55);
+    background: rgb(43 19 11 / 0.55);
   }
   .site-popup__card {
     position: relative;
@@ -287,17 +287,17 @@ const external = /^https?:\/\//i.test(href);
     height: 44px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: var(--background, #fbf8f3);
-    color: var(--foreground, #16263d);
-    box-shadow: 0 1px 4px rgb(15 34 56 / 0.25); /* off-scale: lifts the close button off a photo */
+    background: var(--background, #fbf6ef);
+    color: var(--foreground, #2b130b);
+    box-shadow: 0 1px 4px rgb(43 19 11 / 0.25); /* off-scale: lifts the close button off a photo */
     cursor: pointer;
   }
   .site-popup__close:hover {
-    background: var(--muted, #f4efe7);
+    background: var(--muted, #f1e8de);
   }
   .site-popup__close:focus-visible,
   .site-popup__cta:focus-visible {
-    outline: 3px solid var(--ring, #1f3a5f);
+    outline: 3px solid var(--ring, #33170e);
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: no-preference) {

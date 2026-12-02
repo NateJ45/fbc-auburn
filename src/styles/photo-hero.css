@@ -11,7 +11,7 @@
 
 .hb-hero {
   --hb-gutter: var(--spacing-l);
-  --hb-ink: #16263d;
+  --hb-ink: #2b130b;
 }
 .hb-hero .hb-wrap {
   max-width: var(--container-content);
@@ -58,12 +58,12 @@
 .hb-photo__shade {
   z-index: 1; /* above the hero's video (.hb-photo__video, z-index 0) */
   background:
-    linear-gradient(to top, rgb(15 34 56 / 0.55) 0%, rgb(15 34 56 / 0) 45%),
+    linear-gradient(to top, rgb(43 19 11 / 0.55) 0%, rgb(43 19 11 / 0) 45%),
     linear-gradient(
       to right,
-      rgb(15 34 56 / 0.85) 0%,
-      rgb(15 34 56 / 0.7) 40%,
-      rgb(15 34 56 / 0.25) 100%
+      rgb(43 19 11 / 0.85) 0%,
+      rgb(43 19 11 / 0.7) 40%,
+      rgb(43 19 11 / 0.25) 100%
     );
 }
 .hb-hero[data-photo='no'] .hb-photo__shade {
@@ -104,7 +104,7 @@
   padding: 0 14px;
   border: 1px solid rgb(255 255 255 / 0.55);
   border-radius: var(--radius-pill);
-  background: rgb(15 34 56 / 0.6);
+  background: rgb(43 19 11 / 0.6);
   color: #ffffff;
   font-family: var(--font-body);
   font-size: var(--fs-small);
@@ -115,7 +115,7 @@
   display: none;
 }
 .hb-video-toggle:hover {
-  background: rgb(15 34 56 / 0.85);
+  background: rgb(43 19 11 / 0.85);
 }
 .hb-video-toggle:focus-visible {
   outline: 3px solid #ffffff;
@@ -210,14 +210,14 @@
   letter-spacing: -0.015em;
   text-wrap: balance;
   color: #ffffff;
-  text-shadow: 0 2px 24px rgb(15 34 56 / 0.35);
+  text-shadow: 0 2px 24px rgb(43 19 11 / 0.35);
 }
 .hb-intro {
   max-width: 34rem;
   margin: 0 0 18px;
   font-size: var(--fs-lead);
   line-height: 1.5;
-  color: #f4efe7;
+  color: #f1e8de;
 }
 .hb-actions {
   display: flex;
@@ -262,7 +262,7 @@
   margin: 0;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: rgb(15 34 56 / 0.72);
+  background: rgb(43 19 11 / 0.72);
   font-size: var(--fs-tag);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -334,9 +334,9 @@
   .hb-photo__shade {
     background: linear-gradient(
       to top,
-      rgb(22 38 61 / 0.92) 0%,
-      rgb(22 38 61 / 0.6) 45%,
-      rgb(22 38 61 / 0.1) 80%
+      rgb(43 19 11 / 0.92) 0%,
+      rgb(43 19 11 / 0.6) 45%,
+      rgb(43 19 11 / 0.1) 80%
     );
   }
   .hb-intro {

@@ -14,6 +14,17 @@ sequence).
 
 ---
 
+## Queued work
+
+### 1zt4. Auburn classic: header, Home order, Plan your visit (opened 2026-12-02)
+
+The classic palette is live (PR 1). Still to build from `docs/design-directions/2026-12-02-auburn-classic/`
+(README "Carry forward"): the header utility row on every page (Watch live, Events, Give, phone) and the
+menu as four dropdowns (I'm new, Ministries, About, Sermons) through `siteSettings.navItems`; Home in the
+classic order, with two new blocks (the Plan your Sunday planner and, if the footer rows do not serve, big
+link rows); Plan your visit's jump links, hero with the porch photo and the planner. Content goes in by
+script under the write protocol, with a snapshot refresh in the same PR.
+
 ## Waiting on a human
 
 ### 1zt3. Photo breaks need photos of people (opened 2026-11-21)

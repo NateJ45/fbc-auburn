@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auburn Classic Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* "Auburn classic" direction, Home only, December 2026.
+   FEEL   calm, dignified, photo-first; the feel of hppres.org and peachtreechurch.com, rebuilt for a small Baptist church
+   PARTS  quiet bar + utility row (In Common With), full-screen phone menu (Kinfolk), serif headline beside one framed photo
+          (HP Pres / Little Amps), service-times strip (HP), one seasonal band (Neko / Peachtree), calm planner (Folk Coffee),
+          plain kids cards (Rail Park), four-column gospel (Neko), event cards (church sites / Airbnb), latest message (Kinfolk),
+          featured story (Peachtree), photo collage (Little Amps), big link rows (HP), contact-first footer (Rail Park)
+   COLOUR one accent: auburn #8e3519 on cream #fbf6ef, stone #f1e8de, dark band #33170e; no gradients, no offset shadows
+   TYPE   Young Serif headlines at modest sizes + Familjen Grotesk
+   MOTION gentle fade-up on scroll (CSS view(), off for reduced motion); light only (rule 3) */
+:root{color-scheme:light;--au:#8e3519;--aud:#702913;--dark:#33170e;--cream:#fbf6ef;--stone:#f1e8de;--line:#e4d6c8;--ink:#2b130b;--mute:#6b5246;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.12;text-wrap:balance}
+h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+.in{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--au);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:99px;font-weight:600;font-size:15.5px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;font-family:inherit;transition:background-color .2s,color .2s,border-color .2s}
+.b-au{background:var(--au);color:#fff}.b-au:hover{background:var(--aud)}
+.b-line{border-color:currentColor;background:transparent}.b-line:hover{background:rgba(142,53,25,.07)}
+.b-light{background:#fff;color:var(--ink)}.b-light:hover{background:var(--stone)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--au);outline-offset:3px}
+.link{color:var(--au);font-weight:600;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.stand{position:absolute;left:10px;bottom:10px;font-size:12px;background:rgba(43,19,11,.75);color:#fff;border-radius:99px;padding:2px 9px;z-index:2}
+.rel{position:relative}
+section{padding:clamp(64px,8vw,112px) 0}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.rise{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}@keyframes rise{from{opacity:.001;transform:translateY(24px)}}}}
+
+/* note bar */
+.note{background:var(--dark);color:#f3e2d4;font-size:13px;text-align:center;padding:7px 16px}
+
+/* header */
+.util{border-bottom:1px solid var(--line);font-size:14px}
+.util .in{display:flex;justify-content:flex-end;gap:22px;height:38px;align-items:center}
+.util a{text-decoration:none;color:var(--mute)}.util a:hover{color:var(--au)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(251,246,239,.97);border-bottom:1px solid var(--line)}
+header.top .in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo img{width:40px;height:40px}
+.logo b{font-family:"Young Serif",serif;font-weight:400;font-size:20px;line-height:1.05;display:block}
+.logo small{display:block;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.mainnav{display:flex;align-items:center;gap:6px}
+.dd{position:relative}
+.dd>a{display:inline-flex;align-items:center;gap:6px;padding:10px 12px;text-decoration:none;font-weight:500;font-size:16px;border-radius:8px}
+.dd>a:hover,.dd:focus-within>a{color:var(--au)}
+.dd>a svg{width:10px;height:10px}
+.panel{position:absolute;left:-8px;top:100%;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(43,19,11,.1);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s}
+.dd:hover .panel,.dd:focus-within .panel{opacity:1;visibility:visible;transform:none}
+.panel a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none}
+.panel a:hover{background:var(--stone)}
+.panel a span{display:block;font-size:13.5px;color:var(--mute)}
+.menu-btn{display:none;background:none;border:1.5px solid var(--ink);border-radius:99px;min-height:44px;padding:0 18px;font:600 15px "Familjen Grotesk",sans-serif;color:var(--ink);cursor:pointer}
+
+/* phone menu */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--cream);display:flex;flex-direction:column;padding:18px 22px 28px;overflow-y:auto;transform:translateY(-100%);transition:transform .35s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.sheet nav a{display:block;font-family:"Young Serif",serif;font-size:32px;line-height:1.15;padding:9px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.sheet .times{margin-top:auto;padding-top:26px;font-size:15.5px;color:var(--mute)}
+.sheet .times b{color:var(--ink)}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,80px) 0 0}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(42px,5.2vw,74px);letter-spacing:-.02em}
+.hero .lead{font-size:clamp(18px,1.5vw,20px);color:var(--mute);margin:22px 0 30px;max-width:34ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.frame{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:5/4;background:var(--stone)}
+.frame video,.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* times strip */
+.strip{margin-top:clamp(40px,5vw,64px);background:var(--dark);color:#f6e8dc}
+.strip .in{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:clamp(18px,3vw,44px);align-items:center;padding-top:26px;padding-bottom:26px}
+.strip h2{font-size:24px;line-height:1.15;color:#fff}
+.strip .k{font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#d9b9a4;margin-bottom:4px}
+.strip .v{font-size:16px}
+.strip .v b{font-family:"Young Serif",serif;font-weight:400;font-size:22px;color:#fff;margin-right:6px}
+.strip .btn{border-color:#f6e8dc;color:#fff}
+
+/* christmas band */
+.season{padding:0;background:var(--stone)}
+.season .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;padding:0}
+.season .in{max-width:none}
+.season .txt{padding:clamp(44px,6vw,84px) clamp(20px,4vw,56px) clamp(44px,6vw,84px) max(clamp(20px,4vw,40px),calc((100vw - 1240px)/2 + 40px))}
+.season .date{white-space:nowrap;font-family:"Young Serif",serif;font-size:clamp(42px,5.2vw,76px);line-height:1;color:var(--au);letter-spacing:-.02em}
+.season h2{margin:14px 0 14px;font-size:clamp(26px,2.6vw,34px)}
+.season p{color:var(--mute);max-width:42ch;margin-bottom:18px}
+.xlist{list-style:none;margin:0 0 28px;padding:0;max-width:460px}
+.xlist li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.xlist li:last-child{border-bottom:1px solid var(--line)}
+.xlist time{font-weight:600;color:var(--au)}
+.xlist em{font-style:normal;font-size:12.5px;color:var(--mute);margin-left:6px}
+.season .pic{position:relative;min-height:320px}
+.season .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* planner */
+.plan .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.plan .ph{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5}
+.plan .ph img{width:100%;height:100%;object-fit:cover}
+.plan .sub{color:var(--mute);margin:14px 0 24px;max-width:44ch}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chip{font:inherit;font-size:15.5px;font-weight:600;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip:before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mute);flex:none}
+.chip[aria-pressed=true]{border-color:var(--au)}
+.chip[aria-pressed=true]:before{background:var(--au);border-color:var(--au);box-shadow:inset 0 0 0 3px #fff}
+.chip[data-k=me]{cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px clamp(18px,2.5vw,30px)}
+.card h3{font-size:24px}
+.mini{color:var(--mute);font-size:15px;margin:4px 0 6px}
+.steps{list-style:none;margin:0 0 22px;padding:0}
+.steps li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.steps time{font-family:"Young Serif",serif;font-size:20px;color:var(--au)}
+.steps b{display:block;font-weight:600}
+.steps i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--au);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-left:8px;vertical-align:1px}
+.steps span{color:var(--mute);font-size:15.5px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* kids */
+.kids{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.head p{color:var(--mute);max-width:46ch;margin-top:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+.kcard .ph{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--stone);margin-bottom:16px}
+.kcard .ph img{width:100%;height:100%;object-fit:cover}
+.kcard .ph.empty{display:grid;place-items:center;color:var(--mute);font-size:14.5px;text-align:center;padding:20px}
+.kcard .age{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--au)}
+.kcard h3{font-size:24px;margin:4px 0 6px}
+.kcard p{color:var(--mute);font-size:16px}
+.safe{margin-top:30px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--cream)}
+.safe b{font-family:"Young Serif",serif;font-weight:400;font-size:19px}
+.safe span{color:var(--mute);font-size:15.5px}
+
+/* gospel */
+.gospel .statement{max-width:24ch;font-size:clamp(30px,3.6vw,50px)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin:46px 0 40px;border-top:1px solid var(--line);padding-top:30px}
+.four .n{font-family:"Young Serif",serif;color:var(--au);font-size:20px}
+.four h3{font-size:22px;margin:8px 0 8px}
+.four p{color:var(--mute);font-size:16px}
+.four small{display:block;margin-top:10px;font-size:14px;font-weight:600;color:var(--ink)}
+
+/* events */
+.events{background:var(--stone)}
+.ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ecard{background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);transition:border-color .2s}
+.ecard:hover{border-color:var(--au)}
+.ecard .ph{position:relative;aspect-ratio:3/2;background:var(--stone)}
+.ecard .ph.empty{display:grid;place-items:center;color:var(--mute);font-size:14px}
+.ecard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ecard .b{padding:16px 18px 20px}
+.ecard .d{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--au)}
+.ecard h3{font-size:21px;margin:6px 0 6px}
+.ecard p{color:var(--mute);font-size:15px}
+
+/* message */
+.msg .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
+.msg .ph{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:var(--dark)}
+.msg .ph img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.play:after{content:"";border-left:20px solid var(--au);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
+.msg h2{margin-bottom:10px}
+.msg .meta{color:var(--mute);margin-bottom:24px}
+
+/* story */
+.story{padding-top:0}
+.story .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--dark);color:#f6e8dc;border-radius:20px;overflow:hidden}
+.story .t{padding:clamp(30px,5vw,64px)}
+.story .eyebrow{color:#e3bfa6}
+.story h2{color:#fff;margin-bottom:16px}
+.story p{margin-bottom:26px;max-width:44ch}
+.story .pic{position:relative;min-height:340px}
+.story .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* collage */
+.life{padding-top:0}
+.collage{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(70px,8vw,110px);gap:14px;margin-top:34px}
+.collage figure{margin:0;position:relative;border-radius:14px;overflow:hidden}
+.collage img{width:100%;height:100%;object-fit:cover}
+.collage figcaption{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);border-radius:8px;padding:2px 9px;font-size:13px}
+.c1{grid-column:1/6;grid-row:1/4}.c2{grid-column:6/10;grid-row:1/4}.c6{grid-column:10/13;grid-row:1/4}
+
+/* pastor */
+.pastor{background:#fff;border-top:1px solid var(--line)}
+.pastor .grid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,72px);align-items:center}
+.pastor .ph{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5}
+.pastor .ph img{width:100%;height:100%;object-fit:cover}
+.pastor blockquote{margin:0 0 18px;font-family:"Young Serif",serif;font-size:clamp(24px,2.5vw,34px);line-height:1.3}
+.pastor cite{display:block;font-style:normal;color:var(--mute);margin-bottom:24px}
+
+/* big links */
+.big{background:var(--dark);padding:0}
+.big a{display:flex;justify-content:space-between;align-items:center;gap:20px;text-decoration:none;color:#fff;font-family:"Young Serif",serif;font-size:clamp(30px,4vw,54px);padding:26px 0;border-bottom:1px solid rgba(246,232,220,.18)}
+.big a span{font-family:"Familjen Grotesk",sans-serif;font-size:16px;color:#e3bfa6;flex:1;padding-left:24px}
+.big a svg{width:48px;height:16px;flex:none;transition:transform .2s}
+.big a:hover svg{transform:translateX(8px)}
+
+/* footer */
+footer{background:var(--dark);color:#e9d6c7;padding:56px 0 26px}
+footer .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:30px;padding-bottom:38px;border-bottom:1px solid rgba(246,232,220,.18)}
+footer h4{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#cfae98}
+footer .contact b{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:26px;color:#fff;line-height:1.2;margin-bottom:12px}
+footer .contact p{margin-bottom:4px}
+footer .cols a{display:block;text-decoration:none;padding:3px 0}
+footer .cols a:hover{color:#fff;text-decoration:underline}
+footer .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:20px;font-size:13.5px;color:#bf9f8a}
+
+/* responsive */
+@media(max-width:1020px){
+ .mainnav,.util{display:none}.menu-btn{display:inline-flex;align-items:center}
+ .hero .grid,.plan .grid,.msg .grid,.pastor .grid,.story .box,.season .in{grid-template-columns:minmax(0,1fr)}
+ .strip .in{grid-template-columns:repeat(2,minmax(0,1fr))}.strip h2{grid-column:1/-1}
+ .ev{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pastor .ph{max-width:420px}
+ .plan .ph{aspect-ratio:16/10}
+}
+@media(max-width:640px){
+ body{font-size:16.5px}
+ header.top .in{height:66px}.logo b{font-size:17px}.logo img{width:34px;height:34px}
+ .strip .in{grid-template-columns:minmax(0,1fr)}
+ .three{grid-template-columns:repeat(3,82%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.kcard{scroll-snap-align:start}
+ .ev{grid-template-columns:repeat(4,80%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ecard{scroll-snap-align:start}
+ .four{grid-template-columns:minmax(0,1fr);gap:0;margin:30px 0 28px;padding-top:0;border-top:0}
+ .four>div{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+ .four>div>*:not(.n){grid-column:2}.four .n{grid-row:1;line-height:1.5}.four h3{grid-row:1;margin:0 0 4px}
+ section{padding:56px 0}
+ .pastor .grid{grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}.pastor .ph{aspect-ratio:1;border-radius:50%}.pastor .ph .stand{display:none}.pastor blockquote{font-size:21px}.pastor .grid>div:last-child{grid-column:1/-1}
+ footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))!important}footer .contact{grid-column:1/-1}
+ .card .row .btn{flex:1;justify-content:center;padding:0 14px}
+ .xlist li{grid-template-columns:92px minmax(0,1fr)}
+ .collage{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:130px}
+ .collage figure{grid-column:auto!important;grid-row:auto!important}.collage .c1{grid-column:1/-1!important;grid-row:span 2!important}
+ .big a span{display:none}
+ .steps li{grid-template-columns:56px minmax(0,1fr)}
+ .plan .ph{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="note">Mockup of Home in the "Auburn classic" direction, December 2026. Photos marked "stand-in" are placeholders until photo Sunday; dates and stories marked "sample" are made up.</div>
+
+<div class="util"><div class="in"><a href="#watch">Watch live</a><a href="#events">Events</a><a href="#">Give</a><a href="tel:+15138633500">(513) 863-3500</a></div></div>
+<header class="top">
+ <div class="in">
+  <a class="logo" href="#"><img src="img/fbc-auburn-icon-full-color.svg" alt=""><span><b>First Baptist Church</b><small>AUBURN · HAMILTON, OHIO</small></span></a>
+  <nav class="mainnav" aria-label="Main">
+   <div class="dd"><a href="#">I'm new<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    <div class="panel"><a href="#plan">Plan your visit<span>Times, parking and what to expect</span></a><a href="#">What we believe<span>The gospel and our beliefs</span></a><a href="#">Meet the pastor</a></div></div>
+   <div class="dd"><a href="#">Ministries<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    <div class="panel"><a href="#kids">Kids<span>Nursery and Sunday School</span></a><a href="#">Youth<span>Ages 12 to 18</span></a><a href="#">Wednesday nights<span>Supper and Bible study</span></a><a href="#">Food pantry</a></div></div>
+   <div class="dd"><a href="#">About<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    <div class="panel"><a href="#">Our story</a><a href="#">Staff</a><a href="#">Contact</a></div></div>
+   <div class="dd"><a href="#watch">Sermons</a></div>
+   <a class="btn b-au" href="plan-your-visit.html" style="margin-left:10px">Plan your visit</a>
+  </nav>
+  <button class="menu-btn" id="open" aria-expanded="false" aria-controls="sheet">Menu</button>
+ </div>
+</header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+ <div class="top"><a class="logo" href="#"><img src="img/fbc-auburn-icon-full-color.svg" alt=""><span><b>First Baptist Church</b><small>AUBURN · HAMILTON, OHIO</small></span></a><button class="menu-btn" id="close" style="display:inline-flex">Close</button></div>
+ <nav aria-label="Menu"><a href="#plan">Plan your visit</a><a href="#kids">Kids</a><a href="#watch">Sermons</a><a href="#events">Events</a><a href="#">What we believe</a><a href="#">About</a><a href="#">Give</a></nav>
+ <div class="times"><b>Sundays</b> Sunday School 9:45, worship 11:00<br><b>Wednesdays</b> Supper 6:00, Bible study 6:30<br>4241 Hamilton-Scipio Rd, Hamilton, OH 45013</div>
+</div>
+
+<main>
+<div class="hero">
+ <div class="in grid">
+  <div class="rise">
+   <div class="eyebrow">First Baptist Church of Auburn</div>
+   <h1>Welcome. We'd love to meet you on Sunday.</h1>
+   <p class="lead">A Southern Baptist church on Hamilton-Scipio Road, with a class for every age, worship at 11, and supper together on Wednesday nights.</p>
+   <div class="cta"><a class="btn b-au" href="#plan">Plan your visit</a><a class="btn b-line" href="#watch">Watch a sermon</a></div>
+  </div>
+  <div class="frame rise"><video autoplay muted loop playsinline poster="img/hero.webp" aria-hidden="true"><source src="img/hero-pews.mp4" type="video/mp4"></video><span class="stand">stand-in film</span></div>
+ </div>
+ <div class="strip">
+  <div class="in">
+   <h2>This week<br>at Auburn</h2>
+   <div><div class="k">Sunday morning</div><div class="v"><b>9:45</b>Sunday School</div></div>
+   <div><div class="k">Sunday worship</div><div class="v"><b>11:00</b>Sanctuary</div></div>
+   <div><div class="k">Wednesday night</div><div class="v"><b>6:00</b>Supper, then study</div></div>
+   <a class="btn" href="#">Directions</a>
+  </div>
+ </div>
+</div>
+
+<section class="season" aria-label="Christmas at Auburn">
+ <div class="in">
+  <div class="txt rise">
+   <div class="eyebrow">Christmas at Auburn</div>
+   <div class="date">December 24</div>
+   <h2>Candlelight Christmas Eve</h2>
+   <p>Carols, the Christmas story and candles to close the night.</p>
+   <ul class="xlist"><li><time>Sun, Dec 14</time><span>Kids' Christmas program, during worship <em>sample</em></span></li><li><time>Wed, Dec 17</time><span>Wednesday supper, Christmas carols <em>sample</em></span></li><li><time>Wed, Dec 24</time><span>Candlelight Christmas Eve, time to come</span></li></ul>
+   <a class="btn b-au" href="#">Christmas at Auburn</a>
+  </div>
+  <div class="pic"><img src="img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The sanctuary at First Baptist Auburn"></div>
+ </div>
+</section>
+
+<section class="plan" id="plan">
+ <div class="in grid">
+  <div class="ph rise"><img src="img/after-service.webp" alt="People talking after a church service"><span class="stand">stand-in</span></div>
+  <div class="rise">
+   <div class="eyebrow">Plan your visit</div>
+   <h2>Your first Sunday, planned in a minute</h2>
+   <p class="sub">Choose who's coming. We'll show you where to go and when, and let the pastor know to look out for you.</p>
+   <div class="who" role="group" aria-label="Who is coming">
+    <button class="chip" data-k="me" aria-pressed="true">Grown-ups</button>
+    <button class="chip" data-k="baby" aria-pressed="false">A baby or toddler</button>
+    <button class="chip" data-k="kid" aria-pressed="true">Kids 4 to 11</button>
+    <button class="chip" data-k="teen" aria-pressed="false">A teenager</button>
+   </div>
+   <div class="card" aria-live="polite">
+    <h3>Your Sunday morning</h3>
+    <div class="mini" id="mini">For you and your kids</div>
+    <ol class="steps" id="steps"></ol>
+    <div class="row"><a class="btn b-au" href="#">Let the pastor know</a><a class="btn b-line" href="#">Add to calendar</a></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="kids" id="kids">
+ <div class="in">
+  <div class="head rise"><div><div class="eyebrow">Kids and youth</div><h2>A place for every age</h2><p>Every age has a class at 9:45, and kids are welcome to stay with you in worship.</p></div><a class="link" href="#">More about kids →</a></div>
+  <div class="three">
+   <div class="kcard rise"><div class="ph"><img src="img/nursery.webp" alt="A bright nursery with small chairs and toys"><span class="stand">stand-in</span></div><div class="age">Babies to 3</div><h3>Nursery</h3><p>Just inside the front door, staffed from 9:30 until worship ends.</p></div>
+   <div class="kcard rise"><div class="ph empty">Photo of the kids' class from photo Sunday</div><div class="age">Ages 4 to 11</div><h3>Kids' Sunday School</h3><p>Bible lessons by age group, and the Christmas program in December.</p></div>
+   <div class="kcard rise"><div class="ph"><img src="img/worship-wide.webp" alt="A family sitting together in the pews"><span class="stand">stand-in</span></div><div class="age">Ages 12 to 18</div><h3>Youth</h3><p>Wednesday nights at 6:00, a Bible lesson and time together while the adults meet.</p></div>
+  </div>
+  <div class="safe rise"><div><b>Keeping kids safe</b><br><span>Who teaches, how check-in works and our safety policy, in plain words. Waiting on the church's policy.</span></div><a class="link" href="#">Read the policy →</a></div>
+ </div>
+</section>
+
+<section class="gospel">
+ <div class="in">
+  <div class="eyebrow rise">What we believe</div>
+  <h2 class="statement rise">Everything we do points to Jesus, and to the good news that he saves.</h2>
+  <div class="four">
+   <div class="rise"><div class="n">1</div><h3>Made to know God</h3><p>God made us to know him and walk with him.</p><small>John 17:3</small></div>
+   <div class="rise"><div class="n">2</div><h3>We have all sinned</h3><p>Sin separates every one of us from a holy God.</p><small>Romans 3:23</small></div>
+   <div class="rise"><div class="n">3</div><h3>Christ died for us</h3><p>Jesus died on the cross for our sins and rose from the grave.</p><small>Romans 5:8</small></div>
+   <div class="rise"><div class="n">4</div><h3>Made new</h3><p>Turn from your sin, trust him, and be forgiven.</p><small>2 Corinthians 5:17</small></div>
+  </div>
+  <div class="row"><a class="btn b-au" href="#">How to begin with Jesus</a><a class="btn b-line" href="#">Our beliefs</a></div>
+ </div>
+</section>
+
+<section class="events" id="events">
+ <div class="in">
+  <div class="head rise"><div><div class="eyebrow">Upcoming</div><h2>Happening at Auburn</h2></div><a class="btn b-line" href="#">Full calendar</a></div>
+  <div class="ev">
+   <a class="ecard rise" href="#"><div class="ph"><img src="img/bible-study.webp" alt=""><span class="stand">stand-in</span></div><div class="b"><div class="d">Every Wednesday · 6:00</div><h3>Wednesday supper</h3><p>A hot meal in the fellowship hall, then classes for every age.</p></div></a>
+   <a class="ecard rise" href="#"><div class="ph empty">Photo from the program</div><div class="b"><div class="d">December 14 · sample</div><h3>Kids' Christmas program</h3><p>The children tell the Christmas story. Cookies and punch after.</p></div></a>
+   <a class="ecard rise" href="#"><div class="ph"><img src="img/church-fd2d4e95d8741e1cde414b67788858b1b3e806c4-1542x2048.jpg" alt=""></div><div class="b"><div class="d">December 20 · sample</div><h3>Gifts for neighbors</h3><p>Wrap and deliver Christmas gifts to families nearby.</p></div></a>
+   <a class="ecard rise" href="#"><div class="ph"><img src="img/baptism.webp" alt=""><span class="stand">stand-in</span></div><div class="b"><div class="d">January 11 · sample</div><h3>Baptism Sunday</h3><p>Ready to be baptized? Talk with Pastor Jacob this month.</p></div></a>
+  </div>
+ </div>
+</section>
+
+<section class="msg" id="watch">
+ <div class="in grid">
+  <a class="ph rise" href="#"><img src="img/preaching.webp" alt="A pastor preaching"><div class="play" aria-hidden="true"></div><span class="stand">stand-in</span></a>
+  <div class="rise">
+   <div class="eyebrow">Latest message</div>
+   <h2>Fixing our eyes on Jesus</h2>
+   <p class="meta">Hebrews 12:1-3 · Pastor Jacob Wysong · sample title</p>
+   <div class="row"><a class="btn b-au" href="#">Watch the sermon</a><a class="link" href="#" style="margin-left:8px">All sermons →</a></div>
+  </div>
+ </div>
+</section>
+
+<section class="story">
+ <div class="in">
+  <div class="box rise">
+   <div class="t">
+    <div class="eyebrow">Featured story · sample</div>
+    <h2>How the food pantry started</h2>
+    <p>A few families noticed neighbors going without, so they cleared a corner of the fellowship hall. Now it serves families every month. Hear how it began and who keeps it going.</p>
+    <a class="btn b-light" href="#">Watch the story</a>
+   </div>
+   <div class="pic"><img src="img/church-9052844d711b98c9025f0c07f84ffdfe90685531-1536x2048.jpg" alt="The fellowship hall set up as a food pantry"></div>
+  </div>
+ </div>
+</section>
+
+<section class="life">
+ <div class="in">
+  <div class="head rise"><div><div class="eyebrow">Church life</div><h2>Around the church this year</h2></div><a class="link" href="#">Follow us on Facebook →</a></div>
+  <div class="collage">
+   <figure class="c1 rise"><img src="img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt="The church building with its front porch and ramp"><figcaption>The front porch</figcaption></figure>
+   <figure class="c2 rise"><img src="img/church-47e743375e37d940e98855beae89571a59b54ac4-1600x1232.jpg" alt="Christmas gifts for neighbors in the fellowship hall"><figcaption>Christmas gifts for neighbors</figcaption></figure>
+            <figure class="c6 rise"><img src="img/after-service.webp" alt=""><figcaption>stand-in</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="pastor">
+ <div class="in grid">
+  <div class="ph rise"><img src="img/pastor-portrait.webp" alt="Stand-in portrait for Pastor Jacob"><span class="stand">stand-in</span></div>
+  <div class="rise">
+   <div class="eyebrow">From our pastor</div>
+   <blockquote>"On Sundays I open the Bible and say plainly what it says, because the biggest question any of us will ever answer is what we did with Jesus. I would love to meet you."</blockquote>
+   <cite>Jacob Wysong, Senior Pastor, with his wife Kassie</cite>
+   <div class="row"><a class="btn b-au" href="#">Watch his welcome</a><a class="btn b-line" href="#">Send him a note</a></div>
+  </div>
+ </div>
+</section>
+
+<nav class="big" aria-label="Next steps">
+ <div class="in">
+  <a href="#plan">Sundays<span>Times, parking and what to expect</span><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 8h46M39 1l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  <a href="#kids">Find your place<span>Kids, youth, Wednesdays, the pantry</span><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 8h46M39 1l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  <a href="#watch">Sermons<span>Every Sunday, online</span><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M0 8h46M39 1l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+ </div>
+</nav>
+</main>
+
+<footer>
+ <div class="in">
+  <div class="cols">
+   <div class="contact"><h4>Visit</h4><b>Sundays 9:45 and 11:00</b><p>4241 Hamilton-Scipio Rd<br>Hamilton, OH 45013</p><p>(513) 863-3500, call or text</p></div>
+   <div><h4>New here</h4><a href="plan-your-visit.html">Plan your visit</a><a href="#">What we believe</a><a href="#">Meet the pastor</a><a href="#">Contact</a></div>
+   <div><h4>Get involved</h4><a href="#">Kids</a><a href="#">Youth</a><a href="#">Wednesday nights</a><a href="#">Food pantry</a></div>
+   <div><h4>Watch and give</h4><a href="#">Sermons</a><a href="#">Watch live</a><a href="#">Give</a><a href="#">Facebook</a></div>
+  </div>
+  <div class="legal"><span>© 2026 First Baptist Church of Auburn, a Southern Baptist church in Ross Township</span><span>Privacy · Accessibility</span></div>
+ </div>
+</footer>
+
+<script>
+{
+ const sheet=document.getElementById("sheet"),open=document.getElementById("open"),close=document.getElementById("close");
+ const set=v=>{sheet.classList.toggle("open",v);open.setAttribute("aria-expanded",String(v));document.body.style.overflow=v?"hidden":"";(v?close:open).focus()};
+ open.addEventListener("click",()=>set(true));close.addEventListener("click",()=>set(false));
+ sheet.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>set(false)));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheet.classList.contains("open"))set(false)});
+
+ const rows={
+  me:[["9:30","Park by the front porch","Someone will meet you at the door and show you where to go.",""],["9:45","Adult Sunday School","Optional. Plenty of people come just for worship.",""],["11:00","Worship","About an hour. Sit anywhere; we sing, pray and open the Bible.",""],["12:00","Stay and say hello","Or head home. Both are fine.",""]],
+  baby:[["9:40","Drop off at the nursery","First door on the left. Open until worship ends.","Baby"]],
+  kid:[["9:45","Kids' Sunday School","Down the hall, grouped by age. We'll walk you there.","Kids"],["11:00","Kids stay with you","They're welcome in worship. A quiet room is ready if needed.","Kids"]],
+  teen:[["9:45","Youth class","With other teenagers, before worship.","Teen"]]
+ };
+ const on={me:true,baby:false,kid:true,teen:false};
+ const names={baby:"your little one",kid:"your kids",teen:"your teenager"};
+ const steps=document.getElementById("steps"),mini=document.getElementById("mini");
+ const mins=t=>{const [h,m]=t.split(":");return +h*60+ +m};
+ const render=()=>{
+  let r=[...rows.me];["baby","kid","teen"].forEach(k=>{if(on[k])r=r.concat(rows[k])});
+  r.sort((a,b)=>mins(a[0])-mins(b[0]));
+  steps.innerHTML=r.map(x=>'<li><time>'+x[0]+'</time><div><b>'+x[1]+(x[3]?'<i>'+x[3]+'</i>':'')+'</b><span>'+x[2]+'</span></div></li>').join("");
+  const w=["baby","kid","teen"].filter(k=>on[k]).map(k=>names[k]);
+  mini.textContent=w.length?"For you and "+(w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]):"Just the grown-ups";
+ };
+ document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;if(k==="me")return;on[k]=!on[k];b.setAttribute("aria-pressed",String(on[k]));render()}));
+ render();
+}
+</script>
+</body>
+</html>

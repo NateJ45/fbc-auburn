@@ -113,14 +113,14 @@ const short = namedTimes(sundays);
   .times-band {
     position: relative;
     /* A flat pale sky, so the times read cleanly; a brick-red course along the top edge. */
-    background: #e9eef5;
+    background: #f1e8de;
     border-top: 4px solid var(--auburn-red);
     /* The panel is always pale, so its words keep the light theme's colours whatever the stored
        preference (axe in dark mode, 2026-10-25: pale text on the pale panel). */
-    --foreground: #16263d;
-    --muted-foreground: #4a5a73;
-    --heading-solid: #1f3a5f;
-    --link: #1f3a5f;
+    --foreground: #2b130b;
+    --muted-foreground: #6b5246;
+    --heading-solid: #33170e;
+    --link: #33170e;
     color: var(--heading-solid);
   }
   /* Wide: from a third of the way in out to the right edge of the window. */
@@ -190,12 +190,12 @@ const short = namedTimes(sundays);
     line-height: 1.45;
     color: var(--foreground);
   }
-  /* The band is always the pale panel (#e9eef5), so its link is the light theme's navy, not the
+  /* The band is always the pale panel (#f1e8de), so its link is the light theme's navy, not the
      --link token: in the stored dark preference --link turns pale and the arrow fell to 2.54:1. */
   .times-band__directions {
     margin-top: 0.4rem;
     font-weight: 600;
-    color: #1f3a5f;
+    color: #33170e;
   }
   .times-band__bar-tag {
     margin-left: 0.5rem;
@@ -238,7 +238,7 @@ const short = namedTimes(sundays);
     min-height: 44px;
     font-size: var(--fs-small);
     font-weight: 600;
-    color: #1f3a5f;
+    color: #33170e;
     text-decoration: underline;
     text-underline-offset: 3px;
   }

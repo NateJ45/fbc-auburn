@@ -35,15 +35,15 @@
 
 @theme {
   /* Brand palette — neutral Slate default. Swap per project. */
-  --color-primary: #1f3a5f; /* Slate */
-  --color-primary-dark: #16304d; /* Slate Dark — body anchor text */
-  --color-accent: #16263d; /* Ink — headings + body */
-  --color-accent-dark: #0f2238; /* Ink Dark — dark surfaces */
-  --color-secondary: #2c4f7c; /* Cool Gray — borders, eyebrows */
+  --color-primary: #8e3519; /* Slate */
+  --color-primary-dark: #702913; /* Slate Dark — body anchor text */
+  --color-accent: #33170e; /* Ink — headings + body */
+  --color-accent-dark: #2b130b; /* Ink Dark — dark surfaces */
+  --color-secondary: #702913; /* Cool Gray — borders, eyebrows */
   --color-tertiary: #b5503a; /* Muted Sage — sparingly */
-  --color-bg: #fbf8f3; /* Paper — primary surface */
-  --color-bg-soft: #f4efe7; /* Soft Paper — alternating surface */
-  --color-border-soft: #e6ded2; /* Faint dividers */
+  --color-bg: #fbf6ef; /* Paper — primary surface */
+  --color-bg-soft: #f1e8de; /* Soft Paper — alternating surface */
+  --color-border-soft: #e4d6c8; /* Faint dividers */
   --color-white-pure: #ffffff;
 
   /* Fonts */
@@ -216,54 +216,54 @@
 
 :root {
   /* Surfaces */
-  --background: #fbf8f3;
-  --foreground: #16263d;
+  --background: #fbf6ef;
+  --foreground: #2b130b;
   --card: #ffffff;
-  --card-foreground: #16263d;
+  --card-foreground: #2b130b;
   --popover: #ffffff;
-  --popover-foreground: #16263d;
+  --popover-foreground: #2b130b;
 
   /* Brand */
-  --primary: #1f3a5f;
+  --primary: #8e3519;
   --primary-foreground: #ffffff;
-  --secondary: #2c4f7c;
+  --secondary: #702913;
   --secondary-foreground: #ffffff;
 
   /* Quiet surfaces / muted text */
-  --muted: #f4efe7;
-  --muted-foreground: #4a5a73; /* ~5.6:1 on #FBFBFA — passes AA */
+  --muted: #f1e8de;
+  --muted-foreground: #6b5246; /* ~5.6:1 on #FBFBFA — passes AA */
 
   /* Accent */
-  --accent: #e6ebf2;
-  --accent-foreground: #16263d;
+  --accent: #f6e3d6;
+  --accent-foreground: #2b130b;
 
   /* States */
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e6ded2;
-  --input: #e6ded2;
-  --ring: #1f3a5f;
-  --link: #1f3a5f; /* ~8:1 on #FBFBFA — passes AA */
+  --border: #e4d6c8;
+  --input: #e4d6c8;
+  --ring: #8e3519;
+  --link: #8e3519; /* ~8:1 on #FBFBFA — passes AA */
 
   /* The section looks' bands (src/lib/section-looks.ts, 2026-10-18), measured as pairs by
      src/lib/surfaces.test.ts. Declared here and NOT in .dark: each band is the same colour on
      a light or a dark page. Literals, because the gate reads this file only (--auburn-deep and
      the sky panel live in auburn.css).
      Feature: the church blue, flat, white text (6.8:1), sky accent word (3.6:1). */
-  --feature: #1f3a5f;
+  --feature: #33170e;
   --feature-foreground: #ffffff;
-  --feature-muted-foreground: #e9eef5; /* captions, 5.9:1 */
+  --feature-muted-foreground: #f1e8de; /* captions, 5.9:1 */
   --feature-link: #ffffff;
-  --feature-accent: #7f98b8;
+  --feature-accent: #e3bfa6;
   /* Stone: the pale tint, flat since 2026-10-27 (it was pale blue brick, tile-sky.svg). The pairs
      are still measured on --stone, the darkest colour that brick had, so the gate stays strict;
      the band paints --stone-paint. Ink text 13:1, blue headings and links 5.2:1. */
   --stone: #d3dce8;
-  --stone-paint: #e9eef5;
-  --stone-foreground: #16263d;
-  --stone-heading: #1f3a5f;
+  --stone-paint: #f1e8de;
+  --stone-foreground: #2b130b;
+  --stone-heading: #33170e;
   --stone-muted-foreground: #3f4d63; /* captions, 7.4:1 */
-  --stone-link: #1f3a5f;
-  --stone-accent: #1f3a5f;
+  --stone-link: #33170e;
+  --stone-accent: #33170e;
 
   /* Charts (kept neutral, not used at launch) */
   --chart-1: oklch(0.87 0 0);
@@ -275,22 +275,22 @@
   --radius: 0.625rem;
 
   /* Sidebar (reserved for Studio-style admin contexts, not used on site) */
-  --sidebar: #fbf8f3;
-  --sidebar-foreground: #16263d;
-  --sidebar-primary: #1f3a5f;
+  --sidebar: #fbf6ef;
+  --sidebar-foreground: #2b130b;
+  --sidebar-primary: #8e3519;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4efe7;
-  --sidebar-accent-foreground: #16263d;
-  --sidebar-border: #e6ded2;
-  --sidebar-ring: #1f3a5f;
+  --sidebar-accent: #f1e8de;
+  --sidebar-accent-foreground: #2b130b;
+  --sidebar-border: #e4d6c8;
+  --sidebar-ring: #8e3519;
 
-  --tint-rgb: 31, 58, 95;
+  --tint-rgb: 142, 53, 25;
 
   /* Starwind UI extra semantic tokens — not in shadcn's default set.
        Values are harmonized to the existing neutral palette so the starter
        renders sensibly out of the box. apply-brand rewrites these. */
-  --primary-accent: #16304d; /* darker shade of --primary for hover states */
-  --secondary-accent: #16263d; /* dark ink — active/pressed secondary */
+  --primary-accent: #702913; /* darker shade of --primary for hover states */
+  --secondary-accent: #33170e; /* dark ink — active/pressed secondary */
   --info: #93c5fd; /* soft blue, harmonized with slate primary */
   --info-foreground: #1e3a5f; /* deep blue for text on info surfaces */
   --success: #86efac; /* soft green */
@@ -299,7 +299,7 @@
   --warning-foreground: #713f12; /* deep amber for text on warning surfaces */
   --error: oklch(0.577 0.245 27.325); /* matches --destructive */
   --error-foreground: #ffffff;
-  --outline: #1f3a5f; /* matches --ring */
+  --outline: #8e3519; /* matches --ring */
 }
 
 /* ---------- Dark mode --------------------------------------------------
@@ -308,13 +308,13 @@
 
 .dark {
   --background: #141823;
-  --foreground: #f4efe7;
+  --foreground: #f1e8de;
   --card: #1c2333;
-  --card-foreground: #f4efe7;
+  --card-foreground: #f1e8de;
   --popover: #1c2333;
-  --popover-foreground: #f4efe7;
+  --popover-foreground: #f1e8de;
 
-  --primary: #7f98b8;
+  --primary: #e3bfa6;
   --primary-foreground: #141823;
   --secondary: #d98a74;
   --secondary-foreground: #141823;
@@ -323,13 +323,13 @@
   --muted-foreground: #b6c0cf;
 
   --accent: #263049;
-  --accent-foreground: #f4efe7;
+  --accent-foreground: #f1e8de;
 
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: #7f98b8;
-  --link: #7f98b8;
+  --ring: #e3bfa6;
+  --link: #e3bfa6;
 
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -338,19 +338,19 @@
   --chart-5: oklch(0.269 0 0);
 
   --sidebar: #1c2333;
-  --sidebar-foreground: #f4efe7;
-  --sidebar-primary: #7f98b8;
+  --sidebar-foreground: #f1e8de;
+  --sidebar-primary: #e3bfa6;
   --sidebar-primary-foreground: #141823;
   --sidebar-accent: #263049;
-  --sidebar-accent-foreground: #f4efe7;
+  --sidebar-accent-foreground: #f1e8de;
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: #7f98b8;
+  --sidebar-ring: #e3bfa6;
 
-  --tint-rgb: 127, 152, 184;
+  --tint-rgb: 227, 191, 166;
 
   /* Starwind UI extra semantic tokens — dark mode variants. */
   --primary-accent: #b9d8f2; /* lifted primary for dark hover states */
-  --secondary-accent: #f4efe7; /* near-white for dark active secondary */
+  --secondary-accent: #f1e8de; /* near-white for dark active secondary */
   --info: #93c5fd; /* same soft blue works on dark surfaces */
   --info-foreground: #1e3a5f;
   --success: #86efac;
@@ -359,7 +359,7 @@
   --warning-foreground: #713f12;
   --error: oklch(0.704 0.191 22.216); /* matches dark --destructive */
   --error-foreground: #ffffff;
-  --outline: #7f98b8; /* matches dark --ring */
+  --outline: #e3bfa6; /* matches dark --ring */
 }
 
 /* ---------- Base resets and defaults ---------------------------------- */
@@ -369,7 +369,7 @@
     @apply border-border outline-ring;
   }
   /* One solid keyboard ring everywhere (WCAG 1.4.11, visitor audit 2026-10-18): --ring at full
-     strength, which is #1F3A5F on the light grounds (about 7:1) and #7F98B8 inside the ink footer
+     strength, which is #33170E on the light grounds (about 7:1) and #E3BFA6 inside the ink footer
      and the night menu, which redefine it (src/styles/auburn.css). The old default was the same
      blue at 50%, about 2.3:1, and near invisible on the navy menu. In the base layer, so a
      component's own focus utilities still win. */
@@ -427,7 +427,7 @@
   /* Use --primary-dark (Bronze Dark) instead of --primary (Warm Bronze) so
      white-on-bronze contrast lands at 5.5:1 instead of 4.06:1. The skip-link
      is small semibold text, which falls under the AA 4.5:1 body-text rule. */
-  background: var(--primary-dark, #16304d);
+  background: var(--primary-dark, #2b130b);
   color: #ffffff;
   text-decoration: none;
   font-weight: 600;
