@@ -25,8 +25,8 @@ import defaultIcon from '../../assets/brand/fbc-auburn-icon-full-color.svg?url';
 import defaultFooterMark from '../../assets/brand/fbc-auburn-icon-white.svg?url';
 
 const theme = brand.palette.theme as Record<string, string>;
-const PAPER = theme['--color-bg'] ?? '#FBF8F3';
-const INK = theme['--color-accent'] ?? '#16263D';
+const PAPER = theme['--color-bg'] ?? '#FBF6EF';
+const INK = theme['--color-accent'] ?? '#2B130B';
 
 /** The CDN address of an uploaded image, from its asset id (image-<id>-<w>x<h>-<ext>). */
 function uploadedUrl(value: unknown, width: number): string | null {

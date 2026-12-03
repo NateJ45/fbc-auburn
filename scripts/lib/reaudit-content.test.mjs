@@ -1,5 +1,7 @@
-// The re-audit content plan (reaudit-content.mjs, 2026-10-26), run against the committed CI
-// snapshot: the four menu groups, the prayer door closed, Plan your visit shorter with every Jacob
+// The re-audit content plan (reaudit-content.mjs, 2026-10-26), run against a frozen copy of the CI
+// snapshot (fixtures/reaudit-snapshot.ndjson.gz, the snapshot as of 2026-12-02 before the Auburn
+// classic Home refresh; the live content has moved on, and this tests the plan on the data it was
+// written for): the four menu groups, the prayer door closed, Plan your visit shorter with every Jacob
 // ask kept, Need the pastor? leading with its Call and Text buttons, and each plan idempotent.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +17,7 @@ import {
 } from './reaudit-content.mjs';
 
 const docs = gunzipSync(
-  readFileSync(new URL('../../ci/sanity-snapshot.ndjson.gz', import.meta.url)),
+  readFileSync(new URL('./fixtures/reaudit-snapshot.ndjson.gz', import.meta.url)),
 )
   .toString()
   .split('\n')

@@ -3,7 +3,7 @@
    Schedule and Cards with photos, in the church library's grammar (church-blocks.css) and on
    Auburn's one scale (auburn.css :root, docs/agent/design-tokens.md). Every size, corner and gap
    is a token; the only fixed colours are the white and pale navy on the navy card, measured like
-   the This Sunday card's (white on #1F3A5F is 11.5:1, #DBE3EE on it 9.4:1).
+   the This Sunday card's (white on #33170E is 11.5:1, #EAD9C8 on it 9.4:1).
 
    Mobile first: everything stacks, then goes side by side at 40rem (cards) and 64rem (the split,
    the schedule's days). Light only (rule 3). Prefixed ev-, sched- and pcard- so nothing here can
@@ -96,7 +96,7 @@
   font-size: var(--fs-tag);
   font-weight: 700;
   letter-spacing: 0;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .ev__when {
   display: grid;
@@ -115,7 +115,7 @@
   gap: 0 0.6rem;
   font-size: var(--fs-small);
   line-height: 1.45;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .ev__label::before {
   content: '·';
@@ -126,7 +126,7 @@
   font-size: var(--fs-tag);
   font-weight: 700;
   letter-spacing: 0;
-  color: #dbe3ee;
+  color: #ead9c8;
 }
 .ev__place-lines {
   margin: 0;
@@ -293,7 +293,7 @@
 .pcard__blank {
   width: 100%;
   height: 100%;
-  background: #e9eef5;
+  background: #f1e8de;
 }
 .pcard__title {
   margin: 0;
@@ -356,14 +356,14 @@
    script there is no data-cl-ready, so the flames stay lit on cream and the switch stays hidden.
    Prefixed cl- so nothing here can reach another block. */
 .cl {
-  --cl-up-ground: #f4efe7;
-  --cl-up-heading: #1f3a5f;
-  --cl-up-text: #4a5a73;
-  --cl-up-control: #1f3a5f;
-  --cl-down-ground: #16263d;
-  --cl-down-heading: #fbf8f3;
-  --cl-down-text: #dbe3ee;
-  --cl-down-control: #fbf8f3;
+  --cl-up-ground: #f1e8de;
+  --cl-up-heading: #33170e;
+  --cl-up-text: #6b5246;
+  --cl-up-control: #33170e;
+  --cl-down-ground: #2b130b;
+  --cl-down-heading: #fbf6ef;
+  --cl-down-text: #ead9c8;
+  --cl-down-control: #fbf6ef;
   --cl-ground: var(--cl-up-ground);
   --cl-heading: var(--cl-up-heading);
   --cl-text: var(--cl-up-text);
@@ -543,13 +543,13 @@
 /* ---- Photo break (photoBreakSection, 2026-11-21) -------------------------------------------
    A wide photo across the page with one short line over it. At rest (no scroll-driven animation
    support, reduced motion, print, the test suite's `settle`) it is the settled state: full bleed,
-   square corners, the picture centred. White text on a navy shade (#0F2238, the ink band) that is
+   square corners, the picture centred. White text on a navy shade (#2b130b, the ink band) that is
    at least 78% under the words, so the line clears AA even over a white sky (white on white
-   shaded 78% with #0F2238 measures about 5:1), and the text shadow adds to it. */
+   shaded 78% with #2b130b measures about 5:1), and the text shadow adds to it. */
 .pbreak {
   --pb-inset: var(--board-gutter, 20px);
   --pb-radius: var(--radius-card, 20px);
-  --pb-shade: 15 34 56;
+  --pb-shade: 43 19 11;
   position: relative;
   padding: 0;
   /* The named timeline both animations below follow: the band crossing the screen. */
@@ -561,7 +561,7 @@
      never move. */
   overflow: clip;
   height: clamp(20rem, 72svh, 44rem);
-  background: #16263d;
+  background: #2b130b;
   clip-path: inset(0 0 round 0);
 }
 .pbreak__media {

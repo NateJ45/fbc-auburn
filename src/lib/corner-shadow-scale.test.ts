@@ -120,10 +120,10 @@ test('radiusOk and shadowOk accept the scale and reject raw values', () => {
     'var(--shadow-card)',
     'none',
     '0 0 0 4px #ffe46b',
-    'inset 0 0 0 1px rgb(22 38 61 / 0.08)',
+    'inset 0 0 0 1px rgb(43 19 11 / 0.08)',
   ])
     assert.ok(shadowOk(ok), ok);
-  for (const bad of ['0 26px 48px -30px rgb(22 38 61 / 0.5)', '0 1px 3px rgb(0 0 0 / 0.2)'])
+  for (const bad of ['0 26px 48px -30px rgb(43 19 11 / 0.5)', '0 1px 3px rgb(0 0 0 / 0.2)'])
     assert.ok(!shadowOk(bad), bad);
 });
 

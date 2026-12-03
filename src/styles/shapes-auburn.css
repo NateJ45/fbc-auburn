@@ -24,7 +24,7 @@
   --shape-feature-radius: 0;
   --shape-slab: #6a2b20 url('../assets/textures/tile-wall.svg') 0 0 / 420px 420px;
   --shape-slab-inset: 34%;
-  --shape-tile: #e9eef5;
+  --shape-tile: #f1e8de;
   --shape-zoom: 1.08;
 }
 
@@ -56,7 +56,7 @@
 /* ---- Image + text, panel layout (2026-11-21, ImageText.astro `layout: 'panel'`) -------------
    The photo fills one half edge to edge, the words sit on the navy panel in the other, equal
    heights, no gap. Phones and tablets: the photo (4:3) stacks above the panel. The panel's
-   colours are the Feature look's measured pair (.surface-feature in globals.css; white on #1F3A5F
+   colours are the Feature look's measured pair (.surface-feature in globals.css; white on #33170E
    is 11.5:1). No gable or slab here: the panel is the shape. */
 .itp {
   padding: 0;

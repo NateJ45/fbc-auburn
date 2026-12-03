@@ -47,15 +47,15 @@ export const site = {
   // Brand colors are also declared in src/styles/globals.css.
   // Mirrored here for any script that needs them outside CSS (OG generator, structured data, etc.).
   brandColors: {
-    primary: '#1F3A5F', // Slate
-    primaryDark: '#16304D', // Slate Dark
-    accent: '#16263D', // Ink
-    accentDark: '#0F2238', // Ink Dark
-    secondary: '#2C4F7C', // Cool Gray
+    primary: '#8E3519', // Slate
+    primaryDark: '#702913', // Slate Dark
+    accent: '#33170E', // Ink
+    accentDark: '#2B130B', // Ink Dark
+    secondary: '#702913', // Cool Gray
     tertiary: '#B5503A', // Muted Sage
-    bg: '#FBF8F3', // Paper
-    bgSoft: '#F4EFE7', // Soft Paper
-    border: '#E6DED2', // Faint dividers
+    bg: '#FBF6EF', // Paper
+    bgSoft: '#F1E8DE', // Soft Paper
+    border: '#E4D6C8', // Faint dividers
   },
 
   // The places the church serves, in Pastor Jacob's own words ("a digital front door for

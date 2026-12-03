@@ -59,10 +59,13 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
 | `/what-we-believe/#the-gospel`     | `wwb-short`   | Home "The good news", Next steps Know Jesus |
 | `/what-we-believe/#baptism`        | `wwb-baptism` | The "Baptism and the Lord's Supper" card    |
 | `/what-we-believe/#baptist`        | `wwb-baptist` | (free to link)                              |
+| `/plan-your-visit/#plan`           | `pyv-planner` | (free to link)                              |
 | `/plan-your-visit/#kids`           | `pyv-kids`    | Home's Worship step, the walk's kids stop   |
 | `/plan-your-visit/#worship`        | `pyv-worship` | (free to link)                              |
 | `/plan-your-visit/#getting-around` | `pyv-here`    | (free to link)                              |
+| `/plan-your-visit/#find`           | `pyv-map`     | (free to link)                              |
 | `/plan-your-visit/#questions`      | first FAQ     | `/faq/` forwards here (SectionRenderer)     |
+| `/plan-your-visit/#coming`         | `pyv-rsvp`    | The page head, both planners' buttons       |
 | `/pastoral-care/#reach`            | `pc-reach`    | (free to link)                              |
 
 ## The pages, in order
@@ -77,13 +80,18 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
   IconCards through SectionRenderer, not as a Home band), A place to belong (HomeBoard draws the FIRST Image + text block as this mosaic, so keep it ahead of any other), **Bring the kids** (`home-kids`, 2026-11-20: only what Plan your visit says, linking to `#kids`), This week and Last
   Sunday (to `/sermons/`), Meet Pastor Jacob (his hello in the first person), Other ways in (giving
   says Sunday or by mail until online giving is live).
-- **Plan your visit**: page head with the Sunday times band (times, address, Directions), Good to
-  know (what to wear, about an hour, nobody puts you on the spot), Your kids (the nursery and the
-  child safety sentence are asks), By age (`pyv-kids-ages`: a nursery ask, children, students), Walk
-  in with us (no exact minutes; Sunday School invited as optional), What worship is like, Getting in
-  and getting around (the ramp; access inside is an ask), Find us (map; the note names the road
-  sign, which reads "Auburn Baptist Church"), Questions people ask (only what the page does not
-  already answer), the closing band.
+- **Plan your visit** (the Auburn classic order since 2026-12-02, `scripts/content/pyv-classic.mjs`):
+  page head with the porch photo, "Tell us you're coming" and "See your first Sunday" buttons and the
+  Sunday times band (times, address, Directions); Walk in with us (`#walk`, the section's own id;
+  the guest parking is an ask; Sunday School invited as optional); Who's coming with you?
+  (`pyv-planner`, the planner, rows copied from Home's, the nursery row an ask); Your kids (the
+  nursery and the child safety sentence are asks); By age (`pyv-kids-ages`: a nursery ask,
+  children, students); What worship is like; Find us (map; the note names the road sign, which
+  reads "Auburn Baptist Church"); Getting in and getting around (the ramp; access inside is an
+  ask); Questions people ask; Tell us you're coming (`pyv-rsvp`, an RSVP with no start time, so
+  it never closes; it says "open here soon" until the RSVP database and email are switched on,
+  PENDING 1h). The "On this page" rail gives the in-page links. The photo break and the closing
+  band came off (in the backup).
 - **About**: Who we are, A year with us (`about-timeline`: Easter, summer, fall, Christmas and
   every week, from the church's posts; it had blank years until 2026-11-19), **A Sunday here** (and
   a photo slot), Our building, the mark in one line, Come and see.

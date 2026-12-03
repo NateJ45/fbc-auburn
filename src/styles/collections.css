@@ -78,14 +78,14 @@
   padding: clamp(0.9rem, 2.4vw, 1.5rem);
   /* Flat navy in three tones (navy brick until 2026-10-27; brick is red, and a Sermons grid of red
      tiles would drown the one red button). */
-  background: #16304d;
+  background: #2b130b;
   color: #fff;
 }
 .c-art--deep {
-  background: #1f3a5f;
+  background: #33170e;
 }
 .c-art--green {
-  background: #2c4f7c;
+  background: #6b3a26;
 }
 /* The church sketch, faint in cream, bottom right behind the word (2026-10-25). */
 .c-art--blank .c-art__sketch {
@@ -112,7 +112,7 @@
   font-size: var(--word, 2rem);
   line-height: 1.05;
   letter-spacing: -0.01em;
-  color: #fbf8f3;
+  color: #fbf6ef;
   text-wrap: balance;
 }
 /* With the play stone in the middle, the word stays small enough to sit under it. */
@@ -623,7 +623,7 @@ a:focus-visible > .c-art .c-art__play,
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: #16304d;
+  background: #2b130b;
 }
 .c-player__frame > a {
   position: absolute;

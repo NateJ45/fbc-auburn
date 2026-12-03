@@ -4,10 +4,10 @@
 // the brand goes in through its `theme` option from here instead of edited into its DEFAULTS
 // (an edit there reports DRIFT in sync-check). Keep in step with brand/brand.config.json.
 export const OG_THEME = {
-  bg: '#FBF8F3', // white ground
-  primary: '#1F3A5F', // deep sky
-  primaryDark: '#16304D',
-  accent: '#16263D', // ink
-  taupe: '#2C4F7C', // green
+  bg: '#FBF6EF', // white ground
+  primary: '#8E3519', // deep sky
+  primaryDark: '#702913',
+  accent: '#33170E', // ink
+  taupe: '#702913', // green
   fontDisplay: 'Young Serif, Georgia, serif',
 };

@@ -85,9 +85,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Paper',
     hint: 'The ordinary page surface. Every other surface is a step away from it.',
     className: 'bg-background',
-    dot: '#FBF8F3',
+    dot: '#FBF6EF',
     dotDark: '#141823',
-    dotInk: '#16263D',
+    dotInk: '#2B130B',
     inCadence: true,
     tokens: { bg: '--background', text: '--foreground', heading: '--foreground', link: '--link' },
   },
@@ -95,13 +95,13 @@ export const SECTION_SURFACES: SurfacePair[] = [
     value: 'muted',
     title: 'Soft paper',
     // FBC Auburn's inner pages paint this band white (--card, board.css, 2026-11-21): ink on
-    // white is higher contrast than on this pair's #F4EFE7, so the pair measured here is the
+    // white is higher contrast than on this pair's #F1E8DE, so the pair measured here is the
     // stricter of the two.
     hint: 'The alternating band. The cadence puts it between two Paper sections.',
     className: 'bg-muted',
-    dot: '#F4EFE7',
+    dot: '#F1E8DE',
     dotDark: '#1C2333',
-    dotInk: '#16263D',
+    dotInk: '#2B130B',
     inCadence: true,
     tokens: { bg: '--muted', text: '--foreground', heading: '--foreground', link: '--link' },
   },
@@ -112,7 +112,7 @@ export const SECTION_SURFACES: SurfacePair[] = [
     className: 'bg-card',
     dot: '#FFFFFF',
     dotDark: '#1C2333',
-    dotInk: '#16263D',
+    dotInk: '#2B130B',
     tokens: {
       bg: '--card',
       text: '--card-foreground',
@@ -125,9 +125,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Ink',
     hint: 'The closing CTA band. The same near-black on a light or a dark page.',
     className: 'bg-accent-dark text-bg',
-    dot: '#0F2238',
-    dotDark: '#0F2238',
-    dotInk: '#FBF8F3',
+    dot: '#2b130b',
+    dotDark: '#2b130b',
+    dotInk: '#FBF6EF',
     themeStatic: true,
     tokens: {
       bg: '--color-accent-dark',
@@ -146,8 +146,8 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Feature',
     hint: 'The church blue an editor can ask for with the Feature look. White text.',
     className: 'surface-feature',
-    dot: '#1F3A5F',
-    dotDark: '#1F3A5F',
+    dot: '#33170E',
+    dotDark: '#33170E',
     dotInk: '#FFFFFF',
     themeStatic: true,
     inCadence: true,
@@ -160,17 +160,17 @@ export const SECTION_SURFACES: SurfacePair[] = [
     },
   },
   // The Stone look (2026-10-18): the pale tint the church's sky panels use, with dark
-  // text; flat #E9EEF5 since 2026-10-27 (it was pale blue brick, tile-sky.svg). The pair
-  // is still MEASURED on --stone, the darkest colour that brick had (#D3DCE8), so the
+  // text; flat #F1E8DE since 2026-10-27 (it was pale blue brick, tile-sky.svg). The pair
+  // is still MEASURED on --stone, the darkest colour that brick had (#E4D6C8), so the
   // gate stays strict.
   {
     value: 'stone',
     title: 'Stone',
     hint: 'The pale stepping-stone band an editor can ask for with the Stone look. Dark text.',
     className: 'surface-stone',
-    dot: '#D3DCE8',
-    dotDark: '#D3DCE8',
-    dotInk: '#16263D',
+    dot: '#E4D6C8',
+    dotDark: '#E4D6C8',
+    dotInk: '#2B130B',
     themeStatic: true,
     inCadence: true,
     accentToken: '--stone-accent',
@@ -209,8 +209,8 @@ export const HEADING_ACCENT = {
   /** Theme-aware token the accent word reads on the theme-following surfaces. */
   token: '--primary',
   /** Literal light/dark values of `token`, asserted against globals.css. */
-  light: '#1F3A5F',
-  dark: '#7F98B8',
+  light: '#8E3519',
+  dark: '#E3BFA6',
   /** Pinned colour on the fixed ink band, where a theme-aware token would flip. */
-  onDarkBand: '#7F98B8',
+  onDarkBand: '#E3BFA6',
 } as const;

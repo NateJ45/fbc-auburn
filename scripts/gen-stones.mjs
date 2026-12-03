@@ -78,11 +78,11 @@ export const TILES = {
     fills: ['#F1E8E2', '#F4ECE6', '#EEE3DC', '#F2E9E3'],
     seed: 23,
   },
-  // A pale sky ground: a person with no photo (PersonCard.astro) and the library's quiet panels.
+  // A pale stone ground (warmed from sky 2026-12-02): a person with no photo (PersonCard.astro) and the library's quiet panels.
   sky: {
     size: 420,
-    grout: '#D3DCE8',
-    fills: ['#E6EBF2', '#E9EEF5', '#E1E8F1', '#EDF1F7'],
+    grout: '#E4D6C8',
+    fills: ['#F1E8DE', '#F4ECE4', '#EFE4D8', '#F6EFE6'],
     seed: 19,
   },
 };

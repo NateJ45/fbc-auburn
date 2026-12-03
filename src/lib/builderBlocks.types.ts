@@ -67,12 +67,33 @@ export interface ProjectedPhotoBreakSection {
   link?: ProjectedCtaBlock | null;
 }
 
+// scaffold: planner
+/** Plan your Sunday (2026-12-02): typed rows; src/lib/planner.ts works out the rest. */
+export interface ProjectedPlannerSection {
+  _type: 'plannerSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  image?: ProjectedImage | null;
+  rows?: {
+    _key: string;
+    startTime?: string | null;
+    title?: string | null;
+    note?: string | null;
+    who?: string | null;
+  }[];
+  button?: ProjectedCtaBlock | null;
+}
+// scaffold:end
+
 export type BuilderPageBlock =
   | ProjectedEventDetailsSection
   | ProjectedScheduleSection
   | ProjectedPhotoCardsSection
   | ProjectedCandlelightSection
-  | ProjectedPhotoBreakSection;
+  | ProjectedPhotoBreakSection
+  | ProjectedPlannerSection; // scaffold: planner
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
 export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock['_type']>([
@@ -81,6 +102,7 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'photoCardsSection',
   'candlelightSection',
   'photoBreakSection',
+  'plannerSection', // scaffold: planner
 ]);
 
 /** Narrow a page-builder block to a builder block. */

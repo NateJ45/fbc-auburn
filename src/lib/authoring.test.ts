@@ -282,6 +282,8 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   photoCard: { title: 60, body: 240 },
   candlelightSection: { heading: 60, text: 200 },
   photoBreakSection: { line: 80 },
+  plannerSection: { eyebrow: 40, heading: 80, intro: 200 }, // scaffold: planner
+  plannerRow: { title: 60, note: 140 }, // scaffold: planner
 };
 const COUNT: Record<string, [string, number, number]> = {
   buttonRowSection: ['links', 2, 6],
@@ -298,6 +300,7 @@ const COUNT: Record<string, [string, number, number]> = {
   scheduleSection: ['days', 1, 6],
   scheduleDay: ['items', 1, 20],
   photoCardsSection: ['cards', 2, 6],
+  plannerSection: ['rows', 1, 12], // scaffold: planner
 };
 const REQUIRED: Record<string, string[]> = {
   heroSection: ['headline'],

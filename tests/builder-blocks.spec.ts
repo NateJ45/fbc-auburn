@@ -76,7 +76,7 @@ test.describe('event and holiday page blocks', () => {
     await expect(button).toHaveAttribute('aria-pressed', 'false');
     // Lights up with the script ready: cream, flames out.
     const ground = () => band.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(await ground()).toBe('rgb(244, 239, 231)');
+    expect(await ground()).toBe('rgb(241, 232, 222)');
     const flame = (i: number) =>
       band
         .locator('.cl__flame')
@@ -87,11 +87,11 @@ test.describe('event and holiday page blocks', () => {
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(band).toHaveAttribute('data-lights', 'down');
     // The last candle lights after the first: 6 steps of 120ms plus its own fade.
-    await expect.poll(ground, { timeout: 3000 }).toBe('rgb(22, 38, 61)');
+    await expect.poll(ground, { timeout: 3000 }).toBe('rgb(43, 19, 11)');
     await expect.poll(() => flame(6), { timeout: 3000 }).toBe('1');
     // Only the band dims: the page ground stays light.
     const body = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(body).not.toBe('rgb(22, 38, 61)');
+    expect(body).not.toBe('rgb(43, 19, 11)');
     await button.click();
     await expect(band).toHaveAttribute('data-lights', 'up');
     await expect.poll(() => flame(0), { timeout: 3000 }).toBe('0');

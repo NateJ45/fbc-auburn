@@ -14,6 +14,18 @@ sequence).
 
 ---
 
+## Queued work
+
+### 1zt4. Auburn classic: the smaller follow-ups (opened 2026-12-02)
+
+The classic palette (PR 1), Home and the header (PR 2) and Plan your visit (PR 3, `scripts/content/pyv-classic.mjs`)
+are live. Still open from `docs/design-directions/2026-12-02-auburn-classic/` (README "Carry forward"), any
+time: the menu's dropdown labels (live: New here, Get involved, This week, Reach us; the mockup's: I'm new,
+Ministries, About, Sermons; Nathan's call), and a seasonal band on Home once the church confirms its Christmas
+times (a dated Notice). The classic pages' unconfirmed facts are `[Jacob: ...]` asks: the nursery (both
+planners, Your kids, By age), the child safety sentence, guest parking (the walk) and access inside (Getting in
+and getting around). Content goes in by script under the write protocol, with a snapshot refresh in the same PR.
+
 ## Waiting on a human
 
 ### 1zt3. Photo breaks need photos of people (opened 2026-11-21)
@@ -861,6 +873,10 @@ live site every Form section shows "please email or call us instead". The six st
 OPERATIONS.md, "Forms": create the D1 database, apply `migrations/` remotely, enable Email Sending,
 put `CONTACT_FROM`, `CONTACT_TO` and `FORM_RECIPIENTS` as secrets, uncomment the two bindings,
 deploy, send one labelled test and read `notified = 1` back. Close this when that row reads 1.
+
+The same two bindings switch on Plan your visit's "Tell us you're coming" (`pyv-rsvp`, 2026-12-02), where
+both planners' "Let the pastor know" buttons land. Until then it says RSVPs "open here soon" with a Get in
+touch link. Send one test RSVP after wiring and read it in the Studio's RSVPs tool.
 
 Also open with it: the church names who forms go to (Site settings > Forms starts with "Church
 office" and "Pastor"), and the office hours in Church facts are empty until the church gives them.
