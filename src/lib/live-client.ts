@@ -105,6 +105,11 @@ let started = false;
 export function startLiveWatch(): void {
   if (started) return;
   started = true;
+  // Automated browsers (Playwright, the visual and Lighthouse runs) keep the built, hidden state:
+  // otherwise every Sunday-morning CI run saw the strip appear by the real clock and the screenshot
+  // and first-screen checks moved by its 42px (2026-12-06). Visitors are unaffected; a spec that
+  // wants the strip reveals it itself (clean-view.spec.ts).
+  if (navigator.webdriver) return;
   tick();
   document.addEventListener('astro:page-load', tick);
   setInterval(tick, 60_000);
