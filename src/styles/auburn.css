@@ -598,7 +598,7 @@ html .site-search-dialog {
 }
 
 /* ---- Header, board E (2026-10-17): the lockup at 84px from 1280px (64px below that and once the page
-   scrolls), a compact solid-white bar when scrolled, and on Home at desktop the Sunday note in
+   scrolls), a compact frosted-white bar when scrolled, and on Home at desktop the Sunday note in
    the logo slot until the hero's own lockup passes under the bar (data-past, set by the script at
    the end of Header.astro). ---- */
 .site-header__logo {
@@ -634,6 +634,28 @@ html .site-search-dialog {
   box-shadow:
     0 1px 0 #e4d6c8,
     0 12px 30px -24px rgb(43 19 11 / 0.35);
+}
+/* Frosted when scrolled (UX upgrade PR B, 2026-12-06): the page shows faintly through the bar, so
+   it reads as a layer over the page rather than a slab. 90% white keeps every nav label far above
+   AA even over the dark hero. The blur sits on .site-header itself, never on a child: the header
+   carries view-transition-name, which makes it a backdrop root, so a blurred child would see
+   nothing (vault gotcha view-transition-name-kills-backdrop-blur-inside-it). The -webkit- line
+   comes FIRST: the build's minifier keeps only the last spelling, and Chrome needs the unprefixed
+   one (vault gotcha css-minifier-keeps-only-the-last-backdrop-filter-spelling). Browsers without
+   backdrop-filter, and visitors who ask for less transparency, keep the solid white above. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-header[data-scrolled] {
+    background: rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header[data-scrolled] {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 /* The bar compacts from lg up only, and with transforms only (web-dev audit L5, 2026-10-25). It is
    sticky and in the flow, so changing its height moved everything under it (CLS 0.022 on Home at
