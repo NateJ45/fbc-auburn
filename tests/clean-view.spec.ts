@@ -3,11 +3,13 @@ import { test, expect } from './fixtures';
 // =============================================================================
 // The clean view of the pre-launch notes (ClientNotes.astro, 2026-11-09)
 // =============================================================================
-// While the notes layer is on, "See it as a visitor would" (or a ?clean=1 link) hides everything
-// the layer adds: the yellow highlights and their brackets, the "[Jacob: ...]" asks, the "To
-// confirm" tags and the photo request notes. "Show notes" brings it all back, and the choice
-// follows the visitor from page to page. Also pinned: with the notes showing, Home's welcome and
-// its first button sit in a laptop's first screen (the hero's video request is folded).
+// While the notes layer is on, the clean view hides everything the layer adds: the yellow
+// highlights and their brackets, the "[Jacob: ...]" asks, the "To confirm" tags and the photo
+// request notes. Since 2026-12-06 the clean view is the DEFAULT, with no "Show notes" button, so a
+// visitor to the preview sees the site and not the to-do list. A ?notes=1 link opens the notes; the
+// panel's "See it as a visitor would" (or ?clean=1) chooses the clean view on purpose and brings
+// "Show notes" back. The choice follows the visitor from page to page. Also pinned: with the notes
+// showing, Home's welcome and its first button sit in a laptop's first screen.
 //
 // The layer goes at launch (CLIENT_NOTES_ON), and these tests skip themselves then.
 // NOT PORTABLE: Auburn's own fork of the notes layer.
@@ -16,51 +18,68 @@ import { test, expect } from './fixtures';
 const layerOn = async (page: import('@playwright/test').Page) =>
   (await page.locator('details.fj').count()) > 0;
 
+const nothingMarked = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const seen = (el: Element) => el.getClientRects().length > 0;
+    return {
+      marks: [
+        ...document.querySelectorAll(
+          '.fj-edge, .fj-mark--ask, .shot__note, .shot--tag, [data-not-confirmed], [data-unconfirmed]',
+        ),
+      ].filter(seen).length,
+      brackets: /\[(Placeholder|Jacob):/.test(document.querySelector('main')?.innerText ?? ''),
+    };
+  });
+
 test.describe('clean view', () => {
-  test('a ?clean=1 link hides the notes layer and Show notes restores it', async ({ page }) => {
-    await page.goto('/?clean=1', { waitUntil: 'load' });
+  test('a first visit sees the clean site, with no notes and no Show notes button', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'load' });
     test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
 
     await expect(page.locator('html')).toHaveAttribute('data-clean-view', '');
+    await expect(page.locator('html')).toHaveAttribute('data-clean-default', '');
     await expect(page.locator('details.fj')).toBeHidden();
-    await expect(page.locator('.fj-back')).toBeVisible();
-    // Nothing the layer marks is left showing, and no bracket label reads in the page's words.
-    const showing = await page.evaluate(() => {
-      const seen = (el: Element) => el.getClientRects().length > 0;
-      return {
-        marks: [
-          ...document.querySelectorAll(
-            '.fj-edge, .fj-mark--ask, .shot__note, .shot--tag, [data-not-confirmed], [data-unconfirmed]',
-          ),
-        ].filter(seen).length,
-        brackets: /\[(Placeholder|Jacob):/.test(document.querySelector('main')?.innerText ?? ''),
-      };
-    });
-    expect(showing).toEqual({ marks: 0, brackets: false });
+    await expect(page.locator('.fj-back')).toBeHidden();
+    expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
+  });
 
-    await page.locator('.fj-back').click();
+  test('a ?notes=1 link opens the notes, and they follow to the next page', async ({ page }) => {
+    await page.goto('/?notes=1', { waitUntil: 'load' });
+    test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
+
+    await expect(page.locator('html')).not.toHaveAttribute('data-clean-view', '');
+    await expect(page.locator('details.fj')).toBeVisible();
+
+    await page.goto('/about/', { waitUntil: 'load' });
     await expect(page.locator('html')).not.toHaveAttribute('data-clean-view', '');
     await expect(page.locator('details.fj')).toBeVisible();
   });
 
-  test('the choice follows the visitor to the next page', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' });
+  test('choosing the clean view brings Show notes, which restores the notes', async ({ page }) => {
+    await page.goto('/?notes=1', { waitUntil: 'load' });
     test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
 
     await page.locator('.fj__pill').click();
     await page.locator('.fj__clean-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-clean-view', '');
+    await expect(page.locator('html')).not.toHaveAttribute('data-clean-default', '');
+    await expect(page.locator('.fj-back')).toBeVisible();
+    expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
 
     await page.goto('/about/', { waitUntil: 'load' });
-    await expect(page.locator('html')).toHaveAttribute('data-clean-view', '');
     await expect(page.locator('.fj-back')).toBeVisible();
+    await page.locator('.fj-back').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-clean-view', '');
+    await expect(page.locator('details.fj')).toBeVisible();
   });
 
   test('with the notes showing, the welcome and its button fit a laptop screen', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/?clean=0', { waitUntil: 'load' });
+    await page.goto('/?notes=1', { waitUntil: 'load' });
     test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
 
     const heading = await page.locator('.hb-hero h1').boundingBox();

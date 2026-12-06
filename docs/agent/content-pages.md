@@ -116,6 +116,6 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
 - **Give** (a Studio page since 2026-10-26, `page-give`): How gifts are cared for, as a text
   section: giving as worship, the Cooperative Program, and two asks (counting and statements, the
   budget vote). Answer them in the section before launch, or remove them.
-
-Each page's asks are also in its "For Jacob" pill (`src/data/client-notes.ts`); photo slots are in
-`src/data/shot-list.ts`, keyed by the heading, so a renamed heading needs its key renamed too.
+  Each page's asks are also in its "For Jacob" pill (`src/data/client-notes.ts`; hidden by default since 2026-12-06, open it with a `?notes=1` link); photo slots are in
+  Each page's asks are also in its "For Jacob" pill (`src/data/client-notes.ts`); photo slots are in
+  `src/data/shot-list.ts`, keyed by the heading, so a renamed heading needs its key renamed too.

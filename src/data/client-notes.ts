@@ -9,6 +9,10 @@
 // Keys are page paths with a trailing slash ("/" for Home). Keep each note to one thing he can
 // act on: a title, then a sentence on what we want and why. Photos are not listed here: the shot
 // list (src/data/shot-list.ts) adds one note per "Photo needed" box on the page.
+//
+// Since 2026-12-06 the pill and the highlights are hidden by default (the clean view), so anyone
+// opening the preview sees the site as a visitor would. Send Jacob a link ending ?notes=1 to see
+// them; the choice lasts for that browser tab.
 
 import { clientNotesActive } from '../lib/client-notes.ts';
 import { publicPath } from '../lib/page-path.ts';
