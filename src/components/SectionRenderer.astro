@@ -28,6 +28,7 @@ import FaqSection from '@/components/sections/FaqSection.astro'; // scaffold: fa
 import LogoStrip from '@/components/sections/LogoStrip.astro';
 import TeamGrid from '@/components/sections/TeamGrid.astro';
 import IconCards from '@/components/sections/IconCards.astro';
+import { cardChooser } from '@/lib/card-choosers';
 import FindYourPlace from '@/components/sections/FindYourPlace.astro';
 import LetterSection from '@/components/sections/LetterSection.astro';
 import ThisWeekSection from '@/components/sections/ThisWeekSection.astro';
@@ -413,6 +414,7 @@ const editKeyOf = (block: unknown) => {
           cards={s.cards ?? []}
           surface={blockSurface(s._type, surface)}
           bricks={look === 'bricks'}
+          chooser={cardChooser(s._key)}
           headingId={headingId}
         />
       ) : s._type === 'letterSection' ? (

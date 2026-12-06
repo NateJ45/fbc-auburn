@@ -5,6 +5,9 @@
 // online through the giving link when one is set. The optional text-to-give line sits under them.
 // Drawn as Home's "Through the week" board (block polish, 2026-10-18): one hairline panel, a
 // column per way with its stone icon, so it reads as the church's own and not a row of boxes.
+// Each way ends in one action (UX upgrade, PR D, 2026-12-06): Plan your visit, Get directions (the
+// address's own map link) and Give online, or "Coming soon" with a way to ask while there is no
+// giving link. Nothing here names a provider, an account or an amount.
 import ChurchBand from './ChurchBand.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
@@ -24,6 +27,7 @@ const facts = await getChurchFacts();
 const worship = streamedService(facts.serviceTimes);
 const address = facts.address;
 const Title = block.heading ? 'h3' : 'h2';
+const askHref = '/contact/?topic=question&about=Giving';
 ---
 
 <ChurchBand
@@ -50,6 +54,11 @@ const Title = block.heading ? 'h3' : 'h2';
         )}
         . Cash or a check in the plate is fine.
       </p>
+      <div class="cb-actions cb-way__action">
+        <a class="btn-auburn btn-auburn--secondary press-tactile" href="/plan-your-visit/">
+          Plan your visit
+        </a>
+      </div>
     </li>
     {address && (
       <li class="cb-board__cell">
@@ -70,6 +79,16 @@ const Title = block.heading ? 'h3' : 'h2';
           {address.lines[1]}
           <NotConfirmed confirmed={address.confirmed} />
         </address>
+        <div class="cb-actions cb-way__action">
+          <a
+            class="btn-auburn btn-auburn--secondary press-tactile"
+            href={address.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Get directions<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
       </li>
     )}
     <li class="cb-board__cell">
@@ -78,7 +97,7 @@ const Title = block.heading ? 'h3' : 'h2';
       {facts.givingUrl ? (
         <>
           <p>Give through the church’s secure giving page.</p>
-          <div class="cb-actions">
+          <div class="cb-actions cb-way__action">
             <a
               class="btn-auburn btn-auburn--secondary press-tactile"
               href={facts.givingUrl}
@@ -90,13 +109,17 @@ const Title = block.heading ? 'h3' : 'h2';
           </div>
         </>
       ) : (
-        <p>
-          Online giving is being set up. Until then, give on a Sunday or by mail, or{' '}
-          <a class="cb-link" href="/contact/">
-            ask us
-          </a>{' '}
-          about another way.
-        </p>
+        <>
+          <p>
+            <span class="cb-soon">Coming soon</span> Online giving is being set up. Until then, give
+            on a Sunday or by mail.
+          </p>
+          <div class="cb-actions cb-way__action">
+            <a class="btn-auburn btn-auburn--secondary press-tactile" href={askHref}>
+              Ask about another way
+            </a>
+          </div>
+        </>
       )}
     </li>
   </ul>

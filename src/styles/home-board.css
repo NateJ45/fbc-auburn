@@ -876,6 +876,51 @@
     height: 84px;
   }
 }
+/* Other ways in as rows on a phone (UX PR D, 2026-12-06): a 52px icon, the title and a line or two,
+   an arrow at the edge; each was a 120px card with an 84px icon. Equal heights go (rows of
+   different lengths are fine), and the cards stay as they were from 640px. */
+@media (max-width: 639px) {
+  .hb-ways,
+  .hb-ways[data-count] {
+    grid-auto-rows: auto;
+    gap: 10px;
+  }
+  .hb-way {
+    position: relative;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 40px 12px 12px;
+    min-height: 76px;
+  }
+  .hb-way .stone-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .hb-way__title {
+    font-size: var(--fs-title-sm, 1.2rem);
+    line-height: 1.2;
+  }
+  .hb-way__body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+  a.hb-way::after {
+    content: '\2192';
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    color: var(--hb-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+}
 
 /* ---- The This Sunday strip (phones, 961px down; 2026-10-24) ------------------------------------
    Under the hero buttons the card was about 400px of facts the footer card and the menu card

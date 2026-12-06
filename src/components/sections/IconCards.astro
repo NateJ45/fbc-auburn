@@ -16,6 +16,7 @@ import SanityImage from '@/components/SanityImage.astro';
 import { surfaceClass } from '@/lib/surfaces';
 import type { ProjectedIconCard } from '@/lib/pageBuilder.types';
 import { cardHeadingId } from '@/lib/page-index';
+import { cardsAsRows } from '@/lib/card-choosers';
 import tileNavy from '@/assets/textures/tile-navy.svg?url';
 
 interface Props {
@@ -26,6 +27,8 @@ interface Props {
   surface?: CadenceSurface;
   /** The Brick wall look: numbered cream stones on the navy brick wall. */
   bricks?: boolean;
+  /** A "what do you need?" panel of jump links above the cards (src/lib/card-choosers.ts). */
+  chooser?: string;
   headingId: string;
 }
 const {
@@ -35,6 +38,7 @@ const {
   cards = [],
   surface = 'background',
   bricks = false,
+  chooser,
   headingId,
 } = Astro.props;
 // The stones' numbers, as words (a card past twelve, which validation forbids, gets the digit).
@@ -57,6 +61,14 @@ const numberWord = (i: number) => NUMBER_WORDS[i] ?? String(i + 1);
 // first band, straight under the page title) has its titles at h2, so the outline never skips a
 // level (visitor audit, 2026-10-18).
 const CardTitle = heading ? 'h3' : 'h2';
+// Five or more cards are rows on a phone (UX PR D, 2026-12-06): the icon and the title, with the
+// words behind a "More" disclosure. From 640px the cards are drawn as before.
+const rows = cardsAsRows(cards.length, bricks);
+// One id per card, so the chooser's links (and anyone else) can land on it.
+const cardId = (title?: string) => {
+  const slug = cardHeadingId(title ?? '');
+  return slug ? `${headingId}-${slug}` : undefined;
+};
 ---
 
 <section
@@ -76,10 +88,27 @@ const CardTitle = heading ? 'h3' : 'h2';
         {intro && <p class="icon-cards__intro">{intro}</p>}
       </div>
     )}
+    {chooser && cards.length > 1 && (
+      <nav class="icon-cards__choose" aria-label={chooser} data-card-chooser>
+        <p class="icon-cards__choose-title">{chooser}</p>
+        <ul role="list">
+          {cards.map((card) => (
+            <li>
+              <a href={`#${cardId(card.title)}`}>{card.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <ul class:list={['icon-cards', bricks && 'icon-cards--stones']} role="list">
       {cards.map((card, i) => (
         <li
-          class:list={['icon-card', card.image?.asset && 'icon-card--photo']}
+          id={cardId(card.title)}
+          class:list={[
+            'icon-card',
+            card.image?.asset && 'icon-card--photo',
+            rows && 'icon-card--row',
+          ]}
           data-light-surface={bricks ? '' : undefined}
         >
           {card.image?.asset ? (
@@ -108,10 +137,28 @@ const CardTitle = heading ? 'h3' : 'h2';
           >
             {card.title}
           </CardTitle>
-          {card.body && <p class="icon-card__body">{card.body}</p>}
-          {card.note && <p class="icon-card__note">{card.note}</p>}
+          {rows && (card.body || card.note || card.link?.label) && (
+            <details class="icon-card__more">
+              <summary>
+                More<span class="sr-only"> about {card.title}</span>
+              </summary>
+              {card.body && <p class="icon-card__body">{card.body}</p>}
+              {card.note && <p class="icon-card__note">{card.note}</p>}
+              {card.link?.label && (
+                <p class="icon-card__link">
+                  <CtaLink cta={card.link} variant="secondary" />
+                </p>
+              )}
+            </details>
+          )}
+          {card.body && (
+            <p class:list={['icon-card__body', rows && 'icon-card__full']}>{card.body}</p>
+          )}
+          {card.note && (
+            <p class:list={['icon-card__note', rows && 'icon-card__full']}>{card.note}</p>
+          )}
           {card.link?.label && (
-            <p class="icon-card__link">
+            <p class:list={['icon-card__link', rows && 'icon-card__full']}>
               <CtaLink cta={card.link} variant="secondary" />
             </p>
           )}
@@ -120,6 +167,25 @@ const CardTitle = heading ? 'h3' : 'h2';
     </ul>
   </div>
 </section>
+
+<script>
+  // The choice panel's links open the landed card's "More" on a phone, where the words are behind
+  // it. The links are plain anchors and work without this.
+  function initCardChoosers() {
+    document.querySelectorAll<HTMLElement>('[data-card-chooser]').forEach((nav) => {
+      if (nav.dataset.ready) return;
+      nav.dataset.ready = '1';
+      nav.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a');
+        const id = a?.getAttribute('href')?.slice(1);
+        const more = id ? document.getElementById(id)?.querySelector('details') : null;
+        if (more && more.offsetParent !== null) more.open = true;
+      });
+    });
+  }
+  initCardChoosers();
+  document.addEventListener('astro:page-load', initCardChoosers);
+</script>
 
 <style>
   .icon-cards__head {
@@ -189,6 +255,111 @@ const CardTitle = heading ? 'h3' : 'h2';
     .icon-card:has(> :global(.icon-card__icon)) > .icon-card__body {
       margin-top: 0.6rem;
     }
+  }
+  /* ---- Rows on a phone (UX PR D, 2026-12-06) ----
+     A card list of five or more is a short run of rows under 640px: the small icon and the title,
+     a hairline between, and the words behind "More" (the same words as the open text, which hides
+     here). From 640px the disclosure goes and the cards are as they were. */
+  .icon-card__more {
+    display: none;
+  }
+  @media (max-width: 39.99rem) {
+    .icon-cards:has(.icon-card--row) {
+      row-gap: 0;
+      border-top: 1px solid var(--border);
+    }
+    .icon-card--row {
+      padding-block: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 5rem;
+    }
+    .icon-card--row > :global(.icon-card__full) {
+      display: none;
+    }
+    .icon-card--row > .icon-card__more {
+      display: block;
+      grid-column: 1 / -1;
+    }
+    .icon-card--row:has(> :global(.icon-card__icon)) {
+      row-gap: 0;
+    }
+    .icon-card--row:has(> :global(.icon-card__icon)) > .icon-card__more {
+      grid-column: 2;
+    }
+    .icon-card--row > :global(.icon-card__icon) {
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+    .icon-card--row > .icon-card__title {
+      font-size: var(--fs-title-sm, 1.2rem);
+    }
+    .icon-card__more summary {
+      display: inline-block;
+      min-height: 44px;
+      padding-block: 10px;
+      color: var(--link);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .icon-card__more summary:focus-visible {
+      outline: 3px solid var(--ring, var(--link));
+      outline-offset: 2px;
+    }
+    .icon-card__more[open] > summary {
+      margin-bottom: 0.1rem;
+    }
+    .icon-card__more > :global(.icon-card__link) {
+      margin-top: 0.6rem;
+    }
+  }
+
+  /* ---- The choice panel (src/lib/card-choosers.ts): "what do you need?" ----
+     A row of pill links, one per card, over the cards. Each lands on its card; on a phone the
+     card's "More" opens on the way (script below). */
+  .icon-cards__choose {
+    margin-bottom: clamp(1.75rem, 4vw, 3rem);
+    padding: 1rem 1.1rem 1.15rem;
+    border-radius: var(--radius-card);
+    background: var(--muted);
+  }
+  .icon-cards__choose-title {
+    margin-bottom: 0.6rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-title-sm, 1.2rem);
+    line-height: 1.2;
+    color: var(--heading-solid);
+  }
+  .icon-cards__choose ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .icon-cards__choose a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.05rem;
+    border: 1.5px solid color-mix(in srgb, var(--heading-solid) 35%, transparent);
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--heading-solid);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .icon-cards__choose a:hover {
+    border-color: var(--heading-solid);
+  }
+  .icon-cards__choose a:focus-visible {
+    outline: 3px solid var(--ring, var(--heading-solid));
+    outline-offset: 2px;
   }
   .icon-card__photo {
     aspect-ratio: 16 / 11;
