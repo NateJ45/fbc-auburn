@@ -153,8 +153,11 @@ your visit) and, once its time is confirmed, to "Add to calendar": `/calendar/<k
 (`src/pages/calendar/[key].ics.ts`, `gatheringIcs`), one weekly event from its next date. An unconfirmed time gets no
 file and no link, the same rule as `/sunday.ics`. The file is written by `buildIcs` (`src/lib/ics.ts`, the starter's PORTABLE copy, card 158), which escapes and folds the lines.
 
-The Events "Coming up" block (`EventsBlock.astro`) shows the block's own empty line when Church Trac has nothing
-dated; on Events that line is warm and carries a `[Jacob: ...]` ask to put the big days in early.
+The Events "Coming up" block (`EventsBlock.astro`) draws each dated event as a row: a date tile (month over day), the
+title, weekday, time and place, and one "Ask about it" link to the contact form with the event's name (UX PR D,
+2026-12-06). When Church Trac has nothing dated it draws a warm panel instead, "Nothing on the calendar right now."
+with the Sunday gatherings and their times from Church facts (`dayWithTimes('Sundays', ...)`, never typed) and a
+Plan your visit button; the block's own empty text shows only when no Sunday times are on file.
 
 `churchAddress.findUs` is Jacob's optional "how to find us" sentence (parking, which door). It
 shows on the This Sunday card and in the footer under the address; empty hides it.

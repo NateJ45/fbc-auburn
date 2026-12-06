@@ -255,7 +255,7 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
                           </button>
                         )}
                         <p class="fyp-card__more" aria-hidden="true">
-                          {action.label}
+                          <span class="fyp-card__label">{action.label}</span>
                           <span class="fyp-card__arrow">→</span>
                         </p>
                       </div>
@@ -835,80 +835,79 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     outline: 3px solid var(--ring, var(--heading-solid));
     outline-offset: 2px;
   }
-  /* Phones: every card is a compact row, a 96px picture on the left and the words on the right,
-     the description cut to one line until "More" (UX-H3, GD-M6: the page was 14,168px at 375).
-     A card with a real photo keeps it full width. Wider screens keep the photo cards. */
+  /* Phones: every card is one compact row, name over one line, the whole row a link with an arrow
+     (UX PR D, 2026-12-06: the page was 8,196px at 375 after the 96px-picture rows of UX-H3). No
+     picture, no "More"; the one line is when and where if the card has them, else its description,
+     cut with an ellipsis. The photos, the "who it is for" tag and the full words stay from 640px up
+     and behind each card's link. */
   @media (max-width: 639px) {
     .fyp__cards {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
       border-top: 1px solid var(--border);
     }
-    .fyp-card {
-      display: grid;
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: 0 1rem;
-      align-items: start;
-      padding-block: 1.1rem;
+    .fyp-card,
+    .fyp-card--photo {
+      display: block;
+      padding: 0.55rem 2rem 0.55rem 0;
+      min-height: 3.75rem;
       border-bottom: 1px solid var(--border);
     }
-    .fyp-card--photo {
-      grid-template-columns: minmax(0, 1fr);
+    /* Keyboard focus on a row's link lands it under the header and the chip row (the link, not the
+       card, is what the browser scrolls into view, and it now sits near the row's top). */
+    .fyp-card__link {
+      scroll-margin-top: 6.5rem;
     }
-    .fyp-card:not(.fyp-card--photo) .fyp-card__pic {
-      width: 96px;
-      aspect-ratio: 1;
-      margin: 0;
-      --step-u: 6px;
-    }
-    .fyp-card:has(.fyp-card__thumb) .fyp-card__pic {
+    .fyp-card__pic,
+    .fyp-card__thumb,
+    .fyp-card__for,
+    .fyp-card__toggle,
+    .fyp-card__label {
       display: none;
     }
-    .fyp-card__thumb {
-      display: grid;
-      width: 96px;
-      height: 96px;
-      /* A plain frame with the inner corner, like every card picture: the stepped corner is retired
-         (shapes.css, 2026-10-25), and the thumbnail still cut it on phones until 2026-10-26. */
-      border-radius: var(--radius-inner);
-      overflow: hidden;
-    }
-    .fyp-card .shape-tile > :global(:is(img, svg)) {
-      width: 56%;
-    }
-    .fyp-card__for {
-      margin-bottom: 0.2rem;
-    }
     .fyp-card__title {
-      font-size: var(--fs-title-sm, 1.3rem);
+      font-size: var(--fs-title-sm, 1.2rem);
     }
-    .fyp-card__when {
+    .fyp-card__when,
+    .fyp-card__body {
       margin-top: 0.15rem;
       font-size: 0.98rem;
-    }
-    .fyp-card__body {
-      margin-top: 0.35rem;
-      line-height: 1.5;
-    }
-    /* Cut to one line only once the script is there to open it again. */
-    :global([data-fyp-ready]) .fyp-card__body:not([data-open]) {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 1;
-      line-clamp: 1;
+      line-height: 1.4;
       overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
-    .fyp-card__more {
-      padding-top: 0;
+    .fyp-card__when {
+      color: var(--muted-foreground);
+    }
+    .fyp-card:has(.fyp-card__when) .fyp-card__body {
+      display: none;
     }
     .fyp-card__foot {
-      margin-top: 0.15rem;
+      margin: 0;
+    }
+    /* The arrow stands alone at the row's right edge. */
+    .fyp-card__more {
+      position: absolute;
+      top: 50%;
+      right: 0.25rem;
+      margin: 0;
+      padding: 0;
+      font-size: 1.25rem;
+      line-height: 1;
+      transform: translateY(-50%);
+    }
+    .fyp-card__arrow {
+      margin: 0;
     }
     .fyp__group:not([hidden]) ~ .fyp__group:not([hidden]) {
-      margin-top: 2.75rem;
+      margin-top: 1.75rem;
     }
     .fyp__group-head {
-      margin-bottom: 1rem;
+      margin-bottom: 0.6rem;
+    }
+    .fyp__group-line {
+      display: none;
     }
   }
   @media (min-width: 640px) {

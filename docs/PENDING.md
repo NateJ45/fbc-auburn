@@ -28,6 +28,16 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zt4b. Pastoral care's "What do you need?" panel: the church confirms it (opened 2026-12-06)
+
+UX PR D added a panel of jump links over Pastoral care's "When life happens" cards (`src/lib/card-choosers.ts`,
+`CARD_CHOOSERS`, keyed by the block's `_key`, `pc-care`), and phone rows with a "More" disclosure for any
+Cards with stone icons block of five or more cards. Pastor Jacob confirms the panel's heading ("What do you need?") and
+that those five needs are the ones he wants offered. If a second page wants a panel, turn the map into a Studio switch
+on the block (a schema change: typegen, never a removed field). The ministry groups on `/ministries/` (New here,
+Every age, Kids and youth, Adults, Serve, Care) were already in the data and are unchanged; the church can still
+regroup them in the Studio.
+
 ### 1zt5. Member quotes from Jacob, then add the block (opened 2026-12-06)
 
 The "Why I stayed" block (`memberStoriesSection`, UX PR E) is built and draws nothing until it has stories.

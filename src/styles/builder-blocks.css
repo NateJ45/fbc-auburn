@@ -348,6 +348,48 @@
   }
 }
 
+/* Cards with photos as rows on a phone (UX PR D, 2026-12-06): a 88px picture, the title and two lines
+   of words, hairlines between; each was a full-width 4:3 photo (Christmas's three cost 1,657px).
+   The button words go (the title's link still covers the row). From 40rem they are the cards above. */
+@media (width < 40rem) {
+  .pcards {
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .pcard {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 0 1rem;
+    align-content: center;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .pcard__pic {
+    grid-row: 1 / span 2;
+    aspect-ratio: 1;
+    margin: 0;
+    align-self: start;
+  }
+  .pcard__title {
+    font-size: var(--fs-title-sm, 1.2rem);
+    align-self: end;
+  }
+  .pcard__body {
+    margin-top: 0.2rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    font-size: var(--fs-small);
+    line-height: 1.45;
+    align-self: start;
+  }
+  .pcard__more {
+    display: none;
+  }
+}
+
 /* ---- Candlelight (candlelightSection, 2026-11-09) ------------------------------------------
    A band of candles with a "Lights down" switch (CandlelightBlock.astro). The band, and only the
    band, dims: cream to deep navy, the candles lighting left to right a step apart (--cl-step), a

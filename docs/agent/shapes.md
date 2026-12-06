@@ -52,11 +52,11 @@ A page-builder block, in the Studio as "Find your place (groups of cards)" under
 - **Card anchors** (2026-10-25). Every card has an id, `fyp-<title>` (`/ministries/#fyp-sunday-school`), from `fypIds`
   in `src/lib/gatherings.ts`: one id space with the groups, a repeat numbered. The Events page's "Every week" list
   links each gathering to its card by name through the same function, so the two never drift.
-- **Phones** (under 640px, 2026-10-25, UX-H3 and GD-M6). Cards become compact rows: a 96px picture on the left (the
-  stone icon, also where the big frame holds a Photo needed request, which would not read at 96px), the words on the
-  right, the description cut to one line with a "More" button that opens it in place (shown only when the line really
-  is cut; without JavaScript nothing is cut). A card with a real photo keeps it full width. Ministries at 375 went
-  from 14,168px to about 7,900px with the 2026-10-25 content (the hub itself to about 4,350px; the footer is 1,850px).
+- **Phones** (under 640px; rewritten 2026-12-06, UX upgrade PR D). Every card is one short row, no picture: the
+  title, one line (its day and times when it has them, else its description, cut with an ellipsis) and an arrow at the
+  right, the whole row the link. The group's own line, the "who it is for" tag and the "More" button are hidden here
+  and show from 640px with the photo cards. (2026-10-25 had 96px-picture rows with a "More" button: Ministries was
+  8,196px at 375, the groups 4,649px. Now 5,420px and about 1,950px.)
 - **Times are never typed.** "When" is a day ("Wednesdays"). `dayWithTimes` (`src/lib/church-facts.ts`) adds that day's
   times from Church facts, narrowed to the gathering named after the card when there is one: on a Sunday with Sunday
   School at 9:45 and Worship at 11:00, "Sunday School" gets 9:45 and "Kids" gets both. Home's bands use the same helper.
