@@ -8,7 +8,7 @@
 //
 // A step-by-step flow (UX upgrade, PR C, 2026-12-06): the chips come first, only the chosen
 // party's rows show (kept compact: on a phone a row's note sits behind its title, a tap
-// opens it), and the card ends in a summary with one button, "Tell us you're coming", that
+// opens it), and the card ends in a summary with one button, "Tell us you are coming" (the site's wording everywhere), that
 // carries the party to the RSVP section (/plan-your-visit/?party=grownups,kids#coming). On Home
 // (path "/") the block draws the compact version: the chips and the summary, plus a link to the
 // whole morning on Plan your visit. Compact is worked out from the page, not an editable field
@@ -160,7 +160,7 @@ const rowsJson = JSON.stringify(summaryRows).replace(/</g, '\\u003c');
                 href={plannerComingHref(defaults)}
                 data-planner-coming
               >
-                Tell us you’re coming
+                Tell us you are coming
               </a>
               {compact && (
                 <a class="planner__whole" href="/plan-your-visit/#plan">

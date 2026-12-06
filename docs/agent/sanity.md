@@ -348,10 +348,10 @@ wall checks `tests/builder-blocks.spec.ts`.
 - **Plan your Sunday (who is coming)**, `plannerSection` (2026-12-02, Auburn classic), under "Your first
   visit". A small line, a heading (empty reads "Your first Sunday, planned in a minute"), an optional line,
   an optional tall photo, 1 to 12 steps (a time from the quarter-hour list, what happens, a short note, and
-  "Who is this step for": Everyone, Baby, Kids or Teen) and a button field that is no longer drawn (UX PR C,
-  2026-12-06: the card ends in a summary with "Tell us you're coming", linking to
+  "Who is this step for": Everyone, Baby, Kids or Teen) and a button field that is no longer drawn and is hidden in the Studio (UX PR C,
+  2026-12-06: the card ends in a summary with "Tell us you are coming", linking to
   `/plan-your-visit/?party=grownups,kids#coming`; the RSVP section echoes the party). On Home (path `/`) it
-  draws compact: chips plus the summary and "See your whole morning" (derived, not a field; rule 13). Phones
+  draws compact: chips plus the summary (one stop per line) and "See your whole morning" (derived, not a field; rule 13). Phones
   hide the photo and put a row's note behind its title. Drawn by
   `PlannerBlock.astro`: round chips (Grown-ups always on; a Baby, Kids or Teen chip appears only once a
   step is for that group; Kids starts on) over a white card listing the morning in time order with "For

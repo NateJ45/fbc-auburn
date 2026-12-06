@@ -26,7 +26,7 @@ test.describe('planner steps', () => {
     const root = page.locator('[data-planner]');
     await expect(root.locator('[data-planner-chips]')).toBeVisible();
     const coming = root.locator('[data-planner-coming]');
-    await expect(coming).toHaveText(/Tell us you.re coming/);
+    await expect(coming).toHaveText(/Tell us you are coming/);
     // Default party: grown-ups and kids. The nursery and teen rows are hidden.
     await expect(coming).toHaveAttribute('href', '/plan-your-visit/?party=grownups,kids#coming');
     await expect(root.locator('[data-planner-row="baby"]')).toBeHidden();
