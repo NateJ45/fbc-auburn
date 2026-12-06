@@ -89,4 +89,19 @@ test.describe('clean view', () => {
     // fonts, which a runner's fallback fonts could use up, so the top is what is pinned).
     expect(button && button.y).toBeLessThan(800);
   });
+
+  test('while the Live now strip shows, the welcome button still starts on a laptop screen', async ({
+    page,
+  }) => {
+    // The strip only shows during Sunday worship, so this test reveals it itself; before the
+    // hero gave its height back, every Sunday-morning run failed the test above (2026-12-06).
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?notes=1', { waitUntil: 'load' });
+    const banner = page.locator('.live-banner');
+    test.skip((await banner.count()) === 0, 'No live stream link in Church facts.');
+    await banner.evaluate((el) => el.removeAttribute('hidden'));
+    await expect(banner).toBeVisible();
+    const button = await page.locator('.hb-hero__copy a').first().boundingBox();
+    expect(button && button.y).toBeLessThan(800);
+  });
 });
