@@ -124,3 +124,79 @@ export function plannerFor(on: readonly string[]): string {
       : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   return `For you and ${list}`;
 }
+
+// -----------------------------------------------------------------------------
+// The hand-off (UX upgrade, PR C, 2026-12-06): the planner ends in a summary and a link to the
+// "Tell us you're coming" section, carrying who is coming in `?party=`. Everything below is
+// derived from the rows and the chips, never typed (rule 13).
+// -----------------------------------------------------------------------------
+
+/** The `?party=` key for the grown-ups (always on). The other keys are the group values. */
+export const PLANNER_PARTY_ADULTS = 'grownups';
+
+/** How the RSVP section names each key when it echoes the choice back ("grown-ups, a toddler"). */
+const PARTY_WORDS: Record<string, string> = {
+  [PLANNER_PARTY_ADULTS]: 'grown-ups',
+  baby: 'a toddler',
+  kids: 'kids',
+  teen: 'a teenager',
+};
+
+/** `grownups,kids`: the keys for `?party=`, grown-ups first, the rest in the fixed chip order. */
+export function plannerParty(on: readonly string[]): string {
+  const keys = PLANNER_GROUPS.filter((g) => on.includes(g.value)).map((g) => g.value);
+  return [PLANNER_PARTY_ADULTS, ...keys].join(',');
+}
+
+/** The hand-off link: the Plan your visit page's RSVP anchor, carrying the party. */
+export function plannerComingHref(on: readonly string[]): string {
+  return `/plan-your-visit/?party=${plannerParty(on)}#coming`;
+}
+
+/**
+ * Read a `?party=` value back into the words the RSVP section shows: "grown-ups, a toddler".
+ * Only the known keys count (anything else in the URL is ignored), in the fixed order, and an
+ * empty or unknown value gives an empty string, so the line stays hidden.
+ */
+export function partyWords(param: string | null | undefined): string {
+  const asked = new Set((param ?? '').split(',').map((k) => k.trim().toLowerCase()));
+  return Object.keys(PARTY_WORDS)
+    .filter((k) => asked.has(k))
+    .map((k) => PARTY_WORDS[k])
+    .join(', ');
+}
+
+export interface PlannerSummaryRow {
+  time: string;
+  title: string;
+  who: string;
+}
+
+/** The rows the chosen party sees: everyone's rows plus those of each group switched on. */
+export function plannerVisible<T extends { who: string }>(rows: T[], on: readonly string[]): T[] {
+  return rows.filter((r) => r.who === 'everyone' || on.includes(r.who));
+}
+
+/**
+ * The summary card's line. Compact (Home): the whole morning in one sentence, "9:30 Come to the
+ * front door, 9:45 Sunday School and 11:00 Worship". Full (Plan your visit, where the timeline is
+ * just above): how many stops and the span, "6 stops, 9:30 to 12:00".
+ */
+export function plannerSummary(
+  rows: PlannerSummaryRow[],
+  on: readonly string[],
+  compact: boolean,
+): string {
+  const seen = plannerVisible(rows, on);
+  if (!seen.length) return '';
+  if (compact) {
+    const items = seen.map((r) => `${r.time} ${r.title}`);
+    return items.length === 1
+      ? items[0]
+      : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  }
+  const first = seen[0];
+  const last = seen[seen.length - 1];
+  const stops = seen.length === 1 ? '1 stop' : `${seen.length} stops`;
+  return seen.length === 1 ? `${stops}, ${first.time}` : `${stops}, ${first.time} to ${last.time}`;
+}

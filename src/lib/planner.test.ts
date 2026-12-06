@@ -8,6 +8,11 @@ import {
   plannerDefaults,
   plannerFor,
   plannerRows,
+  plannerComingHref,
+  plannerParty,
+  plannerSummary,
+  plannerVisible,
+  partyWords,
   PLANNER_WHO_OPTIONS,
 } from './planner.ts';
 
@@ -67,4 +72,37 @@ test('the Studio list offers Everyone and every group', () => {
     PLANNER_WHO_OPTIONS.map((o) => o.value),
     ['everyone', 'baby', 'kids', 'teen'],
   );
+});
+
+test('the party key list always starts with grown-ups, then the groups in chip order', () => {
+  assert.equal(plannerParty([]), 'grownups');
+  assert.equal(plannerParty(['teen', 'baby']), 'grownups,baby,teen');
+  assert.equal(plannerComingHref(['kids']), '/plan-your-visit/?party=grownups,kids#coming');
+});
+
+test('partyWords echoes only known keys, in order, and ignores the rest', () => {
+  assert.equal(partyWords('grownups,baby'), 'grown-ups, a toddler');
+  assert.equal(partyWords('teen,kids,grownups'), 'grown-ups, kids, a teenager');
+  assert.equal(partyWords('<script>,nope'), '');
+  assert.equal(partyWords(null), '');
+  assert.equal(partyWords(''), '');
+});
+
+test('plannerSummary lists the morning in one sentence (compact) or counts it (full)', () => {
+  const rows = [
+    { time: '9:30', title: 'Front door', who: 'everyone' },
+    { time: '9:45', title: 'Kids class', who: 'kids' },
+    { time: '9:45', title: 'Nursery', who: 'baby' },
+    { time: '11:00', title: 'Worship', who: 'everyone' },
+  ];
+  assert.deepEqual(
+    plannerVisible(rows, ['kids']).map((r) => r.title),
+    ['Front door', 'Kids class', 'Worship'],
+  );
+  assert.equal(
+    plannerSummary(rows, ['kids'], true),
+    '9:30 Front door, 9:45 Kids class and 11:00 Worship',
+  );
+  assert.equal(plannerSummary(rows, [], false), '2 stops, 9:30 to 11:00');
+  assert.equal(plannerSummary([], [], true), '');
 });

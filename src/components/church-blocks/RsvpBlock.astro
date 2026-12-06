@@ -5,6 +5,11 @@
 // block carries the name, time, places and questions. The reply form is the shared RsvpForm
 // island, dressed in the church forms' own classes (cb-form, cb-field, btn-auburn) so it reads
 // like the Form block beside it (rule 17). Replies go to the site's database, never to Sanity.
+//
+// The planner's hand-off (UX upgrade, PR C, 2026-12-06): a link such as
+// /plan-your-visit/?party=grownups,kids#coming lands here, and a small script echoes the choice
+// above the form ("You told us: grown-ups, kids"). With no `?party=` the line stays hidden. The
+// words come from partyWords() in src/lib/planner.ts, which keeps only the known keys.
 import ChurchBand from './ChurchBand.astro';
 import RsvpForm from '@/components/RsvpForm';
 import { eventKey, normalizeRsvpBlock, whenWords } from '@/lib/mail-rsvp';
@@ -35,6 +40,7 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
     beside
   >
     <div class="cb-form-wrap" data-rsvp={key}>
+      <p class="cb-form-note rsvp-party" data-rsvp-party hidden></p>
       {(when || ev.where || block.heading) && (
         <p class="cb-form-note" style="max-width: 40rem; margin-bottom: 1.25rem">
           {[block.heading ? ev.name : '', when, ev.where].filter(Boolean).join('. ')}.
@@ -68,3 +74,19 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
     </div>
   </ChurchBand>
 )}
+
+<script>
+  import { partyWords } from '@/lib/planner';
+
+  // Echo who the visitor said is coming (the planner's `?party=`). Re-run after each View
+  // Transitions swap; with no usable `?party=` nothing changes.
+  function echoParty() {
+    const words = partyWords(new URLSearchParams(location.search).get('party'));
+    document.querySelectorAll<HTMLElement>('[data-rsvp-party]').forEach((el) => {
+      el.textContent = words ? `You told us: ${words}` : '';
+      el.hidden = !words;
+    });
+  }
+  echoParty();
+  document.addEventListener('astro:page-load', echoParty);
+</script>

@@ -875,7 +875,7 @@ put `CONTACT_FROM`, `CONTACT_TO` and `FORM_RECIPIENTS` as secrets, uncomment the
 deploy, send one labelled test and read `notified = 1` back. Close this when that row reads 1.
 
 The same two bindings switch on Plan your visit's "Tell us you're coming" (`pyv-rsvp`, 2026-12-02), where
-both planners' "Let the pastor know" buttons land. Until then it says RSVPs "open here soon" with a Get in
+both planners' "Tell us you're coming" buttons land (with `?party=`, echoed above the form). Until then it says RSVPs "open here soon" with a Get in
 touch link. Send one test RSVP after wiring and read it in the Studio's RSVPs tool.
 
 Also open with it: the church names who forms go to (Site settings > Forms starts with "Church
