@@ -104,10 +104,10 @@ Added 2026-10-24, from the hppres.org stories. `src/pages/journal/[slug].astro`,
 
 ## People
 
-`PersonCard.astro` (in the People block, `PeopleSection.astro`): every portrait is a 4:5 `.shape-step` frame with the
-same `object-position` (centre, 30% down) so heads line up along a row. A person with no photo gets the same frame as a
-`.shape-tile` with the mark (`src/assets/brand/mark-print.png`), so a grid never breaks. The name is Young Serif, the
-role small caps grey. Two portraits a row on a phone (below 40rem), auto-fill from 14rem above. The block's intro (the
+`PersonCard.astro` (in the People block, `PeopleSection.astro`) is a card (UX PR E, 2026-12-06): a hairline white card, the portrait a `.shape-step` frame with the
+same `object-position` (centre, 30% down) so heads line up along a row. A person with no photo gets the same frame with a
+monogram of their first and last initials (`initialsOf()`, `src/lib/people.ts`), not the mark, so a grid never breaks. The name is Young Serif, the
+role small caps grey. Below 40rem each card is one row with a small square face beside the words; from 40rem the 4:5 portrait sits over them, auto-fill from 14rem. The block's intro (the
 existing `intro` field) is the place for "what this role is"; it already sits under the heading, before the faces.
 
 ## Wayfinding (the rest of the hppres.org audit, 2026-10-24)

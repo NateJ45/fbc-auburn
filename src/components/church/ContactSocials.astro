@@ -1,0 +1,42 @@
+---
+// Safe to edit by hand
+// The church's social buttons as a row of round icon links (Site settings > Social links, resolved
+// by src/lib/social-links.ts). Moved out of ContactFormSection.astro (UX upgrade PR E, 2026-12-06)
+// because the Contact page draws them in two places: in the wide details column, and under the form
+// on a phone. Draws nothing for an empty list.
+import { socialIcon } from '@/lib/social-icons';
+import { socialLabel, type SocialLink } from '@/lib/social-links';
+
+interface Props {
+  links: SocialLink[];
+  /** Id for the label, so two copies on a page never share one. */
+  id: string;
+}
+const { links, id } = Astro.props;
+---
+
+{links.length > 0 && (
+  <div>
+    <p class="mb-xs text-xs text-foreground/80" id={id}>
+      Follow along
+    </p>
+    <ul class="flex list-none flex-wrap gap-s p-0" aria-labelledby={id}>
+      {links.map((link) => {
+        const Icon = socialIcon(link.platform);
+        return (
+          <li>
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={socialLabel(link)}
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary-dark hover:bg-primary-dark hover:text-white"
+            >
+              <Icon size={20} stroke={1.5} aria-hidden="true" />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+)}

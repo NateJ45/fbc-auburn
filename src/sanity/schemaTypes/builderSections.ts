@@ -31,6 +31,7 @@ import { ImagesIcon } from '@sanity/icons/Images';
 import { MoonIcon } from '@sanity/icons/Moon';
 import { ExpandIcon } from '@sanity/icons/Expand';
 import { UsersIcon } from '@sanity/icons/Users'; // scaffold: planner
+import { BlockquoteIcon } from '@sanity/icons/Blockquote';
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
 import { TIME_OPTIONS } from '../../lib/builder-blocks';
@@ -41,6 +42,11 @@ import {
   CANDLE_OPTIONS,
   CANDLELIGHT_HEADING,
 } from '../../lib/candlelight';
+import {
+  MEMBER_STORIES_HEADING,
+  MEMBER_STORIES_MAX,
+  MEMBER_STORY_QUOTE_MAX,
+} from '../../lib/member-stories';
 // scaffold: planner
 import {
   PLANNER_CARD_TITLE,
@@ -440,6 +446,84 @@ export const photoBreakSection = defineType({
   },
 });
 
+// ── Why I stayed (2026-12-06) ────────────────────────────────────────────────
+// Short quotes from members, each with a first name and, if they like, a photo (UX upgrade PR E;
+// Mobbin: Going and HoneyBook). It draws NOTHING until it has a story with words and a name, so it
+// can sit on Home and About before the quotes arrive (src/lib/member-stories.ts). It draws its own
+// band, so it takes no look and sits outside the cadence (SELF_CONTAINED_TYPES). No colour field
+// (rule 9). Nobody's words go in here without their yes.
+export const memberStoriesSection = defineType({
+  name: 'memberStoriesSection',
+  title: 'Why I stayed (quotes from members)',
+  type: 'object',
+  icon: BlockquoteIcon,
+  description:
+    "A few sentences from members about why they stay, each with a first name and, if they are happy to, a photo. Add this only with each person's yes. With nothing typed in, it shows nothing on the site, so it is safe to leave on a page while you collect them.",
+  fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading (optional)',
+      type: 'string',
+      description: `Reads "${MEMBER_STORIES_HEADING}" if you leave it empty.`,
+      validation: (R) => R.max(60),
+    }),
+    introField(),
+    defineField({
+      name: 'items',
+      title: 'Stories',
+      type: 'array',
+      description: `Up to ${MEMBER_STORIES_MAX}. A story with no words or no first name is left out.`,
+      validation: (R) => R.max(MEMBER_STORIES_MAX),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'memberStory',
+          title: 'Story',
+          fields: [
+            defineField({
+              name: 'quote',
+              title: 'Their words',
+              type: 'text',
+              rows: 4,
+              description:
+                'A sentence or two, in their own words. Use only what they said or approved.',
+              validation: (R) => R.required().max(MEMBER_STORY_QUOTE_MAX),
+            }),
+            defineField({
+              name: 'name',
+              title: 'First name',
+              type: 'string',
+              description: 'First name only, unless they asked for more.',
+              validation: (R) => R.required().max(40),
+            }),
+            imageWithAlt({
+              name: 'photo',
+              title: 'Photo (optional)',
+              description:
+                'A close photo of their face works best. Leave empty if they would rather not.',
+            }),
+          ],
+          preview: {
+            select: { title: 'name', subtitle: 'quote', media: 'photo' },
+            prepare: ({ title, subtitle, media }) => ({
+              title: title || 'Story',
+              subtitle,
+              media,
+            }),
+          },
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', items: 'items' },
+    prepare: ({ title, items }) => ({
+      title: title || MEMBER_STORIES_HEADING,
+      subtitle: `Why I stayed${Array.isArray(items) && items.length ? ` (${items.length})` : ', waiting for stories'}`,
+    }),
+  },
+});
+
 // scaffold: planner
 // ── Plan your Sunday (2026-12-02) ────────────────────────────────────────────
 // The Auburn classic planner: a visitor taps who is coming (grown-ups, a baby, kids, a teenager)
@@ -549,6 +633,7 @@ export const builderSectionSchemas = [
   photoCardsSection,
   candlelightSection,
   photoBreakSection,
+  memberStoriesSection,
   plannerSection, // scaffold: planner
 ];
 
@@ -560,7 +645,7 @@ export const builderSectionSchemas = [
 export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] }[] = [
   { name: 'basics', title: 'Basics', of: ['photoCardsSection'] },
   { name: 'visit', title: 'Your first visit', of: ['plannerSection'] }, // scaffold: planner
-  { name: 'media', title: 'Media', of: ['photoBreakSection'] },
+  { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },
   {
     name: 'dates',
     title: 'Dates and notices',
