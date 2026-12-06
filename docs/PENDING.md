@@ -28,6 +28,19 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zt5. Member quotes from Jacob, then add the block (opened 2026-12-06)
+
+The "Why I stayed" block (`memberStoriesSection`, UX PR E) is built and draws nothing until it has stories.
+Waiting on Jacob for a few member quotes, each with a first name, the member's yes and an optional photo. Then add
+the block to Home (after Meet Pastor Jacob) and About (before the closing band) by a script under
+`scripts/content/` (backup, dry run, `--apply` with `NCS_PRODUCTION_WRITE=yes`, snapshot refresh in the same
+PR). Never invent a quote or a name. Also open from the same PR: `scripts/content/ux-people-about.mjs` (two
+people cards under Leadership's head, and a "Plan your visit" button under About's first section) is written but has
+not been run, not even dry (no write token reached the agent's worktree); run it under the write protocol (backup, dry
+run, apply),
+then `node scripts/snapshot.mjs export` and commit the snapshot. The deacons the Leadership page asks for still
+need their own yes and a photo each.
+
 ### 1zt3. Photo breaks need photos of people (opened 2026-11-21)
 
 The inner-page rhythm pass is live (#307; `scripts/content/inner-rhythm.mjs` applied 2026-11-21 under the

@@ -1,0 +1,69 @@
+---
+// Safe to edit by hand
+// "Why I stayed" (memberStoriesSection, UX upgrade PR E, 2026-12-06): short quotes from members,
+// each with a first name and, if they like, a round photo (Mobbin: Going and HoneyBook). One
+// story is a single wide quote; two to six are cards, one to a row on a phone and two or three
+// across from 40rem. Quotes are real or absent: with no story that has both words and a name the
+// block draws NOTHING at all, not a heading, not a band (and SectionRenderer drops it before the
+// cadence, so it leaves no rule or gap either). Nothing here is invented; the words and the first
+// name come from the Studio. The photo has no initials stand-in: a story with no photo shows the
+// name alone.
+import SanityImage from '@/components/SanityImage.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { drawableStories, MEMBER_STORIES_HEADING } from '@/lib/member-stories';
+import { plain } from '@/lib/church-facts';
+import type { ProjectedMemberStoriesSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedMemberStoriesSection;
+  headingId: string;
+}
+const { block, headingId } = Astro.props;
+
+const stories = drawableStories<NonNullable<ProjectedMemberStoriesSection['items']>[number]>(
+  block.items,
+);
+const heading = plain(block.heading) || MEMBER_STORIES_HEADING;
+const intro = plain(block.intro);
+---
+
+{stories.length > 0 && (
+  <section
+    class="bg-background"
+    data-builder-block="memberStoriesSection"
+    aria-labelledby={headingId}
+  >
+    <div class="mx-auto max-w-content px-m py-section-lg" data-reveal>
+      <div class="cb-head">
+        <SectionHeading headline={heading} headingId={headingId} />
+        {intro && <p class="cb-intro">{intro}</p>}
+      </div>
+      <ul class:list={['mstories', stories.length === 1 && 'mstories--one']} role="list">
+        {stories.map((s) => (
+          <li class="mstory">
+            <figure class="mstory__fig">
+              <blockquote class="mstory__quote">
+                <p>{plain(s.quote)}</p>
+              </blockquote>
+              <figcaption class="mstory__who">
+                {s.photo?.asset && (
+                  <span class="mstory__photo">
+                    <SanityImage
+                      source={s.photo}
+                      width={96}
+                      height={96}
+                      sizes="48px"
+                      quality={75}
+                      alt={s.photo.alt || plain(s.name)}
+                    />
+                  </span>
+                )}
+                <span class="mstory__name">{plain(s.name)}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

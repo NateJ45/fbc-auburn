@@ -1,0 +1,74 @@
+---
+// Safe to edit by hand
+// The warm empty state for a list with nothing in it yet (UX upgrade PR E, 2026-12-06; Mobbin:
+// Front and HoneyBook): a short title, then "Watch live Sundays at 11:00 am" with a link to the
+// church's YouTube channel (or the live stream or Facebook page, whichever Church facts has), and
+// whatever else the page wants to say in the slot. Used by the Sermons and Bulletin pages while they
+// have nothing to list. Every fact is read from Church facts (rule 15): the time is worship's start
+// (the last Sunday gathering, src/lib/live-service.ts), the link is the channel, never typed here.
+// With no Sunday time set it says "Watch live on Sundays"; with no link it says no more than that.
+import NotConfirmed from './NotConfirmed.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import { worshipStart } from '@/lib/live-service';
+import { clockLabel } from '@/lib/church-facts';
+
+interface Props {
+  /** The first line, what is missing: "No sermons are up yet." */
+  title: string;
+  class?: string;
+}
+const { title, class: className = '' } = Astro.props;
+const facts = await getChurchFacts();
+const start = worshipStart(facts);
+const worship =
+  start === null ? null : facts.serviceTimes.find((s) => s.dayIndex === 0 && s.minutes === start);
+// The channel itself when there is one; otherwise wherever Sunday is watched (stream, Facebook).
+const channelUrl = facts.youtubeChannelId
+  ? `https://www.youtube.com/channel/${facts.youtubeChannelId}`
+  : null;
+const href = channelUrl ?? facts.liveUrl;
+const via = channelUrl ? 'YouTube' : facts.liveVia;
+---
+
+<div class:list={['empty-watch', className]} data-empty-watch>
+  <p class="empty-watch__title">{title}</p>
+  <p class="empty-watch__line">
+    {start === null ? 'Watch live on Sundays.' : `Watch live Sundays at ${clockLabel(start)}.`}
+    {worship && <NotConfirmed confirmed={worship.confirmed} />}
+    {href && (
+      <>
+        {' '}
+        <a class="c-link" href={href} target="_blank" rel="noopener noreferrer">
+          {via ? `Find us on ${via}` : 'Watch live'}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </>
+    )}
+  </p>
+  <slot />
+</div>
+
+<style>
+  .empty-watch {
+    max-width: 38rem;
+    padding: 1.1rem 1.25rem 1.2rem;
+    background: var(--muted);
+    border-radius: var(--radius-card);
+    color: var(--foreground);
+  }
+  .empty-watch__title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-title-sm);
+    line-height: 1.25;
+    color: var(--heading-solid);
+  }
+  .empty-watch__line {
+    margin: 0;
+    line-height: 1.55;
+  }
+  .empty-watch :global(.empty-watch__more) {
+    margin: 0.6rem 0 0;
+    line-height: 1.55;
+  }
+</style>

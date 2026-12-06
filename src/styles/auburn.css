@@ -2603,3 +2603,100 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
 }
+
+/* ---- One keyboard ring everywhere (UX upgrade PR E, 2026-12-06) ----
+   2px of the ring colour (--ring: the deep brown on the light grounds, white or pale tan on the
+   dark ones, which re-point it above), 2px off the element, on every link, button, summary, form
+   control and custom widget. Earlier layers each drew their own (3px at an offset of 2, 3 or 6, a
+   Tailwind box-shadow ring on the form fields, nothing on a few). Only width, style and offset are
+   set here, never the colour, so the white ring on the hero photo and the light ring on the dark
+   bands keep working. The specificity is high on purpose so this wins over a component's own rule
+   wherever it loads; the two whole-card links draw the ring on the card instead (:has, 6px out)
+   and are left alone. Box-shadow rings (Tailwind focus:ring) are switched off under it so a field
+   never shows two. tests/focus-ring.spec.ts pins the width, the offset and that no control goes
+   bare. */
+html
+  body
+  :is(
+    a[href],
+    button,
+    summary,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [tabindex]:not([tabindex='-1'])
+  ):not(.pcard__link, .fyp-card__link):focus-visible {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---- Contact: the church's details card (UX upgrade PR E, 2026-12-06) ----
+   A white card with a hairline border: Sunday times, address, phone, email, each under a small
+   label. Above the form on a phone, in the sticky wide column from 1024px
+   (ContactFormSection.astro). Text sizes stay at or above 15px; the phone and the text link are
+   44px fingertips on phones. */
+.contact-card {
+  padding: 0.9rem 1.05rem 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.contact-card__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-title-sm);
+  line-height: 1.25;
+  color: var(--heading-solid);
+}
+.contact-card__row + .contact-card__row {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.contact-card__label {
+  margin: 0 0 0.25rem;
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.contact-card__times {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--foreground);
+}
+.contact-card__time {
+  font-weight: 700;
+  color: var(--heading-solid);
+}
+.contact-card__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+.contact-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 64rem) {
+  .contact-card__link {
+    min-height: 0;
+  }
+}

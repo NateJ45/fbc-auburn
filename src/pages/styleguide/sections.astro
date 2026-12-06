@@ -997,6 +997,34 @@ const SECTIONS: Record<string, unknown>[] = [
     line: 'Come as you are.',
     link: cta('Plan your visit'),
   },
+  // Why I stayed (2026-12-06): sample words only; real quotes come from members with their yes.
+  {
+    _type: 'memberStoriesSection',
+    _key: 'bb-member-stories',
+    intro: 'A few words from people who call this home.',
+    items: [
+      {
+        _key: 'ms1',
+        _type: 'memberStory',
+        quote: 'Sample quote. A sentence or two in the member\u2019s own words goes here.',
+        name: 'First name',
+        photo: image('A member smiling'),
+      },
+      {
+        _key: 'ms2',
+        _type: 'memberStory',
+        quote: 'Sample quote. A second voice, a little longer, so the cards show how they line up.',
+        name: 'Another name',
+      },
+      {
+        _key: 'ms3',
+        _type: 'memberStory',
+        quote: 'Sample quote. A third short one.',
+        name: 'Third name',
+        photo: image('Another member smiling'),
+      },
+    ],
+  },
   // scaffold: planner
   // Plan your Sunday (2026-12-02): a photo, everyone rows and one row for each group, typed out of
   // order so the fixture shows the sort.
@@ -1131,6 +1159,22 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
   // names the shot; after launch it draws nothing), and Image + text in the panel layout, photo
   // on the right.
   { _type: 'photoBreakSection', _key: 'bb-photo-break-empty', line: 'A line with no photo' },
+  // Why I stayed with no stories yet, and with one that has no name: it draws nothing at all.
+  { _type: 'memberStoriesSection', _key: 'bb-member-stories-empty', items: [] },
+  {
+    _type: 'memberStoriesSection',
+    _key: 'bb-member-stories-noname',
+    items: [{ _key: 'x', _type: 'memberStory', quote: 'Words with no name stay out.' }],
+  },
+  // One story: a single wide quote.
+  {
+    _type: 'memberStoriesSection',
+    _key: 'bb-member-stories-one',
+    heading: 'In their words',
+    items: [
+      { _key: 'o1', _type: 'memberStory', quote: 'Sample quote, standing alone.', name: 'Sample' },
+    ],
+  },
   {
     _type: 'imageTextSection',
     _key: 'bb-imagetext-panel',

@@ -67,6 +67,20 @@ export interface ProjectedPhotoBreakSection {
   link?: ProjectedCtaBlock | null;
 }
 
+/** Why I stayed (2026-12-06): quotes from members, each with a first name and an optional photo. */
+export interface ProjectedMemberStoriesSection {
+  _type: 'memberStoriesSection';
+  _key: string;
+  heading?: string;
+  intro?: string;
+  items?: {
+    _key: string;
+    quote?: string | null;
+    name?: string | null;
+    photo?: ProjectedImage | null;
+  }[];
+}
+
 // scaffold: planner
 /** Plan your Sunday (2026-12-02): typed rows; src/lib/planner.ts works out the rest. */
 export interface ProjectedPlannerSection {
@@ -93,6 +107,7 @@ export type BuilderPageBlock =
   | ProjectedPhotoCardsSection
   | ProjectedCandlelightSection
   | ProjectedPhotoBreakSection
+  | ProjectedMemberStoriesSection
   | ProjectedPlannerSection; // scaffold: planner
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -102,6 +117,7 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'photoCardsSection',
   'candlelightSection',
   'photoBreakSection',
+  'memberStoriesSection',
   'plannerSection', // scaffold: planner
 ]);
 
