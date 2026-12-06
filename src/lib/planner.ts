@@ -178,9 +178,10 @@ export function plannerVisible<T extends { who: string }>(rows: T[], on: readonl
 }
 
 /**
- * The summary card's line. Compact (Home): the whole morning in one sentence, "9:30 Come to the
- * front door, 9:45 Sunday School and 11:00 Worship". Full (Plan your visit, where the timeline is
- * just above): how many stops and the span, "6 stops, 9:30 to 12:00".
+ * The summary card's line. Compact (Home): the whole morning, one stop per line ("9:30 Come to the
+ * front door\n9:45 Sunday School\n11:00 Worship"; the card sets white-space: pre-line). It was one
+ * run-on sentence until 2026-12-06, which read as a wall of text with six stops. Full (Plan your
+ * visit, where the timeline is just above): how many stops and the span, "6 stops, 9:30 to 12:00".
  */
 export function plannerSummary(
   rows: PlannerSummaryRow[],
@@ -189,12 +190,7 @@ export function plannerSummary(
 ): string {
   const seen = plannerVisible(rows, on);
   if (!seen.length) return '';
-  if (compact) {
-    const items = seen.map((r) => `${r.time} ${r.title}`);
-    return items.length === 1
-      ? items[0]
-      : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-  }
+  if (compact) return seen.map((r) => `${r.time} ${r.title}`).join('\n');
   const first = seen[0];
   const last = seen[seen.length - 1];
   const stops = seen.length === 1 ? '1 stop' : `${seen.length} stops`;

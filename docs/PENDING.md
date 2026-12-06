@@ -44,11 +44,9 @@ The "Why I stayed" block (`memberStoriesSection`, UX PR E) is built and draws no
 Waiting on Jacob for a few member quotes, each with a first name, the member's yes and an optional photo. Then add
 the block to Home (after Meet Pastor Jacob) and About (before the closing band) by a script under
 `scripts/content/` (backup, dry run, `--apply` with `NCS_PRODUCTION_WRITE=yes`, snapshot refresh in the same
-PR). Never invent a quote or a name. Also open from the same PR: `scripts/content/ux-people-about.mjs` (two
-people cards under Leadership's head, and a "Plan your visit" button under About's first section) is written but has
-not been run, not even dry (no write token reached the agent's worktree); run it under the write protocol (backup, dry
-run, apply),
-then `node scripts/snapshot.mjs export` and commit the snapshot. The deacons the Leadership page asks for still
+PR). Never invent a quote or a name. `scripts/content/ux-people-about.mjs` (two people cards under Leadership's
+head, and a "Plan your visit" button under About's first section) was applied on 2026-12-06 under the write protocol,
+with the snapshot refreshed in the same PR. The deacons the Leadership page asks for still
 need their own yes and a photo each.
 
 ### 1zt3. Photo breaks need photos of people (opened 2026-11-21)

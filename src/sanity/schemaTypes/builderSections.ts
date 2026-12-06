@@ -614,7 +614,10 @@ export const plannerSection = defineType({
       title: 'Button under the card (optional)',
       type: 'ctaBlock',
       description:
-        'Like "Let the pastor know". An "Add to my calendar" link sits beside it on its own once a Sunday time is confirmed.',
+        'No longer shown on the site: the planner now ends in its own "Tell us you are coming" button.',
+      // Retired by UX PR C (2026-12-06): the summary's button replaced it. Hidden, never removed
+      // (rule 1: removing the field would strand its data and show the "Remove field" trap).
+      hidden: true,
     }),
   ],
   preview: {

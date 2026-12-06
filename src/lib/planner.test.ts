@@ -88,7 +88,7 @@ test('partyWords echoes only known keys, in order, and ignores the rest', () => 
   assert.equal(partyWords(''), '');
 });
 
-test('plannerSummary lists the morning in one sentence (compact) or counts it (full)', () => {
+test('plannerSummary lists the morning one stop per line (compact) or counts it (full)', () => {
   const rows = [
     { time: '9:30', title: 'Front door', who: 'everyone' },
     { time: '9:45', title: 'Kids class', who: 'kids' },
@@ -101,7 +101,7 @@ test('plannerSummary lists the morning in one sentence (compact) or counts it (f
   );
   assert.equal(
     plannerSummary(rows, ['kids'], true),
-    '9:30 Front door, 9:45 Kids class and 11:00 Worship',
+    '9:30 Front door\n9:45 Kids class\n11:00 Worship',
   );
   assert.equal(plannerSummary(rows, [], false), '2 stops, 9:30 to 11:00');
   assert.equal(plannerSummary([], [], true), '');
