@@ -12,7 +12,8 @@
 // the page's words ("[Jacob: ...]" or "[Placeholder: ...]") is highlighted yellow, so nothing
 // unfinished can be mistaken for the real thing. Turn CLIENT_NOTES_ON off at launch and both go.
 //
-// The clean view (2026-11-09): "See it as a visitor would" in the panel hides everything this layer
+// The clean view (2026-11-09; the default since 2026-12-06, so the notes open from a ?notes=1
+// link): "See it as a visitor would" in the panel hides everything this layer
 // adds, so the pastor can see the site, not the to-do list. Drafts in "[Placeholder: ...]" read as
 // plain words without their brackets, "[Jacob: ...]" asks and the "To confirm" tags go, and each
 // "Example photo" note leaves its example picture. It is `html[data-clean-view]`, kept for the
@@ -170,29 +171,44 @@ const pattern = markerPattern(MARKERS);
       if (!rest) box.classList.add('fj-askonly');
     });
   };
-  // The clean view: on from the panel's button or a ?clean=1 link, remembered for this tab. The
+  // The clean view: since 2026-12-06 it is the DEFAULT, so a visitor to the preview sees the site,
+  // not the to-do list. The notes come up from a ?notes=1 (or ?clean=0) link, or "Show notes" once
+  // someone has chosen the clean view on purpose. The choice is remembered for this tab: '1' clean
+  // by choice, '0' notes showing, nothing at all = the default clean view, which also hides the
+  // "Show notes" button (html[data-clean-default]). A copy of this logic runs in <head>
+  // (BaseLayout.astro) so the notes never flash before this script; keep the two in step. The
   // router swaps the <html> attributes on each page change, so it is set again after every swap.
   const KEY = 'fj-clean-view';
   const stored = () => {
     try {
-      return sessionStorage.getItem(KEY) === '1';
+      return sessionStorage.getItem(KEY);
     } catch {
-      return false;
+      return null;
     }
   };
-  const setClean = (on: boolean) => {
+  const save = (value: '1' | '0') => {
     try {
-      if (on) sessionStorage.setItem(KEY, '1');
-      else sessionStorage.removeItem(KEY);
+      sessionStorage.setItem(KEY, value);
     } catch {
       // Storage is blocked: the view still changes for this page.
     }
-    document.documentElement.toggleAttribute('data-clean-view', on);
-    if (on) document.querySelector<HTMLDetailsElement>('.fj')?.removeAttribute('open');
+  };
+  const show = (clean: boolean, byDefault: boolean) => {
+    const html = document.documentElement;
+    html.toggleAttribute('data-clean-view', clean);
+    html.toggleAttribute('data-clean-default', clean && byDefault);
+    if (clean) document.querySelector<HTMLDetailsElement>('.fj')?.removeAttribute('open');
+  };
+  const setClean = (on: boolean) => {
+    save(on ? '1' : '0');
+    show(on, false);
   };
   const applyClean = () => {
-    const asked = new URLSearchParams(location.search).get('clean');
-    setClean(asked === '1' ? true : asked === '0' ? false : stored());
+    const q = new URLSearchParams(location.search);
+    if (q.get('clean') === '1' || q.get('notes') === '0') return setClean(true);
+    if (q.get('clean') === '0' || q.get('notes') === '1') return setClean(false);
+    const kept = stored();
+    show(kept !== '0', kept === null);
   };
   applyClean();
   document.addEventListener('astro:after-swap', applyClean);
@@ -381,6 +397,10 @@ const pattern = markerPattern(MARKERS);
   html[data-clean-view] .fj-back {
     display: inline-flex;
     align-items: center;
+  }
+  /* The default clean view (nobody chose it) draws nothing at all, not even "Show notes". */
+  html[data-clean-default] .fj-back {
+    display: none;
   }
   body:has([role='dialog'][data-state='open'], dialog[open]) .fj-back {
     display: none;

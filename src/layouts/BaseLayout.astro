@@ -24,6 +24,7 @@ import { resolveShareImage, type CardRequest } from '@/lib/og-card-marker';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ClientNotes from '@/components/ClientNotes.astro';
+import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
 import SitePopup from '@/components/SitePopup.astro';
 import LiveBanner from '@/components/church/LiveBanner.astro';
 import Analytics from '@/components/Analytics.astro';
@@ -318,6 +319,34 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
         }
       })();
     </script>
+
+    {/* The pre-launch notes' clean view, set before first paint so the yellow notes never flash
+        (2026-12-06: clean is the default; ?notes=1 opens the notes). A copy of applyClean() in
+        ClientNotes.astro, which takes over after load; keep the two in step. Gone at launch. */}
+    {
+      CLIENT_NOTES_ACTIVE && (
+        <script is:inline>
+          (function () {
+            var q = new URLSearchParams(location.search);
+            var kept = null;
+            try {
+              kept = sessionStorage.getItem('fj-clean-view');
+            } catch (_e) {}
+            var clean = true;
+            var byDefault = false;
+            if (q.get('clean') === '1' || q.get('notes') === '0') clean = true;
+            else if (q.get('clean') === '0' || q.get('notes') === '1') clean = false;
+            else {
+              clean = kept !== '0';
+              byDefault = kept === null;
+            }
+            var html = document.documentElement;
+            html.toggleAttribute('data-clean-view', clean);
+            html.toggleAttribute('data-clean-default', clean && byDefault);
+          })();
+        </script>
+      )
+    }
 
     {/*
       Analytics: the Cloudflare beacon and GA4, each conditional on its own
