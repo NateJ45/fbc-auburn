@@ -35,6 +35,15 @@
   /* Flat navy with no photo (audit 2026-10-25, GD-H3: the navy brick tile is retired here). */
   background: var(--auburn-deep);
 }
+/* While Sunday worship streams, the Live now strip (LiveBanner.astro, about 42px) sits above the
+   header and pushed the welcome's button just off a 1280x800 laptop's first screen (2026-12-06,
+   found when every Sunday-morning CI run failed clean-view.spec.ts). The hero gives that height
+   back. From 961px only: narrow screens size the hero by its photo band (min-height: 0 below). */
+@media (min-width: 961px) {
+  body:has(.live-banner:not([hidden])) .hb-hero {
+    min-height: min(calc(86vh - 42px), 738px);
+  }
+}
 .hb-photo,
 .hb-photo__shade {
   position: absolute;
