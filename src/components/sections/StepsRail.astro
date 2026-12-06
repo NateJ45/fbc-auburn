@@ -7,6 +7,10 @@
 // icon column's size, which builds itself brick by brick (MarkBuild), then a closing line and
 // buttons beside it.
 //
+// Numbered rows (UX upgrade, PR C, 2026-12-06): number, title, a "Details" disclosure and the one
+// action. On a phone the step's words sit behind the disclosure (the same words, so the section is
+// about half as tall); from 768px they show open as before and the disclosure goes.
+//
 // Everything here is server-rendered: the stones, the mark and every word are in the HTML, so the
 // block reads the same without JS. Motion (src/styles/motion.css, src/scripts/motion.ts): each
 // icon and path lands as it scrolls in, in order down the page; reduced motion shows it all at rest.
@@ -76,6 +80,12 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             <p class="rail__n">Step {n + 1}</p>
             <h3 class="rail__title">{step.title}</h3>
             {step.body && <p class="rail__text">{step.body}</p>}
+            {step.body && (
+              <details class="rail__more">
+                <summary>Details</summary>
+                <p class="rail__more-text">{step.body}</p>
+              </details>
+            )}
             {step.times && step.times.length > 0 && (
               <dl class="rail__times">
                 {step.times.map((t) => (

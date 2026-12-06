@@ -3,20 +3,29 @@
 // scaffold-file: planner
 // Plan your Sunday (plannerSection, 2026-12-02): the Auburn classic planner. A visitor taps who is
 // coming and a white card shows their Sunday morning in time order. The pastor types the rows in
-// the Studio; the chips, the order and the "For you and your kids" line come from
+// the Studio; the chips, the order, the "For you and your kids" line and the summary come from
 // src/lib/planner.ts (rule 13). Styles: src/styles/planner.css.
+//
+// A step-by-step flow (UX upgrade, PR C, 2026-12-06): the chips come first, only the chosen
+// party's rows show (kept compact: on a phone a row's note sits behind its title, a tap
+// opens it), and the card ends in a summary with one button, "Tell us you're coming", that
+// carries the party to the RSVP section (/plan-your-visit/?party=grownups,kids#coming). On Home
+// (path "/") the block draws the compact version: the chips and the summary, plus a link to the
+// whole morning on Plan your visit. Compact is worked out from the page, not an editable field
+// (rule 13). The block's own "button" field is no longer drawn: the summary's button is that
+// hand-off.
 //
 // Without script every row shows and the chips stay hidden, so the card still reads as the whole
 // morning. With script the chips appear (Grown-ups is always on and cannot be switched off), the
-// default groups switch on, and each tap hides or shows that group's rows. The card is a polite
-// live region, so a screen reader hears the new line.
+// default groups switch on, and each tap hides or shows that group's rows and rewrites the
+// summary and the button's link. The card is a polite live region, so a screen reader hears the
+// new line.
 //
 // "Add to my calendar" is /sunday.ics, shown only once a Sunday time is confirmed (as on the This
 // Sunday card), so we never put a provisional time in someone's calendar.
 import '@/styles/planner.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { site } from '@/data/site';
-import { ctaHref } from '@/lib/church-cta-href';
 import { getChurchFacts } from '@/lib/church-data';
 import { sundayIcs } from '@/lib/church-facts';
 import { churchDataNow } from '@/lib/church-feeds';
@@ -27,9 +36,11 @@ import {
   PLANNER_GROUPS,
   PLANNER_HEADING,
   plannerChips,
+  plannerComingHref,
   plannerDefaults,
   plannerFor,
   plannerRows,
+  plannerSummary,
 } from '@/lib/planner';
 
 interface Props {
@@ -46,16 +57,21 @@ const heading = block.heading?.trim() || PLANNER_HEADING;
 const eyebrow = block.eyebrow?.trim();
 const intro = block.intro?.trim();
 const hasPhoto = Boolean(block.image?.asset);
-const button = block.button?.label ? block.button : null;
+// Home draws the compact planner: chips plus the summary (the whole morning is one link away).
+const compact = Astro.url.pathname.replace(/\/+$/, '') === '';
+const summaryRows = rows.map((r) => ({ time: r.time, title: r.title, who: r.who }));
 const facts = await getChurchFacts();
 const hasCalendar = sundayIcs({ ...facts, title: site.name }, churchDataNow(), site.url) !== null;
+// The rows travel to the script as JSON (`<` escaped so no row can close the tag).
+const rowsJson = JSON.stringify(summaryRows).replace(/</g, '\\u003c');
 ---
 
 {rows.length > 0 && (
   <section
-    class:list={['planner', hasPhoto && 'planner--photo']}
+    class:list={['planner', hasPhoto && 'planner--photo', compact && 'planner--compact']}
     data-builder-block="plannerSection"
     data-planner
+    data-planner-compact={compact ? '' : undefined}
     data-defaults={defaults.join(' ')}
     aria-labelledby={headingId}
   >
@@ -102,50 +118,72 @@ const hasCalendar = sundayIcs({ ...facts, title: site.name }, churchDataNow(), s
           </div>
         )}
         <div class="planner__card" aria-live="polite">
-          <h3 class="planner__card-title">{PLANNER_CARD_TITLE}</h3>
-          <p class="planner__for" data-planner-for hidden={chips.length === 0}>
-            {plannerFor(defaults)}
-          </p>
-          <ol class="planner__steps">
-            {rows.map((r) => (
-              <li class="planner__step" data-planner-row={r.who}>
-                <time class="planner__time">{r.time}</time>
-                <div>
-                  <b class="planner__title">
-                    {r.title}
-                    {r.who !== 'everyone' && <i class="planner__tag">{tagOf(r.who)}</i>}
-                  </b>
-                  {r.note && <span class="planner__note">{r.note}</span>}
-                </div>
-              </li>
-            ))}
-          </ol>
-          {(button || hasCalendar) && (
+          {!compact && (
+            <>
+              <h3 class="planner__card-title">{PLANNER_CARD_TITLE}</h3>
+              <p class="planner__for" data-planner-for hidden={chips.length === 0}>
+                {plannerFor(defaults)}
+              </p>
+              <ol class="planner__steps">
+                {rows.map((r) => (
+                  <li class="planner__step" data-planner-row={r.who}>
+                    <time class="planner__time">{r.time}</time>
+                    <div>
+                      <b class="planner__title">
+                        {r.title}
+                        {r.who !== 'everyone' && <i class="planner__tag">{tagOf(r.who)}</i>}
+                      </b>
+                      {r.note && <span class="planner__note">{r.note}</span>}
+                      {r.note && (
+                        <details class="planner__more">
+                          <summary>
+                            {r.title}
+                            {r.who !== 'everyone' && <i class="planner__tag">{tagOf(r.who)}</i>}
+                          </summary>
+                          <p>{r.note}</p>
+                        </details>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          <div class="planner__sum">
+            {compact && <h3 class="planner__sum-title">Your Sunday</h3>}
+            <p class="planner__sum-line" data-planner-summary>
+              {plannerSummary(summaryRows, defaults, compact)}
+            </p>
             <div class="planner__actions">
-              {button && (
-                <a class="btn-auburn btn-auburn--navy press-tactile" href={ctaHref(button)}>
-                  {button.label}
+              <a
+                class="btn-auburn btn-auburn--navy press-tactile"
+                href={plannerComingHref(defaults)}
+                data-planner-coming
+              >
+                Tell us you’re coming
+              </a>
+              {compact && (
+                <a class="planner__whole" href="/plan-your-visit/#plan">
+                  See your whole morning
                 </a>
               )}
-              {hasCalendar && (
-                <a
-                  class="btn-auburn btn-auburn--secondary press-tactile"
-                  href="/sunday.ics"
-                  download
-                >
+              {hasCalendar && !compact && (
+                <a class="planner__whole" href="/sunday.ics" download>
                   Add to my calendar
                 </a>
               )}
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
+    <script type="application/json" data-planner-rows is:inline set:html={rowsJson} />
   </section>
 )}
 
 <script>
-  import { plannerFor } from '@/lib/planner';
+  import { plannerComingHref, plannerFor, plannerSummary } from '@/lib/planner';
+  import type { PlannerSummaryRow } from '@/lib/planner';
 
   // Wire every planner on the page. Re-run after each View Transitions swap; a root that is
   // already wired is skipped.
@@ -155,9 +193,20 @@ const hasCalendar = sundayIcs({ ...facts, title: site.name }, churchDataNow(), s
       root.dataset.plannerReady = '';
       const chipRow = root.querySelector<HTMLElement>('[data-planner-chips]');
       if (!chipRow) return;
+      const compact = root.hasAttribute('data-planner-compact');
       const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-planner-chip]')];
       const rows = [...root.querySelectorAll<HTMLElement>('[data-planner-row]')];
       const line = root.querySelector<HTMLElement>('[data-planner-for]');
+      const summary = root.querySelector<HTMLElement>('[data-planner-summary]');
+      const coming = root.querySelector<HTMLAnchorElement>('[data-planner-coming]');
+      let data: PlannerSummaryRow[] = [];
+      try {
+        data = JSON.parse(
+          root.querySelector('[data-planner-rows]')?.textContent ?? '[]',
+        ) as PlannerSummaryRow[];
+      } catch {
+        data = [];
+      }
       const on = new Set((root.dataset.defaults ?? '').split(' ').filter(Boolean));
       const render = () => {
         for (const c of chips)
@@ -167,6 +216,8 @@ const hasCalendar = sundayIcs({ ...facts, title: site.name }, churchDataNow(), s
           r.hidden = who !== 'everyone' && !on.has(who);
         }
         if (line) line.textContent = plannerFor([...on]);
+        if (summary) summary.textContent = plannerSummary(data, [...on], compact);
+        if (coming) coming.setAttribute('href', plannerComingHref([...on]));
       };
       for (const c of chips) {
         c.addEventListener('click', () => {

@@ -254,6 +254,62 @@ html.motion .reveal:not(.in) {
   }
 }
 
+/* Numbered rows on a phone (UX upgrade, PR C, 2026-12-06): the step's words sit behind a small
+   "Details" disclosure (same words as the open text, which hides here), the card and the gap
+   between steps tighten, and the dashed trail shortens. From 768px nothing changes. */
+.rail__more {
+  display: none;
+}
+@media (max-width: 767px) {
+  .rail__text {
+    display: none;
+  }
+  .rail__more {
+    display: block;
+    margin: 0 0 0.1rem;
+  }
+  .rail__more summary {
+    display: inline-block;
+    min-height: 32px;
+    padding-block: 4px;
+    color: var(--link);
+    font-size: var(--fs-tag);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .rail__more summary:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .rail__more-text {
+    margin: 2px 0 0.4rem;
+    color: var(--foreground);
+    font-size: var(--fs-body);
+    line-height: 1.55;
+  }
+  .rail__step .rail__body {
+    padding: 14px 16px;
+  }
+  .rail__title {
+    margin-bottom: 0.15rem;
+  }
+  .rail__link {
+    padding-block: 0.35rem;
+  }
+  .rail__step:not(:last-child) .rail__body {
+    margin-bottom: 1rem;
+  }
+  .rail__trail {
+    min-height: 1.5rem;
+    margin-block: 0.4rem;
+  }
+  .steps-rail__intro {
+    margin-bottom: 1.5rem;
+  }
+}
+
 /* ======================================================================================
    The drawings: the mark (MarkBuild.astro) and baptism (BaptismGraphic.astro)
    ====================================================================================== */
