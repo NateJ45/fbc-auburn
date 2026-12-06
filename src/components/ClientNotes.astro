@@ -170,6 +170,17 @@ const pattern = markerPattern(MARKERS);
       );
       if (!rest) box.classList.add('fj-askonly');
     });
+    // A heading whose words are nothing but asks (an example sermon titled "[Jacob: ...]") would
+    // be left as an empty heading, which screen readers announce and axe flags (2026-12-06, once
+    // the clean view became the default). Its whole list item or card goes instead, or the
+    // heading alone when it stands by itself.
+    root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((h) => {
+      if (!h.querySelector('.fj-mark--ask')) return;
+      const copy = h.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('.fj-mark--ask').forEach((m) => m.remove());
+      if ((copy.textContent ?? '').trim() !== '') return;
+      (h.closest<HTMLElement>('li, article') ?? h).classList.add('fj-askonly');
+    });
   };
   // The clean view: since 2026-12-06 it is the DEFAULT, so a visitor to the preview sees the site,
   // not the to-do list. The notes come up from a ?notes=1 (or ?clean=0) link, or "Show notes" once
