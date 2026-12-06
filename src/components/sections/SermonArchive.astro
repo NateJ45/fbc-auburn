@@ -11,6 +11,7 @@
 // address (?series=mark&book=Mark) so a filtered list can be shared, and says how many match.
 // The filter values are worked out from the sermons themselves (src/lib/sermons.ts).
 import SermonRow from '@/components/collections/SermonRow.astro';
+import WatchLiveLine from '@/components/church/WatchLiveLine.astro';
 import { getAllSermons } from '@/lib/collection-queries';
 import { sermonFilters, sortSermons } from '@/lib/sermons';
 
@@ -22,13 +23,44 @@ const { heading, headingId } = Astro.props;
 const list = sortSermons((await getAllSermons()).filter((s) => s.title && s.slug));
 const filters = sermonFilters(list);
 const PAGE = 12;
+// A sermon whose title is only a `[Jacob: ...]` ask is the pre-launch example (the clean view hides
+// it, ClientNotes.astro). With nothing else, the page is empty to a visitor, so the warm empty state
+// shows (UX upgrade PR E, 2026-12-06) and the list around the example hides in the clean view.
+const real = list.filter((s) => !/^\s*\[Jacob:/i.test(String(s.title)));
+const nothingYet = real.length === 0;
 ---
 
-{list.length > 0 && (
-  <section class="bg-background" aria-labelledby={headingId}>
+{nothingYet && (
+  <section class="bg-background" aria-labelledby={headingId} data-sermon-empty>
     <div class="mx-auto max-w-content px-m py-section-lg">
       <div class="c-head">
         <h2 id={headingId} class="font-display text-h2 auburn-h2 leading-tight">
+          {heading || 'Every sermon'}
+        </h2>
+      </div>
+      <WatchLiveLine title="Sermons will be posted here after each Sunday.">
+        <p class="empty-watch__more">
+          Until the first one is up, the live service is the best way to hear them.
+        </p>
+      </WatchLiveLine>
+    </div>
+  </section>
+)}
+
+{list.length > 0 && (
+  <section
+    class="bg-background"
+    aria-labelledby={nothingYet ? undefined : headingId}
+    aria-label={nothingYet ? 'Example sermon' : undefined}
+    data-sermon-archive
+    data-placeholder-only={nothingYet ? '' : undefined}
+  >
+    <div class="mx-auto max-w-content px-m py-section-lg">
+      <div class="c-head">
+        <h2
+          id={nothingYet ? undefined : headingId}
+          class="font-display text-h2 auburn-h2 leading-tight"
+        >
           {heading || 'Every sermon'}
         </h2>
         <p class="c-intro">

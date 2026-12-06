@@ -8,6 +8,7 @@
 // When this week's is not up yet (audit 2026-10-25), the newest one stays, labelled "Last week's"
 // (bulletinToShow), with a line saying when the next goes up, so the page never looks abandoned.
 import DownloadRow from '@/components/collections/DownloadRow.astro';
+import WatchLiveLine from '@/components/church/WatchLiveLine.astro';
 import { getBulletins } from '@/lib/collection-queries';
 import { churchDataNow } from '@/lib/church-feeds';
 import { bulletinToShow, currentDownloads, fileLabel, longDate } from '@/lib/sermons';
@@ -63,13 +64,15 @@ const earlier = currentDownloads(
         </a>
       </div>
     ) : (
-      <p class="c-empty">
-        The first bulletin is not up yet. Check back on Sunday morning, or{' '}
-        <a class="c-link" href="/contact/?topic=question&about=The%20bulletin">
-          ask the church office
-        </a>
-        .
-      </p>
+      <WatchLiveLine title="The first bulletin is not up yet.">
+        <p class="empty-watch__more">
+          Check back on Sunday morning, or{' '}
+          <a class="c-link" href="/contact/?topic=question&about=The%20bulletin">
+            ask the church office
+          </a>
+          .
+        </p>
+      </WatchLiveLine>
     )}
     {(!bulletin || !thisWeek) && nextLine && <p class="c-meta mt-m">{nextLine}</p>}
     {earlier.length > 0 && (

@@ -195,6 +195,8 @@ const SECTION_ARMS = `
     },
     // The photo break (2026-11-21): its photo and the small link under its line.
     _type == "photoBreakSection" => { ..., image${IMAGE_PROJECTION}, link${CTA_PROJECTION} },
+    // Why I stayed (2026-12-06): each story's optional photo.
+    _type == "memberStoriesSection" => { ..., items[]{ ..., photo${IMAGE_PROJECTION} } },
     // Plan your Sunday (2026-12-02): the photo beside it and the button under the card.
     _type == "plannerSection" => { ..., image${IMAGE_PROJECTION}, button${CTA_PROJECTION} }, // scaffold: planner
     // The form's words only. The recipient's NAME is looked up for the page; its address is

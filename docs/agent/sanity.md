@@ -337,6 +337,14 @@ wall checks `tests/builder-blocks.spec.ts`.
   it out. No photo: before launch the slot names the shot (`photoBreakShot()` in `src/data/shot-list.ts`);
   after launch it draws nothing. Motion: `docs/agent/animation.md`, "Photo break". Put one between two long
   text sections; `scripts/content/inner-rhythm.mjs` places the first four.
+- **Why I stayed (quotes from members)**, `memberStoriesSection` (2026-12-06, UX PR E), under Media. A heading
+  (empty reads "Why I stayed"), an optional line and up to six stories: their words (280 characters at most),
+  a first name, and an optional photo. Drawn by `MemberStoriesBlock.astro` on white cards, one to a row on a
+  phone, two or three across from 40rem (one story is a single wide quote). **It draws nothing at all until a
+  story has both words and a name**, so it can sit on a page before the quotes arrive and nobody sees an invented
+  one: `SectionRenderer` drops an empty block before the cadence runs (`withoutEmptyStories()`, except in the
+  editor's preview). It draws its own band, so it has no look and is in `SELF_CONTAINED_TYPES`. Logic and tests:
+  `src/lib/member-stories.ts`. Add it to a page only with each person's yes.
 - **Plan your Sunday (who is coming)**, `plannerSection` (2026-12-02, Auburn classic), under "Your first
   visit". A small line, a heading (empty reads "Your first Sunday, planned in a minute"), an optional line,
   an optional tall photo, 1 to 12 steps (a time from the quarter-hour list, what happens, a short note, and

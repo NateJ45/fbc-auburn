@@ -3,7 +3,7 @@
 // One person on the people list (shape system, 2026-10-24): a 4:5 portrait cut with the stepped
 // brick corner (.shape-step, src/styles/shapes.css), every face framed the same way (object-position
 // centre, a third down, so heads line up across a row). Someone with no photo gets the same shape
-// in warm printed brick with the church's mark (.shape-tile), so a grid never breaks. Then the
+// as a monogram (the first letters of the name) on the tinted panel, so a grid never breaks. Then the
 // name in Young Serif, the role in small caps grey, a few sentences, and the email or the place
 // they serve only when the Studio says so (the GROQ leaves them out otherwise;
 // src/lib/collection-arms.ts). Docs: docs/agent/shapes.md ("People").
@@ -11,9 +11,8 @@
 // flow layer's portrait unit, docs/agent/animation.md). The blank tile is not a person, so it does not.
 import '@/styles/shapes.css';
 import '@/styles/shapes-auburn.css';
-import { Image } from 'astro:assets';
 import SanityImage from '@/components/SanityImage.astro';
-import markPrint from '@/assets/brand/mark-print.png';
+import { initialsOf } from '@/lib/people';
 import type { PersonDoc } from '@/lib/sermons';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 
@@ -26,7 +25,7 @@ const { person: p, showBio = true, as: Name = 'h3' } = Astro.props;
 const photo = (p.photo as SanityImageObject | null)?.asset ? (p.photo as SanityImageObject) : null;
 ---
 
-<li class="c-person">
+<li class="c-person" data-person-card>
   {photo ? (
     <div class="c-photo shape-step" data-flow-portrait>
       <SanityImage
@@ -39,8 +38,8 @@ const photo = (p.photo as SanityImageObject | null)?.asset ? (p.photo as SanityI
       />
     </div>
   ) : (
-    <div class="c-photo c-photo--blank shape-step shape-tile" aria-hidden="true">
-      <Image src={markPrint} alt="" width={240} format="webp" quality={80} />
+    <div class="c-photo c-photo--blank shape-step" aria-hidden="true">
+      <span class="c-photo__mono">{initialsOf(p.name)}</span>
     </div>
   )}
   <Name class="c-person__name">{p.name}</Name>

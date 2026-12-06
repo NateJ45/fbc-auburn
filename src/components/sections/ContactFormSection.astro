@@ -27,8 +27,8 @@ import { getChurchFacts } from '@/lib/church-data';
 import { getSiteSettings } from '@/lib/queries';
 import { Mail, Phone } from 'lucide-react';
 import PostInquiryRoadmap from '@/components/PostInquiryRoadmap.astro';
-import { resolveSocialLinks, socialLabel } from '@/lib/social-links';
-import { socialIcon } from '@/lib/social-icons';
+import { resolveSocialLinks } from '@/lib/social-links';
+import ContactSocials from '@/components/church/ContactSocials.astro';
 import type { ContactFormSettings } from '@/lib/pageBuilder.types';
 
 interface Props {
@@ -75,7 +75,7 @@ const availability = page?.availabilityNote ?? siteSettings?.availabilityStatus;
 // The church's phone and email, from Site settings through Church facts (src/lib/church-facts.ts):
 // each is null until it is filled in, and carries its "To confirm" tag until confirmed.
 const contactFacts = await getChurchFacts();
-const { email, phone } = contactFacts;
+const { email, phone, address, serviceTimes } = contactFacts;
 const churchTracForm = churchTracFormFor('contact', contactFacts);
 // The church's social accounts (2026-10-26), the same list as the footer and the phone menu
 // (Site settings > Social links, src/lib/social-links.ts). Empty draws nothing.
@@ -98,27 +98,6 @@ const hasRoadmap = roadmapSteps.length > 0;
 >
   {/* Form column */}
   <div class:list={[sidebar && 'lg:col-span-2']}>
-    {/* Phones (site audit, 2026-10-25): people who would rather ring or text should not have to
-        scroll past every field to find the number, so it leads the column under 1024px, where
-        the sidebar falls below the form. The number comes from Church facts. */}
-    {phone && (
-      <p
-        class:list={[
-          'mb-s flex flex-wrap items-center gap-xs text-base text-foreground',
-          sidebar && 'lg:hidden',
-        ]}
-      >
-        <Phone size={16} aria-hidden="true" className="text-secondary" />
-        <span>{phone.sms ? 'Call or text' : 'Call'}</span>
-        <a
-          href={phone.tel}
-          class="inline-flex min-h-[44px] items-center font-semibold text-link underline underline-offset-2 hover:text-primary-dark"
-        >
-          {phone.display}
-        </a>
-        <NotConfirmed confirmed={phone.confirmed} />
-      </p>
-    )}
     {formIntroNote && <p class="mb-m text-base text-foreground/80">{formIntroNote}</p>}
 
     {/* Satisfaction guarantee line — renders above the form when set in
@@ -223,110 +202,111 @@ const hasRoadmap = roadmapSteps.length > 0;
     )}
   </div>
 
-  {/* Sidebar */}
-  {/* Sticky on lg+ so the email + service area + map ride along while the
-      visitor reads/fills the form. top-24 (6rem) gives clearance under the
-      site header when it's revealed via scroll-up. self-start prevents the
-      aside from stretching to fill the grid row, which would otherwise
-      defeat the sticky positioning. */}
+  {/* The church's details (UX upgrade PR E, 2026-12-06; Mobbin: metic.): a compact card with the
+      Sunday times, the address, the phone and the email, every line from Church facts through
+      src/components/church/ (rule 15), never typed here. Beside the form from 1024px (sticky, so it
+      rides along while the form is filled in) and ABOVE it on a phone, where the number and the times
+      are what most people came for. The extras (the availability line, the scheduling link, the
+      service areas) stay in the wide column; the social buttons come under the form on a phone. */}
   {sidebar && (
-    <aside class="space-y-l lg:sticky lg:top-24 lg:self-start">
-      {availability && (
-        <div class="flex items-center gap-2 text-sm text-foreground">
-          <span class="inline-block h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
-          <span>{availability}</span>
-        </div>
-      )}
-
-      {email && (
-        <div>
-          <p class="mb-xs text-xs text-foreground/80">Email</p>
-          <CopyEmailButton email={email.display} variant="link" />
-          <NotConfirmed confirmed={email.confirmed} />
-        </div>
-      )}
-
-      {phone && (
-        <div>
-          <p class="mb-xs text-xs text-foreground/80">{phone.sms ? 'Call or text' : 'Call'}</p>
-          {/* 44px tall links on phones; the tag stays beside the Text link (phone polish, 2026-10-24). */}
-          <a
-            href={phone.tel}
-            class="inline-flex items-center gap-xs text-sm text-link transition-colors hover:text-primary-dark max-md:min-h-[44px]"
-          >
-            <Phone size={14} aria-hidden="true" />
-            {phone.display}
-          </a>
-          <span class="inline-flex items-center whitespace-nowrap">
-            {phone.sms && (
-              <a
-                href={phone.sms}
-                class="ml-s inline-flex items-center text-sm text-link transition-colors hover:text-primary-dark max-md:min-h-[44px] max-md:min-w-[44px]"
-              >
-                Text<span class="sr-only"> {phone.display}</span>
+    <aside
+      class="max-lg:order-first space-y-l lg:sticky lg:top-24 lg:self-start"
+      aria-label="The church's details"
+    >
+      <div class="contact-card" data-contact-card>
+        <h2 class="contact-card__title">Visit or reach us</h2>
+        {serviceTimes.length > 0 && (
+          <div class="contact-card__row">
+            <p class="contact-card__label">Gatherings</p>
+            <ul class="contact-card__times" role="list">
+              {serviceTimes.map((t) => (
+                <li>
+                  <span class="contact-card__time">
+                    {t.timeLabel}
+                    {t.dayIndex !== 0 && ` ${t.day[0].toUpperCase()}${t.day.slice(1)}`}
+                  </span>{' '}
+                  {t.label}
+                  <NotConfirmed confirmed={t.confirmed} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {address && (
+          <div class="contact-card__row">
+            <p class="contact-card__label">Find us</p>
+            <ChurchAddress />
+          </div>
+        )}
+        {phone && (
+          <div class="contact-card__row">
+            <p class="contact-card__label">{phone.sms ? 'Call or text' : 'Call'}</p>
+            <p class="contact-card__line">
+              <a href={phone.tel} class="contact-card__link">
+                <Phone size={16} aria-hidden="true" />
+                {phone.display}
               </a>
-            )}
-            <NotConfirmed confirmed={phone.confirmed} />
-          </span>
-        </div>
-      )}
-
-      {schedulingLink && (
-        <div>
-          <p class="mb-xs text-xs text-foreground/80">Prefer to schedule?</p>
-          <a
-            href={schedulingLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-auburn btn-auburn--secondary"
-          >
-            {schedulingLinkLabel}
-          </a>
-        </div>
-      )}
-
-      {siteSettings?.serviceAreas && siteSettings.serviceAreas.length > 0 && (
-        <div>
-          <p class="mb-xs text-xs text-foreground/80">Service area</p>
-          <ul class="space-y-0.5 text-sm text-foreground">
-            {siteSettings.serviceAreas.slice(0, 8).map((area: string) => (
-              <li>{area}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div>
-        {/* FBC Auburn: the church address and directions (Site settings > Church facts) in place of the starter map. */}
-        <p class="mb-xs text-xs text-foreground/80">Find us</p>
-        <ChurchAddress />
+              {phone.sms && (
+                <a href={phone.sms} class="contact-card__link">
+                  Text<span class="sr-only"> {phone.display}</span>
+                </a>
+              )}
+              <NotConfirmed confirmed={phone.confirmed} />
+            </p>
+          </div>
+        )}
+        {email && (
+          <div class="contact-card__row">
+            <p class="contact-card__label">Email</p>
+            <p class="contact-card__line">
+              <CopyEmailButton email={email.display} variant="link" />
+              <NotConfirmed confirmed={email.confirmed} />
+            </p>
+          </div>
+        )}
       </div>
 
-      {socials.length > 0 && (
-        <div>
-          <p class="mb-xs text-xs text-foreground/80" id="contact-social">
-            Follow along
-          </p>
-          <ul class="flex list-none flex-wrap gap-s p-0" aria-labelledby="contact-social">
-            {socials.map((link) => {
-              const Icon = socialIcon(link.platform);
-              return (
-                <li>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={socialLabel(link)}
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary-dark hover:bg-primary-dark hover:text-white"
-                  >
-                    <Icon size={20} stroke={1.5} aria-hidden="true" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      <div class="space-y-l max-lg:hidden">
+        {availability && (
+          <div class="flex items-center gap-2 text-sm text-foreground">
+            <span class="inline-block h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
+            <span>{availability}</span>
+          </div>
+        )}
+
+        {schedulingLink && (
+          <div>
+            <p class="mb-xs text-xs text-foreground/80">Prefer to schedule?</p>
+            <a
+              href={schedulingLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-auburn btn-auburn--secondary"
+            >
+              {schedulingLinkLabel}
+            </a>
+          </div>
+        )}
+
+        {siteSettings?.serviceAreas && siteSettings.serviceAreas.length > 0 && (
+          <div>
+            <p class="mb-xs text-xs text-foreground/80">Service area</p>
+            <ul class="space-y-0.5 text-sm text-foreground">
+              {siteSettings.serviceAreas.slice(0, 8).map((area: string) => (
+                <li>{area}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <ContactSocials links={socials} id="contact-social" />
+      </div>
     </aside>
+  )}
+  {/* Phones: the social buttons close the page's form column, under everything else. */}
+  {sidebar && socials.length > 0 && (
+    <div class="lg:hidden">
+      <ContactSocials links={socials} id="contact-social-phone" />
+    </div>
   )}
 </section>

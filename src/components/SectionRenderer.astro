@@ -64,6 +64,7 @@ import { isChurchBlock } from '@/lib/churchBlocks.types';
 // FBC Auburn's event and holiday page blocks (builderSections.ts, 2026-10-26): one branch too.
 import BuilderBlock from '@/components/builder-blocks/BuilderBlock.astro';
 import { isBuilderBlock } from '@/lib/builderBlocks.types';
+import { withoutEmptyStories } from '@/lib/member-stories';
 import { LOOKS_BY_TYPE } from '@/lib/section-looks';
 import { anchorFor } from '@/lib/church-anchors';
 import { getSiteSettings } from '@/lib/queries';
@@ -135,8 +136,12 @@ const blockSurface = (type: string, s: CadenceSurface | null): CadenceSurface =>
 
 // A section with a named anchor (src/lib/church-anchors.ts, site audit 2026-10-25) takes the name
 // as its heading id, so /what-we-believe/#the-gospel lands on it; the rest keep the numbered id.
+// An empty "Why I stayed" block is dropped here, before the cadence, so it leaves no rule, no gap and
+// no step in the alternation; the editor's own preview keeps it so it can still be clicked.
 const rows = classifySections<PageBuilderBlock>(
-  expandSyncedSections(sections as PageBuilderBlock[]),
+  (editDoc ? (x: PageBuilderBlock[]) => x : withoutEmptyStories)(
+    expandSyncedSections(sections as PageBuilderBlock[]),
+  ),
   idPrefix,
 ).map((row) => ({
   ...row,

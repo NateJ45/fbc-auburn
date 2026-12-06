@@ -89,6 +89,15 @@ export type PhotoCardImage = {
   _type: 'image';
 };
 
+export type Photo = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "photo.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
 export type PageReference = {
   _ref: string;
   _type: 'reference';
@@ -366,6 +375,9 @@ export type PrivatePage = {
     | ({
         _key: string;
       } & PhotoBreakSection)
+    | ({
+        _key: string;
+      } & MemberStoriesSection)
     | ({
         _key: string;
       } & PlannerSection)
@@ -1302,6 +1314,9 @@ export type SectionPreset = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -1407,6 +1422,19 @@ export type PlannerSection = {
     _key: string;
   }>;
   button?: CtaBlock;
+};
+
+export type MemberStoriesSection = {
+  _type: 'memberStoriesSection';
+  heading?: string;
+  intro?: string;
+  items?: Array<{
+    quote?: string;
+    name?: string;
+    photo?: Photo;
+    _type: 'memberStory';
+    _key: string;
+  }>;
 };
 
 export type PhotoBreakSection = {
@@ -2760,6 +2788,9 @@ export type PrivacyPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -2981,6 +3012,9 @@ export type PrivacyPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -3159,6 +3193,9 @@ export type Page = {
     | ({
         _key: string;
       } & PhotoBreakSection)
+    | ({
+        _key: string;
+      } & MemberStoriesSection)
     | ({
         _key: string;
       } & PlannerSection)
@@ -3522,6 +3559,9 @@ export type SermonsPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -3723,6 +3763,9 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & PhotoBreakSection)
+    | ({
+        _key: string;
+      } & MemberStoriesSection)
     | ({
         _key: string;
       } & PlannerSection)
@@ -4036,6 +4079,9 @@ export type JournalPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -4247,6 +4293,9 @@ export type JournalPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -4423,6 +4472,9 @@ export type ContactPage = {
     | ({
         _key: string;
       } & PhotoBreakSection)
+    | ({
+        _key: string;
+      } & MemberStoriesSection)
     | ({
         _key: string;
       } & PlannerSection)
@@ -4664,6 +4716,9 @@ export type ContactPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -4880,6 +4935,9 @@ export type FaqPage = {
       } & PhotoBreakSection)
     | ({
         _key: string;
+      } & MemberStoriesSection)
+    | ({
+        _key: string;
       } & PlannerSection)
     | ({
         _key: string;
@@ -5056,6 +5114,9 @@ export type AboutPage = {
     | ({
         _key: string;
       } & PhotoBreakSection)
+    | ({
+        _key: string;
+      } & MemberStoriesSection)
     | ({
         _key: string;
       } & PlannerSection)
@@ -5341,6 +5402,9 @@ export type HomePage = {
     | ({
         _key: string;
       } & PhotoBreakSection)
+    | ({
+        _key: string;
+      } & MemberStoriesSection)
     | ({
         _key: string;
       } & PlannerSection)
@@ -5629,6 +5693,7 @@ export type AllSanitySchemaTypes =
   | TimelineEntryImage
   | Logo
   | PhotoCardImage
+  | Photo
   | PageReference
   | HomePageReference
   | AboutPageReference
@@ -5675,6 +5740,7 @@ export type AllSanitySchemaTypes =
   | SyncedSection
   | SectionPreset
   | PlannerSection
+  | MemberStoriesSection
   | PhotoBreakSection
   | CandlelightSection
   | PhotoCardsSection

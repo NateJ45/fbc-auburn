@@ -16,6 +16,12 @@
   line-height: 1.55;
   color: var(--muted-foreground);
 }
+/* The pre-launch example sermon, alone in the list, is hidden with the other notes in the clean view
+   (the visitor's view, and the default); the warm empty state above it stands in
+   (SermonArchive.astro, WatchLiveLine.astro). */
+html[data-clean-view] [data-placeholder-only] {
+  display: none;
+}
 /* An empty state is a quiet card (2026-10-24): it drew two rules of its own, three lines stacked
    under the section's rule. */
 .c-empty {
@@ -480,21 +486,46 @@ a:focus-visible > .c-art .c-art__play,
   }
 }
 
-/* People: a 4:5 portrait with the stepped brick corner (.shape-step, shapes.css), words on the
-   same left edge. A person with no photo gets the same frame in warm brick with the mark. */
+/* People as cards (UX upgrade PR E, 2026-12-06; Mobbin: Intercom's team page): each person on a
+   white card with a hairline border. From 40rem a 4:5 portrait with the inner corner (.shape-step,
+   shapes.css) over the words, three or four to a row; on a phone one card to a row with a small
+   square face (or the monogram) beside the words, so a handful of people is one short screen, not
+   a column of full-width portraits. No photo: the first letters of the name on the tinted panel. */
 .c-people {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: var(--gap-open-row) var(--gap-open-col);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-/* Two faces a row on a phone: a full-width 4:5 portrait would fill the whole screen. */
-@media (max-width: 39.99rem) {
+@media (min-width: 40rem) {
   .c-people {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--gap-open-row) var(--gap-open-col);
+  }
+}
+.c-person {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-content: start;
+  padding: 0.85rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.c-person > .c-photo {
+  grid-row: 1 / span 5;
+  align-self: start;
+}
+.c-person > :not(.c-photo) {
+  grid-column: 2;
+}
+@media (min-width: 40rem) {
+  .c-person {
+    display: block;
+    padding: 1rem 1rem 1.25rem;
   }
 }
 .c-group + .c-group {
@@ -509,7 +540,12 @@ a:focus-visible > .c-art .c-art__play,
   color: var(--heading-solid);
 }
 .c-photo {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
+}
+@media (min-width: 40rem) {
+  .c-photo {
+    aspect-ratio: 4 / 5;
+  }
 }
 /* Every face framed the same: centred, a third of the way down, so heads line up along a row. */
 .c-photo img {
@@ -518,21 +554,29 @@ a:focus-visible > .c-art .c-art__play,
   object-fit: cover;
   object-position: 50% 30%;
 }
-/* No photo: the church's mark on warm printed brick (.shape-tile), a little smaller than a stone
-   icon so the mark reads as a seal, not a face. */
-.c-photo--blank.shape-tile > img {
-  width: min(46%, 132px);
-  height: auto;
-  object-fit: contain;
-  object-position: center;
-  opacity: 0.92;
+/* No photo: the monogram, in the display face and the heading colour, on the tinted panel. */
+.c-photo--blank {
+  display: grid;
+  place-items: center;
+  background: var(--muted);
+}
+.c-photo__mono {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  line-height: 1;
+  color: var(--heading-solid);
 }
 .c-person__name {
-  margin-top: 1rem;
+  margin-top: 0;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.45rem);
   line-height: 1.2;
   color: var(--heading-solid);
+}
+@media (min-width: 40rem) {
+  .c-person__name {
+    margin-top: 1rem;
+  }
 }
 .c-person__role {
   margin-top: 0.3rem;
@@ -548,6 +592,17 @@ a:focus-visible > .c-art .c-art__play,
 .c-person__line {
   margin-top: 0.45rem;
   overflow-wrap: anywhere;
+}
+/* The email link is a 44px fingertip on a phone and a tablet. */
+.c-person__line .c-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (min-width: 64rem) {
+  .c-person__line .c-link {
+    min-height: 0;
+  }
 }
 
 /* ---- Downloads ------------------------------------------------------------------------------ */

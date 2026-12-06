@@ -13,6 +13,7 @@ import ScheduleBlock from './ScheduleBlock.astro';
 import CandlelightBlock from './CandlelightBlock.astro';
 import PhotoCardsBlock from './PhotoCardsBlock.astro';
 import PhotoBreakBlock from './PhotoBreakBlock.astro';
+import MemberStoriesBlock from './MemberStoriesBlock.astro';
 import PlannerBlock from './PlannerBlock.astro'; // scaffold: planner
 
 interface Props {
@@ -51,6 +52,8 @@ const {
   <CandlelightBlock block={b} headingId={headingId} />
 ) : b._type === 'photoBreakSection' ? (
   <PhotoBreakBlock block={b} headingId={headingId} isFirst={isFirst} />
+) : b._type === 'memberStoriesSection' ? (
+  <MemberStoriesBlock block={b} headingId={headingId} />
 ) : // scaffold-branch: planner
 b._type === 'plannerSection' ? (
   <PlannerBlock block={b} headingId={headingId} />
