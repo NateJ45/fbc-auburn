@@ -2,38 +2,115 @@
 // =============================================================================
 // The Studio frame's CSS (AuburnShell.tsx), drawn once in a <style> tag
 // =============================================================================
-// Everything is scoped to [data-auburn-shell] so nothing leaks into the site or
-// into another workspace. The rail's colours come from Sanity UI's own chrome
-// theme (the brick), so the rail rules here are layout only.
+// Everything is scoped to [data-auburn-shell] (or the .ash- classes the frame
+// draws) so nothing leaks into the site or another workspace. Every colour and
+// font comes from brand/brand.config.json, never typed here:
+//
+//   rail ground   palette.theme --color-accent (the deep brick-brown)
+//   current item  palette.theme --color-primary (the brick), white words
+//   words         palette.dark --foreground, at full and 70% strength
+//   group titles  palette.dark --primary (the warm peach)
+//   the top bar   palette.light (paper, ink, muted, border)
 //
 // Wide screens only ([data-wide], the rail showing):
-//   - The kit's "Website up to date" strip under the top bar is drawn in the
-//     light paper, so the bar and the strip read as one light band (it sits in
-//     the brick chrome theme otherwise). Colours are the brand's own light
-//     tokens from brand.config.json, never typed here.
-//   - Home, in the Crestview grammar: a calmer welcome banner (smaller title and
-//     mark) and the ways in as compact "Go to" tiles. These restyle the kit's
-//     dashboard classes (src/sanity/kit/, a starter copy) WITHOUT editing that
-//     copy. A phone keeps Home exactly as it was.
+//   - the kit's "Website up to date" strip is drawn in the light paper and at a
+//     readable size, so the bar and the strip read as one light band;
+//   - Home in the Crestview grammar: a calmer welcome banner and compact
+//     "Go to" tiles (restyling the kit's classes WITHOUT editing that starter
+//     copy). A phone keeps Home exactly as it was.
 // =============================================================================
 
 import brand from '../../../brand/brand.config.json';
 
+const theme = brand.palette.theme;
 const light = brand.palette.light;
+const dark = brand.palette.dark;
+const BODY = brand.studio.fonts.body;
+const DISPLAY = brand.studio.fonts.display;
 const W = '[data-auburn-shell][data-wide]';
 
 export const SHELL_CSS = `
 [data-auburn-shell]{display:flex;height:100%;min-height:0;width:100%}
 [data-auburn-shell] > .auburn-shell__main{flex:1 1 auto;min-width:0;height:100%;display:flex;flex-direction:column}
 [data-auburn-shell] > .auburn-shell__main > *{flex:1 1 auto;min-height:0}
-.auburn-shell__rail{box-shadow:inset -1px 0 0 rgb(0 0 0 / .18)}
-.auburn-shell__scroll{scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .28) transparent}
-.auburn-shell__brand{display:block;text-decoration:none;color:inherit;border-radius:6px}
-.auburn-shell__brand:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-.auburn-shell__link,.auburn-shell__sub{text-decoration:none}
-.auburn-shell__sub{position:relative}
-.auburn-shell__sub::before{content:"";position:absolute;left:22px;top:5px;bottom:5px;width:1px;background:currentColor;opacity:.22}
-.auburn-shell__sub[aria-current="page"]::before{width:2px;opacity:.9}
+
+/* ---------- The rail ---------- */
+.ash-rail{
+  --ash-ink:${dark['--foreground']};
+  --ash-muted:color-mix(in srgb, ${dark['--foreground']} 70%, transparent);
+  --ash-label:${dark['--primary']};
+  --ash-hover:color-mix(in srgb, ${dark['--foreground']} 8%, transparent);
+  --ash-current:${theme['--color-primary']};
+  --ash-rule:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
+  flex:none;width:264px;height:100%;display:flex;flex-direction:column;
+  background:${theme['--color-accent']};color:var(--ash-ink);font-family:${BODY};
+  border-right:1px solid ${theme['--color-accent-dark']};
+}
+.ash-brand{display:flex;align-items:center;gap:12px;padding:20px 18px 18px;text-decoration:none;color:inherit;border-bottom:1px solid var(--ash-rule)}
+.ash-brand:focus-visible{outline:2px solid var(--ash-label);outline-offset:-4px;border-radius:10px}
+.ash-brand__mark{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 2px color-mix(in srgb, ${dark['--primary']} 45%, transparent)}
+.ash-brand__mark img{width:34px;height:34px;display:block}
+.ash-brand__words{display:grid;gap:3px;min-width:0}
+.ash-brand__name{font-family:${DISPLAY};font-size:18px;line-height:1.15;color:var(--ash-ink)}
+.ash-brand__place{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-label)}
+
+.ash-rail__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
+.ash-rail__foot{flex:none;padding:10px 12px 16px;border-top:1px solid var(--ash-rule);display:grid;gap:12px}
+.ash-today{display:grid;gap:2px;padding:4px 12px 0}
+.ash-today__label{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-label)}
+.ash-today__date{font-size:15px;font-weight:600;color:var(--ash-ink)}
+
+/* ---------- The list (rail and phone drawer) ---------- */
+.ash-nav{display:grid;gap:18px;font-family:${BODY}}
+.ash-group{display:grid;gap:2px}
+.ash-group__title{padding:0 12px 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ash-label)}
+.ash-item{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:9px;text-decoration:none;color:var(--ash-ink);font-size:15.5px;font-weight:500;line-height:1.25;transition:background-color .15s ease,color .15s ease}
+.ash-item:hover{background:var(--ash-hover)}
+.ash-item:focus-visible{outline:2px solid var(--ash-label);outline-offset:-2px}
+.ash-item[aria-current="page"]{background:var(--ash-current);color:#fff;font-weight:600}
+.ash-item__icon{flex:none;width:22px;height:22px;display:grid;place-items:center;font-size:22px;opacity:.92}
+.ash-item__icon svg{width:22px;height:22px}
+.ash-item__label{flex:1 1 auto;min-width:0}
+.ash-item__trail{flex:none;font-size:18px;opacity:.6;display:grid}
+.ash-subs{display:grid;gap:1px;margin:2px 0 6px 23px;padding-left:12px;border-left:1px solid var(--ash-rule)}
+.ash-item--sub{min-height:34px;padding:0 10px;font-size:14.5px;font-weight:400;color:var(--ash-muted)}
+.ash-item--sub:hover{color:var(--ash-ink)}
+.ash-item--sub[aria-current="page"]{background:var(--ash-hover);color:var(--ash-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--ash-label)}
+@media (prefers-reduced-motion:reduce){.ash-item{transition:none}}
+
+/* The phone drawer sits on Sanity's own card: take its colours, keep our shape. */
+.ash-nav--drawer{
+  --ash-ink:var(--card-fg-color);
+  --ash-muted:var(--card-muted-fg-color);
+  --ash-label:var(--card-muted-fg-color);
+  --ash-hover:color-mix(in srgb, var(--card-fg-color) 8%, transparent);
+  --ash-current:${theme['--color-primary']};
+  --ash-rule:var(--card-border-color);
+  padding:8px 4px 16px;
+}
+
+/* ---------- The top bar (wide) ---------- */
+.auburn-shell__bar{display:flex;align-items:stretch;min-width:0;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
+.ash-bar__lead{flex:0 1 auto;display:flex;align-items:center;gap:20px;padding:0 8px 0 24px;min-width:0;font-family:${BODY}}
+.ash-bar__where{display:grid;gap:1px;min-width:0}
+.ash-bar__title{font-family:${DISPLAY};font-size:20px;line-height:1.15;color:${light['--foreground']};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ash-bar__date{font-size:12.5px;color:${light['--muted-foreground']};white-space:nowrap}
+.ash-search{display:flex;align-items:center;gap:10px;width:clamp(220px,26vw,380px);height:38px;padding:0 10px 0 12px;border:1px solid ${light['--border']};border-radius:10px;background:#fff;color:${light['--muted-foreground']};font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.ash-search:hover{border-color:${light['--muted-foreground']}}
+.ash-search:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
+.ash-search__icon{display:grid;font-size:20px}
+.ash-search__text{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ash-search__keys{flex:none;font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;background:${light['--muted']};color:${light['--muted-foreground']};border:1px solid ${light['--border']}}
+.ash-bar__sanity{flex:1 1 auto;min-width:0}
+.ash-bar__sanity [data-ui="Navbar"], .ash-bar__sanity > [data-ui="Card"]{border-bottom:0!important;background:transparent!important}
+
+/* Sanity's own logo, workspace button and search icon repeat the rail's lockup and the
+   labelled search box, so on a wide screen they step aside (the search box opens the same
+   search). Create (+), drafts, help and the account menu stay. */
+.ash-bar__sanity [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child > :first-child{display:none!important}
+.ash-bar__sanity span:has(> [data-testid="studio-search"]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Sanity's product announcements card ("What's new in Sanity") is not for church editors. */
+[data-auburn-shell] ~ * [data-ui="whats-new-root"], body [data-ui="whats-new-root"]{display:none!important}
 
 ${W} [data-tour="navbar-status"]{
   --card-bg-color:${light['--background']};
@@ -43,15 +120,27 @@ ${W} [data-tour="navbar-status"]{
   background-color:${light['--background']}!important;
   color:${light['--foreground']};
   border-color:${light['--border']}!important;
+  padding-top:6px!important;padding-bottom:6px!important;
 }
+${W} [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
 
+/* ---------- Home (wide) ---------- */
 ${W} .ncs-hb [data-hb-part="body"]{padding:28px 32px 20px}
 ${W} .ncs-hb [data-hb-part="title"]{font-size:clamp(28px,1.4vw + 14px,40px)!important;line-height:1.1!important}
 ${W} .ncs-hb__mark{width:88px!important;height:88px!important}
 ${W} .ncs-hb__who{gap:24px}
-
 ${W} nav[aria-label="Ways in"]{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))!important;gap:12px!important}
 ${W} nav[aria-label="Ways in"] .ui-tile__in{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px 16px 16px;min-height:0}
 ${W} nav[aria-label="Ways in"] .ui-tile__title{font-size:18px}
 ${W} nav[aria-label="Ways in"] .ui-tile__lead{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Content lists (the desk). Roomier rows and a clear title on every column, the way the
+   list screens in Stripe, Kajabi and Linear read: one line per item, 44px to hit, the
+   column's name set in the display face. Sanity draws the panes; this only sizes them. */
+${W} [data-testid="pane-header"] [data-ui="Text"]:not(button [data-ui="Text"]){font-family:${DISPLAY};font-size:18px!important;line-height:1.2}
+${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"],
+${W} [data-testid="document-list-pane"] a[data-ui="PreviewCard"]{min-height:44px;display:flex;align-items:center;border-radius:8px}
+${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] > *,
+${W} [data-testid="document-list-pane"] a[data-ui="PreviewCard"] > *{flex:1 1 auto;min-width:0}
+${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui="Text"]{font-size:15px!important}
 `;
