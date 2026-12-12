@@ -15,7 +15,7 @@
    Two levels (audit 2026-10-25: gentle and quick). flow.ts sets html[data-flow] on every page:
    'full' on Home and the 404 (a [data-flow-full] in main), where headings rise line by line,
    photos settle and drift, the markers are laid brick by brick and the footer verse slides;
-   'calm' everywhere else, where a unit only fades in, 200ms and 8px, and the first screen is never
+   'calm' everywhere else, where a unit only fades in, 900ms and 14px (2026-12-12), and the first screen is never
    held. The full timings were shortened too (fade-ups 1s to 600ms, lines 1.15s to 800ms). */
 
 :root {
@@ -34,7 +34,7 @@
 @keyframes flow-fade {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 14px;
   }
 }
 @keyframes flow-photo {
@@ -95,7 +95,7 @@ html.motion .flow--up {
   animation: flow-up 600ms var(--flow-ease) var(--flow-delay, 0ms) both paused;
 }
 html.motion[data-flow='calm'] .flow--up {
-  animation: flow-fade 200ms ease-out var(--flow-delay, 0ms) both paused;
+  animation: flow-fade 900ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--flow-delay, 0ms) both paused;
 }
 html.motion .flow--photo {
   animation: flow-photo 900ms var(--flow-ease) var(--flow-delay, 0ms) both paused;
