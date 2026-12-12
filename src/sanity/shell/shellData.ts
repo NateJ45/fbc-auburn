@@ -25,12 +25,12 @@ import { resolveChurchFacts, thisSunday, type ThisSunday } from '../../lib/churc
 import { studioApi } from '../workflow/studioApi';
 
 /** Real content only: no Sanity system records, release versions or kit bookkeeping. */
-const CONTENT_DOCS = `!(_type match "sanity.*") && !(_type match "system.*") && !(_type match "media.*") && !(_id in path("versions.**")) && !(_id match "_.**") && !(_type in ${JSON.stringify(
+export const CONTENT_DOCS = `!(_type match "sanity.*") && !(_type match "system.*") && !(_type match "media.*") && !(_id in path("versions.**")) && !(_id match "_.**") && !(_type in ${JSON.stringify(
   [...KIT_BOOKKEEPING_TYPES, 'previewShare'],
 )})`;
 
 /** The name a document goes by, whichever field its type uses. */
-const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
+export const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
 
 /** Runs `load` now, every minute, on focus and a few seconds after a Publish. */
 function useRefresh(load: () => void, enabled = true) {

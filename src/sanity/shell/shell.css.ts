@@ -187,4 +187,36 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 /* The document editor: field names a touch firmer, in the page's ink, so a long form
    scans by its labels. Sanity's sizes are kept (16px already). */
 [data-auburn-shell] [data-ui="fieldHeaderContentBox"] label[data-ui="Text"]{font-weight:600;color:${light['--foreground']}}
+
+/* ---------- The command palette (CommandPalette.tsx), drawn in document.body ---------- */
+.ashp{position:fixed;inset:0;z-index:2000000;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:color-mix(in srgb, ${theme['--color-accent']} 45%, transparent);font-family:${BODY};animation:ashp-fade .14s ease-out}
+.ashp__card{display:flex;flex-direction:column;width:min(640px,100%);max-height:min(560px,76vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
+.ashp__field{display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;border-bottom:1px solid ${light['--border']}}
+.ashp__searchicon{display:grid;font-size:22px;color:${light['--muted-foreground']}}
+.ashp__input{flex:1 1 auto;min-width:0;height:56px;border:0;background:transparent;font:inherit;font-size:17px;color:inherit;outline:none}
+.ashp__input::placeholder{color:${light['--muted-foreground']}}
+.ashp__field:focus-within{box-shadow:inset 0 -2px 0 ${theme['--color-primary']}}
+.ashp__close{flex:none;font:inherit;font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid ${light['--border']};background:${light['--muted']};color:${light['--muted-foreground']};cursor:pointer}
+.ashp__close:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
+.ashp__list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 8px 8px;scrollbar-width:thin}
+.ashp__title{padding:12px 10px 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${theme['--color-primary']}}
+.ashp__row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:9px;cursor:pointer;font-size:15.5px}
+.ashp__row[data-active]{background:${theme['--color-primary']};color:#fff}
+.ashp__icon{display:grid;flex:none;font-size:22px;color:${light['--muted-foreground']}}
+.ashp__row[data-active] .ashp__icon,.ashp__row[data-active] .ashp__hint{color:inherit}
+.ashp__label{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ashp__hint{flex:none;max-width:45%;font-size:13px;color:${light['--muted-foreground']};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ashp__empty{padding:22px 12px;text-align:center;font-size:15px;color:${light['--muted-foreground']}}
+.ashp__empty--quiet{padding:10px 12px;font-size:13px}
+.ashp__foot{display:flex;gap:16px;padding:9px 16px;border-top:1px solid ${light['--border']};font-size:12.5px;color:${light['--muted-foreground']}}
+.ashp__foot kbd{font:inherit;font-size:11.5px;padding:1px 6px;border-radius:5px;border:1px solid ${light['--border']};background:${light['--muted']}}
+@keyframes ashp-fade{from{opacity:0}to{opacity:1}}
+@keyframes ashp-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:899px){
+  .ashp{padding:0}
+  .ashp__card{width:100%;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none}
+  .ashp__foot{display:none}
+  .ashp__input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.ashp,.ashp__card{animation:none}}
 `;
