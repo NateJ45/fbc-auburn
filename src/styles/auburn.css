@@ -2122,6 +2122,15 @@ html.motion .sill.is-laid .sill-brick {
   gap: 8px clamp(32px, 7vw, 96px);
   margin: 12px 0 0;
 }
+/* A phone keeps the two times side by side, each label wrapping under its own numeral. */
+@media (max-width: 767px) {
+  .sf-close__times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px 20px;
+  }
+}
 .sf-close__times > div {
   display: flex;
   flex-direction: column;

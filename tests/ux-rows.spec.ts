@@ -9,7 +9,7 @@ const PHONE = { width: 375, height: 812 };
 test.describe('rows instead of card stacks', () => {
   test.use({ viewport: PHONE });
 
-  test('/ministries/: every ministry is one short row, the page stays under 6,200px', async ({
+  test('/ministries/: every ministry is one short row, the page stays under 7,100px', async ({
     page,
   }) => {
     await page.goto('/ministries/', { waitUntil: 'domcontentloaded' });
@@ -24,9 +24,11 @@ test.describe('rows instead of card stacks', () => {
     await expect(page.locator('.fyp-card__pic').first()).toBeHidden();
     await expect(page.locator('.fyp-card__link').first()).toBeVisible();
     // 5,500px until 2026-12-12, when "Serving our neighbors" became Pastor Jacob's own text
-    // (about 1,390px at 390px wide, some 530px more). The rows above are what this guards.
+    // (about 1,390px at 390px wide, some 530px more). 6,200px until the content-led design of the
+    // same day added the Wednesday night times here and the big Sunday times in the footer.
+    // The rows above are what this guards.
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(height).toBeLessThan(6200);
+    expect(height).toBeLessThan(7100);
   });
 
   test('/pastoral-care/: the "what do you need?" panel lands on a card and opens it', async ({
