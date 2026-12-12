@@ -33,16 +33,19 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Studio links: short links, QR codes, paste-and-go embeds (this site only)                                | `docs/agent/studio-links.md`                                         |
 | Deployment + env vars + rebuild model                                                                    | `docs/agent/deployment.md`                                           |
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                | `docs/agent/studio-kit.md`                                           |
+| "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                         | `docs/agent/studio-ready.md`                                         |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                              | `docs/agent/studio-shell.md`                                         |
 | Home rail cards: Messages, RSVPs, Waiting to publish, Due for a refresh (this site only)                 | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch     | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret           | `docs/agent/studio-people.md`                                        |
+| Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                | `docs/agent/studio-requests.md`                                      |
 | Logo and icon uploads, build-time share cards, popups (site-only)                                        | `docs/agent/studio-brand.md`                                         |
 | Studio plan (who edits, weekly jobs, which surface)                                                      | `docs/agent/studio-plan.md`                                          |
 | Hidden pages, password pages (security note), Checkup link and heading checks                            | `docs/agent/private-pages.md`                                        |
 | Church facts, This Sunday, This week, YouTube replay, weather (drop-in components)                       | `docs/agent/church-data.md`                                          |
 | Shapes, Find your place, wayfinding (times band, where next, letter, phone menu)                         | `docs/agent/shapes.md`                                               |
 | Events: the `event` type, `/events/<slug>/`, `/events.ics`, the quick job, how every list reads them     | `docs/agent/events.md`                                               |
+| The Studio's Calendar tool: a month of events, sermons, notices, scheduled pages, changed Sundays        | `docs/agent/studio-calendar.md`                                      |
 | Editor-driven vs hardcoded                                                                               | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                            | `PORTS.md`                                                           |
 | Change history (prose ledger; the checkable matrix lives in PORTS.md)                                    | `docs/agent/changelog.md`                                            |

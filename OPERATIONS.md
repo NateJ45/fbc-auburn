@@ -519,6 +519,11 @@ once the organiser has downloaded them (the key is in the RSVPs tool's download 
   Test locally: `npm run build`, uncomment `d1_databases` with any id, then
   `npx wrangler d1 migrations apply fbc-auburn-contact --local -c dist/server/wrangler.json` and `npm run preview`
   (do not commit the uncommented binding).
+- **Requests.** To-dos left on a page and "Ask to publish" from Helpers (`docs/agent/studio-requests.md`). They live in D1
+  (`studio_requests`), so they need `migrations/0006_requests.sql` applied to the same database as the forms. Migrations are
+  applied by hand, never by the deploy: `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (it applies only the
+  ones not yet applied, so 0006 alone). Until then the tool says "Requests are not set up yet" and nothing breaks. The
+  "assign to" list needs the same `SANITY_MEMBERS_TOKEN` as People; without it, to-dos go to "anyone".
 - **Table views.** Sermons, Downloads and People each have "... as a table" under the normal list. Columns live in
   `src/sanity/tables.config.ts`.
 
