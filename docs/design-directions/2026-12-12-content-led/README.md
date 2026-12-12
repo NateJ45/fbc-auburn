@@ -138,5 +138,21 @@ What was built (`direction-a.html`, `direction-b.html`, `direction-c.html`; capt
 - **Rule for the mix:** bands are B, things sitting on the ground are C. No more than one paper
   moment and one band in any one screen, so it stays "short and simple" (Jacob's one design ask).
 
+Revised the same day, Nathan: **keep the scrapbook's structure, drop its material.** Paper, tape,
+tilts and drop shadows compete with the brick idea and read too crafty for a doctrinal page, so
+`direction-bc.html` was redrawn in one material:
+
+- Cards are flat cream panels with a hairline border. Photos take the gable top. No shadows anywhere.
+- The history keeps its two-sided layout on a solid mortar line, each year on a small brick.
+- Pastor Jacob's line is a large upright quote under a short brick rule, with his name beneath.
+- One red button per page body; a cream section sits between the last brick band and the footer.
+- **Motion stays, restrained** (Nathan: fine if classy, controlled and premium): one-time rise and
+  fade reveals, the big statements a line at a time, the mortar line drawing with the scroll and
+  bricks settling onto it, photos drifting a few pixels, menus easing open. Nothing loops or moves
+  sideways, scrolling is the browser's own, and all of it is off under reduced motion.
+- What Jacob's own words point to, used as the test for the build: plain church, big message;
+  real names; large readable type for older members and parents on a phone; Scripture as the
+  loudest element; at most one dark band as a page's peak.
+
 Carry forward: build `direction-bc.html` into the real blocks page by page after sign-off
 (PENDING 1zz3).

@@ -10,18 +10,20 @@
 <style>
 /*
   Direction BC: the bones of B (bands, big type, the panel menu, the huge Sunday times)
-  with the warmth of C (signed notes, taped photos, the dashed history line, the sketch).
-  Rule: bands are B, things sitting on the ground are C. At most one band and one paper
-  moment per screen.
+  with the structure of C (the pastor's words set large, photos beside the text, the history
+  line, the sketch). C's scrapbook material (paper, tape, tilt, shadows) is gone: the one
+  material is the built brick church, drawn flat in elevation. Bands are B, flat cream
+  panels and gable-topped photos sit on the ground. At most one band per screen.
 
   System
   - Palette only: brown, brown dark, brown mid, brown light, brick, ground, soft, lines, muted, white.
   - Six type sizes: d1 page titles and the footer times, d2 section heads and big quotes,
     d3 statements and card heads, d4 small heads and ledes, body 18px, small 15px.
   - Two section spacings: s1 for ordinary sections, s2 for the peaks (bands).
-  - One card: .paper (white, soft shadow, slight tilt, optional tape). Photos are paper too.
-  - Quotes: Pastor Jacob's own lines are a signed paper note; scripture and the church's
-    commitment sit on a brick band.
+  - One card: .card (soft cream, 1px line border, 4px radius, flat, upright).
+  - Photos: .photo, a gable (rectangle with a shallow pitched roof), no frame.
+  - Quotes: Pastor Jacob's own lines are set large on the ground under a short brick rule;
+    scripture and the church's commitment sit on a brick band.
 */
 :root{
   --sk-lines:url(data:image/webp;base64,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);
@@ -53,7 +55,6 @@ figure{margin:0}
 .d3{font-size:var(--d3);line-height:1.18}
 .d4{font-size:var(--d4);line-height:1.4}
 .lbl{display:block;font-size:var(--small);font-weight:600;color:var(--brick);margin-bottom:14px}
-.mute{color:var(--mute)}
 .s1{padding:var(--s1) 0}
 .s2{padding:var(--s2) 0}
 .course{height:14px;background:var(--course);background-size:72px 28px}
@@ -65,17 +66,13 @@ figure{margin:0}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
 .band a:focus-visible,.band button:focus-visible,.panel a:focus-visible{outline-color:var(--bl)}
 
-/* the one card: paper. Photos are paper with a picture in them. */
-.paper{position:relative;background:var(--white);border-radius:4px;box-shadow:0 1px 0 rgba(43,19,11,.06),0 16px 30px -14px rgba(43,19,11,.28)}
-.tl{transform:rotate(-1.2deg)}.tr{transform:rotate(1.2deg)}
-.tape{position:absolute;top:-13px;left:50%;width:92px;height:26px;background:rgba(227,191,166,.85);transform:translateX(-50%) rotate(-3deg)}
-.tape.l{left:22px;transform:rotate(-7deg);width:76px}
-.tape.r{left:auto;right:22px;transform:rotate(6deg);width:76px}
-.photo{padding:12px 12px 14px}
-.photo img{width:100%;object-fit:cover;border-radius:2px}
-.photo figcaption{font-size:var(--small);color:var(--mute);padding-top:10px;line-height:1.4}
-.sign{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--brick);margin-top:24px}
-.sign:before{content:"";width:36px;height:2px;background:currentColor}
+/* the one card: a flat cream panel, upright, no shadow */
+.card{background:var(--soft);border:1px solid var(--line);border-radius:4px}
+/* photos: a gable, the church's own roof line, flat with no frame */
+.photo{--pitch:clamp(26px,3.6vw,46px)}
+.photo img{width:100%;object-fit:cover;clip-path:polygon(0 var(--pitch),50% 0,100% var(--pitch),100% 100%,0 100%)}
+.photo figcaption{font-size:var(--small);color:var(--mute);padding-top:12px;line-height:1.4}
+.sign{display:block;font-weight:600;color:var(--brown);margin-top:24px}
 
 /* bands: full width, brown or brick */
 .band{color:var(--white)}
@@ -84,7 +81,30 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .b-brick{background:var(--brick)}
 
 /* reveal: only when motion is welcome */
-.rv-on .rv{opacity:0;translate:0 18px;transition:opacity .7s ease,translate .7s ease}
+/* ---------- motion: quiet, once, never sideways; all of it off under reduced motion ---------- */
+.rv-on .rv{opacity:0;translate:0 14px;transition:opacity .9s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+/* the big statements arrive a line at a time */
+.rv-on .lines.rv{opacity:1;translate:none}
+.rv-on .lines.rv>p{opacity:0;translate:0 12px;transition:opacity .9s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+.rv-on .lines.rv.in>p{opacity:1;translate:none}
+.rv-on .lines.rv.in>p:nth-child(2){transition-delay:.14s}
+.rv-on .lines.rv.in>p:nth-child(3){transition-delay:.28s}
+.rv-on .lines.rv.in>p:nth-child(4){transition-delay:.42s}
+.rv-on .lines.rv.in>p:nth-child(n+5){transition-delay:.56s}
+/* the history builds: the mortar line draws down with the scroll, each brick settles onto it */
+.rv-on .line:before{transform-origin:50% 0;scale:1 var(--draw,0)}
+.rv-on .line .dot{scale:0;transition:scale .5s cubic-bezier(.2,.7,.2,1) .1s}
+.rv-on .line li.on .dot{scale:1}
+/* photos drift a few pixels against the scroll, where the browser can do it natively */
+@supports (animation-timeline: view()){
+  .rv-on .photo img{animation:drift linear both;animation-timeline:view()}
+  @keyframes drift{from{translate:0 8px}to{translate:0 -8px}}
+}
+/* menus ease open, buttons answer a press */
+.mega{translate:0 -6px;transition:opacity .22s ease,visibility .22s,translate .22s ease}
+.dd:hover .mega,.dd:focus-within .mega{translate:none}
+.btn{transition:background-color .2s ease,color .2s ease,border-color .2s ease,scale .12s ease}
+.btn:active{scale:.98}
 .rv-on .rv.in{opacity:1;translate:none}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}.rv{opacity:1!important;translate:none!important}}
 
@@ -101,14 +121,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .dd>button{display:inline-flex;align-items:center;gap:8px;height:100%;background:none;border:0;border-bottom:3px solid transparent;font:600 16px "Familjen Grotesk",sans-serif;color:var(--bd);padding:3px 14px 0;cursor:pointer}
 .dd>button svg{width:10px;height:6px}
 .dd:hover>button,.dd:focus-within>button{border-bottom-color:var(--brick)}
-.mega{position:absolute;left:0;right:0;top:100%;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
+.mega{position:absolute;left:0;right:0;top:100%;opacity:0;visibility:hidden}
 .dd:hover .mega,.dd:focus-within .mega{opacity:1;visibility:visible}
 .acts{display:flex;align-items:center;gap:20px}
 .acts .give{font-weight:600;text-decoration:none;font-size:16px}
 .acts .give:hover{color:var(--brick);text-decoration:underline;text-underline-offset:4px}
 .acts .btn{min-height:46px;padding:0 20px;font-size:16px}
 .menu-btn{display:none;align-items:center;background:var(--brown);color:var(--white);border:0;border-radius:10px;min-height:46px;padding:0 18px;font:600 16px "Familjen Grotesk",sans-serif;cursor:pointer}
-.panel{background:var(--brown);color:var(--white);box-shadow:0 24px 40px rgba(43,19,11,.18)}
+.panel{background:var(--brown);color:var(--white)}
 .panel .in{max-width:1240px;margin:0 auto;padding:36px clamp(20px,4vw,56px) 44px;display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr) minmax(0,300px);gap:44px;align-items:start}
 .panel .gp p{font-size:var(--small);color:var(--bl);margin-top:12px}
 .panel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
@@ -116,8 +136,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .panel li a b{display:block;font:400 var(--d4)/1.15 "Young Serif",serif;color:var(--white)}
 .panel li a span{font-size:var(--small);color:var(--bl)}
 .panel li a:hover b{color:var(--bl)}
-.panel .feat{display:block;text-decoration:none;color:var(--bd);transform:rotate(1.5deg);margin-top:6px}
-.panel .feat img{aspect-ratio:16/10;object-position:50% 40%}
+.panel .feat{display:block;text-decoration:none;color:var(--bd);margin-top:6px;padding:14px 14px 16px}
+.panel .feat img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 40%;clip-path:polygon(0 26px,50% 0,100% 26px,100% 100%,0 100%)}
 .panel .feat b{display:block;font:400 var(--d4)/1.1 "Young Serif",serif;color:var(--brown);margin-top:12px}
 .panel .feat span{display:block;font-size:var(--small);color:var(--mute);line-height:1.45;margin-top:4px}
 .specimen{position:relative}
@@ -129,17 +149,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 @media(max-width:1100px){.nav,.acts .give,.specimen{display:none}.menu-btn{display:inline-flex}}
 @media(max-width:560px){.bar{height:74px;gap:12px}.logo img{width:42px;height:42px}.acts .btn{display:none}}
 
-/* ---------- page heads: B's scale on the ground, a C paper thing beside it ---------- */
+/* ---------- page heads: B's scale on the ground, a gable photo or the page index beside it ---------- */
 .head{padding:clamp(48px,7vw,104px) 0 var(--s1)}
 .head .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(32px,6vw,96px);align-items:center}
 .head h1{color:var(--brown)}
 .head .lede{color:var(--mute);max-width:34ch;margin-top:28px}
-.head .photo{max-width:400px;justify-self:center;width:100%;transform:rotate(2.4deg)}
+.head .photo{max-width:420px;justify-self:center;width:100%}
 .head .photo img{aspect-ratio:1}
 .index{padding:28px 28px 24px;max-width:360px;width:100%;justify-self:center}
 .index h2{font-size:var(--d4);color:var(--brown);margin-bottom:10px}
 .index ol{margin:0;padding:0;list-style:none;counter-reset:i}
-.index li{counter-increment:i;display:flex;gap:12px;padding:8px 0;border-top:1px dashed var(--line)}
+.index li{counter-increment:i;display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .index li:before{content:counter(i);font-weight:600;color:var(--brick);width:18px}
 .index a{text-decoration:none}.index a:hover{color:var(--brick)}
 
@@ -151,11 +171,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .blk i{display:block;width:26px;height:12px;background:var(--brick);border-radius:2px}
 .blk i:nth-child(2){background:var(--bm)}.blk i:nth-child(3){background:var(--bl)}
 
-/* ---------- the signed note (Pastor Jacob's own lines) ---------- */
-.note{max-width:900px;margin:0 auto;padding:clamp(40px,6vw,80px) clamp(26px,6vw,84px);background-image:repeating-linear-gradient(transparent 0 39px,rgba(228,214,200,.6) 39px 40px)}
-.note blockquote{color:var(--brown)}
-.note blockquote .q{color:var(--brick)}
-.note p{color:var(--mute);margin-top:24px;max-width:52ch}
+/* ---------- Pastor Jacob's own lines: set large and upright on the ground ---------- */
+.say{max-width:1000px;margin:0 auto}
+.say:before{content:"";display:block;width:72px;height:4px;background:var(--brick);margin-bottom:clamp(28px,3vw,40px)}
+.say blockquote{color:var(--brown);max-width:20ch}
+.say blockquote .q{color:var(--brick)}
+.say p{color:var(--mute);margin-top:clamp(24px,3vw,36px);max-width:52ch}
+.say .sign{margin-top:20px}
 
 /* ---------- what Auburn knows us for: ruled, typographic ---------- */
 .known h2{color:var(--brown);max-width:24ch;margin-bottom:32px}
@@ -172,19 +194,21 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .five div{border-top:1px solid rgba(227,191,166,.4);padding-top:20px}
 .five h3{font-size:var(--d3);color:var(--bl);margin-bottom:10px}
 
-/* ---------- history on a dashed line, paper either side ---------- */
+/* ---------- history: a mortar course up the middle, each year on a brick ---------- */
 .hist .hd{text-align:center;max-width:640px;margin:0 auto clamp(48px,6vw,80px)}
 .hist h2{color:var(--brown)}
 .hist .hd p{color:var(--mute);margin-top:16px}
-.line{position:relative;list-style:none;margin:0;padding:0}
-.line:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--bm);margin-left:-1px}
+.line{--yh:calc(var(--d2)*.9);position:relative;list-style:none;margin:0;padding:0}
+.line:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--bl);border-radius:2px}
 .line li{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);align-items:start;margin-bottom:clamp(16px,2vw,24px)}
 .line li:nth-child(n+2){margin-top:-48px}
-.line .dot{grid-column:2;grid-row:1;justify-self:center;width:20px;height:20px;border-radius:50%;background:var(--brick);box-shadow:0 0 0 6px var(--ground),0 0 0 8px var(--bl);margin-top:42px}
-.line .paper{grid-row:1;padding:24px 28px 28px}
-.line li:nth-child(odd) .paper{grid-column:1;transform:rotate(-.8deg)}
-.line li:nth-child(even) .paper{grid-column:3;transform:rotate(.8deg)}
-.line .y{display:block;font:400 var(--d2)/.9 "Young Serif",serif;color:var(--brick);margin-bottom:12px}
+.line .dot{grid-column:2;grid-row:1;justify-self:center;width:34px;height:16px;border-radius:3px;background:var(--brick);margin-top:calc(var(--yh)/2 - 8px)}
+.line .ev{grid-row:1}
+.line li:nth-child(odd) .ev{grid-column:1}
+.line li:nth-child(odd) .y{text-align:right}
+.line li:nth-child(even) .ev{grid-column:3}
+.line .card{padding:24px 28px 26px}
+.line .y{display:block;font:400 var(--d2)/.9 "Young Serif",serif;color:var(--brick);margin-bottom:14px}
 .line h3{font-size:var(--d4);color:var(--brown);margin-bottom:8px}
 .after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px);margin-top:clamp(48px,6vw,72px);color:var(--mute)}
 
@@ -193,9 +217,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .verse blockquote{max-width:18ch;margin:0 auto}
 .verse cite{display:block;font-style:normal;font-weight:600;color:var(--bl);margin-top:24px}
 
-/* ---------- a Sunday here: taped photo and the times ---------- */
+/* ---------- a Sunday here: gable photo and the times ---------- */
 .sun .g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center}
-.sun .photo{transform:rotate(-2deg)}
 .sun .photo img{aspect-ratio:4/3}
 .sun h2{color:var(--brown);margin-bottom:22px}
 .sun .lead{color:var(--brick);margin-bottom:22px;max-width:22ch}
@@ -225,17 +248,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .gospel .lines p{margin:0 0 .8em}
 .gospel .hi{color:var(--bl);max-width:16ch;margin:clamp(24px,3vw,40px) auto 22px}
 .gospel .end{margin:0}
-.gospel .sign{justify-content:center;color:var(--bl)}
+.gospel .sign{color:var(--bl)}
 
-/* ---------- how to begin: A, B, C on paper ---------- */
+/* ---------- how to begin: A, B, C on cream panels ---------- */
 .abc .hd{text-align:center;max-width:30ch;margin:0 auto clamp(40px,5vw,64px)}
 .abc .hd .d3{color:var(--brown);margin:0}
 .abc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
 .abc li{padding:30px 30px 28px}
-.abc li:nth-child(2){transform:rotate(1deg)}
 .abc .L{display:block;font:400 var(--d2)/.85 "Young Serif",serif;color:var(--brick)}
 .abc h3{font-size:var(--d3);color:var(--brown);margin:14px 0 10px}
-.abc li p span{display:block;font-weight:600;color:var(--brick);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:var(--small)}
+.abc li p span{display:block;font-weight:600;color:var(--brick);margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:var(--small)}
 .abc .go{text-align:center;margin-top:clamp(40px,5vw,56px)}
 
 /* ---------- rows: beliefs and questions share one accordion ---------- */
@@ -246,16 +268,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .acc details:last-child{border-bottom:1px solid var(--line)}
 .acc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:4px 28px;padding:22px 0;align-items:center}
 .acc summary::-webkit-details-marker{display:none}
-.acc .num{grid-row:span 2;width:64px;height:64px;border-radius:6px;background:var(--brown);color:var(--bl);display:grid;place-items:center;font:400 var(--d3)/1 "Young Serif",serif;box-shadow:inset 0 -6px 0 var(--bd)}
+.acc .num{grid-row:span 2;width:64px;height:64px;border-radius:6px;background:linear-gradient(var(--brown) calc(100% - 6px),var(--bd) 0);color:var(--bl);display:grid;place-items:center;font:400 var(--d3)/1 "Young Serif",serif}
 .acc h3{font-size:var(--d3);color:var(--brown)}
 .acc .first{grid-column:2;color:var(--mute);max-width:70ch}
-.acc .ch{grid-row:1/span 2;grid-column:3;width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .2s}
-.acc .ch svg{width:12px;height:8px}
-.acc details[open] .ch{transform:rotate(180deg)}
-.acc details[open] .num{background:var(--brick);color:var(--white);box-shadow:inset 0 -6px 0 var(--bm)}
+.acc .ch{grid-row:1/span 2;grid-column:3;width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.acc .ch svg{width:12px;height:8px;transition:scale .2s}
+.acc details[open] .ch svg{scale:1 -1}
+.acc details[open] .num{background:linear-gradient(var(--brick) calc(100% - 6px),var(--bm) 0);color:var(--white)}
 .acc summary:hover h3{color:var(--brick)}
 .acc .rest{display:grid;grid-template-columns:minmax(0,62ch) minmax(0,220px);gap:clamp(24px,4vw,56px);padding:4px 0 36px 92px;align-items:start}
-.slip{padding:20px 20px 18px;transform:rotate(2deg);margin-top:8px}
+.slip{padding:20px 20px 18px;margin-top:8px}
 .slip b{display:block;font:400 var(--d4)/1.1 "Young Serif",serif;color:var(--brown)}
 .slip span{font-size:var(--small);color:var(--mute)}
 .slip a{display:block;margin-top:8px;color:var(--brick);font-weight:600;font-size:var(--small)}
@@ -266,7 +288,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 
 /* ---------- baptism ---------- */
 .bap .g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center;margin-bottom:var(--s1)}
-.bap .photo{transform:rotate(-2deg)}
 .bap .photo img{aspect-ratio:4/3}
 .bap h2{color:var(--brown);margin-bottom:22px}
 .bap h3.t{color:var(--brown);margin-bottom:20px}
@@ -275,10 +296,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 /* ---------- what it means to be Baptist ---------- */
 .bapt h2{color:var(--brown);max-width:20ch;margin-bottom:clamp(32px,4vw,56px)}
 .bapt .g{display:grid;grid-template-columns:minmax(0,62ch) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
-.stamp{padding:30px 28px 26px;transform:rotate(1.4deg)}
+.stamp{padding:30px 28px 26px}
 .stamp p{color:var(--mute);font-size:var(--small)}
 .stamp ul{list-style:none;margin:12px 0 0;padding:0}
-.stamp li{font:400 var(--d4)/1.2 "Young Serif",serif;color:var(--brown);padding:12px 0;border-top:1px dashed var(--line)}
+.stamp li{font:400 var(--d4)/1.2 "Young Serif",serif;color:var(--brown);padding:12px 0;border-top:1px solid var(--line)}
 .conv{margin-top:var(--s1)}
 .conv h3.t{color:var(--brown);margin-bottom:10px}
 .conv .intro{color:var(--mute);margin-bottom:28px}
@@ -313,7 +334,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
 .fbig span{display:block;font:400 var(--d3)/1.1 "Young Serif",serif;color:var(--white);margin-top:14px}
 .fbar{border-top:1px solid rgba(227,191,166,.25);padding:18px 0 26px;font-size:14px;color:var(--bl);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
-.divider{background:var(--soft);border-top:2px dashed var(--bm);border-bottom:2px dashed var(--bm);padding:40px 0;text-align:center;color:var(--mute);font-size:16px}
+.divider{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:40px 0;text-align:center;color:var(--mute);font-size:16px}
 .divider b{display:block;font:400 var(--d3)/1.1 "Young Serif",serif;color:var(--brown);margin-top:4px}
 
 /* ---------- tablet ---------- */
@@ -326,21 +347,20 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
 /* ---------- phone ---------- */
 @media(max-width:760px){
   .head .g,.who .g,.sun .g,.bap .g,.bapt .g,.rows .hd,.after,.bld .cols,.qg,.conv ol{grid-template-columns:minmax(0,1fr)}
-  .head .photo{max-width:300px;transform:rotate(2deg)}
-  .index{max-width:none;transform:rotate(-.6deg)}
-  .note{transform:rotate(-.4deg)}
+  .head .photo{max-width:none;justify-self:stretch}
+  .index{max-width:none}
   .kn{grid-template-columns:minmax(0,1fr)}
   .five{grid-template-columns:minmax(0,1fr)}
-  .line:before{left:10px}
-  .line li,.line li:nth-child(n+2){grid-template-columns:minmax(0,1fr);padding-left:36px;position:relative;margin-top:0;margin-bottom:24px}
-  .line .dot{position:absolute;grid-column:auto;grid-row:auto;justify-self:auto;left:1px;top:28px;margin:0}
-  .line li:nth-child(n) .paper{grid-column:1;transform:none}
-  .line .paper{padding:22px 22px 24px}
-  .sun .photo,.bap .photo{transform:rotate(-1deg);max-width:440px}
+  .line:before{left:11px;margin-left:0}
+  .line li,.line li:nth-child(n+2){grid-template-columns:minmax(0,1fr);padding-left:44px;position:relative;margin-top:0;margin-bottom:32px}
+  .line .dot{position:absolute;grid-column:auto;grid-row:auto;justify-self:auto;left:0;top:calc(var(--yh)/2 - 7px);width:26px;height:14px;margin:0}
+  .line li:nth-child(n) .ev{grid-column:1}
+  .line li:nth-child(n) .y{text-align:left}
+  .line .card{padding:20px 20px 22px}
+  .sun .photo,.bap .photo{max-width:none}
   .nums{grid-template-columns:minmax(0,1fr)}
   .nums div{padding:18px 0 0}
   .abc ol{grid-template-columns:minmax(0,1fr)}
-  .abc li:nth-child(n){transform:none}
   .abc li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 16px;padding:24px 22px}
   .abc .L{grid-row:span 3}
   .abc h3{margin:0 0 8px}
@@ -354,13 +374,16 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
   .frow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fbig{grid-template-columns:minmax(0,1fr);gap:28px}
   .fbig b{font-size:max(var(--d1),25vw)}
-  .gospel{text-align:left}.gospel .lines,.gospel .hi{margin-left:0}.gospel .sign{justify-content:flex-start}
+  .gospel{text-align:left}.gospel .lines,.gospel .hi{margin-left:0}
 }
+.mega{translate:0 -6px;transition:opacity .22s ease,visibility .22s,translate .22s ease}
+.dd:hover .mega,.dd:focus-within .mega{translate:none}
+@media (prefers-reduced-motion: reduce){.mega{translate:none}}
 </style>
 </head>
 <body>
 
-<!-- Header, cloned into each page. The four panels each carry a featured paper card. -->
+<!-- Header, cloned into each page. The four panels each carry a featured cream card. -->
 <template id="t-header">
 <header class="top">
   <div class="wrap bar">
@@ -369,22 +392,22 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
       <div class="dd"><button type="button" aria-haspopup="true">New here<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="mega"><div class="panel"><div class="in">
         <div class="gp"><h2 class="d2" style="font-size:var(--d3)">New here</h2><p>Everything a first visit needs, in four pages.</p></div>
         <ul><li><a href="#"><b>Plan your visit</b><span>Times, parking and what a Sunday looks like</span></a></li><li><a href="#"><b>About</b><span>Who we are and how we began in 1957</span></a></li><li><a href="#"><b>What we believe</b><span>The gospel first, then our convictions</span></a></li><li><a href="#"><b>Leadership</b><span>Who leads and serves here</span></a></li></ul>
-        <a class="feat paper photo" href="#"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
+        <a class="feat card" href="#"><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
       </div></div></div></div>
       <div class="dd"><button type="button" aria-haspopup="true">Get involved<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="mega"><div class="panel"><div class="in">
         <div class="gp"><h2 class="d2" style="font-size:var(--d3)">Get involved</h2><p>What is on, and how to take part.</p></div>
         <ul><li><a href="#"><b>Ministries</b><span>Life Groups, kids and Wednesday nights</span></a></li><li><a href="#"><b>Next steps</b><span>Baptism, membership and serving</span></a></li><li><a href="#"><b>News and notes</b><span>What is coming up this month</span></a></li></ul>
-        <a class="feat paper photo" href="#"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-9052844d711b98c9025f0c07f84ffdfe90685531-1536x2048.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
+        <a class="feat card" href="#"><img src="../2026-12-02-auburn-classic/img/church-9052844d711b98c9025f0c07f84ffdfe90685531-1536x2048.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
       </div></div></div></div>
       <div class="dd"><button type="button" aria-haspopup="true">This week<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="mega"><div class="panel"><div class="in">
         <div class="gp"><h2 class="d2" style="font-size:var(--d3)">This week</h2><p>What is on, and how to take part.</p></div>
         <ul><li><a href="#"><b>Sermons</b><span>Recent messages from Pastor Jacob</span></a></li><li><a href="#"><b>Events</b><span>Dinners, programs and giveaways</span></a></li><li><a href="#"><b>Bulletin</b><span>This Sunday, in print</span></a></li><li><a href="#"><b>Give</b><span>Support the work, online or in person</span></a></li></ul>
-        <a class="feat paper photo" href="#"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
+        <a class="feat card" href="#"><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
       </div></div></div></div>
       <div class="dd"><button type="button" aria-haspopup="true">Reach us<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="mega"><div class="panel"><div class="in">
         <div class="gp"><h2 class="d2" style="font-size:var(--d3)">Reach us</h2><p>What is on, and how to take part.</p></div>
         <ul><li><a href="#"><b>Contact</b><span>Phone, email and directions</span></a></li><li><a href="#"><b>Need the pastor?</b><span>Talk with Pastor Jacob this week</span></a></li><li><a href="#"><b>Prayer requests</b><span>Tell us how we can pray for you</span></a></li></ul>
-        <a class="feat paper photo" href="#"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
+        <a class="feat card" href="#"><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt=""><b>Plan your visit</b><span>Sunday 9:45 Life Groups, 11:00 worship. 4241 Hamilton-Scipio Road.</span></a>
       </div></div></div></div>
     </nav>
     <div class="acts"><a class="give" href="#">Give</a><a class="btn btn-red" href="#">Plan your visit</a></div>
@@ -422,7 +445,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
 <main>
   <section class="head"><div class="wrap g">
     <div><span class="lbl">Our church</span><h1 class="d1">About us</h1><p class="lede d4">A Southern Baptist church in the hamlet of Auburn, Ross Township, since 1959, serving Millville, Ross and Hamilton.</p></div>
-    <figure class="paper photo"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt="The red brick church with its white porch, steeple and ramp"><figcaption>Hamilton-Scipio Road, with the ramp up to the front doors.</figcaption></figure>
+    <figure class="photo"><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt="The red brick church with its white porch, steeple and ramp"><figcaption>Hamilton-Scipio Road, with the ramp up to the front doors.</figcaption></figure>
   </div></section>
 
   <section class="who" style="padding-bottom:var(--s1)"><div class="wrap">
@@ -434,7 +457,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
   </div></section>
 
   <section class="s1"><div class="wrap">
-    <div class="paper note tl rv"><span class="tape l"></span><span class="tape r"></span>
+    <div class="say rv">
       <blockquote class="d2"><span class="q">“</span>We are ordinary people serving an extraordinary God.<span class="q">”</span></blockquote>
       <p>Here everyone is family and loves the Lord. We open the Bible on Sunday mornings and Wednesday nights, eat together, and look for ways to love our neighbors well.</p><span class="sign">Pastor Jacob</span>
     </div>
@@ -459,13 +482,13 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
   <section class="hist s2"><div class="wrap">
     <div class="hd rv"><span class="lbl">Since 1957</span><h2 class="d2">Our history</h2><p>What began with the burden of one faithful believer, a Vacation Bible School, and prayer meetings in a home.</p></div>
     <ol class="line">
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1957</span><h3>A burden on one heart</h3><p>The story began with a burden on the heart of Reasha Staton to see a Baptist church established in the Auburn community. Woods-Station Baptist Church held a two-week Vacation Bible School in Auburn, enrolling 90 children, and prayer meetings continued in the Staton home.</p></div></li>
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1958</span><h3>A rented building</h3><p>In February a building was rented on Hamilton-Scipio Road. The State Mission Board provided the first month’s rent and a heating stove.</p></div></li>
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1959</span><h3>Incorporated</h3><p>On February 4, 1959, the mission was officially incorporated, with William Angel serving as pastor.</p></div></li>
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1960</span><h3>One acre</h3><p>James Hoover generously donated one acre of land upon which the church still stands today.</p></div></li>
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1963</span><h3>The first service</h3><p>On May 8, 1963, the first worship service was held in our present auditorium, with Pastor John Turner preaching the inaugural sermon.</p></div></li>
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1977</span><h3>A fellowship hall</h3><p>As the church continued to grow, a fellowship hall was added.</p></div></li>
-      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="paper"><span class="y">1987</span><h3>Ten acres</h3><p>Additional land was purchased, expanding the church grounds to the beautiful ten-acre property we enjoy today.</p></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1957</span><div class="card"><h3>A burden on one heart</h3><p>The story began with a burden on the heart of Reasha Staton to see a Baptist church established in the Auburn community. Woods-Station Baptist Church held a two-week Vacation Bible School in Auburn, enrolling 90 children, and prayer meetings continued in the Staton home.</p></div></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1958</span><div class="card"><h3>A rented building</h3><p>In February a building was rented on Hamilton-Scipio Road. The State Mission Board provided the first month’s rent and a heating stove.</p></div></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1959</span><div class="card"><h3>Incorporated</h3><p>On February 4, 1959, the mission was officially incorporated, with William Angel serving as pastor.</p></div></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1960</span><div class="card"><h3>One acre</h3><p>James Hoover generously donated one acre of land upon which the church still stands today.</p></div></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1963</span><div class="card"><h3>The first service</h3><p>On May 8, 1963, the first worship service was held in our present auditorium, with Pastor John Turner preaching the inaugural sermon.</p></div></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1977</span><div class="card"><h3>A fellowship hall</h3><p>As the church continued to grow, a fellowship hall was added.</p></div></div></li>
+      <li class="rv"><span class="dot" aria-hidden="true"></span><div class="ev"><span class="y">1987</span><div class="card"><h3>Ten acres</h3><p>Additional land was purchased, expanding the church grounds to the beautiful ten-acre property we enjoy today.</p></div></div></li>
     </ol>
     <div class="after rv"><p>Throughout our history, nineteen pastors have faithfully served the congregation of First Baptist Church of Auburn. Over the years, several men have answered God’s call to ministry and gone out from this congregation to serve as pastors and missionaries.</p><p>What began with the burden of one faithful believer, a Vacation Bible School, and prayer meetings in a home has become a lasting testimony to the faithfulness of God. While much has changed since 1957, our purpose remains the same: to know Christ, to make Him known, and to glorify God.</p></div>
   </div></section>
@@ -475,7 +498,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
   </div></section>
 
   <section class="sun s2"><div class="wrap g">
-    <figure class="paper photo rv"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The front of the sanctuary with the communion table, pulpit and baptistry"><figcaption>The table at the front.</figcaption></figure>
+    <figure class="photo rv"><img src="../2026-12-02-auburn-classic/img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The front of the sanctuary with the communion table, pulpit and baptistry"><figcaption>The table at the front.</figcaption></figure>
     <div class="rv"><span class="lbl">Sunday morning</span><h2 class="d2">A Sunday here</h2><p class="lead d3">Small means you will be known by name from your first Sunday.</p><p>Sunday starts with coffee and Sunday School, then worship. We sing, pray for one another and open the Bible, and Pastor Jacob preaches through books of the Bible a passage at a time. The whole service runs about an hour, and if you cannot be there, it is live on our Facebook page and on Pastor Jacob’s TikTok.</p><p>We are a small church family, mostly couples near or at retirement, with a busy room of kids on Wednesday nights.</p>
       <div class="times"><div><b>9:45</b><span>Life Groups</span></div><div><b>11:00</b><span>Worship</span></div></div></div>
   </div></section>
@@ -504,7 +527,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
 <main>
   <section class="head"><div class="wrap g">
     <div><span class="lbl">Our faith</span><h1 class="d1">What we believe</h1><p class="lede d4">The heart of it in plain words, with the full statement below for anyone who wants the detail.</p></div>
-    <nav class="paper index tl" aria-label="On this page"><span class="tape"></span><h2>On this page</h2><ol><li><a href="#">The gospel, first</a></li><li><a href="#">How to begin</a></li><li><a href="#">Nine beliefs</a></li><li><a href="#">Baptism</a></li><li><a href="#">What it means to be Baptist</a></li><li><a href="#">Our commitment</a></li></ol></nav>
+    <nav class="card index" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#">The gospel, first</a></li><li><a href="#">How to begin</a></li><li><a href="#">Nine beliefs</a></li><li><a href="#">Baptism</a></li><li><a href="#">What it means to be Baptist</a></li><li><a href="#">Our commitment</a></li></ol></nav>
   </div></section>
 
   <div class="course"></div>
@@ -518,28 +541,28 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
 
   <section class="abc s2"><div class="wrap">
     <div class="hd rv"><span class="lbl">How to begin</span><p class="d3">Following Jesus starts simply. Many people remember it as A, B, C.</p></div>
-    <ol class="rv"><li class="paper tl"><span class="L">A</span><h3>Admit</h3><p>Admit to God that you have sinned and cannot save yourself.<span>Romans 3:23</span></p></li><li class="paper"><span class="L">B</span><h3>Believe</h3><p>Believe that Jesus is God’s Son, that he died for your sins and that he rose again.<span>John 3:16</span></p></li><li class="paper tl"><span class="L">C</span><h3>Confess</h3><p>Confess Jesus as Lord. Tell him so in prayer, and then tell someone else.<span>Romans 10:9</span></p></li></ol>
+    <ol class="rv"><li class="card"><span class="L">A</span><h3>Admit</h3><p>Admit to God that you have sinned and cannot save yourself.<span>Romans 3:23</span></p></li><li class="card"><span class="L">B</span><h3>Believe</h3><p>Believe that Jesus is God’s Son, that he died for your sins and that he rose again.<span>John 3:16</span></p></li><li class="card"><span class="L">C</span><h3>Confess</h3><p>Confess Jesus as Lord. Tell him so in prayer, and then tell someone else.<span>Romans 10:9</span></p></li></ol>
     <p class="go"><a class="btn btn-line" href="#">Tell Pastor Jacob</a></p>
   </div></section>
 
   <section class="rows s1" style="padding-top:0"><div class="wrap">
     <div class="hd"><h2 class="d2">Nine things we believe</h2><p>Each one opens for the full statement and the verse it stands on.</p></div>
     <div class="acc">
-    <details data-group="bel" open><summary><span class="num">1</span><h3>God</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe there is one true and living God who eternally exists in three distinct Persons: Father, Son, and Holy Spirit.</span></summary><div class="rest"><p>God the Father reigns sovereignly over all creation, God the Son is Jesus Christ who became flesh to redeem mankind from sin, and God the Holy Spirit convicts the world of sin, brings about spiritual rebirth, and dwells within every believer. Each Person of the Trinity is fully God, equal in divine nature, power, and glory, working together in perfect unity to accomplish God’s eternal purposes.</p><div class="paper slip"><span class="tape r"></span><b>Matthew 28:19</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">2</span><h3>Jesus</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe Jesus Christ is the eternal Son of God, fully God and fully man, born of the virgin Mary and without sin.</span></summary><div class="rest"><p>He willingly died on the cross as the perfect sacrifice for our sins, taking upon Himself the punishment we deserve, and rose bodily from the grave on the third day, conquering sin and death. We believe He ascended into heaven, where He sits at the right hand of the Father, interceding for believers, and that He will one day return to establish His kingdom. Salvation is found in Jesus Christ alone, through repentance and faith in His finished work on the cross.</p><div class="paper slip"><span class="tape r"></span><b>John 1:14</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">3</span><h3>The Holy Spirit</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe the Holy Spirit is fully God, the third Person of the Trinity, who points people to Jesus Christ through conviction of sin, righteousness, and judgment.</span></summary><div class="rest"><p>At the moment of salvation, the Holy Spirit regenerates, seals, and permanently indwells every believer, securing their salvation in Christ. He guides us into truth, helps us understand God’s Word, equips us for service, and empowers us to live lives that honor God. Through His ongoing work of sanctification, He transforms believers to become more like Jesus Christ.</p><div class="paper slip"><span class="tape r"></span><b>John 14:26</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">4</span><h3>The Bible</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe the Bible is the inspired, infallible, and inerrant Word of God, written by human authors under the guidance of the Holy Spirit.</span></summary><div class="rest"><p>We believe that every word of Scripture is true, trustworthy, and without error, serving as our final authority in all matters of faith and practice. From Genesis to Revelation, the Bible reveals God’s character, His plan of redemption through Jesus Christ, and His instructions for how we are to live. We believe the Bible is just as relevant today as when it was written and provides everything we need to know God, understand salvation, and grow in our relationship with Him.</p><div class="paper slip"><span class="tape r"></span><b>2 Timothy 3:16</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">5</span><h3>People and sin</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe God created mankind in His own image, male and female, with inherent dignity, value, and the purpose of knowing, loving, and glorifying Him.</span></summary><div class="rest"><p>Through Adam’s disobedience, sin entered the world, and all humanity inherited a sinful nature that separates us from a holy and righteous God. We believe every person has sinned and fallen short of God’s glory and is unable to earn salvation through good works or personal effort. Our only hope of forgiveness and reconciliation with God is through the saving grace of Jesus Christ.</p><div class="paper slip"><span class="tape r"></span><b>Romans 3:23</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">6</span><h3>Salvation</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe salvation is a free gift of God’s grace, made possible through the death, burial, and resurrection of Jesus Christ.</span></summary><div class="rest"><p>Because all people have sinned and are separated from God, salvation cannot be earned through good works, baptism, church membership, or religious traditions. The Bible teaches that a person is saved by turning from their sin in repentance and placing their faith in Jesus Christ alone as Lord and Savior. At the moment of salvation, the believer is forgiven of all sin, made spiritually new, and given the promise of eternal life, secured forever by the power of God.</p><div class="paper slip"><span class="tape r"></span><b>Ephesians 2:8-9</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">7</span><h3>Baptism and the Lord’s Supper</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe baptism and the Lord’s Supper are two ordinances given by Jesus Christ to His church.</span></summary><div class="rest"><p>Baptism is the immersion of a believer in water, symbolizing their identification with the death, burial, and resurrection of Jesus Christ and serving as a public declaration of their faith; it is an act of obedience, not a requirement for salvation. The Lord’s Supper is a time of remembrance in which believers partake of the bread and cup, symbolizing Christ’s body and blood given for our sins. Both ordinances point us to the finished work of Christ and remind us of our commitment to follow Him until He returns.</p><div class="paper slip"><span class="tape r"></span><b>Romans 6:4</b><span>The verse behind it</span><a href="#">More on baptism</a></div></div></details>
-    <details data-group="bel"><summary><span class="num">8</span><h3>The church</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe the church is the body of Christ, made up of believers who have been saved by grace through faith in Jesus Christ.</span></summary><div class="rest"><p>The local church is a congregation of baptized believers who gather together to worship God, study His Word, pray, encourage one another, and grow in their faith. We believe Christ is the head of the church, and He has called us to proclaim the gospel, make disciples, serve others, and demonstrate His love to the world. The church is not simply a building or a place we attend, but a family of believers united in Christ and committed to fulfilling the Great Commission.</p><div class="paper slip"><span class="tape r"></span><b>Acts 2:42</b><span>The verse behind it</span></div></div></details>
-    <details data-group="bel"><summary><span class="num">9</span><h3>Jesus will return</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe Jesus Christ will personally and bodily return, just as He promised, to gather His church to Himself before the coming Tribulation.</span></summary><div class="rest"><p>Following the Tribulation, Christ will return to earth in glory to establish His millennial kingdom, reigning in righteousness for a thousand years. We believe there will be a final judgment, where those who have rejected Christ will face eternal separation from God, while those who have trusted in Him will enjoy eternal life in His presence. God will ultimately create a new heaven and a new earth, where sin, suffering, and death will be no more, and His people will dwell with Him forever.</p><div class="paper slip"><span class="tape r"></span><b>John 14:3</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel" open><summary><span class="num">1</span><h3>God</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe there is one true and living God who eternally exists in three distinct Persons: Father, Son, and Holy Spirit.</span></summary><div class="rest"><p>God the Father reigns sovereignly over all creation, God the Son is Jesus Christ who became flesh to redeem mankind from sin, and God the Holy Spirit convicts the world of sin, brings about spiritual rebirth, and dwells within every believer. Each Person of the Trinity is fully God, equal in divine nature, power, and glory, working together in perfect unity to accomplish God’s eternal purposes.</p><div class="card slip"><b>Matthew 28:19</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">2</span><h3>Jesus</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe Jesus Christ is the eternal Son of God, fully God and fully man, born of the virgin Mary and without sin.</span></summary><div class="rest"><p>He willingly died on the cross as the perfect sacrifice for our sins, taking upon Himself the punishment we deserve, and rose bodily from the grave on the third day, conquering sin and death. We believe He ascended into heaven, where He sits at the right hand of the Father, interceding for believers, and that He will one day return to establish His kingdom. Salvation is found in Jesus Christ alone, through repentance and faith in His finished work on the cross.</p><div class="card slip"><b>John 1:14</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">3</span><h3>The Holy Spirit</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe the Holy Spirit is fully God, the third Person of the Trinity, who points people to Jesus Christ through conviction of sin, righteousness, and judgment.</span></summary><div class="rest"><p>At the moment of salvation, the Holy Spirit regenerates, seals, and permanently indwells every believer, securing their salvation in Christ. He guides us into truth, helps us understand God’s Word, equips us for service, and empowers us to live lives that honor God. Through His ongoing work of sanctification, He transforms believers to become more like Jesus Christ.</p><div class="card slip"><b>John 14:26</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">4</span><h3>The Bible</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe the Bible is the inspired, infallible, and inerrant Word of God, written by human authors under the guidance of the Holy Spirit.</span></summary><div class="rest"><p>We believe that every word of Scripture is true, trustworthy, and without error, serving as our final authority in all matters of faith and practice. From Genesis to Revelation, the Bible reveals God’s character, His plan of redemption through Jesus Christ, and His instructions for how we are to live. We believe the Bible is just as relevant today as when it was written and provides everything we need to know God, understand salvation, and grow in our relationship with Him.</p><div class="card slip"><b>2 Timothy 3:16</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">5</span><h3>People and sin</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe God created mankind in His own image, male and female, with inherent dignity, value, and the purpose of knowing, loving, and glorifying Him.</span></summary><div class="rest"><p>Through Adam’s disobedience, sin entered the world, and all humanity inherited a sinful nature that separates us from a holy and righteous God. We believe every person has sinned and fallen short of God’s glory and is unable to earn salvation through good works or personal effort. Our only hope of forgiveness and reconciliation with God is through the saving grace of Jesus Christ.</p><div class="card slip"><b>Romans 3:23</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">6</span><h3>Salvation</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe salvation is a free gift of God’s grace, made possible through the death, burial, and resurrection of Jesus Christ.</span></summary><div class="rest"><p>Because all people have sinned and are separated from God, salvation cannot be earned through good works, baptism, church membership, or religious traditions. The Bible teaches that a person is saved by turning from their sin in repentance and placing their faith in Jesus Christ alone as Lord and Savior. At the moment of salvation, the believer is forgiven of all sin, made spiritually new, and given the promise of eternal life, secured forever by the power of God.</p><div class="card slip"><b>Ephesians 2:8-9</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">7</span><h3>Baptism and the Lord’s Supper</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe baptism and the Lord’s Supper are two ordinances given by Jesus Christ to His church.</span></summary><div class="rest"><p>Baptism is the immersion of a believer in water, symbolizing their identification with the death, burial, and resurrection of Jesus Christ and serving as a public declaration of their faith; it is an act of obedience, not a requirement for salvation. The Lord’s Supper is a time of remembrance in which believers partake of the bread and cup, symbolizing Christ’s body and blood given for our sins. Both ordinances point us to the finished work of Christ and remind us of our commitment to follow Him until He returns.</p><div class="card slip"><b>Romans 6:4</b><span>The verse behind it</span><a href="#">More on baptism</a></div></div></details>
+    <details data-group="bel"><summary><span class="num">8</span><h3>The church</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe the church is the body of Christ, made up of believers who have been saved by grace through faith in Jesus Christ.</span></summary><div class="rest"><p>The local church is a congregation of baptized believers who gather together to worship God, study His Word, pray, encourage one another, and grow in their faith. We believe Christ is the head of the church, and He has called us to proclaim the gospel, make disciples, serve others, and demonstrate His love to the world. The church is not simply a building or a place we attend, but a family of believers united in Christ and committed to fulfilling the Great Commission.</p><div class="card slip"><b>Acts 2:42</b><span>The verse behind it</span></div></div></details>
+    <details data-group="bel"><summary><span class="num">9</span><h3>Jesus will return</h3><span class="ch" aria-hidden="true"><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="first">We believe Jesus Christ will personally and bodily return, just as He promised, to gather His church to Himself before the coming Tribulation.</span></summary><div class="rest"><p>Following the Tribulation, Christ will return to earth in glory to establish His millennial kingdom, reigning in righteousness for a thousand years. We believe there will be a final judgment, where those who have rejected Christ will face eternal separation from God, while those who have trusted in Him will enjoy eternal life in His presence. God will ultimately create a new heaven and a new earth, where sin, suffering, and death will be no more, and His people will dwell with Him forever.</p><div class="card slip"><b>John 14:3</b><span>The verse behind it</span></div></div></details>
     </div>
   </div></section>
 
   <section class="bap s1"><div class="wrap">
     <div class="g">
-      <figure class="paper photo rv"><span class="tape"></span><img src="../2026-12-02-auburn-classic/img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The baptistry behind the pulpit"><figcaption>Our baptistry, behind the pulpit.</figcaption></figure>
+      <figure class="photo rv"><img src="../2026-12-02-auburn-classic/img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The baptistry behind the pulpit"><figcaption>Our baptistry, behind the pulpit.</figcaption></figure>
       <div class="rv"><span class="lbl">Believer’s baptism</span><h2 class="d2">Baptism</h2><p>We baptize people who have personally put their faith in Jesus, and we baptize by immersion, the way the New Testament describes. Going under the water pictures dying with Christ, and coming up pictures rising to a new life. Baptism does not save anyone, but it is the first step of obedience for everyone who is saved. If you would like to be baptized, talk with Pastor Jacob.</p><p style="margin-top:28px"><a class="btn btn-line" href="#">Ask about baptism</a></p></div>
     </div>
     <h3 class="t d3">Questions about baptism</h3>
@@ -553,7 +576,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
     <span class="lbl">What it means to be Baptist</span>
     <h2 class="d2 rv">We are a Southern Baptist church.</h2>
     <div class="g rv"><p>As a Southern Baptist church, we believe the Bible is our final authority in all matters of faith and practice. We practice believer’s baptism by immersion as a public testimony of salvation, and we observe the Lord’s Supper as a symbolic remembrance of Christ’s sacrifice, not as a means of receiving salvation. We believe each local church is independent and self-governing under the lordship of Jesus Christ, with its members sharing responsibility for the direction and ministry of the church. We also believe in the priesthood of all believers, meaning every Christian has direct access to God through Jesus Christ, and in soul liberty, recognizing that each person is individually accountable to God for their faith and convictions.</p>
-      <div class="paper stamp"><span class="tape"></span><p>We are part of, and through the Cooperative Program we support:</p><ul><li>Cincinnati Church Collective</li><li>State Convention of Baptists in Ohio</li><li>North American Mission Board</li><li>International Mission Board</li></ul></div></div>
+      <div class="card stamp"><p>We are part of, and through the Cooperative Program we support:</p><ul><li>Cincinnati Church Collective</li><li>State Convention of Baptists in Ohio</li><li>North American Mission Board</li><li>International Mission Board</li></ul></div></div>
     <div class="conv"><h3 class="t d3">Our Baptist convictions</h3><p class="intro">As a Baptist congregation, we hold to the following foundational convictions:</p>
       <ol class="rv"><li><span>1</span><div><b>Biblical authority</b><p>The Bible is our final authority for faith and practice.</p></div></li><li><span>2</span><div><b>Autonomy of the local church</b><p>Each congregation governs itself under the Lordship of Jesus Christ.</p></div></li><li><span>3</span><div><b>Priesthood of all believers</b><p>Every believer has direct access to God through Jesus Christ.</p></div></li><li><span>4</span><div><b>Two ordinances</b><p>Believer’s baptism by immersion and the Lord’s Supper.</p></div></li><li><span>5</span><div><b>Individual soul liberty</b><p>Every individual is personally accountable to God.</p></div></li><li><span>6</span><div><b>Saved and baptized church membership</b><p>Church membership is reserved for those who profess saving faith in Jesus Christ and have received biblical baptism.</p></div></li><li><span>7</span><div><b>Two biblical offices</b><p>Pastor, elder or overseer, and deacon.</p></div></li><li><span>8</span><div><b>Separation of church and state</b><p>The church must remain free from governmental control in matters of faith and worship.</p></div></li></ol></div>
   </div></section>
@@ -564,7 +587,7 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
     <div class="m serif d2 rv"><p>To know Christ.</p><p>To make Him known.</p><p>To glorify God.</p></div>
   </div></section>
 
-  <section class="close" style="padding:var(--s1) 0 var(--s2)"><div class="wrap"><div class="in" style="border-top:0;padding-top:0">
+  <section class="close s2"><div class="wrap"><div class="in" style="border-top:0;padding-top:0">
     <div><h2 class="d2 rv">Questions about faith are welcome here.</h2><p class="d4">Ask us anything, or come and talk with us on Sunday.</p></div>
     <a class="btn btn-red" href="#">Ask a question</a>
   </div></div></section>
@@ -599,6 +622,14 @@ footer .sill{height:28px;background:var(--course);background-size:72px 28px}
     document.documentElement.classList.add('rv-on');
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
     document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+    /* history: bricks settle as each year arrives; the line's drawn length follows the scroll */
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io2.unobserve(e.target)}})},{rootMargin:'0px 0px -25% 0px'});
+    var lines=document.querySelectorAll('.line');
+    lines.forEach(function(l){l.querySelectorAll('li').forEach(function(li){io2.observe(li)})});
+    var tick=false;
+    function draw(){tick=false;var vh=window.innerHeight;lines.forEach(function(l){var r=l.getBoundingClientRect();var p=(vh*.7-r.top)/r.height;l.style.setProperty('--draw',Math.max(0,Math.min(1,p)).toFixed(3))})}
+    window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(draw)}},{passive:true});
+    window.addEventListener('resize',draw);draw();
   }
 })();
 </script>
