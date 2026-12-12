@@ -2128,7 +2128,7 @@ html.motion .sill.is-laid .sill-brick {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 8px 20px;
+    gap: 8px 16px;
   }
 }
 .sf-close__times > div {
@@ -2144,6 +2144,12 @@ html.motion .sill.is-laid .sill-brick {
 .sf-close__times dd {
   margin: 0;
   font-size: var(--fs-lead);
+}
+/* Two numerals share a phone's width, down to 320px. */
+@media (max-width: 767px) {
+  .sf-close__times dt {
+    font-size: clamp(2.75rem, 14vw, 6rem);
+  }
 }
 .sf-close__week {
   margin: 20px 0 0;
