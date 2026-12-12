@@ -64,6 +64,9 @@ test('arrow keys and buttons step through ONE gallery and wrap', async ({ page }
   await firstGallery(page).locator('a[data-lightbox]').first().click();
   const count = page.locator('.lightbox__count');
   await expect(count).toHaveText('1 of 3');
+  // Wait for the viewer to take focus: under a full parallel run the first arrow press could
+  // land before it had, and the count stayed at 1 (seen in CI 2026-12-12).
+  await expect(page.getByRole('button', { name: 'Close photo viewer' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(count).toHaveText('2 of 3');
   await page.keyboard.press('ArrowLeft');

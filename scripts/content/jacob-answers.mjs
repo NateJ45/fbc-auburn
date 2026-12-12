@@ -229,9 +229,9 @@ const SAFETY =
 
 // Planner rows are the same on Home and Plan your visit.
 const plannerRows = (blockKey) => ({
-  [`${PB(blockKey)}.rows${K('pl-school')}.title`]: 'Life Groups (Sunday School)',
+  [`${PB(blockKey)}.rows${K('pl-school')}.title`]: 'Life Groups',
   [`${PB(blockKey)}.rows${K('pl-school')}.note`]:
-    'Adults open the Bible together in the lower level, with the coffee on. Optional on a first visit: plenty of people come just for worship.',
+    'Our Sunday School: adults open the Bible together in the lower level, with the coffee on. Optional on a first visit: plenty of people come just for worship.',
   [`${PB(blockKey)}.rows${K('pl-nursery')}.note`]: NURSERY_ROW,
   [`${PB(blockKey)}.rows${K('pl-kids')}.title`]: 'Kids during Life Groups',
   [`${PB(blockKey)}.rows${K('pl-kids')}.note`]:
