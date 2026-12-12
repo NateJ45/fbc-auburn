@@ -1482,3 +1482,7 @@ fieldset.cb-field legend {
   padding: 0;
   background: none;
 }
+/* On the cream band the cream card would be only its hairline: it takes the page's ground. */
+.cb.bg-muted .cb-moment__card {
+  background: var(--background);
+}
