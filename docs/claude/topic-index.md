@@ -54,6 +54,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | New-project setup runbook + pre-launch checklist | `docs/bootstrap/NEW-PROJECT.md`, `docs/bootstrap/setup-checklist.md` |
 | Per-module enable guides (`events`, `resources`) | `docs/modules/<module-name>.md` |
 | The eleven archived modules: what they are and how to bring one back | `archive/README.md` |
+
 | Area                                                                                                     | Doc                                                                  |
 | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | **Open loops registry (read early each session)**                                                        | `docs/PENDING.md`                                                    |
