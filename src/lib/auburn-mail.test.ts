@@ -8,6 +8,7 @@ import {
 } from './auburn-mail.ts';
 import { buildFormNotification, type CleanFormSubmission } from './church-form.ts';
 import { buildNotification } from './contact-submission.ts';
+import { whenWords } from './mail-rsvp.ts';
 import { brandFromConfig } from './mail-template.ts';
 
 const BAD = `<script>alert(1)</script><img src=x onerror=alert(1)>"'&`;
@@ -244,5 +245,12 @@ describe('the preview wall', () => {
       onlyTheMark(e.html);
       assert.doesNotMatch(e.html + e.text + e.subject, /—/, `${e.id} has no em dash`);
     }
+  });
+});
+
+describe('event times', () => {
+  it('reads in lowercase, the way the rest of the site writes them', () => {
+    assert.match(whenWords('2026-10-10T19:00:00Z', 'America/New_York'), /3:00\spm$/);
+    assert.match(whenWords('2026-10-10T13:45:00Z', 'America/New_York'), /9:45\sam$/);
   });
 });
