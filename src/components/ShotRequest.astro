@@ -231,6 +231,7 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
   .shot__corners {
     position: absolute;
     inset: 14px;
+    z-index: 1; /* over the body's own paper */
     pointer-events: none;
     --c: var(--shot-heading);
     background:
@@ -246,6 +247,9 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
     opacity: 0.55;
   }
   .shot--frame .shot__body {
+    /* The words carry the paper themselves (2026-12-12): inside a portrait slot the frame is masked
+       until it scrolls in, and contrast.spec.ts then measures the ink against the page instead. */
+    background: var(--shot-paper);
     position: relative;
     display: grid;
     justify-items: start;
