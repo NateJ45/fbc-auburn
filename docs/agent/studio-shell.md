@@ -21,8 +21,15 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
   kit's status strip is light; Home's banner is calmer and its ways in are compact "Go to" tiles. The selectors lean
   on Sanity's `data-testid`s (`studio-navbar`, `studio-search`, `pane-header`, `structure-tool-list-pane`,
   `document-list-pane`); after a Sanity upgrade, look at the Studio once to see they still match.
-- **Phones**: unchanged (brick bar, wordmark, Home as before). Sanity's drawer (`toolMenu`, context `sidebar`) lists
-  the same groups as the rail.
+- **Phones** (below about 900px): the same light top bar without the lead, so Sanity's menu button, the cross mark,
+  create (+), Drafts and search sit on cream; the truncated workspace name is hidden (there is one workspace). The
+  status strip is light at every width. Sanity's three-line menu lists the same groups as the rail and is painted
+  the rail's deep brick-brown (`:has(.ash-nav--drawer)` on its card), so phone and desktop match. Checked signed in
+  on 2026-12-12: it lists the groups and closes on a tap.
+- **Content list icons**: the navigation rows in the Content lists use the same line icons as the rail
+  (`src/sanity/shell/deskIcons.tsx`, imported by `structure.ts` in place of `brandIcon`/`typeIcon`). Document
+  thumbnails, field groups and everything else keep Auburn's illustrated art (`brandIconArt.tsx`).
+- **Editor**: field names are weight 600 in the page's ink (Sanity's 16px size kept).
 - **What to edit**: `SHELL_GROUPS` (group titles and which tool sits where), `CONTENT_LINKS` (desk list ids from
   `src/sanity/structure.ts`, with the rail's own labels: "Staff and leaders" for the People list, so it is not
   confused with the People tool), `SHELL_HIDDEN` (tools the rail never lists: `schedules`, Sanity's switched-off

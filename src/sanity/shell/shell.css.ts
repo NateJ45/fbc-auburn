@@ -78,15 +78,21 @@ export const SHELL_CSS = `
 .ash-item--sub[aria-current="page"]{background:var(--ash-hover);color:var(--ash-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--ash-label)}
 @media (prefers-reduced-motion:reduce){.ash-item{transition:none}}
 
-/* The phone drawer sits on Sanity's own card: take its colours, keep our shape. */
+/* The phone drawer: the rail's deep brick-brown and palette, so phone and desktop match. */
 .ash-nav--drawer{
-  --ash-ink:var(--card-fg-color);
-  --ash-muted:var(--card-muted-fg-color);
-  --ash-label:var(--card-muted-fg-color);
-  --ash-hover:color-mix(in srgb, var(--card-fg-color) 8%, transparent);
+  --ash-ink:${dark['--foreground']};
+  --ash-muted:color-mix(in srgb, ${dark['--foreground']} 70%, transparent);
+  --ash-label:${dark['--primary']};
+  --ash-hover:color-mix(in srgb, ${dark['--foreground']} 8%, transparent);
   --ash-current:${theme['--color-primary']};
-  --ash-rule:var(--card-border-color);
+  --ash-rule:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
   padding:8px 4px 16px;
+}
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer),
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Card"]{
+  --card-bg-color:${theme['--color-accent']};
+  --card-border-color:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
+  background-color:${theme['--color-accent']}!important;
 }
 
 /* ---------- The top bar (wide) ---------- */
@@ -107,12 +113,14 @@ export const SHELL_CSS = `
 /* Sanity's own logo, workspace button and search icon repeat the rail's lockup and the
    labelled search box, so on a wide screen they step aside (the search box opens the same
    search). Create (+), drafts, help and the account menu stay. */
-.ash-bar__sanity [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child > :first-child{display:none!important}
-.ash-bar__sanity span:has(> [data-testid="studio-search"]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.auburn-shell__bar:not(.auburn-shell__bar--phone) .ash-bar__sanity [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child > :first-child{display:none!important}
+.auburn-shell__bar:not(.auburn-shell__bar--phone) .ash-bar__sanity span:has(> [data-testid="studio-search"]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Phones: the workspace button only repeats the church's name, cut short; the mark stays. */
+.auburn-shell__bar--phone [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child [data-ui="MenuButton"]{display:none!important}
 /* Sanity's product announcements card ("What's new in Sanity") is not for church editors. */
 [data-auburn-shell] ~ * [data-ui="whats-new-root"], body [data-ui="whats-new-root"]{display:none!important}
 
-${W} [data-tour="navbar-status"]{
+[data-auburn-shell] [data-tour="navbar-status"]{
   --card-bg-color:${light['--background']};
   --card-fg-color:${light['--foreground']};
   --card-muted-fg-color:${light['--muted-foreground']};
@@ -122,7 +130,7 @@ ${W} [data-tour="navbar-status"]{
   border-color:${light['--border']}!important;
   padding-top:6px!important;padding-bottom:6px!important;
 }
-${W} [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
+[data-auburn-shell] [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
 
 /* ---------- Home (wide) ---------- */
 ${W} .ncs-hb [data-hb-part="body"]{padding:28px 32px 20px}
@@ -143,4 +151,8 @@ ${W} [data-testid="document-list-pane"] a[data-ui="PreviewCard"]{min-height:44px
 ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] > *,
 ${W} [data-testid="document-list-pane"] a[data-ui="PreviewCard"] > *{flex:1 1 auto;min-width:0}
 ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui="Text"]{font-size:15px!important}
+
+/* The document editor: field names a touch firmer, in the page's ink, so a long form
+   scans by its labels. Sanity's sizes are kept (16px already). */
+[data-auburn-shell] [data-ui="fieldHeaderContentBox"] label[data-ui="Text"]{font-weight:600;color:${light['--foreground']}}
 `;
