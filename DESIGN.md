@@ -184,9 +184,9 @@ corners and four section H2 sizes. Tokens at the top of `src/styles/auburn.css`;
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the
 building sketch and a full-width brick "Auburn" signature. Now: the brick sill; on the left the mark,
-the two next steps (Plan your visit, and the Studio's second button) and the link rows; on the right
-the This Sunday panel; then the slim bottom bar. About 730px on desktop. On one column the This
-Sunday panel follows the buttons and the links come after it. Since 2026-11-09 the building sketch
+the Give button and the link rows in four columns (two on a phone); then the scene, then the close
+(2026-12-12): "This Sunday" with the date and street, the service times set huge in Young Serif, the
+Wednesday times, Directions, phone and calendar link, on every page; then the slim bottom bar. Since 2026-11-09 the building sketch
 is the footer's scene, a short band of its own after the links and before the bottom bar: the
 drawing in pale navy standing on a few pencil strokes of lawn under a low band of sky (light navy
 mixed into the ink), about 140px on a phone, never printed. It was a 16% ghost behind the links. The buttons stay because Home, Contact,
