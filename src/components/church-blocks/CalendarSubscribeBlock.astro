@@ -1,10 +1,9 @@
 ---
 // Safe to edit by hand
 // "Add our calendar to your phone": the subscribe buttons on their own, with a heading and a line.
-// Renders nothing until there is a calendar: an event typed in the Studio, or a feed in Site settings.
+// Renders nothing until there is a calendar: an event typed in the Studio (/events.ics).
 import ChurchBand from './ChurchBand.astro';
 import SubscribeButtons from './SubscribeButtons.astro';
-import { getChurchFacts } from '@/lib/church-data';
 import { loadChurchEvents } from '@/lib/church-feeds';
 import { subscribeFeedUrl } from '@/lib/sanity-events';
 import { site } from '@/data/site';
@@ -16,8 +15,7 @@ interface Props {
   headingId: string;
 }
 const { block, surface, headingId } = Astro.props;
-const facts = await getChurchFacts();
-const icalUrl = subscribeFeedUrl(await loadChurchEvents(facts), site.url, facts.icalUrl);
+const icalUrl = subscribeFeedUrl(await loadChurchEvents(), site.url);
 ---
 
 {icalUrl && (

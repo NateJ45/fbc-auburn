@@ -1,7 +1,6 @@
 # Events in the Studio
 
-Added 2026-12-12. The church dropped Church Trac (giving moved to Tithely), so its calendar lives in
-Sanity: the pastor adds an event once under **Events** and the build draws it everywhere events show.
+Added 2026-12-12. The church keeps its calendar in Sanity, and nowhere else: the pastor adds an event once under **Events** and the build draws it everywhere events show.
 This is an Auburn-only fork: the starter has no events collection on purpose (its sites keep their
 calendar elsewhere), so nothing here is PORTABLE. A port card waits until another family site wants it.
 
@@ -29,25 +28,25 @@ nothing).
 
 Everything that shows events reads `loadChurchEvents()` (`src/lib/church-feeds.ts`), which now
 returns the event documents mapped to `CalendarEvent` (`src/lib/sanity-events.ts`,
-`toCalendarEvent`) followed by any iCal feed still named in Site settings. So repeats, skipped
+`toCalendarEvent`), and nothing else: there is no outside calendar feed. So repeats, skipped
 dates, runs of weeks and "today's has finished" all come from `church-calendar.ts`, unchanged.
 
-| Where                                    | What it does with an event                                          |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| Events page and the Upcoming events band | Date-led row; "More about it" links to its page                     |
-| Home's This week (`ThisWeekList.astro`)  | The title links to its page                                         |
-| `/events/<slug>/`                        | The page (below)                                                    |
-| `/events.ics`                            | The subscribable calendar (cancelled events left out)               |
-| Subscribe buttons                        | Use `/events.ics` once any Studio event exists (`subscribeFeedUrl`) |
-| Newsletter "Coming up"                   | Read fresh at send time, each with a "More about it" link           |
-| JSON-LD (`calendarEventsJsonLd`)         | Each row's page as `url`                                            |
+| Where                                    | What it does with an event                                   |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| Events page and the Upcoming events band | Date-led row; "More about it" links to its page              |
+| Home's This week (`ThisWeekList.astro`)  | The title links to its page                                  |
+| `/events/<slug>/`                        | The page (below)                                             |
+| `/events.ics`                            | The subscribable calendar (cancelled events left out)        |
+| Subscribe buttons                        | Use `/events.ics` once any event exists (`subscribeFeedUrl`) |
+| Newsletter "Coming up"                   | Read fresh at send time, each with a "More about it" link    |
+| JSON-LD (`calendarEventsJsonLd`)         | Each row's page as `url`                                     |
 
 - **Times.** A Sanity datetime is a UTC instant; `churchClock()` reads it on Hamilton's wall clock,
   so 7 pm stays 7 pm across the DST change. Calendar files write `TZID=America/New_York`.
 - **Null, not empty.** The loader returns null when there are no events at all, so every empty state
   (the warm "Nothing on the calendar" panel, Home's band stepping aside) behaves as before.
 - **Href.** `CalendarEvent`, `Occurrence`, `WeeklyItem`, `DatedItem` and `WeekRow` carry an optional
-  `href`; a feed event has none and keeps "Ask about it".
+  `href`; "Ask about it" stays only as the fallback for a row without one.
 
 ## The event page
 
@@ -78,9 +77,12 @@ the RSVP form at `#signup`, and "See all events".
 
 ## Testing
 
+- The iCal reader that came from First Baptist Muncie (`parseIcs` and its helpers) and
+  `tests/fixtures/church-calendar.ics` were removed with the feed; `church-calendar.test.ts` builds its
+  events as plain objects.
 - Unit: `sanity-events.test.ts` (one-off, all-day, weekly on two days, every other week, second
   Tuesday, last Friday, same date, skipped date, DST, rows linking, next dates, the calendar file),
-  `church-video.test.ts` (the loader merges Studio events and the feed), `quick-updates.test.ts`
+  `church-video.test.ts` (the loader returns the Studio events, or null), `quick-updates.test.ts`
   (`buildEvent`).
 - A fixture build (`CHURCH_DATA_FIXTURE=1`, local only) reads `tests/fixtures/church-events.json`
   for the event documents, so the pages and rows can be seen without Sanity.

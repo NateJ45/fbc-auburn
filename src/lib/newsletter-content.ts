@@ -4,13 +4,13 @@
 // the footer address (the email backbone, PORTS.md card 127)
 // =============================================================================
 // The send engine (src/lib/mail-newsletter.ts, PORTABLE) knows nothing about
-// sermons or Church Trac. This file says what an Auburn issue is made of:
+// sermons or events. This file says what an Auburn issue is made of:
 //
 //   This week's sermon  the one picked on the issue, else the newest sermon
 //                       (rule 15: derived, not retyped).
 //   Notices             typed on the issue.
-//   Coming up           the church's next dated events (the Studio's event
-//                       documents plus any iCal feed still set), fetched
+//   Coming up           the church's next dated events (typed in the Studio
+//                       under Events), fetched
 //                       when the issue is SENT (so the list is current), over
 //                       the issue's "how many days ahead". Weekly meetings are
 //                       left out: everyone knows Sunday is Sunday.
@@ -25,16 +25,9 @@ import { site } from '@/data/site';
 import { sanityFetch } from '@/lib/sanity';
 import { getSiteSettings } from '@/lib/queries';
 import { resolveChurchFacts } from '@/lib/church-facts';
-import { fetchFeed } from '@/lib/church-feeds';
-import { EVENTS_QUERY, toCalendarEvents, type SanityEventDoc } from '@/lib/sanity-events';
-import {
-  addDays,
-  churchClock,
-  parseIcs,
-  whatsOn,
-  whenLine,
-  timeLabel,
-} from '@/lib/church-calendar';
+import { loadEventDocs } from '@/lib/church-feeds';
+import { toCalendarEvents } from '@/lib/sanity-events';
+import { addDays, churchClock, whatsOn, whenLine, timeLabel } from '@/lib/church-calendar';
 import { preacherName, sermonHref } from '@/lib/sermons';
 import { brandFromConfig, type MailItem } from '@/lib/mail-template';
 import type { IssueContent } from '@/lib/mail-newsletter';
@@ -91,18 +84,12 @@ interface RawIssue {
 }
 
 /**
- * The next dated events, as email items. Empty on any failure. Read fresh at send time (not
- * through loadChurchEvents, which keeps one answer per build and would go stale in the Worker).
+ * The next dated events, as email items. Empty on any failure. Read fresh at send time through
+ * loadEventDocs (not loadChurchEvents, which keeps one answer per build and would go stale in
+ * the Worker).
  */
 async function comingUp(days: number): Promise<MailItem[]> {
-  const facts = resolveChurchFacts(await getSiteSettings().catch(() => null));
-  const [docs, text] = await Promise.all([
-    sanityFetch<SanityEventDoc>(EVENTS_QUERY, {}, []).catch(() => []),
-    facts.icalUrl
-      ? fetchFeed(facts.icalUrl, (t) => /BEGIN:VCALENDAR/i.test(t), 'newsletter-events')
-      : Promise.resolve(null),
-  ]);
-  const events = [...toCalendarEvents(docs), ...(text ? parseIcs(text) : [])];
+  const events = toCalendarEvents(await loadEventDocs().catch(() => null));
   if (!events.length) return [];
   const now = new Date();
   const until = addDays(churchClock(now).date, days);

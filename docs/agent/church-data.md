@@ -279,10 +279,9 @@ The grid is cached in `src/lib/sunday-weather.ts` (ILN 28,51, resolved from the 
 
 - No YouTube channel id, or the feed fails: `LastSunday` renders its fallback slot (or nothing).
   Failures are logged in the build output as `[church-video]`.
-- No events (none typed under Events and no feed, or the feed fails): `ThisWeekList` shows the
-  service times alone and no "Full calendar" row. Events come from `loadChurchEvents()`, which reads
-  the Studio's event documents first (`docs/agent/events.md`). Failures log as `[church-events]`. Church Trac needs a real User-Agent and
-  Accept-Language, which `src/lib/church-feeds.ts` sends.
+- No events typed under Events: `ThisWeekList` shows the
+  service times alone and no "All events" row. Events come from `loadChurchEvents()`, which reads
+  the Studio's event documents (`docs/agent/events.md`). A failed Sanity read counts as no events.
 - A calendar event at the same day and time as a regular gathering is treated as the same
   gathering and not listed twice.
 
@@ -292,10 +291,10 @@ The grid is cached in `src/lib/sunday-weather.ts` (ILN 28,51, resolved from the 
   override) and `live-status.test.ts` (the YouTube calls, mocked). To see the banner, set a
   Facebook link and fake the clock in the browser console (replace `Date` with a class fixed at
   a Sunday 15:10 UTC, then dispatch `astro:page-load`).
-- Unit: `church-facts.test.ts`, `church-video.test.ts`, `church-calendar.test.ts` (the parser,
-  ported from First Baptist Muncie), `sunday-weather.test.ts`.
+- Unit: `church-facts.test.ts`, `church-video.test.ts`, `church-calendar.test.ts` (the
+  recurrence arithmetic, ported from First Baptist Muncie), `sunday-weather.test.ts`.
 - Fixture build: `CHURCH_DATA_FIXTURE=1 CHURCH_DATA_NOW=2026-10-21T16:00:00Z npm run dev` reads
-  `tests/fixtures/church-youtube.xml` and `church-calendar.ics` at a fixed Wednesday;
+  `tests/fixtures/church-youtube.xml` and `church-events.json` at a fixed Wednesday;
   `CHURCH_DATA_FIXTURE=unavailable` proves the fallbacks. No deploy sets either.
 - A different Sunday: `CHURCH_DATA_FIXTURE=changes CHURCH_DATA_NOW=2026-10-28T16:00:00Z npm run build`
   adds a made-up change for the coming Sunday (Worship at 10:30, no Sunday School, a note) and an

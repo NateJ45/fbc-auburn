@@ -3,7 +3,6 @@
 // Instants are UTC with the church's wall clock beside them (EDT is UTC-4).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   calendarPageFor,
   clockLabel,
@@ -19,7 +18,7 @@ import {
   timesPhrase,
   weeklyRhythm,
 } from './church-facts.ts';
-import { parseIcs } from './church-calendar.ts';
+import type { CalendarEvent } from './church-calendar.ts';
 
 const SETTINGS = {
   churchAddress: {
@@ -148,9 +147,56 @@ test('This Sunday: the coming Sunday, today until after the last service', () =>
 
 test('This week: services one row per day and time, calendar events added, duplicates and the past left out', () => {
   const f = resolveChurchFacts(SETTINGS);
-  const events = parseIcs(
-    readFileSync(new URL('../../tests/fixtures/church-calendar.ics', import.meta.url), 'utf8'),
-  );
+  // The church's events, as the Studio's are mapped (src/lib/sanity-events.ts).
+  const base = {
+    location: '',
+    description: '',
+    durationMinutes: 60,
+    allDayDays: 1,
+    recurrence: null,
+    unreadRule: null,
+    exdates: new Set<string>(),
+    cancelled: false,
+    zone: 'UTC',
+  };
+  const events: CalendarEvent[] = [
+    {
+      ...base,
+      uid: 'youth-weekly',
+      title: 'Youth group',
+      location: 'Fellowship hall',
+      date: '2026-10-01',
+      startMinutes: 18 * 60 + 30,
+      durationMinutes: 90,
+      recurrence: {
+        freq: 'WEEKLY',
+        interval: 1,
+        until: null,
+        count: null,
+        byDay: [4],
+        byDayOrdinal: [],
+        byMonthDay: [],
+      },
+    },
+    {
+      ...base,
+      uid: 'fall-festival',
+      title: 'Fall festival',
+      date: '2026-10-24',
+      startMinutes: null,
+      durationMinutes: null,
+    },
+    { ...base, uid: 'worship-dup', title: 'Worship', date: '2026-10-25', startMinutes: 11 * 60 },
+    {
+      ...base,
+      uid: 'cancelled',
+      title: 'Cancelled supper',
+      date: '2026-10-23',
+      startMinutes: 18 * 60,
+      durationMinutes: null,
+      cancelled: true,
+    },
+  ];
   const all = thisWeek(f, events, WEDNESDAY);
   // A cancelled event is kept, flagged, so Home can strike it through instead of leaving a gap.
   const cancelled = all.filter((r) => r.cancelled);
@@ -169,7 +215,7 @@ test('This week: services one row per day and time, calendar events added, dupli
       ['Sunday', 'October 25', 'Worship', '11:00 am', true],
     ],
   );
-  // The feed's own "Worship" at Sunday 11:00 is the same gathering: not a second row.
+  // An event called "Worship" at Sunday 11:00 is the same gathering: not a second row.
   assert.ok(!rows.some((r) => r.source === 'calendar' && r.what === 'Worship'));
   assert.equal(rows[1].where, 'Fellowship hall');
 });

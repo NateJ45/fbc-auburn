@@ -4,18 +4,12 @@ Added 2026-10-24 from fbcm's build (PORTS.md card 152). The church runs on Churc
 giving, the calendar, forms and the app. Sanity stays the CMS for page copy; Church Trac feeds the
 site in four ways, and every one of them is empty-safe, so nothing changes until a box is filled.
 
-> **2026-12-12: the church is not using Church Trac.** Pastor Jacob chose Tithely for giving and
-> nothing else, so these boxes stay empty. The calendar now lives in the Studio under Events
-> (`docs/agent/events.md`); the iCal box below is optional and adds an outside calendar's events
-> to those. The forms, newsletter and pages pieces stay in the code, empty-safe, until the Church
-> Trac wording cleanup decides what to retire.
-
-| Feed     | How                                                                                           | Code                                                         |
-| -------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Calendar | Optional now: an iCal feed's events are added to the Studio's Events (`docs/agent/events.md`) | `src/lib/church-calendar.ts`, `docs/agent/church-data.md`    |
-| Links    | Church Trac tab boxes plus `{token}` links filled at build time                               | `src/lib/church-links.ts`, `src/lib/queries.ts`              |
-| Forms    | Contact and Prayer swap to Church Trac forms; a "Church Trac form" band for others            | `church-trac-form.ts`, `church-blocks/ChurchTracFrame.astro` |
-| Pages    | A "Church Trac page" band reads a published Church Trac page at build time                    | `church-trac-page.ts`, `church-trac-pages.ts`                |
+| Feed     | How                                                                                | Code                                                         |
+| -------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Calendar | The iCal feed, read every build (This week, Events)                                | `src/lib/church-calendar.ts`, `docs/agent/church-data.md`    |
+| Links    | Church Trac tab boxes plus `{token}` links filled at build time                    | `src/lib/church-links.ts`, `src/lib/queries.ts`              |
+| Forms    | Contact and Prayer swap to Church Trac forms; a "Church Trac form" band for others | `church-trac-form.ts`, `church-blocks/ChurchTracFrame.astro` |
+| Pages    | A "Church Trac page" band reads a published Church Trac page at build time         | `church-trac-page.ts`, `church-trac-pages.ts`                |
 
 ## The boxes (Site settings > Church Trac tab)
 

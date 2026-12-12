@@ -2,8 +2,8 @@
 // =============================================================================
 // Sanity events -> the calendar the site already draws (2026-12-12)
 // =============================================================================
-// The church's events are typed in the Studio (src/sanity/schemaTypes/event.ts)
-// since Church Trac went. Every place events show reads one list of
+// The church's events are typed in the Studio (src/sanity/schemaTypes/event.ts).
+// Every place events show reads one list of
 // CalendarEvent (src/lib/church-calendar.ts): the Events page, Home's This week,
 // the Upcoming events section, the structured data. This file turns an event
 // document into that same shape, so repeats, skipped dates, runs of weeks and
@@ -205,17 +205,12 @@ export function eventsIcs(
 }
 
 /**
- * The calendar to offer for subscribing: the site's own /events.ics once any event is typed in
- * the Studio (it carries the feed's events too), else the iCal feed Site settings names, else
- * null (the buttons then draw nothing).
+ * The address the "Add to your calendar" buttons subscribe to: the site's own /events.ics once
+ * any event is on the calendar, else null (no buttons).
  */
 export function subscribeFeedUrl(
   events: CalendarEvent[] | null | undefined,
   siteUrl: string,
-  icalUrl?: string | null,
 ): string | null {
-  if ((events ?? []).some((e) => e.uid.startsWith('event-'))) {
-    return new URL('/events.ics', siteUrl).href;
-  }
-  return icalUrl || null;
+  return events?.length ? new URL('/events.ics', siteUrl).href : null;
 }

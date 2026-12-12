@@ -1,25 +1,20 @@
 // Safe to edit by hand
-// The build-time reads behind the church data components: the YouTube channel
-// feed (Watch band) and the church's events (This week, Events): the event
-// documents in Sanity (since 2026-12-12, src/lib/sanity-events.ts) plus any iCal
-// feed still set in Site settings. The pure halves
-// are church-video.ts and church-calendar.ts; this file only fetches, once per
-// build, and turns every failure into null so a component draws its fallback
-// and the build carries on. Shaped like First Baptist Muncie's
-// church-calendar-feed.ts and last-sunday.ts.
+// The build-time reads behind the church data components: the YouTube channel feed (Watch band)
+// and the church's events (This week, Events), which are the event documents typed in the Studio
+// (src/lib/sanity-events.ts). The pure halves are church-video.ts and church-calendar.ts; this
+// file only reads, once per build, and turns every failure into null so a component draws its
+// fallback and the build carries on.
 //
-// NOTHING IS FETCHED WITHOUT A SETTING. An empty YouTube channel id or
-// calendar feed in Site settings means no request at all.
+// NOTHING IS FETCHED WITHOUT A SETTING. An empty YouTube channel id in Site settings means no
+// request at all.
 //
-// THE TEST SEAM. Set CHURCH_DATA_FIXTURE=1 (and optionally CHURCH_DATA_NOW, an
-// ISO instant) to build from tests/fixtures/church-youtube.xml and
-// church-calendar.ics at a fixed moment, offline; CHURCH_DATA_FIXTURE=
-// unavailable proves the fallbacks. No deploy sets either. They are read
-// through import.meta.env and the fixtures through `?raw` imports, because the
-// build prerenders inside workerd, where process.env and node:fs are not the
-// build machine's.
+// THE TEST SEAM. Set CHURCH_DATA_FIXTURE=1 (and optionally CHURCH_DATA_NOW, an ISO instant) to
+// build from tests/fixtures/church-youtube.xml and church-events.json at a fixed moment, offline;
+// CHURCH_DATA_FIXTURE=unavailable proves the fallbacks. No deploy sets either. They are read
+// through import.meta.env and the fixtures through imports, because the build prerenders inside
+// workerd, where process.env and node:fs are not the build machine's.
 
-import { parseIcs, type CalendarEvent } from './church-calendar.ts';
+import type { CalendarEvent } from './church-calendar.ts';
 import { EVENTS_QUERY, toCalendarEvents, type SanityEventDoc } from './sanity-events.ts';
 import type { ChurchFacts } from './church-facts.ts';
 import {
@@ -56,11 +51,10 @@ export async function fetchFeed(
     try {
       const res = await fetchImpl(url, {
         signal: controller.signal,
-        // Church Trac answers 403 to a request with no User-Agent (the workerd
-        // prerender sends none) and to Node's `Accept-Language: *` (measured
-        // by First Baptist Muncie, 2026-09-25). YouTube does not mind either.
+        // Some feed hosts answer 403 to a request with no User-Agent (the workerd prerender
+        // sends none) or to Node's `Accept-Language: *`, so both are set. YouTube does not mind.
         headers: {
-          Accept: 'text/calendar, application/atom+xml, application/xml;q=0.9, */*;q=0.1',
+          Accept: 'application/atom+xml, application/xml;q=0.9, */*;q=0.1',
           'Accept-Language': 'en-US,en;q=0.9',
           'User-Agent': 'Mozilla/5.0 (compatible; fbc-auburn-website-build)',
         },
@@ -94,13 +88,11 @@ export function churchDataNow(): Date {
 }
 
 /** undefined: no fixture build; null: the "unavailable" fixture; else the text. */
-async function fixture(which: 'youtube' | 'calendar'): Promise<string | null | undefined> {
+async function youtubeFixture(): Promise<string | null | undefined> {
   const flag = env('CHURCH_DATA_FIXTURE');
   if (!flag) return undefined;
   if (flag === 'unavailable') return null;
-  return which === 'youtube'
-    ? (await import('../../tests/fixtures/church-youtube.xml?raw')).default
-    : (await import('../../tests/fixtures/church-calendar.ics?raw')).default;
+  return (await import('../../tests/fixtures/church-youtube.xml?raw')).default;
 }
 
 let entriesShared: Promise<FeedEntry[] | null> | null = null;
@@ -113,7 +105,7 @@ function loadYoutubeEntries(
 ): Promise<FeedEntry[] | null> {
   if (entriesShared) return entriesShared;
   entriesShared = (async () => {
-    let xml = await fixture('youtube');
+    let xml = await youtubeFixture();
     if (xml === undefined) {
       if (!facts.youtubeChannelId) return null;
       xml = await fetchFeed(
@@ -170,19 +162,15 @@ const readSanityEvents: ReadEvents = async () => {
 };
 
 /**
- * The church's events, once per build, or null when there are none to draw: the event
- * documents typed in the Studio, then the iCal feed's events if Site settings still names one.
- * Null (not an empty list) keeps every caller's "nothing yet" state exactly as it was.
+ * The church's events, once per build, or null when there are none to draw: the event documents
+ * typed in the Studio. Null (not an empty list) keeps every caller's "nothing yet" state.
  */
 export function loadChurchEvents(
-  facts: Pick<ChurchFacts, 'icalUrl'>,
-  fetchImpl: Fetch = fetch,
   readEvents: ReadEvents = readSanityEvents,
 ): Promise<CalendarEvent[] | null> {
   if (eventsShared) return eventsShared;
   eventsShared = (async () => {
-    const [docs, feed] = await Promise.all([readEvents(), loadFeedEvents(facts, fetchImpl)]);
-    const all = [...toCalendarEvents(docs), ...(feed ?? [])];
+    const all = toCalendarEvents(await readEvents());
     return all.length ? all : null;
   })();
   return eventsShared;
@@ -190,24 +178,6 @@ export function loadChurchEvents(
 
 /** The published event documents (or the fixture), for the event pages. */
 export const loadEventDocs: ReadEvents = () => readSanityEvents();
-
-/** The iCal feed's events (Site settings > Church Trac > calendar link), or null. */
-async function loadFeedEvents(
-  facts: Pick<ChurchFacts, 'icalUrl'>,
-  fetchImpl: Fetch,
-): Promise<CalendarEvent[] | null> {
-  let text = await fixture('calendar');
-  if (text === undefined) {
-    if (!facts.icalUrl) return null;
-    text = await fetchFeed(
-      facts.icalUrl,
-      (t) => /BEGIN:VCALENDAR/i.test(t),
-      'church-events',
-      fetchImpl,
-    );
-  }
-  return text ? parseIcs(text) : null;
-}
 
 /** Test hook: forget the once-per-build answers. */
 export function resetChurchFeeds(): void {

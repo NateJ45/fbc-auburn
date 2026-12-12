@@ -1,30 +1,14 @@
 // Safe to edit by hand
-// The church calendar, read from Church Trac's iCal feed. Pure: no clock (the
-// caller passes `now`), no network, no Sanity. The build-time fetch is
-// src/lib/church-events.ts; the Home "This week at Auburn" list draws it
-// through src/components/church/ThisWeekList.astro.
+// The church calendar's arithmetic. Pure: no clock (the caller passes `now`), no network, no
+// Sanity. The events themselves are typed in the Studio under Events and mapped into
+// `CalendarEvent` by src/lib/sanity-events.ts; the build-time read is src/lib/church-feeds.ts
+// (`loadChurchEvents`), and everything that shows events (the Events page, Home's "This week",
+// the Upcoming events band, the newsletter, the calendar file) draws from that one list.
 //
-// PORTED 2026-10-17 from First Baptist Muncie (clients/fbcm, same file name,
-// 2026-09-25), where it reads that church's real Church Trac feed. Only the
-// time zone and these comments changed; the parser, the RRULE expansion and
-// the "What's On" grouping are the proven code, so a fix there applies here
-// too.
-//
-// WHY THE FEED AND NOT THE IFRAME. Church Trac offers an embed, but an iframe
-// is its page inside ours: no CSS reaches into it, it is a fixed box on a
-// phone, and nothing in it is searchable. The same calendar is published as
-// iCal, so the site reads that at build time and draws the events itself.
-// Church Trac stays the ONE place an event is typed (CLAUDE.md rule 15).
-//
-// THE TIME ZONE AT THE SOURCE IS NOT TRUSTED. Muncie's Church Trac account was
-// set to Atlantic time while its times were plainly local, so a TZID time is
-// read as the wall clock IN HAMILTON, whatever zone it names; only a UTC time
-// (a trailing Z) is converted. `feedZones()` reports the zones a feed names so
-// the build log can say so (church-events.ts).
-//
-// DESCRIPTIONS ARE CUT AT THE SOURCE. Church Trac stops a description at about
-// 250 characters, mid-word. `tidyDescription` trims such a text back to its
-// last whole sentence, so the page never prints a broken word.
+// PORTED 2026-10-17 from First Baptist Muncie (clients/fbcm, same file name). The recurrence
+// expansion and the "What's On" grouping are that proven code. The iCal reader it came with was
+// removed on 2026-12-12, when the church stopped using an outside calendar and its events moved
+// into the Studio (docs/agent/events.md).
 
 export const CHURCH_TIME_ZONE = 'America/New_York';
 
@@ -53,18 +37,18 @@ export interface CalendarEvent {
   date: IsoDay;
   /** Minutes after midnight on the church's clock; null for an all-day event. */
   startMinutes: number | null;
-  /** Length in minutes; null when the feed gives no end (or an all-day event). */
+  /** Length in minutes; null when the event has no end (or is all-day). */
   durationMinutes: number | null;
   /** How many days an all-day event spans (1 for a single day). */
   allDayDays: number;
   recurrence: Recurrence | null;
-  /** RRULE text we could not read; the event then shows once, on its first date. */
+  /** A repeat rule that could not be read; the event then shows once, on its first date. */
   unreadRule: string | null;
   exdates: Set<IsoDay>;
   cancelled: boolean;
-  /** The zone the feed named for DTSTART, or "UTC", or "" (floating / all-day). */
+  /** "UTC" for a Studio event (its datetimes are UTC instants, read on the church clock). */
   zone: string;
-  /** The event's own page on this site (a Sanity event, src/lib/sanity-events.ts); a feed event has none. */
+  /** The event's own page on this site (/events/<slug>/, src/lib/sanity-events.ts). */
   href?: string;
 }
 
@@ -77,57 +61,13 @@ export interface Occurrence {
   startMinutes: number | null;
   durationMinutes: number | null;
   allDayDays: number;
-  /** STATUS:CANCELLED in Church Trac; only present when the caller asked for cancelled ones. */
+  /** Called off in the Studio; only present when the caller asked for cancelled ones. */
   cancelled: boolean;
   /** The event's own page, when it has one. */
   href?: string;
 }
 
-// ── Reading the file ────────────────────────────────────────────────────────
-
-/** RFC 5545 3.1: a line starting with a space or tab continues the one before. */
-export function unfold(text: string): string[] {
-  return String(text ?? '')
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\n[ \t]/g, '')
-    .split('\n');
-}
-
-/** A TEXT value unescaped (RFC 5545 3.3.11). */
-export function unescapeText(value: string): string {
-  return value.replace(/\\([\\;,nN])/g, (_, c: string) => (c === 'n' || c === 'N' ? '\n' : c));
-}
-
-interface Prop {
-  name: string;
-  params: Record<string, string>;
-  value: string;
-}
-
-/** "DTSTART;TZID=America/Halifax:20260712T093000" -> name, params, value. */
-export function parseLine(line: string): Prop | null {
-  // The value starts at the first colon outside a quoted parameter value.
-  let inQuote = false;
-  let colon = -1;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') inQuote = !inQuote;
-    else if (ch === ':' && !inQuote) {
-      colon = i;
-      break;
-    }
-  }
-  if (colon < 1) return null;
-  const [rawName, ...rawParams] = line.slice(0, colon).split(';');
-  const params: Record<string, string> = {};
-  for (const p of rawParams) {
-    const eq = p.indexOf('=');
-    if (eq > 0) params[p.slice(0, eq).toUpperCase()] = p.slice(eq + 1).replace(/^"|"$/g, '');
-  }
-  return { name: rawName.toUpperCase(), params, value: line.slice(colon + 1) };
-}
-
+// ── The church's clock ──────────────────────────────────────────────────────
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** A Date's calendar day and wall-clock minutes in the church's zone. */
@@ -146,198 +86,6 @@ export function churchClock(d: Date): { date: IsoDay; minutes: number } {
     date: `${get('year')}-${get('month')}-${get('day')}`,
     minutes: Number(get('hour')) * 60 + Number(get('minute')),
   };
-}
-
-interface Stamp {
-  date: IsoDay;
-  minutes: number | null;
-  zone: string;
-}
-
-/**
- * A DATE or DATE-TIME value as a day and wall-clock minutes on the church's
- * calendar. A TZID or floating time is taken as the church's wall clock (the
- * header says why); a UTC time is converted.
- */
-export function readStamp(value: string, params: Record<string, string>): Stamp | null {
-  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value.trim());
-  if (!m) return null;
-  const [, y, mo, d, hh, mm, , z] = m;
-  if (hh === undefined || params.VALUE === 'DATE') {
-    return { date: `${y}-${mo}-${d}`, minutes: null, zone: '' };
-  }
-  if (z) {
-    const at = new Date(Date.UTC(+y, +mo - 1, +d, +hh, +mm));
-    const c = churchClock(at);
-    return { date: c.date, minutes: c.minutes, zone: 'UTC' };
-  }
-  return { date: `${y}-${mo}-${d}`, minutes: +hh * 60 + +mm, zone: params.TZID ?? '' };
-}
-
-const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-
-/** An RRULE value as a Recurrence, or null when it uses parts not read here. */
-export function parseRrule(value: string): Recurrence | null {
-  const parts: Record<string, string> = {};
-  for (const kv of value.split(';')) {
-    const eq = kv.indexOf('=');
-    if (eq > 0) parts[kv.slice(0, eq).toUpperCase()] = kv.slice(eq + 1).toUpperCase();
-  }
-  const freq = parts.FREQ;
-  if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY') return null;
-  // Parts that narrow a rule in ways not modelled here: better to show the
-  // event once than to invent dates it never has.
-  for (const k of ['BYSETPOS', 'BYWEEKNO', 'BYYEARDAY', 'BYHOUR', 'BYMINUTE', 'BYSECOND']) {
-    if (parts[k]) return null;
-  }
-  if (parts.BYMONTH && freq !== 'YEARLY') return null;
-  const interval = Math.max(1, Number(parts.INTERVAL ?? 1) || 1);
-  let until: IsoDay | null = null;
-  if (parts.UNTIL) {
-    const s = readStamp(parts.UNTIL, {});
-    if (!s) return null;
-    until = s.date;
-  }
-  const count = parts.COUNT ? Math.max(0, Number(parts.COUNT) || 0) : null;
-  const byDay: number[] = [];
-  const byDayOrdinal: Array<{ day: number; nth: number }> = [];
-  for (const token of (parts.BYDAY ?? '').split(',').filter(Boolean)) {
-    const t = /^([+-]?\d{1,2})?(SU|MO|TU|WE|TH|FR|SA)$/.exec(token);
-    if (!t) return null;
-    const day = WEEKDAYS.indexOf(t[2]);
-    if (t[1]) byDayOrdinal.push({ day, nth: Number(t[1]) });
-    else byDay.push(day);
-  }
-  if (freq === 'WEEKLY' && byDayOrdinal.length) return null;
-  if (freq === 'MONTHLY' && byDay.length) return null; // "every Thursday of the month": not modelled
-  if ((freq === 'DAILY' || freq === 'YEARLY') && (byDay.length || byDayOrdinal.length)) return null;
-  const byMonthDay = (parts.BYMONTHDAY ?? '')
-    .split(',')
-    .filter(Boolean)
-    .map(Number)
-    .filter((n) => Number.isInteger(n) && n !== 0 && Math.abs(n) <= 31);
-  return { freq, interval, until, count, byDay, byDayOrdinal, byMonthDay };
-}
-
-/** Every VEVENT in an iCal file. Anything unreadable is skipped, never guessed. */
-export function parseIcs(text: string): CalendarEvent[] {
-  const events: CalendarEvent[] = [];
-  let cur: Prop[] | null = null;
-  let depth = 0; // nested components inside a VEVENT (a VALARM) are ignored
-  for (const line of unfold(text)) {
-    if (!line) continue;
-    const upper = line.toUpperCase();
-    if (upper === 'BEGIN:VEVENT') {
-      cur = [];
-      depth = 0;
-      continue;
-    }
-    if (!cur) continue;
-    if (upper.startsWith('BEGIN:')) {
-      depth++;
-      continue;
-    }
-    if (upper.startsWith('END:') && depth > 0) {
-      depth--;
-      continue;
-    }
-    if (upper === 'END:VEVENT') {
-      const ev = toEvent(cur);
-      if (ev) events.push(ev);
-      cur = null;
-      continue;
-    }
-    if (depth === 0) {
-      const p = parseLine(line);
-      if (p) cur.push(p);
-    }
-  }
-  return events;
-}
-
-function toEvent(props: Prop[]): CalendarEvent | null {
-  const one = (name: string) => props.find((p) => p.name === name);
-  const text = (name: string) => {
-    const p = one(name);
-    return p ? unescapeText(p.value).trim() : '';
-  };
-  const startProp = one('DTSTART');
-  const title = text('SUMMARY').replace(/\s+/g, ' ');
-  if (!startProp || !title) return null;
-  const start = readStamp(startProp.value, startProp.params);
-  if (!start) return null;
-
-  // The end: DTEND, else DURATION, else none. All-day ends are exclusive.
-  let durationMinutes: number | null = null;
-  let allDayDays = 1;
-  const endProp = one('DTEND');
-  const end = endProp ? readStamp(endProp.value, endProp.params) : null;
-  if (start.minutes === null) {
-    if (end && end.minutes === null) allDayDays = Math.max(1, daysBetween(start.date, end.date));
-  } else if (end && end.minutes !== null) {
-    const d = daysBetween(start.date, end.date) * 1440 + end.minutes - start.minutes;
-    if (d > 0) durationMinutes = d;
-  } else {
-    const dur = one('DURATION');
-    const m = dur && /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(dur.value.trim());
-    if (m) {
-      const d = Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
-      if (d > 0) durationMinutes = d;
-    }
-  }
-
-  const rruleProp = one('RRULE');
-  const recurrence = rruleProp ? parseRrule(rruleProp.value) : null;
-  const exdates = new Set<IsoDay>();
-  for (const p of props.filter((q) => q.name === 'EXDATE')) {
-    for (const v of p.value.split(',')) {
-      const s = readStamp(v, p.params);
-      if (s) exdates.add(s.date);
-    }
-  }
-  return {
-    uid: text('UID') || `${start.date}-${title}`,
-    title,
-    location: text('LOCATION').replace(/\s+/g, ' '),
-    description: tidyDescription(text('DESCRIPTION')),
-    date: start.date,
-    startMinutes: start.minutes,
-    durationMinutes,
-    allDayDays,
-    recurrence,
-    unreadRule: rruleProp && !recurrence ? rruleProp.value : null,
-    exdates,
-    cancelled: text('STATUS').toUpperCase() === 'CANCELLED',
-    zone: start.zone,
-  };
-}
-
-/** The TZIDs a feed's events name, for the build log. */
-export function feedZones(events: CalendarEvent[]): string[] {
-  return [...new Set(events.map((e) => e.zone).filter((z) => z && z !== 'UTC'))];
-}
-
-/** Church Trac's cut: descriptions stop at about 250 characters. */
-export const SOURCE_CUT = 245;
-
-/**
- * A description tidied for the page: spaces and blank lines collapsed, and a
- * text Church Trac cut mid-sentence trimmed back to its last whole sentence
- * (or its last whole word and an ellipsis, when it has no full stop at all).
- */
-export function tidyDescription(raw: string): string {
-  const text = String(raw ?? '')
-    .split(/\n+/)
-    .map((l) => l.replace(/[ \t]+/g, ' ').trim())
-    .filter(Boolean)
-    .join('\n');
-  if (text.length < SOURCE_CUT || /[.!?)"'’”]$/.test(text)) return text;
-  const lastStop = Math.max(
-    ...['. ', '! ', '? ', '.\n', '!\n', '?\n'].map((s) => text.lastIndexOf(s)),
-  );
-  if (lastStop > 40) return text.slice(0, lastStop + 1).trim();
-  const lastSpace = text.lastIndexOf(' ');
-  return (lastSpace > 0 ? text.slice(0, lastSpace) : text).replace(/[,;:]$/, '') + '…';
 }
 
 // ── Calendar arithmetic ─────────────────────────────────────────────────────

@@ -16,19 +16,13 @@ import { churchDataNow } from '@/lib/church-feeds';
 
 /**
  * In a fixture build (CHURCH_DATA_FIXTURE=1, see church-feeds.ts) the events come from
- * tests/fixtures/church-calendar.ics; give the facts a stand-in feed address too, so the blocks
- * that offer "Add to your calendar" (the section library) have something to draw on the
- * /styleguide/sections/ wall and in its thumbnails. Never set on a real build.
+ * tests/fixtures/church-events.json, so the "Add to your calendar" blocks draw (they point at
+ * the site's own /events.ics). Never set on a real build.
  */
-const FIXTURE_ICAL = 'https://calendar.example.test/church.ics';
-
 export async function getChurchFacts(): Promise<ChurchFacts> {
   const facts = resolveChurchFacts(await getSiteSettings().catch(() => null));
   const fixture = (import.meta.env as Record<string, string | undefined>).CHURCH_DATA_FIXTURE;
   if (fixture === 'changes') return withFixtureChanges(facts);
-  if (fixture && fixture !== 'unavailable' && !facts.icalUrl) {
-    return { ...facts, icalUrl: FIXTURE_ICAL };
-  }
   return facts;
 }
 
@@ -40,7 +34,7 @@ export async function getChurchFacts(): Promise<ChurchFacts> {
  */
 function withFixtureChanges(facts: ChurchFacts): ChurchFacts {
   const sunday = thisSunday(facts, churchDataNow());
-  if (!sunday) return { ...facts, icalUrl: facts.icalUrl ?? FIXTURE_ICAL };
+  if (!sunday) return facts;
   const first = facts.serviceTimes.find((s) => s.dayIndex === 0);
   const last = [...facts.serviceTimes].reverse().find((s) => s.dayIndex === 0);
   const raw = [
@@ -76,7 +70,6 @@ function withFixtureChanges(facts: ChurchFacts): ChurchFacts {
   ];
   return {
     ...facts,
-    icalUrl: facts.icalUrl ?? FIXTURE_ICAL,
     timeChanges: [...facts.timeChanges, ...resolveTimeChanges(raw)],
   };
 }
