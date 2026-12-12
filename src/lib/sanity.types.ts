@@ -849,6 +849,8 @@ export type SiteSettings = {
   }>;
   phoneConfirmed?: boolean;
   phoneTakesTexts?: boolean;
+  pastorPhone?: string;
+  pastorPhoneLabel?: string;
   emailConfirmed?: boolean;
   liveStreamUrl?: string;
   officeHours?: string;
@@ -1958,7 +1960,7 @@ export type ScriptureSection = {
   _type: 'scriptureSection';
   verse?: string;
   reference?: string;
-  translation?: 'CSB' | 'KJV' | 'NKJV' | 'ESV' | 'NIV' | 'NASB';
+  translation?: 'LSB' | 'CSB' | 'KJV' | 'NKJV' | 'ESV' | 'NIV' | 'NASB';
 };
 
 export type TabsSection = {
@@ -2044,7 +2046,7 @@ export type BeliefsSection = {
     _type: 'belief';
     _key: string;
   }>;
-  translation?: 'CSB' | 'KJV' | 'NKJV' | 'ESV' | 'NIV' | 'NASB';
+  translation?: 'LSB' | 'CSB' | 'KJV' | 'NKJV' | 'ESV' | 'NIV' | 'NASB';
   linkFaithAndMessage?: boolean;
 };
 
@@ -3576,7 +3578,7 @@ export type SermonsPage = {
   heroEyebrow?: string;
   heroHeadline?: string;
   heroSubhead?: string;
-  bibleVersion?: 'KJV' | 'NKJV' | 'ESV' | 'CSB' | 'NASB' | 'NIV';
+  bibleVersion?: 'LSB' | 'KJV' | 'NKJV' | 'ESV' | 'CSB' | 'NASB' | 'NIV';
   podcastTitle?: string;
   podcastDescription?: string;
   podcastCategory?: 'Christianity' | 'Religion' | 'Spirituality';

@@ -134,6 +134,7 @@ const translationField = () =>
     description: 'The links open the verses on BibleGateway in this translation.',
     options: {
       list: [
+        { title: 'Legacy Standard Bible (LSB)', value: 'LSB' },
         { title: 'Christian Standard Bible (CSB)', value: 'CSB' },
         { title: 'King James Version (KJV)', value: 'KJV' },
         { title: 'New King James Version (NKJV)', value: 'NKJV' },
@@ -142,7 +143,7 @@ const translationField = () =>
         { title: 'New American Standard Bible (NASB)', value: 'NASB' },
       ],
     },
-    initialValue: 'CSB',
+    initialValue: 'LSB',
   });
 
 const FROM_FACTS =

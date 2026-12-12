@@ -358,6 +358,24 @@ export const churchFactsFields = [
     description:
       'Check if people can text the church phone. The site then says "Call or text" and adds a Text link on phones.',
   }),
+  // Pastor's own number (2026-12-12): a call-or-text line beside the church phone.
+  defineField({
+    name: 'pastorPhone',
+    title: "Pastor's phone (optional)",
+    type: 'string',
+    group: 'church',
+    description:
+      "The pastor's own number, shown as a call or text line beside the church phone. Leave empty to hide.",
+  }),
+  defineField({
+    name: 'pastorPhoneLabel',
+    title: "Pastor's phone label",
+    type: 'string',
+    group: 'church',
+    initialValue: 'Pastor Jacob',
+    description:
+      'Who the number reaches, shown as "Contact Pastor Jacob". Leave empty to use "Pastor Jacob".',
+  }),
   confirmedField('emailConfirmed', 'the email address (Identity & contact)'),
   defineField({
     name: 'liveStreamUrl',

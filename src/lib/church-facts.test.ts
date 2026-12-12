@@ -430,3 +430,23 @@ test('The short Sunday times name each gathering (re-audit 2026-10-26)', () => {
   );
   assert.equal(namedTimes([]), '');
 });
+
+test("the pastor's own number is always call or text, with a label that defaults", () => {
+  const f = resolveChurchFacts({
+    pastorPhone: '(513) 555-0142',
+    pastorPhoneLabel: ' Pastor Jacob ',
+  });
+  assert.deepEqual(f.pastorPhone, {
+    display: '(513) 555-0142',
+    tel: 'tel:+15135550142',
+    sms: 'sms:+15135550142',
+    label: 'Pastor Jacob',
+  });
+  assert.equal(
+    resolveChurchFacts({ pastorPhone: '513-555-0142' }).pastorPhone?.label,
+    'Pastor Jacob',
+  );
+  assert.equal(resolveChurchFacts({ pastorPhone: '  ' }).pastorPhone, null);
+  assert.equal(resolveChurchFacts({ pastorPhone: 'call me' }).pastorPhone, null);
+  assert.equal(resolveChurchFacts(null).pastorPhone, null, 'no number is ever invented');
+});

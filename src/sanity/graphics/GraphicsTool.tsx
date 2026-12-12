@@ -272,7 +272,7 @@ export function GraphicsTool() {
           { id: 'invite', label: 'This Sunday', content: inviteContent(facts, now, siteUrl) },
         ];
       case 'verse':
-        return [{ id: 'verse', label: 'Your verse', content: verseContent('', '', 'CSB') }];
+        return [{ id: 'verse', label: 'Your verse', content: verseContent('', '', 'LSB') }];
       case 'announcement':
         return [{ id: 'announcement', label: 'Your words', content: announcementContent(siteUrl) }];
       case 'time-change': {
@@ -756,7 +756,7 @@ export function GraphicsTool() {
                     </Field>
                     <Field
                       label="Translation"
-                      hint="Like CSB or KJV."
+                      hint="Like LSB or CSB."
                       value={content.translation ?? ''}
                       limit={8}
                     >

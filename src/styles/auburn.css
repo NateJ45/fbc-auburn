@@ -1951,6 +1951,23 @@ html.motion .sill.is-laid .sill-brick {
 .sf-bottom__dot {
   margin: 0 8px;
 }
+/* Small print under the bottom bar: the Legacy Standard Bible notice (2026-12-12). */
+.sf-bottom__scripture {
+  padding-bottom: 14px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #cdb8a8;
+}
+.sf-bottom__scripture p {
+  margin: 0;
+  max-width: 62rem;
+  overflow-wrap: anywhere;
+}
+.sf-bottom__scripture a {
+  color: #d5dae3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .sf-bottom__links {
   display: flex;
   flex-wrap: wrap;
