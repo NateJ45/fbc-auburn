@@ -34,7 +34,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Deployment + env vars + rebuild model                                                                    | `docs/agent/deployment.md`                                           |
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                | `docs/agent/studio-kit.md`                                           |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                              | `docs/agent/studio-shell.md`                                         |
-| Home rail cards for Messages and RSVPs (this site only)                                                  | `docs/agent/studio-home-cards.md`                                    |
+| Home rail cards: Messages, RSVPs, Waiting to publish, Due for a refresh (this site only)                 | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch     | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret           | `docs/agent/studio-people.md`                                        |
 | Logo and icon uploads, build-time share cards, popups (site-only)                                        | `docs/agent/studio-brand.md`                                         |
