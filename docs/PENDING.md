@@ -75,6 +75,13 @@ The Find your place cards have "Who it suits" and "When it meets" tick lists (`d
 chips"). No card is tagged in the dataset yet, so `/ministries/` shows no chip row. Once Jacob ticks a few cards and
 publishes, check the chips at 375 and 1280 on the live page (only the chips for tags in use appear).
 
+### 1zz4. The Studio's new sidebar: check it signed in (opened 2026-12-12)
+
+The rail and light top bar (`docs/agent/studio-shell.md`) were checked in the kit harness at 1400,
+1000, 899 and 375 wide. Two things need a real sign-in, after the deploy: open the phone menu (the three lines, top
+left, at 375) and confirm it lists the same groups and closes after a tap; and walk the rail as a Helper (staff view)
+to confirm only their tools show. Then delete this entry.
+
 ### 1zz3. Content-led design pass: pick a direction, then build it (opened 2026-12-12)
 
 Pastor Jacob's answers filled About, What we believe, Plan your visit and Ministries with real
