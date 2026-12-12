@@ -740,6 +740,7 @@ export type SiteSettings = {
       } & NavLink)
     | {
         label?: string;
+        intro?: string;
         links?: Array<
           {
             _key: string;
@@ -765,6 +766,13 @@ export type SiteSettings = {
     _type: 'footerColumn';
     _key: string;
   }>;
+  menuPhoto?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: 'image';
+  };
   headerCta?: {
     show?: boolean;
     label?: string;
@@ -947,6 +955,7 @@ export type CtaBlock = {
 export type NavLink = {
   _type: 'navLink';
   label?: string;
+  menuLine?: string;
   linkType?: 'internal' | 'external';
   internalPage?:
     | HomePageReference

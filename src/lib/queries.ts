@@ -292,7 +292,7 @@ export function sectionsProjection(field = 'pageBuilder'): string {
 // DEREFERENCED down to a type + slug. src/lib/nav-href.ts turns that into an
 // href. The field list is separate from the braces so it can also be spread
 // into a projection that adds children (navItems' dropdown groups).
-const NAV_LINK_FIELDS = `_key, _type, label, linkType, href, externalUrl,
+const NAV_LINK_FIELDS = `_key, _type, label, menuLine, linkType, href, externalUrl,
     "slug": internalPage->slug.current,
     "docType": internalPage->_type,
     "pageArchived": internalPage->archived`;
@@ -341,8 +341,10 @@ export const SITE_SETTINGS_PROJECTION = `{
     logo${IMAGE_PROJECTION},
     siteIcon${IMAGE_PROJECTION},
     // Optional editor-managed menus. Empty arrays mean "use the built-in defaults."
+    menuPhoto${IMAGE_PROJECTION},
     navItems[]{
       ${NAV_LINK_FIELDS},
+      intro,
       links[]${NAV_LINK_PROJECTION}
     },
     footerColumns[]{
