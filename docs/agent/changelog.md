@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: Requests._ Our own stand-in for Sanity's paid Comments, Tasks and approvals: a "Leave a to-do" action on content documents, "Ask to publish" in place of Publish for Helpers (the staff view), and a Requests tool (Open and Done, Assigned to me, Publish it, Decline). Stored in D1 (`migrations/0006_requests.sql`, not yet applied remotely), route `/api/studio/requests/`, `useOpenRequestCount()` for a sidebar badge. See `docs/agent/studio-requests.md`.
+
 _2026-12-12: the Studio sidebar says more._ Content shows how many changes are saved but not published, Messages shows how many form messages are still New, every sidebar item has a hover hint, a Recently edited group lists the last four documents changed, and a This Sunday card at the foot shows the coming Sunday's gatherings from Church facts (flagged Changed when that Sunday is different). The top bar names the open document after the list ("Pages / Ministries"). Auburn-only (`src/sanity/shell/`); detail in `docs/agent/studio-shell.md`.
 
 _2026-12-12: event times in lowercase._ The event page's reply form and the reply email now say "3:00 pm", as the rest of the site does, through a `mailSkin.when` hook (PORTS.md card 234).

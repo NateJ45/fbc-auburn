@@ -36,6 +36,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                              | `docs/agent/studio-shell.md`                                         |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch     | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret           | `docs/agent/studio-people.md`                                        |
+| Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                | `docs/agent/studio-requests.md`                                      |
 | Logo and icon uploads, build-time share cards, popups (site-only)                                        | `docs/agent/studio-brand.md`                                         |
 | Studio plan (who edits, weekly jobs, which surface)                                                      | `docs/agent/studio-plan.md`                                          |
 | Hidden pages, password pages (security note), Checkup link and heading checks                            | `docs/agent/private-pages.md`                                        |
