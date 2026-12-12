@@ -51,11 +51,11 @@ import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { HomeIcon } from '@sanity/icons/Home';
 import { ImagesIcon } from '@sanity/icons/Images';
+import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import { SearchIcon } from '@sanity/icons/Search';
 import { UsersIcon } from '@sanity/icons/Users';
 import { useStudioLink } from '../kit/shared';
-import { StudioWordmarkNavbar } from '../components/StudioLook';
 import { todayLine } from '../../lib/studio-home';
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
@@ -312,7 +312,7 @@ function FootLinks({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => vo
           </NavItem>
         );
       })}
-      <NavItem href={siteHome()} external Icon={HomeIcon}>
+      <NavItem href={siteHome()} external Icon={EarthGlobeIcon}>
         View the website
       </NavItem>
     </div>
@@ -438,7 +438,16 @@ export const auburnShell = definePlugin<ShellThemes>(() => {
 export function makeShellNavbar(light: RootTheme) {
   return function ShellNavbar(props: NavbarProps) {
     const wide = useWide();
-    if (!wide) return StudioWordmarkNavbar(props);
+    // Phones: the same light bar as wide screens, without the lead (no room).
+    // Sanity's own row keeps the menu button, mark, create, Drafts and search.
+    if (!wide)
+      return (
+        <ThemeProvider theme={light} scheme="light">
+          <div className="auburn-shell__bar auburn-shell__bar--phone">
+            <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+          </div>
+        </ThemeProvider>
+      );
     return (
       <ThemeProvider theme={light} scheme="light">
         <div className="auburn-shell__bar">
