@@ -275,7 +275,7 @@
   padding: 10px 34px 26px;
   border: 1px solid var(--border);
   border-radius: var(--hb-radius);
-  background: var(--card);
+  background: #f1e8de;
 }
 .hb-board > div {
   padding: 26px 28px 8px;
@@ -324,7 +324,7 @@
   padding: var(--pad-card);
   border: 1px solid var(--border);
   border-radius: var(--hb-radius);
-  background: var(--card);
+  background: #f1e8de;
   color: var(--hb-ink);
   text-decoration: none;
 }
@@ -400,7 +400,7 @@
   padding: clamp(20px, 3.5vw, 40px);
   border: 1px solid var(--border);
   border-radius: var(--hb-radius);
-  background: var(--card);
+  background: #f1e8de;
 }
 @media (width >= 64rem) {
   .hb-walk__panel {

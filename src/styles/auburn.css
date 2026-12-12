@@ -564,8 +564,9 @@ html[data-cards='soft'] .card-lift {
   background: var(--card);
 }
 
-/* The one card ground is soft cream, not white (2026-12-12). */
-:root {
+/* The one card ground is soft cream, not white (2026-12-12). Not over .dark: the forced-dark
+   test suites keep their own dark card. */
+:root:not(.dark) {
   --card: #f1e8de;
 }
 
