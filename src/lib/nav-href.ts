@@ -37,6 +37,7 @@ export interface RawNavLink {
   _type?: string | null;
   _key?: string | null;
   label?: string | null;
+  menuLine?: string | null;
   linkType?: string | null;
   /** Hand-typed address (legacy, still authoritative when set). */
   href?: string | null;
@@ -54,6 +55,8 @@ export interface RawNavLink {
 export interface ResolvedNavLink {
   label: string;
   href: string;
+  /** The short line under the link in the header menu panel, when one is written. */
+  menuLine?: string;
 }
 
 /**
@@ -106,7 +109,8 @@ export function resolveNavLinks(links?: (RawNavLink | null)[] | null): ResolvedN
     const label = link?.label;
     const href = navHref(link);
     if (!label || !href) continue;
-    out.push({ label, href });
+    const menuLine = link?.menuLine?.trim();
+    out.push(menuLine ? { label, href, menuLine } : { label, href });
   }
   return out;
 }

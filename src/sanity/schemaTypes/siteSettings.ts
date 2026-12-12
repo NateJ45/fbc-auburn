@@ -101,6 +101,13 @@ export const siteSettings = defineType({
               validation: (Rule) => Rule.required(),
             }),
             defineField({
+              name: 'intro',
+              title: 'Line under the heading',
+              type: 'string',
+              description: 'One short line at the left of the open menu on a computer. Optional.',
+              validation: (Rule) => Rule.max(80).warning('Keep it to one short line.'),
+            }),
+            defineField({
               name: 'links',
               title: 'Menu links',
               type: 'array',
@@ -195,6 +202,15 @@ export const siteSettings = defineType({
     // Everything is optional: an empty label keeps the built-in
     // "Plan your visit" pointing at the Plan your visit page, and turning it off removes the
     // button everywhere.
+    defineField({
+      name: 'menuPhoto',
+      title: 'Menu photo',
+      type: 'image',
+      group: 'navigation',
+      description:
+        'The picture on the Plan your visit card inside the header menu on a computer. A wide photo of the building or the people works best.',
+      options: { hotspot: true },
+    }),
     defineField({
       name: 'headerCta',
       title: 'Header button',

@@ -1,22 +1,20 @@
 ---
 // Foundation, edit with care
-// Site header. Two structural rows on desktop, one on mobile:
+// Site header. One row under the accent stripe:
 //   ┌─────────────────────────────────────── 4px accent stripe
-//   │ ─────────────────────────────────────── utility row (desktop-only, every page)
-//   │                    Watch live · Events · Give · phone
-//   ├─────────────────────────────────────── main row
-//   │   [logo]                  [nav]  │  [Plan your visit CTA]
+//   │   [logo]                  [nav]  │  [Give] [Plan your visit]
 //   └───────────────────────────────────────
-// On mobile the utility row is hidden (its info lives in the redesigned
-// MobileNav drawer) and the main row centers the logo with the hamburger
-// pinned absolute to the right.
+// On a wide screen each menu group opens a full-width brown panel: the group's name and line, its
+// links with a few words each, and one featured Plan your visit card (content-led design,
+// 2026-12-12; it replaced the thin utility row, whose Watch live and phone moved into the panels).
+// On mobile the main row centers the logo with the hamburger pinned absolute to the right.
 //
 // siteSettings is optional. Defaults render cleanly so the header works
 // even before Sanity content is wired up.
 //
 // FBC Auburn, board E (2026-10-17). The lockup is 84px tall from 1280px, 64px below that and on the
 // compact bar once the page scrolls (data-scrolled; CSS in src/styles/auburn.css). Since Auburn
-// classic (2026-12-02) every page, Home included, has the utility row. The bar hides on a scroll
+// classic (2026-12-02) the bar hides on a scroll
 // down and returns on a scroll up (BaseLayout.astro), on Home too below 64rem since 2026-12-06; once
 // scrolled it is frosted white (auburn.css). Since the photo hero (2026-10-23) Home has
 // no big lockup of its own, so the header renders data-past from the start and shows the logo, as on
@@ -25,7 +23,6 @@
 
 import { getImage } from 'astro:assets';
 import { site } from '@/data/site';
-import { Phone } from 'lucide-react';
 import { resolveSocialLinks } from '@/lib/social-links';
 import MobileNav from './MobileNav.astro';
 import { ChevronDown, HandHeart } from 'lucide-react';
@@ -65,6 +62,7 @@ interface Props {
         socialFacebook?: string;
         socialLinks?: { platform?: string; url?: string; label?: string }[] | null;
         availabilityStatus?: string;
+        menuPhoto?: { asset?: { _ref?: string; _id?: string } | null } | null;
       })
     | null;
 }
@@ -94,6 +92,11 @@ const logoSrcset = logo
 const menuLogoSrc = logo ? urlFor(logo).width(560).quality(80).auto('format').url() : undefined;
 // Home's small mark (below 1280px): Site settings' square icon when set, else the brand kit's.
 const icon = chrome.icon;
+// The photo on the menu panels' featured card (Site settings > Navigation), gable-topped by CSS.
+const menuPhoto = siteSettings?.menuPhoto?.asset ? siteSettings.menuPhoto : null;
+const menuPhotoSrc = menuPhoto
+  ? urlFor(menuPhoto).width(600).height(375).fit('crop').quality(75).auto('format').url()
+  : undefined;
 const markSrc = icon
   ? urlFor(icon).width(128).height(128).fit('crop').auto('format').url()
   : markAsset.src;
@@ -126,7 +129,7 @@ const mobileNavSettings = siteSettings
   : null;
 
 // Core nav structure. Flat items render as plain anchor links; dropdown
-// items render as native <details>/<summary> disclosure groups on desktop
+// items render as native <details>/<summary> disclosure groups (menu panels) on desktop
 // (server-rendered, see the nav markup below) and as indented expandable
 // groups in MobileNav.
 //
@@ -200,6 +203,23 @@ const liveSettings = watchLive(allFacts);
 const menuWatch = liveSettings
   ? { href: liveSettings.href, label: watchLabel(liveSettings.via) }
   : undefined;
+// The two one-tap things the old utility row carried, added to the panel they belong in: Watch
+// live beside Sermons, and the phone (once confirmed) beside Contact.
+function panelExtras(items: { href: string }[]) {
+  const extras: { href: string; label: string; line: string; external?: boolean }[] = [];
+  if (liveSettings && items.some((i) => i.href === '/sermons/')) {
+    extras.push({
+      href: liveSettings.href,
+      label: 'Watch live',
+      line: menuWatch?.label ?? '',
+      external: true,
+    });
+  }
+  if (phone && items.some((i) => i.href === '/contact/')) {
+    extras.push({ href: telHref(phone), label: 'Call the church', line: phone });
+  }
+  return extras;
+}
 function isActive(href: string) {
   if (href === '/') return pathname === '/';
   return pathname.startsWith(href.endsWith('/') ? href : `${href}/`);
@@ -220,46 +240,9 @@ function isGroupActive(items: { href: string }[]) {
       mobile menu drawer. Visible on every viewport. */}
   <div class="site-header__stripe h-1 bg-primary" aria-hidden="true"></div>
 
-  {/* Utility row (Auburn classic, 2026-12-02): a thin line above the bar on every page, Home
-      included, carrying the four things people come back for: Watch live (the live stream), Events, Give and the
-      phone. Desktop only (lg up); phones find all four in the menu. It folds away once the page
-      scrolls, so the compact bar stays one row (src/styles/auburn.css). The phone shows only once
-      Church facts mark it confirmed, as everywhere else. */}
-  <div class="site-header__eyebrow hidden lg:block">
-    <nav
-      class="site-header__utility mx-auto flex max-w-content items-center justify-end px-l"
-      aria-label="Quick links"
-    >
-      {/* Where Sunday streams (Church facts > Live stream link, as the menu's watch row), else the
-          Sermons page; /watch/ itself is a redirect to /sermons/. */}
-      {liveSettings ? (
-        <a href={liveSettings.href} target="_blank" rel="noopener noreferrer">
-          Watch live
-        </a>
-      ) : (
-        <a href="/sermons/" aria-current={isActive('/sermons/') ? 'page' : undefined}>
-          Watch live
-        </a>
-      )}
-      <a href="/events/" aria-current={isActive('/events/') ? 'page' : undefined}>
-        Events
-      </a>
-      <a href={giveLink} aria-current={isActive(GIVE_PATH) ? 'page' : undefined}>
-        Give
-      </a>
-      {phone && (
-        <a href={telHref(phone)}>
-          <Phone size={13} aria-hidden="true" />
-          {phone}
-        </a>
-      )}
-    </nav>
-  </div>
-
   {/* Main nav row. Mobile (and tablet) center the logo; desktop ≥1024 px
-      justifies logo left, nav+CTA grouped right. Breakpoint matches the
-      eyebrow strip above — at viewports between md and lg the desktop
-      layout would squish, so mobile-style header stays in use. */}
+      justifies logo left, nav+CTA grouped right. At viewports between md and lg the desktop
+      layout would squish, so the mobile-style header stays in use. */}
   <div class="site-header__row relative mx-auto flex max-w-content items-center justify-center border-b border-border px-l py-m lg:justify-between">
     {/* Mobile-only availability pill, mirroring the hamburger menu's
         absolute-right placement. Gives mobile visitors an at-a-glance trust
@@ -425,7 +408,7 @@ function isGroupActive(items: { href: string }[]) {
               {item.label}
             </a>
           ) : (
-            <details class="site-nav__group relative">
+            <details class="site-nav__group">
               {/* <summary> is the disclosure toggle. It carries .nav-underline
                   so it gets the same bronze underline as flat links, and
                   aria-current="page" (which locks the underline wide) when one
@@ -450,24 +433,59 @@ function isGroupActive(items: { href: string }[]) {
                 />
               </summary>
 
-              {/* Menu panel. Absolutely positioned under the summary so it
-                  doesn't shift layout. Uses popover tokens to match the mobile
-                  drawer + shadcn dropdowns, and the bronze ring + shadow of the
-                  card rhythm. */}
-              <div class="site-nav__menu absolute top-full left-0 z-50 mt-2 min-w-[200px] rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10">
-                {item.items.map((sub) => (
-                  <a
-                    href={sub.href}
-                    class:list={[
-                      'block rounded-md px-2.5 py-1.5 text-sm transition-colors',
-                      'outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground',
-                      isActive(sub.href) ? 'font-semibold text-link' : 'text-foreground',
-                    ]}
-                    aria-current={isActive(sub.href) ? 'page' : undefined}
-                  >
-                    {sub.label}
-                  </a>
-                ))}
+              {/* The menu panel: a full-width brown sheet under the bar (auburn.css, "Menu
+                  panels"). Server-rendered with everything in it (repo rule 4). */}
+              <div class="site-nav__menu nav-panel">
+                <div
+                  class:list={[
+                    'nav-panel__in mx-auto max-w-content px-l',
+                    !headerCta.show && 'nav-panel__in--plain',
+                  ]}
+                >
+                  <div class="nav-panel__lead">
+                    <p class="nav-panel__title">{item.label}</p>
+                    {item.intro && <p class="nav-panel__intro">{item.intro}</p>}
+                  </div>
+                  <ul class="nav-panel__links">
+                    {item.items.map((sub) => (
+                      <li>
+                        <a href={sub.href} aria-current={isActive(sub.href) ? 'page' : undefined}>
+                          <b>{sub.label}</b>
+                          {sub.menuLine && <span>{sub.menuLine}</span>}
+                        </a>
+                      </li>
+                    ))}
+                    {panelExtras(item.items).map((extra) => (
+                      <li>
+                        <a
+                          href={extra.href}
+                          target={extra.external ? '_blank' : undefined}
+                          rel={extra.external ? 'noopener noreferrer' : undefined}
+                        >
+                          <b>{extra.label}</b>
+                          {extra.line && <span>{extra.line}</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {headerCta.show && (
+                    <a href={headerCta.href} class="nav-panel__feat">
+                      {menuPhotoSrc && (
+                        <img
+                          src={menuPhotoSrc}
+                          width={600}
+                          height={375}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <b>{headerCta.label}</b>
+                      {menuSunday && <span>{menuSunday.times}</span>}
+                      {menuSunday?.street && <span>{menuSunday.street}</span>}
+                    </a>
+                  )}
+                </div>
               </div>
             </details>
           ),
