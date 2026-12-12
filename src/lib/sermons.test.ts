@@ -27,6 +27,7 @@ import {
   seriesUsesPreview,
   sortSeries,
   sortSermons,
+  watchIsStale,
   watchSermon,
   youtubeId,
   type DownloadDoc,
@@ -167,6 +168,10 @@ describe('sermons', () => {
     const future = watchSermon(sermon({ date: '2026-10-25' }), WED);
     assert.deepEqual(future, { fresh: null, latest: null });
     assert.deepEqual(watchSermon(null, WED), { fresh: null, latest: null });
+    // Home drops the card once its message is over three weeks old; no date is never stale.
+    assert.equal(watchIsStale('2026-10-11', WED), false);
+    assert.equal(watchIsStale('2026-08-01', WED), true);
+    assert.equal(watchIsStale(null, WED), false);
     assert.deepEqual(watchSermon(sermon({ slug: null }), WED), { fresh: null, latest: null });
   });
 });

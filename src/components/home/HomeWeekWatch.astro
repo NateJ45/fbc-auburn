@@ -20,14 +20,14 @@ import { exampleSrc, shotFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { getChurchFacts } from '@/lib/church-data';
 import { monthDay, thisWeek, weeklyRhythm } from '@/lib/church-facts';
-import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
+import { churchDataNow, loadChurchEvents, loadLatestVideo } from '@/lib/church-feeds';
 import { ctaHref } from '@/lib/church-cta-href';
 import type {
   ProjectedThisWeekSection,
   ProjectedWatchSection,
   SanityImageObject,
 } from '@/lib/pageBuilder.types';
-import { sermonHref, sermonVideo, watchSermon } from '@/lib/sermons';
+import { sermonHref, sermonVideo, watchIsStale, watchSermon } from '@/lib/sermons';
 import { fixtureNewestSermon } from '@/lib/collection-queries';
 
 interface Props {
@@ -124,133 +124,143 @@ const cardSub = sermon
     ? [lm?.passage, lmDate].filter(Boolean).join(' · ')
     : watch?.body;
 const CardTag = cardHref ? 'a' : 'div';
+// A stale card steps aside (2026-12-12): when the newest thing the card can name (the YouTube
+// replay, else the hand-typed message, else the newest sermon) is over three weeks old, the
+// public page drops the Watch column, and the whole band when This week is not beside it. The
+// draft preview keeps it, so an editor never wonders where the block went.
+const replay = watch && !sermonNow ? await loadLatestVideo(facts) : null;
+const namedDate = sermonNow ? null : (replay?.date ?? (fresh ? lm?.date : sermon?.date));
+const inPreview = Astro.url.pathname.startsWith('/preview');
+const showWatch = Boolean(watch) && (inPreview || !watchIsStale(namedDate, now));
 ---
 
-<section class="hb-band hb-weekband" aria-labelledby={headingId}>
-  <div class="hb-wrap">
-    <div class="hb-pair">
-      {week && (
-        <div>
-          <h2 id={headingId}>{weekHeading}</h2>
-          {week.intro && <p class="hb-week-foot">{week.intro}</p>}
-          {rhythm.length > 0 && (
-            <ul class="hb-rhythm hb-num">
-              {rhythm.map((r) => (
-                <li>
-                  <strong>Every {r.day}</strong> · {r.time} · {r.what}
+{(week || showWatch) && (
+  <section class="hb-band hb-weekband" aria-labelledby={headingId}>
+    <div class="hb-wrap">
+      <div class="hb-pair">
+        {week && (
+          <div>
+            <h2 id={headingId}>{weekHeading}</h2>
+            {week.intro && <p class="hb-week-foot">{week.intro}</p>}
+            {rhythm.length > 0 && (
+              <ul class="hb-rhythm hb-num">
+                {rhythm.map((r) => (
+                  <li>
+                    <strong>Every {r.day}</strong> · {r.time} · {r.what}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ul class="hb-week hb-num" hidden={rows.length === 0}>
+              {rows.map((r) => (
+                <li class:list={[r.cancelled && 'is-cancelled']}>
+                  <time class="hb-week__day" datetime={r.date}>
+                    {Number(r.date.slice(8, 10))}
+                  </time>
+                  <p>
+                    <strong>{r.when}</strong>
+                    {r.cancelled && <span class="hb-week__cancelled">Cancelled</span>}
+                    <br />
+                    <span class="hb-week__what">
+                      {r.what} · {r.time}
+                      {r.where && `, ${r.where}`}
+                    </span>
+                    {r.note && !r.cancelled && <span class="hb-week__note">{r.note}</span>}
+                  </p>
                 </li>
               ))}
             </ul>
-          )}
-          <ul class="hb-week hb-num" hidden={rows.length === 0}>
-            {rows.map((r) => (
-              <li class:list={[r.cancelled && 'is-cancelled']}>
-                <time class="hb-week__day" datetime={r.date}>
-                  {Number(r.date.slice(8, 10))}
-                </time>
-                <p>
-                  <strong>{r.when}</strong>
-                  {r.cancelled && <span class="hb-week__cancelled">Cancelled</span>}
-                  <br />
-                  <span class="hb-week__what">
-                    {r.what} · {r.time}
-                    {r.where && `, ${r.where}`}
-                  </span>
-                  {r.note && !r.cancelled && <span class="hb-week__note">{r.note}</span>}
-                </p>
-              </li>
-            ))}
-          </ul>
-          {(anyUnconfirmed || facts.calendarPageUrl || more > 0) && (
-            <p class="hb-week-foot">
-              {anyUnconfirmed && <span data-unconfirmed>Times to confirm. </span>}
-              {more > 0 && `And ${more} more this week. `}
-              {facts.calendarPageUrl && (
-                <a href={facts.calendarPageUrl} rel="noopener" target="_blank">
-                  Full calendar<span class="sr-only"> (opens Church Trac in a new tab)</span>
-                </a>
-              )}
-            </p>
-          )}
-        </div>
-      )}
-      {watch && (
-        <div>
-          <h2 id={week ? undefined : headingId}>{watchHeading}</h2>
-          <LastSunday showChannelLink={false} fallbackOnly={Boolean(sermonNow)}>
-            <CardTag
-              slot="fallback"
-              class:list={['hb-watch', cardHref && 'hb-lift']}
-              href={cardHref}
-              data-live-link={cardHref && facts.liveUrl ? facts.liveUrl : undefined}
-            >
-              {posterShot && (
-                <>
-                  {posterShot.video ? (
-                    <video
-                      class="hb-watch__video"
-                      src={exampleSrc(posterShot.video.file, 'mp4')}
-                      poster={exampleSrc(`${posterShot.video.file}-poster`)}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      aria-hidden="true"
-                      data-shot-video
-                    />
-                  ) : (
-                    posterShot.example && (
-                      <img src={exampleSrc(posterShot.example.file)} alt="" loading="lazy" />
-                    )
-                  )}
-                  <span class="hb-watch__shot">
-                    <ShotRequest shot={posterShot} variant="tag" />
-                  </span>
-                </>
-              )}
-              {poster?.asset && !posterShot && (
-                <SanityImage
-                  source={poster as never}
-                  width={900}
-                  sizes="(max-width: 960px) 100vw, 50vw"
-                  alt=""
-                  quality={65}
-                />
-              )}
-              {sermonThumb && (
-                <img
-                  src={sermonThumb}
-                  alt=""
-                  width="480"
-                  height="360"
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                />
-              )}
-              <span class="hb-watch__text">
-                <span class="hb-watch__play" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24">
-                    <path d="M8 5.5v13l11-6.5z" fill="#8E3519" />
-                  </svg>
-                </span>
-                <span>
-                  {facts.liveUrl && (
-                    <span class="hb-watch__live" data-live-show hidden>
-                      Live now
+            {(anyUnconfirmed || facts.calendarPageUrl || more > 0) && (
+              <p class="hb-week-foot">
+                {anyUnconfirmed && <span data-unconfirmed>Times to confirm. </span>}
+                {more > 0 && `And ${more} more this week. `}
+                {facts.calendarPageUrl && (
+                  <a href={facts.calendarPageUrl} rel="noopener" target="_blank">
+                    Full calendar<span class="sr-only"> (opens Church Trac in a new tab)</span>
+                  </a>
+                )}
+              </p>
+            )}
+          </div>
+        )}
+        {watch && showWatch && (
+          <div>
+            <h2 id={week ? undefined : headingId}>{watchHeading}</h2>
+            <LastSunday showChannelLink={false} fallbackOnly={Boolean(sermonNow)}>
+              <CardTag
+                slot="fallback"
+                class:list={['hb-watch', cardHref && 'hb-lift']}
+                href={cardHref}
+                data-live-link={cardHref && facts.liveUrl ? facts.liveUrl : undefined}
+              >
+                {posterShot && (
+                  <>
+                    {posterShot.video ? (
+                      <video
+                        class="hb-watch__video"
+                        src={exampleSrc(posterShot.video.file, 'mp4')}
+                        poster={exampleSrc(`${posterShot.video.file}-poster`)}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-hidden="true"
+                        data-shot-video
+                      />
+                    ) : (
+                      posterShot.example && (
+                        <img src={exampleSrc(posterShot.example.file)} alt="" loading="lazy" />
+                      )
+                    )}
+                    <span class="hb-watch__shot">
+                      <ShotRequest shot={posterShot} variant="tag" />
                     </span>
-                  )}
-                  <strong class="hb-watch__title">{cardTitle}</strong>
-                  {cardSub && <span class="hb-watch__sub">{cardSub}</span>}
+                  </>
+                )}
+                {poster?.asset && !posterShot && (
+                  <SanityImage
+                    source={poster as never}
+                    width={900}
+                    sizes="(max-width: 960px) 100vw, 50vw"
+                    alt=""
+                    quality={65}
+                  />
+                )}
+                {sermonThumb && (
+                  <img
+                    src={sermonThumb}
+                    alt=""
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                  />
+                )}
+                <span class="hb-watch__text">
+                  <span class="hb-watch__play" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24">
+                      <path d="M8 5.5v13l11-6.5z" fill="#8E3519" />
+                    </svg>
+                  </span>
+                  <span>
+                    {facts.liveUrl && (
+                      <span class="hb-watch__live" data-live-show hidden>
+                        Live now
+                      </span>
+                    )}
+                    <strong class="hb-watch__title">{cardTitle}</strong>
+                    {cardSub && <span class="hb-watch__sub">{cardSub}</span>}
+                  </span>
                 </span>
-              </span>
-            </CardTag>
-          </LastSunday>
-        </div>
-      )}
+              </CardTag>
+            </LastSunday>
+          </div>
+        )}
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+)}
 
 <style>
   .hb-week {
