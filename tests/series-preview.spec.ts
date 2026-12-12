@@ -49,6 +49,15 @@ test.describe('series list with a preview', () => {
         };
         return [box(el), box(el.querySelector('.c-slist__panel')!)];
       });
+    // The header shrinks a moment after a scroll, which moves everything under it: measure only
+    // once two readings agree.
+    await expect
+      .poll(async () => {
+        const first = JSON.stringify(await measure());
+        await page.waitForTimeout(250);
+        return first === JSON.stringify(await measure());
+      })
+      .toBe(true);
     const before = await measure();
     await rows.nth(2).hover();
     await expect(activeArt(page)).toHaveCount(1);
