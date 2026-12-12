@@ -29,7 +29,9 @@ import BrandKit from './components/BrandKit';
 import { DownloadsIntro, PeopleIntro, SermonsIntro } from './components/CollectionIntro';
 import { staffDesk } from './kit/shared';
 import { trashListItem } from './kit/trash';
-import { brandIcon, typeIcon, type BrandIcon } from './brandIcons';
+import { type BrandIcon } from './brandIcons';
+// List-row icons are line icons, matching the sidebar (Auburn's shell).
+import { deskBrandIcon as brandIcon, deskTypeIcon as typeIcon } from './shell/deskIcons';
 import { emptyAwareList } from './kit/emptyList';
 import { STAFF_TYPE, WEEK_TYPE } from '../lib/studio-kit';
 import { tableListItem } from './workflow';
