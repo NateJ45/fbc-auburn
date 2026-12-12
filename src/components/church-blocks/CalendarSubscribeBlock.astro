@@ -1,10 +1,12 @@
 ---
 // Safe to edit by hand
 // "Add our calendar to your phone": the subscribe buttons on their own, with a heading and a line.
-// Renders nothing until Site settings > Church Trac has a calendar feed.
+// Renders nothing until there is a calendar: an event typed in the Studio (/events.ics).
 import ChurchBand from './ChurchBand.astro';
 import SubscribeButtons from './SubscribeButtons.astro';
-import { getChurchFacts } from '@/lib/church-data';
+import { loadChurchEvents } from '@/lib/church-feeds';
+import { subscribeFeedUrl } from '@/lib/sanity-events';
+import { site } from '@/data/site';
 import type { ProjectedCalendarSubscribeSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -13,7 +15,7 @@ interface Props {
   headingId: string;
 }
 const { block, surface, headingId } = Astro.props;
-const { icalUrl } = await getChurchFacts();
+const icalUrl = subscribeFeedUrl(await loadChurchEvents(), site.url);
 ---
 
 {icalUrl && (

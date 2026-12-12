@@ -33,10 +33,9 @@ export const eventsConfig: EventsConfig = {
     // A calendar file, from any host: the Sunday file and the calendar's own files.
     { path: /\.ics$/, event: 'calendar_add', describe: 'calendar files' },
 
-    // Giving: the site's own Give page, and the Church Trac giving link that the Give menu item
-    // swaps to once Site settings > Church Trac > Online giving link is set. The Church Trac
-    // rule is a guess at the shape of that address; check it against the real link at launch
-    // and add its host here if it is not churchtrac.com (docs/agent/analytics.md).
+    // Giving: the site's own Give page, and the church's Tithely giving form (2026-12-12), which
+    // the Give menu item swaps to once the online giving link is set. Every Tithely address is a
+    // giving one, so the rule matches the host alone (docs/agent/analytics.md).
     {
       own: true,
       path: /^\/give(\/|$)/,
@@ -44,10 +43,9 @@ export const eventsConfig: EventsConfig = {
       params: { destination: 'give_page' },
     },
     {
-      host: 'churchtrac.com',
-      path: /giv|donat|tith|offering/,
+      host: ['tithe.ly', 'tithely.com'],
       event: 'give_click',
-      params: { destination: 'church_trac' },
+      params: { destination: 'tithely' },
     },
 
     // A sermon video kept on Facebook (the Sermon page offers "Watch on Facebook") is a watch,

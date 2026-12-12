@@ -57,6 +57,16 @@ const SINGLETON_TYPES = [
 
 const ORDERABLE_TYPES = [] as const;
 
+// scaffold: events
+// An event is still on while it starts or ends ahead of now, or repeats with no last date (or a
+// last date still to come). A Studio list filter, so the editor's own clock decides.
+const EVENT_STILL_ON = [
+  'start >= now()',
+  '(defined(end) && end >= now())',
+  '(defined(repeats) && repeats != "none" && (!defined(endsOn) || dateTime(endsOn + "T23:59:59Z") >= now()))',
+].join(' || ');
+// scaffold:end
+
 const HIDDEN_FROM_DEFAULT = new Set<string>([
   ...SINGLETON_TYPES,
   // FBC Auburn (2026-10-18): the starter's business details (service areas,
@@ -76,6 +86,7 @@ const HIDDEN_FROM_DEFAULT = new Set<string>([
   'person',
   'personGroup',
   'download',
+  'event', // scaffold: events
   'page', // custom pages, placed explicitly under "Pages"
   'privatePage', // private pages (card 122), placed explicitly under "Pages"
   'sectionPreset', // saved sections, placed explicitly under "Pages"
@@ -341,6 +352,47 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
         ),
 
       S.divider(),
+
+      // scaffold: events
+      // Events (2026-12-12, schemaTypes/event.ts): the church calendar, typed here since Church
+      // Trac went. "Coming up" holds anything with a date still ahead (a repeating event until
+      // its last date); "Past" keeps the rest out of the way. Soonest first, as a calendar reads.
+      S.listItem()
+        .id('events')
+        .title('Events')
+        .icon(typeIcon('event'))
+        .child(
+          S.list()
+            .id('events-lists')
+            .title('Events')
+            .items([
+              emptyAwareList(S, context, {
+                id: 'event',
+                type: 'event',
+                title: 'Coming up',
+                icon: typeIcon('event'),
+                explain:
+                  'Everything happening at the church, like a picnic, a Bible study or VBS. Each one shows on the Events page, in This week on the home page, and gets a page of its own.',
+                createLabel: 'Add an event',
+                list: (S) =>
+                  S.documentTypeList('event')
+                    .title('Coming up, soonest first')
+                    .filter(`_type == "event" && (${EVENT_STILL_ON})`)
+                    .defaultOrdering([{ field: 'start', direction: 'asc' }]),
+              }),
+              S.listItem()
+                .id('events-past')
+                .title('Past events')
+                .icon(typeIcon('event'))
+                .child(
+                  S.documentTypeList('event')
+                    .title('Past events, latest first')
+                    .filter(`_type == "event" && !(${EVENT_STILL_ON})`)
+                    .defaultOrdering([{ field: 'start', direction: 'desc' }]),
+                ),
+            ]),
+        ),
+      // scaffold:end
 
       // The collections (FBC Auburn, 2026-10-18): three headings the pastor keeps himself, each
       // opening on a friendly front door (components/CollectionIntro.tsx) that says what the

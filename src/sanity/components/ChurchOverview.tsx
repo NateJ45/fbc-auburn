@@ -165,7 +165,7 @@ export default function ChurchOverview() {
 
               <Row label="Also connected">
                 <Text size={2}>
-                  YouTube channel: {facts.hasYoutube ? 'yes' : 'not yet'}. Church Trac calendar:{' '}
+                  YouTube channel: {facts.hasYoutube ? 'yes' : 'not yet'}. Outside calendar feed:{' '}
                   {facts.hasCalendar ? 'yes' : 'not yet'}.
                   {facts.foundedYear ? ` Founded ${facts.foundedYear}.` : ''}
                 </Text>

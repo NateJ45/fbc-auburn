@@ -28,6 +28,17 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zz5. Events: the church's first five events (opened 2026-12-12)
+
+**Blocker: Pastor Jacob sends them.** The calendar lives in the Studio
+(`docs/agent/events.md`): the `event` type, `/events/<slug>/`, `/events.ics`, the Events list and the
+"Add an event" quick job. The scope promises his first five events entered for him. When he sends them (name,
+day and time, place, a line, whether it repeats, whether it takes sign-ups): write them with a backup-then-write
+script under `scripts/content/` (dry run first, `--apply` with `NCS_PRODUCTION_WRITE=yes`), refresh
+`ci/sanity-snapshot.ndjson.gz`, and check the Events page, This week and an event page on the review address.
+Sign-up forms take replies once the database and email are wired (1h). Also an Auburn-only fork: the starter has
+no events collection; write a port card only if another family site wants one.
+
 ### 1zt4b. Pastoral care's "What do you need?" panel: the church confirms it (opened 2026-12-06)
 
 UX PR D added a panel of jump links over Pastoral care's "When life happens" cards (`src/lib/card-choosers.ts`,
@@ -779,8 +790,6 @@ edit in Site settings > Church facts, then a publish.
   live page. Then add the Worker secret `YOUTUBE_API_KEY` so Live now follows the real stream
   rather than the clock (`docs/agent/church-data.md` says how). If the public feed proves flaky,
   port First Baptist Muncie's Data API reader (`youtube-feed-api.ts`, same key).
-- The Church Trac calendar's iCal link (Calendar > Share), which fills This week with events and
-  adds the "Full calendar" link.
 - Set Identity > business type to Church when the Studio kit allows it; the JSON-LD still says
   `LocalBusiness` with the starter's `priceRange`.
 

@@ -1,0 +1,203 @@
+---
+// scaffold-file: events
+// Safe to edit by hand
+// /events/<slug>/: one event typed in the Studio (2026-12-12, docs/agent/events.md). The page head
+// names it (with its sign-up button when it has one), then the when and where in the Event details
+// look (EventDetailsBlock: the next dates on the navy card, the place, "Add to my calendar",
+// Directions), anything more the pastor wrote, and the sign-up form.
+//
+// Worked out at build time (rule 15): the dates come from the same calendar code the Events page
+// uses (src/lib/sanity-events.ts), so a repeating event shows its next six. A one-off that has
+// finished stops building its page; the daily rebuild (deploy.yml) keeps that within a day. A
+// cancelled event keeps its page, every date marked "Cancelled", and offers no sign-up.
+// The block stylesheets the page-builder wrappers (BuilderBlock, ChurchBlock) import; this page
+// draws two of those blocks directly, so it brings their styles itself.
+import '@/styles/church-blocks.css';
+import '@/styles/builder-blocks.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BoardPageHead from '@/components/home/BoardPageHead.astro';
+import BoardRule from '@/components/home/BoardRule.astro';
+import EventDetailsBlock from '@/components/builder-blocks/EventDetailsBlock.astro';
+import RsvpBlock from '@/components/church-blocks/RsvpBlock.astro';
+import PortableTextStatic from '@/components/PortableTextStatic.astro';
+import { sanityFetch, urlFor } from '@/lib/sanity';
+import { getSiteSettings, IMAGE_PROJECTION } from '@/lib/queries';
+import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
+import { breadcrumbSchema } from '@/lib/schemas';
+import {
+  hasUpcoming,
+  toCalendarEvent,
+  upcomingDates,
+  type SanityEventDoc,
+} from '@/lib/sanity-events';
+import { site } from '@/data/site';
+import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
+import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
+import type { ProjectedImage } from '@/lib/pageBuilder.types';
+
+interface EventPage extends SanityEventDoc {
+  image?: ProjectedImage | null;
+  body?: Parameters<typeof PortableTextStatic>[0]['value'];
+  signup?: 'none' | 'form' | 'link' | null;
+  signupUrl?: string | null;
+  section?: ProjectedRsvpSection[] | null;
+}
+
+const PAGE_QUERY = `*[_type == "event" && slug.current == $slug && !(_id in path("drafts.**"))][0]{
+  ...,
+  "slug": slug.current,
+  image${IMAGE_PROJECTION},
+  body,
+  signup,
+  signupUrl,
+  section[]{ ..., "pageId": ^._id }
+}`;
+
+export async function getStaticPaths() {
+  const docs = (await loadEventDocs()) ?? [];
+  const now = churchDataNow();
+  return docs
+    .filter((d) => {
+      const ev = d.slug ? toCalendarEvent(d) : null;
+      return ev !== null && hasUpcoming(ev, now);
+    })
+    .map((d) => ({ params: { slug: d.slug! } }));
+}
+
+const { slug } = Astro.params;
+const [doc, siteSettings] = await Promise.all([
+  // A fixture build (CHURCH_DATA_FIXTURE) has no Sanity: it falls back to the listed event,
+  // which simply lacks the page-only fields (body, picture, sign-up).
+  sanityFetch<EventPage>(PAGE_QUERY, { slug }, null).then(
+    async (d): Promise<EventPage | null> =>
+      d ?? ((await loadEventDocs()) ?? []).find((x) => x.slug === slug) ?? null,
+  ),
+  getSiteSettings(),
+]);
+const ev = doc ? toCalendarEvent(doc) : null;
+// Listed by getStaticPaths, so a miss means a failed read: stop rather than publish an empty page.
+if (!doc || !ev) throw new Error(`[events] "${slug}" was listed but is missing`);
+
+const now = churchDataNow();
+const cancelled = ev.cancelled;
+const hhmm = (m: number) =>
+  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const dates = upcomingDates(ev, now);
+const block: ProjectedEventDetailsSection = {
+  _type: 'eventDetailsSection',
+  _key: doc._id,
+  title: ev.title,
+  place: doc.location ?? undefined,
+  image: doc.image?.asset ? doc.image : null,
+  // A cancelled event goes in nobody's calendar.
+  showCalendar: !cancelled,
+  occurrences: dates.map((o, i) => ({
+    _key: `${o.date}-${i}`,
+    date: o.date,
+    startTime: o.startMinutes === null ? null : hhmm(o.startMinutes),
+    endTime:
+      o.startMinutes !== null && o.durationMinutes && o.startMinutes + o.durationMinutes < 1440
+        ? hhmm(o.startMinutes + o.durationMinutes)
+        : null,
+    label: cancelled ? 'Cancelled' : o.allDayDays > 1 ? `${o.allDayDays} days` : null,
+  })),
+};
+
+const rsvp = !cancelled && doc.signup === 'form' ? (doc.section?.[0] ?? null) : null;
+const signupUrl = !cancelled && doc.signup === 'link' ? doc.signupUrl : null;
+const signupCta = rsvp
+  ? { label: 'Sign up', linkType: 'internal' as const, href: '#signup' }
+  : signupUrl
+    ? {
+        label: 'Sign up',
+        linkType: 'external' as const,
+        externalUrl: signupUrl,
+        openInNewTab: true,
+      }
+    : null;
+
+const pageUrl = `${site.url}/events/${slug}/`;
+const description = ev.description || `${ev.title} at ${site.name}.`;
+const ogImage = block.image
+  ? urlFor(block.image as never)
+      .width(1200)
+      .height(630)
+      .fit('crop')
+      .quality(80)
+      .format('jpg')
+      .url()
+  : undefined;
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', url: site.url },
+    { name: 'Events', url: `${site.url}/events/` },
+    { name: ev.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout
+  title={ev.title}
+  {description}
+  {schemas}
+  {siteSettings}
+  {ogImage}
+  ogCard={{ kicker: cancelled ? 'Cancelled' : 'Event' }}
+>
+  <BoardPageHead
+    eyebrow={cancelled ? 'Cancelled' : 'Event'}
+    headline={ev.title}
+    subhead={ev.description || undefined}
+    primaryCta={signupCta}
+    headingId="event-heading"
+    quiet
+    detail
+  />
+  <BoardRule />
+  <EventDetailsBlock
+    block={block}
+    heading={cancelled ? 'This is not happening' : 'When and where'}
+    headingId="event-when"
+    surface="background"
+    now={now}
+  />
+  {doc.body && doc.body.length > 0 && (
+    <section class="bg-background" aria-label="More about it">
+      <div class="mx-auto max-w-content px-m pb-section-lg">
+        <PortableTextStatic value={doc.body} className="ev-body" />
+      </div>
+    </section>
+  )}
+  {rsvp && (
+    <div id="signup">
+      <RsvpBlock block={rsvp} headingId="event-signup" surface="muted" />
+    </div>
+  )}
+  <section class="bg-background" aria-label="More events">
+    <div class="mx-auto max-w-content px-m py-section">
+      <a class="ev-all" href="/events/">
+        See all events <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ev-body {
+    max-width: 40rem;
+  }
+  .ev-all {
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: none;
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 2px;
+  }
+  .ev-all:hover {
+    border-bottom-width: 3px;
+  }
+  .ev-all:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+</style>

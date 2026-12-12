@@ -634,11 +634,11 @@ export const livestreamSection = defineType({
 // ── 12. Upcoming events ──────────────────────────────────────────────────────
 export const eventsSection = defineType({
   name: 'eventsSection',
-  title: 'Upcoming events (from the church calendar)',
+  title: 'Upcoming events',
   type: 'object',
   icon: CalendarIcon,
   description:
-    'The next events from the Church Trac calendar, read fresh every morning. Nothing to type but the heading.',
+    'The next events you added under Events, updated every morning. Nothing to type but the heading.',
   fields: [
     headingField('Coming up'),
     introField(),

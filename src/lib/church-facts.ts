@@ -1020,6 +1020,8 @@ export interface WeekRow {
    * "This week only", "Cancelled this week"), with the day's note on its first row, or ''.
    */
   note: string;
+  /** The event's own page on this site (an event typed in the Studio), when it has one. */
+  href?: string;
 }
 
 /** How many days ahead "This week" looks (today plus six). */
@@ -1129,6 +1131,7 @@ export function thisWeek(
       cancelled: o.cancelled,
       note: '',
       start: o.startMinutes ?? -1,
+      ...(o.href ? { href: o.href } : {}),
     });
   }
 

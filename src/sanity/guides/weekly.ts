@@ -50,7 +50,7 @@ export const weeklyGuides: Guide[] = [
         kind: 'steps',
         items: [
           "**Sunday afternoon or Monday:** add Sunday's sermon. The title and the video link are enough.",
-          "**Midweek:** put up this week's bulletin, and check the coming events in Church Trac.",
+          "**Midweek:** put up this week's bulletin, and check the coming events under `Events`.",
           '**When something comes up:** a notice for an event, a change or a cancellation. Each one takes itself down after its day.',
           '**When there is good news:** a short news post, or a photo from your phone.',
           '**Thursday or Friday:** send the church newsletter from Church Trac. The website’s sign-up adds people to that list.',
@@ -117,32 +117,32 @@ export const weeklyGuides: Guide[] = [
     category: WEEKLY_CATEGORY,
     title: 'Tell people about an event',
     icon: 'event',
-    lead: 'Church Trac holds the calendar; the website points people to it.',
+    lead: 'Add it under Events once, and it shows everywhere events show.',
     diy: 'self',
     body: [
       {
         kind: 'p',
-        text: 'The calendar on the website comes straight from **Church Trac**, so an event goes in Church Trac first. The website picks it up by itself. To make sure people notice it:',
+        text: 'The church calendar lives in the Studio, under **Events**. An event you add there goes on the Events page, in This week on the home page, and gets a page of its own. From your phone:',
       },
       {
         kind: 'steps',
         items: [
-          'Add the event in Church Trac with its day, time and place.',
-          'In `Quick update`, tap `Tell people about an event`. Type what is happening, pick the day and add the time.',
-          'For **A link for more**, paste the event from Church Trac, or the page where people RSVP.',
-          'Press the green button. The notice reads like "Fall festival, Saturday, October 24 at 4 pm." and comes down after that day.',
+          'In `Quick update`, tap `Add an event`. Type what is happening and pick when it starts.',
+          'Add where it is if it is not at the church, and a line about it.',
+          'Press the green button. It is on the website in a few minutes, and drops off by itself once it is over.',
+          'To make it repeat (every week, or the second Tuesday of the month), add a picture, or take sign-ups, open it under `Events`.',
         ],
       },
       { kind: 'h', text: 'Need to know who is coming?' },
       {
         kind: 'p',
-        text: 'For a meal, VBS or anything with a headcount, add an `RSVP (who is coming)` section to the event’s page. Replies show under `RSVPs` in the top bar.',
+        text: 'For a meal, VBS or anything with a headcount, open the event under `Events`, go to its **Sign-up** tab and pick **A form on this site**. Replies show under `RSVPs` in the top bar.',
       },
       {
         kind: 'callout',
         tone: 'positive',
-        title: 'Type it once, in Church Trac.',
-        text: 'The website’s Events page reads the Church Trac calendar, so an event typed there shows on the website without retyping.',
+        title: 'Type it once, under Events.',
+        text: 'The Events page, This week, the Upcoming events sections and the calendar people subscribe to all read the same events, so nothing is typed twice.',
       },
       {
         kind: 'seealso',
