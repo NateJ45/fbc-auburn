@@ -105,29 +105,26 @@ and `PUBLIC_BOARD_REPORT` is on, so `/studio/#/report` shows zeros until then. *
 
 What `src/config/events.ts` sends, and from where:
 
-| Event                              | Where it comes from                                                                                                                                                                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `give_click`                       | any link to `/give/` (header, footer, Give blocks), and any Tithely link (`tithe.ly`, `tithely.com`; destination `tithely`), which is where the Give menu item goes once the online giving link is set                                      |
-| `watch_click`                      | the sermon video press (`SermonPlayer.astro`: the thumbnail is a link to YouTube that the page turns into the player, and the click listener sees it first), any YouTube link, and a Facebook video link                                    |
-| `directions_click`                 | the Google and Apple Maps links built in `church-facts.ts` (address, Plan your visit, the map block)                                                                                                                                        |
-| `contact_click`                    | the phone and email links                                                                                                                                                                                                                   |
-| `calendar_add`                     | `/sunday.ics`, `/calendar/<key>.ics` and a `webcal:` link to an `.ics` feed                                                                                                                                                                 |
-| `social_click`                     | Facebook, Instagram, TikTok, X, Threads and Linktree links (`network`)                                                                                                                                                                      |
-| `generate_lead`                    | the Contact page form (`ContactForm.tsx`, after `/api/contact/` answers ok), a Form block (`FormBlock.astro`, after `/api/form/` answers ok), the own-list newsletter box (`NewsletterSignup.tsx`, off while the list lives in Church Trac) |
-| `form_view`                        | those forms (`data-track-form`) and any Church Trac frame (`[data-church-trac-form]`)                                                                                                                                                       |
-| `embed_interact`                   | the first use of a frame: a sermon or livestream video, or a Church Trac form                                                                                                                                                               |
-| `article_progress`, `article_read` | the body of a News and notes post (`.art-body`, `data-article-body`). Sermon pages have only a short summary, so they send none                                                                                                             |
-| `page_not_found`                   | the 404 page (`data-page-not-found`)                                                                                                                                                                                                        |
+| Event                              | Where it comes from                                                                                                                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `give_click`                       | any link to `/give/` (header, footer, Give blocks), and any Tithely link (`tithe.ly`, `tithely.com`; destination `tithely`), which is where the Give menu item goes once the online giving link is set                                                  |
+| `watch_click`                      | the sermon video press (`SermonPlayer.astro`: the thumbnail is a link to YouTube that the page turns into the player, and the click listener sees it first), any YouTube link, and a Facebook video link                                                |
+| `directions_click`                 | the Google and Apple Maps links built in `church-facts.ts` (address, Plan your visit, the map block)                                                                                                                                                    |
+| `contact_click`                    | the phone and email links                                                                                                                                                                                                                               |
+| `calendar_add`                     | `/sunday.ics`, `/calendar/<key>.ics` and a `webcal:` link to an `.ics` feed                                                                                                                                                                             |
+| `social_click`                     | Facebook, Instagram, TikTok, X, Threads and Linktree links (`network`)                                                                                                                                                                                  |
+| `generate_lead`                    | the Contact page form (`ContactForm.tsx`, after `/api/contact/` answers ok), a Form block (`FormBlock.astro`, after `/api/form/` answers ok), the own-list newsletter box (`NewsletterSignup.tsx`, off until Site settings > Newsletter is switched on) |
+| `form_view`                        | those forms (`data-track-form`)                                                                                                                                                                                                                         |
+| `embed_interact`                   | the first use of a frame: a sermon or livestream video                                                                                                                                                                                                  |
+| `article_progress`, `article_read` | the body of a News and notes post (`.art-body`, `data-article-body`). Sermon pages have only a short summary, so they send none                                                                                                                         |
+| `page_not_found`                   | the 404 page (`data-page-not-found`)                                                                                                                                                                                                                    |
 
 Switched off: `outbound_click` and `download_click` (GA4's Enhanced Measurement counts them) and `site_search` and
 `search_no_results`, because the search panel is the shared Pagefind one (card 126), which does not call `trackSearch()`
 and is not changed here. The privacy page therefore does not name searches. If the starter's search ever calls
 `trackSearch`, take those two out of `off`.
 
-**Forms in Church Trac frames cannot say they were sent.** If the Contact form moves to a Church Trac form (the
-`contactFormUrl` box), `generate_lead` stops coming from the Contact page and the Report's "Forms sent" falls quietly.
-Then switch its headline tile to `event:form_view` ("forms seen"), as First Baptist Muncie did, and say so in the
-tile's words. RSVPs (`RsvpForm.tsx`) are off until the mail backbone is connected and send no event.
+**Every form is the site's own**, so `generate_lead` comes from the form itself. RSVPs (`RsvpForm.tsx`) are off until the mail backbone is connected and send no event.
 
 **Giving is Tithely** (2026-12-12): the rule matches Tithely's hosts alone, since every Tithely address is a giving
 one. If the church's giving link ever moves to another host, add it to the rule in `events.ts`.

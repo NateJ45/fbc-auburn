@@ -1,8 +1,7 @@
 // Safe to edit by hand
 // Whether the Studio shows the website's own newsletter (card 127: issues written in the Studio,
-// sent to a list the website keeps). FBC Auburn keeps its email list in Church Trac (decided
-// 2026-10-24: the sign-up goes to the Church Trac form in Site settings > Church Trac), so it is
-// off, and the Studio leaves out every screen for writing and sending an issue (2026-10-26):
+// sent to a list the website keeps). FBC Auburn has not switched it on (decided
+// 2026-10-24), so it is off, and the Studio leaves out every screen for writing and sending an issue (2026-10-26):
 // Home's Newsletter card (kit `features.newsletter`, starter card 163), the Quick update job and
 // the Home tile (kit.config.ts), Content > Newsletter (structure.ts), the "+" menu
 // (sanity.config.ts), the Site Guide page and its video script (guides/), and the tours
