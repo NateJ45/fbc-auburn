@@ -950,7 +950,9 @@ Sending is enabled for the domain (in the dashboard: the command-line token lack
 secrets are set, and `wrangler.jsonc` binds `CONTACT_DB` and `EMAIL`. Every form goes to the pastor's verified
 inbox for now. Still open here: mail to visitors (RSVP confirmations, the newsletter) needs Workers Paid plus
 `MAIL_SECRET`, and enabling Email Sending set the domain's DMARC to `p=reject`, so when the church moves to its
-own mail service its DKIM must be in place before anyone sends as the domain. The original notes follow.
+own mail service its DKIM must be in place before anyone sends as the domain. Proof, same day: one labelled test through the live Contact form stored row 1 in
+`contact_submissions` with `notified = 1`. Not yet tested: a form-builder form (prayer request) and the
+Plan your visit RSVP, and no email has been looked at in a real mail app. The original notes follow.
 
 **Blocker: Cloudflare resources and secrets only Nathan should create, and Email Sending needs the
 church's domain on Cloudflare.** Workers Paid is not needed for forms that go to the church's own
