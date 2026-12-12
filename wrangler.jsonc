@@ -113,7 +113,7 @@
   // CF_ACCOUNT_ID and CF_WEB_ANALYTICS_SITE_TAG (32 hex each, not secret; the
   // site tag is the Web Analytics site id from the dashboard's edit URL, NOT the
   // beacon token) are set below. Since 2026-12-12 the tag is firstauburn.org's
-  // zone-wide site (automatic setup, d1e140c4...); the old workers.dev site was
+  // site (manual snippet, d1e140c4...; its beacon token is PUBLIC_CF_ANALYTICS_TOKEN); the old workers.dev site was
   // 06406b97.... The token is a SECRET (set):
   //   npx wrangler secret put CF_ANALYTICS_TOKEN
   // (a Cloudflare API token with Account Analytics: Read only). Until it exists
