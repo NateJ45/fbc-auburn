@@ -372,7 +372,6 @@ export const SITE_SETTINGS_PROJECTION = `{
     foundedYear,
     foundedConfirmed,
     youtubeChannelId,
-    churchTracIcalUrl,
     sectionVisibility{
       showPortfolio,
       showJournal,

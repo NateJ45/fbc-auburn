@@ -33,9 +33,9 @@ export const eventsConfig: EventsConfig = {
     // A calendar file, from any host: the Sunday file and the calendar's own files.
     { path: /\.ics$/, event: 'calendar_add', describe: 'calendar files' },
 
-    // Giving: the site's own Give page, and the Tithely giving link that the Give menu item
-    // swaps to once Site settings > Church facts > Online giving link is set (give.tithe.ly;
-    // every path on that host is the giving form, so no path rule).
+    // Giving: the site's own Give page, and the church's Tithely giving form (2026-12-12), which
+    // the Give menu item swaps to once the online giving link is set. Every Tithely address is a
+    // giving one, so the rule matches the host alone (docs/agent/analytics.md).
     {
       own: true,
       path: /^\/give(\/|$)/,
@@ -43,7 +43,7 @@ export const eventsConfig: EventsConfig = {
       params: { destination: 'give_page' },
     },
     {
-      host: 'give.tithe.ly',
+      host: ['tithe.ly', 'tithely.com'],
       event: 'give_click',
       params: { destination: 'tithely' },
     },

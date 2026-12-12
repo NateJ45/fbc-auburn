@@ -12,10 +12,9 @@ import {
   type LinkValues,
 } from './church-links.ts';
 
-const EMPTY = linkValues({ givingUrl: null, calendarPageUrl: null, liveUrl: null });
+const EMPTY = linkValues({ givingUrl: null, liveUrl: null });
 const FULL: LinkValues = linkValues({
   givingUrl: 'https://give.tithe.ly/?formId=abc',
-  calendarPageUrl: 'https://example.org/events',
   liveUrl: 'https://www.facebook.com/x/live',
 });
 
@@ -31,7 +30,7 @@ test('a token is recognised only as a whole value, any case, with space around i
 test('a filled box gives its address; the prayer token is the site’s own page', () => {
   assert.equal(fillLink('{giving}', FULL), 'https://give.tithe.ly/?formId=abc');
   assert.equal(fillLink('{prayer}', FULL), '/prayer/');
-  assert.equal(fillLink('{calendar}', FULL), 'https://example.org/events');
+  assert.equal(fillLink('{calendar}', FULL), '/events/');
   assert.equal(fillLink('{watch}', FULL), 'https://www.facebook.com/x/live');
 });
 
@@ -39,7 +38,7 @@ test('a blank box falls back to the site’s own page and warns', () => {
   const warned: string[] = [];
   const fallbacks = CHURCH_LINKS.map((l) => fillLink(l.token, EMPTY, (t) => warned.push(t)));
   assert.deepEqual(fallbacks, ['/give/', '/prayer/', '/events/', '/sermons/']);
-  assert.deepEqual(warned, ['{giving}', '{calendar}', '{watch}'], 'prayer is never blank');
+  assert.deepEqual(warned, ['{giving}', '{watch}'], 'prayer and calendar are never blank');
 });
 
 test('a contact visit link is left alone', () => {

@@ -5,7 +5,7 @@
 // missing and the other then takes the row alone).
 //
 // This week is derived, never typed (rule 15): the next seven days of Site settings > Church facts
-// > Service times plus Church Trac events (thisWeek()), each with the date in big deep-sky
+// > Service times plus the events typed in the Studio (thisWeek()), each with the date in big deep-sky
 // numerals. Last Sunday is the YouTube replay (LastSunday) once a channel is set, and until then
 // the Watch block's poster card: its link label as the title, its text underneath, lifting on
 // hover. Before launch, a stand-in poster gives way to a pinned "Photo needed" note on the card's
@@ -53,8 +53,11 @@ const rhythm = weeklyRhythm(facts.serviceTimes).map((r) => ({
   what: r.what,
   confirmed: r.confirmed,
 }));
+const events = week ? await loadChurchEvents() : null;
+// "All events" goes to the site's own Events page once anything is on the calendar.
+const allEventsHref = events?.length ? '/events/' : null;
 const dated = week
-  ? thisWeek(facts, await loadChurchEvents(facts), now).filter(
+  ? thisWeek(facts, events, now).filter(
       // The calendar's dated things, and (A different Sunday, 2026-10-26) any gathering whose
       // time is different this week: a new time, a cancellation or an extra service.
       (r) => r.source === 'calendar' || r.note !== '' || r.cancelled,
@@ -170,15 +173,11 @@ const showWatch = Boolean(watch) && (inPreview || !watchIsStale(namedDate, now))
                 </li>
               ))}
             </ul>
-            {(anyUnconfirmed || facts.calendarPageUrl || more > 0) && (
+            {(anyUnconfirmed || allEventsHref || more > 0) && (
               <p class="hb-week-foot">
                 {anyUnconfirmed && <span data-unconfirmed>Times to confirm. </span>}
                 {more > 0 && `And ${more} more this week. `}
-                {facts.calendarPageUrl && (
-                  <a href={facts.calendarPageUrl} rel="noopener" target="_blank">
-                    Full calendar<span class="sr-only"> (opens Church Trac in a new tab)</span>
-                  </a>
-                )}
+                {allEventsHref && <a href={allEventsHref}>All events</a>}
               </p>
             )}
           </div>

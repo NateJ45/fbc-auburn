@@ -416,6 +416,77 @@ export type Newsletter = {
   showOnWebsite?: boolean;
 };
 
+export type Event = {
+  _id: string;
+  _type: 'event';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  allDay?: boolean;
+  start?: string;
+  end?: string;
+  days?: number;
+  location?: string;
+  summary?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'image';
+  };
+  body?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: 'span';
+      _key: string;
+    }>;
+    style?: 'normal';
+    listItem?: 'bullet';
+    markDefs?: Array<{
+      href?: string;
+      _type: 'link';
+      _key: string;
+    }>;
+    level?: number;
+    _type: 'block';
+    _key: string;
+  }>;
+  cancelled?: boolean;
+  repeats?: 'none' | 'weekly' | 'monthlyDate' | 'monthlyWeekday' | 'monthlyLast';
+  weekdays?: Array<string>;
+  every?: number;
+  endsOn?: string;
+  skipDates?: Array<string>;
+  signup?: 'none' | 'form' | 'link';
+  section?: Array<
+    {
+      _key: string;
+    } & RsvpSection
+  >;
+  signupUrl?: string;
+};
+
+export type SanityImageCrop = {
+  _type: 'sanity.imageCrop';
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: 'sanity.imageHotspot';
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
 export type SanityFileAssetReference = {
   _ref: string;
   _type: 'reference';
@@ -545,22 +616,6 @@ export type Popup = {
   frequency?: 'visitor' | 'visit';
   enabled?: boolean;
   publishAt?: string;
-};
-
-export type SanityImageCrop = {
-  _type: 'sanity.imageCrop';
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: 'sanity.imageHotspot';
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
 };
 
 export type Announcement = {
@@ -852,7 +907,6 @@ export type SiteSettings = {
   foundedConfirmed?: boolean;
   youtubeChannelId?: string;
   givingUrl?: string;
-  churchTracIcalUrl?: string;
   formRecipients?: Array<{
     name?: string;
     key?: string;
@@ -2000,6 +2054,7 @@ export type TimelineSection = {
     _type: 'timelineEntry';
     _key: string;
   }>;
+  after?: string;
 };
 
 export type BeliefsSection = {
@@ -5605,6 +5660,9 @@ export type AllSanitySchemaTypes =
   | PrivatePage
   | Slug
   | Newsletter
+  | Event
+  | SanityImageCrop
+  | SanityImageHotspot
   | SanityFileAssetReference
   | Download
   | JournalCategory
@@ -5613,8 +5671,6 @@ export type AllSanitySchemaTypes =
   | FaqCategory
   | PrivacyPageReference
   | Popup
-  | SanityImageCrop
-  | SanityImageHotspot
   | Announcement
   | StudioGuide
   | NotFoundPage

@@ -2,7 +2,7 @@
 // The church's facts, held ONCE on the Site settings document (group "Church
 // facts") and derived everywhere else through src/lib/church-facts.ts:
 // address, service times, the phone and email confirmations, founding year, the
-// YouTube channel, the optional calendar feed, and the giving and live stream
+// YouTube channel, and the giving and live stream
 // links. Kept in its own file and spread into
 // siteSettings.ts so the shared settings schema carries a one-line change.
 //
@@ -17,8 +17,8 @@
 // at build time from these inputs.
 //
 // RULE 8b. `day` is a dropdown that drives logic, and `time`,
-// `youtubeChannelId`, `churchTracIcalUrl`, `givingUrl` and `liveStreamUrl` are
-// parsed, fetched or put in hrefs, so all six are in NON_STEGA_FIELDS
+// `youtubeChannelId`, `givingUrl` and `liveStreamUrl` are
+// parsed, fetched or put in hrefs, so all five are in NON_STEGA_FIELDS
 // (src/lib/cms-preview.ts). `lat` and `lng` are numbers, which stega leaves alone.
 
 import { defineArrayMember, defineField } from 'sanity';
@@ -423,14 +423,5 @@ export const churchFactsFields = [
     description:
       'The church’s Tithely giving page. When it is set, every "Give" link goes straight there. Leave empty and Give opens the site’s own page about giving on Sunday or by mail. Links can use {giving}.',
     validation: (Rule) => Rule.uri({ scheme: ['https'] }),
-  }),
-  defineField({
-    name: 'churchTracIcalUrl',
-    title: 'Calendar feed (iCal address, optional)',
-    type: 'url',
-    group: 'church',
-    description:
-      'An optional calendar feed (an iCal address). When it is set, the "This week" list also reads upcoming events from it every morning. Leave blank to show the service times and the events typed into the website editor only.',
-    validation: (Rule) => Rule.uri({ scheme: ['https', 'webcal'] }),
   }),
 ];

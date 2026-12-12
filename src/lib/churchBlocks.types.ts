@@ -41,6 +41,7 @@ export interface ProjectedTimelineSection extends Base {
     text?: string;
     image?: ProjectedImage | null;
   }[];
+  after?: string;
 }
 
 export interface ProjectedAccordionSection extends Base {

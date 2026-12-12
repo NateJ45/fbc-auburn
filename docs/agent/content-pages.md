@@ -92,7 +92,7 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
   PENDING 1h). The "On this page" rail gives the in-page links. The photo break and the closing
   band came off (in the backup).
 - **About**: Who we are, A year with us (`about-timeline`: Easter, summer, fall, Christmas and
-  every week, from the church's posts; it had blank years until 2026-11-19), **A Sunday here** (and
+  every week, from the church's posts; it had blank years until 2026-11-19), **Our history** (`about-history`, a History timeline: seven years and closing words), **A Sunday here** (and
   a photo slot), Our building, the mark in one line, Come and see.
 - **What we believe**: The gospel, first (`#the-gospel`), How to begin (`wwb-abc`: Admit, Believe,
   Confess), the beliefs, Baptism (`#baptism`, the card links to it), Questions about baptism

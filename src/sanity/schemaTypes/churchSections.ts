@@ -304,6 +304,13 @@ export const timelineSection = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'after',
+      title: 'Closing words under the timeline (optional)',
+      type: 'text',
+      rows: 5,
+      description: 'A paragraph or two that sums the story up. Leave a blank line between them.',
+    }),
   ],
   preview: {
     select: { title: 'heading', entries: 'entries' },
@@ -625,11 +632,11 @@ export const livestreamSection = defineType({
 // ── 12. Upcoming events ──────────────────────────────────────────────────────
 export const eventsSection = defineType({
   name: 'eventsSection',
-  title: 'Upcoming events (from the church calendar)',
+  title: 'Upcoming events',
   type: 'object',
   icon: CalendarIcon,
   description:
-    'The next events from the Church Trac calendar, read fresh every morning. Nothing to type but the heading.',
+    'The next events you added under Events, updated every morning. Nothing to type but the heading.',
   fields: [
     headingField('Coming up'),
     introField(),

@@ -43,13 +43,11 @@ interface Facts {
   };
   serviceTimes?: ServiceTime[];
   hasYoutube?: boolean;
-  hasCalendar?: boolean;
 }
 
 const QUERY = `*[_id == "siteSettings"][0]{
   title, email, phone, foundedYear, churchAddress, serviceTimes,
-  "hasYoutube": defined(youtubeChannelId),
-  "hasCalendar": defined(churchTracIcalUrl)
+  "hasYoutube": defined(youtubeChannelId)
 }`;
 
 /** "09:45" -> "9:45 am". Anything else is shown as typed. */
@@ -165,8 +163,7 @@ export default function ChurchOverview() {
 
               <Row label="Also connected">
                 <Text size={2}>
-                  YouTube channel: {facts.hasYoutube ? 'yes' : 'not yet'}. Calendar feed:{' '}
-                  {facts.hasCalendar ? 'yes' : 'not yet'}.
+                  YouTube channel: {facts.hasYoutube ? 'yes' : 'not yet'}.
                   {facts.foundedYear ? ` Founded ${facts.foundedYear}.` : ''}
                 </Text>
               </Row>

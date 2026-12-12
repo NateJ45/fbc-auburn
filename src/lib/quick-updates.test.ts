@@ -5,6 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildEvent,
   buildEventNotice,
   buildNewsletter,
   buildNotice,
@@ -136,4 +137,15 @@ describe('the 2026-10-19 phone jobs', () => {
     assert.equal(clip('  a   b  ', 10), 'a b');
     assert.equal(clip('one two three four', 12), 'one two...');
   });
+});
+
+it('the phone quick job makes an event: slug from the name, the day added when taken', () => {
+  const e = buildEvent({ name: 'Fall festival. ', start: '2027-10-09T20:00:00.000Z', place: ' ' });
+  assert.equal(e._type, 'event');
+  assert.equal(e.title, 'Fall festival');
+  assert.equal(e.slug.current, 'fall-festival');
+  assert.equal('location' in e, false);
+  assert.equal(e.repeats, 'none');
+  const again = buildEvent({ name: 'Fall festival', start: '2027-10-09T20:00:00.000Z' }, true);
+  assert.equal(again.slug.current, 'fall-festival-2027-10-09');
 });

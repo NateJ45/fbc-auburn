@@ -1011,7 +1011,7 @@ const allGuides: Guide[] = [
           '**One wide photo with a caption**: a single photo across the page. For two side by side, use the photo gallery set to two across.',
           '**Notice with dates**: a short notice that shows only between two dates. Its `Small label` replaces the word "Notice" in front, like "If it cannot wait" for a crisis line. Phone numbers in the message, and 988 and 911, can be tapped to call.',
           '**Countdown to a date**: days left until an event, then a "happening now" line, then a thank-you.',
-          '**Upcoming events**: the next events from the website’s calendar, with "Add to your calendar" buttons.',
+          '**Upcoming events**: the next events from Events, with "Add to your calendar" buttons.',
           '**Add our calendar to your phone**: just the calendar buttons.',
           '**Ways to give**: on Sunday, by mail and online, from Church facts.',
           '**Progress toward a goal**: a bar that fills toward a building fund or offering goal.',
@@ -1598,7 +1598,7 @@ guides.push(
       },
       {
         kind: 'p',
-        text: 'The website cannot judge whether the dates are right, so **checking the events** has a box you check yourself. Checks start fresh every Monday.',
+        text: '**Checking the events** has a box you tick yourself, once the week ahead under Events looks right. Checks start fresh every Monday.',
       },
       { kind: 'seealso', items: ['Quick update from your phone'] },
     ],

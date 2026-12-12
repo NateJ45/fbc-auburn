@@ -89,7 +89,6 @@ export interface RawChurchFacts {
   foundedYear?: number | null;
   foundedConfirmed?: boolean | null;
   youtubeChannelId?: string | null;
-  churchTracIcalUrl?: string | null;
   /** Church facts > A different Sunday: dated changes to the usual times (2026-10-26). */
   timeChanges?: (RawTimeChange | null)[] | null;
 }
@@ -169,10 +168,6 @@ export interface ChurchFacts {
   founded: { year: number; confirmed: boolean } | null;
   /** UC... channel id, or null: no Watch replay is fetched. */
   youtubeChannelId: string | null;
-  /** The calendar feed address (iCal), or null: no feed events are fetched. */
-  icalUrl: string | null;
-  /** The feed's public calendar page, derived from the feed address, or null. */
-  calendarPageUrl: string | null;
   /** Office hours, one line each (Church facts > Office hours), or [] when not set. */
   officeHours: string[];
   /**
@@ -457,20 +452,6 @@ export const monthDay = (iso: string): string =>
 /** "Sunday" for a YYYY-MM-DD. */
 export const dayTitle = (iso: string): string => DAY_TITLES[weekdayOf(iso)];
 
-/** The public calendar page for a feed address, or null. */
-export function calendarPageFor(icalUrl: string | null): string | null {
-  if (!icalUrl) return null;
-  try {
-    const u = new URL(icalUrl.replace(/^webcal:/i, 'https:'));
-    if (!/(^|\.)churchtrac\.com$/i.test(u.hostname)) return null;
-    const code = u.searchParams.get('ui');
-    if (!code || !/^[A-Za-z0-9]{4,32}$/.test(code)) return null;
-    return `https://www.churchtrac.com/public_calendar?ui=${encodeURIComponent(code)}&view=listMonth`;
-  } catch {
-    return null;
-  }
-}
-
 /** An https address, cleaned of stega, or null. */
 export function httpsUrl(value?: string | null): string | null {
   const v = plain(value);
@@ -566,7 +547,6 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
   const pastorTel = pastorRaw ? telHref(plain(pastorRaw)) : null;
   const year = typeof s.foundedYear === 'number' ? s.foundedYear : null;
   const channel = plain(s.youtubeChannelId);
-  const ical = plain(s.churchTracIcalUrl);
   const email = s.email?.trim() ?? '';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plain(email));
   const facebookUrl = facebookFrom(s);
@@ -609,8 +589,6 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
         ? { year, confirmed: s.foundedConfirmed === true }
         : { year: FALLBACK_FACTS.foundedYear, confirmed: false },
     youtubeChannelId: channelId,
-    icalUrl: /^(https|webcal):\/\//i.test(ical) ? ical.replace(/^webcal:/i, 'https:') : null,
-    calendarPageUrl: calendarPageFor(ical || null),
     officeHours: plain(s.officeHours)
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -999,6 +977,8 @@ export interface WeekRow {
    * "This week only", "Cancelled this week"), with the day's note on its first row, or ''.
    */
   note: string;
+  /** The event's own page on this site (an event typed in the Studio), when it has one. */
+  href?: string;
 }
 
 /** How many days ahead "This week" looks (today plus six). */
@@ -1108,6 +1088,7 @@ export function thisWeek(
       cancelled: o.cancelled,
       note: '',
       start: o.startMinutes ?? -1,
+      ...(o.href ? { href: o.href } : {}),
     });
   }
 

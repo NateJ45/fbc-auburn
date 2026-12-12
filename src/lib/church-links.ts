@@ -68,13 +68,11 @@ export function isUnknownToken(value: unknown): boolean {
 }
 
 /** Each token's address from the resolved Church facts (already https-checked there). */
-export function linkValues(
-  facts: Pick<ChurchFacts, 'givingUrl' | 'calendarPageUrl' | 'liveUrl'>,
-): LinkValues {
+export function linkValues(facts: Pick<ChurchFacts, 'givingUrl' | 'liveUrl'>): LinkValues {
   return {
     '{giving}': facts.givingUrl,
     '{prayer}': '/prayer/',
-    '{calendar}': facts.calendarPageUrl,
+    '{calendar}': '/events/',
     '{watch}': facts.liveUrl,
   };
 }

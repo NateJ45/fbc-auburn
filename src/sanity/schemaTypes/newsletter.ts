@@ -7,7 +7,7 @@
 // each issue goes to the list once.
 //
 // FBC Auburn's picks (src/lib/newsletter-content.ts): the week's sermon (the one
-// picked, else the newest), notices, the calendar's next events
+// picked, else the newest), notices, the next events (Events, plus any calendar feed)
 // (fetched when the issue is sent) and a closing note. The subscribers are
 // never here: they live in the site's own database, not in this public dataset.
 // =============================================================================
@@ -105,7 +105,7 @@ export const newsletter = defineType({
       title: 'Include upcoming events from the calendar?',
       type: 'boolean',
       description:
-        'The next events from the website’s calendar, looked up when you press Send, so the list is current.',
+        'The next events from Events, looked up when you press Send, so the list is current.',
       initialValue: true,
     }),
     defineField({

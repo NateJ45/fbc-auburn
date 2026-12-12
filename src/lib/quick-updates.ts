@@ -227,3 +227,44 @@ export function buildNewsletter(
   if (v.intro?.trim()) doc.intro = v.intro.trim();
   return doc;
 }
+
+/** A new event from the phone quick job (2026-12-12): what the Studio's Events list holds. */
+export type EventDoc = {
+  _type: 'event';
+  title: string;
+  slug: { _type: 'slug'; current: string };
+  start: string;
+  allDay: false;
+  location?: string;
+  summary?: string;
+  repeats: 'none';
+  signup: 'none';
+  cancelled: false;
+};
+
+/**
+ * The quick job's answers as an event document. The web address comes from the name; when
+ * another event already has it (`taken`), the day is added ("fall-festival-2027-10-09"), so the
+ * page never collides with last year's. The rest (repeats, sign-up, a picture) is in Events.
+ */
+export function buildEvent(
+  v: { name: string; start: string; place?: string; about?: string },
+  taken = false,
+): EventDoc {
+  const title = v.name.trim().replace(/[.\s]+$/, '');
+  const base = slugify(title).slice(0, 64).replace(/-+$/, '') || 'event';
+  const place = v.place?.trim();
+  const about = v.about?.trim();
+  return {
+    _type: 'event',
+    title,
+    slug: { _type: 'slug', current: taken ? `${base}-${v.start.slice(0, 10)}` : base },
+    start: v.start,
+    allDay: false,
+    ...(place ? { location: place } : {}),
+    ...(about ? { summary: clip(about, 300) } : {}),
+    repeats: 'none',
+    signup: 'none',
+    cancelled: false,
+  };
+}

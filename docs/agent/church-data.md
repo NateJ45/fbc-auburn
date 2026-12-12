@@ -29,10 +29,8 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   and the default for the page-builder translation field; KJV, CSB and the rest stay on the list.
   The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
   (LSB).
-- **Giving and the calendar feed** (2026-12-12): Church Trac is gone. `givingUrl` (the Tithely giving
-  page, "Online giving link (Tithely)") and the optional `churchTracIcalUrl` (titled "Calendar
-  feed", kept only until the events rewrite removes it; `icalUrl` in the resolved facts) sit on the Church facts tab
-  in `churchFacts.ts` and resolve through `resolveChurchFacts` like every fact.
+- **Giving** (2026-12-12): `givingUrl` (the Tithely giving page, "Online giving link (Tithely)")
+  sits on the Church facts tab in `churchFacts.ts` and resolve through `resolveChurchFacts` like every fact.
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
@@ -64,7 +62,7 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   shows. The footer line, the Home and About descriptions, the About subhead and Plan your visit's
   "Find us" intro carry the same phrase (`scripts/content/millville-whatsapp.mjs` for the Sanity
   side).
-- `day`, `time`, `youtubeChannelId` and `churchTracIcalUrl` are in `NON_STEGA_FIELDS` (rule 8b).
+- `day`, `time` and `youtubeChannelId` are in `NON_STEGA_FIELDS` (rule 8b).
 
 ## The "To confirm" tag
 
@@ -165,8 +163,9 @@ your visit) and, once its time is confirmed, to "Add to calendar": `/calendar/<k
 file and no link, the same rule as `/sunday.ics`. The file is written by `buildIcs` (`src/lib/ics.ts`, the starter's PORTABLE copy, card 158), which escapes and folds the lines.
 
 The Events "Coming up" block (`EventsBlock.astro`) draws each dated event as a row: a date tile (month over day), the
-title, weekday, time and place, and one "Ask about it" link to the contact form with the event's name (UX PR D,
-2026-12-06). When nothing is dated it draws a warm panel instead, "Nothing on the calendar right now."
+title, weekday, time and place, and one link: "More about it" to the event's own page when it was typed in the Studio
+(2026-12-12, `docs/agent/events.md`), else "Ask about it" to the contact form with the event's name (UX PR D,
+2026-12-06). When there is nothing dated it draws a warm panel instead, "Nothing on the calendar right now."
 with the Sunday gatherings and their times from Church facts (`dayWithTimes('Sundays', ...)`, never typed) and a
 Plan your visit button; the block's own empty text shows only when no Sunday times are on file.
 
@@ -178,15 +177,15 @@ shows on the This Sunday card and in the footer under the address; empty hides i
 All of them fetch their own data (memoized, one Sanity read per build), take no required props,
 and draw only themselves: the section, heading and band around them belong to the page.
 
-| Component             | Where the mockups put it               | Draws                                                                                  |
-| --------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| `ThisSunday.astro`    | Home hero, Watch band, Plan your visit | "This Sunday, October 25 · Sunday School for all ages 9:45 am · Worship 11:00 am"      |
-| `ThisWeekList.astro`  | Home "This week at Auburn"             | The next 7 days: one row per day and time, plus calendar events; "Full calendar"       |
-| `LastSunday.astro`    | Watch band (Home, top of Sermons)      | Latest YouTube message: thumbnail, label, title; press to play. `slot="fallback"`      |
-| `SundayWeather.astro` | Plan your visit, under the address     | "Sunday: 62°, sunny." (browser fetch, Wednesday to Sunday noon, hidden on any failure) |
-| `ServiceTimes.astro`  | Plan your visit "When" facts           | Each gathering: time (and day if not Sunday), label, note                              |
-| `ChurchAddress.astro` | Footer, Contact, Plan your visit       | `<address>` lines plus "Get directions" (Google Maps search from the same fields)      |
-| `NotConfirmed.astro`  | Beside any provisional fact            | The tag                                                                                |
+| Component             | Where the mockups put it               | Draws                                                                                       |
+| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `ThisSunday.astro`    | Home hero, Watch band, Plan your visit | "This Sunday, October 25 · Sunday School for all ages 9:45 am · Worship 11:00 am"           |
+| `ThisWeekList.astro`  | Home "This week at Auburn"             | The next 7 days: one row per day and time, plus the church's events (linked to their pages) |
+| `LastSunday.astro`    | Watch band (Home, top of Sermons)      | Latest YouTube message: thumbnail, label, title; press to play. `slot="fallback"`           |
+| `SundayWeather.astro` | Plan your visit, under the address     | "Sunday: 62°, sunny." (browser fetch, Wednesday to Sunday noon, hidden on any failure)      |
+| `ServiceTimes.astro`  | Plan your visit "When" facts           | Each gathering: time (and day if not Sunday), label, note                                   |
+| `ChurchAddress.astro` | Footer, Contact, Plan your visit       | `<address>` lines plus "Get directions" (Google Maps search from the same fields)           |
+| `NotConfirmed.astro`  | Beside any provisional fact            | The tag                                                                                     |
 
 Example, a Watch band that falls back to Facebook until there is a YouTube channel:
 
@@ -277,9 +276,9 @@ The grid is cached in `src/lib/sunday-weather.ts` (ILN 28,51, resolved from the 
 
 - No YouTube channel id, or the feed fails: `LastSunday` renders its fallback slot (or nothing).
   Failures are logged in the build output as `[church-video]`.
-- No calendar feed, or it fails: `ThisWeekList` shows the service times alone and no "Full
-  calendar" row. Failures log as `[church-events]`. The feed host needs a real User-Agent and
-  Accept-Language, which `src/lib/church-feeds.ts` sends.
+- No events typed under Events: `ThisWeekList` shows the
+  service times alone and no "All events" row. Events come from `loadChurchEvents()`, which reads
+  the Studio's event documents (`docs/agent/events.md`). A failed Sanity read counts as no events.
 - A calendar event at the same day and time as a regular gathering is treated as the same
   gathering and not listed twice.
 
@@ -289,10 +288,10 @@ The grid is cached in `src/lib/sunday-weather.ts` (ILN 28,51, resolved from the 
   override) and `live-status.test.ts` (the YouTube calls, mocked). To see the banner, set a
   Facebook link and fake the clock in the browser console (replace `Date` with a class fixed at
   a Sunday 15:10 UTC, then dispatch `astro:page-load`).
-- Unit: `church-facts.test.ts`, `church-video.test.ts`, `church-calendar.test.ts` (the parser,
-  ported from First Baptist Muncie), `sunday-weather.test.ts`.
+- Unit: `church-facts.test.ts`, `church-video.test.ts`, `church-calendar.test.ts` (the
+  recurrence arithmetic, ported from First Baptist Muncie), `sunday-weather.test.ts`.
 - Fixture build: `CHURCH_DATA_FIXTURE=1 CHURCH_DATA_NOW=2026-10-21T16:00:00Z npm run dev` reads
-  `tests/fixtures/church-youtube.xml` and `church-calendar.ics` at a fixed Wednesday;
+  `tests/fixtures/church-youtube.xml` and `church-events.json` at a fixed Wednesday;
   `CHURCH_DATA_FIXTURE=unavailable` proves the fallbacks. No deploy sets either.
 - A different Sunday: `CHURCH_DATA_FIXTURE=changes CHURCH_DATA_NOW=2026-10-28T16:00:00Z npm run build`
   adds a made-up change for the coming Sunday (Worship at 10:30, no Sunday School, a note) and an

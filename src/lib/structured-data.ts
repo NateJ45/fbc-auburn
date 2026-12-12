@@ -37,6 +37,8 @@ export function churchDateTime(date: string, minutes: number): string {
 }
 
 export interface EventsLdOptions {
+  /** The site's origin, to make a row's own page (DatedItem.href) a full URL. */
+  siteUrl?: string;
   /** The church's @id from the site-wide Church JSON-LD ("https://.../#business"). */
   organizerId: string;
   churchName: string;
@@ -72,6 +74,7 @@ export function calendarEventsJsonLd(rows: DatedItem[], opts: EventsLdOptions): 
       },
       organizer: { '@id': opts.organizerId },
       ...(description ? { description: description.slice(0, 300) } : {}),
+      ...(r.href && opts.siteUrl ? { url: new URL(r.href, opts.siteUrl).href } : {}),
       // A run the block shows as one row ("Tuesdays through Nov 18"): say it repeats weekly.
       ...(r.through && r.times > 1
         ? {
