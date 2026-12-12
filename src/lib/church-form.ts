@@ -30,6 +30,7 @@
 // church's inbox is the only lasting copy.
 // =============================================================================
 
+import { oneLine, renderNotice } from './auburn-mail.ts';
 import { looksLikeEmail } from './contact-submission.ts';
 import {
   MAX_CUSTOM_FIELDS,
@@ -374,14 +375,6 @@ export function recipientAddress(
   return recipients[key] ?? recipients[DEFAULT_RECIPIENT] ?? (contactTo?.trim() || null);
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 export interface FormNotification {
   subject: string;
   text: string;
@@ -390,47 +383,41 @@ export interface FormNotification {
   replyTo: string | null;
 }
 
-/** The email the recipient gets. */
+/**
+ * The email the recipient gets, drawn by auburn-mail. A visitor's words never go
+ * in the subject or the preview line: a prayer request must not show on a locked
+ * phone or in an inbox list.
+ */
 export function buildFormNotification(
   form: Pick<ChurchForm, 'title' | 'mode'>,
   s: CleanFormSubmission,
   siteName: string,
 ): FormNotification {
-  const who = s.anonymous ? 'Sent without a name' : s.name ? `${s.name} <${s.email}>` : '';
-  const lines = [
-    ...(who ? [`From: ${who}`, ''] : []),
-    ...s.answers.flatMap((a) => [
-      `${a.label}`,
-      ...(a.kind === 'multi' && a.values ? a.values.map((x) => `- ${x}`) : [a.value]),
-      '',
-    ]),
-    `Sent from the "${form.title}" form on ${siteName}.`,
-    ...(form.mode === 'prayer'
-      ? ['This is a prayer request. Please keep it as private as the person would expect.']
-      : []),
-  ];
-  const html =
-    (who ? `<p><strong>From:</strong> ${escapeHtml(who)}</p><hr>` : '') +
-    s.answers
-      .map((a) =>
-        a.kind === 'multi' && a.values
-          ? `<p><strong>${escapeHtml(a.label)}</strong></p><ul>${a.values
-              .map((x) => `<li>${escapeHtml(x)}</li>`)
-              .join('')}</ul>`
-          : `<p><strong>${escapeHtml(a.label)}</strong><br><span style="white-space:pre-wrap">${escapeHtml(a.value)}</span></p>`,
-      )
-      .join('') +
-    `<hr><p style="color:#666;font-size:12px">Sent from the "${escapeHtml(form.title)}" form on ${escapeHtml(siteName)}.` +
-    (form.mode === 'prayer'
-      ? ' This is a prayer request. Please keep it as private as the person would expect.'
-      : '') +
-    `</p>`;
+  const prayer = form.mode === 'prayer';
   const from = s.anonymous ? 'anonymous' : s.name || 'a visitor';
+  const what = prayer ? 'Prayer request' : form.title;
   return {
-    subject: `${form.mode === 'prayer' ? 'Prayer request' : form.title}: from ${from}`,
-    text: lines.join('\n'),
-    html,
-    replyTo: s.email || null,
+    subject: oneLine(`${what}: from ${from}`),
+    ...renderNotice({
+      label: what,
+      name: s.anonymous ? '' : s.name,
+      email: s.anonymous ? '' : s.email,
+      fields: s.answers.map((a) => ({
+        label: a.label,
+        value: a.value,
+        values: a.kind === 'multi' ? a.values : undefined,
+      })),
+      replySubject: prayer ? 'Your prayer request' : form.title,
+      preheader: prayer
+        ? 'A prayer request came in through the website. Open it to read it.'
+        : oneLine(`Someone filled in "${form.title}". Open it to read their answers.`),
+      source: `Sent from the "${form.title}" form on the ${siteName} website.`,
+      privateNote: prayer
+        ? 'This is a prayer request. Please keep it as private as the person would expect.'
+        : undefined,
+      siteName,
+    }),
+    replyTo: s.anonymous ? null : s.email || null,
   };
 }
 
