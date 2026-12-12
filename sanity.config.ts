@@ -48,6 +48,7 @@ import { documentBadges } from './src/sanity/components/documentBadges';
 import { shareDraftLinkAction } from './src/sanity/components/shareDraftLink';
 import { qrCodeAction } from './src/sanity/actions/qrCode';
 import { auburnGraphics, makeGraphicAction } from './src/sanity/graphics';
+import { readyToPublish } from './src/sanity/ready';
 import {
   archivePageAction,
   duplicatePageAction,
@@ -256,6 +257,9 @@ export default defineConfig({
     // "Make a graphic" (2026-10-27, src/sanity/graphics/, docs/agent/graphics.md): posts,
     // slides and print in the church's look. Before the kit, so it places "graphics".
     auburnGraphics(),
+    // "Ready to publish" checklist + "N to do" badge (2026-12-12, src/sanity/ready/,
+    // docs/agent/studio-ready.md). Before the kit so it sits first, ahead of "Before you publish".
+    readyToPublish(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.

@@ -33,6 +33,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Studio links: short links, QR codes, paste-and-go embeds (this site only)                                | `docs/agent/studio-links.md`                                         |
 | Deployment + env vars + rebuild model                                                                    | `docs/agent/deployment.md`                                           |
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                | `docs/agent/studio-kit.md`                                           |
+| "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                         | `docs/agent/studio-ready.md`                                         |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                              | `docs/agent/studio-shell.md`                                         |
 | Home rail cards for Messages and RSVPs (this site only)                                                  | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch     | `docs/agent/analytics.md`                                            |

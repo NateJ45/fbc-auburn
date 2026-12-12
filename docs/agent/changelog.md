@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: "Ready to publish" checklist in the Studio._ Pages, posts, sermons, events and notices get a toolbar button that lists what is still to do before publishing (title, web address, picture descriptions, Google summary, sermon date, passage and video, event start, notice end date, leftover placeholder text, link form), each with a Show me that jumps to the field, plus a "N to do" badge. Pure rules in `src/lib/studio-ready.ts`, plugin in `src/sanity/ready/`: `docs/agent/studio-ready.md`.
+
 _2026-12-12: Home loses the planner._ The "Your first Sunday, planned in a minute" section came off Home (`scripts/content/home-no-planner.mjs`, applied, backup in `clients/_backups/`): the hero and the This week band already give Sunday's two times, so it was a third telling with boxes to tick. The full planner stays on Plan your visit. `tests/planner-steps.spec.ts` now expects none on Home, and the CI snapshot is refreshed. The block's compact Home variant is still in `PlannerBlock.astro`, unused.
 
 _2026-12-12: a command palette in the Studio._ The top bar's search box (now "Search or jump to...") and Ctrl K / Cmd K open one box that goes to any tool or Content list, starts a new sermon, event, notice, page or post, changes the service times, opens the website or the tour, and finds documents by name as you type. Sanity's own search is still there as "Search all content...". Auburn-only (`src/sanity/shell/CommandPalette.tsx`, `src/lib/studio-palette.ts`); detail in `docs/agent/studio-shell.md`.
