@@ -64,7 +64,7 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
 | `/plan-your-visit/#getting-around` | `pyv-here`    | (free to link)                              |
 | `/plan-your-visit/#find`           | `pyv-map`     | (free to link)                              |
 | `/plan-your-visit/#questions`      | first FAQ     | `/faq/` forwards here (SectionRenderer)     |
-| `/plan-your-visit/#coming`         | `pyv-rsvp`    | The page head, both planners' buttons       |
+| `/plan-your-visit/#coming`         | `pyv-rsvp`    | The page head, the planner's button         |
 | `/pastoral-care/#reach`            | `pc-reach`    | (free to link)                              |
 
 ## The pages, in order
@@ -83,7 +83,7 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
   page head with the porch photo, "Tell us you're coming" and "See your first Sunday" buttons and the
   Sunday times band (times, address, Directions); Walk in with us (`#walk`, the section's own id;
   the guest parking is an ask; Sunday School invited as optional); Who's coming with you?
-  (`pyv-planner`, the planner, rows copied from Home's, the nursery row an ask); Your kids (the
+  (`pyv-planner`, the planner, rows first copied from Home's planner (off Home since 2026-12-12), the nursery row an ask); Your kids (the
   nursery and the child safety sentence are asks); By age (`pyv-kids-ages`: a nursery ask,
   children, students); What worship is like; Find us (map; the note names the road sign, which
   reads "Auburn Baptist Church"); Getting in and getting around (the ramp; access inside is an

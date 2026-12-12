@@ -69,6 +69,7 @@ import {
 } from './shellData';
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
+import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
 
 // -----------------------------------------------------------------------------
 // What the rail lists (safe to edit: titles, order, which tool sits where, icons)
@@ -516,10 +517,9 @@ function useScreenTitle(): string {
   return tools.find((t) => t.name === where.tool)?.title ?? 'Home';
 }
 
-/** Opens Sanity's own search by pressing its (visually hidden) search button. */
-function openSanitySearch() {
-  const button = document.querySelector<HTMLButtonElement>('[data-testid="studio-search"]');
-  button?.click();
+/** Opens the command palette, which keeps Sanity's own search as "Search all content...". */
+function openPalette() {
+  window.dispatchEvent(new Event(PALETTE_OPEN_EVENT));
 }
 
 function BarLead() {
@@ -544,11 +544,11 @@ function BarLead() {
         </span>
         <span className="ash-bar__date">{today}</span>
       </div>
-      <button type="button" className="ash-search" onClick={openSanitySearch}>
+      <button type="button" className="ash-search" onClick={openPalette}>
         <span className="ash-search__icon" aria-hidden>
           <SearchIcon />
         </span>
-        <span className="ash-search__text">Search pages, sermons and more</span>
+        <span className="ash-search__text">Search or jump to…</span>
         <kbd className="ash-search__keys">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
       </button>
     </div>
@@ -572,6 +572,7 @@ export const auburnShell = definePlugin<ShellThemes>(() => {
     return (
       <div data-auburn-shell="" className="auburn-shell" data-wide={wide ? '' : undefined}>
         <style>{SHELL_CSS}</style>
+        <CommandPalette />
         {wide && <Rail />}
         <div className="auburn-shell__main">{props.renderDefault(props)}</div>
       </div>

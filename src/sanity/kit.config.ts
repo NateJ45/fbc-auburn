@@ -47,6 +47,8 @@ import { PAGE_BUILDER_TYPES } from './pageBuilderConfig';
 import { slugify } from '../lib/slugify';
 import { OWN_NEWSLETTER, OWN_NEWSLETTER_JOBS } from './ownNewsletter';
 import { boardConfig } from '../config/board';
+import { MessagesCard } from './home/MessagesCard';
+import { RsvpsCard } from './home/RsvpsCard';
 
 const PUBLISHED = '!(_id in path("drafts.**"))';
 
@@ -115,6 +117,7 @@ export const kitConfig: KitConfig = {
     'presentation',
     'graphics',
     'messages',
+    'requests',
     'rsvps',
     'site-guide',
     'checkup',
@@ -127,6 +130,7 @@ export const kitConfig: KitConfig = {
     'presentation',
     'graphics',
     'messages',
+    'requests',
     'rsvps',
     'site-guide',
     'checkup',
@@ -810,6 +814,10 @@ export const kitConfig: KitConfig = {
   ],
 
   liveSlowAfterMinutes: 15,
+
+  // Auburn-only status cards in Home's rail (kit card 202); each hides itself for
+  // people who lack the matching tool. Detail: docs/agent/studio-home-cards.md.
+  homeRail: [MessagesCard, RsvpsCard],
 
   features: {
     home: true,

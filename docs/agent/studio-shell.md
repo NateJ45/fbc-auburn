@@ -22,9 +22,10 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
   same counts, recent list and card.
 - **The top bar** (wide screens) leads with the screen's name in the display face (and, with a document open in
   Content, "Pages / Ministries": the document's name after the list's), the date under it, and a labelled
-  search box ("Search pages, sermons and more", Ctrl K or Cmd K) that presses Sanity's own search button. Sanity's
+  search box ("Search or jump to...", Ctrl K or Cmd K) that opens the command palette (next bullet). Sanity's
   logo, workspace button and search icon are hidden there because the rail and the box repeat them; create (+),
   Drafts, help and the account menu stay. Sanity's "What's new" announcements card is hidden everywhere.
+- **Command palette** (`src/sanity/shell/CommandPalette.tsx`, rules in `src/lib/studio-palette.ts` with unit tests): opened by the top bar's search box and by Ctrl K / Cmd K (caught in the capture phase, so Sanity's own handler never sees the key). A centered card on a wide screen, a full-screen sheet on a phone; one input (combobox), a listbox below, up/down/Enter/Escape, focus kept in the box and returned on close, reduced motion respected. Sections: **Go to** (every tool this person has, plus the Content lists), **Create** (New sermon, event, notice, page, post, only for types that exist), **Do** (Change service times opens Site settings at that field; This Sunday and calendar if those tools exist; View the website; Take the tour; **Search all content...** presses Sanity's hidden search button, so Sanity's search stays reachable), and **Documents** (from two typed letters, after 200 ms, a GROQ `match` on the same title/name coalesce as Recently edited, max 8). Typing matches when every word appears; with nothing typed, the last picks (kept in localStorage, key `auburn-studio-palette-recent`) show first as Recent. `CONTENT_DOCS` and `NAME` are exported from `shellData.ts` for the document search.
 - **Content lists and Home** (CSS on Sanity's and the kit's classes, scoped to `[data-auburn-shell][data-wide]`, so the
   kit copies are untouched): each desk column's name is in the display face, rows are 44px tall with 15px text; the
   kit's status strip is light; Home's banner is calmer and its ways in are compact "Go to" tiles. The selectors lean

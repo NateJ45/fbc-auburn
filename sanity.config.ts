@@ -48,6 +48,9 @@ import { documentBadges } from './src/sanity/components/documentBadges';
 import { shareDraftLinkAction } from './src/sanity/components/shareDraftLink';
 import { qrCodeAction } from './src/sanity/actions/qrCode';
 import { auburnGraphics, makeGraphicAction } from './src/sanity/graphics';
+import { auburnCalendar } from './src/sanity/calendar';
+import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
+import { readyToPublish } from './src/sanity/ready';
 import {
   archivePageAction,
   duplicatePageAction,
@@ -66,6 +69,7 @@ import { ncsWorkflowTools } from './src/sanity/workflow';
 import { ncsMailTools } from './src/sanity/mail';
 import { ncsPeopleTool } from './src/sanity/people';
 import { auburnSundayBoard } from './src/sanity/sunday';
+import { ncsRequests } from './src/sanity/requests';
 import { brandIcons, typeIcon, withBrandPreviews } from './src/sanity/brandIcons';
 import { OWN_NEWSLETTER } from './src/sanity/ownNewsletter';
 
@@ -260,6 +264,14 @@ export default defineConfig({
     // "This Sunday" (2026-12-12, src/sanity/sunday/, docs/agent/sunday-board.md): the coming
     // Sunday as a checklist. Before the kit, so it can place 'sunday' in its tool order.
     auburnSundayBoard(),
+    // Requests: to-dos on a page and "Ask to publish" for Helpers (src/sanity/requests/,
+    // 2026-12-12). Before the kit, so its tool order and staff view place "requests".
+    ncsRequests(kitConfig),
+    // "Calendar": one month of everything dated (src/sanity/calendar/, 2026-12-12). Before the kit.
+    auburnCalendar(),
+    // "Ready to publish" checklist + "N to do" badge (2026-12-12, src/sanity/ready/,
+    // docs/agent/studio-ready.md). Before the kit so it sits first, ahead of "Before you publish".
+    readyToPublish(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.
@@ -287,6 +299,19 @@ export default defineConfig({
     // from the menus, where "Blank page" stands in for it.
     templates: (prev) => [
       ...prev,
+      // The Calendar tool's "Add an event on this day": a new event starting on the clicked day
+      // (src/lib/studio-calendar.ts). Hidden from the + menu below; only the tool uses it.
+      {
+        id: EVENT_ON_DAY_TEMPLATE,
+        title: 'Event on a day',
+        schemaType: 'event',
+        parameters: [{ name: 'start', type: 'string' }],
+        value: (params: { start?: string }) => ({
+          start: params.start,
+          allDay: false,
+          repeats: 'none',
+        }),
+      },
       ...PAGE_TEMPLATES.map((t) => ({
         id: t.id,
         title: templateMenuTitle(t),
@@ -318,6 +343,7 @@ export default defineConfig({
         return options.filter(
           (option) =>
             !SINGLETON_TYPES.has(option.templateId) &&
+            option.templateId !== EVENT_ON_DAY_TEMPLATE &&
             option.templateId !== 'privatePage' &&
             // No newsletter issues unless the site's own newsletter is on (ownNewsletter.ts).
             (OWN_NEWSLETTER || option.templateId !== 'newsletter'),
