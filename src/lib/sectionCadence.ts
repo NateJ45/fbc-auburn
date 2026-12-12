@@ -22,6 +22,7 @@
 // LOOKS (2026-10-18, src/lib/section-looks.ts, rule 9 as amended):
 //   An eligible content block can carry a `look`. Unset or Standard is the
 //   cadence above, untouched, so every existing page renders as before.
+//   Brick band (2026-12-12): brick red ('brick'), a dark band like Feature.
 //   Feature: the church blue ('feature'). Stone: the pale stepping-stone tiles
 //     ('stone'). FBC Auburn has no Quiet look: its inner pages are already a
 //     white board (src/lib/section-looks.ts). Both bands sit OUTSIDE the
@@ -198,13 +199,13 @@ export function classifySections<T extends { _type: string }>(
       if (look !== 'standard' && look === prevBand) look = 'standard';
       // Brick wall (2026-11-19) paints the Feature navy, so it obeys the same dark-band rule.
       if (
-        (look === 'feature' || look === 'bricks') &&
+        (look === 'feature' || look === 'bricks' || look === 'brick') &&
         (prevDark || isDarkSelfContained(list[i + 1]))
       ) {
         look = 'standard';
       }
 
-      if (look === 'feature' || look === 'stone' || look === 'bricks') {
+      if (look !== 'standard') {
         surface = look === 'bricks' ? 'feature' : look;
         // Out of the alternation: no counter step, and no divider either side.
         prevContentSurface = null;
@@ -213,8 +214,8 @@ export function classifySections<T extends { _type: string }>(
         contentIdx += 1;
       }
     }
-    const dark = surface === 'feature' || isDarkSelfContained(block);
-    const band = look === 'feature' || look === 'stone' || look === 'bricks' ? look : null;
+    const dark = surface === 'feature' || surface === 'brick' || isDarkSelfContained(block);
+    const band = look !== 'standard' ? look : null;
 
     // Insert a divider before this row when:
     //   - Both this and the previous content block are content blocks.

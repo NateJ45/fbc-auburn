@@ -37,14 +37,14 @@
 // =============================================================================
 
 /** The surface names the components and the cadence already use. */
-export type SurfaceValue = 'background' | 'muted' | 'card' | 'ink' | 'feature' | 'stone';
+export type SurfaceValue = 'background' | 'muted' | 'card' | 'ink' | 'feature' | 'stone' | 'brick';
 
 /**
  * The surfaces a CONTENT block can be handed by src/lib/sectionCadence.ts:
  * the two the alternating cadence assigns, plus the ones an editor's `look`
  * can ask for (src/lib/section-looks.ts).
  */
-export type CadenceSurface = 'background' | 'muted' | 'feature' | 'stone';
+export type CadenceSurface = 'background' | 'muted' | 'feature' | 'stone' | 'brick';
 
 export interface SurfacePair {
   value: SurfaceValue;
@@ -157,6 +157,26 @@ export const SECTION_SURFACES: SurfacePair[] = [
       text: '--feature-foreground',
       heading: '--feature-foreground',
       link: '--feature-link',
+    },
+  },
+  // The Brick band look (2026-12-12, the content-led design): the church's brick red, flat, with
+  // white text, for a big quote or verse. Theme-static like Feature.
+  {
+    value: 'brick',
+    title: 'Brick band',
+    hint: 'The brick red band for a big quote or verse. White text.',
+    className: 'surface-brick',
+    dot: '#8E3519',
+    dotDark: '#8E3519',
+    dotInk: '#FFFFFF',
+    themeStatic: true,
+    inCadence: true,
+    accentToken: '--brick-accent',
+    tokens: {
+      bg: '--brick',
+      text: '--brick-foreground',
+      heading: '--brick-foreground',
+      link: '--brick-link',
     },
   },
   // The Stone look (2026-10-18): the pale tint the church's sky panels use, with dark
