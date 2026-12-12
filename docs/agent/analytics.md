@@ -94,7 +94,7 @@ What `src/config/events.ts` sends, and from where:
 
 | Event                              | Where it comes from                                                                                                                                                                                                                         |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `give_click`                       | any link to `/give/` (header, footer, Give blocks), and a `churchtrac.com` link whose path says giving, which is where the Give menu item goes once Site settings > Church Trac > Online giving link is set                                 |
+| `give_click`                       | any link to `/give/` (header, footer, Give blocks), and any Tithely link (`tithe.ly`, `tithely.com`; destination `tithely`), which is where the Give menu item goes once the online giving link is set                                      |
 | `watch_click`                      | the sermon video press (`SermonPlayer.astro`: the thumbnail is a link to YouTube that the page turns into the player, and the click listener sees it first), any YouTube link, and a Facebook video link                                    |
 | `directions_click`                 | the Google and Apple Maps links built in `church-facts.ts` (address, Plan your visit, the map block)                                                                                                                                        |
 | `contact_click`                    | the phone and email links                                                                                                                                                                                                                   |
@@ -116,8 +116,8 @@ and is not changed here. The privacy page therefore does not name searches. If t
 Then switch its headline tile to `event:form_view` ("forms seen"), as First Baptist Muncie did, and say so in the
 tile's words. RSVPs (`RsvpForm.tsx`) are off until the mail backbone is connected and send no event.
 
-**The Church Trac giving rule is a guess** at the shape of the church's real giving address. When `givingUrl` is set,
-open it, compare its host and path to the rule in `events.ts`, and add the real host if it is not `churchtrac.com`.
+**Giving is Tithely** (2026-12-12): the rule matches Tithely's hosts alone, since every Tithely address is a giving
+one. If the church's giving link ever moves to another host, add it to the rule in `events.ts`.
 `src/lib/events-map.test.ts` pins every rule.
 
 ### The Report (card 218)

@@ -33,8 +33,8 @@ typography:
 rounded:
   tag: '4px'
   control: '10px'
-  inner: '14px'
-  card: '20px'
+  inner: '4px'
+  card: '4px'
 ---
 
 ## Overview
@@ -177,7 +177,7 @@ printed into `src/assets/brand/`). The old seven colours are gone from the CSS, 
 One scale, set 2026-10-24 after a measured pass over every route found about a hundred font sizes, five card
 corners and four section H2 sizes. Tokens at the top of `src/styles/auburn.css`; the list is in
 `docs/agent/design-tokens.md`. Text 13 / 15 / 18 / 19 to 21 px (tag, small, body, lead), buttons 17 px; card titles
-24 px, row titles 20 px, times and dates 28 to 36 px; corners 4 / 10 / 14 / 20 px and round pills; card padding 20 to
+24 px, row titles 20 px, times and dates 28 to 36 px; corners 4 px for cards and pictures, 10 px for controls, and round pills; card padding 20 to
 28 px, cards 16 to 24 px apart.
 
 ## Footer
@@ -194,9 +194,12 @@ Give, Sermons, Bulletin and Privacy end with no closing band of their own.
 
 ## Elevation
 
-Flat. Sections separate by ground tint and space, not shadows. Three soft navy-tinted shadows, as
-tokens (2026-10-24): a card on the page, a panel raised over another layer (the This Sunday card,
-the welcome note), and a round play button on a photo. A picture slot with no photo yet shows the
+Flat. Sections separate by ground tint and space, and nothing on the page casts a shadow
+(2026-12-12, the content-led design). The one card is a soft cream panel (`--card`, #F1E8DE) with a
+hairline `--border` and a 4px corner; a linked card darkens its border on hover. Only layers over
+the page (menus, the sticky header, dialogs) and the round play button keep a shadow. Section
+spacing comes in two sizes: `clamp(56px, 7vw, 96px)` for ordinary bands, and a larger one for a
+page's peak. Reveals are one rise and fade, 900ms and 14px, off under reduced motion. A picture slot with no photo yet shows the
 brick-cross print on the Stone tint, never a grey box.
 
 ## Components

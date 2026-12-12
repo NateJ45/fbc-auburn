@@ -2,14 +2,13 @@
 // Safe to edit by hand
 // The "This week at Auburn" dated list from the Home mockup: the next seven
 // days of regular gatherings (Site settings > Church facts > Service times,
-// merged one row per day) and Church Trac calendar events (the iCal feed in
-// Site settings, read at build time), soonest first. Unconfirmed service
-// times carry the "To confirm" tag; calendar events are the church's own.
+// merged one row per day) and the church's events (typed in the Studio under
+// Events, read at build time), soonest first. Each event links to its own page.
+// Unconfirmed service times carry the "To confirm" tag; events are the church's own.
 //
 // Only the list: the section around it (heading, band) is the page's.
-// Empty-safe: no feed, or a feed that fails, shows the service times alone,
-// and the "Full calendar" row appears only when a Church Trac feed is set
-// (its public page is derived from the feed address).
+// Empty-safe: with no events it shows the service times alone, and the
+// "All events" row (to the Events page) appears only once there are events.
 //
 // Layout: the mockup's three columns (when, what, time) from 640px up; on a
 // phone each row stacks, so nothing is squeezed at 320px.
@@ -29,8 +28,9 @@ interface Props {
 
 const { now = churchDataNow(), limit = 8, class: className = '' } = Astro.props;
 const facts = await getChurchFacts();
-const events = await loadChurchEvents(facts);
+const events = await loadChurchEvents();
 const rows = thisWeek(facts, events, now).slice(0, limit);
+const allEventsHref = events?.length ? '/events/' : null;
 ---
 
 <ul class:list={['week-list', className]} data-this-week>
@@ -43,7 +43,15 @@ const rows = thisWeek(facts, events, now).slice(0, limit);
         </time>
       </span>
       <span class="week-list__what">
-        {r.cancelled ? <s>{r.what}</s> : r.what}
+        {r.cancelled ? (
+          <s>{r.what}</s>
+        ) : r.href ? (
+          <a href={r.href} class="week-list__link">
+            {r.what}
+          </a>
+        ) : (
+          r.what
+        )}
         {/* A different Sunday (2026-10-26): "Instead of 11:00 am", "Cancelled this week". */}
         {(r.note || r.cancelled) && <span class="week-list__note">{r.note || 'Cancelled'}</span>}
       </span>
@@ -54,13 +62,13 @@ const rows = thisWeek(facts, events, now).slice(0, limit);
       </span>
     </li>
   ))}
-  {facts.calendarPageUrl && (
+  {allEventsHref && (
     <li class="week-list__row week-list__row--more">
       <span class="week-list__when">Coming up</span>
-      <span class="week-list__what">Events from the church calendar</span>
+      <span class="week-list__what">Everything on the church calendar</span>
       <span class="week-list__time">
-        <a href={facts.calendarPageUrl} rel="noopener" target="_blank" class="week-list__link">
-          Full calendar<span class="sr-only"> (opens Church Trac in a new tab)</span>
+        <a href={allEventsHref} class="week-list__link">
+          All events
         </a>
       </span>
     </li>

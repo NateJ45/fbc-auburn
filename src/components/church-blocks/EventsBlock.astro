@@ -1,13 +1,13 @@
 ---
 // Safe to edit by hand
-// Upcoming events from the Church Trac calendar, read once per build (loadChurchEvents, the same
-// feed This week and Home read) and rebuilt every morning: the next N dated events, optionally only
-// those that mention a keyword. Weekly gatherings are left to Service times. Empty state: the
-// block's own line, which is also what shows until Church facts has a calendar feed.
+// Upcoming events, typed in the Studio under Events and read once per build (loadChurchEvents, the
+// same list This week and Home read), rebuilt every morning: the next N dated events, optionally
+// only those that mention a keyword. Weekly gatherings are left to Service times.
 // Each event is a date-led row (UX upgrade, PR D, 2026-12-06): a date tile (the month in small caps
 // over the day in display numerals), then the title, the weekday, time and place on one line, and
-// one link ("Ask about it", the contact form with the event's name filled in; the feed carries no
-// page of its own). Hairlines between. Empty state: a warm panel, not a bare line (see below).
+// one link: "More about it" to the event's own page (src/pages/events/[slug].astro, 2026-12-12),
+// or "Ask about it", the contact form with the name filled in, for a row with no page. Hairlines
+// between. Empty state: a warm panel, not a bare line (see below).
 import ChurchBand from './ChurchBand.astro';
 import SubscribeButtons from './SubscribeButtons.astro';
 import { getChurchFacts } from '@/lib/church-data';
@@ -35,7 +35,7 @@ interface Props {
 }
 const { block, surface, headingId, now = churchDataNow() } = Astro.props;
 const facts = await getChurchFacts();
-const events = await loadChurchEvents(facts);
+const events = await loadChurchEvents();
 const count = Math.min(12, Math.max(1, block.count ?? 5));
 const all = events ? nextEvents(whatsOn(events, now), 200) : [];
 const rows = matchesKeywords(all, keywordsOf(block.keywords)).slice(0, count);
@@ -49,6 +49,7 @@ const askHref = (title: string) =>
 // The same rows as schema.org Events for search engines (audit DEV-M5, src/lib/structured-data.ts).
 const eventsLd = calendarEventsJsonLd(rows, {
   organizerId: `${site.url}/#business`,
+  siteUrl: site.url,
   churchName: site.name,
   address: churchJsonLd(facts).address,
 });
@@ -77,9 +78,9 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
             </span>
             <div class="cb-event__text">
               <Title class="cb-event__title">
-                <a class="cb-event__link" href={askHref(r.title)}>
+                <a class="cb-event__link" href={r.href ?? askHref(r.title)}>
                   {r.title}
-                  <span class="sr-only">: ask about it</span>
+                  {!r.href && <span class="sr-only">: ask about it</span>}
                 </a>
               </Title>
               <p class="cb-event__meta">
@@ -87,7 +88,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 {r.location && `, ${r.location}`}
               </p>
               <p class="cb-event__ask" aria-hidden="true">
-                Ask about it <span class="cb-event__arrow">→</span>
+                {r.href ? 'More about it' : 'Ask about it'} <span class="cb-event__arrow">→</span>
               </p>
             </div>
           </li>

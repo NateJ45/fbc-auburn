@@ -28,6 +28,17 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zz5. Events: the church's first five events (opened 2026-12-12)
+
+**Blocker: Pastor Jacob sends them.** The calendar lives in the Studio
+(`docs/agent/events.md`): the `event` type, `/events/<slug>/`, `/events.ics`, the Events list and the
+"Add an event" quick job. The scope promises his first five events entered for him. When he sends them (name,
+day and time, place, a line, whether it repeats, whether it takes sign-ups): write them with a backup-then-write
+script under `scripts/content/` (dry run first, `--apply` with `NCS_PRODUCTION_WRITE=yes`), refresh
+`ci/sanity-snapshot.ndjson.gz`, and check the Events page, This week and an event page on the review address.
+Sign-up forms take replies once the database and email are wired (1h). Also an Auburn-only fork: the starter has
+no events collection; write a port card only if another family site wants one.
+
 ### 1zt4b. Pastoral care's "What do you need?" panel: the church confirms it (opened 2026-12-06)
 
 UX PR D added a panel of jump links over Pastoral care's "When life happens" cards (`src/lib/card-choosers.ts`,
@@ -82,6 +93,15 @@ Nathan's pick. After the pick: record the decision in that README, then build it
 blocks (rich text label column, a pull quote, a dated timeline block for the history, beliefs as
 rows, the gospel band, header dropdown panels, 18px body), page by page, each with its styleguide
 fixture and thumbnail.
+
+**Progress 2026-12-12:** Nathan signed off `direction-bc.html`. Done: foundations (flat cards, one
+section spacing, fuller reveals; body text was already 18px) and the history timeline. Left, in
+order: (3) large quote treatment and the full-width statement band for the gospel, the commitment
+and Psalm 126:3, adding the larger "peak" section spacing with it; (4) beliefs as numbered rows that
+open in place, one at a time on a phone; (5) rich text with a label column; (6) header dropdown
+panels with a featured card, the utility strip removed, footer closing on 9:45 and 11:00; (7) apply
+to About and What we believe, then Plan your visit and Ministries. **Ask Nathan at step 7:** turn
+About's "A year with us" band back to cream (suggested, not decided).
 
 ### 1zz2. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
 
@@ -777,8 +797,6 @@ edit in Site settings > Church facts, then a publish.
   live page. Then add the Worker secret `YOUTUBE_API_KEY` so Live now follows the real stream
   rather than the clock (`docs/agent/church-data.md` says how). If the public feed proves flaky,
   port First Baptist Muncie's Data API reader (`youtube-feed-api.ts`, same key).
-- The Church Trac calendar's iCal link (Calendar > Share), which fills This week with events and
-  adds the "Full calendar" link.
 - Set Identity > business type to Church when the Studio kit allows it; the JSON-LD still says
   `LocalBusiness` with the starter's `priceRange`.
 

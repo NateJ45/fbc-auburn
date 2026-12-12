@@ -253,7 +253,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'field:includeSermon',
         title: 'What goes in',
-        body: "This week's sermon and the next two weeks of Church Trac events fill themselves in when you send it.",
+        body: "This week's sermon and the next two weeks of events fill themselves in when you send it.",
       },
       {
         anchor: 'publish',

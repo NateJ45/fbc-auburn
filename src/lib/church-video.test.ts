@@ -109,7 +109,7 @@ test('the fetch: usable text is returned, anything else is null and logged', asy
   assert.equal(logs.length, 4, 'two tries each, both logged');
 });
 
-test('no channel id or feed in Site settings: nothing is fetched at all', async () => {
+test('no channel id in Site settings: nothing is fetched at all', async () => {
   resetChurchFeeds();
   let calls = 0;
   const spy = async () => {
@@ -117,7 +117,24 @@ test('no channel id or feed in Site settings: nothing is fetched at all', async 
     return new Response('', { status: 500 });
   };
   assert.equal(await loadLatestVideo({ youtubeChannelId: null }, spy), null);
-  assert.equal(await loadChurchEvents({ icalUrl: null }, spy), null);
   assert.equal(calls, 0);
+  resetChurchFeeds();
+});
+
+test('the events are the ones typed in the Studio; none at all reads as null', async () => {
+  resetChurchFeeds();
+  assert.equal(await loadChurchEvents(async () => null), null);
+  resetChurchFeeds();
+  assert.equal(await loadChurchEvents(async () => []), null);
+  resetChurchFeeds();
+  const docs = async () => [
+    { _id: 'e1', title: 'From the Studio', slug: 'studio', start: '2027-01-15T23:00:00Z' },
+  ];
+  const events = await loadChurchEvents(docs);
+  assert.deepEqual(
+    events?.map((e) => e.title),
+    ['From the Studio'],
+  );
+  assert.equal(events?.[0].href, '/events/studio/');
   resetChurchFeeds();
 });

@@ -200,6 +200,15 @@ const NON_STEGA_FIELDS = new Set([
   'asOf',
   'keywords',
   'signupUrl',
+  // The event document (2026-12-12, docs/agent/events.md): how it repeats, which days, the
+  // sign-up kind, and the dates src/lib/sanity-events.ts compares.
+  'repeats',
+  'weekdays',
+  'signup',
+  'start',
+  'end',
+  'endsOn',
+  'skipDates',
   // Custom code, 2026-10-18 (PORTS.md card 121). embedCode is code, not prose:
   // invisible markers appended to it would land inside the pasted widget (in
   // its box, or on the page with the switch on), and there is no text in it to
