@@ -1,0 +1,68 @@
+// Safe to edit by hand (the words and colours)
+// =============================================================================
+// One status language for the whole Studio (FBC Auburn, 2026-12-12)
+// =============================================================================
+// Every list, table, card and editor header that says where a document stands
+// uses this pill, so "Live", "Draft", "Changes" and "Scheduled" look and read
+// the same everywhere (the pattern CMSs like Webflow and Framer use):
+//
+//   live       published, nothing waiting           (green)
+//   changes    published, with unpublished changes  (amber)
+//   draft      never published                      (brick outline)
+//   scheduled  set to go live by itself later       (blue)
+//   ended      past its end date, still showing     (grey)
+//
+// docStatus() works the state out from what a query already has, so callers
+// never decide it themselves.
+// =============================================================================
+
+import type { CSSProperties } from 'react';
+import { STATE_HINTS, STATE_LABELS, type DocState } from '../../lib/studio-status';
+
+export { docStatus, STATE_HINTS, STATE_LABELS, type DocState } from '../../lib/studio-status';
+
+// Colours chosen to read on white and cream at AA for 12.5px bold text.
+const TONES: Record<DocState, { fg: string; bg: string; border: string }> = {
+  live: { fg: '#1d5b34', bg: '#e3f1e7', border: '#bcdcc6' },
+  changes: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
+  draft: { fg: '#8a2f1d', bg: '#ffffff', border: '#e2b4a8' },
+  scheduled: { fg: '#1f4f86', bg: '#e4eefa', border: '#bcd2ee' },
+  ended: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
+};
+
+export function StatusPill({ state, style }: { state: DocState; style?: CSSProperties }) {
+  const tone = TONES[state];
+  return (
+    <span
+      title={STATE_HINTS[state]}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        height: 22,
+        padding: '0 9px',
+        borderRadius: 999,
+        border: `1px solid ${tone.border}`,
+        background: tone.bg,
+        color: tone.fg,
+        fontSize: 12.5,
+        fontWeight: 650,
+        lineHeight: 1,
+        whiteSpace: 'nowrap',
+        ...style,
+      }}
+    >
+      <span
+        aria-hidden
+        style={{
+          width: 7,
+          height: 7,
+          borderRadius: '50%',
+          background: state === 'draft' ? 'transparent' : tone.fg,
+          border: state === 'draft' ? `1.5px solid ${tone.fg}` : 'none',
+        }}
+      />
+      {STATE_LABELS[state]}
+    </span>
+  );
+}
