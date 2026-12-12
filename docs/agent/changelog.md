@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: Requests._ Our own stand-in for Sanity's paid Comments, Tasks and approvals: a "Leave a to-do" action on content documents, "Ask to publish" in place of Publish for Helpers (the staff view), and a Requests tool (Open and Done, Assigned to me, Open to publish, Decline; publish requests close themselves once the page is published). Stored in D1 (`migrations/0006_requests.sql`, not yet applied remotely), route `/api/studio/requests/`, `useOpenRequestCount()` for a sidebar badge. See `docs/agent/studio-requests.md`.
+
 _2026-12-12: a Calendar tool in the Studio._ One month grid of everything dated (events with their repeats, sermons, notices, pages set to publish, changed Sundays), each a colored chip that opens its document; click a day to add an event there; an agenda list on phones. Logic in `src/lib/studio-calendar.ts`, tool in `src/sanity/calendar/`, the `event-on-day` template in `sanity.config.ts`. See `docs/agent/studio-calendar.md`.
 
 _2026-12-12: "Ready to publish" checklist in the Studio._ Pages, posts, sermons, events and notices get a toolbar button that lists what is still to do before publishing (title, web address, picture descriptions, Google summary, sermon date, passage and video, event start, notice end date, leftover placeholder text, link form), each with a Show me that jumps to the field, plus a "N to do" badge. Pure rules in `src/lib/studio-ready.ts`, plugin in `src/sanity/ready/`: `docs/agent/studio-ready.md`.
