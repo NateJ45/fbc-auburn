@@ -50,6 +50,7 @@ import { qrCodeAction } from './src/sanity/actions/qrCode';
 import { auburnGraphics, makeGraphicAction } from './src/sanity/graphics';
 import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
+import { readyToPublish } from './src/sanity/ready';
 import {
   archivePageAction,
   duplicatePageAction,
@@ -260,6 +261,9 @@ export default defineConfig({
     auburnGraphics(),
     // "Calendar": one month of everything dated (src/sanity/calendar/, 2026-12-12). Before the kit.
     auburnCalendar(),
+    // "Ready to publish" checklist + "N to do" badge (2026-12-12, src/sanity/ready/,
+    // docs/agent/studio-ready.md). Before the kit so it sits first, ahead of "Before you publish".
+    readyToPublish(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.
