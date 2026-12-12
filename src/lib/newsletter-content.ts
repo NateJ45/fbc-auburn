@@ -24,7 +24,7 @@ import brandConfig from '../../brand/brand.config.json';
 import { site } from '@/data/site';
 import { sanityFetch } from '@/lib/sanity';
 import { getSiteSettings } from '@/lib/queries';
-import { resolveChurchFacts } from '@/lib/church-facts';
+import { resolveChurchFacts, shortLabel } from '@/lib/church-facts';
 import { loadEventDocs } from '@/lib/church-feeds';
 import { toCalendarEvents } from '@/lib/sanity-events';
 import { addDays, churchClock, whatsOn, whenLine, timeLabel } from '@/lib/church-calendar';
@@ -40,10 +40,21 @@ export const TIME_ZONE = 'America/New_York';
 
 export const MAIL_BRAND = brandFromConfig(brandConfig, site.name, site.url);
 
-/** Church facts' address, the postal address every list email must carry. */
+/**
+ * The foot of every list and RSVP email: Church facts' address (the postal
+ * address a list email must carry), then Sunday's times from the same facts.
+ */
 export async function mailAddress(): Promise<string> {
   const facts = resolveChurchFacts(await getSiteSettings().catch(() => null));
-  return facts.address?.lines.join('\n') || site.name;
+  const sunday = facts.serviceTimes
+    .filter((s) => s.day === 'sunday')
+    .sort((a, b) => a.minutes - b.minutes)
+    // A non-breaking space, so a phone never leaves "am" on its own line.
+    .map((s) => `${shortLabel(s.label)} ${s.timeLabel.replace(' ', '\u00a0')}`);
+  return [
+    ...(facts.address?.lines ?? [site.name]),
+    ...(sunday.length ? [`Sundays: ${sunday.join(', ')}`] : []),
+  ].join('\n');
 }
 
 export const issuePath = (slug: string) => `/newsletter/${slug}/`;
