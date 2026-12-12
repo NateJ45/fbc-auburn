@@ -290,7 +290,7 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
 const COUNT: Record<string, [string, number, number]> = {
   buttonRowSection: ['links', 2, 6],
   tabsSection: ['tabs', 2, 5],
-  columnsSection: ['textColumns', 2, 3],
+  columnsSection: ['textColumns', 2, 5],
   iconCardsSection: ['cards', 1, 12],
   findYourPlaceSection: ['groups', 1, 8],
   stepsRailSection: ['steps', 2, 8],

@@ -57,6 +57,8 @@ export interface RawServiceTime {
   day?: string | null;
   time?: string | null;
   note?: string | null;
+  dinnerTime?: string | null;
+  homeTime?: string | null;
   confirmed?: boolean | null;
 }
 
@@ -124,6 +126,10 @@ export interface ServiceTime {
   timeLabel: string;
   note: string;
   confirmed: boolean;
+  /** "6:00 pm" when a meal comes before this gathering. */
+  dinnerLabel?: string;
+  /** "7:00 pm" when the church has said when it ends. */
+  homeLabel?: string;
 }
 
 export interface ChurchAddress {
@@ -495,7 +501,11 @@ function resolveServiceTimes(raw: RawChurchFacts['serviceTimes']): ServiceTime[]
     const dayIndex = WEEKDAY_NAMES.indexOf(plain(row?.day) as Weekday);
     const minutes = parseClock(row?.time);
     if (!label || dayIndex < 0 || minutes === null) continue; // half-filled row: skip it
+    const dinner = parseClock(row?.dinnerTime);
+    const home = parseClock(row?.homeTime);
     out.push({
+      ...(dinner === null ? {} : { dinnerLabel: clockLabel(dinner) }),
+      ...(home === null ? {} : { homeLabel: clockLabel(home) }),
       key: plain(row?._key) || `service-${i}`,
       label,
       day: WEEKDAY_NAMES[dayIndex],

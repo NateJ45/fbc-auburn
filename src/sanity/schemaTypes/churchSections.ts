@@ -154,7 +154,23 @@ export const serviceTimesSection = defineType({
   type: 'object',
   icon: ClockIcon,
   description: `Lists every regular gathering with its day and time. ${FROM_FACTS}`,
-  fields: [headingField('When we meet'), introField()],
+  fields: [
+    headingField('When we meet'),
+    introField(),
+    defineField({
+      name: 'show',
+      title: 'Which times?',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Every gathering, as a list', value: 'all' },
+          { title: 'Wednesday night, as big times', value: 'wednesday' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'all',
+    }),
+  ],
   preview: {
     select: { title: 'heading' },
     prepare: ({ title }) => ({
@@ -924,7 +940,7 @@ export const columnsSection = defineType({
   title: 'Text in columns',
   type: 'object',
   icon: SplitVerticalIcon,
-  description: 'Two or three columns of text side by side. On a phone they stack.',
+  description: 'Two to five columns of text side by side. On a phone they stack.',
   fields: [
     headingField(),
     introField(),
@@ -932,7 +948,7 @@ export const columnsSection = defineType({
       name: 'textColumns',
       title: 'Columns',
       type: 'array',
-      validation: (R) => R.min(2).max(3),
+      validation: (R) => R.min(2).max(5),
       of: [
         defineArrayMember({
           type: 'object',

@@ -204,6 +204,19 @@ brick-cross print on the Stone tint, never a grey box.
 
 ## Components
 
+The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-led/`):
+
+- **Statement bands** (Quote block, look Feature or Brick): full width, the words huge, one line at
+  a time. At most one dark band as a page's peak where the content allows. On the page's ground the
+  same block is a signed quote under a short brick rule.
+- **Numbered rows** for the beliefs (open in place, one at a time on a phone) and for a list whose
+  items start with a bold phrase inside a Text block.
+- **Heading column:** long text with a heading sets the heading beside it from 64rem.
+- **Menu panels:** each desktop menu group opens a full-width brown sheet with a featured Plan your
+  visit card.
+- **Big times:** the Sunday times close every page; Ministries shows Wednesday night the same way.
+- **Gable tops** on standalone photos.
+
 - Logo (2026-10-23): the linocut print, a brick wall with a white cross cut out of it and enclosed
   in brick on every side, traced as Gemini printed it (grain, flecks and the darker rim kept). The
   full print shows at about 64 px and up (Home hero, page head, closing band), the small cut with no
