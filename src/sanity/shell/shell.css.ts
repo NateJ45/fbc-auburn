@@ -56,9 +56,15 @@ export const SHELL_CSS = `
 
 .ash-rail__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
 .ash-rail__foot{flex:none;padding:10px 12px 16px;border-top:1px solid var(--ash-rule);display:grid;gap:12px}
-.ash-today{display:grid;gap:2px;padding:4px 12px 0}
-.ash-today__label{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-label)}
-.ash-today__date{font-size:15px;font-weight:600;color:var(--ash-ink)}
+/* This Sunday: the coming Sunday's gatherings from Church facts (Changed when not as usual). */
+.ash-sunday{display:grid;gap:3px;margin:0 4px;padding:10px 12px 11px;border-radius:10px;background:var(--ash-hover);border:1px solid var(--ash-rule)}
+.ash-sunday--changed{border-color:color-mix(in srgb, var(--ash-label) 60%, transparent)}
+.ash-sunday__label{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-label)}
+.ash-sunday__flag{padding:1px 7px;border-radius:999px;background:var(--ash-label);color:${theme['--color-accent']};font-size:10.5px;letter-spacing:.06em}
+.ash-sunday__date{font-size:15px;font-weight:600;color:var(--ash-ink)}
+.ash-sunday__times{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:1px;font-size:13.5px;color:var(--ash-muted)}
+.ash-sunday__note{font-size:13px;line-height:1.35;color:var(--ash-muted)}
+.ash-nav--drawer .ash-sunday{margin:14px 8px 0}
 
 /* ---------- The list (rail and phone drawer) ---------- */
 .ash-nav{display:grid;gap:18px;font-family:${BODY}}
@@ -72,6 +78,18 @@ export const SHELL_CSS = `
 .ash-item__icon svg{width:22px;height:22px}
 .ash-item__label{flex:1 1 auto;min-width:0}
 .ash-item__trail{flex:none;font-size:18px;opacity:.6;display:grid}
+/* Counts beside a label: alert (new messages) in the brick, quiet (drafts) in the rail's tint. */
+.ash-badge{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ash-badge--alert{background:var(--ash-current);color:#fff}
+.ash-badge--quiet{background:color-mix(in srgb, var(--ash-ink) 14%, transparent);color:var(--ash-ink)}
+.ash-item[aria-current="page"] .ash-badge{background:#fff;color:var(--ash-current)}
+/* Recently edited: one line each, the time at the right edge. */
+.ash-group--recent .ash-item{min-height:36px;font-size:14.5px;font-weight:400;color:var(--ash-muted)}
+.ash-group--recent .ash-item:hover{color:var(--ash-ink)}
+.ash-group--recent .ash-item__label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ash-group--recent .ash-item__icon{font-size:20px;opacity:.85}
+.ash-item__draft{color:var(--ash-label);font-size:13px}
+.ash-item__time{flex:none;font-size:12.5px;color:var(--ash-muted);font-variant-numeric:tabular-nums}
 .ash-subs{display:grid;gap:1px;margin:2px 0 6px 23px;padding-left:12px;border-left:1px solid var(--ash-rule)}
 .ash-item--sub{min-height:34px;padding:0 10px;font-size:14.5px;font-weight:400;color:var(--ash-muted)}
 .ash-item--sub:hover{color:var(--ash-ink)}
@@ -111,7 +129,9 @@ export const SHELL_CSS = `
 .auburn-shell__bar{display:flex;align-items:stretch;min-width:0;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
 .ash-bar__lead{flex:0 1 auto;display:flex;align-items:center;gap:20px;padding:0 8px 0 24px;min-width:0;font-family:${BODY}}
 .ash-bar__where{display:grid;gap:1px;min-width:0}
-.ash-bar__title{font-family:${DISPLAY};font-size:20px;line-height:1.15;color:${light['--foreground']};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ash-bar__title{display:block;max-width:min(40vw,520px);font-family:${DISPLAY};font-size:20px;line-height:1.15;color:${light['--foreground']};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ash-bar__sep{margin:0 8px;color:${light['--border']}}
+.ash-bar__doc{color:${light['--muted-foreground']}}
 .ash-bar__date{font-size:12.5px;color:${light['--muted-foreground']};white-space:nowrap}
 .ash-search{display:flex;align-items:center;gap:10px;width:clamp(220px,26vw,380px);height:38px;padding:0 10px 0 12px;border:1px solid ${light['--border']};border-radius:10px;background:#fff;color:${light['--muted-foreground']};font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
 .ash-search:hover{border-color:${light['--muted-foreground']}}

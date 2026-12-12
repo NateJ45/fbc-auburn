@@ -10,9 +10,18 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
   with the church name and "Auburn · Hamilton, Ohio" (from `brand.config.json`), Home, then three groups (Edit the
   website, Share with the church, Keep it running) with `@sanity/icons` line icons (`SHELL_ICONS`; import each
   from its own path, `@sanity/icons/Bolt`, because the package root exports none of them), Content's desk lists as
-  sub-links shown only while you are in Content, and Site Guide, "View the website" and today's date pinned at the
+  sub-links shown only while you are in Content, and Site Guide, "View the website" and a This Sunday card pinned at the
   foot. Sanity's tab row draws nothing (`toolMenu`, context `topbar`).
-- **The top bar** (wide screens) leads with the screen's name in the display face, the date under it, and a labelled
+- **What the sidebar tells you** (`src/sanity/shell/shellData.ts`, each read refreshed once a minute, on focus and
+  after a Publish, and silent when it fails): a count on **Content** of changes saved but not published, a brick count
+  on **Messages** of form messages still marked New (asked only when the person has the Messages tool), a hover hint
+  on every item saying what it is for (`SHELL_HINTS`), a **Recently edited** group (the last four documents anyone
+  changed, with how long ago and "draft" when unpublished; a singleton goes by its type's name), and the **This
+  Sunday** card: the coming Sunday's gatherings from Church facts, with any "A different Sunday" change made and a
+  Changed flag (`thisSunday()` in `src/lib/church-facts.ts`, the same rule as the public site). The phone menu shows the
+  same counts, recent list and card.
+- **The top bar** (wide screens) leads with the screen's name in the display face (and, with a document open in
+  Content, "Pages / Ministries": the document's name after the list's), the date under it, and a labelled
   search box ("Search pages, sermons and more", Ctrl K or Cmd K) that presses Sanity's own search button. Sanity's
   logo, workspace button and search icon are hidden there because the rail and the box repeat them; create (+),
   Drafts, help and the account menu stay. Sanity's "What's new" announcements card is hidden everywhere.
