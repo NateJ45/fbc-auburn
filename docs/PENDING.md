@@ -76,6 +76,15 @@ blocks (rich text label column, a pull quote, a dated timeline block for the his
 rows, the gospel band, header dropdown panels, 18px body), page by page, each with its styleguide
 fixture and thumbnail.
 
+**Progress 2026-12-12:** Nathan signed off `direction-bc.html`. Done: foundations (flat cards, one
+section spacing, fuller reveals; body text was already 18px) and the history timeline. Left, in
+order: (3) large quote treatment and the full-width statement band for the gospel, the commitment
+and Psalm 126:3, adding the larger "peak" section spacing with it; (4) beliefs as numbered rows that
+open in place, one at a time on a phone; (5) rich text with a label column; (6) header dropdown
+panels with a featured card, the utility strip removed, footer closing on 9:45 and 11:00; (7) apply
+to About and What we believe, then Plan your visit and Ministries. **Ask Nathan at step 7:** turn
+About's "A year with us" band back to cream (suggested, not decided).
+
 ### 1zz2. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
 
 Registered 2026-12-12 at Cloudflare Registrar on Nathan's account (billed to the church), so the zone was on

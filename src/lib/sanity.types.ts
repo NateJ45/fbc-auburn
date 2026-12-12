@@ -2033,6 +2033,7 @@ export type TimelineSection = {
     _type: 'timelineEntry';
     _key: string;
   }>;
+  after?: string;
 };
 
 export type BeliefsSection = {

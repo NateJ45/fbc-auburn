@@ -306,6 +306,13 @@ export const timelineSection = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'after',
+      title: 'Closing words under the timeline (optional)',
+      type: 'text',
+      rows: 5,
+      description: 'A paragraph or two that sums the story up. Leave a blank line between them.',
+    }),
   ],
   preview: {
     select: { title: 'heading', entries: 'entries' },
