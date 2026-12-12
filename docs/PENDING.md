@@ -122,7 +122,7 @@ build time), canonicals point at workers.dev, and `public/_headers` sends `X-Rob
 rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
 to `https://firstauburn.org` (uptime and live-watch). After it: the analytics launch-day checks (1za: GA4 Realtime, the
 sitemap in Search Console, the Report dates),
-pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
+moving church mail to Google Workspace when the church has it (until then jacob@ and pastor@ forward to the pastor's inbox through Cloudflare Email Routing, set 2026-12-12; the switch is the MX records plus the form destination), `includeSubDomains` on HSTS (no other
 subdomains exist), and remake any QR codes or print made before launch.
 
 ### 1zt. Finished copy: Jacob's own answers are in; the last asks (opened 2026-11-09, rewritten 2026-12-12)
@@ -144,8 +144,8 @@ An audit of every answer against the live site then found seven only partly in, 
 dinner, the 11:00 stream on Facebook and TikTok (Sunday mornings only), a warm line on About about
 who comes (no head count), three new FAQ items on Plan your visit (preaching, how to be saved, the men's and women's
 studies) with the affiliation in "What kind of church", requests read aloud only in certain
-circumstances (Prayer, Privacy), and the Kids and Youth ages. Only the pastor@ address is still
-missing, waiting on the domain's email (1zz2).
+circumstances (Prayer, Privacy), and the Kids and Youth ages. The public address followed on 2026-12-12:
+jacob@firstauburn.org, set in Site settings by `scripts/content/public-email.mjs` and forwarded with pastor@ (1zz2).
 Launch gate, still open:
 
 - **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
@@ -156,8 +156,7 @@ Launch gate, still open:
   downloaded from TikTok until a YouTube channel exists).
 - **Still to come from him:** how online giving works (settled: Tithely),
   photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
-  bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2), the inbox
-  for a pastor@ address once the domain exists.
+  bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2).
 - **Templates and styleguide fixtures** still carry KJV or CSB sample verses; they are not visitor
   pages, but swap them to LSB when next touched.
 
