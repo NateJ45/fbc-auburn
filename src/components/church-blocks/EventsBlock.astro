@@ -52,58 +52,64 @@ const eventsLd = calendarEventsJsonLd(rows, {
   churchName: site.name,
   address: churchJsonLd(facts).address,
 });
+// Home with nothing coming up (2026-12-12): the band steps aside rather than fill a section of
+// the front page with "Nothing on the calendar". Every other page, and the draft preview, keeps
+// the warm empty panel, where a visitor came looking for events or an editor for the block.
+const show = rows.length > 0 || Astro.url.pathname !== '/';
 ---
 
-<ChurchBand
-  type={block._type}
-  heading={block.heading}
-  intro={block.intro}
-  headingId={headingId}
-  surface={surface}
-  label="Upcoming events"
->
-  {rows.length > 0 ? (
-    <ul class="cb-events" role="list">
-      {rows.map((r) => (
-        <li class="cb-event">
-          <span class="cb-event__date" aria-hidden="true">
-            <span class="cb-event__month">{monthShort(r.date)}</span>
-            <span class="cb-event__day">{dayOfMonth(r.date)}</span>
-          </span>
-          <div class="cb-event__text">
-            <Title class="cb-event__title">
-              <a class="cb-event__link" href={askHref(r.title)}>
-                {r.title}
-                <span class="sr-only">: ask about it</span>
-              </a>
-            </Title>
-            <p class="cb-event__meta">
-              {whenLine(r)}, {timeRange(r.startMinutes, r.durationMinutes)}
-              {r.location && `, ${r.location}`}
-            </p>
-            <p class="cb-event__ask" aria-hidden="true">
-              Ask about it <span class="cb-event__arrow">→</span>
-            </p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <div class="cb-empty cb-empty--events">
-      <p class="cb-empty__title">Nothing on the calendar right now.</p>
-      <p class="cb-empty__line">
-        {sundayLine ||
-          block.emptyText ||
-          'The weekly gatherings are the best way to meet everyone.'}
-      </p>
-      <div class="cb-empty__actions">
-        <CtaLink
-          cta={{ label: 'Plan your visit', href: '/plan-your-visit/' }}
-          variant="secondary"
-        />
+{show && (
+  <ChurchBand
+    type={block._type}
+    heading={block.heading}
+    intro={block.intro}
+    headingId={headingId}
+    surface={surface}
+    label="Upcoming events"
+  >
+    {rows.length > 0 ? (
+      <ul class="cb-events" role="list">
+        {rows.map((r) => (
+          <li class="cb-event">
+            <span class="cb-event__date" aria-hidden="true">
+              <span class="cb-event__month">{monthShort(r.date)}</span>
+              <span class="cb-event__day">{dayOfMonth(r.date)}</span>
+            </span>
+            <div class="cb-event__text">
+              <Title class="cb-event__title">
+                <a class="cb-event__link" href={askHref(r.title)}>
+                  {r.title}
+                  <span class="sr-only">: ask about it</span>
+                </a>
+              </Title>
+              <p class="cb-event__meta">
+                {whenLine(r)}, {timeRange(r.startMinutes, r.durationMinutes)}
+                {r.location && `, ${r.location}`}
+              </p>
+              <p class="cb-event__ask" aria-hidden="true">
+                Ask about it <span class="cb-event__arrow">→</span>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="cb-empty cb-empty--events">
+        <p class="cb-empty__title">Nothing on the calendar right now.</p>
+        <p class="cb-empty__line">
+          {sundayLine ||
+            block.emptyText ||
+            'The weekly gatherings are the best way to meet everyone.'}
+        </p>
+        <div class="cb-empty__actions">
+          <CtaLink
+            cta={{ label: 'Plan your visit', href: '/plan-your-visit/' }}
+            variant="secondary"
+          />
+        </div>
       </div>
-    </div>
-  )}
-  {block.showSubscribe !== false && <SubscribeButtons />}
-  {eventsLd && <script is:inline type="application/ld+json" set:html={eventsLd} />}
-</ChurchBand>
+    )}
+    {block.showSubscribe !== false && <SubscribeButtons />}
+    {eventsLd && <script is:inline type="application/ld+json" set:html={eventsLd} />}
+  </ChurchBand>
+)}

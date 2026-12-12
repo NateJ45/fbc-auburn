@@ -350,6 +350,18 @@ export function watchSermon(
   return { fresh: isFreshSermon(newest.date, now) ? newest : null, latest: newest };
 }
 
+/** Home hides its "Last Sunday" card once the message it would name is older than this. */
+export const WATCH_STALE_DAYS = 21;
+
+/**
+ * True when a dated message is too old for Home to show as its newest (2026-12-12): a card
+ * naming a two-month-old sermon tells a visitor nobody is home. An undated card (the Watch
+ * block's own words) is never stale.
+ */
+export function watchIsStale(date: string | null | undefined, now: Date): boolean {
+  return Boolean(date) && daysSince(date as string, now) > WATCH_STALE_DAYS;
+}
+
 // ── Series ───────────────────────────────────────────────────────────────────
 
 export interface SeriesDoc {

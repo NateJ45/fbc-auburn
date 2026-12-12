@@ -56,8 +56,11 @@ const hold =
       : 'Hold the phone sideways';
 // The little phone: 14 by 22 upright, turned on its side for landscape.
 const [pw, ph] = shot.orientation === 'landscape' ? [22, 14] : [14, 22];
-const example = variant === 'frame' ? shot.example : undefined;
-const tag = shot.video ? 'Example video' : shot.example ? 'Example photo' : 'Photo needed';
+// A person's slot never draws its example (2026-12-12): a stock stranger under "Meet Pastor Jacob"
+// reads as the pastor. It keeps the plain "Photo needed" paper until the real portrait is uploaded.
+const showExample = Boolean(shot.example) && !shot.person;
+const example = variant === 'frame' && showExample ? shot.example : undefined;
+const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Photo needed';
 ---
 
 <div
@@ -120,7 +123,7 @@ const tag = shot.video ? 'Example video' : shot.example ? 'Example photo' : 'Pho
       <div class="shot__body">
         <p class="shot__tag">
           {tag}
-          {variant === 'tag' && shot.example && ' · yours goes here'}
+          {variant === 'tag' && showExample && ' · yours goes here'}
         </p>
         <p class="shot__title">{shot.title}</p>
         {fold ? (
