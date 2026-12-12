@@ -102,7 +102,7 @@ test('the email lists the ticked choices one per line and gives the date in word
   const note = buildFormNotification(FORM, v, 'FBC Auburn');
   assert.match(note.text, /Which ministries\?\n- Kitchen\n- Music\n/);
   assert.match(note.text, /Start date\nSunday, November 1, 2026/);
-  assert.match(note.html, /<ul><li>Kitchen<\/li><li>Music<\/li><\/ul>/);
+  assert.match(note.html, /<ul [^>]*><li>Kitchen<\/li><li>Music<\/li><\/ul>/);
 });
 
 test('formDateLabel refuses what is not a date', () => {

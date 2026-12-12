@@ -361,6 +361,9 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 228  | Rich-text body keeps a reading measure (`max-w-[40em]`) at full content width             | fork        | yes      | yes              | n/a           | n/a                 | no             | no         | yes     |
 | 229  | Contrast spec measures only painted text (clip-path inset); decorative flag on ancestor   | n/a         | yes      | n/a              | n/a           | n/a                 | fork           | yes        | fork    |
 | 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 233  | Write secrets in a main-only production environment                                       | no          | yes      | no               | no            | no                  | no             | no         | yes     |
+| 234  | A per-site skin for email (src/lib/mail-skin.ts)                                          | yes         | yes      | n/a              | n/a           | yes                 | yes            | yes        | n/a     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13453,7 +13456,9 @@ Two changes survived measurement against the last five successful runs per workf
 - Card 225's `proxy-agent` line stays: it stops the break for that package, and this workflow catches the rest.
 - If the rebuilt lock still fails the dry run, the job goes red and commits nothing. Then repair by hand as in card 225.
 
-**Adapt per site:** copy the file byte for byte (it is PORTABLE). It needs `ci.yml` to keep its `workflow_dispatch` trigger and the repo to have an `.nvmrc`. Nothing else is per site.
+**Adapt per site:** copy the file byte for byte (it is PORTABLE). It needs the repo to have an `.nvmrc`. Nothing else is per site.
+
+**Superseded in part by card 232 (2026-12-02):** the `workflow_dispatch` of `ci.yml` never satisfied the ruleset (dispatched check suites are not tied to the PR), and since GitHub's 2026 change the `GITHUB_TOKEN` push does fire `pull_request` but waits for approval. The push now uses a Dependabot-secret PAT and the dispatch is gone.
 
 ## Card 227: The header row uses the section gutter, so the wordmark lines up with every heading (2026-11-18)
 
@@ -13535,3 +13540,63 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the three canonical files byte for byte, then `node scripts/sync-check.mjs`. No site-specific part.
 
 **Applied (card 231, 2026-12-02):** fbc-auburn (origin, with its Auburn classic Home PR).
+
+## Card 232: The lockfile repair pushes with a PAT, so the PR's own CI runs without approval (2026-12-02)
+
+**Status:** starter #316, 2026-12-02. **Canonical:** `.github/workflows/dependabot-lockfile.yml` (PORTABLE). Amends card 226. Not yet seen on a live Dependabot PR with the secret set.
+
+**Origin:** studio-status's Merge button, 2026-12-02. fbcm#167, stonesteps-50k#224 and mas-monograms#187 were all refused with 405 "2 of 2 required status checks are expected". Card 226's repair had pushed the fixed lock with `GITHUB_TOKEN`. Since GitHub's 2026 change ("Bot-created pull requests can run workflows if approved"), that push fires `pull_request` as github-actions[bot], and every run on it (CI, Lighthouse, visual) sits at `action_required` until a person clicks Approve. The `workflow_dispatch` of `ci.yml` that card 226 added did run green on the same head SHA, but a dispatched check suite is not tied to the PR, so the ruleset never counted it.
+
+**What changed:** checkout (and so the push) uses `secrets.LOCKFILE_REPAIR_TOKEN`, falling back to `github.token`. With the token the push counts as its owner, `pull_request` fires normally and the required `build` and `test` report with no approval. The `gh workflow run ci.yml` call and `actions: write` are gone. Without the secret the job still repairs and pushes, then leaves a warning and a job summary saying the runs need approving by hand.
+
+**The secret:** one fine-grained PAT owned by Nathan, repository access limited to the family repos, permission Contents: read and write (nothing else). It must be a **Dependabot** secret, not an Actions one: a run Dependabot triggers sees only Dependabot secrets. Per repo: `gh secret set LOCKFILE_REPAIR_TOKEN --app dependabot -R NateJ45/<repo>` (paste at the prompt; never in chat or a file). Note its expiry in the vault; when it lapses the job falls back to the approval path, it does not break.
+
+**Traps:**
+
+- The token's push re-fires this workflow as its owner, so `github.actor == 'dependabot[bot]'` skips it: no loop. Keep that `if`.
+- Do not "fix" this by having a workflow approve its own runs, or by loosening the repo's fork-PR approval policy: both weaken the approval gate.
+- `ci.yml` keeps its `workflow_dispatch` trigger for manual runs; this workflow no longer needs it.
+- Dependabot still stops rebasing a PR once the repair commits; `@dependabot recreate` starts it over.
+
+**Adapt per site:** copy the file byte for byte, run `node scripts/sync-check.mjs` (SAME), and set the Dependabot secret. Nothing else is per site.
+
+**Applied (2026-12-02, byte for byte):** fbcm #168, fbc-auburn #316, stonesteps-50k #225, presacademy #189, mas-monograms #188, reid-design-site #239, nixoncreativestudio #434. The `LOCKFILE_REPAIR_TOKEN` Dependabot secret is not set on any repo yet, so each still falls back to the approval path until it is.
+
+## Card 233: Write secrets live in a `production` environment limited to `main` (2026-12-05)
+
+**Status:** starter, 2026-12-05 (restore-doc, then the six site jobs and the collaborator defaults below). **Canonical:** `.github/workflows/restore-doc.yml` (PORTABLE). The same one-line change goes into each site's own `deploy.yml`, `publish-due.yml` and `sanity-backup.yml`, which are not marked files.
+
+**Origin:** fbcm, 2026-12-05, while preparing the repo for a church-side collaborator working with their own Claude Code. Anyone with write access can push a branch whose workflow reads a repo secret and sends it anywhere, and the family's `CLOUDFLARE_API_TOKEN` is account-wide (Cloudflare cannot scope a token to one Worker). A ruleset on `main` does not help: the branch never has to merge.
+
+**What changed:** every job that reads a write secret (`gate` and `deploy` in `deploy.yml`, `gate` and `publish` in `publish-due.yml`, `gate` and `export` in `sanity-backup.yml`, and `restore-doc`) now declares `environment: production`. On fbcm that environment has a deployment branch policy of `main` only and holds `CLOUDFLARE_API_TOKEN`, `SANITY_API_WRITE_TOKEN` and `BACKUP_PASSPHRASE`; the repo-level copies are deleted. A run on any other branch cannot enter the environment, so it never sees those values. Read-only and low-risk secrets (`CLOUDFLARE_ACCOUNT_ID`, the viewer `SANITY_AUTH_TOKEN`, `YOUTUBE_API_KEY`) stay at repo level.
+
+**Traps:**
+
+- The `gate` jobs read the secrets to decide whether to run, so they need the environment too. Without it the gate sees an empty value, warns "not set" and skips the real job with the run still green.
+- Every job with `environment:` records a GitHub deployment. That is expected noise in the Deployments list.
+- Do not delete the repo-level copy before a `main` run has passed with the environment copy; an environment secret overrides a repo secret of the same name, so both can sit side by side while you check.
+- Copy values from 1Password with `op read ... | gh secret set NAME --env production -R NateJ45/<repo>`, so a value never lands in chat or a file. Test a passphrase before moving it: decrypt the latest backup artifact and `gzip -t` it.
+
+**Adapt per site:** copy `restore-doc.yml` byte for byte and run `node scripts/sync-check.mjs`. Add `environment: production` under `runs-on:` in the six jobs above. Doing only that changes nothing: GitHub creates an unprotected `production` environment on first run and repo secrets still apply. The protection comes from giving the environment a `main`-only branch policy, moving the write secrets into it, then deleting the repo-level copies. That step matters most on any repo where someone other than Nathan has write access.
+
+**Collaborator defaults (new sites, from the starter):** `.github/CODEOWNERS` keeps workflows, scripts, package files and deploy config with the owner; the ruleset on `main` adds code-owner review and an admin bypass, so a client-side collaborator merges ordinary PRs on green CI while Nathan's flow is unchanged. `CLAUDE.md` gains a "Working as a collaborator (not Nathan)" section. A per-site Cloudflare account is optional, used when the client will own it (`account_id` in `wrangler.jsonc`). For an existing site, port these only when someone else is getting write access. Code-owner enforcement with 0 approvals is proven: fbcm Dependabot #177 (package files) got an automatic review request and stayed BLOCKED with every check green (2026-12-05).
+
+**Applied (card 233, 2026-12-05):** fbcm (origin, full: environment, secrets moved, repo copies deleted, CODEOWNERS, collaborator section). starter (six site jobs, CODEOWNERS, collaborator section, bootstrap steps; the starter holds no write secrets).
+
+## Card 234: A site can restyle its email without editing a shared file (2026-12-12)
+
+**Status:** starter, 2026-12-12. **Canonical:** the hooks in `src/lib/mail-template.ts`, `src/lib/contact-submission.ts` and `src/lib/form-recipients.ts` (PORTABLE). The skin itself, `src/lib/mail-skin.ts`, is per site and not marked. Amends cards 45, 127 and 174.
+
+**Origin:** fbc-auburn wanted branded email. Block emails took their colours from the brand config, but the contact notification and the "confirm this address" email built their own plain HTML, and there was no way to change the frame around the block emails without forking a shared file.
+
+**What changed:** each of the three files asks `mailSkin` first and falls back to its own look: `renderEmail` (`mailSkin.document`), `buildNotification` (`mailSkin.contact`) and `confirmationEmail` (`mailSkin.recipientConfirm`). The fallbacks are exported as `renderEmailDefault`, `defaultNotification` and `defaultConfirmationEmail`; the shared tests check those, so a site's skin cannot turn them red. With the empty skin the sent email is byte for byte what it was. Also in this card: the RSVP subject and preview line say "You are signed up" instead of the British "You are booked in" (`mail-rsvp.ts`, `api/rsvp.ts`).
+
+**Traps:**
+
+- A repo that gets one of the three files needs a `mail-skin.ts`, or the import fails. Declare only the hooks for the files the repo has, and import only those types.
+- `mail-skin.ts` and what it imports are loaded by `node --test`: relative paths with `.ts`, no `@/` aliases, and JSON imports need `with { type: 'json' }`.
+- A skin replaces the renderer, so escaping visitor input is now the skin's job. Test it in the site.
+
+**Adapt per site:** copy the marked files, add an empty `mail-skin.ts`, run `npm run sync-check`. To brand a site, write the renderers in a module of its own and wire them in `mail-skin.ts`; fbc-auburn's `src/lib/auburn-mail.ts` is the worked example (table layout, inline styles, text twin, preheader).
+
+**Applied (card 234, 2026-12-12):** starter and fbc-auburn (the branded one). presacademy, stonesteps-50k, nixoncreativestudio and erin-schmerr-photography take the files with an empty skin.
