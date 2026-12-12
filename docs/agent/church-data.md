@@ -24,7 +24,7 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   details card and "Or call" line (`ContactFormSection.astro`), a footer Contact line, the "call or
   text" lines in `FormBlock.astro`, and the Contact details block (`ContactCardBlock.astro`). The
   "Need the pastor?" Call and Text buttons use it when set (he is the after-hours number) and fall
-  back to the church phone. The header utility row stays on the church line.
+  back to the church phone. The header menu panel's "Call the church" row stays on the church line.
 - **Bible translation** (2026-12-12): the Legacy Standard Bible (LSB) is first in `TRANSLATIONS`
   and the default for the page-builder translation field; KJV, CSB and the rest stay on the list.
   The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
@@ -121,7 +121,7 @@ and nothing is retyped (rule 15).
   entries, other weekdays, the JSON-LD and both calendar files.
 - **Where it shows.** `thisSunday()` returns that date's `services` (plus `regular`, `cancelled`,
   `changed`, `change`), so the This Sunday cards (`ThisSunday.astro`, Home's `SundayCard.astro`),
-  the phone menu card (`Header.astro` to `MobileNav.astro`), the footer This Sunday panel, the times
+  the phone menu card (`Header.astro` to `MobileNav.astro`), the footer's closing times, the times
   band (title "This Sunday at Auburn" that week), the Sunday bar ("This Sunday only"), Home's phone
   fact line and the Live now banner's start (`worshipStartThisSunday`) all follow it.
   `SundayChange.astro` draws the one line ("THIS SUNDAY ONLY Worship at 10:30 am instead of

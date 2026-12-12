@@ -599,11 +599,6 @@ html .site-search-dialog {
   align-items: center;
   min-height: 32px;
 }
-/* Inside a group's dropdown each page takes its own line (2026-10-24, when the menu became three
-   groups; inline-flex above ran two short names side by side). */
-.site-header .site-nav__menu a {
-  display: flex;
-}
 .site-header .btn-auburn {
   white-space: nowrap;
   min-height: 44px;
@@ -1671,32 +1666,6 @@ html:has(.auburn-menu[open]) {
 .site-header .site-header__stripe {
   display: none;
 }
-/* The utility row (Auburn classic, 2026-12-02): a thin line of quiet links above the bar on every
-   page, right-aligned, muted until hovered (the mockup's .util). Desktop only (Header.astro's
-   lg:block); it folds away once the page scrolls so the compact bar stays a single row. */
-.site-header .site-header__eyebrow {
-  border-bottom: 1px solid var(--border);
-}
-.site-header__utility {
-  gap: 22px;
-  min-height: 38px;
-  font-size: 0.875rem;
-}
-.site-header__utility a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted-foreground);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-.site-header__utility a:hover,
-.site-header__utility a[aria-current='page'] {
-  color: var(--primary);
-}
-.site-header[data-scrolled] .site-header__eyebrow {
-  display: none;
-}
 .site-header:not([data-scrolled]) .site-header__row {
   border-bottom-color: transparent;
 }
@@ -1777,8 +1746,8 @@ html.motion .sill.is-laid .sill-brick {
    and a full-width brick "Auburn" signature. */
 .sf-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
   padding-top: clamp(32px, 4vw, 48px);
   padding-bottom: clamp(28px, 3.5vw, 44px);
@@ -1800,99 +1769,6 @@ html.motion .sill.is-laid .sill-brick {
   line-height: 1.1;
   color: #ffffff;
   text-wrap: balance;
-}
-
-/* The This Sunday panel: a lighter ink card, its top edge in the story's four colours. */
-.sf-sunday {
-  position: relative;
-  overflow: hidden;
-  padding: var(--pad-card);
-  border: 1px solid #4a2a1e;
-  border-radius: var(--radius-card);
-  background: #2b130b;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.sf-sunday::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  background: linear-gradient(
-    90deg,
-    #e3bfa6 0 25%,
-    #6b3a26 25% 50%,
-    #b5503a 50% 75%,
-    #8e3519 75% 100%
-  );
-}
-.sf-sunday__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.sf-sunday__eyebrow {
-  margin: 0;
-  font-size: var(--fs-tag);
-  font-weight: 700;
-  letter-spacing: 0;
-  color: #e3bfa6;
-}
-.sf-sunday__date {
-  margin: 6px 0 18px;
-  font-family: var(--font-display);
-  font-size: var(--fs-numeral);
-  line-height: 1.05;
-  color: #ffffff;
-}
-.sf-sunday__times {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-}
-.sf-sunday__times > div {
-  display: grid;
-  grid-template-columns: 6.75rem minmax(0, 1fr); /* room for "11:00" at the largest --fs-numeral */
-  align-items: baseline;
-  gap: 12px;
-}
-.sf-sunday__times dt {
-  font-family: var(--font-display);
-  font-size: var(--fs-numeral);
-  line-height: 1;
-  color: #ffffff;
-}
-.sf-sunday__times dd {
-  margin: 0;
-  font-size: var(--fs-body);
-  color: #d5dae3;
-}
-.sf-sunday__where {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid #4a2a1e;
-  color: #d5dae3;
-}
-.sf-sunday__where p {
-  margin: 0;
-}
-.sf-sunday__findus {
-  margin-top: 8px !important;
-  font-size: var(--fs-small);
-  color: #cdb8a8;
-}
-.sf-sunday__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 22px;
-  margin-top: 10px !important;
-}
-.sf-sunday__links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-  text-underline-offset: 3px;
 }
 
 /* The directory (2026-10-25, the page endings): short columns side by side, each its label then
@@ -2008,11 +1884,6 @@ html.motion .sill.is-laid .sill-brick {
   }
   .sf-bottom__dot {
     display: none;
-  }
-}
-@media (max-width: 420px) {
-  .sf-sunday {
-    padding: var(--pad-card);
   }
 }
 /* Phones (phone polish, 2026-10-24; the page endings, 2026-10-25): the groups sit in two short
@@ -2196,9 +2067,6 @@ html.motion .sill.is-laid .sill-brick {
   .sf-invite__brand {
     order: 1;
   }
-  .sf-top > .sf-sunday {
-    order: 3;
-  }
   .sf-invite .site-footer__links {
     order: 4;
     margin-top: 0;
@@ -2208,18 +2076,8 @@ html.motion .sill.is-laid .sill-brick {
 /* ---- The page endings (site audit, 2026-10-25) ------------------------------------------------
    One closing device per page, no repeated buttons, and a footer about one screen tall on a phone
    (it was 1,852px at 375 on every route, 2.3 screens). */
-
-/* The This Sunday panel only where nothing above it gives the times: Footer.astro leaves it out on
-   Home and Plan your visit, and these components mark a page that already shows them. */
-body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap)) .sf-sunday {
-  display: none;
-}
-.sf-sunday__links a.sf-sunday__phone {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-/* Wide screens: the church's name runs across the top, the page links and the Contact rows sit
-   under it on the left and the This Sunday panel on the right, so neither column hangs below the
-   other. */
+/* Wide screens: the church's name runs across the top, and under it four even columns, the three
+   page groups and Contact, so the width is used (Nathan, 2026-10-25). */
 @media (min-width: 961px) {
   .sf-top .sf-invite {
     display: contents;
@@ -2228,42 +2086,214 @@ body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap)) .
     grid-column: 1 / -1;
   }
   .sf-invite .site-footer__links {
-    grid-column: 1;
-    grid-row: 2;
     margin-top: 0;
   }
-  .sf-top > .sf-sunday {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .sf-top {
-    row-gap: 24px;
-  }
-  /* No This Sunday panel on this page: the links take the full width. */
-  .sf-top:not(:has(> .sf-sunday)),
-  body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap)) .sf-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* ...as four even columns, the three page groups and Contact, so the width is used (Nathan,
-     2026-10-25: the groups sat in the left half with Contact in a full-width row below). */
-  .sf-top:not(:has(> .sf-sunday)) .site-footer__links,
-  body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap))
-    .sf-top
-    .site-footer__links {
+  .sf-top .site-footer__links {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .sf-top:not(:has(> .sf-sunday)) .site-footer__links > .sf-touch,
-  body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap))
-    .sf-top
-    .site-footer__links
-    > .sf-touch {
+  .sf-top .site-footer__links > .sf-touch {
     grid-column: auto;
   }
-  .sf-top:not(:has(> .sf-sunday)) .sf-touch__rows,
-  body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap)) .sf-touch__rows {
+  .sf-top .sf-touch__rows {
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+}
+
+/* ---- The close (content-led design, 2026-12-12) ------------------------------------------------
+   The coming Sunday's times, huge, as the last thing on every page (Footer.astro). Young Serif
+   numerals on the footer's brown, one hairline above. */
+.sf-close {
+  border-top: 1px solid #4a2a1e;
+  padding-block: clamp(32px, 5vw, 56px) clamp(24px, 3vw, 36px);
+  color: #e3bfa6;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sf-close__when {
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.sf-close__times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px clamp(32px, 7vw, 96px);
+  margin: 12px 0 0;
+}
+.sf-close__times > div {
+  display: flex;
+  flex-direction: column;
+}
+.sf-close__times dt {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 14vw, 9.5rem);
+  line-height: 1;
+  color: #ffffff;
+}
+.sf-close__times dd {
+  margin: 0;
+  font-size: var(--fs-lead);
+}
+.sf-close__week {
+  margin: 20px 0 0;
+  font-size: var(--fs-lead);
+  color: #ffffff;
+}
+.sf-close__findus {
+  margin: 8px 0 0;
+  font-size: var(--fs-small);
+  color: #cdb8a8;
+}
+.sf-close__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 8px 0 0;
+}
+.sf-close__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f1e8de;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Menu panels (content-led design, 2026-12-12) ----------------------------------------------
+   A group in the desktop nav opens a full-width brown sheet under the bar: its name and line, the
+   links with a few words each, and one featured card with a gable-topped photo. The panel is in
+   the server-rendered HTML inside its <details> (repo rule 4); Header.astro opens and closes it.
+   The row gives up its positioning from lg up so the panel measures from the header, edge to
+   edge. */
+@media (min-width: 1024px) {
+  .site-header__row {
+    position: static;
+  }
+}
+.nav-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 50;
+  max-height: calc(100vh - 100%);
+  overflow-y: auto;
+  background: #2b130b;
+  color: #ffffff;
+}
+.site-nav__group[open] > .nav-panel {
+  animation: nav-panel-in 0.18s ease-out;
+}
+@keyframes nav-panel-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__group[open] > .nav-panel {
+    animation: none;
+  }
+}
+.nav-panel__in {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 18rem);
+  gap: 32px 44px;
+  align-items: start;
+  padding-block: 36px 44px;
+}
+.nav-panel__in--plain {
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+}
+.nav-panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+}
+.nav-panel__intro {
+  margin: 12px 0 0;
+  font-size: var(--fs-small);
+  color: #e3bfa6;
+}
+.nav-panel__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-header .site-nav .nav-panel__links a {
+  display: block;
+  padding: 14px 0;
+  border-top: 1px solid rgb(227 191 166 / 0.3);
+  text-decoration: none;
+}
+.nav-panel__links b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.nav-panel__links span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: #e3bfa6;
+}
+.nav-panel__links a:hover b,
+.nav-panel__links a[aria-current='page'] b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.site-header .site-nav .nav-panel__feat {
+  display: block;
+  margin-top: 6px;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--card-foreground);
+  text-decoration: none;
+}
+.nav-panel__feat img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  clip-path: polygon(0 26px, 50% 0, 100% 26px, 100% 100%, 0 100%);
+}
+.nav-panel__feat b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.nav-panel__feat span {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.nav-panel__feat:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1199px) {
+  .nav-panel__in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  }
+  .nav-panel__in--plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav-panel__lead {
+    display: none;
   }
 }
 
@@ -2326,45 +2356,6 @@ body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap)) .
   }
   .sf-invite__name {
     font-size: var(--fs-title);
-  }
-  .sf-sunday {
-    padding: 16px 18px 12px;
-    padding-top: 21px;
-  }
-  .sf-sunday__date {
-    margin: 0 0 6px;
-    font-size: var(--fs-lead);
-  }
-  .sf-sunday__times {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 20px;
-  }
-  .sf-sunday__times > div {
-    display: flex;
-    gap: 8px;
-  }
-  .sf-sunday__times dt {
-    font-size: 1.375rem;
-  }
-  .sf-sunday__times dd {
-    font-size: var(--fs-small);
-  }
-  .sf-sunday__where {
-    margin-top: 10px;
-    padding-top: 8px;
-    font-size: var(--fs-small);
-    line-height: 1.4;
-  }
-  .sf-sunday__findus {
-    display: none;
-  }
-  .sf-sunday__links {
-    margin-top: 2px !important;
-    gap: 0 20px;
-  }
-  .sf-sunday__ics {
-    display: none !important;
   }
   /* The groups and Contact flow down two short columns, each block kept whole. */
   .sf-invite .site-footer__links {
@@ -2586,13 +2577,6 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
     grid-column: 1 / -1;
   }
   /* The panel's Directions sits beside the two address lines, not on a line of its own. */
-  .sf-sunday__where {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: 16px;
-  }
   /* Contact: the number, Watch live and the social buttons share rows. */
   .sf-touch {
     flex-flow: row wrap !important;
@@ -2619,10 +2603,7 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     gap: 20px;
   }
-  .sf-top:not(:has(> .sf-sunday)) .site-footer__links,
-  body:has(main :is([data-this-sunday], [data-service-times], .times-band-wrap))
-    .sf-top
-    .site-footer__links {
+  .sf-top .site-footer__links {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);

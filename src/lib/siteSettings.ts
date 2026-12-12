@@ -38,7 +38,7 @@ import { giveHref } from '@/lib/give';
 /** One header menu entry: a plain link, or a dropdown group of links. */
 export type NavItem =
   | { kind: 'flat'; label: string; href: string }
-  | { kind: 'dropdown'; label: string; items: ResolvedNavLink[] };
+  | { kind: 'dropdown'; label: string; intro?: string; items: ResolvedNavLink[] };
 
 /** One titled column of footer links. */
 export interface FooterColumn {
@@ -56,6 +56,8 @@ export interface HeaderCta {
 /** A header menu entry as it comes from Sanity: a navLink, or a navGroup. */
 export interface RawNavItem extends RawNavLink {
   links?: (RawNavLink | null)[] | null;
+  /** navGroup: the line under the heading in the open menu panel. */
+  intro?: string | null;
 }
 
 /** A footer column as it comes from Sanity. */
@@ -164,7 +166,13 @@ function navFromSettings(items?: RawNavItem[] | null): NavItem[] | null {
     if (item?._type === 'navGroup') {
       const children = resolveNavLinks(item.links);
       if (item.label && children.length > 0) {
-        mapped.push({ kind: 'dropdown', label: item.label, items: children });
+        const intro = clean(item.intro);
+        mapped.push({
+          kind: 'dropdown',
+          label: item.label,
+          ...(intro ? { intro } : {}),
+          items: children,
+        });
       }
       continue;
     }
