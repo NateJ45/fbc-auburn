@@ -450,7 +450,8 @@ Paste the returned `database_id` into the `d1_databases` block in `wrangler.json
   TXT, a DKIM TXT and an MX for bounces to add at that domain's DNS), make an API key with "Sending access" only, then
   `npx wrangler secret put RESEND_API_KEY`. `MAIL_FROM` must be an address on the verified domain. When the client's
   own domain arrives, verify it in Resend too and change `MAIL_FROM`.
-- **Cloudflare Email Sending** (Workers Paid, domain on Cloudflare DNS): `npx wrangler email sending enable <domain>`
+- **Cloudflare Email Sending** (domain on Cloudflare DNS; free on any plan to verified destination addresses, Workers Paid to
+  email anyone else, such as RSVP confirmations and the newsletter; Cloudflare pricing page, checked 2026-12-12): `npx wrangler email sending enable <domain>`
   (writes SPF and DKIM under a `cf-bounce` subdomain, so it sits beside Microsoft 365 or Google Workspace), then
   uncomment `"send_email": [{ "name": "EMAIL" }]` in `wrangler.jsonc`. Sends to any address count against the plan's
   quota; check it before a large list.
@@ -862,8 +863,12 @@ that apply", 2 to 12 boxes). Both are read and checked on the server by `src/lib
 and gives a date in words, and D1's `answers` JSON carries `kind` and `values` beside the words. No
 file uploads, on purpose. The shared type stays the starter's PORTABLE copy.
 
-**Switching forms on (Nathan, once; needs the church's domain on Cloudflare and Workers Paid for
-Email Sending).** Run these in PowerShell from the repo root:
+**Switching forms on (Nathan, once; needs the church's domain on Cloudflare).** Workers Paid is
+NOT needed while every form goes to the church's own addresses: Cloudflare sends to a verified
+destination address free on any plan, outside the monthly quota (pricing page, checked 2026-12-12).
+Each recipient verifies once by clicking Cloudflare's email (Email > Destination addresses); until
+then its rows land `notified = 0` in D1 and nothing is lost. Workers Paid is only for mail to
+visitors (RSVP confirmations, the newsletter). Run these in PowerShell from the repo root:
 
 1. `npx wrangler d1 create fbc-auburn-contact` and note the `database_id`.
 2. `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (creates `contact_submissions`
@@ -900,7 +905,7 @@ has no such step). `/api/contact/` (the starter's PORTABLE route) takes the conf
 first, then `CONTACT_TO` (starter PORTS.md card 174, which made `src/lib/form-recipients.ts` and its
 test PORTABLE); `/api/form/` uses the same row as its last fallback.
 
-Without Workers Paid, `npx wrangler secret put WEB3FORMS_KEY` is the fallback email path, but it
+Before the domain is on Cloudflare, `npx wrangler secret put WEB3FORMS_KEY` is the fallback email path, but it
 emails the Web3Forms account's own address whatever the recipient, so prayer requests would go there
 too. Optional spam check: `PUBLIC_TURNSTILE_SITE_KEY` at build plus `TURNSTILE_SECRET`.
 

@@ -77,8 +77,8 @@
   //   { "binding": "CONTACT_DB", "database_name": "<site>-contact", "database_id": "<id>" }
   // ],
   //
-  // Email Sending needs the Workers Paid plan. Sends to a VERIFIED DESTINATION
-  // address are free and do not count against the monthly quota, which is
+  // Email Sending to any address needs the Workers Paid plan. Sends to a VERIFIED DESTINATION
+  // address are free on every plan and do not count against the monthly quota, which is
   // exactly what a contact form notifying the site owner is.
   // "send_email": [{ "name": "EMAIL" }],
   //
