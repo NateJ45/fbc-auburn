@@ -26,7 +26,9 @@ const GROUPS = {
   _type: 'walkStop',
   time: '9:45',
   title: 'Life Groups, if you would like',
-  body: 'Our Sunday School: adults open the Bible together in the lower level, with the coffee on, and teens are welcome with them. It is optional on a first visit, and plenty of people come just for worship.',
+  // Worded to draw the Bible picture: the walk picks each step's icon from its words
+  // (src/lib/walk-stops.ts), and "coffee" or "welcome" would pick another.
+  body: 'Our Sunday School: adults open the Bible together in the lower level, and teens join them. It is optional on a first visit, and plenty of people come just for worship.',
 };
 
 const dir = process.argv[2];
@@ -51,7 +53,7 @@ if (!walk) {
 }
 const stops = walk.stops ?? [];
 const door = stops.find((s) => s._key === 'stop2');
-const hasGroups = stops.some((s) => s._key === GROUPS._key);
+const groups = stops.find((s) => s._key === GROUPS._key);
 const hasPlanner = blocks.some((b) => b._key === 'pyv-planner' && b._type === 'plannerSection');
 
 let patch = client.patch(ID);
@@ -59,14 +61,22 @@ let n = 0;
 if (door && (door.body !== DOOR_BODY || door.time)) {
   n++;
   console.log('pyv-walk stop2 (the door): both arrival times in its words, time label removed');
-  patch = patch
-    .set({ 'pageBuilder[_key=="pyv-walk"].stops[_key=="stop2"].body': DOOR_BODY })
-    .unset(['pageBuilder[_key=="pyv-walk"].stops[_key=="stop2"].time']);
+  // The whole step is set, without its time: an unset beside a set on the same step did not take.
+  const { time: _time, ...rest } = door;
+  patch = patch.set({
+    'pageBuilder[_key=="pyv-walk"].stops[_key=="stop2"]': { ...rest, body: DOOR_BODY },
+  });
 }
-if (!hasGroups) {
+if (!groups) {
   n++;
   console.log('pyv-walk: add "Life Groups, if you would like" (9:45) after the door');
   patch = patch.insert('after', 'pageBuilder[_key=="pyv-walk"].stops[_key=="stop2"]', [GROUPS]);
+} else if (groups.body !== GROUPS.body) {
+  n++;
+  console.log('pyv-walk: Life Groups step reworded');
+  patch = patch.set({
+    [`pageBuilder[_key=="pyv-walk"].stops[_key=="${GROUPS._key}"].body`]: GROUPS.body,
+  });
 }
 if (hasPlanner) {
   n++;
