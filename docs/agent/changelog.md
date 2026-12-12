@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: event times in lowercase._ The event page's reply form and the reply email now say "3:00 pm", as the rest of the site does, through a `mailSkin.when` hook (PORTS.md card 234).
+
 _2026-12-12: the forms are switched on._ `wrangler.jsonc` now binds the D1 database (`CONTACT_DB`, `fbc-auburn-contact`, five migrations applied) and Email Sending (`EMAIL`), so the Contact form, the form builder and the prayer request store each message and email it in the branded templates. Every recipient key points at the pastor's verified inbox until the church has its own mail service. Mail to visitors (RSVP confirmations, the newsletter) is still off.
 
 _2026-12-12: content-led design, step 7: About and Ministries._ **Text in columns** now takes two to five columns. On About, the "Ask around Auburn" paragraph became four columns and **A year with us** became five on the brown band (its Look set to Standard puts it back on cream; the stepping-stone list and its closing line "And the story goes on." are gone). **Service times** gained **Which times?**: "Wednesday night, as big times" draws dinner, the Bible study and home as huge numerals; Church facts > Service times gained **Dinner beforehand at** and **Home at** for it (6:00 and 7:00, from Pastor Jacob's words), and Ministries opens with the block. The Sunday planner's photo takes the gable top. Content: `scripts/content/content-led-pages.mjs` (applied).

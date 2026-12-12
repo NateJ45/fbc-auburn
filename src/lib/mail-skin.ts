@@ -24,6 +24,8 @@ export interface MailSkin {
     text: string;
     html: string;
   };
+  /** The "when" line of an event, as Intl wrote it, restyled. Page and RSVP email both. */
+  when?: (words: string) => string;
 }
 
 /** The contact form's notice to the church. The message never goes in the subject or preview. */
@@ -47,6 +49,8 @@ function contact(s: CleanSubmission, siteName: string): Notification {
 }
 
 export const mailSkin: MailSkin = {
+  // The church writes times in lowercase: "3:00 pm".
+  when: (words) => words.replace(/\b[AP]M\b/, (m) => m.toLowerCase()),
   document: renderAuburnDocument,
   contact,
   recipientConfirm: renderRecipientConfirm,
