@@ -188,7 +188,8 @@ const ruled = rows.map(({ block }) => !UNRULED.has(block._type));
 const firstFaq = rows.findIndex(({ block }) => block._type === 'faqSection');
 // The section whose first photo loads eagerly (leadImage above): the first one after the page
 // head, so a hero, a spacer or a notice band is skipped. -1 when leadImage is off.
-const LEAD_SKIP = new Set(['heroSection', 'spacerSection', 'noticeSection']);
+// The Service times block never draws a photo, so the lead passes it too.
+const LEAD_SKIP = new Set(['heroSection', 'spacerSection', 'noticeSection', 'serviceTimesSection']);
 const leadRow = leadImage ? rows.findIndex(({ block }) => !LEAD_SKIP.has(block._type)) : -1;
 // One red button per page body (audit 2026-10-25, GD-H2; DESIGN.md): the filled auburn button is
 // the page's single primary next step. The first block that draws a primary button keeps the red;
