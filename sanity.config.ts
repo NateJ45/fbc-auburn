@@ -34,12 +34,9 @@ import { PreviewNavigator } from './src/sanity/components/PreviewNavigator';
 import { envVal } from './src/sanity/urls';
 import { StudioIcon } from './src/sanity/components/StudioIdentity';
 import type { RootTheme, ThemeFont } from '@sanity/ui/theme';
-import { buildStudioTheme, seedLightScheme } from './src/sanity/studioTheme';
-import {
-  studioLook,
-  StudioWordmarkNavbar,
-  withEditorTypography,
-} from './src/sanity/components/StudioLook';
+import { buildChromeTheme, buildStudioTheme, seedLightScheme } from './src/sanity/studioTheme';
+import { studioLook, withEditorTypography } from './src/sanity/components/StudioLook';
+import { auburnShell, makeShellNavbar } from './src/sanity/shell/AuburnShell';
 // The Studio's edges: sign-in line, wording, navbar wordmark (card 120).
 import { studioWording } from './src/sanity/studioWording';
 import { studioEdges } from './src/sanity/studioEdges.config';
@@ -154,7 +151,9 @@ export default defineConfig({
   i18n: { bundles: wording.bundles },
   // The wordmark beside the icon. At the ROOT on purpose: the root's middleware
   // sits innermost, right around Sanity's bar (see StudioLook.tsx).
-  studio: { components: { navbar: StudioWordmarkNavbar } },
+  // Wide screens: the light top bar beside the rail (src/sanity/shell/, 2026-12-12);
+  // a phone keeps the brick bar and wordmark (StudioWordmarkNavbar).
+  studio: { components: { navbar: makeShellNavbar(studioTheme) } },
 
   // Content Releases and Scheduled Drafts are paid Sanity features: on the free plan they only
   // show an "Upgrade to unlock" screen. Scheduling is done by the site's own
@@ -265,6 +264,10 @@ export default defineConfig({
     // src/sanity/brandIcons.tsx). After the kit so its tools get icons too; it
     // only swaps icons, so the kit still decides what shows and in what order.
     brandIcons(),
+    // Auburn's frame (src/sanity/shell/AuburnShell.tsx, 2026-12-12): the brick rail of
+    // grouped links on the left, Crestview's structure in Auburn's colours. Last, so its
+    // tool menu sees the kit's final tool list and icons.
+    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS) }),
   ],
 
   schema: {
