@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: the This Sunday board._ A new Studio tool that gets the coming Sunday ready like a checklist: the date and gatherings (and any different time), then the sermon, bulletin, notices, events this week, times and live link, each worked out from the documents with a button to open or make it. "Publish everything for Sunday" publishes the drafts behind those rows together, and "New sermon from the livestream" turns the channel's newest video into a sermon draft (route `/api/studio/youtube-latest/`). Auburn-only (`src/sanity/sunday/`, `src/lib/sunday-board.ts`, `src/lib/youtube-feed.ts`); detail in `docs/agent/sunday-board.md`.
+
 _2026-12-12: the Studio sidebar says more._ Content shows how many changes are saved but not published, Messages shows how many form messages are still New, every sidebar item has a hover hint, a Recently edited group lists the last four documents changed, and a This Sunday card at the foot shows the coming Sunday's gatherings from Church facts (flagged Changed when that Sunday is different). The top bar names the open document after the list ("Pages / Ministries"). Auburn-only (`src/sanity/shell/`); detail in `docs/agent/studio-shell.md`.
 
 _2026-12-12: event times in lowercase._ The event page's reply form and the reply email now say "3:00 pm", as the rest of the site does, through a `mailSkin.when` hook (PORTS.md card 234).

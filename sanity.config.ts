@@ -65,6 +65,7 @@ import { kitConfig } from './src/sanity/kit.config';
 import { ncsWorkflowTools } from './src/sanity/workflow';
 import { ncsMailTools } from './src/sanity/mail';
 import { ncsPeopleTool } from './src/sanity/people';
+import { auburnSundayBoard } from './src/sanity/sunday';
 import { brandIcons, typeIcon, withBrandPreviews } from './src/sanity/brandIcons';
 import { OWN_NEWSLETTER } from './src/sanity/ownNewsletter';
 
@@ -256,6 +257,9 @@ export default defineConfig({
     // "Make a graphic" (2026-10-27, src/sanity/graphics/, docs/agent/graphics.md): posts,
     // slides and print in the church's look. Before the kit, so it places "graphics".
     auburnGraphics(),
+    // "This Sunday" (2026-12-12, src/sanity/sunday/, docs/agent/sunday-board.md): the coming
+    // Sunday as a checklist. Before the kit, so it can place 'sunday' in its tool order.
+    auburnSundayBoard(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.

@@ -42,6 +42,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Church facts, This Sunday, This week, YouTube replay, weather (drop-in components)                       | `docs/agent/church-data.md`                                          |
 | Shapes, Find your place, wayfinding (times band, where next, letter, phone menu)                         | `docs/agent/shapes.md`                                               |
 | Events: the `event` type, `/events/<slug>/`, `/events.ics`, the quick job, how every list reads them     | `docs/agent/events.md`                                               |
+| The This Sunday board: the Studio's Sunday checklist, publish-together and livestream sermon button      | `docs/agent/sunday-board.md`                                         |
 | Editor-driven vs hardcoded                                                                               | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                            | `PORTS.md`                                                           |
 | Change history (prose ledger; the checkable matrix lives in PORTS.md)                                    | `docs/agent/changelog.md`                                            |
