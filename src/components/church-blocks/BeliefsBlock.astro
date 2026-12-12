@@ -1,10 +1,14 @@
 ---
 // Safe to edit by hand
-// What we believe: each belief's heading and words, with its Bible references as links to the
-// passage (built from the reference, rule 15), and an optional link to the Baptist Faith and
-// Message 2000. Two across on a wide screen.
+// What we believe: numbered rows that open in place (content-led design, 2026-12-12). Each row
+// shows its number on a small brick, the heading and the first sentence; open, it shows all the
+// words and the verse it stands on, each reference a link to the passage (built from the
+// reference, rule 15). Native <details>, so it works without JavaScript and find-in-page opens the
+// right one; on a phone the script keeps one open at a time. An optional link to the Baptist Faith
+// and Message 2000 sits underneath.
 import ChurchBand from './ChurchBand.astro';
 import { bibleGatewayUrl, splitReferences } from '@/lib/church-blocks';
+import { splitStega } from '@/lib/preview-stega';
 import type { ProjectedBeliefsSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -16,6 +20,9 @@ const { block, surface, headingId } = Astro.props;
 const beliefs = (block.beliefs ?? []).filter((b) => b?.title);
 const Title = block.heading ? 'h3' : 'h2';
 const BFM_URL = 'https://bfm.sbc.net/bfm2000/';
+/** The line a closed row shows: the words' first sentence, never typed twice (rule 13). */
+const firstSentence = (text?: string) =>
+  splitStega(text ?? '').cleaned.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? '';
 ---
 
 {beliefs.length > 0 && (
@@ -27,34 +34,51 @@ const BFM_URL = 'https://bfm.sbc.net/bfm2000/';
     surface={surface}
     label="What we believe"
   >
-    <ul class="cb-grid cb-grid--2" role="list">
-      {beliefs.map((b) => {
+    <ol class="cb-beliefs" role="list">
+      {beliefs.map((b, i) => {
         const refs = splitReferences(b.references);
+        const peek = firstSentence(b.text);
         return (
-          <li class="cb-belief">
-            <Title class="cb-title">{b.title}</Title>
-            {b.text && <p>{b.text}</p>}
-            {refs.length > 0 && (
-              <ul class="cb-refs" role="list" aria-label={`Bible references for ${b.title}`}>
-                {refs.map((r) => (
-                  <li>
-                    <a
-                      class="cb-link"
-                      href={bibleGatewayUrl(r, block.translation)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {r}
-                      <span class="sr-only"> (opens BibleGateway in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <li>
+            <details data-belief={headingId}>
+              <summary>
+                <span class="cb-belief__num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span class="cb-belief__head">
+                  <Title class="cb-belief__title">{b.title}</Title>
+                  {peek && <span class="cb-belief__peek">{peek}</span>}
+                </span>
+                <span class="cb-belief__toggle" aria-hidden="true" />
+              </summary>
+              <div class="cb-belief__body">
+                {b.text && <p>{b.text}</p>}
+                {refs.length > 0 && (
+                  <div class="cb-belief__verse">
+                    <p>{refs.length > 1 ? 'The verses behind it' : 'The verse behind it'}</p>
+                    <ul role="list" aria-label={`Bible references for ${b.title}`}>
+                      {refs.map((r) => (
+                        <li>
+                          <a
+                            class="cb-link"
+                            href={bibleGatewayUrl(r, block.translation)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {r}
+                            <span class="sr-only"> (opens BibleGateway in a new tab)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </details>
           </li>
         );
       })}
-    </ul>
+    </ol>
     {block.linkFaithAndMessage !== false && (
       <p class="cb-small cb-foot">
         We hold to the{' '}
@@ -67,3 +91,18 @@ const BFM_URL = 'https://bfm.sbc.net/bfm2000/';
     )}
   </ChurchBand>
 )}
+
+<script>
+  // One belief open at a time on a phone: the native `name` attribute groups the rows. A wider
+  // screen lets several stay open.
+  const phone = window.matchMedia('(max-width: 47.99rem)');
+  function groupBeliefs() {
+    document.querySelectorAll<HTMLDetailsElement>('details[data-belief]').forEach((d) => {
+      if (phone.matches) d.name = d.dataset.belief ?? '';
+      else d.removeAttribute('name');
+    });
+  }
+  groupBeliefs();
+  phone.addEventListener('change', groupBeliefs);
+  document.addEventListener('astro:page-load', groupBeliefs);
+</script>
