@@ -126,4 +126,17 @@ What was built (`direction-a.html`, `direction-b.html`, `direction-c.html`; capt
 
 ## Decision
 
-Not yet made.
+2026-12-12, Nathan: **B and C, blended. A is out (too bland).** The blend, built as
+`direction-bc.html` for sign-off before anything reaches `src`:
+
+- **From B (the bones):** the full-width brown gospel band, brick bands for the big quotes, the
+  header dropdown panel with a featured card, the Wednesday times set large, 9:45 and 11:00 huge as
+  the footer's closing element, and the bold scale of the headings.
+- **From C (the warmth):** Pastor Jacob's own lines as signed paper notes, taped photos, the
+  history on a dashed line with cards either side (one column on a phone), the hand-drawn building
+  sketch, and paper cards wherever B used a flat tile.
+- **Rule for the mix:** bands are B, things sitting on the ground are C. No more than one paper
+  moment and one band in any one screen, so it stays "short and simple" (Jacob's one design ask).
+
+Carry forward: build `direction-bc.html` into the real blocks page by page after sign-off
+(PENDING 1zz3).
