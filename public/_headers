@@ -126,3 +126,12 @@
 # the workers.dev address should ever be indexed (it should not).
 https://:host.nathanjnixon86.workers.dev/*
   X-Robots-Tag: noindex
+
+# The church's own domain is attached (2026-12-12) but the site stays in review mode until Pastor
+# Jacob signs off, so keep it out of search results too. DELETE THESE TWO RULES AT LAUNCH, in the
+# same PR that moves src/data/site.ts to firstauburn.org (docs/PENDING.md 1zz), or the real site
+# is never indexed.
+https://firstauburn.org/*
+  X-Robots-Tag: noindex
+https://www.firstauburn.org/*
+  X-Robots-Tag: noindex
