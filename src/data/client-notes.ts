@@ -192,9 +192,9 @@ const NOTES: Record<string, ClientNote[]> = {
         'Every card has an "Ask about ..." link to the contact form, with the ministry named in the message. Tell us who should get each one (a first name is enough), so it reaches the right person.',
     },
     {
-      title: 'Ms. Kassie and Matthew 25 Ministries, by name.',
+      title: 'Ms. Kassie, by name.',
       detail:
-        'The Kids card names Ms. Kassie as your posts do, and Serving our neighbors thanks Matthew 25 Ministries. Happy for both to be named?',
+        'The Kids card names Ms. Kassie as your posts do. Happy for her to be named? (Matthew 25 Ministries is now thanked by name for the Wednesday dinner, as you wrote.)',
     },
   ],
   '/sermons/': [
@@ -224,11 +224,6 @@ const NOTES: Record<string, ClientNote[]> = {
       title: 'A Church Trac prayer form?',
       detail:
         'If you take prayer requests in Church Trac, send us that form’s link and this page shows it instead, so requests land with your prayer list there.',
-    },
-    {
-      title: 'Who sees a request.',
-      detail:
-        'The page now says a request goes to you, and to the church family only if the box is ticked. Is that right, and is there a prayer chain the box should name?',
     },
   ],
   '/events/': [

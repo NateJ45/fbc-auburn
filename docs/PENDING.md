@@ -99,6 +99,14 @@ standing nursery, a 40-minute expository sermon, step-free access by the back of
 verse is the LSB (he wants no KJV); his cell is the call-or-text line (`pastorPhone`, PR #337);
 Leadership has the seven leaders he named (monograms until photos) and no longer Pastor Rick. The
 answers, mapped to pages, are in the vault (`first-baptist-auburn-jacob-answers-2026-12`).
+An audit of every answer against the live site then found seven only partly in, and
+`scripts/content/jacob-answers-gaps.mjs` filled them (backups in
+`clients/_backups/fbc-auburn-jacob-gaps-2026-12-12*`): Matthew 25 Ministries named for the Wednesday
+dinner, the 11:00 stream on Facebook and TikTok (Sunday mornings only), a warm line on About about
+who comes (no head count), three new FAQ items on Plan your visit (preaching, how to be saved, the men's and women's
+studies) with the affiliation in "What kind of church", requests read aloud only in certain
+circumstances (Prayer, Privacy), and the Kids and Youth ages. Only the pastor@ address is still
+missing, waiting on the domain's email (1zz2).
 Launch gate, still open:
 
 - **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
