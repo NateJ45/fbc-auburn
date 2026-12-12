@@ -12,8 +12,8 @@
      columns, with stone icons where a column has one (giving, contact details);
    - the green stone panel for a Bible verse, as the pastor's welcome sits on Home's green note;
    - the pale sky stone panel (.cb-sky) for a sign-up beside its heading;
-   - laid bricks (.cb-stone--0..3, the walk's two red tones; pebbles until 2026-10-27) on the timeline
-     rail, and a small printed brick as the gold step over beliefs, columns and link cards;
+   - a mortar line with a brick per year on the history timeline,
+     and a small printed brick as the gold step over beliefs, columns and link cards;
    - dates as display numerals over their month, as the sermon rows have them.
    Text beside an object uses the shared .split (rule 17) through ChurchBand's `beside`.
 
@@ -51,16 +51,6 @@
   min-width: 0;
 }
 
-/* ---- Laid bricks: the walk's two red tones (home-board.css .hb-walk__stone), alternating.
-   Pebbles until 2026-10-27; the shape and print are on the element that uses them. ---- */
-.cb-stone--0,
-.cb-stone--2 {
-  background-color: #6a2b20;
-}
-.cb-stone--1,
-.cb-stone--3 {
-  background-color: #7a3326;
-}
 /* A small printed brick: square-ish corners, a darker rim heavier along the bottom. The gold tab
    over beliefs, columns and link cards (pebbles until 2026-10-27). */
 .cb-belief::before,
@@ -414,134 +404,167 @@
   font-size: var(--fs-small);
 }
 
-/* ---- Timeline: hand-laid gold stones on the walk's dashed rail ---- */
+/* ---- Timeline: a mortar course up the middle, each year on a brick (content-led design,
+   2026-12-12) ---- */
+.cb[data-church-block='timelineSection'] .cb-head,
+.cb[data-church-block='timelineSection'] .cb-head * {
+  margin-inline: auto;
+  text-align: center;
+}
+.cb[data-church-block='timelineSection'] .cb-head {
+  max-width: 40rem;
+}
 .cb-timeline {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.cb-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 15px;
+  width: 4px;
+  border-radius: var(--radius-tag);
+  background: var(--auburn-sky);
+  transform-origin: 50% 0;
+}
 .cb-moment {
-  position: relative;
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr);
   column-gap: 1rem;
   align-items: start;
-  padding-bottom: clamp(2rem, 4vw, 2.75rem);
+  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
 }
 .cb-moment:last-child {
-  padding-bottom: 0;
+  margin-bottom: 0;
 }
-.cb-moment__year {
-  grid-column: 2;
-  font-family: var(--font-display);
-  font-size: var(--fs-numeral);
-  line-height: 1.1;
-  font-variant-numeric: lining-nums;
-  color: var(--heading-solid, var(--foreground));
-}
-.cb-moment__year:empty {
-  display: none;
-}
-.cb-moment__stone {
+.cb-moment__brick {
   position: relative;
   z-index: 1;
   grid-column: 1;
-  grid-row: 1 / span 2;
-  justify-self: center;
+  grid-row: 1;
   width: 34px;
-  height: 22px;
-  margin-top: 0.35rem;
-  /* A printed brick in the walk's red (.cb-stone--n sets the tone); a navy pebble until 2026-10-27. */
-  border-radius: 2px;
-  background-image: url('../assets/textures/print-flecks.svg');
-  background-size: 64px 44px;
-  box-shadow:
-    inset 0 0 0 2px rgb(0 0 0 / 0.2),
-    inset 0 -3px 0 rgb(0 0 0 / 0.16);
+  height: 16px;
+  margin-top: 0.85rem;
+  border-radius: var(--radius-tag);
+  background: var(--primary);
 }
-.cb-moment__body,
-.cb-moment__photo {
+.cb-moment__event {
   grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
 }
-/* The rail: the site's one step connector (audit 2026-10-25, GD-M4), 2px light-navy dashes. */
-.cb-moment:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 2.5rem;
-  bottom: 0.4rem;
-  left: calc(1.125rem - 1px);
-  width: 2px;
-  background: var(--step-dash-y);
+.cb-moment__year {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.375rem, 5.4vw, 4.875rem);
+  line-height: 0.95;
+  font-variant-numeric: lining-nums;
+  color: var(--primary);
+}
+.cb-moment__card {
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--card-foreground);
 }
 .cb-moment__title {
-  margin: 0.3rem 0 0.35rem;
+  margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-size: var(--fs-title);
   font-weight: 400;
   line-height: 1.2;
-  color: var(--foreground);
   text-wrap: balance;
 }
 .cb-moment p {
   margin: 0;
-  max-width: 40rem;
   line-height: 1.6;
 }
+/* A moment's photo takes the gable, the church's own roof line. */
 .cb-moment__photo {
-  max-width: 30rem;
   margin-top: 1rem;
-  overflow: hidden;
-  border-radius: var(--radius-inner);
   background: var(--muted);
+  clip-path: polygon(0 26px, 50% 0, 100% 26px, 100% 100%, 0 100%);
 }
 .cb-moment__photo img {
   display: block;
   width: 100%;
   height: auto;
 }
-/* Wide: the year in its own column left of the rail, a photo beside the words on the split. */
+.cb-timeline-after {
+  display: grid;
+  gap: 1.25rem clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  color: var(--muted-foreground);
+}
+.cb-timeline-after p {
+  margin: 0;
+  line-height: 1.6;
+}
 @media (min-width: 64rem) {
-  .cb-moment {
-    grid-template-columns:
-      8rem 2.25rem minmax(0, var(--split-text))
-      minmax(0, var(--split-media));
-    column-gap: 1.5rem;
+  .cb-timeline::before {
+    left: calc(50% - 2px);
   }
-  .cb-moment__year {
+  .cb-moment {
+    grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr);
+    column-gap: 0;
+    margin-bottom: 1.5rem;
+  }
+  /* The two sides tuck into each other; neighbours are never on the same side. */
+  .cb-moment + .cb-moment {
+    margin-top: -3rem;
+  }
+  .cb-moment__brick {
+    grid-column: 2;
+    justify-self: center;
+    margin-top: 1.75rem;
+  }
+  .cb-moment:nth-child(odd) .cb-moment__event {
     grid-column: 1;
-    grid-row: 1;
-    padding-top: 0.15rem;
-    font-size: var(--fs-numeral);
+  }
+  .cb-moment:nth-child(odd) .cb-moment__year {
     text-align: right;
   }
-  .cb-moment__year:empty {
-    display: block;
-  }
-  .cb-moment__stone {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: 0.45rem;
-  }
-  .cb-moment__body {
-    grid-column: 3 / -1;
-    grid-row: 1;
-  }
-  .cb-moment--photo .cb-moment__body {
+  .cb-moment:nth-child(even) .cb-moment__event {
     grid-column: 3;
   }
-  .cb-moment__photo {
-    grid-column: 4;
-    grid-row: 1;
-    max-width: none;
-    margin-top: 0.35rem;
+  .cb-timeline-after {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cb-moment__title {
-    margin-top: 0.15rem;
-    font-size: var(--fs-title);
+}
+/* The history builds as it is read: the line follows a point three quarters down the screen, and
+   each brick settles as it comes up. Native scroll timelines only; elsewhere it is simply drawn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.motion .cb-timeline {
+      view-timeline: --cb-mortar block;
+      view-timeline-inset: 75% 25%;
+    }
+    html.motion .cb-timeline::before {
+      animation: cb-mortar linear both;
+      animation-timeline: --cb-mortar;
+      animation-range: cover 0% cover 100%;
+    }
+    html.motion .cb-moment__brick {
+      animation: cb-brick linear both;
+      animation-timeline: view(block 25% 0%);
+      animation-range: entry 0% cover 14%;
+    }
   }
-  .cb-moment:not(:last-child)::after {
-    top: 3rem;
-    left: calc(8rem + 1.5rem + 1.125rem - 1px);
+}
+@keyframes cb-mortar {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes cb-brick {
+  from {
+    scale: 0;
   }
 }
 
