@@ -273,9 +273,9 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 10px 34px 26px;
+  border: 1px solid var(--border);
   border-radius: var(--hb-radius);
-  background: #ffffff;
-  box-shadow: var(--shadow-card);
+  background: #f1e8de;
 }
 .hb-board > div {
   padding: 26px 28px 8px;
@@ -322,9 +322,9 @@
   align-items: flex-start;
   gap: 18px;
   padding: var(--pad-card);
+  border: 1px solid var(--border);
   border-radius: var(--hb-radius);
-  background: #ffffff;
-  box-shadow: var(--shadow-card);
+  background: #f1e8de;
   color: var(--hb-ink);
   text-decoration: none;
 }
@@ -353,7 +353,7 @@
 .hb-lift:hover,
 .hb-lift:focus-visible {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
+  border-color: var(--link);
 }
 .hb-lift:focus-visible {
   outline: 3px solid var(--auburn-gold);
@@ -398,11 +398,8 @@
   --split-gutter: clamp(24px, 4vw, 56px);
   align-items: center;
   padding: clamp(20px, 3.5vw, 40px);
+  border: 1px solid var(--border);
   border-radius: var(--hb-radius);
-  background: #ffffff;
-  box-shadow: var(--shadow-card);
-}
-.hb-walk__panel:nth-child(even) {
   background: #f1e8de;
 }
 @media (width >= 64rem) {
