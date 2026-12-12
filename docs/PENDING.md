@@ -82,26 +82,15 @@ The rail and light top bar (`docs/agent/studio-shell.md`) were checked in the ki
 left, at 375) and confirm it lists the same groups and closes after a tap; and walk the rail as a Helper (staff view)
 to confirm only their tools show. Then delete this entry.
 
-### 1zz3. Content-led design pass: pick a direction, then build it (opened 2026-12-12)
+### 1zz3. Content-led design: built (2026-12-12); one choice and three extras left
 
-Pastor Jacob's answers filled About, What we believe, Plan your visit and Ministries with real
-words, and the layout still treats them as short placeholder copy (half-width text slabs, nine
-identical belief columns, dates buried in prose, body text under 18px). The audit, the Mobbin and
-Details references and three mockup directions (A the printed page, B the wall, C the scrapbook)
-are in `docs/design-directions/2026-12-12-content-led/` (`index.html` is the chooser). Waiting on
-Nathan's pick. After the pick: record the decision in that README, then build it into the real
-blocks (rich text label column, a pull quote, a dated timeline block for the history, beliefs as
-rows, the gospel band, header dropdown panels, 18px body), page by page, each with its styleguide
-fixture and thumbnail.
+All seven steps of `docs/design-directions/2026-12-12-content-led/direction-bc.html` are in the
+site (steps in `docs/agent/changelog.md`). Open:
 
-**Progress 2026-12-12:** Nathan signed off `direction-bc.html`. Done: foundations (flat cards, one
-section spacing, fuller reveals; body text was already 18px) and the history timeline. Left, in
-order: (3) large quote treatment and the full-width statement band for the gospel, the commitment
-and Psalm 126:3, adding the larger "peak" section spacing with it; (4) beliefs as numbered rows that
-open in place, one at a time on a phone; (5) rich text with a label column; (6) header dropdown
-panels with a featured card, the utility strip removed, footer closing on 9:45 and 11:00; (7) apply
-to About and What we believe, then Plan your visit and Ministries. **Ask Nathan at step 7:** turn
-About's "A year with us" band back to cream (suggested, not decided).
+- **Nathan's choice:** About's "A year with us" band is brown, as the mockup has it. To put it back
+  on cream, set that section's Look to Standard in the Studio. It is About's second dark band.
+- Mockup extras not built: the Baptist partner card (it would repeat Pastor Jacob's sentence), the
+  two-column "Believer's baptism" band, and the large "35" figure in About's columns.
 
 ### 1zz2. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
 
