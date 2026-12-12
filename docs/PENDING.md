@@ -94,7 +94,8 @@ build time), canonicals point at workers.dev, and `public/_headers` sends `X-Rob
 `brand/brand.config.json` and the print footer line in `globals.css` all become `firstauburn.org`;
 `CLIENT_NOTES_ON` goes false (`client-notes.test.ts` fails until it does); delete the two firstauburn.org noindex
 rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
-to `https://firstauburn.org` (uptime and live-watch). After it: Search Console (1z), Cloudflare Web Analytics (1l),
+to `https://firstauburn.org` (uptime and live-watch). After it: the analytics launch-day checks (1za: GA4 Realtime, the
+sitemap in Search Console, the Report dates),
 the Church Trac Embed Domain (1x), pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
 subdomains exist), and remake any QR codes or print made before launch.
 
@@ -333,13 +334,15 @@ section size (`JournalPortableText.tsx`), the `.c-facts` `margin: 0` cancelling 
 behind by a block that renders nothing (`board.css`). **Live preview:** the brand stylesheet also loads in the
 Studio's Live preview, so the new body size and type are there too; check it once signed in after the deploy.
 
-### 1za. GA4 events and the Report: switch on at launch (opened 2026-11-06)
+### 1za. GA4 events and the Report: switched on, counting from launch (opened 2026-11-06)
 
-Built and inert (starter cards 217 and 218): with no `PUBLIC_GA_ID` nothing is sent and the privacy page claims no Google Analytics; the Report is off while `PUBLIC_BOARD_REPORT` is unset. The launch steps, in order, are in `docs/agent/analytics.md`, "Turning it on": the GA4 property and stream, the service account on the property and Search Console, the **stored privacy copy** (Sanity, not code), `PUBLIC_GA_ID`, studio-status `src/site-data.ts`, `PUBLIC_BOARD_REPORT`, then GA4 Realtime in a real browser. If the planned launch date (2026-11-25) moves, correct `src/config/board.ts`.
+**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, `PUBLIC_BOARD_REPORT`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left for launch day:** the tag fires only on the address in `astro.config.mjs` `site`, so after the launch PR read GA4 Realtime in a real browser (a page view, a Give click, a directions click, a sermon press), submit the sitemap in Search Console, and correct `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
 
-### 1z. Card 136: Search Console on Home, once the church's domain is chosen (opened 2026-10-19)
+### 1z. Card 136: Search Console on Home (opened 2026-10-19)
 
-**Blocker: the domain cutover, then a Google service account.** Card 136 came in with the starter: the Visitors card can
+**Done 2026-12-12:** `sc-domain:firstauburn.org` is verified and in studio-status `SITE_DATA` (key `auburn`), and the
+binding and `SITE_DATA_KEY` were already here, so the "Found on Google" card can read it once Google has numbers (a few
+days after launch, while the site is noindexed in review mode it shows none). Kept for the history below: Card 136 came in with the starter: the Visitors card can
 read GA4 and a "Found on Google" card can show Search Console. Auburn stays on Cloudflare Web Analytics
 (`ANALYTICS_PROVIDER` unset, Cloudflare picked first), so nothing changed on its Home. Once the church's own domain is
 live and verified in Search Console, add Auburn to studio-status's `SITE_DATA` (and give its service account access), then
@@ -710,13 +713,13 @@ with no description" lists them.
 reading Cloudflare Web Analytics through `/api/studio/visitors/` (signed-in Studio members only). It says "Not set up
 yet" until all of this is done, in order (full steps: OPERATIONS.md, "Visitor numbers"):
 
-1. Turn on Web Analytics for `fbc-auburn.nathanjnixon86.workers.dev` (Analytics & Logs, Web Analytics, Add a site,
-   manual JS snippet) and set its beacon token as the repo variable `PUBLIC_CF_ANALYTICS_TOKEN`. Nothing is counted
-   until the next deploy after that. Redo this at cutover for the church's own domain.
+1. **Done 2026-12-12 for the church's own domain:** Web Analytics is on for firstauburn.org with automatic setup
+   (Cloudflare injects the beacon; no repo variable needed), and `CF_WEB_ANALYTICS_SITE_TAG` names that site. The old
+   workers.dev site still exists and is no longer read.
 2. **Done 2026-10-18:** `CF_ACCOUNT_ID` and `CF_WEB_ANALYTICS_SITE_TAG` are in `wrangler.jsonc` `vars` (the site tag
    is the Web Analytics site id from the dashboard's edit URL). If the card says "could not load" with the token set,
    check this id against the `siteTag~in=` value in the site's Web Analytics address bar first.
-3. Create a Cloudflare API token, Custom, one permission: **Account, Account Analytics, Read**, on this account only.
+3. **Done (the secret is set).** Create a Cloudflare API token, Custom, one permission: **Account, Account Analytics, Read**, on this account only.
    `npx wrangler secret put CF_ANALYTICS_TOKEN`, paste, and keep a copy in 1Password.
 4. Deploy and look at Home: compare "visits in the last 7 days" with the Web Analytics dashboard. The GraphQL field
    names came from the dashboard's own query and have not met a real token yet; if the card says "could not load",

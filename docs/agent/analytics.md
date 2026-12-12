@@ -85,10 +85,23 @@ detail: `docs/agent/studio-kit.md`, "The Report".
 
 ## This site (First Baptist Church of Auburn)
 
-**Nothing is sent yet.** The church has no Google Analytics property, so `PUBLIC_GA_ID` is unset: `window.gtag` does not
-exist, no event leaves the page, no request goes to Google, and the privacy page makes no Google Analytics claim
-(`PrivacyPolicy.astro` branches on `hasGa`, `analytics-config.ts`). The Report stays off because `PUBLIC_BOARD_REPORT`
-is unset. Both are inert until the steps under "Turning it on".
+**Switched on 2026-12-12, counting from launch.** The accounts behind it:
+
+| What                     | Where                                                                                                                                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GA4 property             | "First Baptist Church of Auburn (firstauburn.org)", id `569429401`, in the Nixon Creative Studio GA account; time zone New York, data retention 14 months             |
+| Web stream               | `https://firstauburn.org`, stream `16536872155`, measurement id `G-DCPBYSMS01` (repo variable `PUBLIC_GA_ID`); Enhanced Measurement on                                |
+| Search Console           | Domain property `sc-domain:firstauburn.org`, verified by a DNS TXT record in Cloudflare (keep it)                                                                     |
+| Service account          | the studio-status reader is a Viewer on the whole GA account and a Restricted user on the Search Console property                                                     |
+| studio-status            | key `auburn` in `src/site-data.ts`, its events in `src/site-series-config.ts`, a site card in `src/sites.ts` and a monthly report entry in `src/site-report-email.ts` |
+| Cloudflare Web Analytics | zone-wide automatic setup for firstauburn.org (site tag in `wrangler.jsonc`); the older workers.dev site stays but is no longer read                                  |
+
+**Nothing is counted until launch.** The tag fires only on the hostname of `site` in `astro.config.mjs`, which stays the
+workers.dev review address until the launch PR (`docs/PENDING.md` 1zz2), and studio-status counts only firstauburn.org and
+www, so review visits never reach the Report. The stored privacy copy already names Google Analytics (dated 2026-12-12),
+and `PUBLIC_BOARD_REPORT` is on, so `/studio/#/report` shows zeros until then. **At launch:** submit
+`https://firstauburn.org/sitemap-index.xml` in Search Console (it names workers.dev until then), and correct
+`firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
 
 What `src/config/events.ts` sends, and from where:
 
@@ -122,8 +135,8 @@ open it, compare its host and path to the rule in `events.ts`, and add the real 
 
 ### The Report (card 218)
 
-`src/config/board.ts`: first month 2026-11, `since.all` 2026-11-25 (the planned launch day), time zone America/New_York
-(Hamilton, Ohio). **If launch moves, correct both dates**, and the matching entry in studio-status
+`src/config/board.ts`: first month 2026-12, `since.all` 2026-12-12 (the day the GA4 property was made; launch is not set),
+time zone America/New_York (Hamilton, Ohio). **On launch day, correct both dates**, and the matching entry in studio-status
 (`src/site-report-email.ts`). `since.all` is the first day Google has anything, never a deploy day; the workers.dev
 preview is never counted (the tag's hostname guard), so nothing exists before the church's own address is live. Search
 Console keeps its own history once connected: give `searchClicks` and `searchAppearances` their own earlier `since`
@@ -132,6 +145,9 @@ here?, Sundays and sermons, Events and the calendar, Giving (clicks, not gifts),
 notes part yet (one post). The bench is `/styleguide/report/?config=site`.
 
 ### Turning it on (launch)
+
+Steps 1 to 5 and 7 were done on 2026-12-12 (the table above). Step 6 stays as written (Cloudflare is the Visitors
+source), and step 8 waits for launch, since the tag fires only on the church's own address.
 
 1. Nathan creates the GA4 property and a web stream for the church's own address. Enhanced Measurement stays on.
 2. Add the service account (the one studio-status already uses) as a Viewer on the property and as a user on the Search
