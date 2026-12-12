@@ -24,7 +24,7 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
 - **Phones** (below about 900px): the same light top bar without the lead, so Sanity's menu button, the cross mark,
   create (+), Drafts and search sit on cream; the truncated workspace name is hidden (there is one workspace). The
   status strip is light at every width. Sanity's three-line menu lists the same groups as the rail and is painted
-  the rail's deep brick-brown (`:has(.ash-nav--drawer)` on its card), so phone and desktop match. Checked signed in
+  the rail's deep brick-brown (`:has(.ash-nav--drawer)` on its card; its header, Tasks and Sign out are repainted too, since Sanity draws them in the light bar's scheme), so phone and desktop match. Checked signed in
   on 2026-12-12: it lists the groups and closes on a tap.
 - **Content list icons**: the navigation rows in the Content lists use the same line icons as the rail
   (`src/sanity/shell/deskIcons.tsx`, imported by `structure.ts` in place of `brandIcon`/`typeIcon`). Document
