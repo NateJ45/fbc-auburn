@@ -123,7 +123,7 @@ build time), canonicals point at workers.dev, and `public/_headers` sends `X-Rob
 rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
 to `https://firstauburn.org` (uptime and live-watch). After it: the analytics launch-day checks (1za: GA4 Realtime, the
 sitemap in Search Console, the Report dates),
-the Church Trac Embed Domain (1x), pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
+pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
 subdomains exist), and remake any QR codes or print made before launch.
 
 ### 1zt. Finished copy: Jacob's own answers are in; the last asks (opened 2026-11-09, rewritten 2026-12-12)
@@ -155,7 +155,7 @@ Launch gate, still open:
 - **`[Jacob:` text left (three):** the Christmas page's two time asks (Christmas Eve time and
   Christmas Sunday plans), and the example sermon (`sermon-placeholder`; he will upload sermons
   downloaded from TikTok until a YouTube channel exists).
-- **Still to come from him:** Church Trac links (none given), how online giving works ("this week"),
+- **Still to come from him:** how online giving works (settled: Tithely),
   photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
   bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2), the inbox
   for a pastor@ address once the domain exists.
@@ -363,7 +363,7 @@ Studio's Live preview, so the new body size and type are there too; check it onc
 
 ### 1za. GA4 events and the Report: switched on, counting from launch (opened 2026-11-06)
 
-**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, `PUBLIC_BOARD_REPORT`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left for launch day:** the tag fires only on the address in `astro.config.mjs` `site`, so after the launch PR read GA4 Realtime in a real browser (a page view, a Give click, a directions click, a sermon press), submit the sitemap in Search Console, and correct `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
+**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left for launch day:** the tag fires only on the address in `astro.config.mjs` `site`, so after the launch PR read GA4 Realtime in a real browser (a page view, a Give click, a directions click, a sermon press), then set the repo variable `PUBLIC_BOARD_REPORT` to `true` and redeploy (it is off because the Report reads a period with no page views as a failed Google query and shows an error), submit the sitemap in Search Console, and correct `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
 
 ### 1z. Card 136: Search Console on Home (opened 2026-10-19)
 
@@ -534,19 +534,13 @@ Jacob's, so the page's For Jacob note asks him to flag any picture that says the
 picking another icon on the card in the Studio, or redraw it (masters in `brand/icons/`, then
 `node scripts/print-icons.mjs`).
 
-### 1x. Church Trac: the church's addresses, and the Embed Domain (2026-10-24)
+### 1x. Church Trac (retired 2026-12-12)
 
-**Blocker: Jacob sends the addresses.** The Church Trac pieces from fbcm are in (`docs/agent/church-trac.md`, PORTS.md card
-152), all empty-safe: Contact, Prayer and the "Tell us you are coming" buttons keep the site's own forms until Site settings >
-Church Trac (its own tab since 2026-10-24) holds the contact form or connection card and the prayer form. The newsletter
-sign-up (footer link and the Newsletter section) appears once the newsletter form box is set. Open:
-
-- Fill `churchTracUrl`, `connectCardUrl`, `contactFormUrl` (optional), `prayerFormUrl` and
-  `newsletterFormUrl` (a Church Trac form that adds people to the newsletter group) once Jacob sends them (a small
-  backup-first data script, or by hand in the Studio), then rebuild and check each page shows the frame.
-- In Church Trac, set each form's "Form/Giving Embed Domain" to this site's address (the workers.dev address now, the church's
-  domain at cutover), or the frames refuse to open.
-- Not yet seen with a real Auburn form: the frame heights (`FORM_SIZES`) were measured on fbcm's connection card.
+**Closed.** The church no longer uses Church Trac. The Church Trac tab, its six address fields, the two Church Trac sections,
+the `{connect}`, `{contact-form}`, `{newsletter}` and `{members}` link placeholders and the connection-card redirect were removed.
+Giving goes through Tithely (`givingUrl`, Site settings > Church facts); Contact, Prayer and the "Tell us you are coming" buttons
+use the site's own forms. The calendar moved to Events in the Studio (#344), and the old calendar feed field
+(`churchTracIcalUrl`) was removed with the rest; it never held a value.
 
 ### 1x. Next steps, Youth, serving and care: Jacob's answers (2026-10-24)
 
@@ -661,7 +655,7 @@ dividers, the "Off the path" 404, and church copy on Home, About, Contact, FAQ, 
   for it. The stops' words (which door, where coffee and the children's room are) still want the
   church's check.
 - Events and Prayer requests are in the menu (2026-10-24, Studio pages `/events/` and `/prayer/`);
-  Events fills from Church Trac once the calendar link is set, and the prayer form sends once a
+  Events fills from the events typed in the website editor, and the prayer form sends once a
   church email is connected. Still open: Give is in the menu
   (2026-10-17) but goes to Contact until there is a giving link (swap it in Site settings >
   Navigation); the deacons' team grid once names and permissions exist.
@@ -740,8 +734,9 @@ with no description" lists them.
 reading Cloudflare Web Analytics through `/api/studio/visitors/` (signed-in Studio members only). It says "Not set up
 yet" until all of this is done, in order (full steps: OPERATIONS.md, "Visitor numbers"):
 
-1. **Done 2026-12-12 for the church's own domain:** Web Analytics is on for firstauburn.org with automatic setup
-   (Cloudflare injects the beacon; no repo variable needed), and `CF_WEB_ANALYTICS_SITE_TAG` names that site. The old
+1. **Done 2026-12-12 for the church's own domain:** Web Analytics has a firstauburn.org site in manual-snippet mode
+   (automatic injection added no beacon to the Worker's pages when tried), `PUBLIC_CF_ANALYTICS_TOKEN` is
+   its beacon token, and `CF_WEB_ANALYTICS_SITE_TAG` names that site. The old
    workers.dev site still exists and is no longer read.
 2. **Done 2026-10-18:** `CF_ACCOUNT_ID` and `CF_WEB_ANALYTICS_SITE_TAG` are in `wrangler.jsonc` `vars` (the site tag
    is the Web Analytics site id from the dashboard's edit URL). If the card says "could not load" with the token set,
@@ -787,7 +782,6 @@ edit in Site settings > Church facts, then a publish.
 - If the church streams somewhere other than its Facebook page (facebook.com/FirstAuburnHamilton,
   in Social links since 2026-10-24), the Church facts `liveStreamUrl`. The Live now banner, the
   This Sunday watch line and the menu row use the Facebook page until then.
-- `givingUrl` once online giving exists (Church Trac); until then Give opens /give/.
 - Optional `churchAddress.lat` / `lng` for the JSON-LD map pin.
 - The contact form's transport: the privacy policy (2026-10-18) describes the intended setup, the
   message kept in the site's D1 database and emailed to the church, but `wrangler.jsonc` binds
@@ -1047,6 +1041,8 @@ from 0 on Auburn's logos). Not adopted at all: the form builder's `site-form.ts`
 `FlowMotion.astro`, and the where-next rows and action bar as Site settings (card 191; Auburn keeps its
 tables; moving them needs a dataset write). Revisit when the starter's copies grow the hooks Auburn
 needs (a first-screen option and a lay unit in `flow.ts`), and when a starter fix lands in one of them.
+
+Church Trac (starter card 152) removed 2026-12-12: the church uses Tithely for giving and the site's own forms and events.
 
 ### Card 137 on Auburn: map the tours and record the clips (opened 2026-10-19)
 

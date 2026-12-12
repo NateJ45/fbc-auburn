@@ -27,7 +27,7 @@ const CLICK_NOT_GIFT =
 const WATCH =
   'Clicks to watch a sermon or a service video, on the website or on YouTube. It counts the press, not how long anyone watched.';
 const FORMS =
-  'Each time someone sent a form on the website, such as the contact form or a prayer request. It counts the sending only, never what was written. A form that sits inside Church Trac cannot tell the website it was sent, so this leaves those out.';
+  'Each time someone sent a form on the website, such as the contact form or a prayer request. It counts the sending only, never what was written.';
 const GOOGLE =
   'Times someone chose the church website in a Google search. From Google Search Console, which runs about three days behind.';
 const DIRECTIONS = 'Clicks on a map or directions link. The website cannot see who then came.';

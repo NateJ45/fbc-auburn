@@ -389,7 +389,7 @@ describe('graphics: caption and alt text', () => {
     );
   });
 
-  it('builds the invite from this Sunday, and points the connect card QR at Church Trac', () => {
+  it('builds the invite from this Sunday, and points the New here QR at Plan your visit', () => {
     const inv = inviteContent(facts, '2026-10-27', 'https://firstauburn.org');
     assert.equal(inv.kind, 'invite');
     assert.equal(inv.date, 'Sunday, November 1');
@@ -398,13 +398,7 @@ describe('graphics: caption and alt text', () => {
     const plain = welcomeContent(facts, 'https://firstauburn.org');
     assert.equal(plain.qr, 'https://firstauburn.org/plan-your-visit/');
     assert.equal(plain.qrLabel, 'Scan to plan your visit');
-    const card = welcomeContent(
-      { ...facts, connectCardUrl: 'https://x.churchtrac.com/connectcard' },
-      'https://firstauburn.org',
-    );
-    assert.equal(card.qr, 'https://x.churchtrac.com/connectcard');
-    assert.equal(card.qrLabel, 'Scan to fill this in online');
-    assert.equal(card.link, 'firstauburn.org/plan-your-visit');
+    assert.equal(plain.link, 'firstauburn.org/plan-your-visit');
   });
 });
 

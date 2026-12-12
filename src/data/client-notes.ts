@@ -35,12 +35,6 @@ export interface ClientNote {
   detail?: string;
 }
 
-const CHURCH_TRAC: ClientNote = {
-  title: 'Your Church Trac address and forms.',
-  detail:
-    'Send us your Church Trac address and the links to your connection card, a general contact form if you have one, and your prayer request form. Each goes in one box and the website swaps its own form for yours, so every message lands in Church Trac. In Church Trac, each form’s "Embed Domain" setting needs this website’s address.',
-};
-
 // Since 2026-11-19 (scripts/content/finished-copy.mjs) the pages hold finished copy, written from
 // the church's own Facebook posts and, for belief and usual practice, the Baptist Faith and
 // Message. The notes below are now what is left to approve or confirm, page by page. Yellow
@@ -146,11 +140,6 @@ const NOTES: Record<string, ClientNote[]> = {
   ],
   '/plan-your-visit/': [
     {
-      title: 'Tell us you are coming: your connection card.',
-      detail:
-        'Once we have your Church Trac connection card link, every "Tell us you are coming" button goes straight to it.',
-    },
-    {
       title: 'Is the front door at the top of the ramp the one guests use?',
       detail:
         'The sketch at the top of the walk pins it as the place to start. If guests come in another way, tell us which.',
@@ -219,30 +208,14 @@ const NOTES: Record<string, ClientNote[]> = {
         'The podcast fills itself from any sermon with an MP3 attached. If you can record Sunday’s message, people can listen in the car.',
     },
   ],
-  '/prayer/': [
-    {
-      title: 'A Church Trac prayer form?',
-      detail:
-        'If you take prayer requests in Church Trac, send us that form’s link and this page shows it instead, so requests land with your prayer list there.',
-    },
-  ],
   '/events/': [
     {
-      title: 'Your Church Trac calendar link.',
-      detail:
-        'Send us the calendar (iCal) link from Church Trac and every event you add there shows up here, with a button to add it to a phone.',
-    },
-    {
-      title: 'Put the big days in Church Trac early.',
+      title: 'Put the big days in the website editor early.',
       detail:
         'The Christmas program, Easter, the movie nights, the coat giveaway and the bonfire. Added a month or two ahead, they show under "Coming up" here and on Home, and the church looks as busy as it is.',
     },
   ],
   '/give/': [
-    {
-      title: 'Your ChurchTrac giving link.',
-      detail: 'Send us the online giving address and every Give button will go straight to it.',
-    },
     {
       title: 'Giving by mail.',
       detail: 'If people can mail a check, who should it be made out to and where should it go?',
@@ -266,16 +239,10 @@ const NOTES: Record<string, ClientNote[]> = {
     },
   ],
   '/contact/': [
-    CHURCH_TRAC,
     {
       title: 'The church’s WhatsApp link.',
       detail:
         '[Jacob: you listed WhatsApp as one of the church’s accounts, with Facebook and TikTok. Do you want it on the website? If so, send us the link: a group invite (it starts https://chat.whatsapp.com/) or a number link (https://wa.me/ and the number). It then shows as a WhatsApp button beside Facebook here, in the footer and in the phone menu. You can add it yourself too: Site settings > Social and footer > Social links, paste the link.]',
-    },
-    {
-      title: 'A member sign-in link.',
-      detail:
-        'If members will use the Church Trac portal or app, send us the sign-in link and it goes in the footer as "Members: sign in".',
     },
     {
       title: 'The church email address.',

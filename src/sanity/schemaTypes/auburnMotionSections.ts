@@ -43,8 +43,8 @@ export const STONE_ICONS = [
 export type StoneIconName = (typeof STONE_ICONS)[number]['value'];
 
 /**
- * An address field: a site path starting with /, a full https:// URL, or a Church systems
- * placeholder such as {connect} (2026-10-24, docs/agent/church-trac.md).
+ * An address field: a site path starting with /, a full https:// URL, or a link
+ * placeholder such as {giving} (2026-10-24).
  */
 const linkHrefField = (name: string, title: string, description: string) =>
   defineField({
@@ -58,7 +58,7 @@ const linkHrefField = (name: string, title: string, description: string) =>
         if (linkTokenOf(value) || isUnknownToken(value)) return checkLinkBox(value);
         return /^(\/|https:\/\/)/.test(String(value))
           ? true
-          : 'Start with / for a page on this site, or https:// for another site, or use a placeholder like {connect}.';
+          : 'Start with / for a page on this site, or https:// for another site, or use a placeholder like {giving}.';
       }),
   });
 

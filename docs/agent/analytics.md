@@ -87,47 +87,46 @@ detail: `docs/agent/studio-kit.md`, "The Report".
 
 **Switched on 2026-12-12, counting from launch.** The accounts behind it:
 
-| What                     | Where                                                                                                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GA4 property             | "First Baptist Church of Auburn (firstauburn.org)", id `569429401`, in the Nixon Creative Studio GA account; time zone New York, data retention 14 months             |
-| Web stream               | `https://firstauburn.org`, stream `16536872155`, measurement id `G-DCPBYSMS01` (repo variable `PUBLIC_GA_ID`); Enhanced Measurement on                                |
-| Search Console           | Domain property `sc-domain:firstauburn.org`, verified by a DNS TXT record in Cloudflare (keep it)                                                                     |
-| Service account          | the studio-status reader is a Viewer on the whole GA account and a Restricted user on the Search Console property                                                     |
-| studio-status            | key `auburn` in `src/site-data.ts`, its events in `src/site-series-config.ts`, a site card in `src/sites.ts` and a monthly report entry in `src/site-report-email.ts` |
-| Cloudflare Web Analytics | zone-wide automatic setup for firstauburn.org (site tag in `wrangler.jsonc`); the older workers.dev site stays but is no longer read                                  |
+| What                     | Where                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GA4 property             | "First Baptist Church of Auburn (firstauburn.org)", id `569429401`, in the Nixon Creative Studio GA account; time zone New York, data retention 14 months                                                                       |
+| Web stream               | `https://firstauburn.org`, stream `16536872155`, measurement id `G-DCPBYSMS01` (repo variable `PUBLIC_GA_ID`); Enhanced Measurement on                                                                                          |
+| Search Console           | Domain property `sc-domain:firstauburn.org`, verified by a DNS TXT record in Cloudflare (keep it)                                                                                                                               |
+| Service account          | the studio-status reader is a Viewer on the whole GA account and a Restricted user on the Search Console property                                                                                                               |
+| studio-status            | key `auburn` in `src/site-data.ts`, its events in `src/site-series-config.ts`, a site card in `src/sites.ts` and a monthly report entry in `src/site-report-email.ts`                                                           |
+| Cloudflare Web Analytics | the firstauburn.org site in manual-snippet mode: the site's own beacon carries its token (repo variable `PUBLIC_CF_ANALYTICS_TOKEN`) and Home reads its site tag (`wrangler.jsonc`); the old workers.dev site is no longer read |
 
 **Nothing is counted until launch.** The tag fires only on the hostname of `site` in `astro.config.mjs`, which stays the
 workers.dev review address until the launch PR (`docs/PENDING.md` 1zz2), and studio-status counts only firstauburn.org and
 www, so review visits never reach the Report. The stored privacy copy already names Google Analytics (dated 2026-12-12),
-and `PUBLIC_BOARD_REPORT` is on, so `/studio/#/report` shows zeros until then. **At launch:** submit
+but `PUBLIC_BOARD_REPORT` stays **off** until launch: studio-status treats a period with no page views at all as "Google
+did not answer" (its test for a failed GA4 query), so before the first counted visit the Report would show that error.
+**At launch:** set `PUBLIC_BOARD_REPORT` to `true` once GA4 Realtime shows the first visit, submit
 `https://firstauburn.org/sitemap-index.xml` in Search Console (it names workers.dev until then), and correct
 `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
 
 What `src/config/events.ts` sends, and from where:
 
-| Event                              | Where it comes from                                                                                                                                                                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `give_click`                       | any link to `/give/` (header, footer, Give blocks), and any Tithely link (`tithe.ly`, `tithely.com`; destination `tithely`), which is where the Give menu item goes once the online giving link is set                                      |
-| `watch_click`                      | the sermon video press (`SermonPlayer.astro`: the thumbnail is a link to YouTube that the page turns into the player, and the click listener sees it first), any YouTube link, and a Facebook video link                                    |
-| `directions_click`                 | the Google and Apple Maps links built in `church-facts.ts` (address, Plan your visit, the map block)                                                                                                                                        |
-| `contact_click`                    | the phone and email links                                                                                                                                                                                                                   |
-| `calendar_add`                     | `/sunday.ics`, `/calendar/<key>.ics` and a `webcal:` link to an `.ics` feed                                                                                                                                                                 |
-| `social_click`                     | Facebook, Instagram, TikTok, X, Threads and Linktree links (`network`)                                                                                                                                                                      |
-| `generate_lead`                    | the Contact page form (`ContactForm.tsx`, after `/api/contact/` answers ok), a Form block (`FormBlock.astro`, after `/api/form/` answers ok), the own-list newsletter box (`NewsletterSignup.tsx`, off while the list lives in Church Trac) |
-| `form_view`                        | those forms (`data-track-form`) and any Church Trac frame (`[data-church-trac-form]`)                                                                                                                                                       |
-| `embed_interact`                   | the first use of a frame: a sermon or livestream video, or a Church Trac form                                                                                                                                                               |
-| `article_progress`, `article_read` | the body of a News and notes post (`.art-body`, `data-article-body`). Sermon pages have only a short summary, so they send none                                                                                                             |
-| `page_not_found`                   | the 404 page (`data-page-not-found`)                                                                                                                                                                                                        |
+| Event                              | Where it comes from                                                                                                                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `give_click`                       | any link to `/give/` (header, footer, Give blocks), and any Tithely link (`tithe.ly`, `tithely.com`; destination `tithely`), which is where the Give menu item goes once the online giving link is set                                                  |
+| `watch_click`                      | the sermon video press (`SermonPlayer.astro`: the thumbnail is a link to YouTube that the page turns into the player, and the click listener sees it first), any YouTube link, and a Facebook video link                                                |
+| `directions_click`                 | the Google and Apple Maps links built in `church-facts.ts` (address, Plan your visit, the map block)                                                                                                                                                    |
+| `contact_click`                    | the phone and email links                                                                                                                                                                                                                               |
+| `calendar_add`                     | `/sunday.ics`, `/calendar/<key>.ics` and a `webcal:` link to an `.ics` feed                                                                                                                                                                             |
+| `social_click`                     | Facebook, Instagram, TikTok, X, Threads and Linktree links (`network`)                                                                                                                                                                                  |
+| `generate_lead`                    | the Contact page form (`ContactForm.tsx`, after `/api/contact/` answers ok), a Form block (`FormBlock.astro`, after `/api/form/` answers ok), the own-list newsletter box (`NewsletterSignup.tsx`, off until Site settings > Newsletter is switched on) |
+| `form_view`                        | those forms (`data-track-form`)                                                                                                                                                                                                                         |
+| `embed_interact`                   | the first use of a frame: a sermon or livestream video                                                                                                                                                                                                  |
+| `article_progress`, `article_read` | the body of a News and notes post (`.art-body`, `data-article-body`). Sermon pages have only a short summary, so they send none                                                                                                                         |
+| `page_not_found`                   | the 404 page (`data-page-not-found`)                                                                                                                                                                                                                    |
 
 Switched off: `outbound_click` and `download_click` (GA4's Enhanced Measurement counts them) and `site_search` and
 `search_no_results`, because the search panel is the shared Pagefind one (card 126), which does not call `trackSearch()`
 and is not changed here. The privacy page therefore does not name searches. If the starter's search ever calls
 `trackSearch`, take those two out of `off`.
 
-**Forms in Church Trac frames cannot say they were sent.** If the Contact form moves to a Church Trac form (the
-`contactFormUrl` box), `generate_lead` stops coming from the Contact page and the Report's "Forms sent" falls quietly.
-Then switch its headline tile to `event:form_view` ("forms seen"), as First Baptist Muncie did, and say so in the
-tile's words. RSVPs (`RsvpForm.tsx`) are off until the mail backbone is connected and send no event.
+**Every form is the site's own**, so `generate_lead` comes from the form itself. RSVPs (`RsvpForm.tsx`) are off until the mail backbone is connected and send no event.
 
 **Giving is Tithely** (2026-12-12): the rule matches Tithely's hosts alone, since every Tithely address is a giving
 one. If the church's giving link ever moves to another host, add it to the rule in `events.ts`.
@@ -146,7 +145,7 @@ notes part yet (one post). The bench is `/styleguide/report/?config=site`.
 
 ### Turning it on (launch)
 
-Steps 1 to 5 and 7 were done on 2026-12-12 (the table above). Step 6 stays as written (Cloudflare is the Visitors
+Steps 1 to 5 were done on 2026-12-12; step 7 was tried and turned back off until launch (see "Nothing is counted until launch" above). Step 6 stays as written (Cloudflare is the Visitors
 source), and step 8 waits for launch, since the tag fires only on the church's own address.
 
 1. Nathan creates the GA4 property and a web stream for the church's own address. Enhanced Measurement stays on.

@@ -3,7 +3,7 @@
 // =============================================================================
 // event - one thing happening at the church (2026-12-12, docs/agent/events.md)
 // =============================================================================
-// The church dropped Church Trac, so its calendar lives here now: the pastor
+// The church calendar lives here: the pastor
 // types an event once and the build draws it everywhere events show (the Events
 // page, Home's This week, the Upcoming events section, the calendar file) and
 // gives it a page of its own at /events/<slug>/.

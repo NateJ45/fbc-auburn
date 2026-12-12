@@ -80,7 +80,7 @@ export const schemaTypes = [
   ...sermonSchemas,
   ...peopleSchemas,
   download,
-  // The church calendar (2026-12-12): Church Trac is gone, events are typed here.
+  // The church calendar (2026-12-12): events are typed here.
   event, // scaffold: events
   // A form the church writes (the form builder); the Form block shows it.
   form,

@@ -684,7 +684,7 @@ export const logoStripSection = defineType({
 // stored (rule 15). EMBED_WORDS is this site's wording for the Studio sentence.
 const EMBED_WORDS: EmbedWords = {
   approver: 'Nathan at the studio',
-  examples: 'YouTube, Google Maps, Spotify, Church Trac or Tithe.ly',
+  examples: 'YouTube, Google Maps, Spotify or Tithe.ly',
 };
 const embedPlanFor = (parent: unknown) =>
   planEmbed((parent ?? {}) as EmbedInput, site.embeds.approvedScriptOrigins);
@@ -700,7 +700,7 @@ export const embedSection = defineType({
     }),
   },
   description:
-    'Show a form, map, calendar, giving page or small widget from another website, or paste code you were given (by a service such as Church Trac, or by an AI). Check it in Preview before you publish.',
+    'Show a form, map, calendar, giving page or small widget from another website, or paste code you were given (by a service such as Tithe.ly, or by an AI). Check it in Preview before you publish.',
   fields: [
     defineField({
       name: 'eyebrow',
@@ -719,7 +719,7 @@ export const embedSection = defineType({
       title: 'Web address to show',
       type: 'url',
       description:
-        'For services that embed from a web address, such as Google Forms or a Church Trac page. Paste the full address. Use this OR the code box below, not both.',
+        'For services that embed from a web address, such as Google Forms or a giving page. Paste the full address. Use this OR the code box below, not both.',
       validation: (R) => [
         R.uri({ scheme: ['http', 'https'] }),
         // A link the block cannot show (a Maps share link, a Facebook page) says

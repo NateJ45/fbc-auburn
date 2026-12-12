@@ -4,7 +4,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  calendarPageFor,
   clockLabel,
   dayWithTimes,
   FALLBACK_FACTS,
@@ -39,7 +38,6 @@ const SETTINGS = {
   foundedYear: 1960,
   foundedConfirmed: true,
   youtubeChannelId: 'UCabcdefghijklmnopqrstuv',
-  churchTracIcalUrl: 'webcal://www.churchtrac.com/ical?ui=ABC123',
 };
 
 // Wednesday 2026-10-21, noon in Hamilton.
@@ -77,35 +75,13 @@ test('settings resolve, times sorted Sunday first, half-filled rows skipped', ()
     sms: null,
     confirmed: true,
   });
-  assert.equal(f.memberLoginUrl, null);
   assert.deepEqual(f.founded, { year: 1960, confirmed: true });
   assert.equal(f.youtubeChannelId, 'UCabcdefghijklmnopqrstuv');
-  assert.equal(f.icalUrl, 'https://www.churchtrac.com/ical?ui=ABC123');
-  assert.equal(
-    f.calendarPageUrl,
-    'https://www.churchtrac.com/public_calendar?ui=ABC123&view=listMonth',
-  );
 });
 
-test('a number that takes texts gets an sms link; a member sign-in link must be https', () => {
-  const f = resolveChurchFacts({
-    phone: '(513) 555-0100',
-    phoneTakesTexts: true,
-    memberLoginUrl: 'https://example.churchtrac.com/portal',
-  });
+test('a number that takes texts gets an sms link', () => {
+  const f = resolveChurchFacts({ phone: '(513) 555-0100', phoneTakesTexts: true });
   assert.equal(f.phone?.sms, 'sms:+15135550100');
-  assert.equal(f.memberLoginUrl, 'https://example.churchtrac.com/portal');
-  assert.equal(resolveChurchFacts({ memberLoginUrl: 'http://example.com' }).memberLoginUrl, null);
-});
-
-test('the newsletter form is kept only when it is https', () => {
-  const url = 'https://example.churchtrac.com/forms/newsletter';
-  assert.equal(resolveChurchFacts({ newsletterFormUrl: url }).newsletterFormUrl, url);
-  assert.equal(
-    resolveChurchFacts({ newsletterFormUrl: 'http://example.com' }).newsletterFormUrl,
-    null,
-  );
-  assert.equal(resolveChurchFacts(null).newsletterFormUrl, null);
 });
 
 test('an empty settings document falls back to the published facts, all unconfirmed', () => {
@@ -117,14 +93,11 @@ test('an empty settings document falls back to the published facts, all unconfir
   assert.deepEqual(f.founded, { year: 1959, confirmed: false });
   assert.equal(f.phone, null, 'no phone is ever invented');
   assert.equal(f.youtubeChannelId, null);
-  assert.equal(f.icalUrl, null);
 });
 
-test('bad channel ids and calendar addresses are dropped, not fetched', () => {
-  const f = resolveChurchFacts({ youtubeChannelId: 'not-a-channel', churchTracIcalUrl: 'ftp://x' });
+test('a bad channel id is dropped, not fetched', () => {
+  const f = resolveChurchFacts({ youtubeChannelId: 'not-a-channel' });
   assert.equal(f.youtubeChannelId, null);
-  assert.equal(f.icalUrl, null);
-  assert.equal(calendarPageFor('https://example.com/cal.ics'), null);
 });
 
 test('This Sunday: the coming Sunday, today until after the last service', () => {

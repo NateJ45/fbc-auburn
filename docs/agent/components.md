@@ -107,7 +107,7 @@ The Portable Text renderer (`JournalPortableText.tsx`) detects image orientation
 
 **Sanity Studio components (in `src/sanity/components/`):**
 
-- `ChurchOverview.tsx` -- "Our church at a glance", the first item in Content. Reads the Church facts on Site settings live (service times, address, contact, whether YouTube and the Church Trac calendar are connected) and flags anything not yet confirmed. Read-only; a link opens Site settings.
+- `ChurchOverview.tsx` -- "Our church at a glance", the first item in Content. Reads the Church facts on Site settings live (service times, address, contact, whether YouTube and the calendar feed are connected) and flags anything not yet confirmed. Read-only; a link opens Site settings.
 - `BrandKit.tsx` -- "Brand colors and fonts", second in Content. Displays the brand palette (hex values) and font names, read from `brand/brand.config.json` so it cannot drift from the site. It tells editors to ask Nathan rather than to run a command.
 - `GuideView.tsx` -- renders one guide from `src/sanity/guides/content.ts` for the Site Guide tool and "Help for this page". A guide's `icon` is a name from `GUIDE_ICONS` (an `@sanity/icons` icon), never an emoji.
 

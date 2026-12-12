@@ -36,7 +36,7 @@ The four core pages (home, about, services, process) and every custom `page` doc
 
 | `_type`                | Component            | Offered           | What it draws                                                                                       |
 | ---------------------- | -------------------- | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `contactFormSection`   | `ContactFormSection` | Contact page only | The form (or the Church Trac form, `church-trac.md`) with the phones and the sticky sidebar         |
+| `contactFormSection`   | `ContactFormSection` | Contact page only | The form with the phones and the sticky sidebar                                                     |
 | `privacyPolicySection` | `PrivacyPolicy`      | Privacy page only | The policy text and date typed in the block; empty shows the built-in, analytics-aware policy       |
 | `journalPostsSection`  | `JournalPosts`       | Every builder     | Category chips, every post (first featured gets the big card), the newsletter sign-up when it is on |
 | `sermonArchiveSection` | `SermonArchive`      | Every builder     | Every sermon with the series, preacher and book filters and Show more (nothing until a sermon)      |

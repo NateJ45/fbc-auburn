@@ -10,7 +10,7 @@ Design context: `PRODUCT.md` (brief) and `DESIGN.md` (brand tokens and rules). T
 
 ## What this is
 
-The church's site on **Astro 7 + Sanity v6 + Cloudflare Workers**, forked from `ncs-astro-sanity-starter` on 2026-10-17. Sanity project `wdpzvn6m`, dataset `production` (public, so no personal data in it), Studio embedded at `/studio` (Studio kit: `docs/agent/studio-kit.md`). Worker `fbc-auburn`, review address https://fbc-auburn.nathanjnixon86.workers.dev; https://firstauburn.org is attached but stays in review mode and noindexed until launch (`docs/PENDING.md` 1zz2). **Page-builder-first**: pages render through `SectionRenderer` from Sanity `pageBuilder` arrays. The rest of the overview, Church Trac, church-facts detail, Self-serve in the Studio and the Authoring kit are in `docs/claude/overview.md`, `docs/agent/church-trac.md`, `docs/agent/church-data.md`, `docs/agent/studio-links.md` and `docs/agent/sanity.md`.
+The church's site on **Astro 7 + Sanity v6 + Cloudflare Workers**, forked from `ncs-astro-sanity-starter` on 2026-10-17. Sanity project `wdpzvn6m`, dataset `production` (public, so no personal data in it), Studio embedded at `/studio` (Studio kit: `docs/agent/studio-kit.md`). Worker `fbc-auburn`, review address https://fbc-auburn.nathanjnixon86.workers.dev; https://firstauburn.org is attached but stays in review mode and noindexed until launch (`docs/PENDING.md` 1zz2). **Page-builder-first**: pages render through `SectionRenderer` from Sanity `pageBuilder` arrays. The rest of the overview, church-facts detail, Self-serve in the Studio and the Authoring kit are in `docs/claude/overview.md`, `docs/agent/church-data.md`, `docs/agent/studio-links.md` and `docs/agent/sanity.md`.
 
 The must-knows:
 

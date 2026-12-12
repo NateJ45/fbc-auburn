@@ -29,11 +29,8 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   and the default for the page-builder translation field; KJV, CSB and the rest stay on the list.
   The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
   (LSB).
-- **The Church Trac tab** (2026-10-24): the eight Church Trac addresses (`churchTracUrl`,
-  `connectCardUrl`, `contactFormUrl`, `prayerFormUrl`, `newsletterFormUrl`, `givingUrl`, `churchTracIcalUrl`,
-  `memberLoginUrl`) sit on their own Site settings tab, in setup order with an intro
-  (`churchTracFields` in `churchFacts.ts`; `docs/agent/church-trac.md`). They still resolve
-  through `resolveChurchFacts` like every fact; only the tab they show under moved.
+- **Giving** (2026-12-12): `givingUrl` (the Tithely giving page, "Online giving link (Tithely)")
+  sits on the Church facts tab in `churchFacts.ts` and resolve through `resolveChurchFacts` like every fact.
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
@@ -65,7 +62,7 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   shows. The footer line, the Home and About descriptions, the About subhead and Plan your visit's
   "Find us" intro carry the same phrase (`scripts/content/millville-whatsapp.mjs` for the Sanity
   side).
-- `day`, `time`, `youtubeChannelId` and `churchTracIcalUrl` are in `NON_STEGA_FIELDS` (rule 8b).
+- `day`, `time` and `youtubeChannelId` are in `NON_STEGA_FIELDS` (rule 8b).
 
 ## The "To confirm" tag
 
