@@ -48,6 +48,8 @@ import { documentBadges } from './src/sanity/components/documentBadges';
 import { shareDraftLinkAction } from './src/sanity/components/shareDraftLink';
 import { qrCodeAction } from './src/sanity/actions/qrCode';
 import { auburnGraphics, makeGraphicAction } from './src/sanity/graphics';
+import { auburnCalendar } from './src/sanity/calendar';
+import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import {
   archivePageAction,
   duplicatePageAction,
@@ -256,6 +258,8 @@ export default defineConfig({
     // "Make a graphic" (2026-10-27, src/sanity/graphics/, docs/agent/graphics.md): posts,
     // slides and print in the church's look. Before the kit, so it places "graphics".
     auburnGraphics(),
+    // "Calendar": one month of everything dated (src/sanity/calendar/, 2026-12-12). Before the kit.
+    auburnCalendar(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.
@@ -283,6 +287,19 @@ export default defineConfig({
     // from the menus, where "Blank page" stands in for it.
     templates: (prev) => [
       ...prev,
+      // The Calendar tool's "Add an event on this day": a new event starting on the clicked day
+      // (src/lib/studio-calendar.ts). Hidden from the + menu below; only the tool uses it.
+      {
+        id: EVENT_ON_DAY_TEMPLATE,
+        title: 'Event on a day',
+        schemaType: 'event',
+        parameters: [{ name: 'start', type: 'string' }],
+        value: (params: { start?: string }) => ({
+          start: params.start,
+          allDay: false,
+          repeats: 'none',
+        }),
+      },
       ...PAGE_TEMPLATES.map((t) => ({
         id: t.id,
         title: templateMenuTitle(t),
@@ -314,6 +331,7 @@ export default defineConfig({
         return options.filter(
           (option) =>
             !SINGLETON_TYPES.has(option.templateId) &&
+            option.templateId !== EVENT_ON_DAY_TEMPLATE &&
             option.templateId !== 'privatePage' &&
             // No newsletter issues unless the site's own newsletter is on (ownNewsletter.ts).
             (OWN_NEWSLETTER || option.templateId !== 'newsletter'),
