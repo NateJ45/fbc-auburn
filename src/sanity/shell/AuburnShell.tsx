@@ -1,18 +1,19 @@
-// Foundation, edit with care (the group names and links are safe to edit)
+// Foundation, edit with care (the group names, labels and icons are safe to edit)
 // =============================================================================
 // The Studio's frame: a sidebar on the left, a light top bar (FBC Auburn, 2026-12-12)
 // =============================================================================
 // Auburn's own, not a starter copy. It borrows the STRUCTURE of the studio's
 // Crestview media hub (a dark rail of grouped links on the left, a quiet top bar
-// with the date, Home as a dashboard) and draws it in Auburn's brick:
+// that says where you are, Home as a dashboard) and draws it in Auburn's brick:
 //
 //   - layout:   wraps Sanity's whole Studio in a row, the rail on the left.
+//               The rail is plain HTML styled by shell.css.ts (not Sanity UI
+//               cards), so its type, colours and spacing are exactly ours.
 //   - toolMenu: on a wide screen the rail lists the tools, so Sanity's tab row
 //               in the top bar draws nothing. In Sanity's own phone drawer
-//               (context 'sidebar') the same groups are drawn, so a phone gets
-//               the same words in the same order.
-//   - navbar:   on a wide screen the top bar is drawn in the LIGHT theme (the
-//               rail carries the brick and the wordmark), with today's date.
+//               (context 'sidebar') the same groups and icons are drawn.
+//   - navbar:   on a wide screen the top bar is drawn in the LIGHT theme, led
+//               by the name of the screen you are on and a labelled search box.
 //               On a phone it stays exactly as before: brick, Sanity's menu.
 //
 // "Wide" is Sanity's own rule for showing its tool tabs (media index 3 and up),
@@ -21,11 +22,11 @@
 //
 // The rail lists whatever tools the workspace has for THIS person: the kit's
 // staff view and the People tool already filter them, so a Helper sees only
-// their tools. A tool no group names goes under "More". Home's restyle is
-// shell.css.ts, scoped to [data-auburn-shell].
+// their tools. A tool no group names goes under "More". Icons are Sanity's own
+// line set (@sanity/icons), one per tool, so the rail reads as one family.
 // =============================================================================
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import {
   definePlugin,
   useWorkspace,
@@ -35,29 +36,50 @@ import {
   type ToolMenuProps,
 } from 'sanity';
 import { useRouterState } from 'sanity/router';
-import { Box, Card, Flex, Stack, Text, ThemeProvider, useMediaIndex } from '@sanity/ui';
+import { ThemeProvider, useMediaIndex } from '@sanity/ui';
 import type { RootTheme } from '@sanity/ui/theme';
+import { ActivityIcon } from '@sanity/icons/Activity';
+import { BarChartIcon } from '@sanity/icons/BarChart';
+import { BoltIcon } from '@sanity/icons/Bolt';
+import { CalendarIcon } from '@sanity/icons/Calendar';
+import { CodeIcon } from '@sanity/icons/Code';
+import { ColorWheelIcon } from '@sanity/icons/ColorWheel';
+import { DocumentIcon } from '@sanity/icons/Document';
+import { DocumentsIcon } from '@sanity/icons/Documents';
+import { EnvelopeIcon } from '@sanity/icons/Envelope';
+import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
+import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
+import { HomeIcon } from '@sanity/icons/Home';
+import { ImagesIcon } from '@sanity/icons/Images';
+import { LaunchIcon } from '@sanity/icons/Launch';
+import { SearchIcon } from '@sanity/icons/Search';
+import { UsersIcon } from '@sanity/icons/Users';
 import { useStudioLink } from '../kit/shared';
 import { StudioWordmarkNavbar } from '../components/StudioLook';
 import { todayLine } from '../../lib/studio-home';
+import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 
 // -----------------------------------------------------------------------------
-// The groups (safe to edit: titles, order, which tools sit where)
+// What the rail lists (safe to edit: titles, order, which tool sits where, icons)
 // -----------------------------------------------------------------------------
 
 interface ShellGroup {
+  /** The small heading over the group. Empty: no heading (Home, at the top). */
   title: string;
   /** Tool names, in order. Missing tools (staff view, dev-only) are skipped. */
   tools: string[];
 }
 
 export const SHELL_GROUPS: ShellGroup[] = [
-  { title: 'Every week', tools: ['home', 'quick-update', 'structure', 'presentation', 'media'] },
-  { title: 'Share', tools: ['graphics', 'messages', 'rsvps'] },
-  { title: 'Look after', tools: ['checkup', 'report', 'people'] },
-  { title: 'Help', tools: ['site-guide'] },
+  { title: '', tools: ['home'] },
+  { title: 'Edit the website', tools: ['quick-update', 'structure', 'presentation', 'media'] },
+  { title: 'Share with the church', tools: ['graphics', 'messages', 'rsvps'] },
+  { title: 'Keep it running', tools: ['checkup', 'report', 'people'] },
 ];
+
+/** Pinned at the foot of the rail, under the groups. */
+export const SHELL_FOOT_TOOLS = ['site-guide'];
 
 /** The desk's own lists, shown under Content (ids from src/sanity/structure.ts). */
 export const CONTENT_LINKS: { pane: string; title: string }[] = [
@@ -65,10 +87,27 @@ export const CONTENT_LINKS: { pane: string; title: string }[] = [
   { pane: 'sermons', title: 'Sermons' },
   { pane: 'journal', title: 'News and notes' },
   { pane: 'content', title: 'Questions and notices' },
-  // Not "People": that is the editor accounts tool under Look after.
+  // Not "People": that is the editor accounts tool under Keep it running.
   { pane: 'people', title: 'Staff and leaders' },
   { pane: 'downloads', title: 'Downloads' },
 ];
+
+/** One line icon per tool. A tool not listed falls back to a page icon. */
+export const SHELL_ICONS: Record<string, ComponentType> = {
+  home: HomeIcon,
+  'quick-update': BoltIcon,
+  structure: DocumentsIcon,
+  presentation: EyeOpenIcon,
+  media: ImagesIcon,
+  graphics: ColorWheelIcon,
+  messages: EnvelopeIcon,
+  rsvps: CalendarIcon,
+  checkup: ActivityIcon,
+  report: BarChartIcon,
+  people: UsersIcon,
+  'site-guide': HelpCircleIcon,
+  vision: CodeIcon,
+};
 
 /**
  * Tools the rail never lists. 'schedules' is Sanity's Scheduled Publishing screen, which
@@ -76,34 +115,59 @@ export const CONTENT_LINKS: { pane: string; title: string }[] = [
  */
 export const SHELL_HIDDEN = new Set(['schedules']);
 
-const RAIL_WIDTH = 248;
+/**
+ * The lockup's two lines, from brand.config.json (never typed here): the name before
+ * " of " ("First Baptist Church"), then the place after it and the town and state from
+ * the address ("Auburn · Hamilton, Ohio").
+ */
+const BRAND_LINES = (() => {
+  const [name, place] = brand.name.split(/ of (?=[^ ]+$)/);
+  const parts = (brand.contact?.address ?? '').split(',').map((x) => x.trim());
+  const town = parts.length >= 2 ? parts.slice(-2).join(', ') : '';
+  return {
+    name: place ? name : brand.name,
+    place: [place, town].filter(Boolean).join(' · '),
+  };
+})();
 
 /** Sanity draws its tool tabs in the top bar from media index 3; so does the rail. */
 function useWide() {
   return useMediaIndex() >= 3;
 }
 
-/** The page's boot data (src/pages/studio/index.astro): the wordmark made for dark grounds. */
-function readWordmark(): { src: string; ratio: number | null } | null {
-  if (typeof document === 'undefined') return null;
-  try {
-    const el = document.getElementById('ncs-studio-boot');
-    const data = el?.textContent
-      ? (JSON.parse(el.textContent) as { wordmark?: { src?: unknown; ratio?: unknown } | null })
-      : null;
-    const src = data?.wordmark?.src;
-    if (typeof src !== 'string' || !src) return null;
-    const ratio = Number(data?.wordmark?.ratio);
-    return { src, ratio: ratio > 0 && ratio < 20 ? ratio : null };
-  } catch {
-    return null;
-  }
+/** Where the site lives, for "View the website": the address the Studio is open on. */
+function siteHome(): string {
+  return typeof window === 'undefined' ? '/' : `${window.location.origin}/`;
 }
 
-/** Tools sorted into the groups above, plus "More" for anything unnamed. */
+/** Today's date, refreshed once a minute so it turns over at midnight. */
+function useToday() {
+  const [today, setToday] = useState(() => todayLine(new Date()));
+  useEffect(() => {
+    const id = window.setInterval(() => setToday(todayLine(new Date())), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return today;
+}
+
+/** The open tool and, inside Content, the open desk list (read from the address). */
+function useWhere() {
+  const state = useRouterState() as { tool?: string } | undefined;
+  const path =
+    typeof window === 'undefined'
+      ? ''
+      : window.location.hash.startsWith('#/')
+        ? window.location.hash.slice(1)
+        : window.location.pathname;
+  return {
+    tool: state?.tool,
+    pane: /\/structure\/([^/;,]+)/.exec(path)?.[1],
+  };
+}
+
 function groupTools(tools: Tool[]): { title: string; tools: Tool[] }[] {
   const byName = new Map(tools.map((t) => [t.name, t]));
-  const placed = new Set<string>();
+  const placed = new Set<string>(SHELL_FOOT_TOOLS);
   const groups = SHELL_GROUPS.map((g) => ({
     title: g.title,
     tools: g.tools.flatMap((name) => {
@@ -119,115 +183,139 @@ function groupTools(tools: Tool[]): { title: string; tools: Tool[] }[] {
 }
 
 // -----------------------------------------------------------------------------
-// The list (drawn in the rail on a wide screen, in Sanity's drawer on a phone)
+// The list (in the rail on a wide screen, in Sanity's drawer on a phone)
 // -----------------------------------------------------------------------------
 
-function NavLink({
+function NavItem({
   href,
   onClick,
-  selected,
-  icon,
+  current,
+  Icon,
   sub,
+  external,
   children,
 }: {
   href: string;
-  onClick: (e: React.MouseEvent) => void;
-  selected: boolean;
-  icon?: ReactNode;
+  onClick?: (e: MouseEvent) => void;
+  current?: boolean;
+  Icon?: ComponentType;
   sub?: boolean;
+  external?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Card
-      as="a"
+    <a
       href={href}
       onClick={onClick}
-      radius={2}
-      paddingY={sub ? 1 : 2}
-      paddingLeft={sub ? 5 : 3}
-      paddingRight={3}
-      selected={selected}
-      aria-current={selected ? 'page' : undefined}
-      className={sub ? 'auburn-shell__sub' : 'auburn-shell__link'}
+      className={sub ? 'ash-item ash-item--sub' : 'ash-item'}
+      aria-current={current ? 'page' : undefined}
+      {...(external ? { target: '_blank', rel: 'noopener' } : {})}
     >
-      <Flex align="center" gap={3}>
-        {!sub && icon ? (
-          <Text size={2} aria-hidden>
-            {icon}
-          </Text>
-        ) : null}
-        <Box flex={1}>
-          <Text size={sub ? 1 : 2} weight={sub ? 'regular' : 'medium'} textOverflow="ellipsis">
-            {children}
-          </Text>
-        </Box>
-      </Flex>
-    </Card>
+      {Icon ? (
+        <span className="ash-item__icon" aria-hidden>
+          <Icon />
+        </span>
+      ) : null}
+      <span className="ash-item__label">{children}</span>
+      {external ? (
+        <span className="ash-item__trail" aria-hidden>
+          <LaunchIcon />
+        </span>
+      ) : null}
+    </a>
   );
 }
 
-function ToolList({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => void }) {
+function ToolList({
+  tools,
+  onNavigate,
+  variant,
+}: {
+  tools: Tool[];
+  onNavigate?: () => void;
+  variant: 'rail' | 'drawer';
+}) {
   const linkTo = useStudioLink();
-  // Subscribing re-renders the list on every move; the open desk list is read from
-  // the address (".../structure/<list>/..."), the same path useStudioLink builds.
-  const state = useRouterState() as { tool?: string } | undefined;
-  const activeTool = state?.tool;
-  const path =
-    typeof window === 'undefined'
-      ? ''
-      : window.location.hash.startsWith('#/')
-        ? window.location.hash.slice(1)
-        : window.location.pathname;
-  const firstPane = /\/structure\/([^/;,]+)/.exec(path)?.[1];
-  const go = (link: ReturnType<typeof linkTo>) => (e: React.MouseEvent) => {
+  const where = useWhere();
+  const go = (link: ReturnType<typeof linkTo>) => (e: MouseEvent) => {
     link.onClick(e);
     onNavigate?.();
   };
 
   return (
-    <Stack gap={4} as="nav" aria-label="Studio">
+    <nav aria-label="Studio" className={`ash-nav ash-nav--${variant}`}>
       {groupTools(tools).map((group) => (
-        <Stack key={group.title} gap={1}>
-          <Box paddingX={3} paddingBottom={1}>
-            <Text size={1} muted weight="medium" className="auburn-shell__heading">
-              {group.title}
-            </Text>
-          </Box>
+        <div key={group.title || 'top'} className="ash-group">
+          {group.title ? <div className="ash-group__title">{group.title}</div> : null}
           {group.tools.map((tool) => {
             const link = linkTo({ tool: tool.name });
-            const Icon = tool.icon;
             const isContent = tool.name === 'structure';
             return (
-              <Stack key={tool.name} gap={1}>
-                <NavLink
+              <div key={tool.name}>
+                <NavItem
                   href={link.href}
                   onClick={go(link)}
-                  selected={activeTool === tool.name && !(isContent && firstPane)}
-                  icon={Icon ? <Icon /> : null}
+                  current={where.tool === tool.name && !(isContent && where.pane)}
+                  Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
                 >
                   {tool.title}
-                </NavLink>
-                {isContent &&
-                  CONTENT_LINKS.map((item) => {
-                    const sub = linkTo({ pane: item.pane });
-                    return (
-                      <NavLink
-                        key={item.pane}
-                        sub
-                        href={sub.href}
-                        onClick={go(sub)}
-                        selected={activeTool === 'structure' && firstPane === item.pane}
-                      >
-                        {item.title}
-                      </NavLink>
-                    );
-                  })}
-              </Stack>
+                </NavItem>
+                {isContent && where.tool === 'structure' ? (
+                  <div className="ash-subs">
+                    {CONTENT_LINKS.map((item) => {
+                      const sub = linkTo({ pane: item.pane });
+                      return (
+                        <NavItem
+                          key={item.pane}
+                          sub
+                          href={sub.href}
+                          onClick={go(sub)}
+                          current={where.tool === 'structure' && where.pane === item.pane}
+                        >
+                          {item.title}
+                        </NavItem>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
             );
           })}
-        </Stack>
+        </div>
       ))}
-    </Stack>
+      {variant === 'drawer' ? <FootLinks tools={tools} onNavigate={onNavigate} /> : null}
+    </nav>
+  );
+}
+
+/** Site Guide and "View the website": the rail's foot, and the drawer's last group. */
+function FootLinks({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => void }) {
+  const linkTo = useStudioLink();
+  const where = useWhere();
+  const foot = tools.filter((t) => SHELL_FOOT_TOOLS.includes(t.name));
+  return (
+    <div className="ash-group ash-group--foot">
+      {foot.map((tool) => {
+        const link = linkTo({ tool: tool.name });
+        return (
+          <NavItem
+            key={tool.name}
+            href={link.href}
+            onClick={(e) => {
+              link.onClick(e);
+              onNavigate?.();
+            }}
+            current={where.tool === tool.name}
+            Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
+          >
+            {tool.title}
+          </NavItem>
+        );
+      })}
+      <NavItem href={siteHome()} external Icon={HomeIcon}>
+        View the website
+      </NavItem>
+    </div>
   );
 }
 
@@ -235,73 +323,74 @@ function ToolList({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => voi
 // The rail
 // -----------------------------------------------------------------------------
 
-function Rail({ chrome }: { chrome: RootTheme }) {
-  const { tools, title } = useWorkspace();
-  const wordmark = readWordmark();
+function Rail() {
+  const { tools } = useWorkspace();
   const linkTo = useStudioLink();
   const home = linkTo({ tool: 'home' });
-  // Today's date at the foot, refreshed at midnight (cheap: once a minute).
-  const [today, setToday] = useState(() => todayLine(new Date()));
-  useEffect(() => {
-    const id = window.setInterval(() => setToday(todayLine(new Date())), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
+  const today = useToday();
 
   return (
-    <ThemeProvider theme={chrome} scheme="dark">
-      <Card
-        as="aside"
-        aria-label="Studio menu"
-        className="auburn-shell__rail"
-        style={{ width: RAIL_WIDTH, flex: 'none', height: '100%' }}
-      >
-        <Flex direction="column" style={{ height: '100%' }}>
-          <Box paddingX={4} paddingTop={4} paddingBottom={4}>
-            <a
-              href={home.href}
-              onClick={home.onClick}
-              className="auburn-shell__brand"
-              aria-label={`${title}: Home`}
-            >
-              {wordmark ? (
-                <img
-                  src={wordmark.src}
-                  alt=""
-                  draggable={false}
-                  style={{ display: 'block', width: '100%', maxWidth: 200, height: 'auto' }}
-                />
-              ) : (
-                <Text size={3} weight="semibold">
-                  {title}
-                </Text>
-              )}
-            </a>
-          </Box>
-          <Box
-            flex={1}
-            paddingX={2}
-            paddingBottom={4}
-            className="auburn-shell__scroll"
-            style={{ overflowY: 'auto' }}
-          >
-            <ToolList tools={tools} />
-          </Box>
-          <Card borderTop paddingX={4} paddingY={4}>
-            <Stack gap={3}>
-              <Text size={1} muted>
-                Today
-              </Text>
-              <Text size={2} weight="medium">
-                {today}
-              </Text>
-              <Text size={0} muted>
-                Designed by Nixon Creative Studio
-              </Text>
-            </Stack>
-          </Card>
-        </Flex>
-      </Card>
-    </ThemeProvider>
+    <aside className="ash-rail" aria-label="Studio menu">
+      <a href={home.href} onClick={home.onClick} className="ash-brand">
+        <span className="ash-brand__mark" aria-hidden>
+          <img src="/studio-banner/mark.svg" alt="" draggable={false} />
+        </span>
+        <span className="ash-brand__words">
+          <span className="ash-brand__name">{BRAND_LINES.name}</span>
+          <span className="ash-brand__place">{BRAND_LINES.place}</span>
+        </span>
+      </a>
+      <div className="ash-rail__scroll">
+        <ToolList tools={tools} variant="rail" />
+      </div>
+      <div className="ash-rail__foot">
+        <FootLinks tools={tools} />
+        <div className="ash-today">
+          <span className="ash-today__label">Today</span>
+          <span className="ash-today__date">{today}</span>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// The top bar's lead: where you are, and a search box that says what it finds
+// -----------------------------------------------------------------------------
+
+function useScreenTitle(): string {
+  const { tools } = useWorkspace();
+  const where = useWhere();
+  if (where.tool === 'structure' && where.pane) {
+    return CONTENT_LINKS.find((c) => c.pane === where.pane)?.title ?? 'Content';
+  }
+  return tools.find((t) => t.name === where.tool)?.title ?? 'Home';
+}
+
+/** Opens Sanity's own search by pressing its (visually hidden) search button. */
+function openSanitySearch() {
+  const button = document.querySelector<HTMLButtonElement>('[data-testid="studio-search"]');
+  button?.click();
+}
+
+function BarLead() {
+  const title = useScreenTitle();
+  const today = useToday();
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  return (
+    <div className="ash-bar__lead">
+      <div className="ash-bar__where">
+        <span className="ash-bar__title">{title}</span>
+        <span className="ash-bar__date">{today}</span>
+      </div>
+      <button type="button" className="ash-search" onClick={openSanitySearch}>
+        <span className="ash-search__icon" aria-hidden>
+          <SearchIcon />
+        </span>
+        <span className="ash-search__text">Search pages, sermons and more</span>
+        <kbd className="ash-search__keys">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+      </button>
+    </div>
   );
 }
 
@@ -312,17 +401,17 @@ function Rail({ chrome }: { chrome: RootTheme }) {
 export interface ShellThemes {
   /** The Studio's own light theme (the one passed to defineConfig). */
   light: RootTheme;
-  /** The brick chrome theme (buildChromeTheme), for the rail. */
+  /** The brick chrome theme (buildChromeTheme). Kept for callers; the rail draws itself. */
   chrome: RootTheme;
 }
 
-export const auburnShell = definePlugin<ShellThemes>(({ chrome }) => {
+export const auburnShell = definePlugin<ShellThemes>(() => {
   function ShellLayout(props: LayoutProps) {
     const wide = useWide();
     return (
       <div data-auburn-shell="" className="auburn-shell" data-wide={wide ? '' : undefined}>
         <style>{SHELL_CSS}</style>
-        {wide && <Rail chrome={chrome} />}
+        {wide && <Rail />}
         <div className="auburn-shell__main">{props.renderDefault(props)}</div>
       </div>
     );
@@ -330,12 +419,9 @@ export const auburnShell = definePlugin<ShellThemes>(({ chrome }) => {
 
   function ShellToolMenu(props: ToolMenuProps) {
     // Wide: the rail has the tools, so the top bar's tab row draws nothing.
-    if (props.context === 'topbar') return <></>; // Phone drawer: the same groups, closing the drawer on a tap.
-    return (
-      <Box paddingY={2}>
-        <ToolList tools={props.tools} onNavigate={props.closeSidebar} />
-      </Box>
-    );
+    if (props.context === 'topbar') return <></>;
+    // Phone drawer: the same groups, closing the drawer on a tap.
+    return <ToolList tools={props.tools} onNavigate={props.closeSidebar} variant="drawer" />;
   }
 
   return {
@@ -345,8 +431,9 @@ export const auburnShell = definePlugin<ShellThemes>(({ chrome }) => {
 });
 
 /**
- * The root navbar (sanity.config.ts). Wide: the light theme and the date, no
- * wordmark (the rail has it). Phone: the brick bar with the wordmark, as before.
+ * The root navbar (sanity.config.ts). Wide: the light theme, led by where you are and a
+ * labelled search box; Sanity's own bar (create, drafts, help, account) follows. Phone:
+ * the brick bar with the wordmark, as before.
  */
 export function makeShellNavbar(light: RootTheme) {
   return function ShellNavbar(props: NavbarProps) {
@@ -354,7 +441,10 @@ export function makeShellNavbar(light: RootTheme) {
     if (!wide) return StudioWordmarkNavbar(props);
     return (
       <ThemeProvider theme={light} scheme="light">
-        <div className="auburn-shell__bar">{props.renderDefault(props)}</div>
+        <div className="auburn-shell__bar">
+          <BarLead />
+          <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+        </div>
       </ThemeProvider>
     );
   };
