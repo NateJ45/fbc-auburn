@@ -9,7 +9,8 @@
 //   This week's sermon  the one picked on the issue, else the newest sermon
 //                       (rule 15: derived, not retyped).
 //   Notices             typed on the issue.
-//   Coming up           the Church Trac calendar's next dated events, fetched
+//   Coming up           the church's next dated events (the Studio's event
+//                       documents plus any iCal feed still set), fetched
 //                       when the issue is SENT (so the list is current), over
 //                       the issue's "how many days ahead". Weekly meetings are
 //                       left out: everyone knows Sunday is Sunday.
@@ -25,6 +26,7 @@ import { sanityFetch } from '@/lib/sanity';
 import { getSiteSettings } from '@/lib/queries';
 import { resolveChurchFacts } from '@/lib/church-facts';
 import { fetchFeed } from '@/lib/church-feeds';
+import { EVENTS_QUERY, toCalendarEvents, type SanityEventDoc } from '@/lib/sanity-events';
 import {
   addDays,
   churchClock,
@@ -88,19 +90,23 @@ interface RawIssue {
   note?: { heading?: string; text?: string } | null;
 }
 
-/** The next dated Church Trac events, as email items. Empty on any failure. */
+/**
+ * The next dated events, as email items. Empty on any failure. Read fresh at send time (not
+ * through loadChurchEvents, which keeps one answer per build and would go stale in the Worker).
+ */
 async function comingUp(days: number): Promise<MailItem[]> {
   const facts = resolveChurchFacts(await getSiteSettings().catch(() => null));
-  if (!facts.icalUrl) return [];
-  const text = await fetchFeed(
-    facts.icalUrl,
-    (t) => /BEGIN:VCALENDAR/i.test(t),
-    'newsletter-events',
-  );
-  if (!text) return [];
+  const [docs, text] = await Promise.all([
+    sanityFetch<SanityEventDoc>(EVENTS_QUERY, {}, []).catch(() => []),
+    facts.icalUrl
+      ? fetchFeed(facts.icalUrl, (t) => /BEGIN:VCALENDAR/i.test(t), 'newsletter-events')
+      : Promise.resolve(null),
+  ]);
+  const events = [...toCalendarEvents(docs), ...(text ? parseIcs(text) : [])];
+  if (!events.length) return [];
   const now = new Date();
   const until = addDays(churchClock(now).date, days);
-  return whatsOn(parseIcs(text), now)
+  return whatsOn(events, now)
     .months.flatMap((m) => m.items)
     .filter((it) => it.date <= until)
     .slice(0, 8)
@@ -110,6 +116,7 @@ async function comingUp(days: number): Promise<MailItem[]> {
         .filter(Boolean)
         .join(', '),
       text: it.location || undefined,
+      ...(it.href ? { url: new URL(it.href, site.url).href, linkLabel: 'More about it' } : {}),
     }));
 }
 

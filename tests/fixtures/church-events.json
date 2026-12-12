@@ -1,0 +1,33 @@
+[
+  {
+    "_id": "fixture-ladies-study",
+    "title": "Ladies Bible study",
+    "slug": "ladies-bible-study",
+    "start": "2026-11-03T23:00:00Z",
+    "end": "2026-11-04T00:30:00Z",
+    "location": "Fellowship Hall",
+    "summary": "Women of every age, reading Ruth together. Coffee from 5:45.",
+    "repeats": "monthlyWeekday",
+    "every": 1
+  },
+  {
+    "_id": "fixture-fall-festival",
+    "title": "Church picnic",
+    "slug": "church-picnic",
+    "start": "2027-06-12T16:00:00Z",
+    "end": "2027-06-12T19:00:00Z",
+    "summary": "Bring a side dish and a lawn chair. Games for the kids.",
+    "repeats": "none"
+  },
+  {
+    "_id": "fixture-yard-sale",
+    "title": "Missions yard sale",
+    "slug": "missions-yard-sale",
+    "start": "2027-04-23T04:00:00Z",
+    "allDay": true,
+    "days": 2,
+    "location": "Church parking lot",
+    "summary": "Every dollar goes to missions. Drop items off the week before.",
+    "repeats": "none"
+  }
+]

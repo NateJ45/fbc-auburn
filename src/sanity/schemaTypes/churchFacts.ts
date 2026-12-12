@@ -495,12 +495,12 @@ export const churchTracFields = [
   }),
   defineField({
     name: 'churchTracIcalUrl',
-    title: 'Church Trac calendar feed (iCal address)',
+    title: 'Outside calendar feed (iCal address, optional)',
     type: 'url',
     group: 'churchTrac',
     fieldset: 'churchTrac',
     description:
-      'In Church Trac: Calendar > Share > iCal link. The "This week" list reads upcoming events from it every morning. Leave blank to show the service times only.',
+      'Optional, and usually empty: events are added under Events. Only for another calendar the church keeps elsewhere (its iCal link), whose events are added to the ones under Events every morning.',
     validation: (Rule) => Rule.uri({ scheme: ['https', 'webcal'] }),
   }),
   defineField({

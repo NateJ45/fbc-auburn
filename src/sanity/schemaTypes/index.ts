@@ -36,6 +36,7 @@ import { studioGuide } from './studioGuide';
 import { sermonSchemas } from './sermons';
 import { peopleSchemas } from './people';
 import { download } from './downloads';
+import { event } from './event'; // scaffold: events
 
 export const schemaTypes = [
   // Object types (embedded) first so they're defined before docs that reference them
@@ -79,6 +80,8 @@ export const schemaTypes = [
   ...sermonSchemas,
   ...peopleSchemas,
   download,
+  // The church calendar (2026-12-12): Church Trac is gone, events are typed here.
+  event, // scaffold: events
   // A form the church writes (the form builder); the Form block shows it.
   form,
   // One issue of the email newsletter (card 127); subscribers live in D1, never here.

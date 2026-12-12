@@ -2,8 +2,9 @@
 // Safe to edit by hand
 // The "This week at Auburn" dated list from the Home mockup: the next seven
 // days of regular gatherings (Site settings > Church facts > Service times,
-// merged one row per day) and Church Trac calendar events (the iCal feed in
-// Site settings, read at build time), soonest first. Unconfirmed service
+// merged one row per day) and the church's events (typed in the Studio, plus
+// any iCal feed in Site settings, read at build time), soonest first. An event
+// with a page of its own links to it. Unconfirmed service
 // times carry the "To confirm" tag; calendar events are the church's own.
 //
 // Only the list: the section around it (heading, band) is the page's.
@@ -43,7 +44,15 @@ const rows = thisWeek(facts, events, now).slice(0, limit);
         </time>
       </span>
       <span class="week-list__what">
-        {r.cancelled ? <s>{r.what}</s> : r.what}
+        {r.cancelled ? (
+          <s>{r.what}</s>
+        ) : r.href ? (
+          <a href={r.href} class="week-list__link">
+            {r.what}
+          </a>
+        ) : (
+          r.what
+        )}
         {/* A different Sunday (2026-10-26): "Instead of 11:00 am", "Cancelled this week". */}
         {(r.note || r.cancelled) && <span class="week-list__note">{r.note || 'Cancelled'}</span>}
       </span>

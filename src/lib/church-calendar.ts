@@ -64,6 +64,8 @@ export interface CalendarEvent {
   cancelled: boolean;
   /** The zone the feed named for DTSTART, or "UTC", or "" (floating / all-day). */
   zone: string;
+  /** The event's own page on this site (a Sanity event, src/lib/sanity-events.ts); a feed event has none. */
+  href?: string;
 }
 
 export interface Occurrence {
@@ -77,6 +79,8 @@ export interface Occurrence {
   allDayDays: number;
   /** STATUS:CANCELLED in Church Trac; only present when the caller asked for cancelled ones. */
   cancelled: boolean;
+  /** The event's own page, when it has one. */
+  href?: string;
 }
 
 // ── Reading the file ────────────────────────────────────────────────────────
@@ -448,6 +452,7 @@ export function occurrences(
         durationMinutes: ev.durationMinutes,
         allDayDays: ev.allDayDays,
         cancelled: ev.cancelled,
+        ...(ev.href ? { href: ev.href } : {}),
       });
     }
   }
@@ -473,6 +478,8 @@ export interface WeeklyItem {
   durationMinutes: number | null;
   /** The next date it meets, for the calendar file. */
   next: IsoDay;
+  /** The event's own page, when it has one. */
+  href?: string;
 }
 
 /** A dated row: one event, or a run of the same event on consecutive weeks. */
@@ -489,6 +496,8 @@ export interface DatedItem {
   through: IsoDay | null;
   /** How many dates the row stands for (1 for a single event). */
   times: number;
+  /** The event's own page, when it has one. */
+  href?: string;
 }
 
 export interface MonthGroup {
@@ -577,6 +586,7 @@ export function whatsOn(events: CalendarEvent[], now: Date, horizonDays = HORIZO
         startMinutes: ev.startMinutes,
         durationMinutes: ev.durationMinutes,
         next: next.date,
+        ...(ev.href ? { href: ev.href } : {}),
       });
     }
   }
@@ -648,6 +658,7 @@ function runs(list: Occurrence[]): DatedItem[] {
       allDayDays: o.allDayDays,
       through: isRun ? run[run.length - 1].date : null,
       times: isRun ? run.length : 1,
+      ...(o.href ? { href: o.href } : {}),
     });
   }
   return out;

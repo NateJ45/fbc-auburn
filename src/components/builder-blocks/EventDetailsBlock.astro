@@ -39,6 +39,8 @@ import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
 
 interface Props {
   block: ProjectedEventDetailsSection;
+  /** The heading to show, when it is not the event's name (an event page, which names it above). */
+  heading?: string;
   surface?: CadenceSurface;
   headingId: string;
   primaryVariant?: 'primary' | 'navy';
@@ -52,6 +54,7 @@ const {
   primaryVariant = 'navy',
   isFirst = false,
   now = churchDataNow(),
+  heading,
 } = Astro.props;
 
 const rows = upcomingOccurrences(block.occurrences, churchToday(now));
@@ -131,7 +134,7 @@ const ld = calendarEventsJsonLd(
       {/* Grid areas place the three (builder-blocks.css): with a photo the card sits under the
           words beside the photo; without one it takes the narrow track. */}
       <div class="ev__words">
-        <SectionHeading eyebrow={block.eyebrow} headline={title} headingId={headingId} />
+        <SectionHeading eyebrow={block.eyebrow} headline={heading ?? title} headingId={headingId} />
         {block.note && <p class="ev__note">{block.note}</p>}
       </div>
 

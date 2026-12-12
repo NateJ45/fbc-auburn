@@ -631,7 +631,7 @@ export const eventsSection = defineType({
   type: 'object',
   icon: CalendarIcon,
   description:
-    'The next events from the Church Trac calendar, read fresh every morning. Nothing to type but the heading.',
+    'The next events from Events (and any calendar feed in Site settings), updated every morning. Nothing to type but the heading.',
   fields: [
     headingField('Coming up'),
     introField(),

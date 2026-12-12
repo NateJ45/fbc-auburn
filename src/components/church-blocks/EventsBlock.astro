@@ -6,8 +6,9 @@
 // block's own line, which is also what shows until Church facts has a calendar feed.
 // Each event is a date-led row (UX upgrade, PR D, 2026-12-06): a date tile (the month in small caps
 // over the day in display numerals), then the title, the weekday, time and place on one line, and
-// one link ("Ask about it", the contact form with the event's name filled in; the feed carries no
-// page of its own). Hairlines between. Empty state: a warm panel, not a bare line (see below).
+// one link: "More about it" to the event's own page (an event typed in the Studio, 2026-12-12,
+// src/pages/events/[slug].astro), else "Ask about it", the contact form with the name filled in
+// (a feed event has no page of its own). Hairlines between. Empty state: a warm panel, not a bare line (see below).
 import ChurchBand from './ChurchBand.astro';
 import SubscribeButtons from './SubscribeButtons.astro';
 import { getChurchFacts } from '@/lib/church-data';
@@ -49,6 +50,7 @@ const askHref = (title: string) =>
 // The same rows as schema.org Events for search engines (audit DEV-M5, src/lib/structured-data.ts).
 const eventsLd = calendarEventsJsonLd(rows, {
   organizerId: `${site.url}/#business`,
+  siteUrl: site.url,
   churchName: site.name,
   address: churchJsonLd(facts).address,
 });
@@ -77,9 +79,9 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
             </span>
             <div class="cb-event__text">
               <Title class="cb-event__title">
-                <a class="cb-event__link" href={askHref(r.title)}>
+                <a class="cb-event__link" href={r.href ?? askHref(r.title)}>
                   {r.title}
-                  <span class="sr-only">: ask about it</span>
+                  {!r.href && <span class="sr-only">: ask about it</span>}
                 </a>
               </Title>
               <p class="cb-event__meta">
@@ -87,7 +89,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 {r.location && `, ${r.location}`}
               </p>
               <p class="cb-event__ask" aria-hidden="true">
-                Ask about it <span class="cb-event__arrow">→</span>
+                {r.href ? 'More about it' : 'Ask about it'} <span class="cb-event__arrow">→</span>
               </p>
             </div>
           </li>

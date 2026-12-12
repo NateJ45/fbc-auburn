@@ -34,7 +34,7 @@ import { collectionRules } from './collectionCheckup';
 import { comingSunday, lastSunday } from '../lib/studio-kit';
 import { TIME_CHANGE_KINDS } from './schemaTypes/churchFacts';
 import {
-  buildEventNotice,
+  buildEvent,
   buildNewsletter,
   buildNotice,
   buildPost,
@@ -199,9 +199,9 @@ export const kitConfig: KitConfig = {
     },
     {
       id: 'church-trac',
-      title: "Check this week's events in Church Trac",
+      title: "Check this week's events",
       detail:
-        'The calendar on the website comes from Church Trac. Check this once the dates and times there are right.',
+        'Open Events and check the dates, times and places for the week ahead. Tick this once they are right.',
       manual: true,
     },
     {
@@ -415,10 +415,13 @@ export const kitConfig: KitConfig = {
     // 2026-10-19 (Studio complete, docs/agent/studio-plan.md): the rest of the weekly jobs
     // that fit a phone. The bulletin needs a file box, which forms do not have yet, so it is
     // on Home's big buttons and the Sunday checklist instead.
+    // 2026-12-12: an event document (schemaTypes/event.ts), not a notice, now that the church
+    // calendar lives in the Studio rather than Church Trac. It shows on Events, This week and
+    // its own page; repeats, sign-ups and a picture are added under Events afterward.
     {
       id: 'event',
-      title: 'Tell people about an event',
-      detail: 'A notice with the day and time that comes down after the event.',
+      title: 'Add an event',
+      detail: 'It goes on the Events page and This week, with a page of its own.',
       icon: CalendarIcon,
       meaning: 'event',
       fields: [
@@ -430,25 +433,35 @@ export const kitConfig: KitConfig = {
           max: 80,
           description: 'Like "Fall festival" or "Ladies Bible study".',
         },
-        { name: 'date', title: 'The day', kind: 'date', required: true },
+        { name: 'start', title: 'When it starts', kind: 'datetime', required: true },
         {
-          name: 'time',
-          title: 'The time',
+          name: 'place',
+          title: 'Where (optional)',
           kind: 'string',
-          max: 30,
-          description: 'Like "4 pm" or "9 to 11 am". Leave it empty for an all-day event.',
+          max: 200,
+          description: 'Like "Fellowship Hall". Leave it empty for the church.',
         },
         {
-          name: 'link',
-          title: 'A link for more',
-          kind: 'url',
-          description: 'The event in Church Trac, or the page with its RSVP. Starts with https://',
+          name: 'about',
+          title: 'A line or two about it (optional)',
+          kind: 'text',
+          max: 300,
+          description: 'Who it is for and what to bring.',
         },
       ],
-      build: (v) =>
-        buildEventNotice({ name: v.name, date: v.date, time: v.time, link: v.link || undefined }),
+      build: async (v, { client }) => {
+        const first = buildEvent({ name: v.name, start: v.start, place: v.place, about: v.about });
+        const taken = await client
+          .fetch<number>('count(*[_type == "event" && slug.current == $s])', {
+            s: first.slug.current,
+          })
+          .catch(() => 0);
+        return taken
+          ? buildEvent({ name: v.name, start: v.start, place: v.place, about: v.about }, true)
+          : first;
+      },
       doneMessage:
-        'The notice will be on the website in a few minutes, and it takes itself down after the event. Put the event in Church Trac too, so it is on the calendar.',
+        'It will be on the website in a few minutes. To make it repeat, take sign-ups or add a picture, open it under Events.',
     },
     {
       id: 'post',

@@ -1,6 +1,8 @@
 // Safe to edit by hand
 // The build-time reads behind the church data components: the YouTube channel
-// feed (Watch band) and the Church Trac iCal feed (This week). The pure halves
+// feed (Watch band) and the church's events (This week, Events): the event
+// documents in Sanity (since 2026-12-12, src/lib/sanity-events.ts) plus any iCal
+// feed still set in Site settings. The pure halves
 // are church-video.ts and church-calendar.ts; this file only fetches, once per
 // build, and turns every failure into null so a component draws its fallback
 // and the build carries on. Shaped like First Baptist Muncie's
@@ -18,6 +20,7 @@
 // build machine's.
 
 import { parseIcs, type CalendarEvent } from './church-calendar.ts';
+import { EVENTS_QUERY, toCalendarEvents, type SanityEventDoc } from './sanity-events.ts';
 import type { ChurchFacts } from './church-facts.ts';
 import {
   feedUrl,
@@ -143,26 +146,67 @@ export async function loadUpcomingStream(
   return entries ? upcomingStream(entries, churchDataNow()) : null;
 }
 
-/** The Church Trac calendar's events, once per build, or null. */
+/** Reads the published event documents; null when Sanity cannot be read. */
+export type ReadEvents = () => Promise<SanityEventDoc[] | null>;
+
+/**
+ * The event documents, through the one Sanity chokepoint. Imported lazily so the pure unit
+ * tests that load this file never pull in the client; any failure is "no events", never a
+ * failed build. A fixture build reads tests/fixtures/church-events.json instead.
+ */
+const readSanityEvents: ReadEvents = async () => {
+  // (Also the event pages' list: loadEventDocs below.)
+  const flag = env('CHURCH_DATA_FIXTURE');
+  if (flag === 'unavailable') return null;
+  if (flag) {
+    return (await import('../../tests/fixtures/church-events.json')).default as SanityEventDoc[];
+  }
+  try {
+    const { sanityFetch } = await import('./sanity.ts');
+    return await sanityFetch<SanityEventDoc>(EVENTS_QUERY, {}, []);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The church's events, once per build, or null when there are none to draw: the event
+ * documents typed in the Studio, then the iCal feed's events if Site settings still names one.
+ * Null (not an empty list) keeps every caller's "nothing yet" state exactly as it was.
+ */
 export function loadChurchEvents(
   facts: Pick<ChurchFacts, 'icalUrl'>,
   fetchImpl: Fetch = fetch,
+  readEvents: ReadEvents = readSanityEvents,
 ): Promise<CalendarEvent[] | null> {
   if (eventsShared) return eventsShared;
   eventsShared = (async () => {
-    let text = await fixture('calendar');
-    if (text === undefined) {
-      if (!facts.icalUrl) return null;
-      text = await fetchFeed(
-        facts.icalUrl,
-        (t) => /BEGIN:VCALENDAR/i.test(t),
-        'church-events',
-        fetchImpl,
-      );
-    }
-    return text ? parseIcs(text) : null;
+    const [docs, feed] = await Promise.all([readEvents(), loadFeedEvents(facts, fetchImpl)]);
+    const all = [...toCalendarEvents(docs), ...(feed ?? [])];
+    return all.length ? all : null;
   })();
   return eventsShared;
+}
+
+/** The published event documents (or the fixture), for the event pages. */
+export const loadEventDocs: ReadEvents = () => readSanityEvents();
+
+/** The iCal feed's events (Site settings > Church Trac > calendar link), or null. */
+async function loadFeedEvents(
+  facts: Pick<ChurchFacts, 'icalUrl'>,
+  fetchImpl: Fetch,
+): Promise<CalendarEvent[] | null> {
+  let text = await fixture('calendar');
+  if (text === undefined) {
+    if (!facts.icalUrl) return null;
+    text = await fetchFeed(
+      facts.icalUrl,
+      (t) => /BEGIN:VCALENDAR/i.test(t),
+      'church-events',
+      fetchImpl,
+    );
+  }
+  return text ? parseIcs(text) : null;
 }
 
 /** Test hook: forget the once-per-build answers. */

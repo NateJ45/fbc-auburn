@@ -117,7 +117,24 @@ test('no channel id or feed in Site settings: nothing is fetched at all', async 
     return new Response('', { status: 500 });
   };
   assert.equal(await loadLatestVideo({ youtubeChannelId: null }, spy), null);
-  assert.equal(await loadChurchEvents({ icalUrl: null }, spy), null);
+  assert.equal(await loadChurchEvents({ icalUrl: null }, spy, async () => null), null);
   assert.equal(calls, 0);
+  resetChurchFeeds();
+});
+
+test('events typed in the Studio come first, and the feed adds to them', async () => {
+  resetChurchFeeds();
+  const ics =
+    'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:From the feed\r\nDTSTART:20270120T230000Z\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  const feed = async () => new Response(ics, { status: 200 });
+  const docs = async () => [
+    { _id: 'e1', title: 'From the Studio', slug: 'studio', start: '2027-01-15T23:00:00Z' },
+  ];
+  const events = await loadChurchEvents({ icalUrl: 'https://example.test/c.ics' }, feed, docs);
+  assert.deepEqual(
+    events?.map((e) => e.title),
+    ['From the Studio', 'From the feed'],
+  );
+  assert.equal(events?.[0].href, '/events/studio/');
   resetChurchFeeds();
 });

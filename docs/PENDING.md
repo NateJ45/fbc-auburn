@@ -28,6 +28,17 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zz5. Events: the church's first five events (opened 2026-12-12)
+
+**Blocker: Pastor Jacob sends them.** Church Trac is not being used, so the calendar moved into the Studio
+(`docs/agent/events.md`): the `event` type, `/events/<slug>/`, `/events.ics`, the Events list and the
+"Add an event" quick job. The scope promises his first five events entered for him. When he sends them (name,
+day and time, place, a line, whether it repeats, whether it takes sign-ups): write them with a backup-then-write
+script under `scripts/content/` (dry run first, `--apply` with `NCS_PRODUCTION_WRITE=yes`), refresh
+`ci/sanity-snapshot.ndjson.gz`, and check the Events page, This week and an event page on the review address.
+Sign-up forms take replies once the database and email are wired (1h). Also an Auburn-only fork: the starter has
+no events collection; write a port card only if another family site wants one.
+
 ### 1zt4b. Pastoral care's "What do you need?" panel: the church confirms it (opened 2026-12-06)
 
 UX PR D added a panel of jump links over Pastoral care's "When life happens" cards (`src/lib/card-choosers.ts`,
