@@ -1,0 +1,74 @@
+---
+// Safe to edit by hand
+//
+// THE EMAIL WALL: every email the site sends, with invented people, at 600px and
+// 320px beside its plain-text twin. Nothing is sent. The words and look come
+// from src/lib/auburn-mail.ts and the shared mail files; the sample data is
+// src/lib/mail-preview.ts; the footer address and Sunday times are the live
+// Church facts. noindex, filtered from the sitemap ('/styleguide'), and
+// 'styleguide' is a reserved slug.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { previewEmails } from '@/lib/mail-preview';
+import { LIST_NAME, MAIL_BRAND, TIME_ZONE, mailAddress } from '@/lib/newsletter-content';
+import { site } from '@/data/site';
+
+const emails = previewEmails({
+  brand: MAIL_BRAND,
+  address: await mailAddress(),
+  listName: LIST_NAME,
+  timeZone: TIME_ZONE,
+});
+// The mark from this build, not the live site, so a preview shows what is here.
+const local = (html: string) =>
+  html.replaceAll(`${site.url}/apple-touch-icon.png`, '/apple-touch-icon.png');
+---
+
+<BaseLayout
+  title={`Emails | ${site.name}`}
+  description="Every email the site sends, with made-up details. Not for visitors."
+  noindex
+>
+  <div class="mx-auto max-w-6xl px-m py-section">
+    <h1 class="font-display text-h1 text-foreground">Emails</h1>
+    <p class="mt-s max-w-prose text-foreground/85">
+      Every email this website sends, with made-up people. Nothing here is sent.
+    </p>
+    <ul class="mt-m list-disc pl-5">
+      {emails.map((e) => (
+        <li>
+          <a class="underline" href={`#${e.id}`}>
+            {e.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+    {emails.map((e) => (
+      <section id={e.id} class="mt-section" aria-labelledby={`${e.id}-h`}>
+        <h2 id={`${e.id}-h`} class="font-display text-h3 text-foreground">
+          {e.name}
+        </h2>
+        <p class="mt-s text-foreground/85">
+          To {e.to}. Subject: <strong data-subject>{e.subject}</strong>
+        </p>
+        <div class="mt-m flex flex-wrap items-start gap-6">
+          {[600, 320].map((w) => (
+            <iframe
+              title={`${e.name} at ${w} pixels wide`}
+              srcdoc={local(e.html)}
+              data-email={e.id}
+              data-width={w}
+              sandbox="allow-same-origin"
+              loading="lazy"
+              class="max-w-full border border-border bg-background"
+              style={`width:${w}px;height:900px`}
+            />
+          ))}
+        </div>
+        <details class="mt-s">
+          <summary class="cursor-pointer underline">Plain-text version</summary>
+          <pre class="mt-s max-w-full overflow-x-auto whitespace-pre-wrap break-words border border-border bg-card p-m text-sm">{e.text}</pre>
+        </details>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
