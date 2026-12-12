@@ -886,7 +886,9 @@ Unit-tested, checked, built and Playwright-clean, and seen in the dev bench (`/k
 ### 1h. Switch the form builder on (opened 2026-10-18)
 
 **Blocker: Cloudflare resources and secrets only Nathan should create, and Email Sending needs the
-church's domain on Cloudflare plus Workers Paid.**
+church's domain on Cloudflare.** Workers Paid is not needed for forms that go to the church's own
+verified addresses (free on any plan, Cloudflare pricing page checked 2026-12-12); it is needed only
+for mail to visitors (RSVP confirmations, the newsletter).
 
 The form builder (Content > Forms, the Form section, `/api/form/`) is built and tested locally
 against a local D1 and a simulated email binding, but `wrangler.jsonc` binds neither, so on the

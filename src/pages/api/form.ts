@@ -27,8 +27,8 @@
 // THE WORKER'S SETTINGS (all optional; OPERATIONS.md "Forms" has the commands):
 //   CONTACT_DB         D1 binding, shared with the contact form. The safety net: on its own
 //                      it does not switch forms on (a message must reach a person).
-//   EMAIL              Cloudflare Email Sending binding (Workers Paid, domain on
-//                      Cloudflare), or RESEND_API_KEY for Resend: the email backbone
+//   EMAIL              Cloudflare Email Sending binding (domain on Cloudflare; free to
+//                      verified destinations, Workers Paid for anyone else), or RESEND_API_KEY for Resend: the email backbone
 //                      (src/lib/mail-send.ts, PORTS.md card 127) picks one. MAIL_FROM,
 //                      else CONTACT_FROM, is the sending address.
 //   FORM_RECIPIENTS    secret, JSON of recipient key to address. A key with no
