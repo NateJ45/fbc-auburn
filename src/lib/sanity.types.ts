@@ -2454,10 +2454,14 @@ export type StatSection = {
 
 export type QuoteSection = {
   _type: 'quoteSection';
+  heading?: string;
+  intro?: string;
   quote?: string;
+  highlight?: string;
+  after?: string;
   attribution?: string;
   detail?: string;
-  look?: 'standard' | 'feature' | 'stone';
+  look?: 'standard' | 'feature' | 'stone' | 'brick';
 };
 
 export type GallerySection = {

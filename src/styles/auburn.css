@@ -570,8 +570,8 @@ html[data-cards='soft'] .card-lift {
   --card: #f1e8de;
 }
 
-/* Two section spacings (2026-12-12): ordinary bands share one, and the page's peaks get their own
-   (--spacing-section-peak, added with the first statement band). Beats the density block in
+/* Two section spacings (2026-12-12): ordinary bands share one, and the page's peaks (the statement
+   bands) get their own, --spacing-section-peak (globals.css). Beats the density block in
    globals.css on specificity. */
 :root[data-density] {
   --spacing-section-md: clamp(3.5rem, 7vw, 6rem);
