@@ -945,6 +945,13 @@ Unit-tested, checked, built and Playwright-clean, and seen in the dev bench (`/k
 
 ### 1h. Switch the form builder on (opened 2026-10-18)
 
+**Wired 2026-12-12.** The D1 database `fbc-auburn-contact` exists with all five migrations applied, Email
+Sending is enabled for the domain (in the dashboard: the command-line token lacks that permission), the three
+secrets are set, and `wrangler.jsonc` binds `CONTACT_DB` and `EMAIL`. Every form goes to the pastor's verified
+inbox for now. Still open here: mail to visitors (RSVP confirmations, the newsletter) needs Workers Paid plus
+`MAIL_SECRET`, and enabling Email Sending set the domain's DMARC to `p=reject`, so when the church moves to its
+own mail service its DKIM must be in place before anyone sends as the domain. The original notes follow.
+
 **Blocker: Cloudflare resources and secrets only Nathan should create, and Email Sending needs the
 church's domain on Cloudflare.** Workers Paid is not needed for forms that go to the church's own
 verified addresses (free on any plan, Cloudflare pricing page checked 2026-12-12); it is needed only
