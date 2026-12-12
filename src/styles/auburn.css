@@ -135,8 +135,8 @@ html:has([data-sticky-chip][data-chip-visible]) {
   /* Corners. Controls (buttons, fields, tabs) share the button's 10px; anything that holds content
      (a card, a panel, a photo, a player) is 20px; small inline tags are 4px; pills are round. */
   --radius-control: var(--radius);
-  --radius-card: 20px;
-  --radius-inner: 14px; /* a picture or thumbnail inside a card or a list row */
+  --radius-card: 4px;
+  --radius-inner: 4px; /* a picture or thumbnail inside a card or a list row */
   --radius-tag: 4px;
   --radius-pill: 999px;
   /* The shared components (search, dialogs) draw their fields with var(--radius-md); point it at
@@ -155,9 +155,12 @@ html:has([data-sticky-chip][data-chip-visible]) {
   /* Shadows (2026-10-24): three, where there were ten recipes. Soft and navy-tinted, never grey.
      Lift and overlay were named on 2026-11-09, when src/lib/corner-shadow-scale.test.ts started
      failing on typed-in shadows: the lift was already copied into three files. */
-  --shadow-card: 0 18px 40px -32px rgb(43 19 11 / 0.4); /* a card sitting on the page */
-  --shadow-lift: 0 26px 48px -30px rgb(43 19 11 / 0.5); /* a linked card, hovered or focused */
-  --shadow-raised: 0 30px 60px -36px rgb(43 19 11 / 0.6); /* a panel over another layer */
+  /* Cards are flat (content-led design, 2026-12-12): a cream panel with a hairline border and no
+     shadow. The three card tokens stay, drawing nothing, so every card that reads them went flat
+     at once. A card that draws its edge with one of these needs its own 1px border. */
+  --shadow-card: 0 0 #0000; /* a card sitting on the page */
+  --shadow-lift: 0 0 #0000; /* a linked card, hovered or focused: the border darkens instead */
+  --shadow-raised: 0 0 #0000; /* a panel or photo over another layer */
   --shadow-overlay: 0 24px 60px rgb(43 19 11 / 0.35); /* a dialog over the dimmed page */
   --shadow-button: 0 10px 24px -12px rgb(36 16 9 / 0.6); /* a round play button on a photo */
 
@@ -556,9 +559,22 @@ html[data-cards='soft'] .card-lift {
    needs an edge against the cream, add `border: 1px solid var(--border)` themselves. */
 .auburn-card {
   padding: var(--pad-card);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--card);
-  box-shadow: var(--shadow-card);
+}
+
+/* The one card ground is soft cream, not white (2026-12-12). */
+:root {
+  --card: #f1e8de;
+}
+
+/* Two section spacings (2026-12-12): ordinary bands share one, and the page's peaks get their own
+   (--spacing-section-peak, added with the first statement band). Beats the density block in
+   globals.css on specificity. */
+:root[data-density] {
+  --spacing-section-md: clamp(3.5rem, 7vw, 6rem);
+  --spacing-section-lg: clamp(3.5rem, 7vw, 6rem);
 }
 
 /* The search dialog is a panel, so it takes the card corner. */
