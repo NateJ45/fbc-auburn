@@ -363,7 +363,7 @@ Studio's Live preview, so the new body size and type are there too; check it onc
 
 ### 1za. GA4 events and the Report: switched on, counting from launch (opened 2026-11-06)
 
-**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, `PUBLIC_BOARD_REPORT`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left for launch day:** the tag fires only on the address in `astro.config.mjs` `site`, so after the launch PR read GA4 Realtime in a real browser (a page view, a Give click, a directions click, a sermon press), submit the sitemap in Search Console, and correct `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
+**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left for launch day:** the tag fires only on the address in `astro.config.mjs` `site`, so after the launch PR read GA4 Realtime in a real browser (a page view, a Give click, a directions click, a sermon press), then set the repo variable `PUBLIC_BOARD_REPORT` to `true` and redeploy (it is off because the Report reads a period with no page views as a failed Google query and shows an error), submit the sitemap in Search Console, and correct `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
 
 ### 1z. Card 136: Search Console on Home (opened 2026-10-19)
 
@@ -734,8 +734,9 @@ with no description" lists them.
 reading Cloudflare Web Analytics through `/api/studio/visitors/` (signed-in Studio members only). It says "Not set up
 yet" until all of this is done, in order (full steps: OPERATIONS.md, "Visitor numbers"):
 
-1. **Done 2026-12-12 for the church's own domain:** Web Analytics is on for firstauburn.org with automatic setup
-   (Cloudflare injects the beacon; no repo variable needed), and `CF_WEB_ANALYTICS_SITE_TAG` names that site. The old
+1. **Done 2026-12-12 for the church's own domain:** Web Analytics has a firstauburn.org site in manual-snippet mode
+   (automatic injection added no beacon to the Worker's pages when tried), `PUBLIC_CF_ANALYTICS_TOKEN` is
+   its beacon token, and `CF_WEB_ANALYTICS_SITE_TAG` names that site. The old
    workers.dev site still exists and is no longer read.
 2. **Done 2026-10-18:** `CF_ACCOUNT_ID` and `CF_WEB_ANALYTICS_SITE_TAG` are in `wrangler.jsonc` `vars` (the site tag
    is the Web Analytics site id from the dashboard's edit URL). If the card says "could not load" with the token set,

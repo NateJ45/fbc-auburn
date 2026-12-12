@@ -87,19 +87,21 @@ detail: `docs/agent/studio-kit.md`, "The Report".
 
 **Switched on 2026-12-12, counting from launch.** The accounts behind it:
 
-| What                     | Where                                                                                                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GA4 property             | "First Baptist Church of Auburn (firstauburn.org)", id `569429401`, in the Nixon Creative Studio GA account; time zone New York, data retention 14 months             |
-| Web stream               | `https://firstauburn.org`, stream `16536872155`, measurement id `G-DCPBYSMS01` (repo variable `PUBLIC_GA_ID`); Enhanced Measurement on                                |
-| Search Console           | Domain property `sc-domain:firstauburn.org`, verified by a DNS TXT record in Cloudflare (keep it)                                                                     |
-| Service account          | the studio-status reader is a Viewer on the whole GA account and a Restricted user on the Search Console property                                                     |
-| studio-status            | key `auburn` in `src/site-data.ts`, its events in `src/site-series-config.ts`, a site card in `src/sites.ts` and a monthly report entry in `src/site-report-email.ts` |
-| Cloudflare Web Analytics | zone-wide automatic setup for firstauburn.org (site tag in `wrangler.jsonc`); the older workers.dev site stays but is no longer read                                  |
+| What                     | Where                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GA4 property             | "First Baptist Church of Auburn (firstauburn.org)", id `569429401`, in the Nixon Creative Studio GA account; time zone New York, data retention 14 months                                                                       |
+| Web stream               | `https://firstauburn.org`, stream `16536872155`, measurement id `G-DCPBYSMS01` (repo variable `PUBLIC_GA_ID`); Enhanced Measurement on                                                                                          |
+| Search Console           | Domain property `sc-domain:firstauburn.org`, verified by a DNS TXT record in Cloudflare (keep it)                                                                                                                               |
+| Service account          | the studio-status reader is a Viewer on the whole GA account and a Restricted user on the Search Console property                                                                                                               |
+| studio-status            | key `auburn` in `src/site-data.ts`, its events in `src/site-series-config.ts`, a site card in `src/sites.ts` and a monthly report entry in `src/site-report-email.ts`                                                           |
+| Cloudflare Web Analytics | the firstauburn.org site in manual-snippet mode: the site's own beacon carries its token (repo variable `PUBLIC_CF_ANALYTICS_TOKEN`) and Home reads its site tag (`wrangler.jsonc`); the old workers.dev site is no longer read |
 
 **Nothing is counted until launch.** The tag fires only on the hostname of `site` in `astro.config.mjs`, which stays the
 workers.dev review address until the launch PR (`docs/PENDING.md` 1zz2), and studio-status counts only firstauburn.org and
 www, so review visits never reach the Report. The stored privacy copy already names Google Analytics (dated 2026-12-12),
-and `PUBLIC_BOARD_REPORT` is on, so `/studio/#/report` shows zeros until then. **At launch:** submit
+but `PUBLIC_BOARD_REPORT` stays **off** until launch: studio-status treats a period with no page views at all as "Google
+did not answer" (its test for a failed GA4 query), so before the first counted visit the Report would show that error.
+**At launch:** set `PUBLIC_BOARD_REPORT` to `true` once GA4 Realtime shows the first visit, submit
 `https://firstauburn.org/sitemap-index.xml` in Search Console (it names workers.dev until then), and correct
 `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
 
@@ -143,7 +145,7 @@ notes part yet (one post). The bench is `/styleguide/report/?config=site`.
 
 ### Turning it on (launch)
 
-Steps 1 to 5 and 7 were done on 2026-12-12 (the table above). Step 6 stays as written (Cloudflare is the Visitors
+Steps 1 to 5 were done on 2026-12-12; step 7 was tried and turned back off until launch (see "Nothing is counted until launch" above). Step 6 stays as written (Cloudflare is the Visitors
 source), and step 8 waits for launch, since the tag fires only on the church's own address.
 
 1. Nathan creates the GA4 property and a web stream for the church's own address. Enhanced Measurement stays on.
