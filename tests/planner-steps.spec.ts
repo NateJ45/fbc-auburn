@@ -60,7 +60,9 @@ test.describe('planner steps', () => {
     expect(await plannerHeight(page)).toBeLessThan(900);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await settle(page);
-    expect(await plannerHeight(page)).toBeLessThan(600);
+    // 600 until 2026-12-12; the section now has the site's 56px above and below on phones
+    // (phone-rhythm.css), which adds about 60px around the same card.
+    expect(await plannerHeight(page)).toBeLessThan(680);
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(total).toBeLessThan(9000);
   });
