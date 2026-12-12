@@ -279,6 +279,19 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     document.querySelectorAll<HTMLElement>('[data-fyp]').forEach((root) => {
       if (root.dataset.fypReady) return;
       root.dataset.fypReady = '1';
+      // Focus Not Obscured (WCAG 2.4.11). html's scroll-padding-top keeps the header and the chip
+      // row clear of a focus target, but Chrome does not scroll at all when the newly focused link
+      // is already partly on screen, so a Shift+Tab could leave it under the header (seen on the
+      // Serve rows 2026-12-12). After the browser's own scroll, nudge it below the padding.
+      root.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement)) return;
+        requestAnimationFrame(() => {
+          const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          const top = el.getBoundingClientRect().top;
+          if (top < pad) window.scrollBy({ top: top - pad, behavior: 'instant' });
+        });
+      });
       // "More" on a phone row: shown only when the description is cut short; opens it in place.
       const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-fyp-more]')];
       const fitMore = () => {

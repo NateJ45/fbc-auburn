@@ -61,7 +61,8 @@ test.describe('Portrait reveal, motion on', () => {
   test('a portrait on the first screen is left as it is', async ({ page }) => {
     // The Leadership people cards (UX PR E) sit above Jacob's photo, so on a phone-sized window
     // it starts below the fold; a tall window keeps the premise: it is on the first screen.
-    await page.setViewportSize({ width: 375, height: 1500 });
+    // Eight cards since 2026-12-12 (Jacob and the seven leaders he named) put it at about 2,180px.
+    await page.setViewportSize({ width: 375, height: 2600 });
     await page.goto(LEADERSHIP, { waitUntil: 'load' });
     await expect(page.locator(PORTRAIT)).not.toHaveCount(0);
     await page.waitForTimeout(700);

@@ -64,7 +64,7 @@ The Find your place cards have "Who it suits" and "When it meets" tick lists (`d
 chips"). No card is tagged in the dataset yet, so `/ministries/` shows no chip row. Once Jacob ticks a few cards and
 publishes, check the chips at 375 and 1280 on the live page (only the chips for tags in use appear).
 
-### 1zz. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
+### 1zz2. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
 
 Registered 2026-12-12 at Cloudflare Registrar on Nathan's account (billed to the church), so the zone was on
 Cloudflare from the start and no records moved. `scripts/cutover.mjs --write` attached the Worker to
@@ -86,25 +86,33 @@ to `https://firstauburn.org` (uptime and live-watch). After it: Search Console (
 the Church Trac Embed Domain (1x), pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
 subdomains exist), and remake any QR codes or print made before launch.
 
-### 1zt. Finished copy: the pastor approves it, and answers the last asks (opened 2026-11-09, rewritten 2026-11-19)
+### 1zt. Finished copy: Jacob's own answers are in; the last asks (opened 2026-11-09, rewritten 2026-12-12)
 
-`scripts/content/finished-copy.mjs` (2026-11-19) replaced every `[Placeholder: ...]` draft with
-finished copy: facts and voice from the church's own Facebook posts, belief and usual practice from
-the Baptist Faith and Message (`docs/agent/content-pages.md`). Launch gate:
+Pastor Jacob returned the full questionnaire on 2026-12-12, and `scripts/content/jacob-answers.mjs`
+put it in (backup, dry run, apply, read back; dataset export and per-document backups in
+`clients/_backups/fbc-auburn-jacob-answers-2026-12-12*`). What we believe, the gospel (What we
+believe, Next steps, Home's four stones), the Baptist convictions (in place of the Baptist Faith and
+Message line, dropped by Nathan), the history on About and his own story on Leadership are now in
+his words; the practice lines say how Auburn does it (open communion for baptized believers,
+membership by a conversation with him, elder-led with member votes on budget and pastor, no
+standing nursery, a 40-minute expository sermon, step-free access by the back of the lot); every
+verse is the LSB (he wants no KJV); his cell is the call-or-text line (`pastorPhone`, PR #337);
+Leadership has the seven leaders he named (monograms until photos) and no longer Pastor Rick. The
+answers, mapped to pages, are in the vault (`first-baptist-auburn-jacob-answers-2026-12`).
+Launch gate, still open:
 
-- **Pastor Jacob approves What we believe** (the gospel, How to begin, the nine beliefs, baptism and
-  its six questions, What it means to be Baptist, the confession line) and the practice lines written
-  the usual Southern Baptist way: the time to respond at the close of worship, who takes the Lord's
-  Supper, joining by a vote, an earlier infant baptism, the Cooperative Program on Give. They read as
-  settled, so they must not launch unread.
-- **No `[Jacob:` text left in the dataset.** Left on 2026-11-19, each a fact no post gave: the child
-  safety sentence (three places, word for word), the nursery (Plan your visit twice, the FAQ), access
-  inside the building, office hours and email (Leadership, Need the pastor?), deacons and leaders with
-  permission, who counts the offering and the budget vote (Give), a music team (Ministries), the
-  example sermon (replace or delete), and the /christmas/ page's times.
-- **Home's good news** (`home-gospel`, 2026-11-19): four stones in the church's words, split from
-  What we believe's finished gospel with a verse each (`scripts/content/home-good-news-bricks.mjs`).
-  Jacob approves it with What we believe above.
+- **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
+  (Home's Meet Pastor Jacob is a short version of his story; Life Groups is the name he gave Sunday
+  School).
+- **`[Jacob:` text left (three):** the Christmas page's two time asks (Christmas Eve time and
+  Christmas Sunday plans), and the example sermon (`sermon-placeholder`; he will upload sermons
+  downloaded from TikTok until a YouTube channel exists).
+- **Still to come from him:** Church Trac links (none given), how online giving works ("this week"),
+  photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
+  bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2), the inbox
+  for a pastor@ address once the domain exists.
+- **Templates and styleguide fixtures** still carry KJV or CSB sample verses; they are not visitor
+  pages, but swap them to LSB when next touched.
 
 ### 1zs. The e2e job is pinned to ubuntu-24.04 (opened 2026-10-30)
 
@@ -203,7 +211,7 @@ The self-serve additions are merged and live (#205, #206, #212; changelog 2026-1
   snapshot. It adds "serving Millville, Ross and Hamilton" to the Home and About descriptions and
   the About subhead, and "Easy to reach from Millville, Ross and Hamilton." under Plan your visit's
   "Find us". The code already carries the phrase in the footer and the JSON-LD.
-- Waiting on Pastor Jacob: whether he wants WhatsApp on the site, and its link (a group invite or
+- Jacob said (2026-12-12) public prayer requests go to the church by WhatsApp, now said on Prayer and Privacy. Still waiting on Pastor Jacob: whether he wants WhatsApp on the site, and its link (a group invite or
   a number link). Asked in the For Jacob note on Contact. He, or we, paste it into Site settings >
   Social links; nothing else is needed.
 
@@ -644,7 +652,7 @@ Sanity page copy still types the times as words; when a section is rebuilt, put 
 **The webhook is live (2026-10-18):** a publish starts a Deploy run within seconds, tested end to end
 (two publishes, two green `repository_dispatch` runs, the page live at the next build).
 
-**Blocker: Nathan (a Sanity invite).** Invite Pastor Jacob to the Sanity project (Editor role), and once he accepts, add his user id
+**Blocker: Nathan (a Sanity invite).** Jacob named the editors on 2026-12-12: himself (main), Tim Wisecup and Kassaundra Wysong (Nathan: invite Tim and Kassaundra as Viewers for now; their emails are in the vault note). Invite Pastor Jacob to the Sanity project (Editor role), and once he accepts, add his user id
 to `staff` in `src/sanity/kit.config.ts` so he gets the staff view (no permanent delete).
 The webhook's filter (OPERATIONS.md) skips `studioWeek`, the Home checklist's weekly tick document (card 111),
 so ticking a box does not rebuild the website.
