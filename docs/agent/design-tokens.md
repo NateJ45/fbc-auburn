@@ -63,6 +63,10 @@ Both are declared in `src/styles/globals.css` via `@utility`. Don't replace with
 
 ---
 
+## Phone spacing (below 961px)
+
+One file, `src/styles/phone-rhythm.css`, wins over every per-page rule. Change its four variables, never a band's own padding: `--phone-gutter` (20px), `--phone-section` (56px, top and bottom of every section), `--phone-statement` (72px, quote and statement bands), `--phone-hero` (56px, the page head). A new block gets this by putting its padding on a direct child of its `<section>` with a `py-section-*` class; a section that pads itself needs adding to the selector there.
+
 ## Spacing tokens
 
 Fluid spacing is declared in the `@theme` block in `src/styles/globals.css`:
