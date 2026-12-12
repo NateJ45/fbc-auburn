@@ -126,11 +126,10 @@ function itemRows(items: MailItem[]): string {
   return `<table ${TABLE} width="100%" style="margin:0 0 10px;">${rows}</table>`;
 }
 
-/** A run of brick, one course high, with mortar gaps. */
+/** A run of brick, one course high. Equal cells; the mortar is a border, which no app can squeeze out. */
 function courseRule(): string {
-  const brick = `<td width="11%" bgcolor="${C.brick}" style="background-color:${C.brick};height:7px;line-height:7px;font-size:1px;">&nbsp;</td>`;
-  const gap = `<td width="3" style="width:3px;line-height:7px;font-size:1px;">&nbsp;</td>`;
-  return `<table ${TABLE} width="100%" bgcolor="${C.ground}" style="background-color:${C.ground};"><tr>${Array(9).fill(brick).join(gap)}</tr></table>`;
+  const brick = `<td bgcolor="${C.brick}" style="background-color:${C.brick};border-right:3px solid ${C.ground};height:7px;line-height:7px;font-size:1px;">&nbsp;</td>`;
+  return `<table ${TABLE} width="100%" style="table-layout:fixed;width:100%;"><tr>${brick.repeat(10)}</tr></table>`;
 }
 
 // -----------------------------------------------------------------------------

@@ -1025,6 +1025,13 @@ check. Once the first sermon and news post are published and deployed:
 - Build with the public identifiers (`PUBLIC_SANITY_PROJECT_ID=wdpzvn6m PUBLIC_SANITY_DATASET=production npm run build`)
   and run `npx playwright test tests/search.spec.ts`: the share half finds the sermon and news pages by itself.
 
+### Email: what the site does not send (noted 2026-12-12)
+
+The branded templates cover every email the site sends (`/styleguide/emails/`). Not built, on purpose: a notice to the
+church when someone replies to an event (today they are read in the Studio's RSVPs tool, so someone has to look), and an
+automatic "we got it" reply to contact and form senders (needs Workers Paid, and can be abused to email strangers). Once
+the forms are live, send one of each to a real Gmail and a real iPhone and look at them there.
+
 ## Known gaps, deliberately open
 
 ### Forks of the starter's copies of Auburn's own pieces (opened 2026-10-27)

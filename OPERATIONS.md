@@ -433,6 +433,23 @@ One sender for everything the site emails (`src/lib/mail-send.ts`), one database
 (`CONTACT_DB`). Until it is set up, the sign-up box hides itself (or shows its fallback link), the RSVP form says
 "RSVPs open here soon", and the Studio's Newsletter card and buttons say "not set up yet". Nothing breaks.
 
+**How the emails look (2026-12-12).** See every one, with made-up people, at `/styleguide/emails/` (noindex, nothing is
+sent). The design is `src/lib/auburn-mail.ts`; `src/lib/mail-skin.ts` hands it to the shared mail files (PORTS.md card
+234), so change the look there, never in a `PORTABLE:` file. The footer of newsletter and RSVP email shows the address and
+Sunday's times from Church facts. The church mark is loaded from the live site (`/apple-touch-icon.png`), so when the
+domain changes, change `domain` in `brand/brand.config.json` with it.
+
+| Email                                      | Who gets it                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| Contact form                               | the church; a reply goes to the visitor                                         |
+| Each form (prayer request and the rest)    | the form's recipient; a prayer's words are never in the subject or preview line |
+| Newsletter "please confirm" and each issue | the reader                                                                      |
+| Event reply: signed up, or waiting list    | the person replying                                                             |
+| "Confirm this address"                     | an address an administrator typed for form messages                             |
+
+The site sends no staff email for an event reply (read them in the Studio's RSVPs tool) and no automatic reply to
+contact or form senders.
+
 **1. The database** (skip if the forms already have one):
 
 ```powershell

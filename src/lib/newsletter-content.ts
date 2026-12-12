@@ -49,7 +49,8 @@ export async function mailAddress(): Promise<string> {
   const sunday = facts.serviceTimes
     .filter((s) => s.day === 'sunday')
     .sort((a, b) => a.minutes - b.minutes)
-    .map((s) => `${shortLabel(s.label)} ${s.timeLabel}`);
+    // A non-breaking space, so a phone never leaves "am" on its own line.
+    .map((s) => `${shortLabel(s.label)} ${s.timeLabel.replace(' ', '\u00a0')}`);
   return [
     ...(facts.address?.lines ?? [site.name]),
     ...(sunday.length ? [`Sundays: ${sunday.join(', ')}`] : []),
