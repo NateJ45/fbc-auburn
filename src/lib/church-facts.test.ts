@@ -78,7 +78,6 @@ test('settings resolve, times sorted Sunday first, half-filled rows skipped', ()
     sms: null,
     confirmed: true,
   });
-  assert.equal(f.memberLoginUrl, null);
   assert.deepEqual(f.founded, { year: 1960, confirmed: true });
   assert.equal(f.youtubeChannelId, 'UCabcdefghijklmnopqrstuv');
   assert.equal(f.icalUrl, 'https://www.churchtrac.com/ical?ui=ABC123');
@@ -88,25 +87,9 @@ test('settings resolve, times sorted Sunday first, half-filled rows skipped', ()
   );
 });
 
-test('a number that takes texts gets an sms link; a member sign-in link must be https', () => {
-  const f = resolveChurchFacts({
-    phone: '(513) 555-0100',
-    phoneTakesTexts: true,
-    memberLoginUrl: 'https://example.churchtrac.com/portal',
-  });
+test('a number that takes texts gets an sms link', () => {
+  const f = resolveChurchFacts({ phone: '(513) 555-0100', phoneTakesTexts: true });
   assert.equal(f.phone?.sms, 'sms:+15135550100');
-  assert.equal(f.memberLoginUrl, 'https://example.churchtrac.com/portal');
-  assert.equal(resolveChurchFacts({ memberLoginUrl: 'http://example.com' }).memberLoginUrl, null);
-});
-
-test('the newsletter form is kept only when it is https', () => {
-  const url = 'https://example.churchtrac.com/forms/newsletter';
-  assert.equal(resolveChurchFacts({ newsletterFormUrl: url }).newsletterFormUrl, url);
-  assert.equal(
-    resolveChurchFacts({ newsletterFormUrl: 'http://example.com' }).newsletterFormUrl,
-    null,
-  );
-  assert.equal(resolveChurchFacts(null).newsletterFormUrl, null);
 });
 
 test('an empty settings document falls back to the published facts, all unconfirmed', () => {

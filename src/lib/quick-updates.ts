@@ -207,7 +207,7 @@ export type NewsletterDoc = {
 /**
  * This week's newsletter, started from the phone: the subject and a few opening
  * words. The newest sermon, the notices box (empty) and the next two weeks of
- * Church Trac events fill the rest when it is sent. It is published, which is
+ * events fill the rest when it is sent. It is published, which is
  * NOT sent: sending stays two presses in the full editor (a test, then everyone).
  */
 export function buildNewsletter(

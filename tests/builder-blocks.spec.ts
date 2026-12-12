@@ -14,9 +14,6 @@ async function openWall(page: Page): Promise<void> {
   await page.route('**/cdn.sanity.io/**', (r) =>
     r.fulfill({ path: IMAGE, contentType: 'image/jpeg' }),
   );
-  await page.route(/churchtrac\.com/, (r) =>
-    r.fulfill({ contentType: 'text/html', body: '<html><body>stand-in</body></html>' }),
-  );
   await page.goto(WALL, { waitUntil: 'domcontentloaded' });
   await settle(page);
 }

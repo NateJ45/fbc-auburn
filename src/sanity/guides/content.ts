@@ -357,7 +357,7 @@ const allGuides: Guide[] = [
     body: [
       {
         kind: 'p',
-        text: 'Each ministry page has the same shape: who it is for, what you do together, when and where, a verse, and the ministry’s upcoming events from the church calendar. The events section only shows calendar events whose name or description mentions its words (like "Kids, Children, VBS"), so name events that way in Church Trac.',
+        text: 'Each ministry page has the same shape: who it is for, what you do together, when and where, a verse, and the ministry’s upcoming events from the church calendar. The events section only shows calendar events whose name or description mentions its words (like "Kids, Children, VBS"), so name events that way in the website editor.',
       },
       {
         kind: 'bullets',
@@ -756,7 +756,7 @@ const allGuides: Guide[] = [
       },
       {
         kind: 'p',
-        text: 'Open the `Menus` tab. `Top menu links` is the full menu, the one that opens from the `Menu` button. It is in four `Dropdown` groups: **New here**, **Get involved**, **This week** and **Reach us** (Contact, Need the pastor? and Prayer requests). On a phone each group shows its name as a small red label with its pages beneath; on a computer the bar across the top shows each group as a drop-down. Put a new page inside the group it belongs to rather than adding it on its own. `Header button` is the red `Plan your visit` button. The `Give` button beside it is always there; it goes to the online giving link once that is set on the `Church Trac` tab. `Footer link columns` are the rows of links in the footer. Pick pages from the list rather than typing addresses, so a renamed page never breaks a link. Drag rows to reorder them, and use the `...` menu on a row to remove one.',
+        text: 'Open the `Menus` tab. `Top menu links` is the full menu, the one that opens from the `Menu` button. It is in four `Dropdown` groups: **New here**, **Get involved**, **This week** and **Reach us** (Contact, Need the pastor? and Prayer requests). On a phone each group shows its name as a small red label with its pages beneath; on a computer the bar across the top shows each group as a drop-down. Put a new page inside the group it belongs to rather than adding it on its own. `Header button` is the red `Plan your visit` button. The `Give` button beside it is always there; it goes to the online giving link once that is set on the `Church facts` tab. `Footer link columns` are the rows of links in the footer. Pick pages from the list rather than typing addresses, so a renamed page never breaks a link. Drag rows to reorder them, and use the `...` menu on a row to remove one.',
       },
       {
         kind: 'p',
@@ -971,49 +971,12 @@ const allGuides: Guide[] = [
         kind: 'bullets',
         items: [
           '**Phone and email** are typed under `Identity & contact`. They show in the menu, the footer and on Contact. Check `Confirmed by the church` for each under `Church facts` once it is right; until then they carry a "To confirm" tag and are kept away from Google.',
-          '**Online giving link** (on the `Church Trac` tab): paste the giving page address and every Give link goes straight there. Leave it empty and Give opens the site’s own page about giving on Sunday or by mail.',
+          '**Online giving link (Tithely)** (on the `Church facts` tab): paste the Tithely giving page address and every Give link goes straight there. Leave it empty and Give opens the site’s own page about giving on Sunday or by mail.',
           '**Live stream link**: where people watch on Sunday. It shows at the top of Sermons and in the footer, and the home page’s "Live now" card goes there during worship. Empty uses the Facebook link.',
           '**Facebook, YouTube, WhatsApp and the rest**: under `Social and footer`, `Social links`, add a row and paste the link to the church’s page. The icon is picked from the link, so there is nothing to choose. The label is optional: it is what a screen reader says for the button. For WhatsApp, paste a group invite (https://chat.whatsapp.com/...) or a number link (https://wa.me/...); any other WhatsApp link is left off the site.',
         ],
       },
       { kind: 'p', text: 'Publish, and the links appear on the next update of the site.' },
-    ],
-  },
-
-  // ── Church Trac (2026-10-24, docs/agent/church-trac.md) ─────────────────────
-  {
-    slug: 'church-trac',
-    category: 'Housekeeping',
-    title: 'Church Trac forms, pages and links',
-    icon: 'info',
-    lead: 'Paste a Church Trac address once and the website uses it everywhere.',
-    diy: 'self',
-    body: [
-      {
-        kind: 'path',
-        items: ['Site Settings', 'Church Trac'],
-        link: { doc: 'siteSettings' },
-      },
-      {
-        kind: 'bullets',
-        items: [
-          '**Church Trac address** (like https://yourchurch.churchtrac.com): needed for the `Church Trac page` section, which shows a page you keep in Church Trac, like a bulletin, and updates every morning.',
-          '**Connection card**: once it is set, Contact shows it in place of the website’s own form, and every "Tell us you are coming" button goes straight to it.',
-          '**Contact form** (optional): a Church Trac form for general questions. If it is set, Contact shows this one instead of the connection card.',
-          '**Prayer request form**: once it is set, the Prayer requests page shows it in place of the website’s own form.',
-          '**Online giving link**: every Give link goes straight there.',
-          '**Calendar feed** (Calendar > Share > iCal link in Church Trac): the events you add there show on Home and Events.',
-          '**Member sign-in link**: shown in the footer as "Members: sign in".',
-        ],
-      },
-      {
-        kind: 'p',
-        text: 'Any link box can also take a placeholder instead of an address: `{giving}`, `{connect}`, `{contact-form}`, `{prayer}`, `{newsletter}`, `{calendar}`, `{members}` or `{watch}`. The website fills it from the boxes above, so if a form moves you change one box, not every button. A placeholder whose box is empty goes to the website’s own page for the same thing.',
-      },
-      {
-        kind: 'p',
-        text: 'To show any other Church Trac form on a page, add the `Church Trac form` section and paste the embed code Church Trac gives you. In Church Trac, the form’s "Embed Domain" setting must hold this website’s address, or the form will not open here.',
-      },
     ],
   },
 
@@ -1048,15 +1011,13 @@ const allGuides: Guide[] = [
           '**One wide photo with a caption**: a single photo across the page. For two side by side, use the photo gallery set to two across.',
           '**Notice with dates**: a short notice that shows only between two dates. Its `Small label` replaces the word "Notice" in front, like "If it cannot wait" for a crisis line. Phone numbers in the message, and 988 and 911, can be tapped to call.',
           '**Countdown to a date**: days left until an event, then a "happening now" line, then a thank-you.',
-          '**Upcoming events**: the next events from the Church Trac calendar, with "Add to your calendar" buttons.',
+          '**Upcoming events**: the next events from the website’s calendar, with "Add to your calendar" buttons.',
           '**Add our calendar to your phone**: just the calendar buttons.',
           '**Ways to give**: on Sunday, by mail and online, from Church facts.',
           '**Progress toward a goal**: a bar that fills toward a building fund or offering goal.',
           '**Live stream**: a "Watch live" button that says "Live now" during Sunday worship.',
           '**Newsletter sign-up**: the email sign-up box, or a button to your sign-up page.',
           '**Form**: one of your forms, like prayer requests or a sign-up sheet.',
-          '**Church Trac form**: a form you built in Church Trac, pasted in as its embed code.',
-          '**Church Trac page**: a page you keep in Church Trac, like a bulletin, shown in the website’s look and updated every morning.',
         ],
       },
       {
@@ -1356,11 +1317,7 @@ const allGuides: Guide[] = [
       },
       {
         kind: 'p',
-        text: 'The church’s email list is kept in Church Trac. The website’s "Get the church newsletter" link and every Newsletter section open the Church Trac form named in `Newsletter sign-up form` on the `Church Trac` tab of Site settings, and that form adds the person to the list there. Send the newsletter from Church Trac to reach them.',
-      },
-      {
-        kind: 'p',
-        text: 'The steps above are for the website’s own email list, which is switched off on this website. If it is ever switched on, people join from its sign-up box (only while the Church Trac box is empty) and confirm by pressing a link in an email; **Home** shows how many people get it, and everyone can leave with the link at the bottom of every issue.',
+        text: 'The steps above are for the website’s own email list, which is switched off on this website. If it is ever switched on, people join from its sign-up box and confirm by pressing a link in an email; **Home** shows how many people get it, and everyone can leave with the link at the bottom of every issue.',
       },
       {
         kind: 'p',
@@ -1641,7 +1598,7 @@ guides.push(
       },
       {
         kind: 'p',
-        text: 'The website cannot see inside Church Trac, so **checking the events** has a box you check yourself. Checks start fresh every Monday.',
+        text: 'The website cannot judge whether the dates are right, so **checking the events** has a box you check yourself. Checks start fresh every Monday.',
       },
       { kind: 'seealso', items: ['Quick update from your phone'] },
     ],
@@ -1751,7 +1708,7 @@ guides.push({
     { kind: 'h', text: 'A video, map, calendar or giving page' },
     {
       kind: 'p',
-      text: 'For a service the website knows (YouTube, Vimeo, Facebook video, Google Maps, Google Calendar, Google Forms, Spotify, Apple Podcasts, Church Trac, Planning Center, Tithe.ly, Givelify, Subsplash, SignUpGenius, Calendly), paste its link or its embed code into the box at the top of the block, `Paste a link or embed code here`. The block fills itself in: the right shape for a video, the right height for a map or a podcast, and whether a giving widget runs on the page. A line under the box says what it recognized.',
+      text: 'For a service the website knows (YouTube, Vimeo, Facebook video, Google Maps, Google Calendar, Google Forms, Spotify, Apple Podcasts, Planning Center, Tithe.ly, Givelify, Subsplash, SignUpGenius, Calendly), paste its link or its embed code into the box at the top of the block, `Paste a link or embed code here`. The block fills itself in: the right shape for a video, the right height for a map or a podcast, and whether a giving widget runs on the page. A line under the box says what it recognized.',
     },
     { kind: 'h', text: 'Put it on the page' },
     {

@@ -29,11 +29,10 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   and the default for the page-builder translation field; KJV, CSB and the rest stay on the list.
   The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
   (LSB).
-- **The Church Trac tab** (2026-10-24): the eight Church Trac addresses (`churchTracUrl`,
-  `connectCardUrl`, `contactFormUrl`, `prayerFormUrl`, `newsletterFormUrl`, `givingUrl`, `churchTracIcalUrl`,
-  `memberLoginUrl`) sit on their own Site settings tab, in setup order with an intro
-  (`churchTracFields` in `churchFacts.ts`; `docs/agent/church-trac.md`). They still resolve
-  through `resolveChurchFacts` like every fact; only the tab they show under moved.
+- **Giving and the calendar feed** (2026-12-12): Church Trac is gone. `givingUrl` (the Tithely giving
+  page, "Online giving link (Tithely)") and the optional `churchTracIcalUrl` (titled "Calendar
+  feed", kept only until the events rewrite removes it; `icalUrl` in the resolved facts) sit on the Church facts tab
+  in `churchFacts.ts` and resolve through `resolveChurchFacts` like every fact.
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
@@ -167,7 +166,7 @@ file and no link, the same rule as `/sunday.ics`. The file is written by `buildI
 
 The Events "Coming up" block (`EventsBlock.astro`) draws each dated event as a row: a date tile (month over day), the
 title, weekday, time and place, and one "Ask about it" link to the contact form with the event's name (UX PR D,
-2026-12-06). When Church Trac has nothing dated it draws a warm panel instead, "Nothing on the calendar right now."
+2026-12-06). When nothing is dated it draws a warm panel instead, "Nothing on the calendar right now."
 with the Sunday gatherings and their times from Church facts (`dayWithTimes('Sundays', ...)`, never typed) and a
 Plan your visit button; the block's own empty text shows only when no Sunday times are on file.
 
@@ -182,7 +181,7 @@ and draw only themselves: the section, heading and band around them belong to th
 | Component             | Where the mockups put it               | Draws                                                                                  |
 | --------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
 | `ThisSunday.astro`    | Home hero, Watch band, Plan your visit | "This Sunday, October 25 · Sunday School for all ages 9:45 am · Worship 11:00 am"      |
-| `ThisWeekList.astro`  | Home "This week at Auburn"             | The next 7 days: one row per day and time, plus Church Trac events; "Full calendar"    |
+| `ThisWeekList.astro`  | Home "This week at Auburn"             | The next 7 days: one row per day and time, plus calendar events; "Full calendar"       |
 | `LastSunday.astro`    | Watch band (Home, top of Sermons)      | Latest YouTube message: thumbnail, label, title; press to play. `slot="fallback"`      |
 | `SundayWeather.astro` | Plan your visit, under the address     | "Sunday: 62°, sunny." (browser fetch, Wednesday to Sunday noon, hidden on any failure) |
 | `ServiceTimes.astro`  | Plan your visit "When" facts           | Each gathering: time (and day if not Sunday), label, note                              |
@@ -279,7 +278,7 @@ The grid is cached in `src/lib/sunday-weather.ts` (ILN 28,51, resolved from the 
 - No YouTube channel id, or the feed fails: `LastSunday` renders its fallback slot (or nothing).
   Failures are logged in the build output as `[church-video]`.
 - No calendar feed, or it fails: `ThisWeekList` shows the service times alone and no "Full
-  calendar" row. Failures log as `[church-events]`. Church Trac needs a real User-Agent and
+  calendar" row. Failures log as `[church-events]`. The feed host needs a real User-Agent and
   Accept-Language, which `src/lib/church-feeds.ts` sends.
 - A calendar event at the same day and time as a regular gathering is treated as the same
   gathering and not listed twice.

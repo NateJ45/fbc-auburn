@@ -33,10 +33,9 @@ export const eventsConfig: EventsConfig = {
     // A calendar file, from any host: the Sunday file and the calendar's own files.
     { path: /\.ics$/, event: 'calendar_add', describe: 'calendar files' },
 
-    // Giving: the site's own Give page, and the Church Trac giving link that the Give menu item
-    // swaps to once Site settings > Church Trac > Online giving link is set. The Church Trac
-    // rule is a guess at the shape of that address; check it against the real link at launch
-    // and add its host here if it is not churchtrac.com (docs/agent/analytics.md).
+    // Giving: the site's own Give page, and the Tithely giving link that the Give menu item
+    // swaps to once Site settings > Church facts > Online giving link is set (give.tithe.ly;
+    // every path on that host is the giving form, so no path rule).
     {
       own: true,
       path: /^\/give(\/|$)/,
@@ -44,10 +43,9 @@ export const eventsConfig: EventsConfig = {
       params: { destination: 'give_page' },
     },
     {
-      host: 'churchtrac.com',
-      path: /giv|donat|tith|offering/,
+      host: 'give.tithe.ly',
       event: 'give_click',
-      params: { destination: 'church_trac' },
+      params: { destination: 'tithely' },
     },
 
     // A sermon video kept on Facebook (the Sermon page offers "Watch on Facebook") is a watch,
@@ -73,8 +71,6 @@ export const eventsConfig: EventsConfig = {
   // trackSearch(), so no search is ever sent; both are off so the privacy page does not name them.
   off: ['outbound_click', 'download_click', 'site_search', 'search_no_results'],
 
-  // Church Trac forms are frames inside this wrapper (ChurchTracFrame.astro). Journal posts
-  // carry data-article-body, the 404 data-page-not-found and the site's own forms
+  // Journal posts carry data-article-body, the 404 data-page-not-found and the site's own forms
   // data-track-form, the defaults.
-  formFrameSelector: '[data-church-trac-form]',
 };

@@ -1,6 +1,6 @@
 // Safe to edit by hand
 // Structured data (JSON-LD) for the church's calendar (audit DEV-M5 and PENDING 1zx, 2026-10-25).
-// The Events block lists the next dated events from the Church Trac feed; this turns the same rows
+// The Events block lists the next dated events from the church calendar; this turns the same rows
 // into schema.org Events, so search and answer engines read a clean what, when and where. Pure and
 // free of `@/` imports, so `node --test` runs it (structured-data.test.ts).
 //

@@ -2,7 +2,7 @@
 // The church's facts, held ONCE on the Site settings document (group "Church
 // facts") and derived everywhere else through src/lib/church-facts.ts:
 // address, service times, the phone and email confirmations, founding year, the
-// YouTube channel, the Church Trac calendar feed, and the giving and live stream
+// YouTube channel, the optional calendar feed, and the giving and live stream
 // links. Kept in its own file and spread into
 // siteSettings.ts so the shared settings schema carries a one-line change.
 //
@@ -415,102 +415,22 @@ export const churchFactsFields = [
     validation: (Rule) =>
       Rule.regex(/^UC[\w-]{22}$/, { name: 'channel ID starting with UC' }).warning(),
   }),
-];
-
-// ── The Church Trac tab (2026-10-24) ─────────────────────────────────────────
-// The seven addresses the church pastes in from Church Trac, in the order it would set them up,
-// on a tab of their own in Site settings (docs/agent/church-trac.md, PORTS.md card 152). Moving a
-// field to another tab is display only: the names and the data are unchanged. Each box is optional;
-// a link box anywhere on the site can point at one with a placeholder such as {connect}.
-export const CHURCH_TRAC_GROUP = { name: 'churchTrac', title: 'Church Trac' };
-
-export const CHURCH_TRAC_FIELDSET = {
-  name: 'churchTrac',
-  title: 'Paste these in from Church Trac',
-  description:
-    'Each one switches part of the website over to Church Trac on the next update: forms, giving, the calendar and member sign-in. Leave a box empty and the website keeps its own page for it. For a form to open inside the website, its "Embed Domain" setting in Church Trac must hold this website’s address.',
-  options: { collapsible: false },
-};
-
-export const churchTracFields = [
-  defineField({
-    name: 'churchTracUrl',
-    title: 'Church Trac address',
-    type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
-    description:
-      'The church’s own Church Trac address, like https://yourchurch.churchtrac.com. A "Church Trac page" section reads its pages from here.',
-    validation: (Rule) => Rule.uri({ scheme: ['https'] }),
-  }),
-  defineField({
-    name: 'connectCardUrl',
-    title: 'Connection card',
-    type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
-    description:
-      'The Church Trac connection card. Once it is set, Contact shows it in place of the site’s own form, and every "Tell us you are coming" button goes straight to it. Links can use {connect}.',
-    validation: (Rule) => Rule.uri({ scheme: ['https'] }),
-  }),
-  defineField({
-    name: 'contactFormUrl',
-    title: 'Contact form (optional)',
-    type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
-    description:
-      'A Church Trac form for general questions. Contact shows it in place of the site’s own form; leave empty to use the connection card there. Links can use {contact-form}.',
-    validation: (Rule) => Rule.uri({ scheme: ['https'] }),
-  }),
-  defineField({
-    name: 'prayerFormUrl',
-    title: 'Prayer request form',
-    type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
-    description:
-      'The Church Trac prayer request form. Once it is set, the Prayer requests page shows it in place of the site’s own form. Links can use {prayer}.',
-    validation: (Rule) => Rule.uri({ scheme: ['https'] }),
-  }),
-  defineField({
-    name: 'newsletterFormUrl',
-    title: 'Newsletter sign-up form',
-    type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
-    description:
-      'A Church Trac form that adds the person to the church’s email list (set the form to add them to your newsletter group). Once it is set, the footer shows "Get the church newsletter" and every Newsletter section shows the form. Links can use {newsletter}.',
-    validation: (Rule) => Rule.uri({ scheme: ['https'] }),
-  }),
   defineField({
     name: 'givingUrl',
-    title: 'Online giving link',
+    title: 'Online giving link (Tithely)',
     type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
+    group: 'church',
     description:
-      'The page where people give online (from Church Trac or another giving service). When it is set, every "Give" link goes straight there. Leave empty and Give opens the site’s own page about giving on Sunday or by mail.',
+      'The church’s Tithely giving page. When it is set, every "Give" link goes straight there. Leave empty and Give opens the site’s own page about giving on Sunday or by mail. Links can use {giving}.',
     validation: (Rule) => Rule.uri({ scheme: ['https'] }),
   }),
   defineField({
     name: 'churchTracIcalUrl',
-    title: 'Church Trac calendar feed (iCal address)',
+    title: 'Calendar feed (iCal address, optional)',
     type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
+    group: 'church',
     description:
-      'In Church Trac: Calendar > Share > iCal link. The "This week" list reads upcoming events from it every morning. Leave blank to show the service times only.',
+      'An optional calendar feed (an iCal address). When it is set, the "This week" list also reads upcoming events from it every morning. Leave blank to show the service times and the events typed into the website editor only.',
     validation: (Rule) => Rule.uri({ scheme: ['https', 'webcal'] }),
-  }),
-  defineField({
-    name: 'memberLoginUrl',
-    title: 'Member sign-in link',
-    type: 'url',
-    group: 'churchTrac',
-    fieldset: 'churchTrac',
-    description:
-      'Where members sign in to Church Trac (the member portal or app page). Shown in the footer as "Members: sign in". Leave empty to leave it out.',
-    validation: (Rule) => Rule.uri({ scheme: ['https'] }),
   }),
 ];

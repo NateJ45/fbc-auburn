@@ -28,11 +28,11 @@ const CASES: Array<[string, string, Expected]> = [
   ],
   ['/giveaway/', 'page', null],
   [
-    'https://church.churchtrac.com/giving/online',
+    'https://give.tithe.ly/?formId=abc',
     'page',
-    { event: 'give_click', params: { destination: 'church_trac', location: 'page' } },
+    { event: 'give_click', params: { destination: 'tithely', location: 'page' } },
   ],
-  ['https://church.churchtrac.com/forms/12', 'page', null],
+  ['https://forms.example.org/12', 'page', null],
   ['https://elsewhere.org/give', 'page', null],
   ['/sunday.ics', 'footer', { event: 'calendar_add', params: { location: 'footer' } }],
   [

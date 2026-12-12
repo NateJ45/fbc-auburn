@@ -28,8 +28,7 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
   spelling pass (`americanize()`) covers every document; run it again after a large paste.
 - **Two contact verbs.** "Ask a question" (`/contact/?topic=question`, optionally
   `&about=<a few words>`, which the form puts at the start of the message) and "Tell us you are
-  coming" (`/contact/?visit=sunday-11`, which also becomes the Church Trac connection card once
-  one is set, `src/lib/church-links.ts`).
+  coming" (`/contact/?visit=sunday-11`, always the site's own Contact form).
 - **One child safety sentence, worded the same everywhere**: Plan your visit's Your kids, and the
   Kids and The children's room cards on Ministries. Since 2026-11-19 all three hold the same ASK
   (`SAFETY_ASK` in `finished-copy.mjs`), not a guess: it must be exactly true, so only Jacob can

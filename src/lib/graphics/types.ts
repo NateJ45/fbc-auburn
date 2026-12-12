@@ -62,7 +62,7 @@ export interface Content {
   qr?: string;
   /**
    * The words beside the QR code ("Scan to plan your visit"), set where the code's target is
-   * not obvious: the welcome kind points at the Church Trac connect card when there is one.
+   * not obvious.
    */
   qrLabel?: string;
   /** Invite a friend: the member's name for the "Invited by" line (optional, typed by them). */

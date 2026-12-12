@@ -146,12 +146,12 @@ describe('bibleGatewayUrl and splitReferences', () => {
 
 describe('subscribeLinks', () => {
   it('derives Apple, Google and Outlook links from one feed address', () => {
-    const l = subscribeLinks('https://www.churchtrac.com/ical?ui=ABC123');
+    const l = subscribeLinks('https://calendar.example.org/feed.ics');
     assert.ok(l);
-    assert.equal(l.apple, 'webcal://www.churchtrac.com/ical?ui=ABC123');
+    assert.equal(l.apple, 'webcal://calendar.example.org/feed.ics');
     assert.equal(
       l.google,
-      `https://calendar.google.com/calendar/r?cid=${encodeURIComponent('webcal://www.churchtrac.com/ical?ui=ABC123')}`,
+      `https://calendar.google.com/calendar/r?cid=${encodeURIComponent('webcal://calendar.example.org/feed.ics')}`,
     );
     assert.ok(l.outlook.startsWith('https://outlook.live.com/calendar/0/addfromweb?url=https%3A'));
   });

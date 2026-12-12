@@ -19,9 +19,9 @@ import {
 // The sermon, people and downloads blocks (FBC Auburn, 2026-10-18).
 import { COLLECTION_SECTION_ARMS, LATEST_SERMON_FIELD } from './collection-arms';
 
-// ---- Church systems link tokens (2026-10-24, docs/agent/church-trac.md) ----------------------
+// ---- Church link tokens (2026-10-24) ------------------------------------------------------------
 // Every read below goes through this local sanityFetch, which fills whole-string link tokens such
-// as {giving} or {connect} from Site settings > Church facts (src/lib/church-links.ts). The settings
+// as {giving} from Site settings > Church facts (src/lib/church-links.ts). The settings
 // that feed it are read once, unfilled, through the real sanityFetch (src/lib/sanity.ts, PORTABLE
 // and untouched), so the fill never calls itself.
 let _rawSettingsPromise: Promise<Record<string, unknown> | null> | null = null;
@@ -365,14 +365,8 @@ export const SITE_SETTINGS_PROJECTION = `{
     phoneTakesTexts,
     pastorPhone,
     pastorPhoneLabel,
-    memberLoginUrl,
     emailConfirmed,
     givingUrl,
-    churchTracUrl,
-    connectCardUrl,
-    contactFormUrl,
-    prayerFormUrl,
-    newsletterFormUrl,
     liveStreamUrl,
     officeHours,
     foundedYear,

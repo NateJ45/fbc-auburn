@@ -324,7 +324,7 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
 
               // The newsletter (card 127): issues written here, sent with the buttons beside
               // Publish. The people who get it are kept in the site's database, never here.
-              // Left out while the list lives in Church Trac (ownNewsletter.ts).
+              // Left out while the website's own newsletter is off (ownNewsletter.ts).
               ...(OWN_NEWSLETTER
                 ? [
                     emptyAwareList(S, context, {

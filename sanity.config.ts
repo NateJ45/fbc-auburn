@@ -312,7 +312,7 @@ export default defineConfig({
           (option) =>
             !SINGLETON_TYPES.has(option.templateId) &&
             option.templateId !== 'privatePage' &&
-            // No newsletter issues while the list lives in Church Trac (ownNewsletter.ts).
+            // No newsletter issues unless the site's own newsletter is on (ownNewsletter.ts).
             (OWN_NEWSLETTER || option.templateId !== 'newsletter'),
         );
       }

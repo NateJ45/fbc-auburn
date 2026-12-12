@@ -50,10 +50,10 @@ export const weeklyGuides: Guide[] = [
         kind: 'steps',
         items: [
           "**Sunday afternoon or Monday:** add Sunday's sermon. The title and the video link are enough.",
-          "**Midweek:** put up this week's bulletin, and check the coming events in Church Trac.",
+          "**Midweek:** put up this week's bulletin, and check the coming events.",
           '**When something comes up:** a notice for an event, a change or a cancellation. Each one takes itself down after its day.',
           '**When there is good news:** a short news post, or a photo from your phone.',
-          '**Thursday or Friday:** send the church newsletter from Church Trac. The website’s sign-up adds people to that list.',
+          '**Thursday or Friday:** send the church newsletter to your list.',
           '**Any day:** read new messages and prayer requests in `Messages`.',
         ],
       },
@@ -117,19 +117,19 @@ export const weeklyGuides: Guide[] = [
     category: WEEKLY_CATEGORY,
     title: 'Tell people about an event',
     icon: 'event',
-    lead: 'Church Trac holds the calendar; the website points people to it.',
+    lead: 'Type the event once in the website editor; the website shows it everywhere.',
     diy: 'self',
     body: [
       {
         kind: 'p',
-        text: 'The calendar on the website comes straight from **Church Trac**, so an event goes in Church Trac first. The website picks it up by itself. To make sure people notice it:',
+        text: 'The calendar on the website is typed into the **website editor**, so an event goes there first. The website picks it up on its next update. To make sure people notice it:',
       },
       {
         kind: 'steps',
         items: [
-          'Add the event in Church Trac with its day, time and place.',
+          'Add the event in the website editor with its day, time and place.',
           'In `Quick update`, tap `Tell people about an event`. Type what is happening, pick the day and add the time.',
-          'For **A link for more**, paste the event from Church Trac, or the page where people RSVP.',
+          'For **A link for more**, paste the page about the event, or the page where people RSVP.',
           'Press the green button. The notice reads like "Fall festival, Saturday, October 24 at 4 pm." and comes down after that day.',
         ],
       },
@@ -141,8 +141,8 @@ export const weeklyGuides: Guide[] = [
       {
         kind: 'callout',
         tone: 'positive',
-        title: 'Type it once, in Church Trac.',
-        text: 'The website’s Events page reads the Church Trac calendar, so an event typed there shows on the website without retyping.',
+        title: 'Type it once, in the website editor.',
+        text: 'The website’s Events page shows the events typed in the website editor, so an event typed there shows on the website without retyping.',
       },
       {
         kind: 'seealso',

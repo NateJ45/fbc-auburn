@@ -320,7 +320,7 @@ export const letterSection = defineType({
 });
 
 // ── This week ────────────────────────────────────────────────────────────────
-// The next seven days from Site settings (service times) and the Church Trac calendar, drawn by
+// The next seven days from Site settings (service times) and the events typed into the website editor, drawn by
 // src/components/church/ThisWeekList.astro. Nothing to type but the heading: the rows derive.
 // "Every week" (2026-10-25, the Events page) lists each regular gathering instead, with a link to
 // its Ministries card and an Add to calendar link (src/components/church/EveryWeekList.astro).
@@ -342,7 +342,7 @@ export const thisWeekSection = defineType({
       type: 'text',
       rows: 2,
       description:
-        'The list itself comes from the service times in Site settings and the Church Trac calendar.',
+        'The list itself comes from the service times in Site settings and the events typed into the website editor.',
     }),
     defineField({
       name: 'mode',

@@ -95,7 +95,7 @@ build time), canonicals point at workers.dev, and `public/_headers` sends `X-Rob
 `CLIENT_NOTES_ON` goes false (`client-notes.test.ts` fails until it does); delete the two firstauburn.org noindex
 rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
 to `https://firstauburn.org` (uptime and live-watch). After it: Search Console (1z), Cloudflare Web Analytics (1l),
-the Church Trac Embed Domain (1x), pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
+pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
 subdomains exist), and remake any QR codes or print made before launch.
 
 ### 1zt. Finished copy: Jacob's own answers are in; the last asks (opened 2026-11-09, rewritten 2026-12-12)
@@ -127,7 +127,7 @@ Launch gate, still open:
 - **`[Jacob:` text left (three):** the Christmas page's two time asks (Christmas Eve time and
   Christmas Sunday plans), and the example sermon (`sermon-placeholder`; he will upload sermons
   downloaded from TikTok until a YouTube channel exists).
-- **Still to come from him:** Church Trac links (none given), how online giving works ("this week"),
+- **Still to come from him:** how online giving works (settled: Tithely),
   photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
   bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2), the inbox
   for a pastor@ address once the domain exists.
@@ -504,19 +504,13 @@ Jacob's, so the page's For Jacob note asks him to flag any picture that says the
 picking another icon on the card in the Studio, or redraw it (masters in `brand/icons/`, then
 `node scripts/print-icons.mjs`).
 
-### 1x. Church Trac: the church's addresses, and the Embed Domain (2026-10-24)
+### 1x. Church Trac (retired 2026-12-12)
 
-**Blocker: Jacob sends the addresses.** The Church Trac pieces from fbcm are in (`docs/agent/church-trac.md`, PORTS.md card
-152), all empty-safe: Contact, Prayer and the "Tell us you are coming" buttons keep the site's own forms until Site settings >
-Church Trac (its own tab since 2026-10-24) holds the contact form or connection card and the prayer form. The newsletter
-sign-up (footer link and the Newsletter section) appears once the newsletter form box is set. Open:
-
-- Fill `churchTracUrl`, `connectCardUrl`, `contactFormUrl` (optional), `prayerFormUrl` and
-  `newsletterFormUrl` (a Church Trac form that adds people to the newsletter group) once Jacob sends them (a small
-  backup-first data script, or by hand in the Studio), then rebuild and check each page shows the frame.
-- In Church Trac, set each form's "Form/Giving Embed Domain" to this site's address (the workers.dev address now, the church's
-  domain at cutover), or the frames refuse to open.
-- Not yet seen with a real Auburn form: the frame heights (`FORM_SIZES`) were measured on fbcm's connection card.
+**Closed.** The church no longer uses Church Trac. The Church Trac tab, its six address fields, the two Church Trac sections,
+the `{connect}`, `{contact-form}`, `{newsletter}` and `{members}` link placeholders and the connection-card redirect were removed.
+Giving goes through Tithely (`givingUrl`, Site settings > Church facts); Contact, Prayer and the "Tell us you are coming" buttons
+use the site's own forms. The one Church Trac leftover is the optional calendar feed field (`churchTracIcalUrl`, shown as
+"Calendar feed"), which goes when the events rewrite lands.
 
 ### 1x. Next steps, Youth, serving and care: Jacob's answers (2026-10-24)
 
@@ -631,7 +625,7 @@ dividers, the "Off the path" 404, and church copy on Home, About, Contact, FAQ, 
   for it. The stops' words (which door, where coffee and the children's room are) still want the
   church's check.
 - Events and Prayer requests are in the menu (2026-10-24, Studio pages `/events/` and `/prayer/`);
-  Events fills from Church Trac once the calendar link is set, and the prayer form sends once a
+  Events fills from the events typed in the website editor, and the prayer form sends once a
   church email is connected. Still open: Give is in the menu
   (2026-10-17) but goes to Contact until there is a giving link (swap it in Site settings >
   Navigation); the deacons' team grid once names and permissions exist.
@@ -757,7 +751,6 @@ edit in Site settings > Church facts, then a publish.
 - If the church streams somewhere other than its Facebook page (facebook.com/FirstAuburnHamilton,
   in Social links since 2026-10-24), the Church facts `liveStreamUrl`. The Live now banner, the
   This Sunday watch line and the menu row use the Facebook page until then.
-- `givingUrl` once online giving exists (Church Trac); until then Give opens /give/.
 - Optional `churchAddress.lat` / `lng` for the JSON-LD map pin.
 - The contact form's transport: the privacy policy (2026-10-18) describes the intended setup, the
   message kept in the site's D1 database and emailed to the church, but `wrangler.jsonc` binds
@@ -770,8 +763,6 @@ edit in Site settings > Church facts, then a publish.
   live page. Then add the Worker secret `YOUTUBE_API_KEY` so Live now follows the real stream
   rather than the clock (`docs/agent/church-data.md` says how). If the public feed proves flaky,
   port First Baptist Muncie's Data API reader (`youtube-feed-api.ts`, same key).
-- The Church Trac calendar's iCal link (Calendar > Share), which fills This week with events and
-  adds the "Full calendar" link.
 - Set Identity > business type to Church when the Studio kit allows it; the JSON-LD still says
   `LocalBusiness` with the starter's `priceRange`.
 
@@ -1019,6 +1010,8 @@ from 0 on Auburn's logos). Not adopted at all: the form builder's `site-form.ts`
 `FlowMotion.astro`, and the where-next rows and action bar as Site settings (card 191; Auburn keeps its
 tables; moving them needs a dataset write). Revisit when the starter's copies grow the hooks Auburn
 needs (a first-screen option and a lay unit in `flow.ts`), and when a starter fix lands in one of them.
+
+Church Trac (starter card 152) removed 2026-12-12: the church uses Tithely for giving and the site's own forms and events.
 
 ### Card 137 on Auburn: map the tours and record the clips (opened 2026-10-19)
 

@@ -353,12 +353,6 @@ export type PrivatePage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -857,14 +851,8 @@ export type SiteSettings = {
   foundedYear?: number;
   foundedConfirmed?: boolean;
   youtubeChannelId?: string;
-  churchTracUrl?: string;
-  connectCardUrl?: string;
-  contactFormUrl?: string;
-  prayerFormUrl?: string;
-  newsletterFormUrl?: string;
   givingUrl?: string;
   churchTracIcalUrl?: string;
-  memberLoginUrl?: string;
   formRecipients?: Array<{
     name?: string;
     key?: string;
@@ -1290,12 +1278,6 @@ export type SectionPreset = {
     | ({
         _key: string;
       } & FormSection)
-    | ({
-        _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
     | ({
         _key: string;
       } & RsvpSection)
@@ -1754,21 +1736,6 @@ export type RsvpSection = {
     } & FormQuestion
   >;
   confirmationNote?: string;
-};
-
-export type ChurchTracPageSection = {
-  _type: 'churchTracPageSection';
-  heading?: string;
-  intro?: string;
-  page?: string;
-};
-
-export type ChurchTracFormSection = {
-  _type: 'churchTracFormSection';
-  heading?: string;
-  intro?: string;
-  embed?: string;
-  size?: 'short' | 'medium' | 'long';
 };
 
 export type FormReference = {
@@ -2766,12 +2733,6 @@ export type PrivacyPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -2990,12 +2951,6 @@ export type PrivacyPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -3171,12 +3126,6 @@ export type Page = {
     | ({
         _key: string;
       } & FormSection)
-    | ({
-        _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
     | ({
         _key: string;
       } & RsvpSection)
@@ -3537,12 +3486,6 @@ export type SermonsPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -3741,12 +3684,6 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & FormSection)
-    | ({
-        _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
     | ({
         _key: string;
       } & RsvpSection)
@@ -4057,12 +3994,6 @@ export type JournalPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -4271,12 +4202,6 @@ export type JournalPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -4450,12 +4375,6 @@ export type ContactPage = {
     | ({
         _key: string;
       } & FormSection)
-    | ({
-        _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
     | ({
         _key: string;
       } & RsvpSection)
@@ -4694,12 +4613,6 @@ export type ContactPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -4913,12 +4826,6 @@ export type FaqPage = {
       } & FormSection)
     | ({
         _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
-    | ({
-        _key: string;
       } & RsvpSection)
     | ({
         _key: string;
@@ -5092,12 +4999,6 @@ export type AboutPage = {
     | ({
         _key: string;
       } & FormSection)
-    | ({
-        _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
     | ({
         _key: string;
       } & RsvpSection)
@@ -5380,12 +5281,6 @@ export type HomePage = {
     | ({
         _key: string;
       } & FormSection)
-    | ({
-        _key: string;
-      } & ChurchTracFormSection)
-    | ({
-        _key: string;
-      } & ChurchTracPageSection)
     | ({
         _key: string;
       } & RsvpSection)
@@ -5749,8 +5644,6 @@ export type AllSanitySchemaTypes =
   | ScheduleSection
   | EventDetailsSection
   | RsvpSection
-  | ChurchTracPageSection
-  | ChurchTracFormSection
   | FormReference
   | FormSection
   | Form

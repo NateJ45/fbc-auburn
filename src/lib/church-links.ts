@@ -1,12 +1,11 @@
 // Safe to edit by hand
-// Church systems links (2026-10-24, from fbcm's church-links.ts, PORTS.md card 152): the {giving}
+// Church link tokens (2026-10-24, from fbcm's church-links.ts, PORTS.md card 152): the {giving}
 // style link tokens that point at the church's outside systems, and the fill that turns them into
 // addresses at build time.
 //
-// WHY. The church runs on Church Trac: giving, the connection card, its forms, the calendar, the
-// member portal. Each address is typed ONCE in Site settings > Church Trac (rule 15), and any link
-// box on the site can hold a token such as {connect} instead of the address, so moving a form or
-// a system is one edit there and a rebuild.
+// WHY. Online giving goes through Tithely. Its address is typed ONCE in Site settings > Church
+// facts > Online giving link (rule 15), and any link box on the site can hold a token such as
+// {giving} instead of the address, so moving the giving page is one edit there and a rebuild.
 //
 // HOW A TOKEN IS FILLED. src/lib/queries.ts reads every Sanity document through a local
 // sanityFetch that passes the result through fillLinkTokens() below (fbcm does the same at its
@@ -15,11 +14,8 @@
 // sentence. The Studio's Live preview reads through its own client and shows the token unfilled.
 //
 // AN UNFILLED TOKEN NEVER SHIPS AS A BROKEN LINK. A token whose box is blank becomes the site's own
-// page for the same job (/give/, /prayer/, /events/, /sermons/, else /contact/), and the build logs
-// which box was empty, once per token.
-//
-// ONE MORE, ON PURPOSE. Once the connection card is set, a link to the visit form on Contact
-// ("/contact/?visit=...", the "Tell us you are coming" buttons) goes straight to the card.
+// page for the same job (/give/, /prayer/, /events/, /sermons/), and the build logs which box was
+// empty, once per token.
 //
 // PURE: no client, no import.meta.env, so node --test runs it.
 
@@ -31,21 +27,13 @@ import type { ChurchFacts } from './church-facts.ts';
  * own page it falls back to. The order is the order the Site Guide lists them.
  */
 export const CHURCH_LINKS = [
-  { token: '{giving}', box: 'Church Trac > Online giving link', fallback: '/give/' },
-  { token: '{connect}', box: 'Church Trac > Connection card', fallback: '/contact/' },
-  {
-    token: '{contact-form}',
-    box: 'Church Trac > Contact form (else the connection card)',
-    fallback: '/contact/',
-  },
-  { token: '{prayer}', box: 'Church Trac > Prayer request form', fallback: '/prayer/' },
-  { token: '{newsletter}', box: 'Church Trac > Newsletter sign-up form', fallback: '/contact/' },
+  { token: '{giving}', box: 'Church facts > Online giving link (Tithely)', fallback: '/give/' },
+  { token: '{prayer}', box: "the site's own Prayer page", fallback: '/prayer/' },
   {
     token: '{calendar}',
-    box: 'Church Trac > Church Trac calendar feed (its public page)',
+    box: 'Church facts > Calendar feed (its public page)',
     fallback: '/events/',
   },
-  { token: '{members}', box: 'Church Trac > Member sign-in link', fallback: '/contact/' },
   {
     token: '{watch}',
     box: 'Church facts > Live stream link (else Facebook)',
@@ -81,32 +69,15 @@ export function isUnknownToken(value: unknown): boolean {
 
 /** Each token's address from the resolved Church facts (already https-checked there). */
 export function linkValues(
-  facts: Pick<
-    ChurchFacts,
-    | 'givingUrl'
-    | 'connectCardUrl'
-    | 'contactFormUrl'
-    | 'prayerFormUrl'
-    | 'newsletterFormUrl'
-    | 'calendarPageUrl'
-    | 'memberLoginUrl'
-    | 'liveUrl'
-  >,
+  facts: Pick<ChurchFacts, 'givingUrl' | 'calendarPageUrl' | 'liveUrl'>,
 ): LinkValues {
   return {
     '{giving}': facts.givingUrl,
-    '{connect}': facts.connectCardUrl,
-    '{contact-form}': facts.contactFormUrl ?? facts.connectCardUrl,
-    '{prayer}': facts.prayerFormUrl,
-    '{newsletter}': facts.newsletterFormUrl,
+    '{prayer}': '/prayer/',
     '{calendar}': facts.calendarPageUrl,
-    '{members}': facts.memberLoginUrl,
     '{watch}': facts.liveUrl,
   };
 }
-
-/** A link to Contact's visit form ("/contact/?visit=sunday-11"). */
-const VISIT_LINK = /^\/contact\/?\?visit=/i;
 
 /**
  * The address a whole string should become, or the string unchanged. `warn` is called with the
@@ -124,9 +95,6 @@ export function fillLink(
     warn(token);
     return CHURCH_LINKS.find((l) => l.token === token)!.fallback;
   }
-  if (values['{connect}'] && VISIT_LINK.test(splitStega(value).cleaned.trim())) {
-    return values['{connect}'];
-  }
   return value;
 }
 
@@ -140,8 +108,7 @@ export function fillLinkTokens<T>(
   warn: (token: LinkToken) => void = () => {},
 ): T {
   const walk = (v: unknown): unknown => {
-    if (typeof v === 'string')
-      return v.includes('{') || v.startsWith('/contact') ? fillLink(v, values, warn) : v;
+    if (typeof v === 'string') return v.includes('{') ? fillLink(v, values, warn) : v;
     if (Array.isArray(v)) {
       let changed = false;
       const out = v.map((x) => {
@@ -184,20 +151,4 @@ export function checkLinkBox(value: unknown, absoluteOnly = false): true | strin
 
 /** The sentence a link box's description ends with. */
 export const LINK_TOKEN_HINT =
-  'You can also type a link placeholder like {giving}, {connect} or {prayer}; the Site Guide lists them.';
-
-/**
- * The Church Trac form that takes the place of one of the site's own forms, or null to keep the
- * site's form (2026-10-24). Contact: the contact form, else the connection card. Prayer: the prayer
- * request form. Used by src/pages/contact.astro and src/components/church-blocks/FormBlock.astro.
- */
-export function churchTracFormFor(
-  place: 'contact' | 'prayer',
-  facts: {
-    contactFormUrl: string | null;
-    connectCardUrl: string | null;
-    prayerFormUrl: string | null;
-  },
-): string | null {
-  return place === 'contact' ? (facts.contactFormUrl ?? facts.connectCardUrl) : facts.prayerFormUrl;
-}
+  'You can also type a link placeholder like {giving} or {prayer}; the Site Guide lists them.';
