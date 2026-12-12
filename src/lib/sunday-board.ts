@@ -331,6 +331,8 @@ export interface DraftItem {
   problems: string[];
   /** A "publish at" time still ahead: it will publish itself. */
   scheduled: boolean;
+  /** The published copy's public address differs from the draft's: publish it from its own page so a redirect is filed. */
+  addressChanged: boolean;
   /** True for a draft that carries other, unrelated changes too (Church facts). */
   wide: boolean;
 }
@@ -373,7 +375,36 @@ export function draftNeeds(type: string, doc: Record<string, unknown>): string[]
   }
 }
 
-function itemOf<T extends BoardDoc>(v: Version<T>, name: string, now: Date): DraftItem | null {
+/** Maps a type and a document (with `slug.current`) to its public path, or null (pathForDoc in src/sanity/urls.ts). */
+export type PathFor = (type: string, doc: unknown) => string | null;
+
+/**
+ * Has the web address of an already-published document changed in its draft? Sanity's own Publish
+ * files a redirect for that (slugRedirect.tsx); a bulk publish cannot, so the board leaves it to the
+ * document's own page. Slugs here are plain strings, as the board reads them.
+ */
+export function addressChanged(
+  type: string,
+  published: BoardDoc | null,
+  draft: BoardDoc | null,
+  pathFor?: PathFor,
+): boolean {
+  if (!pathFor || !published || !draft) return false;
+  const wrap = (d: BoardDoc) => {
+    const slug = (d as { slug?: unknown }).slug;
+    return typeof slug === 'string' ? { ...d, slug: { current: slug } } : d;
+  };
+  const was = pathFor(type, wrap(published));
+  const now = pathFor(type, wrap(draft));
+  return !!was && !!now && was !== now;
+}
+
+function itemOf<T extends BoardDoc>(
+  v: Version<T>,
+  name: string,
+  now: Date,
+  pathFor?: PathFor,
+): DraftItem | null {
   if (!v.draft) return null;
   const type = v.draft._type;
   const needs = draftNeeds(type, v.draft as unknown as Record<string, unknown>);
@@ -384,6 +415,7 @@ function itemOf<T extends BoardDoc>(v: Version<T>, name: string, now: Date): Dra
     name,
     problems: needs,
     scheduled: isScheduled(v.draft, now),
+    addressChanged: addressChanged(type, v.published, v.draft, pathFor),
     wide: type === 'siteSettings',
   };
 }
@@ -419,7 +451,7 @@ export function currentSettings(settings: SettingsRead[]): SettingsRead | null {
   return versionsOf(settings)[0]?.current ?? null;
 }
 
-export function buildBoard(data: BoardData, now: Date): Board {
+export function buildBoard(data: BoardData, now: Date, pathFor?: PathFor): Board {
   const facts = resolveChurchFacts(currentSettings(data.settings));
   const sunday = thisSunday(facts, now);
   const today = churchClock(now).date;
@@ -454,11 +486,11 @@ export function buildBoard(data: BoardData, now: Date): Board {
   ];
 
   const drafts: DraftItem[] = [
-    ...sermons.map((v) => itemOf(v, nameOr(v.current.title, 'Untitled sermon'), now)),
-    ...bulletins.map((v) => itemOf(v, nameOr(v.current.title, 'Bulletin'), now)),
-    ...noticeVersions.map((v) => itemOf(v, nameOr(v.current.message, 'Notice'), now)),
-    ...week.versions.map((v) => itemOf(v, nameOr(v.current.title, 'Event'), now)),
-    ...versionsOf(data.settings).map((v) => itemOf(v, 'Church facts', now)),
+    ...sermons.map((v) => itemOf(v, nameOr(v.current.title, 'Untitled sermon'), now, pathFor)),
+    ...bulletins.map((v) => itemOf(v, nameOr(v.current.title, 'Bulletin'), now, pathFor)),
+    ...noticeVersions.map((v) => itemOf(v, nameOr(v.current.message, 'Notice'), now, pathFor)),
+    ...week.versions.map((v) => itemOf(v, nameOr(v.current.title, 'Event'), now, pathFor)),
+    ...versionsOf(data.settings).map((v) => itemOf(v, 'Church facts', now, pathFor)),
   ].filter((d): d is DraftItem => d !== null);
 
   return {

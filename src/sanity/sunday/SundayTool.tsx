@@ -33,6 +33,7 @@ import {
   StoneTag,
   ToolHead,
 } from '../kit/ui';
+import { pathForDoc } from '../urls';
 import type { StudioTarget } from '../../lib/studio-kit';
 import { addDays, churchClock } from '../../lib/church-calendar';
 import { monthDay } from '../../lib/church-facts';
@@ -109,7 +110,7 @@ async function readBoard(client: ReturnType<typeof useClient>, now: Date): Promi
     const id = youtubeId(v.videoUrl);
     if (id) usedVideos[id] = v._id.replace(/^drafts\./, '');
   }
-  return { board: buildBoard(data, now), data, usedVideos, now };
+  return { board: buildBoard(data, now, pathForDoc), data, usedVideos, now };
 }
 
 // ── Writing ─────────────────────────────────────────────────────────────────
@@ -450,7 +451,7 @@ function PublishBox({
   const [message, setMessage] = useState<{ tone: 'note' | 'careful'; text: string } | null>(null);
 
   const ready = useMemo(
-    () => drafts.filter((d) => d.problems.length === 0 && !d.scheduled),
+    () => drafts.filter((d) => d.problems.length === 0 && !d.scheduled && !d.addressChanged),
     [drafts],
   );
   const picked = ready.filter((d) => !off.has(d.id));
@@ -497,7 +498,7 @@ function PublishBox({
           </p>
           <ul className="sun__drafts">
             {drafts.map((d) => {
-              const blocked = d.problems.length > 0 || d.scheduled;
+              const blocked = d.problems.length > 0 || d.scheduled || d.addressChanged;
               const id = `sun-pub-${d.id}`;
               return (
                 <li key={d.id} className={blocked ? 'sun__draft sun__draft--off' : 'sun__draft'}>
@@ -531,7 +532,13 @@ function PublishBox({
                     {d.kind === d.name ? d.name : `${d.kind}: ${d.name}`}
                   </label>
                   {d.scheduled && <p>This one is set to publish itself, so it is left alone.</p>}
-                  {!d.scheduled && d.problems.length > 0 && (
+                  {d.addressChanged && !d.scheduled && (
+                    <p>
+                      Its web address changed: open it and publish there.{' '}
+                      <a {...linkTo({ doc: d.id, type: d.type })}>Open it</a>
+                    </p>
+                  )}
+                  {!d.scheduled && !d.addressChanged && d.problems.length > 0 && (
                     <p>
                       Needs {d.problems.join(', ')} first.{' '}
                       <a {...linkTo({ doc: d.id, type: d.type })}>Open it</a>

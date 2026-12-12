@@ -40,7 +40,7 @@ as preacher, or a Bulletin download dated that Sunday) and opens it.
 Lists the drafts behind the rows (sermon, bulletin, active notices, this week's events, and Church
 facts when it has a draft). A draft that still lacks something Sanity would require (`draftNeeds` in
 `sunday-board.ts`: title, date, web address, file...) is shown with what it needs and a link, and is
-not ticked. A draft with a future "Publish automatically at" is left to publish itself. Church facts
+not ticked. A draft whose public address differs from its published copy (`pathForDoc`) is not ticked either: Sanity's own Publish files a redirect for that (`slugRedirect.tsx`, whose helper is not exported), so the board says "Its web address changed: open it and publish there". A draft with a future "Publish automatically at" is left to publish itself. Church facts
 starts unticked because publishing it also publishes any other unrelated changes in it.
 
 Publishing is one Sanity transaction: each ticked draft is copied over its published id

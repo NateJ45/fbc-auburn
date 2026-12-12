@@ -9,6 +9,7 @@ import {
   versionsOf,
   type BoardData,
   type SermonRead,
+  addressChanged,
 } from './sunday-board.ts';
 
 // Friday 2026-12-11, 10 am church time (15:00 UTC): the coming Sunday is the 13th.
@@ -302,5 +303,29 @@ describe('draftNeeds', () => {
       ),
     );
     assert.deepEqual(draftNeeds('siteSettings', {}), []);
+  });
+});
+
+describe('addressChanged', () => {
+  const pathFor = (_t: string, d: unknown) => {
+    const slug = (d as { slug?: { current?: string } }).slug?.current;
+    return slug ? `/sermons/${slug}/` : null;
+  };
+  const doc = (id: string, slug: string | null) =>
+    ({ _id: id, _type: 'sermon', slug }) as SermonRead;
+  it('is true only when a published copy exists and its path differs', () => {
+    assert.equal(addressChanged('sermon', doc('x', 'a'), doc('drafts.x', 'b'), pathFor), true);
+    assert.equal(addressChanged('sermon', doc('x', 'a'), doc('drafts.x', 'a'), pathFor), false);
+    assert.equal(addressChanged('sermon', null, doc('drafts.x', 'b'), pathFor), false);
+    assert.equal(addressChanged('sermon', doc('x', 'a'), doc('drafts.x', null), pathFor), false);
+    assert.equal(addressChanged('sermon', doc('x', 'a'), doc('drafts.x', 'b')), false);
+  });
+  it('marks the draft item on the board', () => {
+    const b = buildBoard(
+      empty({ sermons: [sermon({ slug: 'old' }), sermon({ _id: 'drafts.s1', slug: 'new' })] }),
+      NOW,
+      pathFor,
+    );
+    assert.equal(b.drafts.find((d) => d.id === 's1')?.addressChanged, true);
   });
 });
