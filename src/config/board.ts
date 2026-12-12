@@ -35,14 +35,15 @@ const CONTACT = 'Clicks on the church email address or phone number.';
 
 export const boardConfig: BoardConfig = {
   siteName: site.name,
-  // LAUNCH DATE. The report is written to start on the day the website opens and Google
-  // Analytics begins counting (the church's own address; the workers.dev preview is never
-  // counted). If launch moves, correct firstMonth and since.all here and in studio-status
-  // `src/site-report-email.ts`. Search Console keeps its own earlier history once it is
-  // connected: give searchClicks and searchAppearances their own date then.
-  firstMonth: '2026-11',
+  // START DATE. The GA4 property was made on 2026-12-12, so Google has nothing before it. The
+  // tag fires only on the address in astro.config `site` (still workers.dev until the launch PR),
+  // and studio-status counts only firstauburn.org, so the Report reads zero until launch. On launch
+  // day correct firstMonth and since.all here, in events-map.test.ts and in studio-status
+  // `src/site-report-email.ts`. Search Console (sc-domain:firstauburn.org) keeps its own history:
+  // give searchClicks and searchAppearances their own date if they start earlier.
+  firstMonth: '2026-12',
   timeZone: 'America/New_York',
-  since: { all: '2026-11-25' },
+  since: { all: '2026-12-12' },
   gaps: [],
 
   overview: {
