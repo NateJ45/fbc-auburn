@@ -1,6 +1,7 @@
 // FBC Auburn only (not a canonical copy): the planner's step-by-step flow and the Next steps rows
-// (UX upgrade, PR C, 2026-12-06). Plan your visit draws the full planner (rows for the chosen
-// party, a summary, one hand-off button); Home draws the compact one; the hand-off link carries
+// (UX upgrade, PR C, 2026-12-06). The planner draws rows for the chosen party, a summary and one
+// hand-off button. Since 2026-12-12 no page carries it (Home and Plan your visit tell the morning
+// once, in This week and Walk in with us), so it is tested on the styleguide; the hand-off link carries
 // `?party=` to the RSVP section, which echoes it; and on a phone Next steps' rows hold their words
 // behind a disclosure. The height ceilings are the PR's targets, with a little room.
 import { test, expect } from './fixtures';
@@ -18,10 +19,10 @@ async function plannerHeight(page: import('@playwright/test').Page): Promise<num
 test.describe('planner steps', () => {
   test.use({ viewport: PHONE });
 
-  test('Plan your visit: chips filter the rows, the summary and the hand-off link follow', async ({
+  test('The planner: chips filter the rows, the summary and the hand-off link follow', async ({
     page,
   }) => {
-    await page.goto('/plan-your-visit/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/styleguide/sections/', { waitUntil: 'domcontentloaded' });
     await settle(page);
     const root = page.locator('[data-planner]');
     await expect(root.locator('[data-planner-chips]')).toBeVisible();
@@ -45,8 +46,8 @@ test.describe('planner steps', () => {
     await expect(coming).toHaveAttribute('href', '/plan-your-visit/?party=grownups,baby#coming');
   });
 
-  test('Plan your visit: a note opens behind a disclosure on a phone', async ({ page }) => {
-    await page.goto('/plan-your-visit/', { waitUntil: 'domcontentloaded' });
+  test('The planner: a note opens behind a disclosure on a phone', async ({ page }) => {
+    await page.goto('/styleguide/sections/', { waitUntil: 'domcontentloaded' });
     await settle(page);
     const more = page.locator('[data-planner] .planner__more').first();
     await expect(more.locator('p')).toBeHidden();
@@ -54,12 +55,21 @@ test.describe('planner steps', () => {
     await expect(more.locator('p')).toBeVisible();
   });
 
-  test('the planner stays short on a phone, and Home carries none', async ({ page }) => {
+  test('the planner stays short on a phone, and neither Home nor Plan your visit carries one', async ({
+    page,
+  }) => {
+    await page.goto('/styleguide/sections/', { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    expect(await plannerHeight(page)).toBeGreaterThan(0);
+    expect(await plannerHeight(page)).toBeLessThan(900);
+    // Plan your visit folded the planner into Walk in with us on 2026-12-12: one timeline, with
+    // Life Groups as an optional step.
     await page.goto('/plan-your-visit/', { waitUntil: 'domcontentloaded' });
     await settle(page);
-    expect(await plannerHeight(page)).toBeLessThan(900);
-    // Home lost its compact planner on 2026-12-12: the hero and the This week band already give
-    // Sunday's two times, so a third telling with boxes to tick was more than the morning needs.
+    await expect(page.locator('[data-planner]')).toHaveCount(0);
+    await expect(page.getByText('Life Groups, if you would like')).toBeVisible();
+    // Home lost its compact planner the same day: the hero and the This week band already give
+    // Sunday's two times.
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await settle(page);
     await expect(page.locator('[data-planner]')).toHaveCount(0);
