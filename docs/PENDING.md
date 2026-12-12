@@ -64,6 +64,28 @@ The Find your place cards have "Who it suits" and "When it meets" tick lists (`d
 chips"). No card is tagged in the dataset yet, so `/ministries/` shows no chip row. Once Jacob ticks a few cards and
 publishes, check the chips at 375 and 1280 on the live page (only the chips for tags in use appear).
 
+### 1zz. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
+
+Registered 2026-12-12 at Cloudflare Registrar on Nathan's account (billed to the church), so the zone was on
+Cloudflare from the start and no records moved. `scripts/cutover.mjs --write` attached the Worker to
+`firstauburn.org` and `www.firstauburn.org` as custom domains; the API token cannot write rulesets, so the www to
+apex 301 is a dashboard redirect rule (Rules, Redirect Rules, "Redirect from WWW to root"), and the four TLS settings
+(Always Use HTTPS, minimum TLS 1.2, SSL strict, Automatic HTTPS Rewrites) were set through the API. Sanity CORS
+allows `https://firstauburn.org` with credentials, and the Studio's page links now follow the address it is opened on
+(`src/sanity/urls.ts`).
+
+**Nathan decided 2026-12-12: review mode until Pastor Jacob signs off.** So `src/data/site.ts` still names the
+workers.dev address: the client notes and "Photo needed" boxes still draw (on both addresses, since they are decided at
+build time), canonicals point at workers.dev, and `public/_headers` sends `X-Robots-Tag: noindex` on the domain.
+
+**Launch, in one PR:** `_domain` in `src/data/site.ts`, `site` in `astro.config.mjs`, `domain` in
+`brand/brand.config.json` and the print footer line in `globals.css` all become `firstauburn.org`;
+`CLIENT_NOTES_ON` goes false (`client-notes.test.ts` fails until it does); delete the two firstauburn.org noindex
+rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
+to `https://firstauburn.org` (uptime and live-watch). After it: Search Console (1z), Cloudflare Web Analytics (1l),
+the Church Trac Embed Domain (1x), pastor@ mail once Jacob names the inbox, `includeSubDomains` on HSTS (no other
+subdomains exist), and remake any QR codes or print made before launch.
+
 ### 1zt. Finished copy: the pastor approves it, and answers the last asks (opened 2026-11-09, rewritten 2026-11-19)
 
 `scripts/content/finished-copy.mjs` (2026-11-19) replaced every `[Placeholder: ...]` draft with
