@@ -57,6 +57,16 @@ import { SearchIcon } from '@sanity/icons/Search';
 import { UsersIcon } from '@sanity/icons/Users';
 import { useStudioLink } from '../kit/shared';
 import { todayLine } from '../../lib/studio-home';
+import { deskTypeIcon } from './deskIcons';
+import { shortLabel } from '../../lib/church-facts';
+import {
+  useComingSunday,
+  useDocTitle,
+  useDraftCount,
+  useNewMessages,
+  useRecentDocs,
+  type RecentDoc,
+} from './shellData';
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 
@@ -109,6 +119,22 @@ export const SHELL_ICONS: Record<string, ComponentType> = {
   vision: CodeIcon,
 };
 
+/** One line on what each tool is for: the hover hint in the rail (safe to edit). */
+export const SHELL_HINTS: Record<string, string> = {
+  home: 'What needs doing this week, and what is coming up',
+  'quick-update': 'Change a time, add a notice or post a photo in a minute',
+  structure: 'Every page, sermon, post and list on the website',
+  presentation: 'Edit while you look at the real page',
+  media: 'Every photo and file you have uploaded',
+  graphics: 'Make a share graphic or slide in the church colors',
+  messages: 'What people sent through the website forms',
+  rsvps: 'Who is coming to each event',
+  checkup: 'Things on the website that need a look',
+  report: 'How many people visited, and what they read',
+  people: 'Who can sign in, and what each person can do',
+  'site-guide': 'How to do things, step by step',
+};
+
 /**
  * Tools the rail never lists. 'schedules' is Sanity's Scheduled Publishing screen, which
  * only says it is not enabled (the site schedules with its own field; sanity.config.ts).
@@ -159,9 +185,14 @@ function useWhere() {
       : window.location.hash.startsWith('#/')
         ? window.location.hash.slice(1)
         : window.location.pathname;
+  // The open document is the last ';' step of a Content address ("sermons;abc123,view=preview").
+  const steps = /\/structure\/([^/]+)/.exec(decodeURIComponent(path))?.[1].split(';') ?? [];
+  const last =
+    steps.length > 1 ? steps[steps.length - 1].split(',')[0].replace(/^__edit__/, '') : '';
   return {
     tool: state?.tool,
     pane: /\/structure\/([^/;,]+)/.exec(path)?.[1],
+    doc: last || undefined,
   };
 }
 
@@ -193,8 +224,16 @@ function NavItem({
   Icon,
   sub,
   external,
+  hint,
+  badge,
+  trail,
   children,
 }: {
+  hint?: string;
+  /** A count beside the label; 0 or null draws nothing. */
+  badge?: { count: number | null; label: string; tone?: 'alert' | 'quiet' };
+  /** Small text at the right edge (a time, for Recently edited). */
+  trail?: string;
   href: string;
   onClick?: (e: MouseEvent) => void;
   current?: boolean;
@@ -209,6 +248,7 @@ function NavItem({
       onClick={onClick}
       className={sub ? 'ash-item ash-item--sub' : 'ash-item'}
       aria-current={current ? 'page' : undefined}
+      title={hint}
       {...(external ? { target: '_blank', rel: 'noopener' } : {})}
     >
       {Icon ? (
@@ -217,6 +257,20 @@ function NavItem({
         </span>
       ) : null}
       <span className="ash-item__label">{children}</span>
+      {badge && badge.count ? (
+        <span
+          className={`ash-badge ash-badge--${badge.tone ?? 'quiet'}`}
+          aria-label={`${badge.count} ${badge.label}`}
+          title={`${badge.count} ${badge.label}`}
+        >
+          {badge.count > 99 ? '99+' : badge.count}
+        </span>
+      ) : null}
+      {trail ? (
+        <span className="ash-item__time" aria-hidden>
+          {trail}
+        </span>
+      ) : null}
       {external ? (
         <span className="ash-item__trail" aria-hidden>
           <LaunchIcon />
@@ -237,6 +291,19 @@ function ToolList({
 }) {
   const linkTo = useStudioLink();
   const where = useWhere();
+  const drafts = useDraftCount();
+  const newMessages = useNewMessages(tools.some((t) => t.name === 'messages'));
+  const badges: Record<string, NonNullable<Parameters<typeof NavItem>[0]['badge']>> = {
+    structure: {
+      count: drafts,
+      label: drafts === 1 ? 'change not published yet' : 'changes not published yet',
+    },
+    messages: {
+      count: newMessages,
+      label: newMessages === 1 ? 'new message' : 'new messages',
+      tone: 'alert',
+    },
+  };
   const go = (link: ReturnType<typeof linkTo>) => (e: MouseEvent) => {
     link.onClick(e);
     onNavigate?.();
@@ -257,6 +324,8 @@ function ToolList({
                   onClick={go(link)}
                   current={where.tool === tool.name && !(isContent && where.pane)}
                   Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
+                  hint={SHELL_HINTS[tool.name]}
+                  badge={badges[tool.name]}
                 >
                   {tool.title}
                 </NavItem>
@@ -283,7 +352,13 @@ function ToolList({
           })}
         </div>
       ))}
-      {variant === 'drawer' ? <FootLinks tools={tools} onNavigate={onNavigate} /> : null}
+      {tools.some((t) => t.name === 'structure') ? <RecentGroup onNavigate={onNavigate} /> : null}
+      {variant === 'drawer' ? (
+        <>
+          <FootLinks tools={tools} onNavigate={onNavigate} />
+          <SundayCard />
+        </>
+      ) : null}
     </nav>
   );
 }
@@ -307,14 +382,92 @@ function FootLinks({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => vo
             }}
             current={where.tool === tool.name}
             Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
+            hint={SHELL_HINTS[tool.name]}
           >
             {tool.title}
           </NavItem>
         );
       })}
-      <NavItem href={siteHome()} external Icon={EarthGlobeIcon}>
+      <NavItem
+        href={siteHome()}
+        external
+        Icon={EarthGlobeIcon}
+        hint="Open the live website in a new tab"
+      >
         View the website
       </NavItem>
+    </div>
+  );
+}
+
+/** "3m", "2h", "5d": short enough for the edge of a rail row. */
+function shortAgo(iso: string, now = Date.now()): string {
+  const mins = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+  if (mins < 1) return 'now';
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days}d`;
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+/** The last few documents changed, one tap from anywhere. */
+function RecentGroup({ onNavigate }: { onNavigate?: () => void }) {
+  const linkTo = useStudioLink();
+  const recent = useRecentDocs(4);
+  if (recent.length === 0) return null;
+  const hint = (d: RecentDoc) =>
+    `${d.name}, changed ${new Date(d.updatedAt).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${d.draft ? ' (not published yet)' : ''}`;
+  return (
+    <div className="ash-group ash-group--recent">
+      <div className="ash-group__title">Recently edited</div>
+      {recent.map((d) => {
+        const link = linkTo({ doc: d.id, type: d.type });
+        const Icon = deskTypeIcon(d.type) as ComponentType;
+        return (
+          <NavItem
+            key={d.id}
+            href={link.href}
+            onClick={(e) => {
+              link.onClick(e);
+              onNavigate?.();
+            }}
+            Icon={Icon}
+            hint={hint(d)}
+            trail={shortAgo(d.updatedAt)}
+          >
+            {d.name}
+            {d.draft ? <span className="ash-item__draft"> · draft</span> : null}
+          </NavItem>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The coming Sunday from Church facts, with any change for that date made. */
+function SundayCard() {
+  const sunday = useComingSunday();
+  if (!sunday) return null;
+  const times = sunday.services.map((s) => `${shortLabel(s.label)} ${s.timeLabel}`);
+  return (
+    <div className={sunday.changed ? 'ash-sunday ash-sunday--changed' : 'ash-sunday'}>
+      <span className="ash-sunday__label">
+        {sunday.isToday ? 'Today' : 'This Sunday'}
+        {sunday.changed ? <span className="ash-sunday__flag">Changed</span> : null}
+      </span>
+      <span className="ash-sunday__date">{sunday.dateLabel.replace(/^Sunday, /, '')}</span>
+      {times.length ? (
+        <ul className="ash-sunday__times">
+          {times.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      ) : (
+        <span className="ash-sunday__note">No gatherings that day</span>
+      )}
+      {sunday.change ? <span className="ash-sunday__note">{sunday.change}</span> : null}
     </div>
   );
 }
@@ -327,7 +480,6 @@ function Rail() {
   const { tools } = useWorkspace();
   const linkTo = useStudioLink();
   const home = linkTo({ tool: 'home' });
-  const today = useToday();
 
   return (
     <aside className="ash-rail" aria-label="Studio menu">
@@ -345,10 +497,7 @@ function Rail() {
       </div>
       <div className="ash-rail__foot">
         <FootLinks tools={tools} />
-        <div className="ash-today">
-          <span className="ash-today__label">Today</span>
-          <span className="ash-today__date">{today}</span>
-        </div>
+        <SundayCard />
       </div>
     </aside>
   );
@@ -376,11 +525,23 @@ function openSanitySearch() {
 function BarLead() {
   const title = useScreenTitle();
   const today = useToday();
+  const where = useWhere();
+  const docTitle = useDocTitle(where.tool === 'structure' ? where.doc : undefined);
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   return (
     <div className="ash-bar__lead">
       <div className="ash-bar__where">
-        <span className="ash-bar__title">{title}</span>
+        <span className="ash-bar__title">
+          {title}
+          {docTitle ? (
+            <>
+              <span className="ash-bar__sep" aria-hidden>
+                /
+              </span>
+              <span className="ash-bar__doc">{docTitle}</span>
+            </>
+          ) : null}
+        </span>
         <span className="ash-bar__date">{today}</span>
       </div>
       <button type="button" className="ash-search" onClick={openSanitySearch}>
