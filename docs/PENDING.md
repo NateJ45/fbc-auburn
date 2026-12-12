@@ -75,6 +75,18 @@ The Find your place cards have "Who it suits" and "When it meets" tick lists (`d
 chips"). No card is tagged in the dataset yet, so `/ministries/` shows no chip row. Once Jacob ticks a few cards and
 publishes, check the chips at 375 and 1280 on the live page (only the chips for tags in use appear).
 
+### 1zz3. Content-led design pass: pick a direction, then build it (opened 2026-12-12)
+
+Pastor Jacob's answers filled About, What we believe, Plan your visit and Ministries with real
+words, and the layout still treats them as short placeholder copy (half-width text slabs, nine
+identical belief columns, dates buried in prose, body text under 18px). The audit, the Mobbin and
+Details references and three mockup directions (A the printed page, B the wall, C the scrapbook)
+are in `docs/design-directions/2026-12-12-content-led/` (`index.html` is the chooser). Waiting on
+Nathan's pick. After the pick: record the decision in that README, then build it into the real
+blocks (rich text label column, a pull quote, a dated timeline block for the history, beliefs as
+rows, the gospel band, header dropdown panels, 18px body), page by page, each with its styleguide
+fixture and thumbnail.
+
 ### 1zz2. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
 
 Registered 2026-12-12 at Cloudflare Registrar on Nathan's account (billed to the church), so the zone was on

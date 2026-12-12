@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A, The printed page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;--brown:#33170E;--bd:#2B130B;--bm:#6B3A26;--bl:#E3BFA6;--brick:#8E3519;--brickd:#702913;--ground:#FBF6EF;--soft:#F1E8DE;--line:#E4D6C8;--mute:#6B5246;--white:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--bd);font:18px/1.6 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif,blockquote,dt,.num,.yr,.L{font-variant-numeric:lining-nums}
+h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0 0 1em}p:last-child{margin-bottom:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font:600 17px/1 "Familjen Grotesk",sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background-color .2s,color .2s}
+.b-red{background:var(--brick);color:#fff}.b-red:hover{background:var(--brickd)}
+.b-line{border-color:var(--brown);color:var(--brown);background:transparent}.b-line:hover{background:var(--soft)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:3px;border-radius:4px}
+.mk{width:30px;height:18px;fill:var(--brick);flex:none}
+.rv-on .rv{opacity:0;translate:0 18px;transition:opacity .7s ease,translate .7s ease}
+.rv-on .rv.in{opacity:1;translate:none}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* header */
+.page{position:relative}
+.top{position:sticky;top:0;z-index:30;background:rgba(251,246,239,.97);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:84px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
+.logo img{width:44px;height:44px}
+.logo small{display:block;font-size:14px;color:var(--mute);line-height:1.2}
+.logo b{display:block;font:400 24px/1.05 "Young Serif",serif}
+.nav{display:flex;gap:2px}
+.dd{position:relative}
+.dd>button{display:inline-flex;align-items:center;gap:7px;background:none;border:0;font:500 16px "Familjen Grotesk",sans-serif;color:var(--bd);padding:12px 12px;cursor:pointer;border-radius:6px}
+.dd>button svg{width:10px;height:6px;transition:transform .2s}
+.dd:hover>button,.dd:focus-within>button{color:var(--brick)}
+.dd:hover>button svg,.dd:focus-within>button svg{transform:rotate(180deg)}
+.dd:nth-last-child(-n+2) .panel{left:auto;right:-16px}
+.dd .panel{position:absolute;left:-16px;top:calc(100% + 10px);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s,transform .16s,visibility .16s}
+.dd .panel:before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.dd:hover .panel,.dd:focus-within .panel{opacity:1;visibility:visible;transform:none}
+.acts{display:flex;gap:10px}
+.menu-btn{display:none;background:none;border:1.5px solid var(--brown);border-radius:10px;min-height:44px;padding:0 16px;font:600 16px "Familjen Grotesk",sans-serif;color:var(--brown);cursor:pointer}
+/* the panel: an index of ruled rows beside a printed This Sunday card */
+.panel{width:min(680px,92vw);background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px rgba(43,19,11,.10);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0}
+.panel ol{list-style:none;margin:0;padding:12px 24px 16px}
+.panel li a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.panel li:last-child a{border-bottom:0}
+.panel li a span{font-size:15px;color:var(--mute);grid-column:1;font-variant-numeric:tabular-nums;padding-top:2px}
+.panel li a b{font-weight:600;font-size:18px;line-height:1.3}
+.panel li a i{font-style:normal;font-size:15px;color:var(--mute);grid-column:2;line-height:1.4}
+.panel li a:hover b{color:var(--brick);text-decoration:underline;text-underline-offset:4px}
+.panel .feat{background:var(--soft);padding:24px 26px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.panel .feat .k{font-size:15px;font-weight:600;color:var(--brick)}
+.panel .feat dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline}
+.panel .feat dt{font:400 28px/1 "Young Serif",serif;color:var(--brown)}
+.panel .feat dd{margin:0;font-size:16px}
+.panel .feat p{font-size:15px;color:var(--mute);margin:6px 0 0;line-height:1.45}
+.panel .feat a{font-weight:600;color:var(--brick);font-size:16px;margin-top:auto;text-decoration:none}
+.panel .feat a:hover{text-decoration:underline;text-underline-offset:4px}
+.specimen{border-bottom:1px solid var(--line);background:repeating-linear-gradient(135deg,rgba(228,214,200,.35) 0 1px,transparent 1px 9px)}
+.specimen .wrap{padding-top:18px;padding-bottom:28px}
+.specimen .note{font-size:15px;color:var(--mute);margin-bottom:12px}
+.specimen .panel{position:static;margin-left:clamp(0px,30vw,420px)}
+.sheet{border-bottom:1px solid var(--line);background:var(--ground);padding:8px 0 24px}
+.sheet h3{font:600 15px "Familjen Grotesk",sans-serif;color:var(--brick);margin:18px 0 4px}
+.sheet a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:18px}
+.sheet .btn{margin-top:20px;width:100%}
+@media(max-width:1060px){.nav{display:none}.menu-btn{display:inline-flex;align-items:center}.acts .btn.b-line{display:none}.specimen{display:none}}
+@media(max-width:520px){.top .wrap{height:72px;gap:12px}.logo img{width:38px;height:38px}.logo b{font-size:24px}.logo small{font-size:13px}.acts .b-red{display:none}}
+
+/* page head */
+.ph{padding:clamp(56px,8vw,112px) 0 0}
+.ph .eb{font-size:16px;font-weight:600;color:var(--brick);display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.ph .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
+.ph h1{font-size:clamp(60px,10vw,144px);line-height:.95;letter-spacing:-.02em;color:var(--brown)}
+.ph .lede{font-size:clamp(19px,1.7vw,22px);line-height:1.5;color:var(--mute);max-width:36ch;padding-bottom:12px}
+.toc{margin-top:clamp(40px,5vw,64px);border-top:1px solid var(--brown);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 28px;padding:14px 0;list-style:none;margin-bottom:0;padding-left:0}
+.toc a{text-decoration:none;font-size:16px;display:inline-flex;gap:8px}
+.toc a span{color:var(--mute);font-variant-numeric:tabular-nums}
+.toc a:hover{color:var(--brick)}
+
+/* the label column: label left, text in the middle at 66ch, a margin note right */
+.row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,62ch) minmax(150px,1fr);gap:clamp(24px,4vw,64px);padding:clamp(40px,5vw,64px) 0;border-top:1px solid var(--line)}
+.row.first{border-top:0}
+.row.pic{grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,420px)}
+.row.pic .body p{max-width:62ch}
+.lab{display:flex;flex-direction:column;gap:14px}
+.lab .n{font-size:15px;color:var(--mute);display:flex;align-items:center;gap:10px}
+.lab h2{font-size:clamp(30px,3vw,40px);color:var(--brown)}
+.side{font-size:15px;color:var(--mute);line-height:1.5;border-left:1px solid var(--line);padding-left:16px;align-self:start}
+.side b{display:block;color:var(--bd);font-weight:600}
+.side + .side{margin-top:18px}
+.body p{max-width:66ch}
+.sec{padding:clamp(24px,3vw,40px) 0}
+.sec.big{padding:clamp(72px,9vw,136px) 0}
+
+/* pull quote */
+.pq{position:relative;padding:clamp(56px,7vw,104px) 0;border-top:1px solid var(--brown);border-bottom:1px solid var(--brown)}
+.pq blockquote{margin:0;font:400 clamp(36px,5.6vw,80px)/1.06 "Young Serif",serif;color:var(--brown);letter-spacing:-.015em;max-width:18ch;text-indent:-.42em}
+.pq blockquote:before{content:"“";color:var(--brick)}
+.pq blockquote:after{content:"”";color:var(--brick)}
+.pq .after{display:grid;grid-template-columns:minmax(0,280px) minmax(0,62ch);gap:clamp(24px,4vw,64px);margin-top:clamp(28px,3vw,44px)}
+.pq .after p{font-size:20px;color:var(--mute)}
+.pq cite{font-style:normal;font-size:16px;font-weight:600;color:var(--brick)}
+
+/* ask around: a four-column index */
+.idx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:8px}
+.idx div{padding:22px 22px 6px 0}
+.idx div+div{padding-left:22px;border-left:1px solid var(--line)}
+.idx h3{font-size:24px;color:var(--brown);line-height:1.15;margin-bottom:8px}
+.idx p{font-size:16px;color:var(--mute);line-height:1.45}
+.kick{font-size:18px;color:var(--mute);margin:clamp(40px,5vw,64px) 0 14px}
+
+/* year as a printed table */
+.tbl{border-top:1px solid var(--brown)}
+.tbl div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.tbl h3{font-size:28px;color:var(--brown)}
+
+/* history ledger */
+.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--brown)}
+.ledger li{display:grid;grid-template-columns:minmax(0,280px) minmax(0,62ch) minmax(150px,1fr);gap:clamp(24px,4vw,64px);padding:clamp(22px,2.6vw,34px) 0;border-bottom:1px solid var(--line);align-items:start}
+.ledger .yr{font:400 clamp(64px,8.4vw,120px)/.86 "Young Serif",serif;color:var(--brick);letter-spacing:-.03em;font-variant-numeric:lining-nums}
+.ledger h3{font-size:clamp(24px,2.2vw,30px);color:var(--brown);margin:4px 0 10px}
+.ledger p{color:var(--bd)}
+.psalm{text-align:center;padding:clamp(64px,8vw,120px) 0 clamp(24px,3vw,40px)}
+.psalm blockquote{text-wrap:balance;margin:0 auto;font:400 clamp(34px,4.8vw,68px)/1.1 "Young Serif",serif;color:var(--brown);max-width:20ch}
+.psalm cite{display:block;margin-top:22px;font-style:normal;font-weight:600;color:var(--brick);font-size:17px}
+.psalm .mk{margin:0 auto 26px;display:block}
+
+/* plate photo */
+.plate{margin:0}
+.plate .img{position:relative;overflow:hidden;border-radius:4px;background:var(--soft)}
+.plate img{width:100%;height:100%;object-fit:cover}
+.plate figcaption{display:flex;gap:14px;font-size:15px;color:var(--mute);padding-top:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.plate figcaption b{color:var(--bd);font-weight:600}
+.wide .img{aspect-ratio:21/9}
+.wide img{object-position:50% 62%}
+
+/* dark band */
+.dark{background:var(--brown);color:#F6E8DC}
+.dark .row{border-top-color:rgba(227,191,166,.25)}
+.dark .lab h2{color:#fff}
+.dark .lab .n{color:var(--bl)}
+.dark .mk{fill:var(--bl)}
+.dark .lead{font:400 clamp(28px,3vw,40px)/1.18 "Young Serif",serif;color:var(--bl);margin-bottom:28px;max-width:20ch}
+.dark.sec.big{padding-bottom:clamp(40px,5vw,72px)}
+.dark .side{color:#E9D6C7;border-left-color:rgba(227,191,166,.3)}
+.dark .side b{color:#fff}
+.dark a{color:#fff}
+
+/* close */
+.close{padding:clamp(80px,10vw,152px) 0;border-top:1px solid var(--brown)}
+.close .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+.close h2{font-size:clamp(56px,9vw,128px);line-height:.95;color:var(--brown);letter-spacing:-.02em}
+.close p{font-size:21px;color:var(--mute);margin-bottom:24px}
+
+/* gospel band */
+.gospel{background:var(--brown);color:#F6E8DC;padding:clamp(80px,10vw,152px) 0}
+.gospel .k{font-size:16px;font-weight:600;color:var(--bl);display:flex;gap:12px;align-items:center;margin-bottom:clamp(36px,4vw,56px)}
+.gospel .mk{fill:var(--bl)}
+.gospel .g{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.gospel .lines{max-width:32ch;font:400 clamp(28px,3vw,42px)/1.22 "Young Serif",serif;color:#fff}
+.gospel .lines p{margin:0 0 .7em}
+.gospel .lines .hi{color:var(--bl);font-size:1.18em;line-height:1.1}
+.gospel .end{font-size:clamp(20px,1.8vw,24px);color:#F1DCCD;margin-top:-6px}
+.abc{margin-top:clamp(56px,7vw,96px);border-top:1px solid rgba(227,191,166,.35)}
+.abc .intro{font-size:18px;color:#E9D6C7;padding:18px 0}
+.abc ol{list-style:none;margin:0;padding:0}
+.abc li{display:grid;grid-template-columns:80px minmax(0,240px) minmax(0,1fr);gap:20px 32px;align-items:baseline;padding:22px 0;border-top:1px solid rgba(227,191,166,.2)}
+.abc .L{font:400 64px/.9 "Young Serif",serif;color:var(--bl)}
+.abc h3{font-size:32px;color:#fff}
+.abc p{margin:0;font-size:18px;color:#F6E8DC;max-width:56ch}
+.abc p span{display:block;color:var(--bl);font-size:16px;font-weight:600;margin-top:4px}
+.abc .tell{display:inline-block;margin-top:24px;font-weight:600;color:#fff;text-underline-offset:5px}
+
+/* beliefs: ruled rows that open in place */
+.bel{border-top:1px solid var(--brown)}
+.bel details{border-bottom:1px solid var(--line)}
+.bel summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) 28px;gap:6px 20px;padding:24px 0;align-items:start}
+.bel summary::-webkit-details-marker{display:none}
+.bel .num{font:400 28px/1.1 "Young Serif",serif;color:var(--brick);font-variant-numeric:tabular-nums}
+.bel h3{font-size:clamp(26px,2.4vw,32px);color:var(--brown);line-height:1.1}
+.bel .first{grid-column:2;font-size:18px;color:var(--mute);max-width:62ch}
+.bel .pm{grid-row:1;grid-column:3;width:28px;height:28px;border:1.5px solid var(--line);border-radius:50%;position:relative;margin-top:4px}
+.bel .pm:before,.bel .pm:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--brown);transform:translate(-50%,-50%)}
+.bel .pm:after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .2s}
+.bel details[open] .pm:after{transform:translate(-50%,-50%)}
+.bel summary:hover h3{color:var(--brick)}
+.bel .rest{padding:0 48px 28px 84px;max-width:calc(62ch + 84px)}
+.bel .rest .v{display:inline-flex;gap:10px;align-items:center;font-weight:600;color:var(--brick);font-size:17px}
+.bel .rest a{color:var(--brick);font-weight:600;margin-left:16px}
+
+/* faq printed */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);border-top:1px solid var(--brown)}
+.qa div{padding:24px 0;border-bottom:1px solid var(--line)}
+.qa h3{font-size:24px;color:var(--brown);margin-bottom:10px;line-height:1.2}
+.qa p{font-size:17px;color:var(--bd);line-height:1.55}
+
+/* convictions */
+.conv{list-style:none;margin:0;padding:0;columns:2;column-gap:clamp(24px,4vw,56px);border-top:1px solid var(--brown);counter-reset:c}
+.conv li{break-inside:avoid;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:18px 0;border-bottom:1px solid var(--line);counter-increment:c}
+.conv li:before{content:counter(c);font:400 28px/1 "Young Serif",serif;color:var(--brick);grid-row:span 2}
+.conv b{font-weight:600;font-size:19px;line-height:1.3}
+.conv span{font-size:17px;color:var(--mute);line-height:1.5}
+.motto{padding:clamp(64px,8vw,120px) 0;border-top:1px solid var(--brown);border-bottom:1px solid var(--brown)}
+.motto p{margin:0;font:400 clamp(44px,7.6vw,112px)/1.02 "Young Serif",serif;color:var(--brown);letter-spacing:-.02em}
+.motto p:nth-child(2){padding-left:clamp(0px,8vw,120px)}
+.motto p:nth-child(3){padding-left:clamp(0px,16vw,240px);color:var(--brick)}
+
+/* footer: a colophon that closes on the address, set large */
+footer{background:var(--soft);border-top:1px solid var(--line);padding-top:clamp(48px,6vw,80px)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:28px}
+.fgrid h3{font:600 15px "Familjen Grotesk",sans-serif;color:var(--brick);margin-bottom:12px}
+.fgrid ul{list-style:none;margin:0;padding:0}
+.fgrid li{font-size:16px;padding:4px 0}
+.fgrid li a{text-decoration:none}.fgrid li a:hover{color:var(--brick);text-decoration:underline}
+.fgrid .t b{font:400 24px/1 "Young Serif",serif;color:var(--brown);margin-right:8px}
+.fmark{display:flex;gap:14px;align-items:flex-start}
+.fmark img{width:56px;height:56px}
+.fmark p{font-size:16px;color:var(--mute);max-width:26ch}
+.addr{margin-top:clamp(48px,6vw,88px);border-top:1px solid var(--brown);padding:clamp(20px,2.4vw,32px) 0 clamp(16px,2vw,28px)}
+.addr p{margin:0;font:400 clamp(30px,6.7vw,96px)/1 "Young Serif",serif;color:var(--brown);letter-spacing:-.025em}
+.addr span{display:block;font-size:17px;color:var(--mute);margin-top:14px}
+.bar{border-top:1px solid var(--line);font-size:14px;color:var(--mute);padding:16px 0 22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* page divider */
+.divider{background:var(--bd);color:#F6E8DC;padding:40px 0;text-align:center;font-size:16px}
+.divider b{display:block;font:400 32px/1.1 "Young Serif",serif;color:#fff;margin-top:6px}
+
+@media(max-width:760px){.gospel .g{grid-template-columns:minmax(0,1fr)}.gospel .k{margin-bottom:28px}}
+@media(max-width:1060px){
+  .row.pic{grid-template-columns:minmax(0,240px) minmax(0,1fr)}
+  .row,.ledger li{grid-template-columns:minmax(0,240px) minmax(0,1fr)}
+  .row>.side,.ledger li>.sp{grid-column:2}
+  .pq .after{grid-template-columns:minmax(0,1fr)}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid .fmark{grid-column:1/-1}
+  .idx{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .idx div:nth-child(3){padding-left:0;border-left:0}
+  .idx div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(max-width:760px){
+  .ph .grid,.close .grid{grid-template-columns:minmax(0,1fr)}
+  .row,.row.pic,.ledger li{grid-template-columns:minmax(0,1fr);gap:16px}
+  .row>.side,.ledger li>.sp{grid-column:1}
+  .ledger li{gap:6px}
+  .ledger .yr{font-size:68px}
+  .tbl div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .idx{grid-template-columns:minmax(0,1fr)}
+  .idx div,.idx div+div{padding:18px 0;border-left:0;border-top:1px solid var(--line)}
+  .idx div:first-child{border-top:0}
+  .abc li{grid-template-columns:56px minmax(0,1fr);gap:6px 16px}
+  .abc .L{font-size:52px;grid-row:span 2}
+  .abc h3{font-size:28px}
+  .bel summary{grid-template-columns:44px minmax(0,1fr) 28px;gap:6px 12px;padding:20px 0}
+  .bel .first{grid-column:1/-1;font-size:17px}
+  .bel .rest{padding:0 0 24px}
+  .qa{grid-template-columns:minmax(0,1fr)}
+  .conv{columns:1}
+  .motto p:nth-child(n){padding-left:0}
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+  .wide .img{aspect-ratio:4/3}
+  .toc{gap:2px 18px}
+}
+
+</style>
+</head>
+<body>
+<div class="page" id="about">
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="../../../src/assets/brand/fbc-auburn-icon-full-color.svg" alt=""><span><small>First Baptist Church</small><b>of Auburn</b></span></a>
+    <nav class="nav" aria-label="Main">
+      <div class="dd"><button type="button" aria-haspopup="true">New here<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="New here">
+  <ol><li><a href="#"><span>01</span><b>Plan your visit</b><i>Times, parking and what a Sunday looks like</i></a></li><li><a href="#"><span>02</span><b>About</b><i>Who we are and how we began in 1957</i></a></li><li><a href="#"><span>03</span><b>What we believe</b><i>The gospel first, then our convictions</i></a></li><li><a href="#"><span>04</span><b>Leadership</b><i>Who leads and serves here</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div><div class="dd"><button type="button" aria-haspopup="true">Get involved<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="Get involved">
+  <ol><li><a href="#"><span>01</span><b>Ministries</b><i>Life Groups, kids and Wednesday nights</i></a></li><li><a href="#"><span>02</span><b>Next steps</b><i>Baptism, membership and serving</i></a></li><li><a href="#"><span>03</span><b>News and notes</b><i>What is coming up this month</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div><div class="dd"><button type="button" aria-haspopup="true">This week<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="This week">
+  <ol><li><a href="#"><span>01</span><b>Sermons</b><i>Recent messages from Pastor Jacob</i></a></li><li><a href="#"><span>02</span><b>Events</b><i>Dinners, programs and giveaways</i></a></li><li><a href="#"><span>03</span><b>Bulletin</b><i>This Sunday, in print</i></a></li><li><a href="#"><span>04</span><b>Give</b><i>Support the work, online or in person</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div><div class="dd"><button type="button" aria-haspopup="true">Reach us<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="Reach us">
+  <ol><li><a href="#"><span>01</span><b>Contact</b><i>Phone, email and directions</i></a></li><li><a href="#"><span>02</span><b>Need the pastor?</b><i>Talk with Pastor Jacob this week</i></a></li><li><a href="#"><span>03</span><b>Prayer requests</b><i>Tell us how we can pray for you</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div>
+    </nav>
+    <div class="acts"><a class="btn b-line" href="#">Give</a><a class="btn b-red" href="#">Plan your visit</a></div>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="sheet-a1">Menu</button>
+  </div>
+</header>
+<div class="sheet" id="sheet-a1" hidden><div class="wrap">
+  <h3>New here</h3><a href="#">Plan your visit</a><a href="#">About</a><a href="#">What we believe</a><a href="#">Leadership</a><h3>Get involved</h3><a href="#">Ministries</a><a href="#">Next steps</a><a href="#">News and notes</a><h3>This week</h3><a href="#">Sermons</a><a href="#">Events</a><a href="#">Bulletin</a><a href="#">Give</a><h3>Reach us</h3><a href="#">Contact</a><a href="#">Need the pastor?</a><a href="#">Prayer requests</a>
+  <a class="btn b-red" href="#">Plan your visit</a>
+</div></div>
+<div class="specimen" aria-hidden="true"><div class="wrap"><p class="note">Specimen: the New here menu as it opens on hover or keyboard focus.</p><div class="panel" role="group" aria-label="New here">
+  <ol><li><a href="#"><span>01</span><b>Plan your visit</b><i>Times, parking and what a Sunday looks like</i></a></li><li><a href="#"><span>02</span><b>About</b><i>Who we are and how we began in 1957</i></a></li><li><a href="#"><span>03</span><b>What we believe</b><i>The gospel first, then our convictions</i></a></li><li><a href="#"><span>04</span><b>Leadership</b><i>Who leads and serves here</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div></div>
+<main>
+  <section class="ph"><div class="wrap">
+    <p class="eb"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>Our church</p>
+    <div class="grid"><h1>About us</h1><p class="lede">A Southern Baptist church in the hamlet of Auburn, Ross Township, since 1959, serving Millville, Ross and Hamilton.</p></div>
+    <ul class="toc"><li><a href="#"><span>1</span>Who we are</a></li><li><a href="#"><span>2</span>A year with us</a></li><li><a href="#"><span>3</span>Our history</a></li><li><a href="#"><span>4</span>A Sunday here</a></li><li><a href="#"><span>5</span>Our building</a></li></ul>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="row first"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>1</span><h2>Who we are</h2></div>
+      <div class="body rv"><p>First Baptist Church of Auburn is a welcoming, Bible-believing church on Hamilton-Scipio Road in Ross Township. We are here to proclaim the gospel of Jesus Christ and to help people grow in their relationship with Him. We believe the Bible is the inspired Word of God, and we seek to faithfully teach it and live out its truth.</p><p>Our desire is to be a church where individuals and families worship together, grow through God’s Word, build meaningful relationships and serve our community. Together we seek to know Christ, make Him known, and glorify God in all that we do.</p><p>At First Baptist Church of Auburn, we’re a church family that believes in preaching the truth of God’s Word, loving our neighbors, and making sure everyone who walks through our doors knows they are welcome. We’re not interested in simply filling seats on Sunday mornings; we want to see lives changed by the gospel of Jesus Christ and families growing together in their faith.</p></div>
+      <aside class="side rv"><b>Since 1959</b>On Hamilton-Scipio Road, serving Millville, Ross and Hamilton.</aside>
+    </div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="pq rv">
+      <blockquote>We are ordinary people serving an extraordinary God.</blockquote>
+      <div class="after"><cite>Pastor Jacob</cite><p>Here everyone is family and loves the Lord. We open the Bible on Sunday mornings and Wednesday nights, eat together, and look for ways to love our neighbors well.</p></div>
+    </div>
+    <p class="kick rv">Ask around Auburn and you might hear about</p>
+    <div class="idx rv"><div><h3>Coats, food and hygiene supplies</h3><p>handed out before the cold weather comes</p></div><div><h3>35 children in 16 families</h3><p>given Christmas gifts gathered by the church family, one year</p></div><div><h3>Movie nights on the lawn</h3><p>with pizza, popcorn and a bounce house</p></div><div><h3>The tall red cross</h3><p>that stands beside our sign by the road</p></div></div>
+  </div></section>
+
+  <section class="sec big"><div class="wrap">
+    <div class="row first"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>2</span><h2>A year with us</h2></div>
+      <div class="rv"><p style="color:var(--mute);margin-bottom:20px">Most years here look something like this.</p>
+        <div class="tbl"><div><h3>Easter</h3><p>Breakfast together before worship, baptisms and the Lord’s Supper, and an egg hunt to follow.</p></div><div><h3>Summer</h3><p>Free movie nights on the lawn, with pizza, popcorn and a bounce house, and free haircuts for kids before school starts.</p></div><div><h3>Fall</h3><p>A coat giveaway before the cold weather comes, and a bonfire with chili, hot dogs and s’mores.</p></div><div><h3>Christmas</h3><p>The children’s Christmas program, carols and the Lord’s Supper, and gifts gathered for the children in our church family.</p></div><div><h3>Every week</h3><p>Life Groups and worship on Sunday morning, and a free dinner and Bible study on Wednesday night. Come and see.</p></div></div>
+      </div>
+      <aside class="side rv"><b>All free</b>The movie nights, haircuts, coats and Wednesday dinners cost nothing.</aside>
+    </div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <div class="row first" style="padding-bottom:24px"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>3</span><h2>Our history</h2></div><p class="rv" style="font-size:21px;color:var(--mute);align-self:end">Seven dates, from a burden on one heart to ten acres. The story goes on.</p></div>
+    <ol class="ledger"><li class="rv"><span class="yr">1957</span><div><h3>A burden on one heart</h3><p>The story began with a burden on the heart of Reasha Staton to see a Baptist church established in the Auburn community. Woods-Station Baptist Church held a two-week Vacation Bible School in Auburn, enrolling 90 children, and prayer meetings continued in the Staton home.</p></div><span class="sp"></span></li><li class="rv"><span class="yr">1958</span><div><h3>A rented building</h3><p>In February a building was rented on Hamilton-Scipio Road. The State Mission Board provided the first month’s rent and a heating stove.</p></div><span class="sp"></span></li><li class="rv"><span class="yr">1959</span><div><h3>Incorporated</h3><p>On February 4, 1959, the mission was officially incorporated, with William Angel serving as pastor.</p></div><span class="sp"></span></li><li class="rv"><span class="yr">1960</span><div><h3>One acre</h3><p>James Hoover generously donated one acre of land upon which the church still stands today.</p></div><span class="sp"></span></li><li class="rv"><span class="yr">1963</span><div><h3>The first service</h3><p>On May 8, 1963, the first worship service was held in our present auditorium, with Pastor John Turner preaching the inaugural sermon.</p></div><span class="sp"></span></li><li class="rv"><span class="yr">1977</span><div><h3>A fellowship hall</h3><p>As the church continued to grow, a fellowship hall was added.</p></div><span class="sp"></span></li><li class="rv"><span class="yr">1987</span><div><h3>Ten acres</h3><p>Additional land was purchased, expanding the church grounds to the beautiful ten-acre property we enjoy today.</p></div><span class="sp"></span></li></ol>
+    <div class="row first"><div></div><div class="body rv"><p>Throughout our history, nineteen pastors have faithfully served the congregation of First Baptist Church of Auburn. Over the years, several men have answered God’s call to ministry and gone out from this congregation to serve as pastors and missionaries.</p><p>What began with the burden of one faithful believer, a Vacation Bible School, and prayer meetings in a home has become a lasting testimony to the faithfulness of God. While much has changed since 1957, our purpose remains the same: to know Christ, to make Him known, and to glorify God.</p></div><aside class="side rv"><b>Nineteen pastors</b>have served this congregation since 1959.</aside></div>
+    <div class="psalm rv"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg><blockquote>“Yahweh has done great things for us; We are glad.”</blockquote><cite>Psalm 126:3 (LSB)</cite></div>
+  </div></section>
+
+  <section class="sec big" style="padding-bottom:0"><div class="wrap">
+    <figure class="plate wide rv"><div class="img"><img src="../2026-12-02-auburn-classic/img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The front of the sanctuary: the communion table carved In Remembrance of Me, the pulpit and the baptistry behind it"></div>
+      <figcaption><b>Plate 1</b>The front of the 1963 auditorium, where we still worship.</figcaption></figure>
+  </div></section>
+
+  <section class="dark sec big" style="margin-top:clamp(56px,7vw,96px)"><div class="wrap">
+    <div class="row first"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>4</span><h2>A Sunday here</h2></div>
+      <div class="body rv"><p class="lead">Small means you will be known by name from your first Sunday.</p><p>Sunday starts with coffee and Sunday School, then worship. We sing, pray for one another and open the Bible, and Pastor Jacob preaches through books of the Bible a passage at a time. The whole service runs about an hour, and if you cannot be there, it is live on our Facebook page and on Pastor Jacob’s TikTok.</p><p>We are a small church family, mostly couples near or at retirement, with a busy room of kids on Wednesday nights.</p></div>
+      <aside class="rv"><div class="side"><b>9:45 Life Groups</b><b>11:00 Worship</b>About an hour, then coffee.</div><div class="side"><b>Can’t be there?</b>Live on Facebook and on Pastor Jacob’s TikTok.</div></aside>
+    </div>
+  </div></section>
+
+  <section class="sec big"><div class="wrap">
+    <div class="row first pic"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>5</span><h2>Our building</h2></div>
+      <div class="body rv"><p>A red brick church with a white porch and a steeple, on Hamilton-Scipio Road. A ramp runs from the parking lot up to the front doors, and a tall red cross stands beside our sign by the road.</p><p>Inside there is room for a meal and a crowd: the Wednesday dinners, cookies and punch after the children’s Christmas program, and tables full of coats, food and Christmas gifts when the church gives them away.</p><p>We still worship in that 1963 auditorium.</p></div>
+      <figure class="plate rv"><div class="img" style="aspect-ratio:1"><img src="../2026-12-02-auburn-classic/img/church-eef27773040776b9d5cfdce082b70b9fa856f284-682x682.jpg" alt="The red brick church with its white porch, steeple and ramp"></div><figcaption><b>Plate 2</b>The porch, and the ramp from the lot.</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="close"><div class="wrap"><div class="grid">
+    <h2 class="rv">Come and see.</h2>
+    <div class="rv"><p>Someone will meet you at the door. Sunday at 9:45 and 11:00.</p><a class="btn b-red" href="#">Plan your visit</a></div>
+  </div></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fmark"><img src="../../../src/assets/brand/fbc-auburn-icon-full-color.svg" alt="First Baptist Church of Auburn"><p>A Southern Baptist church in Ross Township since 1959.</p></div>
+      <div><h3>Sunday</h3><ul class="t"><li><b>9:45</b>Life Groups</li><li><b>11:00</b>Worship</li></ul></div>
+      <div><h3>Wednesday</h3><ul class="t"><li><b>6:00</b>Dinner</li><li><b>6:30</b>Bible study</li></ul></div>
+      <div><h3>New here</h3><ul><li><a href="#">Plan your visit</a></li><li><a href="#">About</a></li><li><a href="#">What we believe</a></li><li><a href="#">Leadership</a></li></ul></div>
+      <div><h3>Reach us</h3><ul><li><a href="#">Contact</a></li><li><a href="#">Need the pastor?</a></li><li><a href="#">Prayer requests</a></li><li><a href="#">Give</a></li></ul></div>
+    </div>
+    <div class="addr"><p>4241 Hamilton-Scipio Road</p><span>Hamilton, OH 45013. Someone will meet you at the door.</span></div>
+    <div class="bar"><span>First Baptist Church of Auburn</span><span>Privacy</span></div>
+  </div>
+</footer>
+</div>
+<div class="divider" role="separator"><span>Mockup page 2 of 2</span><b>What we believe</b></div>
+<div class="page" id="believe">
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="../../../src/assets/brand/fbc-auburn-icon-full-color.svg" alt=""><span><small>First Baptist Church</small><b>of Auburn</b></span></a>
+    <nav class="nav" aria-label="Main">
+      <div class="dd"><button type="button" aria-haspopup="true">New here<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="New here">
+  <ol><li><a href="#"><span>01</span><b>Plan your visit</b><i>Times, parking and what a Sunday looks like</i></a></li><li><a href="#"><span>02</span><b>About</b><i>Who we are and how we began in 1957</i></a></li><li><a href="#"><span>03</span><b>What we believe</b><i>The gospel first, then our convictions</i></a></li><li><a href="#"><span>04</span><b>Leadership</b><i>Who leads and serves here</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div><div class="dd"><button type="button" aria-haspopup="true">Get involved<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="Get involved">
+  <ol><li><a href="#"><span>01</span><b>Ministries</b><i>Life Groups, kids and Wednesday nights</i></a></li><li><a href="#"><span>02</span><b>Next steps</b><i>Baptism, membership and serving</i></a></li><li><a href="#"><span>03</span><b>News and notes</b><i>What is coming up this month</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div><div class="dd"><button type="button" aria-haspopup="true">This week<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="This week">
+  <ol><li><a href="#"><span>01</span><b>Sermons</b><i>Recent messages from Pastor Jacob</i></a></li><li><a href="#"><span>02</span><b>Events</b><i>Dinners, programs and giveaways</i></a></li><li><a href="#"><span>03</span><b>Bulletin</b><i>This Sunday, in print</i></a></li><li><a href="#"><span>04</span><b>Give</b><i>Support the work, online or in person</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div><div class="dd"><button type="button" aria-haspopup="true">Reach us<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="panel" role="group" aria-label="Reach us">
+  <ol><li><a href="#"><span>01</span><b>Contact</b><i>Phone, email and directions</i></a></li><li><a href="#"><span>02</span><b>Need the pastor?</b><i>Talk with Pastor Jacob this week</i></a></li><li><a href="#"><span>03</span><b>Prayer requests</b><i>Tell us how we can pray for you</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div>
+    </nav>
+    <div class="acts"><a class="btn b-line" href="#">Give</a><a class="btn b-red" href="#">Plan your visit</a></div>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="sheet-a2">Menu</button>
+  </div>
+</header>
+<div class="sheet" id="sheet-a2" hidden><div class="wrap">
+  <h3>New here</h3><a href="#">Plan your visit</a><a href="#">About</a><a href="#">What we believe</a><a href="#">Leadership</a><h3>Get involved</h3><a href="#">Ministries</a><a href="#">Next steps</a><a href="#">News and notes</a><h3>This week</h3><a href="#">Sermons</a><a href="#">Events</a><a href="#">Bulletin</a><a href="#">Give</a><h3>Reach us</h3><a href="#">Contact</a><a href="#">Need the pastor?</a><a href="#">Prayer requests</a>
+  <a class="btn b-red" href="#">Plan your visit</a>
+</div></div>
+<div class="specimen" aria-hidden="true"><div class="wrap"><p class="note">Specimen: the This week menu as it opens on hover or keyboard focus.</p><div class="panel" role="group" aria-label="This week">
+  <ol><li><a href="#"><span>01</span><b>Sermons</b><i>Recent messages from Pastor Jacob</i></a></li><li><a href="#"><span>02</span><b>Events</b><i>Dinners, programs and giveaways</i></a></li><li><a href="#"><span>03</span><b>Bulletin</b><i>This Sunday, in print</i></a></li><li><a href="#"><span>04</span><b>Give</b><i>Support the work, online or in person</i></a></li></ol>
+  <div class="feat">
+    <span class="k">This Sunday</span>
+    <dl><dt>9:45</dt><dd>Life Groups</dd><dt>11:00</dt><dd>Worship</dd></dl>
+    <p>4241 Hamilton-Scipio Road, Hamilton. A ramp runs from the parking lot to the front doors.</p>
+    <a href="#">Plan your visit &rarr;</a>
+  </div>
+</div></div></div>
+<main>
+  <section class="ph"><div class="wrap">
+    <p class="eb"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>Our faith</p>
+    <div class="grid"><h1>What we believe</h1><p class="lede">The heart of it in plain words, with the full statement below for anyone who wants the detail.</p></div>
+    <ul class="toc"><li><a href="#"><span>1</span>The gospel, first</a></li><li><a href="#"><span>2</span>How to begin</a></li><li><a href="#"><span>3</span>Nine beliefs</a></li><li><a href="#"><span>4</span>Baptism</a></li><li><a href="#"><span>5</span>Being Baptist</a></li><li><a href="#"><span>6</span>Our commitment</a></li></ul>
+  </div></section>
+
+  <section class="gospel" style="margin-top:clamp(56px,7vw,96px)"><div class="wrap">
+    <div class="g"><p class="k"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>1 The gospel, first</p><div>
+    <div class="lines rv"><p>Jesus Christ is the Son of God who came into this world because He loves us and knew we could never save ourselves.</p><p>We have all sinned and fallen short of God’s perfect standard, but Jesus willingly died on the cross to pay the price for our sins and rose again three days later, defeating sin and death.</p><p>Because of what He did, forgiveness and eternal life are offered freely to anyone who turns from their sin and places their faith in Him.</p><p class="hi">You don’t have to clean up your life before coming to Jesus.</p></div>
+    <p class="end rv">Come to Him as you are, and let Him change your life.</p></div></div>
+    <div class="abc rv">
+      <p class="intro">2 How to begin. Following Jesus starts simply. Many people remember it as A, B, C.</p>
+      <ol><li><span class="L">A</span><h3>Admit</h3><p>Admit to God that you have sinned and cannot save yourself.<span>Romans 3:23</span></p></li><li><span class="L">B</span><h3>Believe</h3><p>Believe that Jesus is God’s Son, that he died for your sins and that he rose again.<span>John 3:16</span></p></li><li><span class="L">C</span><h3>Confess</h3><p>Confess Jesus as Lord. Tell him so in prayer, and then tell someone else.<span>Romans 10:9</span></p></li></ol>
+      <a class="tell" href="#">Tell Pastor Jacob</a>
+    </div>
+  </div></section>
+
+  <section class="sec big"><div class="wrap">
+    <div class="row first"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>3</span><h2>Nine beliefs</h2></div>
+      <div class="bel rv" style="grid-column:span 2"><details data-group="bel-a" open><summary><span class="num">01</span><h3>God</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe there is one true and living God who eternally exists in three distinct Persons: Father, Son, and Holy Spirit.</span></summary><div class="rest"><p>God the Father reigns sovereignly over all creation, God the Son is Jesus Christ who became flesh to redeem mankind from sin, and God the Holy Spirit convicts the world of sin, brings about spiritual rebirth, and dwells within every believer. Each Person of the Trinity is fully God, equal in divine nature, power, and glory, working together in perfect unity to accomplish God’s eternal purposes.</p><span class="v">Matthew 28:19</span></div></details><details data-group="bel-a"><summary><span class="num">02</span><h3>Jesus</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe Jesus Christ is the eternal Son of God, fully God and fully man, born of the virgin Mary and without sin.</span></summary><div class="rest"><p>He willingly died on the cross as the perfect sacrifice for our sins, taking upon Himself the punishment we deserve, and rose bodily from the grave on the third day, conquering sin and death. We believe He ascended into heaven, where He sits at the right hand of the Father, interceding for believers, and that He will one day return to establish His kingdom. Salvation is found in Jesus Christ alone, through repentance and faith in His finished work on the cross.</p><span class="v">John 1:14</span></div></details><details data-group="bel-a"><summary><span class="num">03</span><h3>The Holy Spirit</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe the Holy Spirit is fully God, the third Person of the Trinity, who points people to Jesus Christ through conviction of sin, righteousness, and judgment.</span></summary><div class="rest"><p>At the moment of salvation, the Holy Spirit regenerates, seals, and permanently indwells every believer, securing their salvation in Christ. He guides us into truth, helps us understand God’s Word, equips us for service, and empowers us to live lives that honor God. Through His ongoing work of sanctification, He transforms believers to become more like Jesus Christ.</p><span class="v">John 14:26</span></div></details><details data-group="bel-a"><summary><span class="num">04</span><h3>The Bible</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe the Bible is the inspired, infallible, and inerrant Word of God, written by human authors under the guidance of the Holy Spirit.</span></summary><div class="rest"><p>We believe that every word of Scripture is true, trustworthy, and without error, serving as our final authority in all matters of faith and practice. From Genesis to Revelation, the Bible reveals God’s character, His plan of redemption through Jesus Christ, and His instructions for how we are to live. We believe the Bible is just as relevant today as when it was written and provides everything we need to know God, understand salvation, and grow in our relationship with Him.</p><span class="v">2 Timothy 3:16</span></div></details><details data-group="bel-a"><summary><span class="num">05</span><h3>People and sin</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe God created mankind in His own image, male and female, with inherent dignity, value, and the purpose of knowing, loving, and glorifying Him.</span></summary><div class="rest"><p>Through Adam’s disobedience, sin entered the world, and all humanity inherited a sinful nature that separates us from a holy and righteous God. We believe every person has sinned and fallen short of God’s glory and is unable to earn salvation through good works or personal effort. Our only hope of forgiveness and reconciliation with God is through the saving grace of Jesus Christ.</p><span class="v">Romans 3:23</span></div></details><details data-group="bel-a"><summary><span class="num">06</span><h3>Salvation</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe salvation is a free gift of God’s grace, made possible through the death, burial, and resurrection of Jesus Christ.</span></summary><div class="rest"><p>Because all people have sinned and are separated from God, salvation cannot be earned through good works, baptism, church membership, or religious traditions. The Bible teaches that a person is saved by turning from their sin in repentance and placing their faith in Jesus Christ alone as Lord and Savior. At the moment of salvation, the believer is forgiven of all sin, made spiritually new, and given the promise of eternal life, secured forever by the power of God.</p><span class="v">Ephesians 2:8-9</span></div></details><details data-group="bel-a"><summary><span class="num">07</span><h3>Baptism and the Lord’s Supper</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe baptism and the Lord’s Supper are two ordinances given by Jesus Christ to His church.</span></summary><div class="rest"><p>Baptism is the immersion of a believer in water, symbolizing their identification with the death, burial, and resurrection of Jesus Christ and serving as a public declaration of their faith; it is an act of obedience, not a requirement for salvation. The Lord’s Supper is a time of remembrance in which believers partake of the bread and cup, symbolizing Christ’s body and blood given for our sins. Both ordinances point us to the finished work of Christ and remind us of our commitment to follow Him until He returns.</p><span class="v">Romans 6:4</span><a href="#">More on baptism</a></div></details><details data-group="bel-a"><summary><span class="num">08</span><h3>The church</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe the church is the body of Christ, made up of believers who have been saved by grace through faith in Jesus Christ.</span></summary><div class="rest"><p>The local church is a congregation of baptized believers who gather together to worship God, study His Word, pray, encourage one another, and grow in their faith. We believe Christ is the head of the church, and He has called us to proclaim the gospel, make disciples, serve others, and demonstrate His love to the world. The church is not simply a building or a place we attend, but a family of believers united in Christ and committed to fulfilling the Great Commission.</p><span class="v">Acts 2:42</span></div></details><details data-group="bel-a"><summary><span class="num">09</span><h3>Jesus will return</h3><span class="pm" aria-hidden="true"></span><span class="first">We believe Jesus Christ will personally and bodily return, just as He promised, to gather His church to Himself before the coming Tribulation.</span></summary><div class="rest"><p>Following the Tribulation, Christ will return to earth in glory to establish His millennial kingdom, reigning in righteousness for a thousand years. We believe there will be a final judgment, where those who have rejected Christ will face eternal separation from God, while those who have trusted in Him will enjoy eternal life in His presence. God will ultimately create a new heaven and a new earth, where sin, suffering, and death will be no more, and His people will dwell with Him forever.</p><span class="v">John 14:3</span></div></details></div>
+    </div>
+  </div></section>
+
+  <section class="sec" style="background:var(--soft);padding:clamp(72px,9vw,128px) 0"><div class="wrap">
+    <div class="row first pic"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>4</span><h2>Baptism</h2></div>
+      <div class="body rv"><p>We baptize people who have personally put their faith in Jesus, and we baptize by immersion, the way the New Testament describes. Going under the water pictures dying with Christ, and coming up pictures rising to a new life. Baptism does not save anyone, but it is the first step of obedience for everyone who is saved. If you would like to be baptized, talk with Pastor Jacob.</p><p style="margin-top:24px"><a class="btn b-line" href="#">Ask about baptism</a></p></div>
+      <figure class="plate rv"><div class="img" style="aspect-ratio:4/3"><img src="../2026-12-02-auburn-classic/img/church-5c121bef3022c59358f3fedbf678c133b199690d-1440x1080.jpg" alt="The baptistry behind the pulpit" style="object-position:52% 50%"></div><figcaption><b>Plate 3</b>Our baptistry.</figcaption></figure>
+    </div>
+    <h3 class="rv" style="font-size:28px;color:var(--brown);margin:24px 0 20px">Questions about baptism</h3>
+    <div class="qa rv"><div><h3>What is baptism?</h3><p>Baptism is a picture, acted out in water, of what Jesus has done for a believer: the old life buried with him, and a new life raised with him. It is the first public step of following him. Romans 6:4</p></div><div><h3>How do I know I am ready?</h3><p>If you have turned from your sin and put your trust in Jesus, you are ready. You do not need every answer or a tidied-up life first. Talk with Pastor Jacob and he will help you think it through.</p></div><div><h3>Does baptism save me?</h3><p>No. We are saved by God’s grace through faith in Jesus, and by nothing we do. Baptism does not add to that. It shows it, the way a wedding ring shows a marriage without making one. Ephesians 2:8-9</p></div><div><h3>Why do you baptize by immersion?</h3><p>Because that is what the New Testament shows: people went down into the water and came up out of it. Going under and coming up is also the clearest picture of a burial and a resurrection.</p></div><div><h3>Do you baptize babies?</h3><p>No. In the New Testament, baptism follows a person’s own faith, so we baptize people who are old enough to trust Jesus for themselves. We do gladly dedicate babies: parents promise to raise their child to know the Lord, and the church promises to help.</p></div><div><h3>I was baptized as a baby, or in another church. What then?</h3><p>If you were baptized by immersion after you trusted Christ, that baptism stands, wherever it happened. If you were baptized as a baby, we would invite you to be baptized as a believer. That says nothing against the family who brought you; it is simply the step the New Testament shows.</p></div></div>
+  </div></section>
+
+  <section class="sec big"><div class="wrap">
+    <div class="row first"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>5</span><h2>What it means to be Baptist</h2></div>
+      <div class="body rv"><p>As a Southern Baptist church, we believe the Bible is our final authority in all matters of faith and practice. We practice believer’s baptism by immersion as a public testimony of salvation, and we observe the Lord’s Supper as a symbolic remembrance of Christ’s sacrifice, not as a means of receiving salvation. We believe each local church is independent and self-governing under the lordship of Jesus Christ, with its members sharing responsibility for the direction and ministry of the church. We also believe in the priesthood of all believers, meaning every Christian has direct access to God through Jesus Christ, and in soul liberty, recognizing that each person is individually accountable to God for their faith and convictions.</p><p>We are part of the Cincinnati Church Collective and the State Convention of Baptists in Ohio, and through the Cooperative Program we support the work of the North American Mission Board and the International Mission Board, sending missionaries across North America and around the world.</p></div>
+      <aside class="side rv"><b>We are a Southern Baptist church.</b>Cincinnati Church Collective, State Convention of Baptists in Ohio.</aside>
+    </div>
+    <div class="row"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>6</span><h2>Our Baptist convictions</h2></div>
+      <div class="rv" style="grid-column:span 2"><p style="color:var(--mute)">As a Baptist congregation, we hold to the following foundational convictions:</p><ol class="conv"><li><b>Biblical authority</b><span>The Bible is our final authority for faith and practice.</span></li><li><b>Autonomy of the local church</b><span>Each congregation governs itself under the Lordship of Jesus Christ.</span></li><li><b>Priesthood of all believers</b><span>Every believer has direct access to God through Jesus Christ.</span></li><li><b>Two ordinances</b><span>Believer’s baptism by immersion and the Lord’s Supper.</span></li><li><b>Individual soul liberty</b><span>Every individual is personally accountable to God.</span></li><li><b>Saved and baptized church membership</b><span>Church membership is reserved for those who profess saving faith in Jesus Christ and have received biblical baptism.</span></li><li><b>Two biblical offices</b><span>Pastor, elder or overseer, and deacon.</span></li><li><b>Separation of church and state</b><span>The church must remain free from governmental control in matters of faith and worship.</span></li></ol></div>
+    </div>
+    <div class="row"><div class="lab rv"><span class="n"><svg class="mk" viewBox="0 0 30 18" aria-hidden="true"><rect x="0" y="12" width="12" height="6" rx="1"/><rect x="9" y="6" width="12" height="6" rx="1"/><rect x="18" y="0" width="12" height="6" rx="1"/></svg>7</span><h2>Our commitment</h2></div><div class="body rv"><p>As First Baptist Church of Auburn, we commit ourselves to the faithful proclamation of God’s Word, the defense of biblical truth, the making of disciples, the advancement of the gospel, and the glorification of our Lord and Savior, Jesus Christ.</p></div></div>
+    <div class="motto rv"><p>To know Christ.</p><p>To make Him known.</p><p>To glorify God.</p></div>
+  </div></section>
+
+  <section class="close" style="border-top:0;padding-top:0"><div class="wrap"><div class="grid">
+    <h2 class="rv" style="font-size:clamp(44px,6vw,88px)">Questions about faith are welcome here.</h2>
+    <div class="rv"><p>Ask us anything, or come and talk with us on Sunday.</p><a class="btn b-red" href="#">Ask a question</a></div>
+  </div></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fmark"><img src="../../../src/assets/brand/fbc-auburn-icon-full-color.svg" alt="First Baptist Church of Auburn"><p>A Southern Baptist church in Ross Township since 1959.</p></div>
+      <div><h3>Sunday</h3><ul class="t"><li><b>9:45</b>Life Groups</li><li><b>11:00</b>Worship</li></ul></div>
+      <div><h3>Wednesday</h3><ul class="t"><li><b>6:00</b>Dinner</li><li><b>6:30</b>Bible study</li></ul></div>
+      <div><h3>New here</h3><ul><li><a href="#">Plan your visit</a></li><li><a href="#">About</a></li><li><a href="#">What we believe</a></li><li><a href="#">Leadership</a></li></ul></div>
+      <div><h3>Reach us</h3><ul><li><a href="#">Contact</a></li><li><a href="#">Need the pastor?</a></li><li><a href="#">Prayer requests</a></li><li><a href="#">Give</a></li></ul></div>
+    </div>
+    <div class="addr"><p>4241 Hamilton-Scipio Road</p><span>Hamilton, OH 45013. Someone will meet you at the door.</span></div>
+    <div class="bar"><span>First Baptist Church of Auburn</span><span>Privacy</span></div>
+  </div>
+</footer>
+</div>
+<script>
+/* Phone menu, one-open beliefs on a phone, and a small reveal. Off under reduced motion. */
+document.querySelectorAll('[data-menu]').forEach(function(btn){
+  var sheet=document.getElementById(btn.getAttribute('aria-controls'));
+  btn.addEventListener('click',function(){var o=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!o));sheet.hidden=o;});
+});
+var mq=window.matchMedia('(max-width: 760px)');
+function exclusive(){document.querySelectorAll('details[data-group]').forEach(function(d){if(mq.matches){d.setAttribute('name',d.dataset.group)}else{d.removeAttribute('name')}})}
+exclusive();mq.addEventListener('change',exclusive);
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+  document.documentElement.classList.add('rv-on');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+}
+</script>
+</body>
+</html>
