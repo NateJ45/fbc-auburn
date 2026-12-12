@@ -54,35 +54,17 @@ test.describe('planner steps', () => {
     await expect(more.locator('p')).toBeVisible();
   });
 
-  test('the planner stays short on a phone (Plan your visit and Home)', async ({ page }) => {
+  test('the planner stays short on a phone, and Home carries none', async ({ page }) => {
     await page.goto('/plan-your-visit/', { waitUntil: 'domcontentloaded' });
     await settle(page);
     expect(await plannerHeight(page)).toBeLessThan(900);
+    // Home lost its compact planner on 2026-12-12: the hero and the This week band already give
+    // Sunday's two times, so a third telling with boxes to tick was more than the morning needs.
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await settle(page);
-    // 600 until 2026-12-12; the section now has the site's 56px above and below on phones
-    // (phone-rhythm.css), which adds about 60px around the same card.
-    expect(await plannerHeight(page)).toBeLessThan(680);
+    await expect(page.locator('[data-planner]')).toHaveCount(0);
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(total).toBeLessThan(9000);
-  });
-
-  test('Home draws the compact planner: no timeline, a summary and a link to the whole morning', async ({
-    page,
-  }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await settle(page);
-    const root = page.locator('[data-planner]');
-    await expect(root.locator('.planner__steps')).toHaveCount(0);
-    await expect(root.locator('[data-planner-summary]')).toContainText('9:30');
-    await expect(root.getByRole('link', { name: 'See your whole morning' })).toHaveAttribute(
-      'href',
-      '/plan-your-visit/#plan',
-    );
-    await expect(root.locator('[data-planner-coming]')).toHaveAttribute(
-      'href',
-      /^\/plan-your-visit\/\?party=grownups.*#coming$/,
-    );
   });
 });
 
