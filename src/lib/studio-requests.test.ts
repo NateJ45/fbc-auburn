@@ -8,6 +8,7 @@ import {
   handleRequests,
   agoWords,
   isMine,
+  publishedSince,
   publishedId,
   REQUESTS_DDL,
   toItem,
@@ -243,6 +244,19 @@ describe('agoWords', () => {
     assert.equal(agoWords('2026-12-12T09:00:00Z', now), '3 hours ago');
     assert.equal(agoWords('2026-12-10T12:00:00Z', now), '2 days ago');
     assert.equal(agoWords('nope', now), '');
+  });
+});
+
+describe('publishedSince', () => {
+  const asked = '2026-12-12T10:00:00Z';
+  it('is met once published after the request with no newer draft', () => {
+    assert.equal(publishedSince(asked, null, '2026-12-12T11:00:00Z'), true);
+    assert.equal(publishedSince(asked, '2026-12-12T11:00:00Z', '2026-12-12T11:00:00Z'), true);
+  });
+  it('is not met while a draft is newer, or nothing was published since', () => {
+    assert.equal(publishedSince(asked, '2026-12-12T12:00:00Z', '2026-12-12T11:00:00Z'), false);
+    assert.equal(publishedSince(asked, '2026-12-12T09:00:00Z', '2026-12-12T09:30:00Z'), false);
+    assert.equal(publishedSince(asked, '2026-12-12T09:00:00Z', null), false);
   });
 });
 

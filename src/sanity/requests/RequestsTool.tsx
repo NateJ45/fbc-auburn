@@ -4,9 +4,9 @@
 // =============================================================================
 // Two tabs, Open and Done, and an "Assigned to me" switch. Each row shows the
 // page or item (a link that opens it), the note, who asked and when, and who it
-// is for. Buttons: Done; and on a publish request "Publish it" (publishes that
-// draft with the signed-in person's own Studio session, then marks the request
-// done) and "Decline" with a note. The list lives in D1 (/api/studio/requests/),
+// is for. Buttons: Done; and on a publish request "Open to publish"
+// (opens the page; the normal Publish button does the publishing) and "Decline"
+// with a note. A publish request closes itself as done once the page is published. The list lives in D1 (/api/studio/requests/),
 // never in Sanity. Where the table or the binding is missing, the tool says so
 // and shows nothing broken. docs/agent/studio-requests.md.
 // =============================================================================
@@ -18,10 +18,49 @@ import { RefreshIcon } from '@sanity/icons/Refresh';
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { EmptyState, KitLoading, KitNotice, KitScope, StoneTag, ToolHead } from '../kit/ui';
-import { agoWords, isMine, kindLabel, type RequestItem } from '../../lib/studio-requests';
+import {
+  agoWords,
+  isMine,
+  kindLabel,
+  publishedSince,
+  type RequestItem,
+} from '../../lib/studio-requests';
 import { closeRequest, loadRequests, problemWords, type RequestsList } from './api';
 
 type Tab = 'open' | 'done';
+
+/**
+ * Publish requests whose document has since been published (no newer draft) are
+ * closed as done, by whoever is looking. Returns true if any were closed.
+ */
+async function closePublished(
+  client: ReturnType<typeof useClient>,
+  open: RequestItem[],
+): Promise<boolean> {
+  const pending = open.filter((i) => i.kind === 'publish');
+  if (!pending.length) return false;
+  let rows: Array<{ id: string; _updatedAt: string }> = [];
+  try {
+    rows = await client.fetch(
+      '*[_id in $ids]{ "id": _id, _updatedAt }',
+      { ids: pending.flatMap((i) => [i.docId, `drafts.${i.docId}`]) },
+      { perspective: 'raw' },
+    );
+  } catch {
+    return false; // can't look: leave them open
+  }
+  const at = new Map(rows.map((r) => [r.id, r._updatedAt]));
+  let closed = false;
+  for (const i of pending) {
+    const done = publishedSince(
+      i.createdAt,
+      at.get(`drafts.${i.docId}`) ?? null,
+      at.get(i.docId) ?? null,
+    );
+    if (done && (await closeRequest(client, i.id, 'done', 'Published')).body.ok) closed = true;
+  }
+  return closed;
+}
 
 function Row({
   item,
@@ -33,7 +72,7 @@ function Row({
   onChanged: () => void;
 }) {
   const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
-  const [busy, setBusy] = useState<'done' | 'publish' | 'decline' | null>(null);
+  const [busy, setBusy] = useState<'done' | 'decline' | null>(null);
   const [declining, setDeclining] = useState(false);
   const [why, setWhy] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -48,29 +87,6 @@ function Row({
   const markDone = async () => {
     setBusy('done');
     setProblem(null);
-    await finish('done');
-    setBusy(null);
-  };
-
-  const publishIt = async () => {
-    setBusy('publish');
-    setProblem(null);
-    try {
-      await client.action({
-        actionType: 'sanity.action.document.publish',
-        draftId: `drafts.${item.docId}`,
-        publishedId: item.docId,
-      });
-    } catch (e) {
-      const text = e instanceof Error ? e.message : '';
-      setProblem(
-        /not found|does not exist/i.test(text)
-          ? 'There is no draft waiting for that page any more. Open it to check, then press Done.'
-          : 'It did not publish. Open the page and publish it there, then press Done.',
-      );
-      setBusy(null);
-      return;
-    }
     await finish('done');
     setBusy(null);
   };
@@ -128,10 +144,11 @@ function Row({
           <Flex gap={2} wrap="wrap">
             {item.kind === 'publish' && (
               <Button
-                text={busy === 'publish' ? 'Publishing...' : 'Publish it'}
+                as={IntentLink}
+                intent="edit"
+                params={{ id: item.docId, type: item.docType }}
+                text="Open to publish"
                 tone="positive"
-                disabled={busy !== null}
-                onClick={() => void publishIt()}
               />
             )}
             <Button
@@ -188,7 +205,9 @@ export function RequestsTool() {
 
   const load = useCallback(async () => {
     setError(null);
-    const r = await loadRequests(client);
+    let r = await loadRequests(client);
+    if (r.body.ok && (await closePublished(client, r.body.open ?? [])))
+      r = await loadRequests(client);
     if (r.body.ok || r.status === 503)
       setAnswer({ ...r.body, configured: r.body.configured ?? false });
     else {

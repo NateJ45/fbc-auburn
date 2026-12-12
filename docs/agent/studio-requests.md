@@ -9,8 +9,7 @@ Added 2026-12-12.
 - **Ask to publish** replaces **Publish** for anyone in the staff view (Helpers, and accounts marked "Simple view"). It
   makes a publish request with an optional note. Administrators in the full view keep Publish.
 - **Requests** tool (`requests`): tabs Open and Done, an "Assigned to me" switch. Each row opens the page, shows the
-  note, who asked, when, and who it is for. Buttons: **Done**; on publish requests **Publish it** (publishes the
-  draft with the signed-in person's own session, then marks the request done) and **Decline** with a note.
+  note, who asked, when, and who it is for. Buttons: **Done**; on publish requests **Open to publish** (opens the page; the administrator uses the normal Publish button there) and **Decline** with a note. A publish request closes itself as done, with the note "Published", when the tool loads or refreshes and the page has been published since the request with no newer draft (the name shown is whoever was looking).
 - `useOpenRequestCount()` (`src/sanity/requests/count.ts`) returns the number of open requests, or `null` when it
   cannot be known. The shell uses it for a sidebar badge.
 
@@ -21,8 +20,7 @@ Sanity itself would let them publish. "Ask to publish" removes the Publish butto
 administrator can switch to the full Studio for a tab (`docs/agent/studio-kit.md`, "The staff view"). On a paid plan,
 give Helpers Sanity's Editor role and the lock becomes real.
 
-"Publish it" calls Sanity's publish action directly, so it skips the slug-redirect step the normal Publish button runs
-(`withSlugRedirect`). If a page's address changed, open the page and publish there instead.
+Publishing always happens through the normal Publish button, so the slug-redirect step and any other publish-time work still run.
 
 ## Where it lives
 

@@ -434,3 +434,17 @@ export function agoWords(iso: string, now: Date = new Date()): string {
   if (days < 14) return `${days} day${days === 1 ? '' : 's'} ago`;
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(then));
 }
+
+/**
+ * Has a publish request been met? True when the document was published after the
+ * request was made and no newer draft is waiting (the draft is gone, or the
+ * published copy is at least as new). Checked by the Requests tool on load and refresh.
+ */
+export function publishedSince(
+  requestedAt: string,
+  draftUpdatedAt: string | null,
+  publishedUpdatedAt: string | null,
+): boolean {
+  if (!publishedUpdatedAt || publishedUpdatedAt < requestedAt) return false;
+  return !draftUpdatedAt || draftUpdatedAt <= publishedUpdatedAt;
+}
