@@ -194,10 +194,12 @@ const leadRow = leadImage ? rows.findIndex(({ block }) => !LEAD_SKIP.has(block._
 // the page's single primary next step. The first block that draws a primary button keeps the red;
 // every later one draws it in solid navy. A closing band always draws a button (it has a fallback).
 // Since the re-audit (2026-10-26, Nathan's call) the header's button keeps its red on every page, so
-// a body button that goes where the header's does (Plan your visit) repeats it and draws navy too;
-// the red passes to the next block whose button is the page's own step, or to none at all.
+// a body button that goes where the header's does (Plan your visit) repeats it and draws navy; the
+// red passes to the next block whose button is the page's own step. Since 2026-12-12 (the approved
+// content-led design: one red button in every page body) a page with no step of its own gives the
+// red to its repeat after all, so About closes on a red Plan your visit.
 const headerCta = resolveSiteSettings(await getSiteSettings()).headerCta;
-const drawsRed = (block: unknown): boolean => {
+const drawsRed = (block: unknown, repeatsToo = false): boolean => {
   const b = block as {
     _type?: string;
     primaryCta?: (CtaTarget & { label?: string }) | null;
@@ -205,7 +207,7 @@ const drawsRed = (block: unknown): boolean => {
     endLinkLabel?: string;
     endLinkHref?: string;
   };
-  const own = (href: string) => !repeatsHeaderCta(href, headerCta);
+  const own = (href: string) => repeatsToo || !repeatsHeaderCta(href, headerCta);
   if (b._type === 'ctaBandSection') {
     // A button left empty draws nothing (CtaLink), so it cannot hold the red either.
     const c = b.cta as (CtaTarget & { label?: string }) | null | undefined;
@@ -228,7 +230,8 @@ const drawsRed = (block: unknown): boolean => {
     );
   return false;
 };
-const redRow = rows.findIndex(({ block }) => drawsRed(block));
+const ownRow = rows.findIndex(({ block }) => drawsRed(block));
+const redRow = ownRow >= 0 ? ownRow : rows.findIndex(({ block }) => drawsRed(block, true));
 const primaryVariant = (i: number): 'primary' | 'navy' => (i === redRow ? 'primary' : 'navy');
 
 // A real element in preview, nothing at all on the live site. The wrapper must
@@ -340,10 +343,15 @@ const editKeyOf = (block: unknown) => {
         />
       ) : s._type === 'quoteSection' ? (
         <QuoteBlock
+          heading={s.heading}
+          intro={s.intro}
           quote={s.quote}
+          highlight={s.highlight}
+          after={s.after}
+          headingId={headingId}
           attribution={s.attribution}
           detail={s.detail}
-          surface={surface ?? 'background'}
+          surface={blockSurface(s._type, surface)}
         />
       ) : s._type === 'videoSection' ? (
         <VideoEmbed

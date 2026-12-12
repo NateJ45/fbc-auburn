@@ -208,14 +208,19 @@ main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap + * > section > :first-
    keeps its full top padding rather than tucking up under the rule like a white section. */
 main:is(:has(.board-head), :has(> .hb))
   .board-rule-wrap
-  + section:is(.surface-feature, .surface-stone)
+  + section:is(.surface-feature, .surface-stone, .surface-brick)
   > :first-child,
 main:is(:has(.board-head), :has(> .hb))
   .board-rule-wrap
   + *
-  > section:is(.surface-feature, .surface-stone)
+  > section:is(.surface-feature, .surface-stone, .surface-brick)
   > :first-child {
   padding-top: var(--spacing-section-lg);
+}
+/* The statement bands keep their own, larger space (2026-12-12). */
+main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap + section.statement > :first-child,
+main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap + * > section.statement > :first-child {
+  padding-top: var(--spacing-section-peak);
 }
 
 /* ---- White ground: the cadence's tinted bands, the Walk and the closing band ------------------ */
@@ -337,16 +342,22 @@ main:is(:has(.board-head), :has(> .hb)) > svg.bgpath {
      the rule's 24px). A band with a look (Feature, Stone) keeps its own edge, and the page head
      keeps its own spacing. */
   main:has(.board-head)
-    section:not(.board-head, .surface-feature, .surface-stone, .bg-muted):has(+ .board-rule-wrap)
+    section:not(.board-head, .surface-feature, .surface-stone, .surface-brick, .bg-muted):has(
+      + .board-rule-wrap
+    )
     > [class*='py-section'],
   main:has(.board-head)
     :has(+ .board-rule-wrap)
-    > section:not(.board-head, .surface-feature, .surface-stone, .bg-muted)
+    > section:not(.board-head, .surface-feature, .surface-stone, .surface-brick, .bg-muted)
     > [class*='py-section'],
   main:has(.board-head)
-    section[class*='py-section']:not(.board-head, .surface-feature, .surface-stone, .bg-muted):has(
-      + .board-rule-wrap
-    ) {
+    section[class*='py-section']:not(
+      .board-head,
+      .surface-feature,
+      .surface-stone,
+      .surface-brick,
+      .bg-muted
+    ):has(+ .board-rule-wrap) {
     padding-bottom: 16px;
   }
   /* ...and the last line's own bottom margin does not add to it. */
@@ -363,7 +374,7 @@ main:is(:has(.board-head), :has(> .hb)) > svg.bgpath {
   }
   /* A section an editor adds to Home below the board (the "Meet Pastor Jacob" band) ends on Home's
      rhythm, 48px, like the board's own bands, not the inner pages' 88px. */
-  .hb > section:not(.surface-feature, .surface-stone) > .py-section-lg:first-child {
+  .hb > section:not(.surface-feature, .surface-stone, .surface-brick) > .py-section-lg:first-child {
     padding-bottom: var(--hb-rhythm);
   }
   /* Home's own bands carry worded labels; the bare marker-and-line rule SectionRenderer draws

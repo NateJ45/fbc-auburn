@@ -450,12 +450,39 @@ export const quoteSection = defineType({
   type: 'object',
   icon: StarIcon,
   fields: [
+    // 2026-12-12 (content-led design): a heading, the words before and after, and one line set
+    // larger, so the same block draws the signed quote, the verse band and the gospel band.
+    defineField({
+      name: 'heading',
+      title: 'Small heading above (optional)',
+      type: 'string',
+      description: 'Like "The gospel, first" or "Our commitment".',
+    }),
+    defineField({
+      name: 'intro',
+      title: 'Words before the quote (optional)',
+      type: 'text',
+      rows: 3,
+    }),
     defineField({
       name: 'quote',
       title: 'Quote',
       type: 'text',
-      rows: 3,
+      rows: 6,
+      description: 'Press Enter for a new line. Each line is set on its own.',
       validation: (R) => R.required(),
+    }),
+    defineField({
+      name: 'highlight',
+      title: 'Line to set larger (optional)',
+      type: 'string',
+      description: 'Copy one whole line from the quote above. It is set larger than the rest.',
+    }),
+    defineField({
+      name: 'after',
+      title: 'Words under the quote (optional)',
+      type: 'text',
+      rows: 3,
     }),
     defineField({ name: 'attribution', title: 'Who said it', type: 'string' }),
     defineField({

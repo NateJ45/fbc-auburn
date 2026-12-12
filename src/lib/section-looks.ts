@@ -31,7 +31,7 @@
 import type { SurfaceValue } from './surfaces.ts';
 
 /** Every look this template knows. A block offers a subset (LOOKS_BY_TYPE). */
-export type SectionLook = 'standard' | 'feature' | 'stone' | 'bricks';
+export type SectionLook = 'standard' | 'feature' | 'stone' | 'bricks' | 'brick';
 
 export interface LookOption {
   value: SectionLook;
@@ -65,6 +65,13 @@ export const SECTION_LOOKS: LookOption[] = [
     hint: 'A pale blue band of stepping stones, with dark text. A gentle way to set a section apart.',
     surface: 'stone',
   },
+  // 2026-12-12 (content-led design): the second band, brick red, for a big quote or a verse.
+  {
+    value: 'brick',
+    title: 'Brick band',
+    hint: 'A brick red band with large white words. For a verse or a commitment, once a page.',
+    surface: 'brick',
+  },
   // 2026-11-19 (the fbcbremen.org comparison): the cards block's one big moment. The navy brick
   // wall with the cards laid on it as numbered cream stones, for something told in order (Home's
   // good news). It paints the Feature surface, so the cadence treats it as a dark band.
@@ -83,6 +90,8 @@ export const LOOK_BY_VALUE: Record<string, LookOption> = Object.fromEntries(
 const ALL: SectionLook[] = ['standard', 'feature', 'stone'];
 // The cards block's own look set: Stone, or the numbered brick wall (2026-11-19).
 const CARDS: SectionLook[] = ['standard', 'stone', 'bricks'];
+// The quote block also takes the brick band (2026-12-12): words only, so nothing gets swallowed.
+const QUOTE: SectionLook[] = ['standard', 'feature', 'brick', 'stone'];
 // Blocks whose cards or buttons are drawn on the white board: Stone sets them apart on pale tiles,
 // but the Feature navy would swallow their navy buttons and white cards (2026-10-26).
 const STONE_ONLY: SectionLook[] = ['standard', 'stone'];
@@ -101,7 +110,7 @@ export const LOOKS_BY_TYPE: Record<string, SectionLook[]> = {
   richTextSection: ALL,
   imageTextSection: ALL,
   gallerySection: ALL,
-  quoteSection: ALL,
+  quoteSection: QUOTE,
   videoSection: ALL,
   // 2026-10-26, the event and holiday page pass: the builder blocks and three church blocks an
   // event page stacks (builderSections.ts, churchSections.ts, auburnSections.ts).
