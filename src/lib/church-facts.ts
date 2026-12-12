@@ -67,12 +67,6 @@ export interface RawChurchFacts {
   phoneTakesTexts?: boolean | null;
   pastorPhone?: string | null;
   pastorPhoneLabel?: string | null;
-  memberLoginUrl?: string | null;
-  churchTracUrl?: string | null;
-  connectCardUrl?: string | null;
-  contactFormUrl?: string | null;
-  prayerFormUrl?: string | null;
-  newsletterFormUrl?: string | null;
   email?: string | null;
   emailConfirmed?: boolean | null;
   churchAddress?: {
@@ -95,7 +89,6 @@ export interface RawChurchFacts {
   foundedYear?: number | null;
   foundedConfirmed?: boolean | null;
   youtubeChannelId?: string | null;
-  churchTracIcalUrl?: string | null;
   /** Church facts > A different Sunday: dated changes to the usual times (2026-10-26). */
   timeChanges?: (RawTimeChange | null)[] | null;
 }
@@ -161,15 +154,6 @@ export interface ChurchFacts {
   /** The pastor's own number: always call or text. `label` is who it reaches ("Pastor Jacob"). */
   pastorPhone: { display: string; tel: string; sms: string; label: string } | null;
   email: { display: string; href: string; confirmed: boolean } | null;
-  /** Church Trac member sign-in (Church Trac > Member sign-in link), or null. */
-  memberLoginUrl: string | null;
-  /** Church Trac (docs/agent/church-trac.md): the church's address and four forms, each or null. */
-  churchTracUrl: string | null;
-  connectCardUrl: string | null;
-  contactFormUrl: string | null;
-  prayerFormUrl: string | null;
-  /** The Church Trac form that adds people to the church's email list (the newsletter). */
-  newsletterFormUrl: string | null;
   /** The church's Facebook page (Social links), or null. */
   facebookUrl: string | null;
   /**
@@ -179,15 +163,11 @@ export interface ChurchFacts {
   liveUrl: string | null;
   /** Which service liveUrl is on, for the words ("Watch live on Facebook"), or null. */
   liveVia: 'YouTube' | 'Facebook' | null;
-  /** Online giving (Church Trac > Online giving link), or null: Give stays on the site. */
+  /** Online giving (Church facts > Online giving link, Tithely), or null: Give stays on the site. */
   givingUrl: string | null;
   founded: { year: number; confirmed: boolean } | null;
   /** UC... channel id, or null: no Watch replay is fetched. */
   youtubeChannelId: string | null;
-  /** The Church Trac iCal feed, or null: no events are fetched. */
-  icalUrl: string | null;
-  /** Church Trac's public calendar page, derived from the feed, or null. */
-  calendarPageUrl: string | null;
   /** Office hours, one line each (Church facts > Office hours), or [] when not set. */
   officeHours: string[];
   /**
@@ -472,20 +452,6 @@ export const monthDay = (iso: string): string =>
 /** "Sunday" for a YYYY-MM-DD. */
 export const dayTitle = (iso: string): string => DAY_TITLES[weekdayOf(iso)];
 
-/** Church Trac's public calendar page for its iCal feed, or null. */
-export function calendarPageFor(icalUrl: string | null): string | null {
-  if (!icalUrl) return null;
-  try {
-    const u = new URL(icalUrl.replace(/^webcal:/i, 'https:'));
-    if (!/(^|\.)churchtrac\.com$/i.test(u.hostname)) return null;
-    const code = u.searchParams.get('ui');
-    if (!code || !/^[A-Za-z0-9]{4,32}$/.test(code)) return null;
-    return `https://www.churchtrac.com/public_calendar?ui=${encodeURIComponent(code)}&view=listMonth`;
-  } catch {
-    return null;
-  }
-}
-
 /** An https address, cleaned of stega, or null. */
 export function httpsUrl(value?: string | null): string | null {
   const v = plain(value);
@@ -581,7 +547,6 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
   const pastorTel = pastorRaw ? telHref(plain(pastorRaw)) : null;
   const year = typeof s.foundedYear === 'number' ? s.foundedYear : null;
   const channel = plain(s.youtubeChannelId);
-  const ical = plain(s.churchTracIcalUrl);
   const email = s.email?.trim() ?? '';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plain(email));
   const facebookUrl = facebookFrom(s);
@@ -612,12 +577,6 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
             label: s.pastorPhoneLabel?.trim() || 'Pastor Jacob',
           }
         : null,
-    memberLoginUrl: httpsUrl(s.memberLoginUrl),
-    churchTracUrl: httpsUrl(s.churchTracUrl),
-    connectCardUrl: httpsUrl(s.connectCardUrl),
-    contactFormUrl: httpsUrl(s.contactFormUrl),
-    prayerFormUrl: httpsUrl(s.prayerFormUrl),
-    newsletterFormUrl: httpsUrl(s.newsletterFormUrl),
     email: emailOk
       ? { display: email, href: `mailto:${plain(email)}`, confirmed: s.emailConfirmed === true }
       : null,
@@ -630,8 +589,6 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
         ? { year, confirmed: s.foundedConfirmed === true }
         : { year: FALLBACK_FACTS.foundedYear, confirmed: false },
     youtubeChannelId: channelId,
-    icalUrl: /^(https|webcal):\/\//i.test(ical) ? ical.replace(/^webcal:/i, 'https:') : null,
-    calendarPageUrl: calendarPageFor(ical || null),
     officeHours: plain(s.officeHours)
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -1032,7 +989,7 @@ export const WEEK_DAYS = 7;
  * any calendar events in the same days, by date then time. Today's rows drop
  * off once they have started; a Sunday dropped that way comes back as next
  * Sunday. A calendar event at the same day and time as a regular gathering is
- * the same gathering entered in Church Trac too, and is left out.
+ * the same gathering entered in the calendar too, and is left out.
  */
 export function thisWeek(
   facts: Pick<ChurchFacts, 'serviceTimes'> & Partial<Pick<ChurchFacts, 'timeChanges'>>,

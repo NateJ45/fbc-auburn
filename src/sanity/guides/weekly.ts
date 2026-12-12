@@ -53,7 +53,7 @@ export const weeklyGuides: Guide[] = [
           "**Midweek:** put up this week's bulletin, and check the coming events under `Events`.",
           '**When something comes up:** a notice for an event, a change or a cancellation. Each one takes itself down after its day.',
           '**When there is good news:** a short news post, or a photo from your phone.',
-          '**Thursday or Friday:** send the church newsletter from Church Trac. The website’s sign-up adds people to that list.',
+          '**Thursday or Friday:** send the church newsletter to your list.',
           '**Any day:** read new messages and prayer requests in `Messages`.',
         ],
       },

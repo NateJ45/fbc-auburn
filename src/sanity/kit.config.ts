@@ -158,7 +158,7 @@ export const kitConfig: KitConfig = {
   weekStartsOn: 1,
   // The Sunday checklist (card 111, 2026-10-18). Sermon, bulletin, news and notices tick
   // themselves from the content; "Checkup" ticks itself when nothing needs doing; the
-  // Church Trac job is ticked by hand (the website cannot see inside Church Trac), on a
+  // events job is ticked by hand (the website cannot judge whether the dates are right), on a
   // small document per week, so the list starts fresh every Monday.
   thisWeekTitle: 'Sunday checklist',
   thisWeek: [
@@ -198,7 +198,7 @@ export const kitConfig: KitConfig = {
       targetLabel: 'Open the notices',
     },
     {
-      id: 'church-trac',
+      id: 'events',
       title: "Check this week's events",
       detail:
         'Open Events and check the dates, times and places for the week ahead. Tick this once they are right.',
@@ -416,7 +416,7 @@ export const kitConfig: KitConfig = {
     // that fit a phone. The bulletin needs a file box, which forms do not have yet, so it is
     // on Home's big buttons and the Sunday checklist instead.
     // 2026-12-12: an event document (schemaTypes/event.ts), not a notice, now that the church
-    // calendar lives in the Studio rather than Church Trac. It shows on Events, This week and
+    // calendar lives in the Studio. It shows on Events, This week and
     // its own page; repeats, sign-ups and a picture are added under Events afterward.
     // scaffold: events
     {
@@ -826,7 +826,7 @@ export const kitConfig: KitConfig = {
     // The email backbone (card 127): the Newsletter card and RSVP counts. Each
     // says "not set up yet" until the Worker has the settings (OPERATIONS.md, "Email").
     mail: true,
-    // Home's Newsletter card alone (starter card 163): off while the list lives in Church Trac.
+    // Home's Newsletter card alone (starter card 163): off while the website's own newsletter is off.
     newsletter: OWN_NEWSLETTER,
     // Card 110: the status line under the top bar, and the help panel.
     navbarStatus: true,
@@ -858,7 +858,7 @@ export const kitConfig: KitConfig = {
   },
 };
 
-// The website's own newsletter job and tile are left out while Auburn's list lives in Church Trac
+// The website's own newsletter job and tile are left out while Auburn's own newsletter is off
 // (ownNewsletter.ts). Filtered here rather than in the list, so each job keeps its typing.
 kitConfig.quickUpdate = kitConfig.quickUpdate?.filter(
   (job) => OWN_NEWSLETTER || !OWN_NEWSLETTER_JOBS.has(job.id),

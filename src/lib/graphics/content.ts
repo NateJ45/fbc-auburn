@@ -104,15 +104,10 @@ export function timeChangeContent(
 
 /**
  * New here: the times of every week, for the connect card, postcard and door hanger. The QR goes
- * to the Church Trac connect card when Church facts has one (so the card can be filled in
- * online), otherwise to Plan your visit; `qrLabel` says which.
+ * to Plan your visit; `qrLabel` says so.
  */
-export function welcomeContent(
-  facts: Pick<ChurchFacts, 'serviceTimes'> & Partial<Pick<ChurchFacts, 'connectCardUrl'>>,
-  siteUrl: string,
-): Content {
+export function welcomeContent(facts: Pick<ChurchFacts, 'serviceTimes'>, siteUrl: string): Content {
   const visit = linkFor(siteUrl, '/plan-your-visit/');
-  const connect = facts.connectCardUrl || null;
   const weekly = [...facts.serviceTimes].sort(
     (a, b) => a.dayIndex - b.dayIndex || a.minutes - b.minutes,
   );
@@ -127,8 +122,8 @@ export function welcomeContent(
         : `${dayTitle(dayIso(s.dayIndex))} ${shortLabel(s.label)}, ${s.timeLabel}`,
     ),
     link: visit.link,
-    qr: connect ?? visit.qr,
-    qrLabel: connect ? 'Scan to fill this in online' : 'Scan to plan your visit',
+    qr: visit.qr,
+    qrLabel: 'Scan to plan your visit',
   };
 }
 

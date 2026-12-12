@@ -71,8 +71,6 @@ export const eventsConfig: EventsConfig = {
   // trackSearch(), so no search is ever sent; both are off so the privacy page does not name them.
   off: ['outbound_click', 'download_click', 'site_search', 'search_no_results'],
 
-  // Church Trac forms are frames inside this wrapper (ChurchTracFrame.astro). Journal posts
-  // carry data-article-body, the 404 data-page-not-found and the site's own forms
+  // Journal posts carry data-article-body, the 404 data-page-not-found and the site's own forms
   // data-track-form, the defaults.
-  formFrameSelector: '[data-church-trac-form]',
 };

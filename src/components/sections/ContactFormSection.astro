@@ -1,7 +1,7 @@
 ---
 // Safe to edit by hand
 // Page-builder block (FBC Auburn, 2026-10-26): "Contact form". The form column (the phone line on
-// a phone, the note above the form, the form or its Church Trac stand-in, the email and phone
+// a phone, the note above the form, the form, the email and phone
 // lines under it, the booking widget and "What happens next") beside the sticky sidebar (email,
 // phone, the address and directions, the social buttons). Moved here whole from contact.astro so
 // the Contact page is a page builder like the others and the pastor can put sections around it.
@@ -11,14 +11,9 @@
 // into `settings`, so the block draws the same form wherever it is placed and the preview shows
 // a draft of them. With no settings at all (a fresh clone, CI) it asks the church's visit
 // questions. The church's phone, email and address come from Church facts (rule 15).
-//
-// Church Trac (2026-10-24, docs/agent/church-trac.md): once Church facts has a contact form or a
-// connection card, it takes the site form's place, so messages land in Church Trac.
 import { normalizeCustomFields } from '@/lib/custom-form-fields';
 import PortableTextStatic from '@/components/PortableTextStatic.astro';
 import ContactForm from '@/components/ContactForm';
-import ChurchTracFrame from '@/components/church-blocks/ChurchTracFrame.astro';
-import { churchTracFormFor } from '@/lib/church-links';
 import CopyEmailButton from '@/components/CopyEmailButton.astro';
 import CalendlyInline from '@/components/CalendlyInline';
 import ChurchAddress from '@/components/church/ChurchAddress.astro';
@@ -76,7 +71,6 @@ const availability = page?.availabilityNote ?? siteSettings?.availabilityStatus;
 // each is null until it is filled in, and carries its "To confirm" tag until confirmed.
 const contactFacts = await getChurchFacts();
 const { email, phone, pastorPhone, address, serviceTimes } = contactFacts;
-const churchTracForm = churchTracFormFor('contact', contactFacts);
 // The church's social accounts (2026-10-26), the same list as the footer and the phone menu
 // (Site settings > Social links, src/lib/social-links.ts). Empty draws nothing.
 const socials = resolveSocialLinks(siteSettings, contactFacts.facebookUrl);
@@ -108,29 +102,25 @@ const hasRoadmap = roadmapSteps.length > 0;
       </p>
     )}
 
-    {churchTracForm ? (
-      <ChurchTracFrame src={churchTracForm} title="Contact the church" size="long" />
-    ) : (
-      <>
-        <noscript>
-          {/* Audit 2026-10-25 (DEV-M3): with JavaScript off the form cannot send; say so, like
+    <>
+      <noscript>
+        {/* Audit 2026-10-25 (DEV-M3): with JavaScript off the form cannot send; say so, like
             /prayer/, and point at the phone and email below. */}
-          <p class="mb-m rounded-md border border-border p-m text-sm text-foreground">
-            This form needs JavaScript to send. Please call or email us instead, using the details
-            on this page.
-          </p>
-        </noscript>
-        <ContactForm
-          client:visible
-          projectTypes={page?.formProjectTypeOptions ?? undefined}
-          locations={page?.formLocationOptions ?? undefined}
-          budgets={page?.formBudgetOptions ?? undefined}
-          timelines={page?.formTimelineOptions ?? undefined}
-          sources={page?.formSourceOptions ?? undefined}
-          {...questionProps}
-        />
-      </>
-    )}
+        <p class="mb-m rounded-md border border-border p-m text-sm text-foreground">
+          This form needs JavaScript to send. Please call or email us instead, using the details on
+          this page.
+        </p>
+      </noscript>
+      <ContactForm
+        client:visible
+        projectTypes={page?.formProjectTypeOptions ?? undefined}
+        locations={page?.formLocationOptions ?? undefined}
+        budgets={page?.formBudgetOptions ?? undefined}
+        timelines={page?.formTimelineOptions ?? undefined}
+        sources={page?.formSourceOptions ?? undefined}
+        {...questionProps}
+      />
+    </>
 
     {/* Email failsafe — surfaced right after the form so visitors who hit
         a submission error or just prefer email have a clear alternate path

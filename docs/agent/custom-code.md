@@ -85,7 +85,7 @@ stored: `src/lib/embed-providers.ts` works the plan out again in the Studio and 
 (rule 15), and `EmbedSection.astro` renders from it.
 
 - **The registry** (`EMBED_PROVIDERS`): YouTube, Vimeo, Facebook video, Google Maps, Google
-  Calendar, Google Forms, Spotify, Apple Podcasts, Church Trac, Planning Center, Tithe.ly,
+  Calendar, Google Forms, Spotify, Apple Podcasts, Planning Center, Tithe.ly,
   Givelify, Subsplash, SignUpGenius, Calendly. Each has hosts, a size (16:9 for video, a fixed
   height for players, maps and forms) and, where it hands out script code, its script hosts.
   Share links are turned into embeddable ones (a YouTube watch link into
