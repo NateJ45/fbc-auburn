@@ -88,12 +88,24 @@ export const SHELL_CSS = `
   --ash-rule:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
   padding:8px 4px 16px;
 }
+/* The drawer opens from the light phone bar, so Sanity draws its header (your name, close),
+   Tasks and Sign out in the light scheme. Repaint them in the rail's colours. */
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer),
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Card"],
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]{
+  --card-fg-color:${dark['--foreground']}!important;
+  --card-muted-fg-color:color-mix(in srgb, ${dark['--foreground']} 72%, transparent)!important;
+  --card-icon-color:${dark['--foreground']}!important;
+  --card-border-color:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
+  color:${dark['--foreground']}!important;
+}
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer),
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Card"]{
   --card-bg-color:${theme['--color-accent']};
-  --card-border-color:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
   background-color:${theme['--color-accent']}!important;
 }
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]{--card-bg-color:transparent!important;background-color:transparent!important;box-shadow:none!important}
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]:hover{background-color:color-mix(in srgb, ${dark['--foreground']} 8%, transparent)!important}
 
 /* ---------- The top bar (wide) ---------- */
 .auburn-shell__bar{display:flex;align-items:stretch;min-width:0;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
