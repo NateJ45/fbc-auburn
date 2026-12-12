@@ -21,7 +21,7 @@ calendar elsewhere), so nothing here is PORTABLE. A port card waits until anothe
   `signupUrl`.
 
 `repeats`, `weekdays`, `signup`, `start`, `end`, `endsOn` and `skipDates` are in `NON_STEGA_FIELDS`
-(rule 8b). Scaffold capability `events` marks the schema, its registration, the Studio list, the
+(rule 8b). Scaffold capability `events` marks the schema, its registration, the Studio list, the quick job, the
 route and the calendar file; `src/lib/sanity-events.ts` and the loader stay (with no type they read
 nothing).
 

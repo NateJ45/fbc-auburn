@@ -418,6 +418,7 @@ export const kitConfig: KitConfig = {
     // 2026-12-12: an event document (schemaTypes/event.ts), not a notice, now that the church
     // calendar lives in the Studio rather than Church Trac. It shows on Events, This week and
     // its own page; repeats, sign-ups and a picture are added under Events afterward.
+    // scaffold: events
     {
       id: 'event',
       title: 'Add an event',
@@ -463,6 +464,7 @@ export const kitConfig: KitConfig = {
       doneMessage:
         'It will be on the website in a few minutes. To make it repeat, take sign-ups or add a picture, open it under Events.',
     },
+    // scaffold:end
     {
       id: 'post',
       title: 'Write a short news post',
