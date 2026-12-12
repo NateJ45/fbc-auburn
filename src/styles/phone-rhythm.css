@@ -1,0 +1,120 @@
+/* Safe to edit by hand.
+   One spacing scale for phones and small tablets (below 961px, the site's phone width; desktop is
+   untouched). Before this, each band set its own: page heads had 32px, sections anywhere from 16
+   to 88px, side gutters 16, 20, 32 or 40px, and a 24px strip of cream showed between two painted
+   bands. Change the four numbers here, not the bands.
+
+   `:not(#_)` only raises specificity, so these win over the per-page rules in board.css,
+   home-board.css and planner.css whatever order the stylesheets load in. */
+
+@media (max-width: 960px) {
+  :root {
+    --phone-gutter: 20px; /* words to the screen edge */
+    --phone-section: 3.5rem; /* above and below every section */
+    --phone-statement: 4.5rem; /* the quote and statement bands */
+    --phone-hero: 3.5rem; /* above and below a page's opening words */
+  }
+
+  /* ---- One gutter --------------------------------------------------------------------------- */
+  main:not(#_) :is(.max-w-content[class*='px-'], .board-head__inner, .planner__in, .hb-wrap) {
+    padding-inline: var(--phone-gutter);
+  }
+  main:not(#_) .pbreak__words {
+    padding-inline: var(--phone-gutter);
+  }
+
+  /* ---- Sections: the same space above and below, and no strip between bands ------------------- */
+  main:not(#_) .board-rule-wrap {
+    display: none;
+  }
+  main:not(#_) section[class*='py-section'],
+  main:not(#_) section > [class*='py-section'] {
+    padding-block: var(--phone-section);
+  }
+  main:not(#_) section > [class*='pt-section'] {
+    padding-top: var(--phone-section);
+  }
+  main:not(#_) section.statement > [class*='py-section'] {
+    padding-block: var(--phone-statement);
+  }
+  main:not(#_) :is(.planner, .hb-band, .hb-section) {
+    padding-block: var(--phone-section);
+  }
+  main:not(#_) .planner__in {
+    padding-top: 0;
+  }
+  /* A full-width picture meets the band above it, with no strip of another ground between. */
+  main:not(#_) :is(.pbreak__frame, .itp__grid) {
+    padding-top: 0;
+  }
+  /* Contact's columns stack on a phone: one section's gap between the parts, not two. */
+  main:not(#_) section.grid[class*='gap-section'] {
+    row-gap: 2.5rem;
+  }
+  main:not(#_) section.grid [class*='mt-section'] {
+    margin-top: 2.5rem;
+  }
+
+  /* Two sections on the same ground share one gap instead of stacking two. */
+  main:not(#_)
+    :is(.board-head, .bg-background, .planner, .hb-section):not(.statement)
+    + .board-rule-wrap
+    + :is(section.bg-background, section.planner):not(.statement) {
+    padding-top: 0;
+  }
+  main:not(#_)
+    :is(.board-head, .bg-background, .planner, .hb-section):not(.statement)
+    + .board-rule-wrap
+    + section.bg-background:not(.statement)
+    > :first-child {
+    padding-top: 0;
+  }
+  main:not(#_)
+    :is(.bg-muted, .surface-stone):not(.final-cta--light)
+    + .board-rule-wrap
+    + :is(section.bg-muted, section.surface-stone):not(.final-cta--light)
+    > :first-child {
+    padding-top: 0;
+  }
+
+  /* The page head's own space is enough above the first plain section. */
+  main:not(#_)
+    .board-head
+    + .board-rule-wrap
+    + section:not(.bg-muted, .statement, .surface-feature, .surface-stone, .surface-brick) {
+    padding-top: 0;
+  }
+  main:not(#_)
+    .board-head
+    + .board-rule-wrap
+    + section:not(.bg-muted, .statement, .surface-feature, .surface-stone, .surface-brick)
+    > :first-child {
+    padding-top: 0;
+  }
+
+  /* "On this page" sits under the opening words; keep it off a painted band below. */
+  main:not(#_) .otp-m-wrap {
+    padding-bottom: 1.5rem;
+  }
+
+  /* ---- Heroes: room to breathe -------------------------------------------------------------- */
+  main:not(#_) .board-head__inner {
+    padding-block: var(--phone-hero);
+  }
+  main:not(#_) .board-head--times .board-head__inner {
+    padding-bottom: 2rem;
+  }
+  main:not(#_) .board-head__icon {
+    top: calc(var(--phone-hero) - 6px);
+    right: var(--phone-gutter);
+  }
+  /* The photo hero: a clear strip of picture between the header and the words, even while the
+     before-launch "Photo needed" note is hidden (the words used to touch the header then). */
+  main:not(#_) .hb-hero__inner {
+    padding-top: 5.5rem;
+    padding-bottom: var(--phone-hero);
+  }
+  main:not(#_) .hb-hero--page .hb-hero__inner {
+    padding-top: 0;
+  }
+}
