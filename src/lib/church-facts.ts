@@ -65,6 +65,8 @@ export interface RawChurchFacts {
   phone?: string | null;
   phoneConfirmed?: boolean | null;
   phoneTakesTexts?: boolean | null;
+  pastorPhone?: string | null;
+  pastorPhoneLabel?: string | null;
   memberLoginUrl?: string | null;
   churchTracUrl?: string | null;
   connectCardUrl?: string | null;
@@ -156,6 +158,8 @@ export interface ChurchFacts {
   serviceTimes: ServiceTime[];
   /** `sms` is set only when Church facts says the number takes texts ("Call or text"). */
   phone: { display: string; tel: string; sms: string | null; confirmed: boolean } | null;
+  /** The pastor's own number: always call or text. `label` is who it reaches ("Pastor Jacob"). */
+  pastorPhone: { display: string; tel: string; sms: string; label: string } | null;
   email: { display: string; href: string; confirmed: boolean } | null;
   /** Church Trac member sign-in (Church Trac > Member sign-in link), or null. */
   memberLoginUrl: string | null;
@@ -573,6 +577,8 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
   const times = resolveServiceTimes(s.serviceTimes);
   const phone = s.phone?.trim() ?? '';
   const tel = phone ? telHref(plain(phone)) : null;
+  const pastorRaw = s.pastorPhone?.trim() ?? '';
+  const pastorTel = pastorRaw ? telHref(plain(pastorRaw)) : null;
   const year = typeof s.foundedYear === 'number' ? s.foundedYear : null;
   const channel = plain(s.youtubeChannelId);
   const ical = plain(s.churchTracIcalUrl);
@@ -595,6 +601,15 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
             tel,
             sms: s.phoneTakesTexts === true ? tel.replace(/^tel:/, 'sms:') : null,
             confirmed: s.phoneConfirmed === true,
+          }
+        : null,
+    pastorPhone:
+      pastorRaw && pastorTel
+        ? {
+            display: pastorRaw,
+            tel: pastorTel,
+            sms: pastorTel.replace(/^tel:/, 'sms:'),
+            label: s.pastorPhoneLabel?.trim() || 'Pastor Jacob',
           }
         : null,
     memberLoginUrl: httpsUrl(s.memberLoginUrl),

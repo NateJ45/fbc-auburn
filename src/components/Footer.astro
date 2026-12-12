@@ -144,7 +144,8 @@ const footerSundaysConfirmed = footerSundays.every((t) => t.confirmed);
 const footerAddress = footerFacts.address;
 // Phone, email, the Facebook page and the live stream link, all from Church facts and each null
 // until filled in (visitor audit, 2026-10-18).
-const { phone, email, facebookUrl, liveUrl, memberLoginUrl, newsletterFormUrl } = footerFacts;
+const { phone, pastorPhone, email, facebookUrl, liveUrl, memberLoginUrl, newsletterFormUrl } =
+  footerFacts;
 // Member sign-in (Church Trac > Member sign-in link, 2026-10-24). Before launch an empty link shows
 // a "[Jacob: ...]" ask in its place, which ClientNotes.astro highlights; after launch it is simply left out.
 const memberLoginAsk = !memberLoginUrl && CLIENT_NOTES_ACTIVE;
@@ -159,6 +160,7 @@ const facebookText =
 const hasTouch = !!(
   email ||
   phone ||
+  pastorPhone ||
   liveUrl ||
   facebookText ||
   memberLoginUrl ||
@@ -186,14 +188,15 @@ const footerAbout =
   siteSettings?.footerAbout ||
   'A Southern Baptist church in Ross Township, Ohio, serving Millville, Ross and Hamilton';
 // The verse across the top of the footer (2026-10-24), Site settings > Social and footer. The
-// default is Hebrews 13:8 in the KJV, the verse on the church's Facebook page in the wording it
-// quotes (2026-10-26; it was Matthew 11:28), until Pastor Jacob confirms or picks another.
+// default is Hebrews 13:8 in the Legacy Standard Bible (LSB, 2026-12-12; it was the KJV wording from
+// the church's Facebook page, and Matthew 11:28 before that), until Pastor Jacob confirms or picks
+// another.
 const verseText =
   siteSettings?.footerVerse?.text?.trim() ||
-  'Jesus Christ the same yesterday, and to day, and for ever.';
+  'Jesus Christ is the same yesterday and today and forever.';
 const verseRef = siteSettings?.footerVerse?.text?.trim()
   ? siteSettings.footerVerse.reference?.trim() || ''
-  : 'Hebrews 13:8 (KJV)';
+  : 'Hebrews 13:8 (LSB)';
 // The This Sunday panel and its calendar link, from the same facts as Home's card.
 const sunday = thisSunday(footerFacts, churchDataNow());
 const hasCalendar =
@@ -525,6 +528,30 @@ const hasCalendar =
                   </span>
                 </p>
               )}
+              {pastorPhone && (
+                <p class="sf-touch__phone">
+                  <span class="block text-xs text-foreground/80">
+                    Contact {pastorPhone.label}, call or text
+                  </span>
+                  <a
+                    href={pastorPhone.tel}
+                    class="inline-flex min-h-[44px] items-center gap-xs text-link transition-colors hover:text-primary-dark"
+                  >
+                    <Phone size={14} aria-hidden="true" />
+                    {pastorPhone.display}
+                  </a>
+                  <span class="sf-touch__text">
+                    {' '}
+                    <span aria-hidden="true">·</span>{' '}
+                    <a
+                      href={pastorPhone.sms}
+                      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-link transition-colors hover:text-primary-dark"
+                    >
+                      Text<span class="sr-only"> {pastorPhone.label}</span>
+                    </a>
+                  </span>
+                </p>
+              )}
               {liveUrl && (
                 <p>
                   <a
@@ -742,6 +769,22 @@ const hasCalendar =
           Back to top <span aria-hidden="true">↑</span>
         </a>
       </div>
+    </div>
+    {/* The LSB's licence asks for this notice on every page that quotes it (2026-12-12). */}
+    <div class="sf-bottom__scripture mx-auto max-w-content px-l">
+      <p>
+        Scripture quotations taken from the (LSB®) Legacy Standard Bible®, Copyright © 2021 by The
+        Lockman Foundation. Used by permission. All rights reserved. Managed in partnership with
+        Three Sixteen Publishing Inc.{' '}
+        <a href="https://www.lsbible.org" target="_blank" rel="noopener noreferrer">
+          LSBible.org
+        </a>{' '}
+        and{' '}
+        <a href="https://316publishing.com" target="_blank" rel="noopener noreferrer">
+          316publishing.com
+        </a>
+        .
+      </p>
     </div>
   </div>
 </footer>

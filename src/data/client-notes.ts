@@ -60,7 +60,7 @@ const NOTES: Record<string, ClientNote[]> = {
     {
       title: 'The verse in the footer.',
       detail:
-        'Home ends with Hebrews 13:8, "Jesus Christ the same yesterday, and to day, and for ever.", the verse on your Facebook page, in the King James wording it quotes. Keep it?',
+        'Home ends with Hebrews 13:8, "Jesus Christ is the same yesterday and today and forever.", the verse on your Facebook page, in the Legacy Standard Bible wording. Keep it?',
     },
     {
       title: 'Your TikTok in the footer.',

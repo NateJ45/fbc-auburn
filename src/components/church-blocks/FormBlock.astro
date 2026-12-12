@@ -28,7 +28,7 @@ interface Props {
 const { block, surface, headingId } = Astro.props;
 const form = normalizeForm(block.form);
 const facts = await getChurchFacts();
-const { email, phone } = facts;
+const { email, phone, pastorPhone } = facts;
 // Church Trac (2026-10-24, docs/agent/church-trac.md): a prayer form gives way to the Church Trac
 // prayer request form once Church facts has one, so requests land in Church Trac.
 const churchTracForm = form?.mode === 'prayer' ? churchTracFormFor('prayer', facts) : null;
@@ -88,6 +88,20 @@ const who = form?.recipientName || 'the church office';
             </>
           )}
           . <NotConfirmed confirmed={phone.confirmed} />
+          {pastorPhone && (
+            <>
+              {' '}
+              Or call or text {pastorPhone.label} at{' '}
+              <a class="cb-link hit-44 relative" href={pastorPhone.tel}>
+                {pastorPhone.display}
+              </a>{' '}
+              (
+              <a class="cb-link hit-44 relative" href={pastorPhone.sms}>
+                text<span class="sr-only"> {pastorPhone.label}</span>
+              </a>
+              ).
+            </>
+          )}
         </p>
       )}
       <form
@@ -247,7 +261,7 @@ const who = form?.recipientName || 'the church office';
       <div class="cb-form-note" data-cb-unavailable hidden style="max-width: 40rem">
         <p>
           This form is not switched on yet, so please get in touch directly
-          {email || phone ? ':' : '.'}
+          {email || phone || pastorPhone ? ':' : '.'}
         </p>
         {email && (
           <p style="margin-top: 0.5rem">
@@ -265,7 +279,15 @@ const who = form?.recipientName || 'the church office';
             </a>
           </p>
         )}
-        {!email && !phone && (
+        {pastorPhone && (
+          <p style="margin-top: 0.25rem">
+            Call or text {pastorPhone.label}{' '}
+            <a class="cb-link hit-44 relative" href={pastorPhone.tel}>
+              {pastorPhone.display}
+            </a>
+          </p>
+        )}
+        {!email && !phone && !pastorPhone && (
           <p style="margin-top: 0.5rem">
             Use the{' '}
             <a class="cb-link" href="/contact/">

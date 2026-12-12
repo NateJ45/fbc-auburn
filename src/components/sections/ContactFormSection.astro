@@ -75,7 +75,7 @@ const availability = page?.availabilityNote ?? siteSettings?.availabilityStatus;
 // The church's phone and email, from Site settings through Church facts (src/lib/church-facts.ts):
 // each is null until it is filled in, and carries its "To confirm" tag until confirmed.
 const contactFacts = await getChurchFacts();
-const { email, phone, address, serviceTimes } = contactFacts;
+const { email, phone, pastorPhone, address, serviceTimes } = contactFacts;
 const churchTracForm = churchTracFormFor('contact', contactFacts);
 // The church's social accounts (2026-10-26), the same list as the footer and the phone menu
 // (Site settings > Social links, src/lib/social-links.ts). Empty draws nothing.
@@ -145,30 +145,52 @@ const hasRoadmap = roadmapSteps.length > 0;
       </p>
     )}
     {/* Under 1024px the line above the form and the sidebar already give the number. */}
-    {phone && sidebar && (
-      <p class="mt-s flex flex-wrap items-center gap-xs text-sm text-foreground/75 max-lg:hidden">
-        <Phone size={14} aria-hidden="true" className="text-secondary" />
-        <span>{phone.sms ? 'Or call or text' : 'Or call'}</span>
-        {/* Phones (phone polish, 2026-10-24): each link a 44px fingertip tall, and the "To confirm"
+    {(phone || pastorPhone) && sidebar && (
+      <div class="max-lg:hidden">
+        {phone && (
+          <p class="mt-s flex flex-wrap items-center gap-xs text-sm text-foreground/75 max-lg:hidden">
+            <Phone size={14} aria-hidden="true" className="text-secondary" />
+            <span>{phone.sms ? 'Or call or text' : 'Or call'}</span>
+            {/* Phones (phone polish, 2026-10-24): each link a 44px fingertip tall, and the "To confirm"
             tag kept on the line of the link before it instead of wrapping onto a line alone. */}
-        <a
-          href={phone.tel}
-          class="font-medium text-link underline underline-offset-2 hover:text-primary-dark max-md:inline-flex max-md:min-h-[44px] max-md:items-center"
-        >
-          {phone.display}
-        </a>
-        <span class="inline-flex items-center gap-xs whitespace-nowrap">
-          {phone.sms && (
             <a
-              href={phone.sms}
+              href={phone.tel}
               class="font-medium text-link underline underline-offset-2 hover:text-primary-dark max-md:inline-flex max-md:min-h-[44px] max-md:items-center"
             >
-              Text us
+              {phone.display}
             </a>
-          )}
-          <NotConfirmed confirmed={phone.confirmed} />
-        </span>
-      </p>
+            <span class="inline-flex items-center gap-xs whitespace-nowrap">
+              {phone.sms && (
+                <a
+                  href={phone.sms}
+                  class="font-medium text-link underline underline-offset-2 hover:text-primary-dark max-md:inline-flex max-md:min-h-[44px] max-md:items-center"
+                >
+                  Text us
+                </a>
+              )}
+              <NotConfirmed confirmed={phone.confirmed} />
+            </span>
+          </p>
+        )}
+        {pastorPhone && (
+          <p class="mt-s flex flex-wrap items-center gap-xs text-sm text-foreground/75">
+            <Phone size={14} aria-hidden="true" className="text-secondary" />
+            <span>Or contact {pastorPhone.label}, call or text</span>
+            <a
+              href={pastorPhone.tel}
+              class="font-medium text-link underline underline-offset-2 hover:text-primary-dark max-md:inline-flex max-md:min-h-[44px] max-md:items-center"
+            >
+              {pastorPhone.display}
+            </a>
+            <a
+              href={pastorPhone.sms}
+              class="font-medium text-link underline underline-offset-2 hover:text-primary-dark max-md:inline-flex max-md:min-h-[44px] max-md:items-center"
+            >
+              Text<span class="sr-only"> {pastorPhone.label}</span>
+            </a>
+          </p>
+        )}
+      </div>
     )}
 
     {schedulingLink && (
@@ -252,6 +274,21 @@ const hasRoadmap = roadmapSteps.length > 0;
                 </a>
               )}
               <NotConfirmed confirmed={phone.confirmed} />
+            </p>
+          </div>
+        )}
+        {pastorPhone && (
+          <div class="contact-card__row">
+            <p class="contact-card__label">Contact {pastorPhone.label}</p>
+            <p class="contact-card__line">
+              <a href={pastorPhone.tel} class="contact-card__link">
+                <Phone size={16} aria-hidden="true" />
+                {pastorPhone.display}
+              </a>
+              <a href={pastorPhone.sms} class="contact-card__link">
+                Text<span class="sr-only"> {pastorPhone.label}</span>
+              </a>
+              <span class="sr-only">Call or text</span>
             </p>
           </div>
         )}

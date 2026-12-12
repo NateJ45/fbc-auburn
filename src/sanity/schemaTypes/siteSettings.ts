@@ -531,7 +531,7 @@ export const siteSettings = defineType({
       type: 'object',
       group: 'social',
       description:
-        'One verse across the top of the footer on Home, in big type. It slides along as people scroll down to the footer. Leave empty for Hebrews 13:8 (KJV), the verse on the church’s Facebook page.',
+        'One verse across the top of the footer on Home, in big type. It slides along as people scroll down to the footer. Leave empty for Hebrews 13:8 (LSB), the verse on the church’s Facebook page.',
       options: { collapsible: false },
       fields: [
         defineField({
@@ -545,7 +545,7 @@ export const siteSettings = defineType({
           name: 'reference',
           title: 'Where it is from',
           type: 'string',
-          description: 'For example "Hebrews 13:8" or "Hebrews 13:8 (KJV)".',
+          description: 'For example "Hebrews 13:8" or "Hebrews 13:8 (LSB)".',
           validation: (Rule) => Rule.max(40),
         }),
       ],

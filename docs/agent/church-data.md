@@ -7,16 +7,28 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
 
 ## Where the data lives
 
-| Fact            | Field (Site settings, group "Church facts")       | Confirmed flag             |
-| --------------- | ------------------------------------------------- | -------------------------- |
-| Address         | `churchAddress` { street, city, state, zip }      | `churchAddress.confirmed`  |
-| How to find us  | `churchAddress.findUs` (one optional sentence)    | n/a (Jacob's own words)    |
-| Service times   | `serviceTimes[]` { label, day, time (24h), note } | each row's `confirmed`     |
-| Phone           | `phone` (Identity & contact)                      | `phoneConfirmed`           |
-| Takes texts     | `phoneTakesTexts` ("Call or text", an sms: link)  | n/a (rides on the phone's) |
-| Year founded    | `foundedYear`                                     | `foundedConfirmed`         |
-| YouTube channel | `youtubeChannelId` (UC..., 24 characters)         | n/a                        |
+| Fact            | Field (Site settings, group "Church facts")         | Confirmed flag             |
+| --------------- | --------------------------------------------------- | -------------------------- |
+| Address         | `churchAddress` { street, city, state, zip }        | `churchAddress.confirmed`  |
+| How to find us  | `churchAddress.findUs` (one optional sentence)      | n/a (Jacob's own words)    |
+| Service times   | `serviceTimes[]` { label, day, time (24h), note }   | each row's `confirmed`     |
+| Phone           | `phone` (Identity & contact)                        | `phoneConfirmed`           |
+| Takes texts     | `phoneTakesTexts` ("Call or text", an sms: link)    | n/a (rides on the phone's) |
+| Pastor's phone  | `pastorPhone` + `pastorPhoneLabel` ("Pastor Jacob") | n/a (always call or text)  |
+| Year founded    | `foundedYear`                                       | `foundedConfirmed`         |
+| YouTube channel | `youtubeChannelId` (UC..., 24 characters)           | n/a                        |
 
+- **The pastor's own number** (2026-12-12): `pastorPhone` (optional) resolves to `facts.pastorPhone`
+  `{ display, tel, sms, label }`, or null when empty; the sms link is always on and the label
+  defaults to "Pastor Jacob". It shows beside the church line, never instead of it: the Contact
+  details card and "Or call" line (`ContactFormSection.astro`), a footer Contact line, the "call or
+  text" lines in `FormBlock.astro`, and the Contact details block (`ContactCardBlock.astro`). The
+  "Need the pastor?" Call and Text buttons use it when set (he is the after-hours number) and fall
+  back to the church phone. The header utility row stays on the church line.
+- **Bible translation** (2026-12-12): the Legacy Standard Bible (LSB) is first in `TRANSLATIONS`
+  and the default for the page-builder translation field; KJV, CSB and the rest stay on the list.
+  The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
+  (LSB).
 - **The Church Trac tab** (2026-10-24): the eight Church Trac addresses (`churchTracUrl`,
   `connectCardUrl`, `contactFormUrl`, `prayerFormUrl`, `newsletterFormUrl`, `givingUrl`, `churchTracIcalUrl`,
   `memberLoginUrl`) sit on their own Site settings tab, in setup order with an intro

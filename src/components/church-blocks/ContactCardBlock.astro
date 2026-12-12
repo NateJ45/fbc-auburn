@@ -23,10 +23,17 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
 }
 const { block, surface, headingId, primaryVariant = 'navy' } = Astro.props;
-const { phone, email, address, officeHours } = await getChurchFacts();
-const any = Boolean(phone || email || address || officeHours.length);
-const count = [phone, email, address, officeHours.length > 0].filter(Boolean).length;
-const buttons = block.callButtons === true && phone ? phone : null;
+const { phone, pastorPhone, email, address, officeHours } = await getChurchFacts();
+const any = Boolean(phone || pastorPhone || email || address || officeHours.length);
+const count = [phone, pastorPhone, email, address, officeHours.length > 0].filter(Boolean).length;
+// "Need the pastor?" buttons ring the pastor's own number when Church facts has one (he is the
+// after-hours line), else the church phone.
+const buttons =
+  block.callButtons === true && (pastorPhone || phone)
+    ? pastorPhone
+      ? { ...pastorPhone, confirmed: true }
+      : phone
+    : null;
 ---
 
 {any && (
@@ -71,6 +78,15 @@ const buttons = block.callButtons === true && phone ? phone : null;
             <dd>
               <a href={phone.tel}>{phone.display}</a>
               <NotConfirmed confirmed={phone.confirmed} />
+            </dd>
+          </div>
+        )}
+        {pastorPhone && (
+          <div class="cb-board__cell">
+            <dt>Contact {pastorPhone.label}</dt>
+            <dd>
+              <a href={pastorPhone.tel}>{pastorPhone.display}</a>
+              <span class="cb-line">Call or text</span>
             </dd>
           </div>
         )}
