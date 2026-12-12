@@ -148,7 +148,7 @@ test('the Report only reads events the map can send', () => {
 
 test('the Report starts on launch day, not on a deploy day', () => {
   const text = readFileSync(new URL('../config/board.ts', import.meta.url), 'utf8');
-  assert.match(text, /firstMonth: '2026-11'/);
-  assert.match(text, /since: \{ all: '2026-11-25' \}/);
+  assert.match(text, /firstMonth: '2026-12'/);
+  assert.match(text, /since: \{ all: '2026-12-12' \}/);
   assert.match(text, /timeZone: 'America\/New_York'/);
 });
