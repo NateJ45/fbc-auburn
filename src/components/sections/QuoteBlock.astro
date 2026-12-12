@@ -1,38 +1,187 @@
 ---
-// Page-builder block: a centered pull quote / testimonial. Surface comes from
-// SectionRenderer. Safe to edit by hand.
+// Page-builder block: words set large (content-led design, 2026-12-12). Safe to edit by hand.
+// Surface comes from SectionRenderer. On the page's ground it is a signed quote: a short brick
+// rule, the words large and upright, the name underneath. With the Feature or Brick band look it
+// is a statement band: full width, the page's peak, one paragraph per typed line, the "set larger"
+// line in the biggest size. Each line rises in turn (the site's one reveal, so all of it is still
+// under reduced motion).
 import { surfaceClass, type CadenceSurface } from '@/lib/surfaces';
+import { splitStega } from '@/lib/preview-stega';
 
 interface Props {
+  heading?: string;
+  intro?: string;
   quote?: string;
+  highlight?: string;
+  after?: string;
   attribution?: string;
   detail?: string;
   /** From SectionRenderer's cadence, including the band an editor's look asks for. */
   surface?: CadenceSurface;
+  headingId?: string;
 }
 
-const { quote, attribution, detail, surface = 'background' } = Astro.props as Props;
-// Surface classes come from src/lib/surfaces.ts (the measured pairs). Same
-// strings as the ternary that was here for 'background' and 'muted'.
-const bg = surfaceClass(surface);
+const {
+  heading,
+  intro,
+  quote,
+  highlight,
+  after,
+  attribution,
+  detail,
+  surface = 'background',
+  headingId,
+} = Astro.props as Props;
+
+const clean = (v?: string) => splitStega(v ?? '').cleaned.trim();
+const lines = (quote ?? '')
+  .split(/\n+/)
+  .map((l) => l.trim())
+  .filter(Boolean);
+const big = clean(highlight);
+const bigAt = big ? lines.findIndex((l) => clean(l) === big) : -1;
+const band = surface === 'feature' || surface === 'brick';
+// Long passages (the gospel) read a size down; a verse or a three-line commitment reads large.
+const long = bigAt >= 0 || clean(quote).length > 150;
+// Quote marks only where it is somebody's one sentence or verse.
+const marks = Boolean(attribution) && lines.length === 1;
+const who = [attribution, detail].filter(Boolean);
 ---
 
-{quote && (
-  <section class:list={['surface-warm', bg]}>
-    <div class="mx-auto max-w-content px-m py-section-lg text-center" data-reveal>
-      <span class="font-display text-2xl tracking-[0.6em] text-link select-none" aria-hidden="true">
-        ✺
-      </span>
-      <blockquote class="mx-auto mt-m max-w-3xl font-display text-h3 leading-snug text-foreground italic md:text-h2">
-        {quote}
-      </blockquote>
-      {(attribution || detail) && (
-        <p class="mt-l text-sm text-foreground/80">
-          {attribution}
-          {attribution && detail ? ' · ' : ''}
-          {detail}
-        </p>
-      )}
+{lines.length > 0 && (
+  <section
+    class:list={[surfaceClass(surface), 'statement', band ? 'statement--band' : 'statement--say']}
+    aria-labelledby={heading ? headingId : undefined}
+  >
+    <div class:list={['mx-auto max-w-content px-m', band ? 'py-section-peak' : 'py-section-lg']}>
+      <div class="statement__in">
+        {heading && (
+          <h2 id={headingId} class="statement__label" data-reveal>
+            {heading}
+          </h2>
+        )}
+        {intro && (
+          <p class="statement__intro" data-reveal>
+            {intro}
+          </p>
+        )}
+        <blockquote class:list={['statement__words', long && 'statement__words--long']}>
+          {lines.map((line, i) => (
+            <p
+              class:list={[
+                i === bigAt && 'statement__big',
+                bigAt >= 0 && i > bigAt && 'statement__end',
+              ]}
+              data-reveal
+              data-reveal-delay={Math.min(i, 4) * 140}
+            >
+              {marks && (
+                <span class="statement__mark" aria-hidden="true">
+                  “
+                </span>
+              )}
+              {line}
+              {marks && (
+                <span class="statement__mark" aria-hidden="true">
+                  ”
+                </span>
+              )}
+            </p>
+          ))}
+        </blockquote>
+        {after && (
+          <p class="statement__after" data-reveal>
+            {after}
+          </p>
+        )}
+        {who.length > 0 && (
+          <p class="statement__who" data-reveal>
+            {who.join(' · ')}
+          </p>
+        )}
+      </div>
     </div>
   </section>
 )}
+
+<style>
+  .statement__in {
+    max-width: 62rem;
+    margin-inline: auto;
+  }
+  .statement__label {
+    margin-bottom: 1.25rem;
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--link);
+  }
+  .statement--band .statement__label {
+    color: var(--muted-foreground);
+  }
+  .statement__intro {
+    max-width: 52ch;
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+  }
+  .statement__words {
+    font-family: var(--font-display);
+    font-size: clamp(2.375rem, 1.2rem + 4.6vw, 4.875rem);
+    line-height: 1.06;
+    color: var(--heading-solid);
+    text-wrap: balance;
+  }
+  .statement__words p + p {
+    margin-top: 0.12em;
+  }
+  .statement__words--long {
+    font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.375rem);
+    line-height: 1.24;
+    text-wrap: pretty;
+  }
+  .statement__words--long p + p {
+    margin-top: 0.8em;
+  }
+  .statement__words .statement__big {
+    margin-block: clamp(1.75rem, 5vw, 3.5rem);
+    font-size: clamp(2.375rem, 1.2rem + 4.6vw, 4.875rem);
+    line-height: 1.06;
+    color: var(--section-accent, var(--heading-solid));
+    text-wrap: balance;
+  }
+  .statement__words .statement__end {
+    font-size: clamp(1.3125rem, 1.15rem + 0.6vw, 1.5rem);
+    line-height: 1.4;
+  }
+  .statement__after {
+    max-width: 52ch;
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    color: var(--muted-foreground);
+  }
+  .statement__who {
+    margin-top: 1.25rem;
+    font-weight: 600;
+    color: var(--heading-solid);
+  }
+
+  /* The signed quote on the ground: a short brick rule above, red quote marks. */
+  .statement--say .statement__in::before {
+    content: '';
+    display: block;
+    width: 72px;
+    height: 4px;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+    background: var(--auburn-red);
+  }
+  .statement--say .statement__words {
+    max-width: 20ch;
+  }
+  .statement--say .statement__words--long {
+    max-width: 34ch;
+  }
+  .statement--say .statement__mark {
+    color: var(--auburn-red);
+  }
+</style>
