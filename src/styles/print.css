@@ -125,3 +125,12 @@
     break-inside: avoid;
   }
 }
+
+/* What we believe's rows (content-led design, 2026-12-12): each is a closed <details>, and paper
+   has no tapping, so every statement and verse prints open. */
+@media print {
+  .cb-beliefs details::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+}
