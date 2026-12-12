@@ -301,7 +301,7 @@ export const beliefs = (heading: string, items: Rec[], intro?: string): Rec => (
   heading,
   ...(intro ? { intro } : {}),
   beliefs: items,
-  translation: 'CSB',
+  translation: 'LSB',
   linkFaithAndMessage: true,
 });
 

@@ -111,7 +111,7 @@ export const bookOrder = (name: string): number => {
 };
 
 /** Translations the Studio offers for the passage links (BibleGateway's codes). */
-export const BIBLE_VERSIONS = ['KJV', 'NKJV', 'ESV', 'CSB', 'NASB', 'NIV'] as const;
+export const BIBLE_VERSIONS = ['LSB', 'KJV', 'NKJV', 'ESV', 'CSB', 'NASB', 'NIV'] as const;
 
 /**
  * The passage on BibleGateway. `version` is the Sermons page setting; left

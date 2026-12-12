@@ -222,7 +222,10 @@ const drawsRed = (block: unknown): boolean => {
   }
   // Big Call and Text buttons (re-audit 2026-10-26): on Need the pastor? calling is the next step.
   if (b._type === 'contactCardSection')
-    return (block as { callButtons?: boolean }).callButtons === true && !!rendererFacts.phone;
+    return (
+      (block as { callButtons?: boolean }).callButtons === true &&
+      !!(rendererFacts.phone || rendererFacts.pastorPhone)
+    );
   return false;
 };
 const redRow = rows.findIndex(({ block }) => drawsRed(block));

@@ -151,7 +151,7 @@ export function longDate(value?: string | null): string {
 // ── Scripture ───────────────────────────────────────────────────────────────
 
 /** The translations the Studio offers, as BibleGateway's codes. */
-export const TRANSLATIONS = ['CSB', 'KJV', 'NKJV', 'ESV', 'NIV', 'NASB'] as const;
+export const TRANSLATIONS = ['LSB', 'CSB', 'KJV', 'NKJV', 'ESV', 'NIV', 'NASB'] as const;
 
 /**
  * A BibleGateway link for a reference like "John 3:16" or "Romans 8:28-39",

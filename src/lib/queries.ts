@@ -363,6 +363,8 @@ export const SITE_SETTINGS_PROJECTION = `{
     timeChanges[]{ _key, date, change, service, time, label, note },
     phoneConfirmed,
     phoneTakesTexts,
+    pastorPhone,
+    pastorPhoneLabel,
     memberLoginUrl,
     emailConfirmed,
     givingUrl,
