@@ -204,6 +204,24 @@ export const churchFactsFields = [
             validation: (Rule) => Rule.max(60),
           }),
           defineField({
+            name: 'dinnerTime',
+            title: 'Dinner beforehand at (optional)',
+            type: 'string',
+            description:
+              'On the 24-hour clock, like 18:00. The "Wednesday night" times block shows it first.',
+            validation: (Rule) =>
+              Rule.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { name: '24-hour time like 18:00' }),
+          }),
+          defineField({
+            name: 'homeTime',
+            title: 'Home at (optional)',
+            type: 'string',
+            description:
+              'When it is over, like 19:00. Shown last in the "Wednesday night" times block.',
+            validation: (Rule) =>
+              Rule.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { name: '24-hour time like 19:00' }),
+          }),
+          defineField({
             name: 'confirmed',
             title: 'Confirmed by the church',
             type: 'boolean',

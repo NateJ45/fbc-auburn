@@ -1,5 +1,7 @@
 ---
 // Safe to edit by hand
+// "Wednesday night, as big times" (content-led design, 2026-12-12) draws one evening instead:
+// dinner, the study and home, each a huge numeral, from the same Church facts.
 // Service times block: every regular gathering from Site settings > Church facts (rule 15), on the
 // This Sunday card's deep stone ground (block polish, 2026-10-18), one column per day on a wide
 // screen, so the card spans the column like the board does. The times are grouped by day, Sunday
@@ -26,41 +28,85 @@ const split = (label: string) => {
   const m = /^(.*?)\s*(am|pm)$/i.exec(label);
   return m ? { time: m[1], half: m[2] } : { time: label, half: '' };
 };
+// The Wednesday night view: the gathering that has a dinner or a home time (else the last one),
+// with those around it; any other Wednesday gathering is named in a line under the numerals.
+const wednesdays = serviceTimes.filter((s) => s.dayIndex === 3);
+const main = wednesdays.find((s) => s.dinnerLabel || s.homeLabel) ?? wednesdays.at(-1);
+const night = block.show === 'wednesday' && main ? main : null;
+const nightTimes = night
+  ? [
+      ...(night.dinnerLabel ? [{ at: night.dinnerLabel, label: 'Dinner' }] : []),
+      { at: night.timeLabel, label: night.label },
+      ...(night.homeLabel ? [{ at: night.homeLabel, label: 'Home' }] : []),
+    ]
+  : [];
+const alsoThen = night ? wednesdays.filter((s) => s !== night) : [];
 ---
 
-{serviceTimes.length > 0 && (
+{night ? (
   <ChurchBand
     type={block._type}
     heading={block.heading}
     intro={block.intro}
     headingId={headingId}
     surface={surface}
-    label="Service times"
+    label="Wednesday night"
   >
-    <div class="cb-deep cb-times" data-service-times data-n={groups.length}>
-      {groups.map((g) => (
-        <div class="cb-times__day">
-          <p class="cb-times__dayname">{dayName(g[0].day)}</p>
-          <dl class="cb-times__list">
-            {g.map((s) => {
-              const t = split(s.timeLabel);
-              return (
-                <div class="cb-times__row">
-                  <dt class="cb-times__time">
-                    {t.time}
-                    {t.half && <span class="cb-times__half"> {t.half}</span>}
-                  </dt>
-                  <dd>
-                    {s.label}
-                    {s.note && `, ${s.note}`}
-                    <NotConfirmed confirmed={s.confirmed} />
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </div>
-      ))}
+    <div class="cb-deep cb-night" data-service-times>
+      <dl class="cb-night__times">
+        {nightTimes.map((n) => (
+          <div>
+            <dt>
+              {split(n.at).time}
+              <span class="sr-only"> {split(n.at).half}</span>
+            </dt>
+            <dd>{n.label}</dd>
+          </div>
+        ))}
+      </dl>
+      {alsoThen.length > 0 && (
+        <p class="cb-night__also">
+          {alsoThen.map((s) => `${s.label} at ${split(s.timeLabel).time}`).join(' · ')}
+        </p>
+      )}
+      <NotConfirmed confirmed={night.confirmed} />
     </div>
   </ChurchBand>
+) : (
+  serviceTimes.length > 0 && (
+    <ChurchBand
+      type={block._type}
+      heading={block.heading}
+      intro={block.intro}
+      headingId={headingId}
+      surface={surface}
+      label="Service times"
+    >
+      <div class="cb-deep cb-times" data-service-times data-n={groups.length}>
+        {groups.map((g) => (
+          <div class="cb-times__day">
+            <p class="cb-times__dayname">{dayName(g[0].day)}</p>
+            <dl class="cb-times__list">
+              {g.map((s) => {
+                const t = split(s.timeLabel);
+                return (
+                  <div class="cb-times__row">
+                    <dt class="cb-times__time">
+                      {t.time}
+                      {t.half && <span class="cb-times__half"> {t.half}</span>}
+                    </dt>
+                    <dd>
+                      {s.label}
+                      {s.note && `, ${s.note}`}
+                      <NotConfirmed confirmed={s.confirmed} />
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </ChurchBand>
+  )
 )}

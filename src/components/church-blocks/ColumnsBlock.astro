@@ -1,6 +1,7 @@
 ---
 // Safe to edit by hand
-// Text in two or three columns, each with an optional heading. Stacks on a phone.
+// Text in two to five columns, each with an optional heading. Stacks on a phone; four and five
+// go two-across on a tablet and take the full row from 64rem.
 import ChurchBand from './ChurchBand.astro';
 import type { CadenceSurface } from '@/lib/surfaces';
 import PortableText from '@/components/PortableText';
@@ -28,7 +29,7 @@ const Title = block.heading ? 'h3' : 'h2';
     surface={surface}
     label="Text in columns"
   >
-    <div class:list={['cb-grid', cols.length >= 3 ? 'cb-grid--3' : 'cb-grid--2']}>
+    <div class:list={['cb-grid', `cb-grid--${Math.min(Math.max(cols.length, 2), 5)}`]}>
       {cols.map((c) => (
         <div class="cb-col">
           {c.heading && <Title class="cb-title">{c.heading}</Title>}

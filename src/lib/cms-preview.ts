@@ -107,6 +107,7 @@ const NON_STEGA_FIELDS = new Set([
   'businessType',
   'category',
   'columns',
+  'show',
   // stepsRailSection steps: which Sunday gathering a step is (its time comes from Church facts).
   'gathering',
   // 2026-10-26: the page opener's style (arch or photo behind the words), and the time dropdowns

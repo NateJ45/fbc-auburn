@@ -890,6 +890,8 @@ export type SiteSettings = {
     day?: 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
     time?: string;
     note?: string;
+    dinnerTime?: string;
+    homeTime?: string;
     confirmed?: boolean;
     _type: 'serviceTime';
     _key: string;
@@ -2092,6 +2094,7 @@ export type ServiceTimesSection = {
   _type: 'serviceTimesSection';
   heading?: string;
   intro?: string;
+  show?: 'all' | 'wednesday';
 };
 
 export type BulletinSection = {

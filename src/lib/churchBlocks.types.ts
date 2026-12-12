@@ -18,6 +18,7 @@ interface Base {
 
 export interface ProjectedServiceTimesSection extends Base {
   _type: 'serviceTimesSection';
+  show?: string;
 }
 
 export interface ProjectedMapSection extends Base {
