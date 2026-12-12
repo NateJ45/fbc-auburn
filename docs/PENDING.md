@@ -64,7 +64,7 @@ The Find your place cards have "Who it suits" and "When it meets" tick lists (`d
 chips"). No card is tagged in the dataset yet, so `/ministries/` shows no chip row. Once Jacob ticks a few cards and
 publishes, check the chips at 375 and 1280 on the live page (only the chips for tags in use appear).
 
-### 1zz. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
+### 1zz2. firstauburn.org: attached, in review mode until Jacob signs off (opened 2026-12-12)
 
 Registered 2026-12-12 at Cloudflare Registrar on Nathan's account (billed to the church), so the zone was on
 Cloudflare from the start and no records moved. `scripts/cutover.mjs --write` attached the Worker to
