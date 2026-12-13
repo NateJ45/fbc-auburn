@@ -69,6 +69,10 @@ export const SELF_CONTAINED_TYPES = new Set([
   'givingLedgerSection',
   'watchCinemaSection',
   'stonePathSection',
+  'leaderLetterSection',
+  'careChooserSection',
+  'noticeboardSection',
+  'bulletinFoldSection',
   // scaffold:end
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',

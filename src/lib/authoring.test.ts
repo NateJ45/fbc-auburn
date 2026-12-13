@@ -313,6 +313,33 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   watchCinemaSection: { eyebrow: 40, heading: 60, intro: 200, fallback: 160 },
   stonePathSection: { eyebrow: 40, heading: 60, intro: 240, chooserLabel: 60, endHeading: 60 },
   pathStone: { title: 60, body: 600, whereLabel: 60 },
+  leaderLetterSection: {
+    eyebrow: 40,
+    heading: 60,
+    letter: 1600,
+    signOff: 60,
+    postscript: 200,
+    peopleHeading: 60,
+  },
+  careChooserSection: {
+    eyebrow: 40,
+    heading: 60,
+    intro: 240,
+    nightHeading: 60,
+    nightBody: 240,
+    chooserLabel: 60,
+  },
+  careAnswer: { label: 60, title: 60, body: 400 },
+  noticeboardSection: { eyebrow: 40, heading: 60, intro: 240, emptyText: 240 },
+  bulletinFoldSection: {
+    eyebrow: 40,
+    heading: 60,
+    intro: 240,
+    orderHeading: 40,
+    postedWhen: 60,
+    earlierHeading: 40,
+  },
+  orderLine: { title: 60, detail: 160 },
   // scaffold:end
 };
 const COUNT: Record<string, [string, number, number]> = {
@@ -336,6 +363,9 @@ const COUNT: Record<string, [string, number, number]> = {
   sundaySpineSection: ['stops', 2, 8], // scaffold: porch-pages
   givingLedgerSection: ['rows', 2, 7], // scaffold: porch-pages
   stonePathSection: ['stones', 2, 7], // scaffold: porch-pages
+  careChooserSection: ['answers', 2, 8], // scaffold: porch-pages
+  leaderLetterSection: ['people', 0, 16], // scaffold: porch-pages
+  bulletinFoldSection: ['order', 0, 16], // scaffold: porch-pages
 };
 const REQUIRED: Record<string, string[]> = {
   heroSection: ['headline'],
@@ -355,6 +385,7 @@ const REQUIRED: Record<string, string[]> = {
 const TIME_FIELDS: Record<string, string[]> = {
   scheduleItem: ['startTime'],
   eventDate: ['startTime', 'endTime'],
+  orderLine: ['time'], // scaffold: porch-pages
 };
 const ICONS = new Set<string>(STONE_ICONS.map((i) => i.value));
 const TIMES = new Set<string>(TIME_OPTIONS.map((t) => t.value));

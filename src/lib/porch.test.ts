@@ -4,10 +4,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  boardWeek,
+  boardWeekLabel,
+  careAnswers,
   clockHands,
   clockMinutes,
   countdownParts,
   findService,
+  firstNameOf,
+  initialsOf,
+  letterParagraphs,
+  litLine,
   ledgerRows,
   liveCountdownLabel,
   minutesUntilWorship,
@@ -16,6 +23,7 @@ import {
   prayerSteps,
   spineStops,
   spineTime,
+  weekStartOf,
   type SpineService,
 } from './porch.ts';
 
@@ -244,5 +252,83 @@ describe('countdownParts', () => {
     });
     assert.deepEqual(countdownParts(0), { days: '00', hours: '00', minutes: '00' });
     assert.deepEqual(countdownParts(10079), { days: '06', hours: '23', minutes: '59' });
+  });
+});
+
+describe('Group 3: leadership letter', () => {
+  it('initials and first names skip titles', () => {
+    assert.equal(initialsOf('Jacob Wysong'), 'JW');
+    assert.equal(initialsOf('Dr. Roger Sheldon'), 'RS');
+    assert.equal(initialsOf('Brother Tim Wisecup'), 'TW');
+    assert.equal(initialsOf(''), '');
+    assert.equal(firstNameOf('Brother Tim Wisecup'), 'Tim');
+    assert.equal(firstNameOf('Dr. Roger Sheldon'), 'Roger');
+    assert.equal(firstNameOf(null), '');
+  });
+  it('splits a letter into paragraphs on blank lines', () => {
+    assert.deepEqual(letterParagraphs('One\nstill one.\n\nTwo.\n \n\nThree.'), [
+      'One still one.',
+      'Two.',
+      'Three.',
+    ]);
+    assert.deepEqual(letterParagraphs(undefined), []);
+  });
+});
+
+describe('Group 3: care answers', () => {
+  it('needs words and a body; the title falls back to the row', () => {
+    const out = careAnswers([
+      { _key: 'a', label: 'Someone has died', body: 'We can help.' },
+      { _key: 'b', label: 'A wedding', title: 'Getting married', body: 'Get in touch.' },
+      { _key: 'c', label: 'No body' },
+      { label: '', body: 'No label' },
+    ]);
+    assert.deepEqual(
+      out.map((a) => [a.key, a.title]),
+      [
+        ['a', 'Someone has died'],
+        ['b', 'Getting married'],
+      ],
+    );
+  });
+});
+
+describe('Group 3: noticeboard weeks', () => {
+  it('weeks start on Sunday', () => {
+    assert.equal(weekStartOf('2026-12-16'), '2026-12-13'); // a Wednesday
+    assert.equal(weekStartOf('2026-12-13'), '2026-12-13'); // a Sunday
+    assert.deepEqual(boardWeek('2026-12-16'), [
+      '2026-12-13',
+      '2026-12-14',
+      '2026-12-15',
+      '2026-12-16',
+      '2026-12-17',
+      '2026-12-18',
+      '2026-12-19',
+    ]);
+    assert.equal(boardWeek('2026-12-30', 1)[0], '2027-01-03');
+  });
+  it('labels the week', () => {
+    assert.equal(boardWeekLabel(0, '2026-12-13'), 'This week');
+    assert.equal(boardWeekLabel(1, '2026-12-20'), 'Next week');
+    assert.equal(boardWeekLabel(2, '2026-12-27'), 'Week of December 27');
+  });
+});
+
+describe('Group 3: the bulletin line happening now', () => {
+  // Life Groups 9:45, worship 11:00, then two untimed lines and the message at 11:30.
+  const order = [585, 660, null, null, 690];
+  it('lights nothing off Sunday or outside the morning', () => {
+    assert.equal(litLine(order, 1440 + 600), -1); // Monday
+    assert.equal(litLine(order, 500), -1); // before Life Groups
+    assert.equal(litLine(order, 690 + 75), -1); // the tail has passed
+    assert.equal(litLine([null, null], 600), -1);
+  });
+  it('lights the latest timed line that has started', () => {
+    assert.equal(litLine(order, 585), 0);
+    assert.equal(litLine(order, 659), 0);
+    assert.equal(litLine(order, 661), 1);
+    assert.equal(litLine(order, 700), 4);
+    assert.equal(litLine(order, 690 + 74), 4);
   });
 });

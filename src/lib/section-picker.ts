@@ -146,6 +146,26 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'One stepping stone per step, and a Where are you? chooser that lights the right one.',
     words: ['next steps', 'steps', 'path', 'baptism', 'membership', 'faith', 'grow'],
   },
+  leaderLetterSection: {
+    name: 'Leadership: a letter and the faces',
+    useFor: 'A signed letter from the pastor, then the people as faces that open their notes.',
+    words: ['leadership', 'leaders', 'pastor', 'letter', 'staff', 'team', 'people', 'deacons'],
+  },
+  careChooserSection: {
+    name: 'Pastoral care: what has happened?',
+    useFor: 'A quiet card with the pastor’s number, then rows that say what to do when life happens.',
+    words: ['pastoral care', 'pastor', 'hospital', 'funeral', 'wedding', 'help', 'care', 'crisis'],
+  },
+  noticeboardSection: {
+    name: 'Events: the noticeboard',
+    useFor: 'The coming weeks’ events on a ruled board, with a week strip that pins up a day.',
+    words: ['events', 'calendar', 'week', 'whats on', 'noticeboard', 'coming up'],
+  },
+  bulletinFoldSection: {
+    name: 'Bulletin: the folded bulletin',
+    useFor: 'This week’s bulletin as a folded paper, with the order of service and its line lit.',
+    words: ['bulletin', 'order of service', 'sunday', 'program', 'news', 'download'],
+  },
   // scaffold:end
   plannerSection: {
     name: 'Plan your Sunday',
@@ -571,6 +591,10 @@ const ONCE = new Set([
   'givingLedgerSection',
   'watchCinemaSection',
   'stonePathSection',
+  'leaderLetterSection',
+  'careChooserSection',
+  'noticeboardSection',
+  'bulletinFoldSection',
   // scaffold:end
   'sermonArchiveSection',
   'journalPostsSection',
@@ -630,6 +654,7 @@ export const PAGE_RULES: PageRule[] = [
     match: /event|calendar|vbs|christmas|easter|advent|camp|retreat/,
     why: 'For an event page',
     types: [
+      'noticeboardSection', // scaffold: porch-pages
       'eventDetailsSection',
       'scheduleSection',
       'countdownSection',
@@ -642,6 +667,7 @@ export const PAGE_RULES: PageRule[] = [
     match: /about|history|story|believe|belief|faith|staff|leader|who/,
     why: 'For an about page',
     types: [
+      'leaderLetterSection', // scaffold: porch-pages
       'beliefsSection',
       'timelineSection',
       'peopleSection',
@@ -698,6 +724,16 @@ export const PAGE_RULES: PageRule[] = [
     match: /next step|steps|baptis|member|grow|belong/,
     why: 'For a next steps page',
     types: ['stonePathSection', 'stepsRailSection', 'ctaBandSection'],
+  },
+  {
+    match: /care|hospital|funeral|wedding|need the pastor/,
+    why: 'For a pastoral care page',
+    types: ['careChooserSection', 'contactCardSection', 'buttonRowSection'],
+  },
+  {
+    match: /bulletin|order of service/,
+    why: 'For a bulletin page',
+    types: ['bulletinFoldSection', 'bulletinSection'],
   },
   // scaffold:end
   {

@@ -15,6 +15,7 @@
 
 import { plain } from './church-facts.ts';
 export { CHURCH_TIME_ZONE } from './church-calendar.ts';
+import { addDays, weekday, type IsoDay } from './church-calendar.ts';
 
 // ── Prayer note ─────────────────────────────────────────────────────────────
 
@@ -340,4 +341,120 @@ export function countdownParts(minutes: number): { days: string; hours: string; 
     hours: two(Math.floor((m % 1440) / 60)),
     minutes: two(m % 60),
   };
+}
+
+// ── Group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ───────────────────────────
+
+/** "Jacob Wysong" -> "JW"; "Dr. Roger Sheldon" -> "RS" (a title is not an initial). */
+export function initialsOf(name?: string | null): string {
+  return plain(name)
+    .split(/\s+/)
+    .filter((w) => w && !/^(dr|mr|mrs|ms|rev|brother|sister|pastor)\.?$/i.test(w))
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
+/** A letter typed as plain text: paragraphs split on blank lines, single breaks kept as spaces. */
+export function letterParagraphs(text?: string | null): string[] {
+  return plain(text)
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, ' ').trim())
+    .filter(Boolean);
+}
+
+/** "Brother Tim Wisecup" -> "Tim"; the first name for "Read Tim's note". */
+export function firstNameOf(name?: string | null): string {
+  const words = plain(name)
+    .split(/\s+/)
+    .filter((w) => w && !/^(dr|mr|mrs|ms|rev|brother|sister|pastor)\.?$/i.test(w));
+  return words[0] ?? '';
+}
+
+// Pastoral care: "What has happened?" rows, each with its answer.
+export interface CareAnswerIn {
+  _key?: string | null;
+  label?: string | null;
+  title?: string | null;
+  body?: string | null;
+}
+
+export interface CareAnswer {
+  key: string;
+  /** The row's words ("Someone is in the hospital"). */
+  label: string;
+  /** The answer's heading; the row's words when left empty. */
+  title: string;
+  body: string;
+}
+
+/** The answers to draw. An answer needs its row's words and a body. */
+export function careAnswers(answers: CareAnswerIn[] | null | undefined): CareAnswer[] {
+  return (answers ?? [])
+    .filter((a) => plain(a?.label) && plain(a?.body))
+    .map((a, n) => ({
+      key: a._key || `answer${n}`,
+      label: plain(a.label),
+      title: plain(a.title) || plain(a.label),
+      body: plain(a.body),
+    }));
+}
+
+// Events: the noticeboard's week strip. Weeks start on Sunday, like the church's.
+
+/** The Sunday that starts the week holding `day`. */
+export function weekStartOf(day: IsoDay): IsoDay {
+  return addDays(day, -weekday(day));
+}
+
+/** The seven days of the week `offset` weeks after the one holding `today`. */
+export function boardWeek(today: IsoDay, offset = 0): IsoDay[] {
+  const start = addDays(weekStartOf(today), offset * 7);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/** "This week", "Next week", or "Week of December 27" for the strip's label. */
+export function boardWeekLabel(offset: number, start: IsoDay): string {
+  if (offset === 0) return 'This week';
+  if (offset === 1) return 'Next week';
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return `Week of ${months[Number(start.slice(5, 7)) - 1]} ${Number(start.slice(8, 10))}`;
+}
+
+// Bulletin: today's line in the order of service. Lines tied to a gathering take its time from
+// Church facts, the rest the time typed on them (spineStops does both); untimed lines belong to the
+// timed line above them.
+
+/** How long after the last timed line the order still counts as happening, in minutes. */
+export const ORDER_TAIL_MINUTES = 75;
+
+/**
+ * Which line is happening now, as an index into `minutes` (each line's start, or null), or -1.
+ * Only on a Sunday (`weekMinutes` under 1,440, minutes since Sunday 00:00 on the church's clock),
+ * from the first timed line until ORDER_TAIL_MINUTES after the last one starts.
+ */
+export function litLine(minutes: (number | null)[], weekMinutes: number): number {
+  if (!Number.isFinite(weekMinutes) || weekMinutes < 0 || weekMinutes >= 1440) return -1;
+  const timed = minutes.flatMap((m, i) => (m === null ? [] : [{ m, i }]));
+  if (timed.length === 0) return -1;
+  const first = Math.min(...timed.map((t) => t.m));
+  const last = Math.max(...timed.map((t) => t.m));
+  if (weekMinutes < first || weekMinutes >= last + ORDER_TAIL_MINUTES) return -1;
+  let lit = -1;
+  for (const t of timed) if (t.m <= weekMinutes && (lit < 0 || t.m >= (minutes[lit] ?? 0))) lit = t.i;
+  return lit;
 }

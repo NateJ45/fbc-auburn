@@ -28,12 +28,16 @@ bands fade in and out, dark bands float as rounded panels, no footer sill, the p
 stone path behind every inner page). **Done 2026-12-13: Prayer, Contact and Plan your visit** as three
 page-opening blocks (Prayer note, Contact porch, Sunday spine; DESIGN.md "Letters from the porch",
 `docs/agent/changelog.md`), and the faint "Prefer email? / Or call / Or text" rows under the Contact
-form are fixed. **Built 2026-12-13 (branch `claude/porch-group-2`, not yet merged or applied): Give,
-Watch and Next steps** as Giving ledger, Watch cinema and Stone path; `scripts/content/porch-pages.mjs`
-now also moves those three pages (and Prayer's verse to the LSB wording), run it dry before any write.
-**Next, waiting on Nathan's go-ahead:** the other pages in groups (Give, Watch,
-Leadership, Events, Next steps, Pastoral care, Bulletin), each with its A-style device from the
-README's "What carries over" table. Known gaps on the three: the Contact portrait shows the Photo
+form are fixed. **Merged 2026-12-13 (fbc-auburn#439): Give,
+Watch and Next steps** as Giving ledger, Watch cinema and Stone path. **Built 2026-12-13 (branch
+`claude/porch-group-3`, not yet merged or applied): Leadership, Pastoral care, Events and Bulletin** as
+Leader letter, Care chooser, Noticeboard and Folded bulletin; `scripts/content/porch-pages.mjs` now also
+moves those four pages (Leadership's banner, people and story into the letter; Pastoral care's banner,
+reach lines and five cards into the chooser; Events' banner and "Coming up" into the board; Bulletin's
+banner and bulletin section into the fold). Run it dry before any write. Gaps on group 3: the folded
+bulletin's order of service is empty until Jacob gives the order (none is in the dataset, so the panel
+says it is inside the bulletin); no person card has a photo yet, so the letter and faces show initials;
+the care chooser has no "new baby" or "hard week" answer because the live page has no words for them. Known gaps on the three: the Contact portrait shows the Photo
 needed box until Pastor Jacob's photo is on his person card; the Sunday spine's door, coffee and kids
 stops carry no time of their own (the clock reads "Then" there); `walkSection` stays in the Studio
 but is no longer on any page. Content applied and live 2026-12-13 (fbc-auburn#437, the three pages moved

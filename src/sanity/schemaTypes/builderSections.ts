@@ -41,6 +41,9 @@ import { PlayIcon } from '@sanity/icons/Play';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
 import { stoneIconField } from './auburnSections';
 import { linkHrefField } from './auburnMotionSections';
+import { UsersIcon as LeadersIcon } from '@sanity/icons/Users';
+import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
+import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 // scaffold:end
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
@@ -1162,6 +1165,327 @@ export const stonePathSection = defineType({
     }),
   },
 });
+
+// ── Letters from the porch, group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ──
+// Same family again: each opens its page (h1 when first), draws its own ground, logic in porch.ts.
+
+// Leadership: a letter from the pastor, signed, then the people as faces; a face opens its note.
+export const leaderLetterSection = defineType({
+  name: 'leaderLetterSection',
+  title: 'Leadership: a letter and the faces',
+  type: 'object',
+  icon: LeadersIcon,
+  description:
+    'A letter from the pastor with his portrait and signature, then the people who serve as faces. Tapping a face opens that person’s note (the short line on their person card).',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Leadership".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'person',
+      title: 'Who the letter is from',
+      type: 'reference',
+      to: [{ type: 'person' }],
+      description: 'Their photo (or initials), name and role sign the letter.',
+    }),
+    defineField({
+      name: 'letter',
+      title: 'The letter',
+      type: 'text',
+      rows: 10,
+      description: 'Leave an empty line between paragraphs.',
+      validation: (R) => R.max(1600),
+    }),
+    defineField({
+      name: 'signOff',
+      title: 'Sign-off (optional)',
+      type: 'string',
+      description: 'Like "Grateful to serve with you,". The name comes from the person above.',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'postscript',
+      title: 'A P.S. (optional)',
+      type: 'string',
+      validation: (R) => R.max(200),
+    }),
+    defineField({ name: 'psLinkLabel', title: 'Link in the P.S. (optional)', type: 'string' }),
+    linkHrefField(
+      'psLinkHref',
+      'P.S. link address',
+      'A page on this site or a full https:// address.',
+    ),
+    defineField({ name: 'askLabel', title: 'Button under the letter (optional)', type: 'string' }),
+    linkHrefField(
+      'askHref',
+      'Button address',
+      'Like /contact/?topic=question&about=For%20Pastor%20Jacob.',
+    ),
+    defineField({
+      name: 'peopleHeading',
+      title: 'Heading over the faces',
+      type: 'string',
+      initialValue: 'Meet the people who serve',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'people',
+      title: 'The people',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'person' }] }],
+      description:
+        'In the order they should appear. Each one’s note is the bio on their person card.',
+      validation: (R) => R.max(16),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', people: 'people' },
+    prepare: ({ title, people }) => ({
+      title: title || 'Leadership',
+      subtitle: `A letter and ${Array.isArray(people) ? people.length : 0} faces`,
+    }),
+  },
+});
+
+// Pastoral care: a quiet card for the middle of the night (the pastor's number from Church facts),
+// then "What has happened?": one row per situation, each opening what to do and who to call.
+const careAnswer = defineArrayMember({
+  name: 'careAnswer',
+  title: 'Answer',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'label',
+      title: 'What has happened',
+      type: 'string',
+      description: 'The row someone taps, like "Someone is in the hospital".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'title',
+      title: 'Heading of the answer (optional)',
+      type: 'string',
+      description: 'Left empty, the row’s words are used.',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'body',
+      title: 'What to do',
+      type: 'text',
+      rows: 3,
+      description: 'The pastor’s call and text buttons sit under it, from Church facts.',
+      validation: (R) => R.required().max(400),
+    }),
+  ],
+  preview: { select: { title: 'label', subtitle: 'body' } },
+});
+
+export const careChooserSection = defineType({
+  name: 'careChooserSection',
+  title: 'Pastoral care: what has happened?',
+  type: 'object',
+  icon: HelpCircleIcon,
+  description:
+    'A quiet card with the pastor’s number for the middle of the night, then "What has happened?": tap a row to see what to do and who to call. The number comes from Church facts.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Need the pastor?".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'nightHeading',
+      title: 'The quiet card’s heading',
+      type: 'string',
+      initialValue: 'If it is the middle of the night',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'nightBody',
+      title: 'The quiet card’s words',
+      type: 'text',
+      rows: 3,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'chooserLabel',
+      title: 'The chooser’s question',
+      type: 'string',
+      initialValue: 'What has happened?',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'answers',
+      title: 'The answers',
+      type: 'array',
+      of: [careAnswer],
+      validation: (R) => R.min(2).max(8),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', answers: 'answers' },
+    prepare: ({ title, answers }) => ({
+      title: title || 'Pastoral care',
+      subtitle: `What has happened?, ${Array.isArray(answers) ? answers.length : 0} answers`,
+    }),
+  },
+});
+
+// Events: a noticeboard. The events themselves come from Events in the Studio (loadChurchEvents),
+// never typed here: this block holds only its words.
+export const noticeboardSection = defineType({
+  name: 'noticeboardSection',
+  title: 'Events: the noticeboard',
+  type: 'object',
+  icon: CalendarIcon,
+  description:
+    'The coming weeks’ events as a ruled board with a week strip above it: tap a day and its events pin up. The events come from Events in the Studio.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Events".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'emptyText',
+      title: 'When nothing is on the calendar',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Events', subtitle: 'The noticeboard' }),
+  },
+});
+
+// Bulletin: the newest bulletin as a folded paper, three panels: the front (this week's file), the
+// order of service (today's line lit on a Sunday morning) and the earlier bulletins.
+const orderLine = defineArrayMember({
+  name: 'orderLine',
+  title: 'Line',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'service',
+      title: 'Does this line start one of the Sunday gatherings?',
+      type: 'string',
+      description: 'Pick one and its time comes from Church facts.',
+      options: { list: [...SPINE_SERVICE_OPTIONS], layout: 'radio' },
+    }),
+    timeField('time', 'Time (optional)', 'Ignored when a gathering is picked above.'),
+    defineField({
+      name: 'title',
+      title: 'What happens',
+      type: 'string',
+      description: 'Like "Hymn" or "The message".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'detail',
+      title: 'Detail (optional)',
+      type: 'string',
+      description: 'Like a hymn’s name or the passage.',
+      validation: (R) => R.max(160),
+    }),
+  ],
+  preview: {
+    select: { title: 'title', time: 'time', service: 'service', detail: 'detail' },
+    prepare: ({ title, time, service, detail }) => ({
+      title: title || 'A line',
+      subtitle: [service ? `At ${service}` : time, detail].filter(Boolean).join(', '),
+    }),
+  },
+});
+
+export const bulletinFoldSection = defineType({
+  name: 'bulletinFoldSection',
+  title: 'Bulletin: the folded bulletin',
+  type: 'object',
+  icon: DocumentTextIcon,
+  description:
+    'The newest bulletin from the Downloads list as a folded paper: the front with the file, the order of service (the line happening now lights up on a Sunday morning) and the earlier ones.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "This week’s bulletin".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'orderHeading',
+      title: 'Heading of the order of service',
+      type: 'string',
+      initialValue: 'Order of service',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'order',
+      title: 'The order of service (optional)',
+      type: 'array',
+      of: [orderLine],
+      description: 'Left empty, the middle panel says the order is in the bulletin file.',
+      validation: (R) => R.max(16),
+    }),
+    defineField({
+      name: 'postedWhen',
+      title: 'When a new bulletin goes up (optional)',
+      type: 'string',
+      description: 'A few words, like "by Saturday evening".',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'earlierHeading',
+      title: 'Heading over the earlier bulletins',
+      type: 'string',
+      initialValue: 'Earlier bulletins',
+      validation: (R) => R.max(40),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', order: 'order' },
+    prepare: ({ title, order }) => ({
+      title: title || 'This week’s bulletin',
+      subtitle: `Folded bulletin, ${Array.isArray(order) ? order.length : 0} lines of service`,
+    }),
+  },
+});
+
 // scaffold:end
 
 export const builderSectionSchemas = [
@@ -1179,6 +1503,10 @@ export const builderSectionSchemas = [
   givingLedgerSection,
   watchCinemaSection,
   stonePathSection,
+  leaderLetterSection,
+  careChooserSection,
+  noticeboardSection,
+  bulletinFoldSection,
   // scaffold:end
 ];
 
@@ -1201,6 +1529,10 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
       'givingLedgerSection',
       'watchCinemaSection',
       'stonePathSection',
+      'leaderLetterSection',
+      'careChooserSection',
+      'noticeboardSection',
+      'bulletinFoldSection',
     ],
   },
   // scaffold:end
