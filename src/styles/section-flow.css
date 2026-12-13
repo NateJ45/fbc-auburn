@@ -46,7 +46,9 @@ html
     var(--flow-tint) calc(100% - var(--flow-fade)),
     transparent 100%
   );
-  --flow-tint: var(--stone-paint, #f1e8de);
+  /* The band's own muted token (#F1E8DE; the Stone look's paint on a Stone band), so it follows
+     the theme tokens wherever they change, and the words keep the contrast they were measured on. */
+  --flow-tint: var(--muted);
   padding-block: calc(var(--flow-fade) * 0.5);
 }
 
