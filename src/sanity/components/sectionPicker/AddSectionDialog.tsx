@@ -14,8 +14,8 @@
 //   - Search in plain words with synonyms, across every category at once.
 //   - Saved sections in their own category, with a strip of the pictures of
 //     the sections they hold: "Add a copy", or "Add synced" once published.
-//   - Keyboard: type to search, arrows move between cards, Enter adds, Esc
-//     closes. On a phone it is a full-screen sheet with one column and the
+//   - Keyboard: type to search, Enter in the search box adds the top result,
+//     arrows move between cards, Enter on a card adds it, Esc closes. On a phone it is a full-screen sheet with one column and the
 //     categories in a dropdown.
 //
 // This file only draws; choosing where the section lands and building it is
@@ -47,6 +47,7 @@ import {
   type PatternDoc,
 } from '../../../lib/authoring';
 import { KitScope } from '../../kit/ui';
+import { useWideDialog } from '../../sectionEditor/useWideDialog';
 import { SectionThumb } from './SectionListItem';
 import { NARROW, useSectionPickerStyles } from './picker.css';
 
@@ -111,6 +112,8 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
   useSectionPickerStyles();
   const narrow = useNarrow();
   const searchRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLElement>(null);
+  useWideDialog(bodyRef);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [patterns, setPatterns] = useState<Pattern[] | null>(null);
@@ -227,6 +230,23 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
     cards[Math.max(0, Math.min(next, cards.length - 1))]?.focus();
   }, []);
 
+  // The best match for what is typed: a section type, else a saved section that fits (as a copy).
+  const addTopResult = (): boolean => {
+    if (!query.trim()) return false;
+    if (results[0]) {
+      pick(results[0] as Entry);
+      return true;
+    }
+    const p = savedResults.find(
+      (s) => s.sections.length > 0 && !typesNotAllowed(s, allowed).length,
+    );
+    if (p) {
+      props.onAddCopy(p);
+      return true;
+    }
+    return false;
+  };
+
   const firstCard = () => scrollRef.current?.querySelector<HTMLElement>('[data-pick]')?.focus();
 
   const typeCard = (e: Entry) => (
@@ -251,9 +271,12 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
       <div key={p.id} className="asp__saved" data-blocked={blocked}>
         <span className="asp__pic">
           <span className="asp__strip">
-            {p.sections.slice(0, 3).map((s, i) => (
-              <SectionThumb key={i} type={String(s._type ?? '')} className="asp__strip-pic" />
-            ))}
+            {p.sections[0] && (
+              <SectionThumb type={String(p.sections[0]._type ?? '')} className="asp__strip-pic" />
+            )}
+            {p.sections.length > 1 && (
+              <span className="asp__more">+{p.sections.length - 1} more</span>
+            )}
           </span>
         </span>
         <span className="asp__text">
@@ -377,7 +400,7 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
       __unstable_autoFocus={false}
     >
       <KitScope className="asp">
-        <nav className="asp__side" aria-label="Kinds of section">
+        <nav ref={bodyRef} className="asp__side" aria-label="Kinds of section">
           {categories.map((c, i) => (
             <div key={c.id}>
               {i === 1 && <h3>Your own</h3>}
@@ -410,9 +433,14 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
                 aria-label="Search for a section"
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown' || e.key === 'Enter') {
+                  if (e.key === 'ArrowDown') {
                     e.preventDefault();
                     firstCard();
+                  } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    // Enter adds the top result when there is one; with nothing
+                    // typed it just moves into the pictures.
+                    if (!addTopResult()) firstCard();
                   }
                 }}
               />
