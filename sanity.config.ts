@@ -31,6 +31,7 @@ import { PAGE_TEMPLATES, templateMenuTitle } from './src/sanity/pageTemplates';
 import { deskStructure } from './src/sanity/structure';
 import { resolve } from './src/sanity/resolve';
 import { PreviewNavigator } from './src/sanity/components/PreviewNavigator';
+import { PreviewToolbar } from './src/sanity/preview/PreviewToolbar';
 import { envVal } from './src/sanity/urls';
 import { StudioIcon } from './src/sanity/components/StudioIdentity';
 import type { RootTheme, ThemeFont } from '@sanity/ui/theme';
@@ -215,13 +216,18 @@ export default defineConfig({
         previewMode: { enable: '/api/draft-mode/enable/' },
       },
       // The Squarespace-style page list beside the preview: click a page, the
-      // preview jumps there and the edit panel follows.
+      // preview jumps there and the edit panel follows. Its "This page" tab is the
+      // open page's outline (the Studio editing plan, phase 3), so it is a little
+      // wider than a plain list. The toolbar above the preview is Auburn's own:
+      // page switcher, Desktop / Phone, Edit mode, Open on the website
+      // (src/sanity/preview/, docs/agent/studio-editing-plan.md).
       components: {
         unstable_navigator: {
           component: PreviewNavigator,
-          minWidth: 160,
-          maxWidth: 280,
+          minWidth: 240,
+          maxWidth: 340,
         },
+        unstable_header: { component: PreviewToolbar },
       },
     }),
     // Unsplash plugin - adds an "Unsplash" tab to every image picker. The

@@ -104,3 +104,29 @@ All seven items, in these files:
 What only the live Studio can prove (the dev harness cannot read documents on a port Sanity's CORS list does not allow): a real insert at the top, in the middle and at the end; that a new section opens with the same starting content Sanity's menu gave it; a saved section added as a copy and synced; the card rows' problem line from the document's validation. These are the first checks of phase 4.
 
 Known gap: the calendar buttons block (`calendarSubscribeSection`) draws nothing in a build with no upcoming events, so its picture is the old small one, converted. Reshoot it with `npm run thumbnails -- --only calendarSubscribeSection` after a build that has events.
+
+### Phase 3: built 2026-12-12 (branch `claude/studio-preview-outline`)
+
+Detail in `docs/agent/sanity.md` ("The live preview: page outline, toolbar, phone view").
+
+- **Shipped, item 1, page outline:** `src/sanity/preview/PageOutline.tsx` in the left panel's new **This page** tab (the
+  outline sits beside the page list as a "This page / All pages" switch, which read clearer than nesting it under a row).
+  Click to open and scroll, drag or Move up / Move down to reorder, Duplicate, Add a section below, Remove with a
+  confirm, "+" in every gap opening the phase 1 dialog. Pure logic in `src/lib/preview-outline.ts` (16 tests). **Hide
+  did not ship:** there is no hide field and adding one is a schema field change.
+- **Shipped, item 2, wide editor:** the right panel widens to `clamp(560px, 52%, 780px)` while a section is open and the
+  left panel folds away, so the preview stays in view (612px editor and 564px preview at 1440). Chosen over the phase 2
+  dialog, which would cover the preview.
+- **Shipped, item 3, toolbar:** `src/sanity/preview/PreviewToolbar.tsx`: page switcher, Desktop / Phone, Edit mode
+  switch, Reload, Open on the website; the phone view is a 390 by 844 phone in a frame, centred.
+- **Not shipped, item 4, section tools inside the preview:** the overlay only mounts on field nodes, and nothing could
+  be proved in a real browser without a signed-in Studio (the kit harness's Presentation crashes asking for a token).
+  The outline covers move, duplicate, remove and add.
+
+Checked on a throwaway dev bench (deleted, not committed) drawing the outline and toolbar with the real CSS and a stand-in
+of Sanity's three panels: 1440, 1280, 375 and 320 with no sideways scroll, the menu's Move down, a drag to the top, the
+Remove confirm, the phone frame (390 inner width) and the widening. **Only the live Studio can prove** (first checks of
+phase 4): a row click opening the section and scrolling the preview; each patch landing on the real draft (move, drag,
+duplicate, remove, add at the top, middle and end, a saved section) and the preview following; the Edit mode switch
+staying in step with Sanity's; Reload; the page switcher with and without the side panel; the phone frame and the
+widening on Sanity's real panels.
