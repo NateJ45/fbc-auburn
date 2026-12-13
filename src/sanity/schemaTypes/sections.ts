@@ -1034,8 +1034,17 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
   ]),
 };
 
-/** The `options` block every pageBuilder array should carry. */
-export const sectionArrayOptions: ArrayOptions = { insertMenu: SECTION_INSERT_MENU };
+/**
+ * The `options` block every pageBuilder array should carry.
+ *
+ * `modal` (the section editor, 2026-12-12): a section opens in a wide dialog
+ * (about 960px; Sanity's container width 2) instead of a narrow one, full screen
+ * on a phone (src/sanity/sectionEditor/sectionEditor.css.ts). Presentation only.
+ */
+export const sectionArrayOptions: ArrayOptions = {
+  insertMenu: SECTION_INSERT_MENU,
+  modal: { type: 'dialog', width: 2 },
+};
 
 // Reusable "extra sections" field for pages that keep their own structure but
 // want an append zone for library blocks. The consuming schema must declare an

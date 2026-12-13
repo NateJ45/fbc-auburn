@@ -63,6 +63,7 @@ import {
   PAGE_OPS_TYPES,
 } from './src/sanity/components/pageActions';
 import { withSlugRedirect } from './src/sanity/components/slugRedirect';
+import { sectionEditor, withSectionEditor } from './src/sanity/sectionEditor';
 import { SaveSectionPresetAction } from './src/sanity/actions/saveSectionPreset';
 import { CheckPageAction } from './src/sanity/actions/checkPage';
 import { UndoAction, RedoAction, undoRedoShortcuts } from './src/sanity/components/UndoRedo';
@@ -278,6 +279,9 @@ export default defineConfig({
     // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
     // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
     auburnEditorLayout(),
+    // The wide section editor (src/sanity/sectionEditor/, 2026-12-12): the header with "Section 3
+    // of 9", previous and next, "See it on the page", and the tab bar with problem counts.
+    sectionEditor(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.
@@ -295,7 +299,9 @@ export default defineConfig({
   schema: {
     // Portable Text styles drawn in the site's fonts (StudioLook.tsx, card 116).
     // Every document type gets its icon and a picture in list rows (card 119).
-    types: withBrandPreviews(withEditorTypography(schemaTypes, STUDIO_FONTS)),
+    // The section editor (src/sanity/sectionEditor/): each section's Words / Pictures / Look /
+    // More tabs and picture cards, options only (no field changes).
+    types: withBrandPreviews(withSectionEditor(withEditorTypography(schemaTypes, STUDIO_FONTS))),
     // Page templates (the authoring kit, PORTS.md card 109): the starting
     // points offered when someone makes a Custom page. The list is the site's
     // own, in src/sanity/pageTemplates.ts, shown as "<group>: <title>" because
