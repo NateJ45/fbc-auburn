@@ -29,7 +29,7 @@ export const NARROW = '(max-width: 719px)';
 
 const CSS = `
 /* ---- the dialog ------------------------------------------------------ */
-.asp{display:grid;grid-template-columns:212px minmax(0,1fr);width:min(1080px,calc(100vw - 48px));height:min(720px,calc(100vh - 168px));min-height:420px;color:${INK};background:${PAPER}}
+.asp{display:grid;grid-template-columns:212px minmax(0,1fr);width:100%;height:100%;min-height:0;color:${INK};background:${PAPER}}
 .asp *{box-sizing:border-box}
 .asp__side{display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-right:1px solid ${RULE};overflow:auto;background:${CARD}}
 .asp__side h3{margin:14px 10px 6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${MUTED}}
@@ -51,7 +51,7 @@ const CSS = `
 .asp__scroll{flex:1;min-height:0;overflow:auto;padding:18px 20px 28px}
 .asp__heading{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:24px;line-height:1.15;color:${INK}}
 .asp__lead{margin:0 0 16px;font-size:14px;color:${MUTED};max-width:60ch}
-.asp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+.asp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .asp__card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:1px solid ${RULE};border-radius:12px;background:${CARD};color:${INK};font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .12s ease,box-shadow .12s ease,transform .12s ease}
 .asp__card:hover{border-color:${BRICK};box-shadow:0 6px 18px rgba(${p['--tint-rgb']},.14)}
 .asp__card:focus-visible{outline:3px solid ${BRICK};outline-offset:2px;border-color:${BRICK}}
@@ -69,10 +69,12 @@ const CSS = `
 .asp__empty{padding:28px 4px;color:${MUTED};font-size:15px;max-width:52ch}
 .asp__empty strong{color:${INK}}
 /* saved sections */
-.asp__strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;height:100%;padding:8px;background:${WASH}}
-.asp__strip-pic{display:block;min-width:0;height:100%;border-radius:6px;overflow:hidden;background:${TINT}}
-.asp__strip-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+/* a saved section shows its first section's picture cleanly, with a small "+N more" badge */
+.asp__strip{display:block;position:relative;height:100%;padding:8px;background:${WASH}}
+.asp__strip-pic{display:block;width:100%;height:100%;border-radius:6px;overflow:hidden;background:${TINT}}
+.asp__strip-pic img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:${PAPER}}
 .asp__strip-pic--icon{display:grid;place-items:center;color:${BRICK};font-size:28px}
+.asp__more{position:absolute;right:14px;bottom:14px;padding:3px 9px;border-radius:999px;background:${INK};color:#fff;font-size:12px;font-weight:650;line-height:1.3}
 .asp__saved{display:flex;flex-direction:column;border:1px solid ${RULE};border-radius:12px;background:${CARD};overflow:hidden}
 .asp__saved[data-blocked=true]{opacity:.62}
 .asp__actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
@@ -92,10 +94,21 @@ const CSS = `
   .asp__grid{grid-template-columns:minmax(0,1fr);gap:14px}
   .asp__heading{font-size:21px}
 }
-/* Sanity UI's dialog card hugs the content on a computer (its width="auto" alone fills the window) */
-@media (min-width:720px){[data-asp-dialog] [data-ui="DialogCard"]{width:auto!important;max-width:calc(100vw - 48px)!important}}
+/* The layer covers the editing area (useWideDialog measures it; the whole window until then), because Sanity
+   draws it inside the document pane, which can be narrow or short. The page is dimmed behind it. */
+[data-asp-dialog]{position:fixed!important;top:var(--ase-top,0px)!important;left:var(--ase-left,0px)!important;right:auto!important;bottom:auto!important;width:var(--ase-width,100vw)!important;height:var(--ase-height,100vh)!important;z-index:30000!important;padding:20px;align-items:center!important;justify-content:center!important;background:color-mix(in srgb,${INK} 36%,transparent)}
+/* The dialog has one size on a computer, min(1120px, 94vw) by min(86vh, 860px), so more previews show at once (2026-12-12).
+   Sanity UI's card is stretched to it and only the picture area scrolls. */
+[data-asp-dialog] [data-ui="DialogCard"] > [data-ui="Card"]{flex:1 1 auto;width:100%;height:100%;min-height:0}
+[data-asp-dialog] [data-ui="DialogCard"] > [data-ui="Card"] > [data-ui="Flex"]{flex:1 1 auto;width:100%;height:100%;min-height:0}
+[data-asp-dialog] [data-ui="DialogContent"]{flex:1 1 0;min-height:0;overflow:hidden!important}
+[data-asp-dialog] [data-ui="DialogContent"] > *{height:100%}
+@media (min-width:720px){
+  [data-asp-dialog] [data-ui="DialogCard"]{width:min(1120px,94vw)!important;max-width:100%!important;height:min(86vh,860px)!important;max-height:100%!important;min-height:0!important}
+}
 /* the full-screen sheet on a phone: Sanity UI's dialog card, made edge to edge */
 @media ${NARROW}{
+  [data-asp-dialog]{top:0!important;left:0!important;width:100vw!important;height:100vh!important;height:100dvh!important}
   [data-asp-dialog] [data-ui="DialogCard"]{width:100vw!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important}
   [data-asp-dialog] [data-ui="DialogCard"] > [data-ui="Card"]{height:100%;max-height:none;border-radius:0}
   [data-asp-dialog]{padding:0!important}
@@ -124,6 +137,16 @@ const CSS = `
 .slc-end:hover{background:${TINT};color:${BRICK_DEEP}}
 .slc-end:focus-visible{outline:3px solid ${BRICK};outline-offset:2px}
 .slc-end svg{width:20px;height:20px}
+/* Move up and Move down beside a row (2026-12-12) */
+.slc-item{display:flex;align-items:stretch;gap:8px}
+.slc-item__row{flex:1 1 auto;min-width:0}
+.slc-move{flex:none;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.slc-move button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid ${RULE};border-radius:10px;background:${CARD};color:${INK};font-size:20px;cursor:pointer}
+.slc-move button:hover:not(:disabled){border-color:${BRICK};color:${BRICK}}
+.slc-move button:focus-visible{outline:3px solid ${BRICK};outline-offset:2px}
+.slc-move button:disabled{opacity:.35;cursor:default}
+.slc-move svg{width:22px;height:22px}
+@media (min-width:720px){.slc-move{flex-direction:row;align-items:center}.slc-move button{width:36px;height:36px}}
 @media (hover:none){.slc-add button{opacity:1}}
 @media ${NARROW}{.slc-thumb{width:72px}.slc-row{gap:10px}}
 `;

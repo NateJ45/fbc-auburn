@@ -41,8 +41,15 @@ export function SectionEditorInput(props: InputProps) {
       data-ase-form={isSection ? 'section' : 'document'}
       data-ase-tabs-own={tabs ? '' : undefined}
     >
-      {isSection && <SectionHeader input={props} />}
-      {tabs && <GroupTabs input={props} />}
+      {isSection ? (
+        // The header and the tab bar stay in view while the fields scroll (sectionEditor.css.ts, part 4).
+        <div className="ase-sticky">
+          <SectionHeader input={props} />
+          {tabs && <GroupTabs input={props} />}
+        </div>
+      ) : (
+        tabs && <GroupTabs input={props} />
+      )}
       {props.renderDefault(props)}
     </div>
   );
