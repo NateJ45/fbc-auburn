@@ -182,7 +182,7 @@ const startHands = first?.minutes != null ? clockHands(first.minutes) : { hour: 
         if (!dial) return;
         const t = dial.querySelector('[data-dial-time]');
         const l = dial.querySelector('[data-dial-label]');
-        if (l) l.textContent = stop.querySelector('h3')?.textContent ?? '';
+        if (l) l.textContent = stop.querySelector('.ps-stop__title')?.textContent ?? '';
         // A stop with no time of its own (the door, coffee) keeps the hands where they were and
         // reads "Then".
         if (!stop.dataset.minutes) {
