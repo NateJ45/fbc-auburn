@@ -219,9 +219,4 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
   .ashp__input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.ashp,.ashp__card{animation:none}}
-/* Home on a wide pane: the status rail spans the banner, tiles and main rows, and a tall rail
-   (the launch checklist) stretched all three, leaving big gaps under the banner and tiles. The
-   main row takes the slack instead. Belongs in the kit (src/sanity/kit/ui/css.ts, PORTABLE);
-   remove this once the starter carries it. */
-@container (min-width:960px){.ui-dash{grid-template-rows:auto auto 1fr auto}}
 `;
