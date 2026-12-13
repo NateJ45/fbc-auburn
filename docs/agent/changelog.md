@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-13: The note after publishing from a table reads right for one item ("It goes on the website in a few minutes", not "They go ... at the next update"). Seen on the live Studio while testing the new row menu, which was checked there too: Publish and Move to Trash from a row both work and Trash offers Undo._
+
 _2026-12-13: a "..." menu on every row of the Studio tables._ Each row now ends in a "..." button with Open, View on the website (live rows with an address), Publish (drafts and rows with changes) and, under a divider, Move to Trash in red (only for types that may go to the Trash; pages do not, as in the bulk bar). Publish and Trash are the bulk bar's handlers called for one row, so the toasts and Undo are the same. The button is always visible on a phone and fades in on hover or focus with a mouse; using it never opens or ticks the row. Code: `src/sanity/collections/CollectionTableView.tsx`, `src/lib/studio-bulk.ts` (`rowMenuItems`, tested); docs in `studio-collections.md`; one sentence added to the "Find something in a list" guide article.
 
 _2026-12-13: The words beside a greyed Publish button check "nothing waiting" before "has an error". A live page with no changes but an old gap in one section (a missing required field) said "Not ready to publish yet"; it now says "Up to date on the website", and the tooltip only points at the bottom of the page when there is a draft with something to fix._

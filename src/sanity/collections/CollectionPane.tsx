@@ -152,7 +152,8 @@ function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig
               title: doneText(ok.length, def.noun, 'published'),
               description: (
                 <KitToastBody>
-                  {held.length ? `${heldLine} ` : ''}They go on the website at the next update.
+                  {held.length ? `${heldLine} ` : ''}
+                  {ok.length === 1 ? 'It goes' : 'They go'} on the website in a few minutes.
                 </KitToastBody>
               ),
               duration: held.length ? 12000 : 8000,
