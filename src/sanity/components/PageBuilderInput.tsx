@@ -15,7 +15,9 @@
 //   - Saved sections inside that dialog, as their own category, in place of
 //     the old separate "Insert a saved section" button.
 //   - Card rows: the rows show a picture, the section's heading and its
-//     problems in words (the context below hands each row what it needs).
+//     problems in words, with the field named ("Goal amount is missing"), and
+//     Move up / Move down buttons beside each row (the context below hands
+//     each row what it needs: the live keys and the array's own move call).
 //
 // Sanity's own "Add item" button and its add-before and add-after menu items
 // are turned off by `disableActions` in sectionArrayOptions (sections.ts), so
@@ -49,10 +51,13 @@ import {
 } from '../../lib/authoring';
 import {
   describeSection,
+  fieldTitleForPath,
   insertTarget,
+  problemMessage,
   sectionHeadline,
   slotLabel,
   suggestSections,
+  type FieldTypeLike,
 } from '../../lib/section-picker';
 import {
   AddSectionDialog,
@@ -91,7 +96,7 @@ const startsWith = (path: unknown[], prefix: unknown[]) =>
   });
 
 export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
-  const { schemaType, readOnly, path, onInsert } = props;
+  const { schemaType, readOnly, path, onInsert, onItemMove } = props;
   useSectionPickerStyles();
   const sections = useMemo(() => (props.value ?? []) as Section[], [props.value]);
   const [slot, setSlot] = useState<number | null>(null);
@@ -140,18 +145,37 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
   // Each row's problems, from the document's validation (field errors and the
   // page builder's own warnings alike).
   const markers = useDocumentMarkers();
+  // A bare "Required" is rewritten to name its field: "Goal amount is missing".
   const problemsFor = useCallback(
     (key: string) => {
       const prefix = [...path, { _key: key }];
-      return markers.filter((m) => m.path.length >= prefix.length && startsWith(m.path, prefix));
+      const type = memberTypes.find((t) => t.name === sections.find((s) => s._key === key)?._type);
+      return markers
+        .filter((m) => m.path.length >= prefix.length && startsWith(m.path, prefix))
+        .map((m) => ({
+          ...m,
+          message: problemMessage(
+            m.message,
+            fieldTitleForPath(type as unknown as FieldTypeLike, m.path.slice(prefix.length)),
+          ),
+        }));
     },
-    [markers, path],
+    [markers, path, memberTypes, sections],
   );
 
   const canAdd = !readOnly;
+  const keys = useMemo(() => sections.map((s) => s._key), [sections]);
   const context = useMemo<SectionListContextValue>(
-    () => ({ path, count: sections.length, openAt: setSlot, problemsFor, canAdd }),
-    [path, sections.length, problemsFor, canAdd],
+    () => ({
+      path,
+      count: sections.length,
+      openAt: setSlot,
+      problemsFor,
+      canAdd,
+      keys,
+      moveItem: onItemMove,
+    }),
+    [path, sections.length, problemsFor, canAdd, keys, onItemMove],
   );
 
   // Where the dialog will put it, in words: "between Welcome and Visit".

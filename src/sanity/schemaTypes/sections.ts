@@ -1047,8 +1047,11 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
  *     after" row menu items are off. Sections are added from the Add a section
  *     dialog instead (PageBuilderInput: the button under the list and the "+ Add
  *     a section here" lines), so EVERY array carrying these options must use
- *     PageBuilderInput (pageBuilderAuthoring, or sectionPreset's own). Duplicate,
- *     copy and remove stay on.
+ *     PageBuilderInput (pageBuilderAuthoring, or sectionPreset's own). Duplicate
+ *     and remove stay on. "Copy" is off (2026-12-12): there was no Paste beside it in
+ *     the same menu, so it only confused, and Duplicate does the job. Move up and
+ *     Move down are buttons beside each row (SectionListItem.tsx), since Sanity's
+ *     row menu cannot be extended.
  *   - collapseItemsAfter: false shows the whole list, not "Show all 9 items".
  *   - insertMenu stays: the live preview's in-canvas insert control still opens
  *     Sanity's grouped menu from it.
@@ -1056,7 +1059,7 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
 export const sectionArrayOptions: ArrayOptions = {
   insertMenu: SECTION_INSERT_MENU,
   modal: { type: 'dialog', width: 2 },
-  disableActions: ['add', 'addBefore', 'addAfter'],
+  disableActions: ['add', 'addBefore', 'addAfter', 'copy'],
   collapseItemsAfter: false,
 };
 
