@@ -140,6 +140,7 @@ const { entries } = Astro.props;
       display: block;
       max-height: 70vh;
       padding: 10px 8px;
+      overflow-x: hidden;
       overflow-y: auto;
       border-radius: var(--radius-inner);
       background: rgb(255 255 255 / 0.82);
@@ -226,7 +227,14 @@ const { entries } = Astro.props;
       font-weight: 600;
       color: var(--muted-foreground);
     }
+    /* The labels take the open card's final text width from the first frame (19rem, less the
+       card's 24px of side padding and the tick's 24px), and the card clips them sideways while it
+       grows. Left to wrap inside the widening card, they broke one word per line at the narrow
+       in-between widths, the card hit its 70vh cap, and being centred on top: 50% it leapt up the
+       screen for a moment before settling (2026-12-12). */
     .otp:is(:hover, :focus-within) .otp__text {
+      flex: none;
+      width: calc(19rem - 48px);
       clip-path: none;
       white-space: normal;
       opacity: 1;

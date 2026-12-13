@@ -1,0 +1,36 @@
+---
+// Safe to edit by hand
+// Dev-only bench for the collection tables (FBC Auburn, 2026-12-12): the table drawn with pretend
+// documents, because the harness Studio cannot read Sanity. /kit-harness/collections/sermon/ (also
+// journalEntry, page, event, announcement; ?w=420 sets the pane width, ?open=<id> opens a row,
+// ?state=loading|error|empty). In a build getStaticPaths returns nothing, so it never ships.
+import CollectionsBench from '../../../sanity/collections/CollectionsBench';
+import '../../../sanity/studioFonts.css';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? ['sermon', 'journalEntry', 'page', 'event', 'announcement'].map((type) => ({
+        params: { type },
+      }))
+    : [];
+}
+const { type } = Astro.params;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Collections bench: {type}</title>
+    <style is:global>
+      html,
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <CollectionsBench client:only="react" type={type!} />
+  </body>
+</html>

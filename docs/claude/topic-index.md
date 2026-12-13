@@ -83,6 +83,51 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                                    | `docs/agent/studio-ready.md`                                         |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                                         | `docs/agent/studio-shell.md`                                         |
 | Two-column document editor: writing left, setting cards right (sermons, posts, events, notices, pages)              | `docs/agent/studio-editor-layout.md`                                 |
+| Home rail cards: Messages, RSVPs, Waiting to publish, Due for a refresh (this site only)                            | `docs/agent/studio-home-cards.md`                                    |
+| GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch                | `docs/agent/analytics.md`                                            |
+| People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret                      | `docs/agent/studio-people.md`                                        |
+| Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                           | `docs/agent/studio-requests.md`                                      |
+| Logo and icon uploads, build-time share cards, popups (site-only)                                                   | `docs/agent/studio-brand.md`                                         |
+| Studio plan (who edits, weekly jobs, which surface)                                                                 | `docs/agent/studio-plan.md`                                          |
+| Hidden pages, password pages (security note), Checkup link and heading checks                                       | `docs/agent/private-pages.md`                                        |
+| Church facts, This Sunday, This week, YouTube replay, weather (drop-in components)                                  | `docs/agent/church-data.md`                                          |
+| Shapes, Find your place, wayfinding (times band, where next, letter, phone menu)                                    | `docs/agent/shapes.md`                                               |
+| Events: the `event` type, `/events/<slug>/`, `/events.ics`, the quick job, how every list reads them                | `docs/agent/events.md`                                               |
+| The Studio's Calendar tool: a month of events, sermons, notices, scheduled pages, changed Sundays                   | `docs/agent/studio-calendar.md`                                      |
+| Studio collection tables: sermons, posts, pages, events, notices with status tabs, search, sorting                  | `docs/agent/studio-collections.md`                                   |
+| Editor-driven vs hardcoded                                                                                          | `docs/agent/editor-vs-hardcoded.md`                                  |
+| Cross-repo shared improvements (port cards + applied-to matrix + drift check)                                       | `PORTS.md`                                                           |
+| Change history (prose ledger; the checkable matrix lives in PORTS.md)                                               | `docs/agent/changelog.md`                                            |
+| New-project setup runbook + pre-launch checklist                                                                    | `docs/bootstrap/NEW-PROJECT.md`, `docs/bootstrap/setup-checklist.md` |
+| Per-module enable guides (`events`, `resources`)                                                                    | `docs/modules/<module-name>.md`                                      |
+| The eleven archived modules: what they are and how to bring one back                                                | `archive/README.md`                                                  |
+| Area                                                                                                                | Doc                                                                  |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Open loops registry (read early each session)**                                                                   | `docs/PENDING.md`                                                    |
+| Stack detail + astro.config landmines                                                                               | `docs/agent/stack-and-config.md`                                     |
+| Page + section architecture, nav, visibility toggles                                                                | `docs/agent/page-architecture.md`                                    |
+| Brand colors + theme system (light/dark discipline)                                                                 | `docs/agent/theme-and-color.md`                                      |
+| Brand reskin system (config schema, apply-brand, /reskin skill)                                                     | `docs/brand/brand-system.md`                                         |
+| Polish layer (brand stripe, card-lift, scroll, script accents)                                                      | `docs/agent/polish-layer.md`                                         |
+| Animation layer (native scrolling, motion, scroll-reveal, script accent)                                            | `docs/agent/animation.md`                                            |
+| Typography + spacing tokens                                                                                         | `docs/agent/design-tokens.md`                                        |
+| Component catalog + long-read layout                                                                                | `docs/agent/components.md`                                           |
+| Component sourcing (shadcn, Starwind, Magic UI, PrimeReact, copy-paste sources, token-remap cheat sheet)            | `docs/agent/component-sources.md`                                    |
+| Error + empty states                                                                                                | `docs/agent/error-states.md`                                         |
+| Image handling                                                                                                      | `docs/agent/images.md`                                               |
+| Accessibility                                                                                                       | `docs/agent/accessibility.md`                                        |
+| SEO + JSON-LD                                                                                                       | `docs/agent/seo.md`                                                  |
+| Performance budgets + Lighthouse                                                                                    | `docs/agent/performance.md`                                          |
+| Content data + Sanity integration                                                                                   | `docs/agent/sanity.md`                                               |
+| Event and holiday page blocks (event details, schedule, photo cards, the photo opening banner)                      | `docs/agent/sanity.md` ("Event and holiday page blocks")             |
+| The content pages: what each is for, anchors, the doctrine and facts rules, the prayer path                         | `docs/agent/content-pages.md`                                        |
+| Visitor site search (Pagefind, opt-in; reads uploaded files, typo help) + share buttons                             | `docs/agent/site-search.md`                                          |
+| Custom code: the trust model (pasted widgets, the box, the opt-outs)                                                | `docs/agent/custom-code.md`                                          |
+| Studio links: short links, QR codes, paste-and-go embeds (this site only)                                           | `docs/agent/studio-links.md`                                         |
+| Deployment + env vars + rebuild model                                                                               | `docs/agent/deployment.md`                                           |
+| Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                           | `docs/agent/studio-kit.md`                                           |
+| "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                                    | `docs/agent/studio-ready.md`                                         |
+| Auburn's Studio frame: the brick sidebar and light top bar (this site only)                                         | `docs/agent/studio-shell.md`                                         |
 | Home rail cards: Getting the website ready, Messages, RSVPs, Waiting to publish, Due for a refresh (this site only) | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch                | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret                      | `docs/agent/studio-people.md`                                        |
