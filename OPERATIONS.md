@@ -456,8 +456,11 @@ changes, change `domain` in `brand/brand.config.json` with it.
   which answers with a .ics from the published RSVP block. Its UID comes from the block's own key, so opening it again
   after a time change updates the same entry. The mail sender cannot attach files, so it is a link, not an attachment.
 - **Reply-To.** Form notices reply to the visitor; RSVP confirmations reply to `MAIL_REPLY_TO`, else `CONTACT_TO`.
-  The newsletter and "please confirm" email set none yet (replies go to the sending address, which nobody reads):
-  `mail-newsletter.ts` and `mail-subscribe.ts` are `PORTABLE:` files, so the fix is a starter change.
+  The newsletter and "please confirm" email set none, so replies go to the sending address. Since 2026-12-13 that
+  address is read: Cloudflare Email Routing covers the subdomain `mail.firstauburn.org` (its MX records are
+  Cloudflare's; Resend's own records sit on `send.mail` and `rsend.mail`, so the two do not clash) and forwards
+  `hello@mail.firstauburn.org` to the pastor's inbox. A proper Reply-To on those two emails is still a starter change
+  (`mail-newsletter.ts` and `mail-subscribe.ts` are `PORTABLE:` files).
 
 **Sending (live 2026-12-13).** Resend, from `hello@mail.firstauburn.org` (verified domain `mail.firstauburn.org`).
 `RESEND_API_KEY`, `MAIL_SECRET`, `MAIL_FROM` and `MAIL_PROVIDER=resend` are Worker secrets; the key is in 1Password
