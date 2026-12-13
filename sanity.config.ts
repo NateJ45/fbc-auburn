@@ -49,6 +49,7 @@ import { documentBadges } from './src/sanity/components/documentBadges';
 import { shareDraftLinkAction } from './src/sanity/components/shareDraftLink';
 import { qrCodeAction } from './src/sanity/actions/qrCode';
 import { auburnCalendar } from './src/sanity/calendar';
+import { auburnAccounts } from './src/sanity/accounts';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { PUBLISH_PANEL_NAME } from './src/sanity/kit/PublishPanel';
@@ -309,6 +310,8 @@ export default defineConfig({
     ncsRequests(kitConfig),
     // "Calendar": one month of everything dated (src/sanity/calendar/, 2026-12-12). Before the kit.
     auburnCalendar(),
+    // "Church accounts": who holds each service login the website leans on (src/sanity/accounts/, 2026-12-13). Before the kit.
+    auburnAccounts(),
     // "Ready to publish" checklist + "N to do" badge (2026-12-12, src/sanity/ready/,
     // docs/agent/studio-ready.md). Before the kit so it sits first, ahead of "Before you publish".
     readyToPublish(),

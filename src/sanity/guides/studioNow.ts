@@ -33,7 +33,7 @@ export const studioNowGuides: Guide[] = [
       { kind: 'h', text: 'The menu on the left' },
       {
         kind: 'p',
-        text: 'It has three groups. **Edit the website** holds `This Sunday`, `Quick update`, `Content`, `Calendar` and `Live preview`. **Share with the church** holds `Messages` and `RSVPs`. **Keep it running** holds `Requests`, `Checkup`, `Report` and `People`. `Site Guide`, where you are now, is at the bottom, with `View the website` and `Keyboard shortcuts`.',
+        text: 'It has three groups. **Edit the website** holds `This Sunday`, `Quick update`, `Content`, `Calendar` and `Live preview`. **Share with the church** holds `Messages` and `RSVPs`. **Keep it running** holds `Requests`, `Checkup`, `Report`, `Church accounts` (the services the website uses, who holds each login and when anything renews) and `People`. `Site Guide`, where you are now, is at the bottom, with `View the website` and `Keyboard shortcuts`.',
       },
       {
         kind: 'p',

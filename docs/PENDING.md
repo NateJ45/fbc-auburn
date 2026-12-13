@@ -139,7 +139,7 @@ who comes (no head count), three new FAQ items on Plan your visit (preaching, ho
 studies) with the affiliation in "What kind of church", requests read aloud only in certain
 circumstances (Prayer, Privacy), and the Kids and Youth ages. The public address followed on 2026-12-12:
 jacob@firstauburn.org, set in Site settings by `scripts/content/public-email.mjs` and forwarded with pastor@ (1zz2).
-Launch gate, still open:
+Launch gate, still open (the pastor's own share of it is Studio Home's "Your setup checklist", `docs/agent/studio-home-cards.md`; the services he and the web studio hold are listed in the "Church accounts" tool, `docs/agent/studio-accounts.md`; at launch flip Google Analytics to `connected` in `src/config/accounts.ts`):
 
 - **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
   (Home's Meet Pastor Jacob is a short version of his story; Life Groups is the name he gave Sunday

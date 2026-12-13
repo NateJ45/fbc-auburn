@@ -131,6 +131,7 @@ export const kitConfig: KitConfig = {
     'site-guide',
     'checkup',
     'media',
+    'accounts',
   ],
   toolTitles: { structure: 'Content', presentation: 'Live preview' },
 
