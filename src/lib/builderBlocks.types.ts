@@ -6,7 +6,7 @@
 
 import type { ProjectedCtaBlock, ProjectedImage } from './pageBuilder.types';
 import type { RawOccurrence } from './builder-blocks';
-import type { SermonDoc } from './sermons'; // scaffold: porch-pages
+import type { PersonDoc, SermonDoc } from './sermons'; // scaffold: porch-pages
 
 export interface ProjectedEventDetailsSection {
   _type: 'eventDetailsSection';
@@ -205,6 +205,66 @@ export interface ProjectedStonePathSection {
   }[];
   endHeading?: string;
 }
+
+/** Leadership: a letter from the pastor, then the people as faces (group 3, 2026-12-13). */
+export interface ProjectedLeaderLetterSection {
+  _type: 'leaderLetterSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  person?: { name?: string | null; role?: string | null; photo?: ProjectedImage | null } | null;
+  letter?: string;
+  signOff?: string;
+  postscript?: string;
+  psLinkLabel?: string;
+  psLinkHref?: string;
+  askLabel?: string;
+  askHref?: string;
+  peopleHeading?: string;
+  people?: (PersonDoc | null)[] | null;
+}
+
+/** Pastoral care: the quiet night card and the "What has happened?" answers. */
+export interface ProjectedCareChooserSection {
+  _type: 'careChooserSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  nightHeading?: string;
+  nightBody?: string;
+  chooserLabel?: string;
+  answers?: { _key: string; label?: string | null; title?: string | null; body?: string | null }[];
+}
+
+/** Events: the noticeboard's words; the events come from loadChurchEvents(). */
+export interface ProjectedNoticeboardSection {
+  _type: 'noticeboardSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  emptyText?: string;
+}
+
+/** Bulletin: the folded bulletin; the files come from the Downloads list. */
+export interface ProjectedBulletinFoldSection {
+  _type: 'bulletinFoldSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  orderHeading?: string;
+  order?: {
+    _key: string;
+    service?: string | null;
+    time?: string | null;
+    title?: string | null;
+    detail?: string | null;
+  }[];
+  postedWhen?: string;
+  earlierHeading?: string;
+}
 // scaffold:end
 
 export type BuilderPageBlock =
@@ -221,7 +281,11 @@ export type BuilderPageBlock =
   | ProjectedSundaySpineSection
   | ProjectedGivingLedgerSection
   | ProjectedWatchCinemaSection
-  | ProjectedStonePathSection;
+  | ProjectedStonePathSection
+  | ProjectedLeaderLetterSection
+  | ProjectedCareChooserSection
+  | ProjectedNoticeboardSection
+  | ProjectedBulletinFoldSection;
 // scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -240,6 +304,10 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'givingLedgerSection',
   'watchCinemaSection',
   'stonePathSection',
+  'leaderLetterSection',
+  'careChooserSection',
+  'noticeboardSection',
+  'bulletinFoldSection',
   // scaffold:end
 ]);
 

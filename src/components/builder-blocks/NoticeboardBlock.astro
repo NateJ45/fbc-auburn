@@ -1,0 +1,244 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Events: the noticeboard (noticeboardSection, 2026-12-13): the Events page in "Letters from the
+// porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over": a
+// church noticeboard of pinned cards, and B's week strip you scrub through). The heading and intro,
+// then the coming six weeks as a ruled board, Date, What, Where, one line per event. The events come
+// only from Events in the Studio (loadChurchEvents, the one list everything reads); this block holds
+// words only. Above the board a week strip: the seven days of this week (today ringed), arrows to
+// move a week at a time. The board shows the strip's week; tapping a day pins that day's events up
+// as paper cards (the rest of the week sits back), tapping it again lets them down. Without script
+// the strip stays hidden and the board shows all six weeks. The calendar subscribe buttons close it.
+// Borrowed, not copied (2026-12-13): a ruled list in columns where the hovered or focused row gets
+// a soft full-width band (Details: Populous's portfolio list; no preview photos here); today's date
+// in a filled pill on the week (Mobbin: Clockwise's calendar header); a date tab on the pinned card's
+// corner (Mobbin: Zendesk's event cards).
+// When this block opens the page it draws the page's h1. Logic: src/lib/porch.ts (boardWeek) and
+// src/lib/church-calendar.ts. Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import SubscribeButtons from '@/components/church-blocks/SubscribeButtons.astro';
+import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
+import {
+  addDays,
+  churchClock,
+  dayName,
+  dayShort,
+  dayOfMonth,
+  monthShort,
+  occurrences,
+  timeRange,
+  type CalendarEvent,
+} from '@/lib/church-calendar';
+import { toCalendarEvents, type SanityEventDoc } from '@/lib/sanity-events';
+import { plain } from '@/lib/church-facts';
+import type { ProjectedNoticeboardSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedNoticeboardSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+/** How far ahead the board looks: six weeks, the strip's last week included. */
+const WEEKS = 6;
+const now = churchDataNow();
+const today = churchClock(now).date;
+
+// The styleguide wall with no events in the dataset (CI's snapshot has none) borrows the local
+// fixture's events, moved into the coming weeks, so the strip has something to pin. Never on a page.
+async function wallEvents(): Promise<CalendarEvent[] | null> {
+  if (!Astro.url.pathname.startsWith('/styleguide/')) return null;
+  const docs = (await import('../../../tests/fixtures/church-events.json'))
+    .default as SanityEventDoc[];
+  const moved = docs.map((d, i) => {
+    if (d.repeats && d.repeats !== 'none') return d;
+    const shift = (iso?: string | null) =>
+      iso ? `${addDays(today, 2 + i * 3)}${iso.slice(10)}` : iso;
+    return { ...d, start: shift(d.start), end: shift(d.end) };
+  });
+  return toCalendarEvents(moved);
+}
+
+const events = (await loadChurchEvents()) ?? (await wallEvents());
+const rows = events ? occurrences(events, today, addDays(today, WEEKS * 7 - 1)) : [];
+const whereOf = (location: string) => plain(location) || 'At the church';
+---
+
+<section
+  class="porch-board"
+  data-builder-block="noticeboardSection"
+  data-board
+  data-weeks={WEEKS}
+  aria-labelledby={headingId}
+>
+  <div class="nb-in">
+    <header class="nb-head">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="nb-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="nb-lede">{block.intro}</p>}
+    </header>
+
+    {rows.length > 0 ? (
+      <div class="nb-board">
+        <div class="nb-strip" data-board-strip hidden>
+          <div class="nb-strip__bar">
+            <button type="button" class="nb-strip__step" data-board-prev disabled>
+              <span aria-hidden="true">‹</span>
+              <span class="sr-only">Earlier week</span>
+            </button>
+            <p class="nb-strip__label" data-board-label aria-live="polite">
+              This week
+            </p>
+            <button type="button" class="nb-strip__step" data-board-next>
+              <span aria-hidden="true">›</span>
+              <span class="sr-only">Later week</span>
+            </button>
+          </div>
+          <div class="nb-days" role="group" aria-label="Pin up a day's events" data-board-days />
+        </div>
+
+        <div class="nb-cols" aria-hidden="true">
+          <span>Date</span>
+          <span>What</span>
+          <span>Where</span>
+        </div>
+        <ul class="nb-rows" role="list">
+          {rows.map((r) => (
+            <li class="nb-row" data-board-row data-date={r.date}>
+              <p class="nb-row__date">
+                <span class="nb-row__tab" aria-hidden="true">
+                  <span>{monthShort(r.date)}</span>
+                  <b>{dayOfMonth(r.date)}</b>
+                </span>
+                <span class="nb-row__when">
+                  <span class="sr-only">{dayName(r.date)}, </span>
+                  <span aria-hidden="true">{dayShort(r.date)}, </span>
+                  {monthShort(r.date)} {dayOfMonth(r.date)}
+                  <span class="nb-row__time">{timeRange(r.startMinutes, r.durationMinutes)}</span>
+                </span>
+              </p>
+              <p class="nb-row__what">
+                {r.href ? (
+                  <a class="nb-row__link" href={r.href}>
+                    {r.title}
+                  </a>
+                ) : (
+                  r.title
+                )}
+              </p>
+              <p class="nb-row__where">
+                <span class="sr-only">Where: </span>
+                {whereOf(r.location)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p class="nb-none" data-board-none hidden>
+          Nothing is pinned up for this week yet.
+        </p>
+      </div>
+    ) : (
+      block.emptyText && <p class="nb-empty">{block.emptyText}</p>
+    )}
+    <div class="nb-subscribe">
+      <SubscribeButtons />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { boardWeek, boardWeekLabel } from '@/lib/porch';
+  import { churchClock, dayName, dayOfMonth, dayShort, monthShort } from '@/lib/church-calendar';
+
+  // The week strip. Built in the browser from today's date on the church's clock (the page itself
+  // is built once a day), so "today" and "this week" are always right.
+  function runBoards() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-board]')) {
+      const strip = root.querySelector<HTMLElement>('[data-board-strip]');
+      const days = root.querySelector<HTMLElement>('[data-board-days]');
+      if (!strip || !days || root.dataset.boardReady) continue;
+      root.dataset.boardReady = '1';
+      root.classList.add('is-live');
+      strip.hidden = false;
+      const weeks = Number(root.dataset.weeks) || 6;
+      const today = churchClock(new Date()).date;
+      const rows = [...root.querySelectorAll<HTMLElement>('[data-board-row]')];
+      const none = root.querySelector<HTMLElement>('[data-board-none]');
+      const label = root.querySelector<HTMLElement>('[data-board-label]');
+      const prev = root.querySelector<HTMLButtonElement>('[data-board-prev]');
+      const next = root.querySelector<HTMLButtonElement>('[data-board-next]');
+      let offset = 0;
+      let pinned: string | null = null;
+
+      const paint = () => {
+        const week = boardWeek(today, offset);
+        let shown = 0;
+        for (const r of rows) {
+          const d = r.dataset.date ?? '';
+          const inWeek = week.includes(d) && d >= today;
+          r.hidden = !inWeek;
+          if (inWeek) shown++;
+          r.classList.toggle('is-pinned', inWeek && pinned === d);
+        }
+        root.classList.toggle('is-pinning', pinned !== null);
+        if (none) none.hidden = shown > 0;
+        if (label) label.textContent = boardWeekLabel(offset, week[0]);
+        if (prev) prev.disabled = offset <= 0;
+        if (next) next.disabled = offset >= weeks - 1;
+        for (const b of days.querySelectorAll<HTMLButtonElement>('button')) {
+          b.setAttribute('aria-pressed', String(b.dataset.day === pinned));
+        }
+      };
+
+      const buildDays = () => {
+        const week = boardWeek(today, offset);
+        days.replaceChildren(
+          ...week.map((d) => {
+            const count = rows.filter((r) => r.dataset.date === d).length;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'nb-day';
+            b.dataset.day = d;
+            b.disabled = d < today;
+            if (d === today) {
+              b.classList.add('is-today');
+              b.setAttribute('aria-current', 'date');
+            }
+            if (count > 0) b.classList.add('has-events');
+            // The visible "Sun 13" is hidden from screen readers, which hear the whole date and the
+            // count instead (the name comes from the content, so it never disagrees with a label).
+            const said = `${dayName(d)}, ${monthShort(d)} ${dayOfMonth(d)}${d === today ? ', today' : ''}: ${count === 0 ? 'nothing on' : count === 1 ? '1 event' : `${count} events`}`;
+            b.innerHTML = `<span class="nb-day__wd" aria-hidden="true">${dayShort(d)}</span><b aria-hidden="true">${dayOfMonth(d)}</b><i aria-hidden="true"></i><span class="sr-only">${said}</span>`;
+            b.addEventListener('click', () => {
+              pinned = pinned === d ? null : d;
+              paint();
+            });
+            return b;
+          }),
+        );
+      };
+
+      const move = (step: number) => {
+        offset = Math.min(weeks - 1, Math.max(0, offset + step));
+        pinned = null;
+        buildDays();
+        paint();
+      };
+      prev?.addEventListener('click', () => move(-1));
+      next?.addEventListener('click', () => move(1));
+      buildDays();
+      paint();
+    }
+  }
+  document.addEventListener('astro:page-load', runBoards);
+</script>

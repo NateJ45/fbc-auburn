@@ -1,0 +1,259 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Leadership: a letter and the faces (leaderLetterSection, 2026-12-13): the Leadership page in
+// "Letters from the porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md, "What
+// carries over": a letter from Jacob with portrait and sign-off, and B's "tap a face, read that
+// person's note"). The page opens on the letter: the portrait (or initials) on the left, the paper
+// letter on the right, signed with the person's name and role, a P.S. and one button. Then the
+// people as a quiet grid of faces. A face whose person card has a bio is a button: it opens that
+// person's panel (a larger portrait, the role, the note) while the page dims; on a phone the panel
+// is a sheet from the bottom. Esc, the close button or a tap outside close it, and focus goes back
+// to the face. Without script there are no buttons: every note shows under its face.
+// Borrowed, not copied (2026-12-13): the grid that dims while one person's panel opens beside it
+// (Details: Inversa's team page; here a brown porch panel, a sheet on phones, no custom cursor);
+// soft rounded portrait tiles (Mobbin: Until's team grid); a "Read Tim's note" line under each name
+// (Mobbin: Intercom's "Read the full bio" links).
+// When this block opens the page it draws the page's h1; "Meet the people" is then h2 and each
+// name h3. Logic: src/lib/porch.ts. Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { firstNameOf, initialsOf, letterParagraphs } from '@/lib/porch';
+import { withTrailingSlash } from '@/lib/href';
+import type { PersonDoc } from '@/lib/sermons';
+import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedLeaderLetterSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const SubHeading = opens ? 'h2' : 'h3';
+const NameHeading = opens ? 'h3' : 'h4';
+const person = block.person;
+const paragraphs = letterParagraphs(block.letter);
+const people = (block.people ?? []).filter((p): p is PersonDoc => Boolean(p?.name));
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const hrefOf = (href: string) => (isExternal(href) ? href : withTrailingSlash(href));
+const psLink =
+  block.psLinkLabel?.trim() && block.psLinkHref?.trim()
+    ? { label: block.psLinkLabel.trim(), href: block.psLinkHref.trim() }
+    : null;
+const ask =
+  block.askLabel?.trim() && block.askHref?.trim()
+    ? { label: block.askLabel.trim(), href: block.askHref.trim() }
+    : null;
+const idOf = (i: number) => `${headingId}-p${i}`;
+---
+
+<section
+  class="porch-letter"
+  data-builder-block="leaderLetterSection"
+  data-letter
+  aria-labelledby={headingId}
+>
+  <div class="ll-in">
+    <div class="ll-top">
+      <figure class="ll-portrait">
+        <span class="ll-portrait__frame">
+          {person?.photo?.asset ? (
+            <SanityImage
+              source={person.photo}
+              width={720}
+              height={900}
+              sizes="(min-width: 64rem) 26rem, 70vw"
+              alt={person.name ? `${person.name}` : ''}
+              loading={opens ? 'eager' : 'lazy'}
+              class="ll-portrait__img"
+            />
+          ) : (
+            <span class="ll-initials" aria-hidden="true">
+              {initialsOf(person?.name)}
+            </span>
+          )}
+        </span>
+        {person?.name && (
+          <figcaption class="ll-portrait__tag">
+            <b>{person.name}</b>
+            {person.role && <span>{person.role}</span>}
+          </figcaption>
+        )}
+      </figure>
+
+      <div class="ll-paper">
+        {block.eyebrow && (
+          <p class="porch-eyebrow">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="ll-title">
+          {block.heading}
+        </Heading>
+        {paragraphs.length > 0 && (
+          <div class="ll-letter">
+            {paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        )}
+        {(block.signOff || person?.name) && (
+          <p class="ll-sign">
+            {block.signOff && <span class="ll-sign__off">{block.signOff}</span>}
+            {person?.name && <span class="ll-sign__name">{person.name}</span>}
+            {person?.role && <span class="ll-sign__role">{person.role}</span>}
+          </p>
+        )}
+        {block.postscript && (
+          <p class="ll-ps">
+            <span class="ll-ps__mark">P.S.</span> {block.postscript}
+            {psLink && (
+              <>
+                {' '}
+                <a
+                  class="ll-link"
+                  href={hrefOf(psLink.href)}
+                  target={isExternal(psLink.href) ? '_blank' : undefined}
+                  rel={isExternal(psLink.href) ? 'noopener noreferrer' : undefined}
+                >
+                  {psLink.label}
+                  {isExternal(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+        {ask && (
+          <a class="btn-auburn btn-auburn--secondary press-tactile ll-ask" href={hrefOf(ask.href)}>
+            {ask.label}
+          </a>
+        )}
+      </div>
+    </div>
+
+    {people.length > 0 && (
+      <div class="ll-people">
+        {block.peopleHeading && (
+          <SubHeading id={`${headingId}-people`} class="ll-people__title">
+            {block.peopleHeading}
+          </SubHeading>
+        )}
+        <ul class="ll-faces" role="list">
+          {people.map((p, i) => (
+            <li class="ll-face" data-letter-face>
+              <div class="ll-face__card">
+                <span class="ll-face__pic" aria-hidden="true">
+                  {p.photo?.asset ? (
+                    <SanityImage
+                      source={p.photo as never}
+                      width={320}
+                      height={320}
+                      sizes="10rem"
+                      alt=""
+                      class="ll-face__img"
+                    />
+                  ) : (
+                    <span class="ll-face__initials">{initialsOf(p.name)}</span>
+                  )}
+                </span>
+                <NameHeading class="ll-face__name">{p.name}</NameHeading>
+                {p.role && <p class="ll-face__role">{p.role}</p>}
+                {p.bio && (
+                  <button
+                    type="button"
+                    class="ll-face__open"
+                    data-letter-open={idOf(i)}
+                    aria-haspopup="dialog"
+                    hidden
+                  >
+                    <span class="ll-face__hit" aria-hidden="true" />
+                    Read {firstNameOf(p.name) || p.name}’s note
+                  </button>
+                )}
+              </div>
+              {p.bio && (
+                <div class="ll-note" id={idOf(i)} data-letter-note>
+                  <p>{p.bio}</p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+
+  {people.some((p) => p.bio) && (
+    <dialog class="ll-panel" data-letter-panel aria-labelledby={`${headingId}-panel-name`}>
+      <div class="ll-panel__in">
+        <button type="button" class="ll-panel__close" data-letter-close>
+          <span aria-hidden="true">×</span>
+          <span class="sr-only">Close</span>
+        </button>
+        <span class="ll-panel__pic" data-letter-pic aria-hidden="true" />
+        <p class="ll-panel__name" id={`${headingId}-panel-name`} data-letter-name />
+        <p class="ll-panel__role" data-letter-role />
+        <div class="ll-panel__note" data-letter-body />
+      </div>
+    </dialog>
+  )}
+</section>
+
+<script>
+  // Tap a face, read that person's note. The panel is a native <dialog> opened as a modal, so focus
+  // stays inside it and Esc closes it; closing hands focus back to the face that opened it.
+  function runLetters() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-letter]')) {
+      const panel = root.querySelector<HTMLDialogElement>('[data-letter-panel]');
+      if (!panel || root.dataset.letterReady) continue;
+      root.dataset.letterReady = '1';
+      root.classList.add('is-live');
+      let opener: HTMLButtonElement | null = null;
+      const pic = panel.querySelector<HTMLElement>('[data-letter-pic]');
+      const name = panel.querySelector<HTMLElement>('[data-letter-name]');
+      const role = panel.querySelector<HTMLElement>('[data-letter-role]');
+      const body = panel.querySelector<HTMLElement>('[data-letter-body]');
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-letter-open]')) {
+        btn.hidden = false;
+        btn.addEventListener('click', () => {
+          const face = btn.closest<HTMLElement>('[data-letter-face]');
+          const note = document.getElementById(btn.dataset.letterOpen ?? '');
+          if (!face || !note || !pic || !name || !role || !body) return;
+          pic.replaceChildren(
+            ...[...(face.querySelector('.ll-face__pic')?.childNodes ?? [])].map((n) =>
+              n.cloneNode(true),
+            ),
+          );
+          name.textContent = face.querySelector('.ll-face__name')?.textContent ?? '';
+          role.textContent = face.querySelector('.ll-face__role')?.textContent ?? '';
+          body.replaceChildren(...[...note.childNodes].map((n) => n.cloneNode(true)));
+          opener = btn;
+          root.classList.add('is-reading');
+          panel.showModal();
+          panel.querySelector<HTMLElement>('[data-letter-close]')?.focus();
+        });
+      }
+      panel
+        .querySelector<HTMLElement>('[data-letter-close]')
+        ?.addEventListener('click', () => panel.close());
+      // A tap on the dimmed page outside the panel closes it (the click lands on the dialog itself).
+      panel.addEventListener('click', (e) => {
+        if (e.target === panel) panel.close();
+      });
+      panel.addEventListener('close', () => {
+        root.classList.remove('is-reading');
+        opener?.focus();
+        opener = null;
+      });
+    }
+  }
+  document.addEventListener('astro:page-load', runLetters);
+  // A swap away with the panel open leaves no modal behind.
+  document.addEventListener('astro:before-swap', () => {
+    for (const d of document.querySelectorAll<HTMLDialogElement>('[data-letter-panel][open]'))
+      d.close();
+  });
+</script>

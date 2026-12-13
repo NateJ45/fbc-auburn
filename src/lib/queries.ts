@@ -17,7 +17,7 @@ import {
   type LinkValues,
 } from './church-links';
 // The sermon, people and downloads blocks (FBC Auburn, 2026-10-18).
-import { COLLECTION_SECTION_ARMS, LATEST_SERMON_FIELD } from './collection-arms';
+import { COLLECTION_SECTION_ARMS, LATEST_SERMON_FIELD, PERSON_FIELDS } from './collection-arms';
 
 // ---- Church link tokens (2026-10-24) ------------------------------------------------------------
 // Every read below goes through this local sanityFetch, which fills whole-string link tokens such
@@ -218,6 +218,10 @@ const SECTION_ARMS = `
     _type == "sundaySpineSection" => { ..., stops[]{ ..., image${IMAGE_PROJECTION} } },
     // Group 2: the cinema panel names the newest sermon, like the Watch block (watchSermon).
     _type == "watchCinemaSection" => { ..., ${LATEST_SERMON_FIELD} },
+    // Group 3: the letter's signer, and the faces as person cards (the same fields as People).
+    _type == "leaderLetterSection" => {
+      ..., person->{ name, role, photo${IMAGE_PROJECTION} }, "people": people[]->${PERSON_FIELDS}
+    },
     // scaffold:end
     // The form's words only. The recipient's NAME is looked up for the page; its address is
     // never in the dataset (src/lib/church-form.ts).

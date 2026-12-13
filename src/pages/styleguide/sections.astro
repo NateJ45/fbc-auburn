@@ -1294,6 +1294,112 @@ const SECTIONS: Record<string, unknown>[] = [
     ],
     endHeading: 'You belong here.',
   },
+  {
+    _type: 'leaderLetterSection',
+    _key: 'bb-leader-letter',
+    eyebrow: 'The people who serve',
+    heading: 'Leadership',
+    person: { name: 'Jacob Wysong', role: 'Senior pastor' },
+    letter:
+      'In 2022, I learned of a church in Hamilton that was searching for a pastor. At the time, I had taken a season away from pastoral ministry to help care for my father as he underwent open-heart surgery.\n\nI was invited to preach one Sunday morning, and as God’s providence would have it, the church was also holding a community outreach event that same day. Kassaundra and I quickly fell in love with the people of Auburn and their genuine heart for serving their community.\n\nIn November 2022, I began serving as pastor of First Baptist Church of Auburn. We are grateful for how God brought us to Auburn and count it a privilege to serve alongside this wonderful church family.',
+    signOff: 'Grateful to serve with you,',
+    postscript: 'I also post short videos on',
+    psLinkLabel: 'TikTok',
+    psLinkHref: 'https://www.tiktok.com/@auburn.pastor',
+    askLabel: 'Ask a question',
+    askHref: '/contact/?topic=question&about=For%20Pastor%20Jacob',
+    peopleHeading: 'Meet the people who serve',
+    people: [
+      {
+        _id: 'p1',
+        name: 'Jacob Wysong',
+        role: 'Senior pastor',
+        bio: 'Has served as pastor since November 2022, and preaches through the Bible book by book, verse by verse.',
+      },
+      {
+        _id: 'p2',
+        name: 'Dr. Roger Sheldon',
+        role: 'Elder',
+        bio: 'Currently on loan to First Baptist Church of Cleves.',
+      },
+      {
+        _id: 'p3',
+        name: 'Brother Tim Wisecup',
+        role: 'Deacon',
+        bio: 'Ask Tim about Life Groups, fellowship and workdays.',
+      },
+      {
+        _id: 'p4',
+        name: 'Karen York',
+        role: 'Pianist',
+        bio: 'Plays for the hymns on Sunday mornings.',
+      },
+    ],
+  },
+  {
+    _type: 'careChooserSection',
+    _key: 'bb-care-chooser',
+    eyebrow: 'Pastoral care',
+    heading: 'Need the pastor?',
+    intro:
+      'Pastor Jacob is here for the hard days and the happy ones, whether or not you come on Sundays. You are never a bother.',
+    nightHeading: 'If it is the middle of the night',
+    nightBody:
+      'If it cannot wait, call or text Pastor Jacob’s own number and say it is urgent. That is the number to use at night and on weekends too.',
+    chooserLabel: 'What has happened?',
+    answers: [
+      {
+        _key: 'ca1',
+        _type: 'careAnswer',
+        label: 'Someone is in the hospital',
+        title: 'In the hospital or at home',
+        body: 'If you or someone you love is in the hospital or cannot get out, let us know and Pastor Jacob will visit.',
+      },
+      {
+        _key: 'ca2',
+        _type: 'careAnswer',
+        label: 'Someone has died',
+        title: 'A funeral',
+        body: 'We can help you plan a service, here or at the funeral home, whether or not your family attends.',
+      },
+      {
+        _key: 'ca3',
+        _type: 'careAnswer',
+        label: 'We are getting married',
+        title: 'A wedding',
+        body: 'Pastor Jacob is glad to marry couples, members or not, after meeting with them for marriage counseling first. Please get in touch well before the date.',
+      },
+    ],
+  },
+  {
+    _type: 'noticeboardSection',
+    _key: 'bb-noticeboard',
+    eyebrow: 'What is on',
+    heading: 'Events',
+    intro: 'Our weekly gatherings, and what is coming up at the church.',
+    emptyText:
+      'Nothing special is on the calendar just now, so Sunday morning or Wednesday evening is the best time to meet everyone.',
+  },
+  {
+    _type: 'bulletinFoldSection',
+    _key: 'bb-bulletin-fold',
+    eyebrow: 'Sunday bulletin',
+    heading: 'This week’s bulletin',
+    intro: 'The order of service, this week’s news and the dates to keep.',
+    orderHeading: 'Order of service',
+    order: [
+      { _key: 'ol1', _type: 'orderLine', service: 'sunday-school', title: 'Life Groups' },
+      { _key: 'ol2', _type: 'orderLine', service: 'worship', title: 'Worship' },
+      { _key: 'ol3', _type: 'orderLine', title: 'Hymns and prayer' },
+      {
+        _key: 'ol4',
+        _type: 'orderLine',
+        title: 'The message',
+        detail: 'Through the Bible, book by book, verse by verse',
+      },
+    ],
+    earlierHeading: 'Earlier bulletins',
+  },
   // scaffold:end
 ];
 

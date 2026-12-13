@@ -114,6 +114,10 @@ export const PAGE_OPENERS = new Set([
   'givingLedgerSection',
   'watchCinemaSection',
   'stonePathSection',
+  'leaderLetterSection',
+  'careChooserSection',
+  'noticeboardSection',
+  'bulletinFoldSection',
 ]);
 
 /** True when this row is the page's head: the banner, or a porch block that comes first. */

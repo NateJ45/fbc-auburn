@@ -1,0 +1,185 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Pastoral care: what has happened? (careChooserSection, 2026-12-13): the Pastoral care page in
+// "Letters from the porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md, "What
+// carries over": a quiet card, "If it is the middle of the night", first, and B's "What has
+// happened?" chooser). The page opens on the heading beside a quiet brown card with the pastor's own
+// number (Church facts, pastorPhone; the church's number when it is not set), as call and text
+// buttons. Then the chooser: one large ruled row per situation. Tapping a row inks it (the others
+// sit back in a readable brown), draws a short brick underline under it and opens its answer beside
+// the rows (under the row on a phone), with the call and text buttons again. The rows are
+// disclosure buttons (aria-expanded); the first is open to start with. Without script there are no
+// buttons: every answer shows as a list, each under its own heading.
+// Borrowed, not copied (2026-12-13): big ruled rows where the chosen one is full ink with a short
+// underline segment and the rest go grey, its words beside (Details: CoffeeTech's "Our approach";
+// here no photos and no timer, the reader chooses); rows worded in the visitor's own voice (Mobbin:
+// 1Password's "I need help with..." topic list); the help card standing beside the topics (Mobbin:
+// Stripe's support sidebar).
+// When this block opens the page it draws the page's h1, the chooser's question is h2 and each
+// answer's heading h3. Logic: src/lib/porch.ts (careAnswers). Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import { getChurchFacts } from '@/lib/church-data';
+import { careAnswers } from '@/lib/porch';
+import type { ProjectedCareChooserSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedCareChooserSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const SubHeading = opens ? 'h2' : 'h3';
+const AnswerHeading = opens ? 'h3' : 'h4';
+const facts = await getChurchFacts();
+const answers = careAnswers(block.answers);
+// Who to call: the pastor's own number, or the church's when his is not set.
+const pastor = facts.pastorPhone;
+const reach = pastor
+  ? { who: pastor.label, display: pastor.display, tel: pastor.tel, sms: pastor.sms }
+  : facts.phone
+    ? {
+        who: 'the church',
+        display: facts.phone.display,
+        tel: facts.phone.tel,
+        sms: facts.phone.sms,
+      }
+    : null;
+const idOf = (key: string) => `${headingId}-${key}`;
+---
+
+<section
+  class="porch-care"
+  data-builder-block="careChooserSection"
+  data-care
+  aria-labelledby={headingId}
+>
+  <div class="cc-in">
+    <div class="cc-top">
+      <header class="cc-head">
+        {block.eyebrow && (
+          <p class="porch-eyebrow">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="cc-title">
+          {block.heading}
+        </Heading>
+        {block.intro && <p class="cc-lede">{block.intro}</p>}
+      </header>
+
+      {(block.nightHeading || reach) && (
+        <aside class="cc-night" aria-labelledby={`${headingId}-night`}>
+          <p class="cc-night__title" id={`${headingId}-night`}>
+            {block.nightHeading || 'If it is the middle of the night'}
+          </p>
+          {block.nightBody && <p class="cc-night__body">{block.nightBody}</p>}
+          {reach && (
+            <div class="cc-night__reach">
+              <a class="cc-night__number" href={reach.tel}>
+                <span class="sr-only">Call {reach.who} at </span>
+                {reach.display}
+              </a>
+              <div class="cc-night__buttons">
+                <a class="btn-auburn btn-auburn--primary press-tactile" href={reach.tel}>
+                  Call {reach.who}
+                </a>
+                {reach.sms && (
+                  <a
+                    class="btn-auburn btn-auburn--secondary press-tactile cc-night__text"
+                    href={reach.sms}
+                  >
+                    Text {reach.who}
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+        </aside>
+      )}
+    </div>
+
+    {answers.length > 0 && (
+      <div class="cc-choose">
+        <SubHeading class="cc-choose__q">
+          {block.chooserLabel?.trim() || 'What has happened?'}
+        </SubHeading>
+        <div class="cc-rows" style={`--n: ${answers.length}`}>
+          {answers.map((a, i) => (
+            <>
+              <button
+                type="button"
+                class="cc-row"
+                id={idOf(`${a.key}-row`)}
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={idOf(a.key)}
+                data-care-row={a.key}
+                hidden
+              >
+                <span class="cc-row__words">{a.label}</span>
+                <span class="cc-row__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                    <path
+                      d="M5 12h13m-5-6 6 6-6 6"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
+              <article class="cc-answer" id={idOf(a.key)} data-care-answer={a.key}>
+                <AnswerHeading class="cc-answer__title">{a.title}</AnswerHeading>
+                <p class="cc-answer__body">{a.body}</p>
+                {reach && (
+                  <p class="cc-answer__reach">
+                    <a class="cc-link" href={reach.tel}>
+                      Call {reach.who}
+                    </a>
+                    {reach.sms && (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <a class="cc-link" href={reach.sms}>
+                          Text {reach.display}
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
+              </article>
+            </>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  // "What has happened?": a row opens its answer and closes the others (one open at a time, the
+  // first to start with). Script off: no rows, every answer shows as a list.
+  function runCare() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-care]')) {
+      if (root.dataset.careReady) continue;
+      const rows = [...root.querySelectorAll<HTMLButtonElement>('[data-care-row]')];
+      if (rows.length === 0) continue;
+      root.dataset.careReady = '1';
+      root.classList.add('is-live');
+      const answers = [...root.querySelectorAll<HTMLElement>('[data-care-answer]')];
+      const choose = (key: string) => {
+        for (const r of rows) r.setAttribute('aria-expanded', String(r.dataset.careRow === key));
+        for (const a of answers) a.hidden = a.dataset.careAnswer !== key;
+      };
+      for (const r of rows) {
+        r.hidden = false;
+        r.addEventListener('click', () => choose(r.dataset.careRow ?? ''));
+      }
+      choose(rows[0].dataset.careRow ?? '');
+    }
+  }
+  document.addEventListener('astro:page-load', runCare);
+</script>

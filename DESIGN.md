@@ -268,6 +268,25 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
     chip lights its step ("Start here"), scrolls to it and sets the rest back; without script every step
     is lit and the chips are hidden.
+  - **Leader letter** (Leadership): the pastor's portrait (or his initials on brown) beside a paper
+    letter: his story, signed in display italic with his role, a dashed P.S. and one button. Under it
+    the people as soft rounded tiles; a face with a note opens a brown panel (a tall panel from the
+    right on a wide screen, a sheet from the bottom on a phone) with a larger portrait, the role and
+    the note, while the page dims. Esc or Close hands focus back to the face. Without script every
+    note shows under its face.
+  - **Care chooser** (Pastoral care): the heading beside one brown "If it is the middle of the night"
+    card with the pastor's own number, big, and call and text buttons. Then "What has happened?" as
+    big ruled rows; the chosen row inks in with a short brick underline and its answer opens beside
+    (under it on a phone) on a paper card. Without script every answer is a list.
+  - **Noticeboard** (Events): the coming six weeks as a ruled Date, What, Where board with a soft
+    band on the hovered or focused row, under a week strip (today in a brick pill, a brick tick on
+    days with something on, arrows a week at a time). Tapping a day pins its events up as paper cards
+    with a brick date tab while the rest of the week sits back. Without script the strip is hidden
+    and all six weeks show.
+  - **Folded bulletin** (Bulletin): a tri-fold of three panels: this week's file, the order of service
+    on a bordered paper panel (times in their own column, hairlines between) and earlier bulletins.
+    From 64rem a small plus or minus in each corner opens one panel at a time; on a phone they stack.
+    On a Sunday morning the order's current line is lit with a "Now" tag.
     The rest of the inner pages follow in groups (the README's "What carries over" table).
 - **Section nav (2026-12-13):** a long inner page (three or more sections) carries its sections
   twice over: from 1024px the slim rail in the left gutter (ticks that open into a card on hover or

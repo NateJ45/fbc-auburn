@@ -22,6 +22,10 @@ import SundaySpineBlock from './SundaySpineBlock.astro';
 import GivingLedgerBlock from './GivingLedgerBlock.astro';
 import WatchCinemaBlock from './WatchCinemaBlock.astro';
 import StonePathBlock from './StonePathBlock.astro';
+import LeaderLetterBlock from './LeaderLetterBlock.astro';
+import CareChooserBlock from './CareChooserBlock.astro';
+import NoticeboardBlock from './NoticeboardBlock.astro';
+import BulletinFoldBlock from './BulletinFoldBlock.astro';
 // scaffold:end
 
 interface Props {
@@ -89,4 +93,16 @@ b._type === 'watchCinemaSection' ? (
 ) : // scaffold-branch: porch-pages
 b._type === 'stonePathSection' ? (
   <StonePathBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'leaderLetterSection' ? (
+  <LeaderLetterBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'careChooserSection' ? (
+  <CareChooserBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'noticeboardSection' ? (
+  <NoticeboardBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'bulletinFoldSection' ? (
+  <BulletinFoldBlock block={b} headingId={headingId} opens={opens} />
 ) : null}

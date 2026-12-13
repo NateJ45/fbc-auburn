@@ -1,0 +1,260 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Bulletin: the folded bulletin (bulletinFoldSection, 2026-12-13): the Bulletin page in "Letters
+// from the porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries
+// over": a folded paper bulletin, with today's line lit). The heading, then the bulletin as a
+// tri-fold of three panels: the front (this week's file from the Downloads list, the same pick as
+// the Bulletin section: newestBulletin and bulletinToShow in src/lib/sermons.ts), the order of
+// service in a bordered paper panel, and the earlier bulletins. On a Sunday morning the line of the
+// order happening now is lit ("Now"), from its time: a line tied to a gathering takes that time from
+// Church facts, the others the time typed on them (porch.ts litLine, checked each minute).
+// From 64rem the panels sit side by side and each has a small plus or minus in its corner: one
+// panel is open at a time (the order of service to start with), the others fold down to their
+// titles. On a phone the panels stack, all open, with no controls. Without script all three are open.
+// Why a block of its own rather than the Bulletin section: the section has no heading of its own (it
+// cannot open the page) and sits outside the porch family; this block reuses its data functions,
+// and the Bulletin section stays in the library unchanged.
+// Borrowed, not copied (2026-12-13): a row of three tall panels, one a bordered text panel, opened
+// one at a time by small plus and minus corner buttons, stacking on phones (Details: Base
+// Habitation's partner cards; no videos or scroll reveals here); the time set in its own column
+// beside each line, with hairlines between (Mobbin: Eventbrite's event schedule).
+// When this block opens the page it draws the page's h1 and the panels' titles are h2.
+// Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import DownloadRow from '@/components/collections/DownloadRow.astro';
+import { getBulletins } from '@/lib/collection-queries';
+import { churchDataNow } from '@/lib/church-feeds';
+import { getChurchFacts } from '@/lib/church-data';
+import { bulletinToShow, currentDownloads, fileLabel, longDate } from '@/lib/sermons';
+import { spineStops, type SpineService } from '@/lib/porch';
+import type { ProjectedBulletinFoldSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedBulletinFoldSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const PanelHeading = opens ? 'h2' : 'h3';
+const bulletins = await getBulletins();
+const now = churchDataNow();
+const { bulletin, thisWeek } = bulletinToShow(bulletins, now);
+const earlier = currentDownloads(
+  bulletins.filter((b) => b._id !== bulletin?._id),
+  now,
+  'bulletin',
+  5,
+);
+const when = (block.postedWhen ?? '').trim().replace(/\.$/, '');
+const nextLine = when ? `A new bulletin goes up each week, ${when}.` : '';
+const facts = await getChurchFacts();
+const services: SpineService[] = facts.serviceTimes
+  .filter((s) => s.day === 'sunday')
+  .map((s) => ({
+    key: s.key,
+    label: s.label,
+    minutes: s.minutes,
+    timeLabel: s.timeLabel,
+    confirmed: s.confirmed,
+  }));
+const lines = spineStops(block.order, services);
+const panels = [
+  { key: 'front', title: thisWeek || !bulletin ? 'This week' : 'Last week' },
+  { key: 'order', title: block.orderHeading?.trim() || 'Order of service' },
+  { key: 'earlier', title: block.earlierHeading?.trim() || 'Earlier bulletins' },
+];
+const idOf = (key: string) => `${headingId}-${key}`;
+---
+
+<section
+  class="porch-fold"
+  data-builder-block="bulletinFoldSection"
+  data-fold
+  aria-labelledby={headingId}
+>
+  <div class="bf-in">
+    <header class="bf-head">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="bf-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="bf-lede">{block.intro}</p>}
+    </header>
+
+    <div class="bf-panels">
+      {panels.map((p) => (
+        <div class:list={['bf-panel', `bf-panel--${p.key}`, 'is-open']} data-fold-panel={p.key}>
+          <div class="bf-panel__head">
+            <PanelHeading class="bf-panel__title" id={idOf(`${p.key}-title`)}>
+              {p.title}
+            </PanelHeading>
+            <button
+              type="button"
+              class="bf-toggle"
+              aria-expanded="true"
+              aria-controls={idOf(p.key)}
+              data-fold-toggle={p.key}
+              hidden
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path
+                  class="bf-toggle__bar"
+                  d="M8 3v10"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="sr-only">{p.title}: open or fold</span>
+            </button>
+          </div>
+
+          <div class="bf-panel__body" id={idOf(p.key)}>
+            {p.key === 'front' &&
+              (bulletin ? (
+                <div class="bf-front">
+                  <p class="bf-front__date">{longDate(bulletin.date)}</p>
+                  <p class="bf-front__name">{bulletin.title}</p>
+                  {bulletin.note && <p class="bf-note">{bulletin.note}</p>}
+                  <a
+                    class="btn-auburn btn-auburn--secondary press-tactile"
+                    href={bulletin.file?.url}
+                    target="_blank"
+                    rel="noopener"
+                    data-search-title={bulletin.title}
+                    data-search-type="bulletin"
+                    data-search-date={longDate(bulletin.date) || undefined}
+                    data-search-note={bulletin.note || undefined}
+                  >
+                    Open the bulletin
+                    {fileLabel(bulletin.file) && ` (${fileLabel(bulletin.file)})`}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  {!thisWeek && nextLine && <p class="bf-note">{nextLine}</p>}
+                </div>
+              ) : (
+                <div class="bf-front">
+                  <p class="bf-front__name">The first bulletin is not up yet.</p>
+                  <p class="bf-note">
+                    Check back on Sunday morning, or{' '}
+                    <a class="bf-link" href="/contact/?topic=question&about=The%20bulletin">
+                      ask the church office
+                    </a>
+                    .
+                  </p>
+                  {nextLine && <p class="bf-note">{nextLine}</p>}
+                </div>
+              ))}
+
+            {p.key === 'order' &&
+              (lines.length > 0 ? (
+                <ol class="bf-order" role="list" data-fold-order>
+                  {lines.map((l) => (
+                    <li
+                      class="bf-line"
+                      data-fold-line
+                      data-minutes={l.minutes === null ? undefined : String(l.minutes)}
+                    >
+                      <span class="bf-line__time">{l.time}</span>
+                      <span class="bf-line__what">
+                        <span class="bf-line__title">{l.stop.title}</span>
+                        {l.stop.detail && <span class="bf-line__detail">{l.stop.detail}</span>}
+                      </span>
+                      <span class="bf-line__now" data-fold-now hidden>
+                        Now
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p class="bf-note">
+                  {bulletin
+                    ? 'The order of service is inside the bulletin.'
+                    : 'The order of service will be here with the bulletin.'}
+                </p>
+              ))}
+
+            {p.key === 'earlier' &&
+              (earlier.length > 0 ? (
+                <ul class="c-files bf-files" role="list">
+                  {earlier.map((d) => (
+                    <DownloadRow item={d} />
+                  ))}
+                </ul>
+              ) : (
+                <p class="bf-note">The earlier bulletins will be kept here.</p>
+              ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { litLine } from '@/lib/porch';
+  import { weekMinutesIn } from '@/lib/live-service';
+
+  let timer: number | undefined;
+
+  // The order of service's line happening now, on a Sunday morning; checked each minute.
+  function lightLines() {
+    const t = weekMinutesIn(new Date());
+    for (const order of document.querySelectorAll<HTMLElement>('[data-fold-order]')) {
+      const lines = [...order.querySelectorAll<HTMLElement>('[data-fold-line]')];
+      const lit = litLine(
+        lines.map((l) => (l.dataset.minutes === undefined ? null : Number(l.dataset.minutes))),
+        t,
+      );
+      lines.forEach((l, i) => {
+        const on = i === lit;
+        l.classList.toggle('is-now', on);
+        if (on) l.setAttribute('aria-current', 'time');
+        else l.removeAttribute('aria-current');
+        const tag = l.querySelector<HTMLElement>('[data-fold-now]');
+        if (tag) tag.hidden = !on;
+      });
+    }
+  }
+
+  // The tri-fold's corners: one panel open at a time from 64rem (CSS folds the others; on a phone
+  // the buttons are not shown and every panel stays open).
+  function runFolds() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-fold]')) {
+      if (root.dataset.foldReady) continue;
+      root.dataset.foldReady = '1';
+      root.classList.add('is-live');
+      const panels = [...root.querySelectorAll<HTMLElement>('[data-fold-panel]')];
+      const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-fold-toggle]')];
+      const open = (key: string) => {
+        for (const p of panels) p.classList.toggle('is-open', p.dataset.foldPanel === key);
+        for (const b of toggles)
+          b.setAttribute('aria-expanded', String(b.dataset.foldToggle === key));
+      };
+      for (const b of toggles) {
+        b.hidden = false;
+        b.addEventListener('click', () => {
+          const key = b.dataset.foldToggle ?? '';
+          // Folding the open panel opens the order of service again (or the front, if it was that).
+          if (b.getAttribute('aria-expanded') === 'true') open(key === 'order' ? 'front' : 'order');
+          else open(key);
+        });
+      }
+      open('order');
+    }
+    lightLines();
+    window.clearInterval(timer);
+    timer = window.setInterval(lightLines, 60_000);
+  }
+  document.addEventListener('astro:page-load', runFolds);
+  document.addEventListener('astro:before-swap', () => window.clearInterval(timer));
+</script>

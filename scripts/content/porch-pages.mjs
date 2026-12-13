@@ -1,4 +1,5 @@
-// Prayer, Contact and Plan your visit in "Letters from the porch" (2026-12-13).
+// The "Letters from the porch" page openers (2026-12-13): Prayer, Contact, Plan your visit, then
+// groups 2 and 3.
 //
 // Nathan chose direction A of docs/design-directions/2026-12-13-inner-pages/ (with B's interactive
 // moments). This puts the three new page blocks on the live pages:
@@ -22,6 +23,20 @@
 //     (stonePathSection), Know Jesus first, each stone with its "Where are you?" answer. The
 //     closing band stays.
 // And Prayer's verse moves to the Legacy Standard Bible, like the site's other verses.
+//
+// Group 3 (2026-12-13) adds four page openers, each in the page's own words:
+//   - Leadership: the opening banner, "Meet the people who serve" and Pastor Jacob's story become
+//     one letter (leaderLetterSection): his story as the letter, signed, its TikTok line as the P.S.,
+//     then the same eight people as faces that open their notes. The rest of the page stays.
+//   - Pastoral care: the opening banner, "How to reach him" and "When life happens" become the care
+//     chooser (careChooserSection): the reach lines in the night card (the number comes from Church
+//     facts), the five cards as the "What has happened?" answers, word for word. The contact card and
+//     "Or write it down" stay.
+//   - Events: the opening banner and "Coming up" become the noticeboard (noticeboardSection): the
+//     same events from Events in the Studio, six weeks ahead, with "Coming up"'s empty line and its
+//     calendar buttons. "Every week" and the closing band stay.
+//   - Bulletin: the opening banner and the bulletin section become the folded bulletin
+//     (bulletinFoldSection). No order of service lines yet: none have been given to us.
 //
 // Each page document is first written whole to <backup-folder>. Dry by default.
 //   node scripts/content/porch-pages.mjs <backup-folder>
@@ -238,6 +253,61 @@ function pathFrom(hero, rail) {
   };
 }
 
+/** Leadership: the banner, the people and Pastor Jacob's story, as one letter. */
+function letterFrom(hero, people, pastor) {
+  const paras = (pastor?.body ?? [])
+    .filter((b) => b._type === 'block' && !(b.markDefs ?? []).length)
+    .map((b) => (b.children ?? []).map((c) => c.text ?? '').join(''))
+    .filter(Boolean);
+  const cta = pastor?.cta;
+  return {
+    _key: 'lead-letter',
+    _type: 'leaderLetterSection',
+    eyebrow: hero?.eyebrow ?? 'The people who serve',
+    heading: hero?.headline ?? 'Leadership',
+    person: jacob,
+    letter: paras.join('\n\n'),
+    postscript: 'I also post short videos on',
+    psLinkLabel: 'TikTok',
+    psLinkHref: 'https://www.tiktok.com/@auburn.pastor',
+    ...(cta?.label ? { askLabel: cta.label } : {}),
+    ...(cta?.externalUrl ? { askHref: cta.externalUrl } : {}),
+    peopleHeading: people?.heading ?? 'Meet the people who serve',
+    people: (people?.people ?? []).map((r) => ({ _key: r._key, _type: 'reference', _ref: r._ref })),
+  };
+}
+
+// Pastoral care: the five cards' own words; the row labels say what has happened, in the
+// visitor's voice.
+const CARE_LABELS = {
+  'pc-visit': 'Someone is in the hospital',
+  'pc-communion': 'I cannot get to church',
+  'pc-funeral': 'Someone has died',
+  'pc-wedding': 'We are getting married',
+  'pc-help': 'I need a hand',
+};
+
+function careFrom(hero, care) {
+  return {
+    _key: 'pc-chooser',
+    _type: 'careChooserSection',
+    eyebrow: hero?.eyebrow ?? 'Pastoral care',
+    heading: hero?.headline ?? 'Need the pastor?',
+    intro: [hero?.subhead, care?.intro].filter(Boolean).join(' '),
+    nightHeading: 'If it is the middle of the night',
+    nightBody:
+      'If it cannot wait, call or text Pastor Jacob’s own number and say it is urgent. That is the number to use at night and on weekends too. There are no office hours.',
+    chooserLabel: 'What has happened?',
+    answers: (care?.cards ?? []).map((c) => ({
+      _key: c._key,
+      _type: 'careAnswer',
+      label: CARE_LABELS[c._key] ?? c.title,
+      title: c.title,
+      body: c.body,
+    })),
+  };
+}
+
 /** Replace the blocks keyed in `drop` with `next`, where the first of them was. */
 function swap(blocks, drop, next) {
   const at = blocks.findIndex((b) => drop.has(b._key));
@@ -302,6 +372,55 @@ export function porchPages(doc) {
     if (!rail) return null;
     return swap(blocks, new Set(['ns-hero', 'ns-know', 'ns-steps']), pathFrom(hero, rail));
   }
+  if (doc._id === 'page-leadership') {
+    if (blocks.some((b) => b._type === 'leaderLetterSection')) return null;
+    const hero = blocks.find((b) => b._key === 'lead-hero' && b._type === 'heroSection');
+    const people = blocks.find((b) => b._key === 'lead-people' && b._type === 'peopleSection');
+    const pastor = blocks.find((b) => b._key === 'lead-pastor' && b._type === 'imageTextSection');
+    if (!pastor) return null;
+    return swap(
+      blocks,
+      new Set(['lead-hero', 'lead-people', 'lead-pastor']),
+      letterFrom(hero, people, pastor),
+    );
+  }
+  if (doc._id === 'page-pastoral-care') {
+    if (blocks.some((b) => b._type === 'careChooserSection')) return null;
+    const hero = blocks.find((b) => b._key === 'pc-hero' && b._type === 'heroSection');
+    const care = blocks.find((b) => b._key === 'pc-care' && b._type === 'iconCardsSection');
+    if (!care) return null;
+    return swap(blocks, new Set(['pc-hero', 'pc-reach', 'pc-care']), careFrom(hero, care));
+  }
+  if (doc._id === 'page-events') {
+    if (blocks.some((b) => b._type === 'noticeboardSection')) return null;
+    const hero = blocks.find((b) => b._key === 'ev-hero' && b._type === 'heroSection');
+    if (!hero) return null;
+    const coming = blocks.find((b) => b._type === 'eventsSection');
+    return swap(blocks, new Set(['ev-hero', 'ev-coming']), {
+      _key: 'ev-board',
+      _type: 'noticeboardSection',
+      eyebrow: hero.eyebrow ?? 'What is on',
+      heading: hero.headline ?? 'Events',
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      ...(coming?.emptyText ? { emptyText: coming.emptyText } : {}),
+    });
+  }
+  if (doc._id === 'page-bulletin') {
+    if (blocks.some((b) => b._type === 'bulletinFoldSection')) return null;
+    const hero = blocks.find((b) => b._key === 'bl-hero' && b._type === 'heroSection');
+    const old = blocks.find((b) => b._key === 'bl-bulletin' && b._type === 'bulletinSection');
+    if (!hero && !old) return null;
+    return swap(blocks, new Set(['bl-hero', 'bl-bulletin']), {
+      _key: 'bl-fold',
+      _type: 'bulletinFoldSection',
+      eyebrow: hero?.eyebrow ?? 'Sunday bulletin',
+      heading: (hero?.headline ?? 'This week’s bulletin').replace(/'/g, '’'),
+      ...(hero?.subhead ? { intro: hero.subhead.replace(/'/g, '’') } : {}),
+      orderHeading: 'Order of service',
+      ...(old?.postedWhen ? { postedWhen: old.postedWhen } : {}),
+      earlierHeading: old?.earlierHeading ?? 'Earlier bulletins',
+    });
+  }
   return null;
 }
 
@@ -312,6 +431,10 @@ export const PORCH_IDS = [
   'page-give',
   'page-watch',
   'page-next-steps',
+  'page-leadership',
+  'page-pastoral-care',
+  'page-events',
+  'page-bulletin',
 ];
 
 async function main() {

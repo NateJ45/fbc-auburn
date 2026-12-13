@@ -15,7 +15,11 @@
 .porch-spine,
 .porch-ledger,
 .porch-cinema,
-.porch-path {
+.porch-path,
+.porch-letter,
+.porch-care,
+.porch-board,
+.porch-fold {
   --porch-brown: #33170e;
   --porch-brown-mid: #6b3a26;
   --porch-sand: #e3bfa6;
@@ -1820,4 +1824,1051 @@
   .pt-body {
     transition: none;
   }
+}
+
+/* ══ Group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ═════════════════════════
+   Same tokens and grammar as above: one ground, paper cards with a hairline, one brown panel at most,
+   the brick as the one accent. Every interactive moment has a no-script state that shows it all. */
+
+/* Shared head for the four: display heading, muted lede. */
+.ll-title,
+.cc-title,
+.nb-title,
+.bf-title {
+  margin: 0 0 14px;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.cc-lede,
+.nb-lede,
+.bf-lede {
+  margin: 0;
+  max-width: 50ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+.ll-in,
+.cc-in,
+.nb-in,
+.bf-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+}
+@media (min-width: 64rem) {
+  .ll-in,
+  .cc-in,
+  .nb-in,
+  .bf-in {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.porch-letter,
+.porch-care,
+.porch-board,
+.porch-fold {
+  padding-block: clamp(24px, 5vw, 72px) var(--spacing-section-md, 72px);
+}
+.ll-link,
+.cc-link,
+.bf-link {
+  color: var(--porch-brick);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ══ Leadership letter ═════════════════════════════════════════════════════════════════════════ */
+.ll-top {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 64rem) {
+  .ll-top {
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+}
+.ll-portrait {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  max-width: 22rem;
+}
+@media (min-width: 64rem) {
+  .ll-portrait {
+    max-width: none;
+  }
+}
+.ll-portrait__frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--flow-panel-radius);
+  background: var(--porch-brown);
+}
+.ll-portrait__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ll-initials {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 3rem + 5vw, 7rem);
+  color: var(--porch-sand);
+  letter-spacing: 0.04em;
+}
+.ll-portrait__tag {
+  display: grid;
+  gap: 2px;
+}
+.ll-portrait__tag b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+}
+.ll-portrait__tag span {
+  color: var(--porch-muted);
+}
+/* The letter: a paper sheet with a hairline and a brick at its top edge, like a folded note. */
+.ll-paper {
+  position: relative;
+  background: var(--porch-paper);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  padding: 28px 22px 32px;
+}
+@media (min-width: 48rem) {
+  .ll-paper {
+    padding: clamp(36px, 4vw, 56px) clamp(28px, 4vw, 60px) 48px;
+  }
+}
+.ll-letter {
+  display: grid;
+  gap: 1em;
+  max-width: 62ch;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+.ll-letter p {
+  margin: 0;
+}
+.ll-sign {
+  display: grid;
+  gap: 2px;
+  margin: 28px 0 0;
+}
+.ll-sign__off {
+  color: var(--porch-muted);
+  font-style: italic;
+}
+.ll-sign__name {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.4rem);
+  line-height: 1.1;
+  color: var(--porch-brown);
+}
+.ll-sign__role {
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+}
+.ll-ps {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px dashed var(--porch-line);
+  max-width: 62ch;
+  line-height: 1.6;
+}
+.ll-ps__mark {
+  font-weight: 700;
+  color: var(--porch-brick);
+}
+.ll-ask {
+  margin-top: 24px;
+}
+
+/* The faces: soft rounded tiles in a quiet grid, two across on a phone. */
+.ll-people {
+  margin-top: clamp(48px, 7vw, 96px);
+}
+.ll-people__title {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  line-height: 1.15;
+}
+.ll-faces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+}
+@media (min-width: 48rem) {
+  .ll-faces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .ll-faces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 24px;
+  }
+}
+.ll-face__card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+.ll-face__pic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+  border: 1px solid var(--porch-line);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.ll-face__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ll-face__initials {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem);
+  color: var(--porch-brown-mid);
+}
+.ll-face__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.ll-face__role {
+  margin: 0;
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+  line-height: 1.4;
+}
+.ll-note p {
+  margin: 8px 0 0;
+  font-size: var(--fs-small, 0.9375rem);
+  line-height: 1.5;
+}
+/* With script: the notes wait behind their faces, and the whole tile is the button. */
+.porch-letter.is-live .ll-note {
+  display: none;
+}
+.ll-face__open {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  color: var(--porch-brick);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ll-face__open[hidden] {
+  display: none;
+}
+.ll-face__hit {
+  position: absolute;
+  inset: 0;
+}
+.ll-face__card:has(.ll-face__open:hover) .ll-face__pic,
+.ll-face__card:has(.ll-face__open:focus-visible) .ll-face__pic {
+  border-color: var(--porch-brick);
+  background: #fff;
+}
+.ll-face__open:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 3px;
+}
+/* The panel: a brown sheet from the bottom on a phone, a tall panel at the right from 48rem. */
+.ll-panel {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 86vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--flow-panel-radius) var(--flow-panel-radius) 0 0;
+  background: var(--porch-brown);
+  color: #fff;
+  box-shadow: var(--shadow-overlay);
+}
+.ll-panel::backdrop {
+  background: rgb(43 19 11 / 0.45);
+}
+@media (min-width: 48rem) {
+  .ll-panel {
+    margin: 0 0 0 auto;
+    width: min(30rem, 92vw);
+    height: 100%;
+    max-height: none;
+    border-radius: var(--flow-panel-radius) 0 0 var(--flow-panel-radius);
+  }
+}
+.ll-panel[open] {
+  animation: ll-sheet 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+@keyframes ll-sheet {
+  from {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}
+@media (min-width: 48rem) {
+  @keyframes ll-sheet {
+    from {
+      translate: 40px 0;
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-panel[open] {
+    animation: none;
+  }
+}
+.ll-panel__in {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 28px 24px 40px;
+}
+@media (min-width: 48rem) {
+  .ll-panel__in {
+    padding: 72px 40px 48px;
+  }
+}
+.ll-panel__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.ll-panel__close:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.ll-panel__close:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: 2px;
+}
+.ll-panel__pic {
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  aspect-ratio: 1;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--porch-brown-mid);
+}
+.ll-panel__pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ll-panel__pic .ll-face__initials {
+  color: var(--porch-sand);
+}
+.ll-panel__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.ll-panel__role {
+  margin: 0;
+  color: var(--porch-sand);
+}
+.ll-panel__note p {
+  margin: 18px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+
+/* ══ Pastoral care ═════════════════════════════════════════════════════════════════════════════ */
+.cc-top {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 64rem) {
+  .cc-top {
+    grid-template-columns: 7fr 5fr;
+    gap: clamp(32px, 4vw, 64px);
+    align-items: end;
+  }
+}
+/* The quiet card: night, so the one brown panel on the page. */
+.cc-night {
+  border-radius: var(--flow-panel-radius);
+  background: var(--porch-brown);
+  color: #fff;
+  padding: 28px 22px;
+}
+@media (min-width: 48rem) {
+  .cc-night {
+    padding: 36px 36px 32px;
+  }
+}
+.cc-night__title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--porch-sand);
+}
+.cc-night__body {
+  margin: 0;
+  line-height: 1.6;
+}
+.cc-night__number {
+  display: inline-block;
+  margin: 18px 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.cc-night__number:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cc-night__number:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: 3px;
+}
+.cc-night__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cc-night__text {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.6);
+}
+.cc-night__text:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+/* "What has happened?": big ruled rows; the chosen one inks in with a short brick underline. */
+.cc-choose {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+.cc-choose__q {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  line-height: 1.15;
+}
+.cc-rows {
+  display: grid;
+  gap: 0;
+}
+/* No script: the answers are a plain list of cards. */
+.cc-answer {
+  padding: 20px 0;
+  border-top: 1px solid var(--porch-line);
+}
+.cc-answer__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.cc-answer__body {
+  margin: 0;
+  max-width: 56ch;
+  line-height: 1.6;
+}
+.cc-answer__reach {
+  margin: 14px 0 0;
+}
+.cc-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  padding: 16px 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--porch-line);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--porch-muted);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.cc-row[hidden] {
+  display: none;
+}
+.cc-row__words {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.05rem + 1.3vw, 2.05rem);
+  line-height: 1.15;
+}
+.cc-row__arrow {
+  flex: none;
+  transition: translate 0.3s;
+}
+.cc-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 2px;
+  background: var(--porch-brick);
+  transition: width 0.45s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.cc-row:hover,
+.cc-row[aria-expanded='true'] {
+  color: var(--porch-ink);
+}
+.cc-row[aria-expanded='true']::after {
+  width: 6rem;
+}
+.cc-row[aria-expanded='true'] .cc-row__arrow {
+  translate: 4px 0;
+  color: var(--porch-brick);
+}
+.cc-row:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-row,
+  .cc-row::after,
+  .cc-row__arrow {
+    transition: none;
+  }
+}
+/* With script: the answer opens under its row on a phone, and beside the rows from 48rem. */
+.porch-care.is-live .cc-answer {
+  border-top: 0;
+  padding: 18px 0 22px;
+}
+.porch-care.is-live .cc-answer__title {
+  font-size: 1.25rem;
+}
+@media (min-width: 48rem) {
+  .porch-care.is-live .cc-rows {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  .porch-care.is-live .cc-row {
+    grid-column: 1;
+  }
+  .porch-care.is-live .cc-answer {
+    grid-column: 2;
+    grid-row: 1 / span var(--n);
+    align-self: start;
+    padding: 26px 26px 28px;
+    background: var(--porch-paper);
+    border: 1px solid var(--porch-line);
+    border-radius: var(--radius-card);
+  }
+}
+
+/* ══ Noticeboard ═══════════════════════════════════════════════════════════════════════════════ */
+.nb-board {
+  margin-top: 32px;
+}
+.nb-empty {
+  margin: 28px 0 0;
+  max-width: 56ch;
+  padding: 24px;
+  background: var(--porch-paper);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  line-height: 1.6;
+}
+/* The week strip: the label between two arrows, then seven day buttons. */
+.nb-strip[hidden] {
+  display: none;
+}
+.nb-strip {
+  margin-bottom: 24px;
+}
+.nb-strip__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.nb-strip__label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+.nb-strip__step {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--porch-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--porch-ink);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.nb-strip__step:hover:not(:disabled) {
+  border-color: var(--porch-brick);
+}
+.nb-strip__step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.nb-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.nb-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 2px 12px;
+  border: 1.5px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--porch-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.nb-day__wd {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--porch-muted);
+}
+.nb-day b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.nb-day i {
+  position: absolute;
+  bottom: 6px;
+  width: 14px;
+  height: 5px;
+  border-radius: 1px;
+  background: transparent;
+}
+.nb-day.has-events i {
+  background: var(--porch-brick);
+}
+.nb-day.is-today b {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  border-radius: var(--radius-pill);
+  background: var(--porch-brick);
+  color: #fff;
+}
+.nb-day:hover:not(:disabled) {
+  border-color: var(--porch-brick);
+}
+.nb-day[aria-pressed='true'] {
+  border-color: var(--porch-brown);
+  background: var(--porch-brown);
+  color: #fff;
+}
+.nb-day[aria-pressed='true'] .nb-day__wd {
+  color: var(--porch-sand);
+}
+.nb-day[aria-pressed='true'] i {
+  background: var(--porch-sand);
+}
+.nb-day:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.nb-day:focus-visible,
+.nb-strip__step:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 2px;
+}
+/* The board: ruled lines in three columns from 48rem, stacked on a phone. */
+.nb-cols {
+  display: none;
+}
+.nb-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--porch-ink);
+  isolation: isolate;
+}
+.nb-row {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--porch-line);
+  transition:
+    opacity 0.3s,
+    background 0.3s;
+}
+.nb-row[hidden] {
+  display: none;
+}
+.nb-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  background: var(--porch-soft);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.nb-row:hover::before,
+.nb-row:focus-within::before {
+  opacity: 1;
+  transition-duration: 0s;
+}
+.nb-row p {
+  margin: 0;
+}
+.nb-row__date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.nb-row__tab {
+  display: none;
+}
+.nb-row__time {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--porch-muted);
+}
+.nb-row__what {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.nb-row__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--porch-line);
+  text-underline-offset: 4px;
+}
+.nb-row__link:hover {
+  text-decoration-color: var(--porch-brick);
+}
+.nb-row__where {
+  color: var(--porch-muted);
+}
+@media (min-width: 48rem) {
+  .nb-cols {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 14rem);
+    gap: 24px;
+    padding-bottom: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--porch-muted);
+  }
+  .nb-row {
+    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 14rem);
+    gap: 24px;
+    align-items: baseline;
+  }
+  .nb-row__time {
+    display: block;
+    margin-left: 0;
+  }
+  .nb-row__date {
+    align-items: flex-start;
+  }
+}
+/* A pinned day: its rows lift into paper cards with a date tab; the rest of the week sits back. */
+.porch-board.is-pinning .nb-row:not(.is-pinned) {
+  opacity: 0.5;
+}
+.nb-row.is-pinned {
+  margin-block: 10px;
+  padding: 18px 16px;
+  border: 1px solid var(--porch-line);
+  border-left: 4px solid var(--porch-brick);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+  animation: nb-pin 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.nb-row.is-pinned::before {
+  display: none;
+}
+.nb-row.is-pinned .nb-row__tab {
+  display: grid;
+  justify-items: center;
+  min-width: 3rem;
+  padding: 4px 6px;
+  border-radius: var(--radius-tag);
+  background: var(--porch-brick);
+  color: #fff;
+  line-height: 1.1;
+}
+.nb-row__tab span {
+  font-size: 0.75rem;
+}
+.nb-row__tab b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+}
+@keyframes nb-pin {
+  from {
+    translate: 0 -6px;
+    rotate: -0.6deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-row,
+  .nb-row::before {
+    transition: none;
+  }
+  .nb-row.is-pinned {
+    animation: none;
+  }
+}
+.nb-none {
+  margin: 0;
+  padding: 20px 0;
+  color: var(--porch-muted);
+}
+.nb-none[hidden] {
+  display: none;
+}
+
+/* ══ Folded bulletin ═══════════════════════════════════════════════════════════════════════════ */
+.bf-panels {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+}
+.bf-panel {
+  min-width: 0;
+  padding: 24px 20px 28px;
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+}
+/* The middle panel is the paper with the order on it: white, bordered. */
+.bf-panel--order {
+  background: var(--porch-paper);
+  border: 1px solid var(--porch-line);
+}
+.bf-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.bf-panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.bf-toggle {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--porch-brown);
+  color: #fff;
+  cursor: pointer;
+  transition: scale 0.2s;
+}
+.bf-toggle:hover {
+  scale: 1.12;
+}
+.bf-toggle:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 3px;
+}
+.bf-toggle__bar {
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform 0.25s;
+}
+.bf-toggle[aria-expanded='true'] .bf-toggle__bar {
+  transform: scaleY(0);
+}
+.bf-front {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.bf-front__date {
+  margin: 0;
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.bf-front__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.bf-note {
+  margin: 0;
+  color: var(--porch-muted);
+  line-height: 1.55;
+}
+/* The order: the time in its own column, hairlines between; the line happening now is lit. */
+.bf-order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bf-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--porch-line);
+}
+.bf-line:last-child {
+  border-bottom: 0;
+}
+.bf-line__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.bf-line__what {
+  display: grid;
+  gap: 2px;
+}
+.bf-line__title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.bf-line__detail {
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+}
+.bf-line__now {
+  padding: 2px 8px;
+  border-radius: var(--radius-tag);
+  background: var(--porch-brick);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.bf-line__now[hidden] {
+  display: none;
+}
+.bf-line.is-now::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px;
+  z-index: 0;
+  border-radius: var(--radius-inner);
+  background: #fbeee3;
+}
+.bf-line.is-now > * {
+  position: relative;
+}
+.bf-files {
+  margin: 0;
+}
+/* From 64rem: three panels side by side like a tri-fold; with script one is open, the others fold
+   to their titles, each with its plus or minus in the corner. */
+@media (min-width: 64rem) {
+  .bf-panels {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .bf-panel {
+    flex: 1 1 0;
+    padding: 28px 26px 32px;
+    transition: flex-grow 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  .porch-fold.is-live .bf-panel.is-open {
+    flex-grow: 2.4;
+  }
+  .porch-fold.is-live .bf-toggle {
+    display: grid;
+  }
+  .porch-fold.is-live .bf-panel:not(.is-open) .bf-panel__body {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-panel,
+  .bf-toggle,
+  .bf-toggle__bar {
+    transition: none;
+  }
+}
+.nb-subscribe {
+  margin-top: 28px;
 }
