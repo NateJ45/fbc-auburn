@@ -54,6 +54,9 @@ import { ImagesIcon } from '@sanity/icons/Images';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import { SearchIcon } from '@sanity/icons/Search';
+import { SunIcon } from '@sanity/icons/Sun';
+import { TaskIcon } from '@sanity/icons/Task';
+import { useOpenRequestCount } from '../requests/count';
 import { UsersIcon } from '@sanity/icons/Users';
 import { useStudioLink } from '../kit/shared';
 import { todayLine } from '../../lib/studio-home';
@@ -61,6 +64,7 @@ import { deskTypeIcon } from './deskIcons';
 import { shortLabel } from '../../lib/church-facts';
 import {
   useComingSunday,
+  useContentCounts,
   useDocTitle,
   useDraftCount,
   useNewMessages,
@@ -84,28 +88,39 @@ interface ShellGroup {
 
 export const SHELL_GROUPS: ShellGroup[] = [
   { title: '', tools: ['home'] },
-  { title: 'Edit the website', tools: ['quick-update', 'structure', 'presentation', 'media'] },
+  {
+    title: 'Edit the website',
+    tools: ['sunday', 'quick-update', 'structure', 'calendar', 'presentation', 'media'],
+  },
   { title: 'Share with the church', tools: ['graphics', 'messages', 'rsvps'] },
-  { title: 'Keep it running', tools: ['checkup', 'report', 'people'] },
+  { title: 'Keep it running', tools: ['requests', 'checkup', 'report', 'people'] },
 ];
 
 /** Pinned at the foot of the rail, under the groups. */
 export const SHELL_FOOT_TOOLS = ['site-guide'];
 
 /** The desk's own lists, shown under Content (ids from src/sanity/structure.ts). */
-export const CONTENT_LINKS: { pane: string; title: string }[] = [
-  { pane: 'pages', title: 'Pages' },
-  { pane: 'sermons', title: 'Sermons' },
-  { pane: 'journal', title: 'News and notes' },
+export const CONTENT_LINKS: { pane: string; title: string; type?: string }[] = [
+  { pane: 'pages', title: 'Pages', type: 'page' },
+  { pane: 'sermons', title: 'Sermons', type: 'sermon' },
+  { pane: 'journal', title: 'News and notes', type: 'journalEntry' },
   { pane: 'content', title: 'Questions and notices' },
   // Not "People": that is the editor accounts tool under Keep it running.
-  { pane: 'people', title: 'Staff and leaders' },
-  { pane: 'downloads', title: 'Downloads' },
+  { pane: 'people', title: 'Staff and leaders', type: 'person' },
+  { pane: 'downloads', title: 'Downloads', type: 'download' },
 ];
+
+/** The lists that hold one kind of document get a count beside their name. */
+const CONTENT_TYPES = Object.fromEntries(
+  CONTENT_LINKS.flatMap((c) => (c.type ? [[c.pane, c.type]] : [])),
+) as Record<string, string>;
 
 /** One line icon per tool. A tool not listed falls back to a page icon. */
 export const SHELL_ICONS: Record<string, ComponentType> = {
   home: HomeIcon,
+  sunday: SunIcon,
+  calendar: CalendarIcon,
+  requests: TaskIcon,
   'quick-update': BoltIcon,
   structure: DocumentsIcon,
   presentation: EyeOpenIcon,
@@ -123,6 +138,9 @@ export const SHELL_ICONS: Record<string, ComponentType> = {
 /** One line on what each tool is for: the hover hint in the rail (safe to edit). */
 export const SHELL_HINTS: Record<string, string> = {
   home: 'What needs doing this week, and what is coming up',
+  sunday: 'Get the coming Sunday ready: sermon, bulletin, notices, live link',
+  calendar: 'Everything dated, a month at a glance',
+  requests: 'To-dos for the team, and changes waiting for approval',
   'quick-update': 'Change a time, add a notice or post a photo in a minute',
   structure: 'Every page, sermon, post and list on the website',
   presentation: 'Edit while you look at the real page',
@@ -294,10 +312,17 @@ function ToolList({
   const where = useWhere();
   const drafts = useDraftCount();
   const newMessages = useNewMessages(tools.some((t) => t.name === 'messages'));
+  const openRequests = useOpenRequestCount();
+  const counts = useContentCounts(CONTENT_TYPES);
   const badges: Record<string, NonNullable<Parameters<typeof NavItem>[0]['badge']>> = {
     structure: {
       count: drafts,
       label: drafts === 1 ? 'change not published yet' : 'changes not published yet',
+    },
+    requests: {
+      count: openRequests,
+      label: openRequests === 1 ? 'open request' : 'open requests',
+      tone: 'alert',
     },
     messages: {
       count: newMessages,
@@ -341,6 +366,16 @@ function ToolList({
                           href={sub.href}
                           onClick={go(sub)}
                           current={where.tool === 'structure' && where.pane === item.pane}
+                          trail={counts?.[item.pane] ? String(counts[item.pane].total) : undefined}
+                          hint={
+                            counts?.[item.pane]
+                              ? `${counts[item.pane].total} on the website${counts[item.pane].drafts ? `, ${counts[item.pane].drafts} waiting to publish` : ''}`
+                              : undefined
+                          }
+                          badge={{
+                            count: counts?.[item.pane]?.drafts ?? null,
+                            label: 'waiting to publish',
+                          }}
                         >
                           {item.title}
                         </NavItem>
