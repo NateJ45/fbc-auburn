@@ -131,6 +131,21 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'The morning down a line of bricks, with times, photos and a small clock.',
     words: ['visit', 'sunday', 'first time', 'morning', 'timeline', 'times', 'steps'],
   },
+  givingLedgerSection: {
+    name: 'Where a gift goes',
+    useFor: 'A verse beside a paper ledger of where a gift goes, in words, no amounts.',
+    words: ['give', 'giving', 'ledger', 'offering', 'tithe', 'missions', 'budget'],
+  },
+  watchCinemaSection: {
+    name: 'Watch: the cinema panel',
+    useFor: 'A dark panel with a countdown to the live stream and the latest message, big.',
+    words: ['watch', 'live', 'stream', 'sermon', 'video', 'message', 'countdown'],
+  },
+  stonePathSection: {
+    name: 'Next steps: a path of stones',
+    useFor: 'One stepping stone per step, and a Where are you? chooser that lights the right one.',
+    words: ['next steps', 'steps', 'path', 'baptism', 'membership', 'faith', 'grow'],
+  },
   // scaffold:end
   plannerSection: {
     name: 'Plan your Sunday',
@@ -553,6 +568,9 @@ const ONCE = new Set([
   'prayerNoteSection',
   'contactPorchSection',
   'sundaySpineSection',
+  'givingLedgerSection',
+  'watchCinemaSection',
+  'stonePathSection',
   // scaffold:end
   'sermonArchiveSection',
   'journalPostsSection',
@@ -600,7 +618,13 @@ export const PAGE_RULES: PageRule[] = [
   {
     match: /give|giving|donat|tithe|offering/,
     why: 'For a giving page',
-    types: ['givingSection', 'progressSection', 'scriptureSection', 'accordionSection'],
+    types: [
+      'givingSection',
+      'givingLedgerSection', // scaffold: porch-pages
+      'progressSection',
+      'scriptureSection',
+      'accordionSection',
+    ],
   },
   {
     match: /event|calendar|vbs|christmas|easter|advent|camp|retreat/,
@@ -629,6 +653,7 @@ export const PAGE_RULES: PageRule[] = [
     match: /sermon|watch|media|listen|podcast|live|stream/,
     why: 'For a sermons page',
     types: [
+      'watchCinemaSection', // scaffold: porch-pages
       'latestSermonSection',
       'sermonSeriesSection',
       'livestreamSection',
@@ -668,6 +693,13 @@ export const PAGE_RULES: PageRule[] = [
       'quoteSection',
     ],
   },
+  // scaffold: porch-pages
+  {
+    match: /next step|steps|baptis|member|grow|belong/,
+    why: 'For a next steps page',
+    types: ['stonePathSection', 'stepsRailSection', 'ctaBandSection'],
+  },
+  // scaffold:end
   {
     match: /news|journal|notes|blog/,
     why: 'For a news page',

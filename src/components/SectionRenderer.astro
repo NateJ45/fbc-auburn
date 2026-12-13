@@ -252,6 +252,8 @@ const drawsRed = (block: unknown, repeatsToo = false): boolean => {
   if (b._type === 'heroSection' || b._type === 'stepsRailSection')
     return !!b.primaryCta?.label && own(ctaHref(b.primaryCta));
   if (b._type === 'walkSection') return !!b.endLinkLabel && own(b.endLinkHref ?? '');
+  // Watch's cinema panel (2026-12-13): Watch live is that page's own next step.
+  if (b._type === 'watchCinemaSection') return !!rendererFacts.liveUrl; // scaffold: porch-pages
   // An event's sign-up button (Event details, 2026-10-26): on an event page it is the next step.
   if (b._type === 'eventDetailsSection') {
     const button = (block as { button?: (CtaTarget & { label?: string }) | null }).button;
