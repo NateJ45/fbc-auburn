@@ -6,6 +6,7 @@
 // the church's built-in policy when no words are typed in it. When pageBuilder is empty (no
 // Sanity project or unmigrated), DEFAULT_PRIVACY_SECTIONS renders so the page is never blank.
 
+import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getPrivacyPage, getSiteSettings } from '@/lib/queries';
@@ -23,8 +24,9 @@ const description =
 const sections = page?.pageBuilder?.length ? page.pageBuilder : DEFAULT_PRIVACY_SECTIONS;
 // The share card's small line: the opening banner's eyebrow.
 const kicker =
-  (sections as { _type?: string; eyebrow?: string }[]).find((s) => s?._type === 'heroSection')
-    ?.eyebrow || 'Your privacy';
+  withoutHidden(sections as { _type?: string; eyebrow?: string }[]).find(
+    (s) => s?._type === 'heroSection',
+  )?.eyebrow || 'Your privacy';
 
 const schemas = [
   breadcrumbSchema([

@@ -319,7 +319,7 @@ Opening a section of a page gives a wide editor instead of a narrow dialog squee
 `src/sanity/sectionEditor/` (registered in `sanity.config.ts`), the pure rules in `src/lib/section-editor.ts`, gated by
 `src/lib/section-editor.test.ts`. Every part is presentation: no field is added, renamed or removed, so no stored
 document changes and `npm run typegen` writes the same `sanity.types.ts`. Nothing new drives logic, so
-`NON_STEGA_FIELDS` (rule 8b) is unchanged.
+`NON_STEGA_FIELDS` (rule 8b) is unchanged. (The one exception since 2026-12-12 is "Hide this section", below: it is a real field, added to every section type.)
 
 - **Wide and steady.** Sanity draws the dialog inside the document pane, so Sanity's own `modal.width` cannot make it
   wider than that pane (about 570px on the live Studio). The stylesheet (`sectionEditor.css.ts`, part 4) therefore
@@ -364,6 +364,35 @@ Checking it: the kit harness (`/kit-harness/studio/`) reads the dataset only fro
 (it crashes asking for a token), so "See it on the page" is checked by the address it lands on, and the scroll by
 signing in for real.
 
+## Hide this section (2026-12-12)
+
+An editor can hide a section from visitors and keep everything in it (a Christmas notice in January). **Content
+model:** one optional boolean, `hidden` ("Hide this section"), on EVERY page-builder section type (65 of 65 in
+`sanity.types.ts`). It is added in one place, `withHiddenField()` in `src/sanity/schemaTypes/_hiddenField.ts`, which
+`schemaTypes/index.ts` runs the whole type list through: any object type whose name ends in `Section` gets it, so a new
+section type needs nothing. Additive only: no initial value, no migration, no dataset write. **Absent means shown;
+only an explicit `true` hides** (`isHidden()` in `src/lib/section-hidden.ts`). The section editor files it in the More
+tab (`FIELD_GROUPS.more`). Showing a section again UNSETS the field, so the menus never store `false` (the plain
+switch in the More tab can, which is harmless).
+
+- **Public site.** `SectionRenderer` drops hidden sections BEFORE the cadence, so a hidden section leaves no band, no
+  rule, no step in the alternating colours and no "On this page" entry, and "first" decisions (the red button, the lead
+  photo, the first Questions block, the quiet title) ignore it. `HomeBoard` drops them before it plans Home's rows.
+  A hidden synced section hides what it shows (`inheritHidden`). The hero eyebrow lookups on the builder pages skip
+  hidden sections, and a hidden RSVP section takes no sign-ups (`api/rsvp.ts`). The search index and share cards read
+  the built pages, so they follow for free. A page whose every section is hidden builds (an empty list).
+- **Live preview (`/preview/**`).** A hidden section still renders, in place, dimmed, under a small "Hidden from
+  visitors" label (`data-section-hidden`, styled in `PreviewLayout.astro`). The visible sections keep exactly the
+  colours they have live (hidden ones are classified alone). On Home a hidden section is drawn by the general
+  renderer, so a hidden Home hero looks like a plain banner there. `hidden` is a boolean (no stega), and is listed in
+  `NON_STEGA_FIELDS` with the other logic-driving fields. No change to the refresh loop.
+- **Studio.** In the page form's Sections list a hidden row is muted with a "Hidden" tag, and an eye button beside the
+  row says "Hide from visitors" / "Show to visitors" (`HideButton` in `SectionListItem.tsx`; Sanity's own row menu cannot
+  be extended). It writes through the array's own `onChange` (`set` / `unset` of `[{_key}, 'hidden']`). In the live
+  preview's outline the row "..." menu has the same item and the row has the same tag (`setSectionHidden`, tested).
+- **Tests.** `section-hidden.test.ts` (the rule, the empty page, the cadence, synced sections),
+  `preview-outline.test.ts` (the patches and the row tag), and the `section-editor` gate (every field in one tab).
+
 ## The live preview: page outline, toolbar, phone view (2026-12-12)
 
 Phase 3 of the Studio editing plan (`docs/agent/studio-editing-plan.md`). Studio side only: nothing here runs inside the
@@ -386,8 +415,9 @@ preview frame, writes through the frame, or touches the refresh loop (`.claude/r
   makes the draft from the published copy when there is none and the form updates at once. The patches are keyed by
   `_key`, never by index (`moveToSlot`, `moveBy`, `insertAtSlot`, `removeSection`, `duplicateSection`, which gives the
   copy fresh keys at every depth with `freshKeys`). A new section gets its starting content from
-  `useResolveInitialValueForType`, as Sanity's own menu would. **No Hide:** sections have no hide field, and adding one
-  is a schema field change, so it is left out.
+  `useResolveInitialValueForType`, as Sanity's own menu would. **Hide** (2026-12-12): the "..." menu has "Hide from
+  visitors" / "Show to visitors" (`setSectionHidden` in `preview-outline.ts`), and a hidden row is muted with a
+  "Hidden" tag. See "Hide this section" below.
 - **The toolbar** (`PreviewToolbar.tsx`, Presentation's `unstable_header`): the side panel toggle, a **Page: Home**
   switcher (a menu of main and custom pages; it sends `PREVIEW_GO_EVENT` so the page list's bounce-aware navigation
   does the move, or calls Presentation's navigate when the list is hidden), **Desktop / Phone** (Sanity's

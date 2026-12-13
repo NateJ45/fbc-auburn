@@ -113,7 +113,8 @@ Detail in `docs/agent/sanity.md` ("The live preview: page outline, toolbar, phon
   outline sits beside the page list as a "This page / All pages" switch, which read clearer than nesting it under a row).
   Click to open and scroll, drag or Move up / Move down to reorder, Duplicate, Add a section below, Remove with a
   confirm, "+" in every gap opening the phase 1 dialog. Pure logic in `src/lib/preview-outline.ts` (16 tests). **Hide
-  did not ship:** there is no hide field and adding one is a schema field change.
+  shipped afterwards (2026-12-12):** a `hidden` field on every section type; see "Hide this section" in
+  `docs/agent/sanity.md`.
 - **Shipped, item 2, wide editor:** the right panel widens to `clamp(560px, 52%, 780px)` while a section is open and the
   left panel folds away, so the preview stays in view (612px editor and 564px preview at 1440). Chosen over the phase 2
   dialog, which would cover the preview.

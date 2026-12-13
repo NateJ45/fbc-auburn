@@ -60,7 +60,8 @@ async function loadEvent(key: unknown): Promise<RsvpEvent | null> {
     { page: parsed.pageId, key: parsed.blockKey },
     null,
   ).catch(() => null);
-  if (!block || block._type !== 'rsvpSection') return null;
+  // A hidden RSVP section ("Hide this section") is not on the page, so it takes no sign-ups.
+  if (!block || block._type !== 'rsvpSection' || block.hidden === true) return null;
   return normalizeRsvpBlock(block, parsed.pageId);
 }
 
