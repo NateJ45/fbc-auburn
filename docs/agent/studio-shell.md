@@ -20,6 +20,8 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
   Sunday** card: the coming Sunday's gatherings from Church facts, with any "A different Sunday" change made and a
   Changed flag (`thisSunday()` in `src/lib/church-facts.ts`, the same rule as the public site). The phone menu shows the
   same counts, recent list and card.
+- **Placement, counts and live updates** (2026-12-12, second round): This Sunday, Calendar and Requests sit in the groups (`SHELL_GROUPS`); Requests shows a brick count of open requests (`useOpenRequestCount`); each Content list that holds one kind of document shows its count of published items, and a quiet badge for drafts waiting (`CONTENT_LINKS[].type`, `useContentCounts`). Every read in `shellData.ts` now updates live: one shared `client.listen` on content documents (visibility `query`) fires a debounced change event, with a five-minute poll kept as a fallback.
+- **One status language**: `src/sanity/ui/status.tsx` (`StatusPill`) and `src/lib/studio-status.ts` (`docStatus`, unit tested) say Live, Changes, Draft, Scheduled or Ended the same way everywhere. New lists, tables and cards use them.
 - **The top bar** (wide screens) leads with the screen's name in the display face (and, with a document open in
   Content, "Pages / Ministries": the document's name after the list's), the date under it, and a labelled
   search box ("Search or jump to...", Ctrl K or Cmd K) that opens the command palette (next bullet). Sanity's

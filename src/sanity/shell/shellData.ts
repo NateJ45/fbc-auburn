@@ -32,8 +32,51 @@ export const CONTENT_DOCS = `!(_type match "sanity.*") && !(_type match "system.
 /** The name a document goes by, whichever field its type uses. */
 export const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
 
-/** Runs `load` now, every minute, on focus and a few seconds after a Publish. */
+/** Fired (debounced) whenever any document changes, from one shared Sanity listener. */
+const CHANGE_EVENT = 'auburn-shell-change';
+let listening = 0;
+let stopListening: (() => void) | null = null;
+
+/**
+ * One live subscription for the whole frame: Sanity pushes every save and publish, and
+ * the counts and lists update within a couple of seconds instead of waiting a minute.
+ */
+function useChangeFeed() {
+  const client = useClient({ apiVersion: API_VERSION });
+  useEffect(() => {
+    listening += 1;
+    if (!stopListening) {
+      let soon: number | undefined;
+      const sub = client
+        .listen(`*[${CONTENT_DOCS}]`, {}, { includeResult: false, visibility: 'query' })
+        .subscribe({
+          next: () => {
+            window.clearTimeout(soon);
+            soon = window.setTimeout(() => window.dispatchEvent(new Event(CHANGE_EVENT)), 1200);
+          },
+          error: () => undefined,
+        });
+      stopListening = () => {
+        window.clearTimeout(soon);
+        sub.unsubscribe();
+      };
+    }
+    return () => {
+      listening -= 1;
+      if (listening === 0 && stopListening) {
+        stopListening();
+        stopListening = null;
+      }
+    };
+  }, [client]);
+}
+
+/**
+ * Runs `load` now, on every change Sanity reports (live), on focus, a few seconds after a
+ * Publish, and every five minutes as a fallback.
+ */
 function useRefresh(load: () => void, enabled = true) {
+  useChangeFeed();
   useEffect(() => {
     if (!enabled) return;
     let soon: number | undefined;
@@ -42,13 +85,15 @@ function useRefresh(load: () => void, enabled = true) {
       soon = window.setTimeout(load, 4000);
     };
     load();
-    const timer = window.setInterval(load, 60_000);
+    const timer = window.setInterval(load, 300_000);
     window.addEventListener('focus', load);
+    window.addEventListener(CHANGE_EVENT, load);
     window.addEventListener(PUBLISHED_EVENT, afterPublish);
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(soon);
       window.removeEventListener('focus', load);
+      window.removeEventListener(CHANGE_EVENT, load);
       window.removeEventListener(PUBLISHED_EVENT, afterPublish);
     };
   }, [load, enabled]);
@@ -178,4 +223,26 @@ export function useDocTitle(id: string | undefined): string | null {
     };
   }, [client, schema, id]);
   return title;
+}
+
+/** Published items and waiting drafts per Content list, keyed by pane id. */
+export type ContentCounts = Record<string, { total: number; drafts: number }>;
+
+/** Counts for the Content lists that hold one kind of document (type names from structure.ts). */
+export function useContentCounts(types: Record<string, string>): ContentCounts | null {
+  const client = useClient({ apiVersion: API_VERSION });
+  const [counts, setCounts] = useState<ContentCounts | null>(null);
+  const key = JSON.stringify(types);
+  const load = useCallback(() => {
+    const parts = Object.entries(JSON.parse(key) as Record<string, string>).map(
+      ([pane, type]) =>
+        `"${pane}": {"total": count(*[_type == "${type}" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]), "drafts": count(*[_type == "${type}" && _id in path("drafts.**")])}`,
+    );
+    client
+      .fetch<ContentCounts>(`{${parts.join(', ')}}`)
+      .then((c) => setCounts(c ?? null))
+      .catch(() => setCounts(null));
+  }, [client, key]);
+  useRefresh(load);
+  return counts;
 }
