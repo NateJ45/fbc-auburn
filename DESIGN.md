@@ -188,7 +188,7 @@ the Give button and the link rows in one row of columns, Contact a little wider 
 phone); then the close (2026-12-12): "This Sunday" with the date and street, the service times set
 big in Young Serif (up to 4.25rem since 2026-12-13, was 9.5rem), the Wednesday times, Directions,
 phone and calendar link, on every page; then the slim bottom bar. The building sketch scene
-(2026-11-09 to 2026-12-13) came out to keep the footer short: about 900px at 1280, was 1,300. The buttons stay because Home, Contact,
+(2026-11-09 to 2026-12-13) came out to keep the footer short: about 900px at 1280, was 1,300; about 1,230 at 375, was 1,670. The buttons stay because Home, Contact,
 Give, Sermons, Bulletin and Privacy end with no closing band of their own.
 
 ## Elevation

@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-13: A shorter footer on phones._ Follow-up to the footer trim the same day. On phones the link rows are 36px, Give stays beside the church name from 360px, Contact runs as one flow (email and number share a row, Watch live sits beside the social icons), the Sunday close drops the church number that Contact already shows and sets its labels at body size, and the bottom bar drops its one-line description. About at 375: 1,490px to 1,229 (1,670 before either change). Desktop is unchanged at 884.
+
 _2026-12-13: A shorter footer._ The building sketch scene under the links is gone, the page list sits in one row of columns on wide screens with Contact a little wider (its social icons were stacking into a 422px column), the Sunday times are set at up to 4.25rem instead of 9.5rem, and the top padding is tighter. About at 1280: 1,297px to about 900; at 375: 1,670 to about 1,490. BuildingSketch.astro stays for the About band, the Plan your visit walk and sermon art.
 
 _2026-12-13: The website installs as an app._ Chrome on Android said "This app cannot be installed" because `public/site.webmanifest` had `display: browser`, the starter's deliberate default. It is now `standalone` with `id: "/"`, `scope: "/"`, `start_url: "/"`, a short description and the page's paper colour (`#FBF6EF`) for theme and splash in place of the starter navy. The Studio keeps its own app (`/studio/manifest.webmanifest`, scope `/studio/`). Guarded by `src/lib/site-manifest.test.ts`; fork recorded in `docs/PENDING.md`.
