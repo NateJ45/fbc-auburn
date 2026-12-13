@@ -50,6 +50,7 @@ import {
   type ToolMenuProps,
 } from 'sanity';
 import { useRouterState } from 'sanity/router';
+import { previewFieldKey } from '../../lib/studio-phone-preview';
 import { ThemeProvider, useMediaIndex } from '@sanity/ui';
 import type { RootTheme } from '@sanity/ui/theme';
 import { ActivityIcon } from '@sanity/icons/Activity';
@@ -667,6 +668,17 @@ function useScreenTitle(): string {
 }
 
 /** Opens the command palette, which keeps Sanity's own search as "Search all content...". */
+/**
+ * The Drafts / Published pill: only its small arrow is a button, and the word beside it is plain
+ * text, so a tap on "Drafts" did nothing (2026-12-13, seen on a phone). A press anywhere on the
+ * pill presses the arrow.
+ */
+function pressPerspectivePill(target: EventTarget | null) {
+  const pill = (target as HTMLElement | null)?.closest?.('[data-ui="ReleasesNav"]');
+  if (!pill || (target as HTMLElement).closest('button, a')) return;
+  pill.querySelector<HTMLButtonElement>('[data-ui="MenuButton"]')?.click();
+}
+
 function openPalette() {
   window.dispatchEvent(new Event(PALETTE_OPEN_EVENT));
 }
@@ -698,6 +710,7 @@ function PhoneBarHooks({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       className="ash-bar__sanity"
+      onClick={(e) => pressPerspectivePill(e.target)}
       onClickCapture={(e) => {
         const hit = (e.target as HTMLElement).closest('[data-testid="studio-search"]');
         if (!hit || document.documentElement.dataset.ashSearchPass) return;
@@ -767,6 +780,27 @@ function BarLead() {
 // The plugin
 // -----------------------------------------------------------------------------
 
+/**
+ * Phones (2026-12-13): Live preview shows one panel at a time (the page, the page list, the editor),
+ * switched by Sanity's tab row. A tap on something in the page records what was tapped in the
+ * address but leaves the page panel showing, so on a phone nothing seemed to happen. When the
+ * tapped field changes, this switches to the editor tab. Moving to another page (no field in the
+ * address) and going back to the page tab by hand are left alone.
+ */
+function PhonePreviewOpener() {
+  useRouterState();
+  const last = useRef<string | null>(null);
+  const key = typeof window === 'undefined' ? null : previewFieldKey(window.location.hash);
+  useEffect(() => {
+    const before = last.current;
+    last.current = key;
+    if (!key || key === before) return;
+    // The editor tab exists only while Live preview is in its one-panel phone layout.
+    window.setTimeout(() => document.getElementById('presentation-narrow-tab-content')?.click(), 0);
+  }, [key]);
+  return null;
+}
+
 export interface ShellThemes {
   /** The Studio's own light theme (the one passed to defineConfig). */
   light: RootTheme;
@@ -792,6 +826,7 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
         <style>{SHELL_CSS}</style>
         <CommandPalette />
         <ShortcutsSheet />
+        {!wide && <PhonePreviewOpener />}
         {wide && (
           <CollapsedContext.Provider value={narrow}>
             <Rail collapsed={narrow} onToggle={toggle} />
@@ -847,7 +882,9 @@ export function makeShellNavbar(light: RootTheme) {
       <ThemeProvider theme={light} scheme="light">
         <div className="auburn-shell__bar">
           <BarLead />
-          <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+          <div className="ash-bar__sanity" onClick={(e) => pressPerspectivePill(e.target)}>
+            {props.renderDefault(props)}
+          </div>
           <div className="ash-bar__end">
             <NewMenu />
             <AccountMenu />
