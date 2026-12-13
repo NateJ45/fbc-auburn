@@ -243,3 +243,14 @@ test('R1: the request is the Actions API unpublish, and Undo puts it back', () =
   assert.deepEqual(plan.remove, ['drafts.abc']);
   assert.deepEqual(planUndoUnpublish('abc', pub, true).remove, []);
 });
+
+test('publishHint: nothing waiting beats an old error on the live copy', () => {
+  assert.equal(
+    publishHint('Publish', true, { hasDraft: false, published: true, hasErrors: true }),
+    'Up to date on the website',
+  );
+  assert.equal(
+    publishHint('Publish', true, { hasDraft: false, published: false, hasErrors: true }),
+    'Nothing new to publish',
+  );
+});
