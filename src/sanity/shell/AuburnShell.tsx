@@ -84,6 +84,7 @@ import {
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
+import { ShortcutsSheet, openShortcuts } from './ShortcutsSheet';
 
 // -----------------------------------------------------------------------------
 // What the rail lists (safe to edit: titles, order, which tool sits where, icons)
@@ -605,6 +606,15 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
           <span className="ash-collapse__label">Collapse menu</span>
           <kbd className="ash-collapse__keys">{keys}</kbd>
         </button>
+        <button
+          type="button"
+          className="ash-shortcuts"
+          onClick={openShortcuts}
+          title="Keyboard shortcuts (?)"
+        >
+          <span className="ash-shortcuts__label">Keyboard shortcuts</span>
+          <kbd className="ash-shortcuts__key">?</kbd>
+        </button>
       </div>
     </aside>
   );
@@ -686,6 +696,7 @@ export const auburnShell = definePlugin<ShellThemes>(() => {
       >
         <style>{SHELL_CSS}</style>
         <CommandPalette />
+        <ShortcutsSheet />
         {wide && (
           <CollapsedContext.Provider value={narrow}>
             <Rail collapsed={narrow} onToggle={toggle} />
