@@ -44,7 +44,9 @@ export const NEW_ITEMS: [string, string, ComponentType][] = [
   ['journalEntry', 'News post', ComposeIcon],
 ];
 
-const POPOVER = { portal: true, placement: 'bottom-end', constrainSize: true } as const;
+// No constrainSize: with it Sanity UI wrote max-height: 0 on these two menus on the live Studio
+// (2026-12-13), so they opened with nothing showing. Both are short lists that never need a limit.
+const POPOVER = { portal: true, placement: 'bottom-end' } as const;
 
 export function NewMenu({ compact }: { compact?: boolean }) {
   const schema = useSchema();
