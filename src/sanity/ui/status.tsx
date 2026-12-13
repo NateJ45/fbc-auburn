@@ -20,13 +20,20 @@ import type { CSSProperties } from 'react';
 import {
   NEED_HINTS,
   NEED_LABELS,
+  scheduledLabel,
   STATE_HINTS,
   STATE_LABELS,
   type DocState,
   type NeedState,
 } from '../../lib/studio-status';
 
-export { docStatus, STATE_HINTS, STATE_LABELS, type DocState } from '../../lib/studio-status';
+export {
+  docStatus,
+  scheduledLabel,
+  STATE_HINTS,
+  STATE_LABELS,
+  type DocState,
+} from '../../lib/studio-status';
 export { NEED_HINTS, NEED_LABELS, type NeedState } from '../../lib/studio-status';
 
 interface Tone {
@@ -46,6 +53,8 @@ const TONES: Record<DocState, Tone> = {
   ended: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
   archived: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
   archivedPending: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
+  archivedEdits: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
+  restorePending: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
 };
 
 // Home's "Needs you" reasons, in the same family (Auburn's brick for a fix).
@@ -103,10 +112,19 @@ function Pill({
   );
 }
 
-export function StatusPill({ state, style }: { state: DocState; style?: CSSProperties }) {
-  return (
-    <Pill tone={TONES[state]} label={STATE_LABELS[state]} hint={STATE_HINTS[state]} style={style} />
-  );
+export function StatusPill({
+  state,
+  style,
+  scheduledAt,
+}: {
+  state: DocState;
+  style?: CSSProperties;
+  /** The publish-at time, so a scheduled pill says when ("Scheduled for Sun, Dec 20, 9:00 AM"). */
+  scheduledAt?: string | null;
+}) {
+  const label =
+    state === 'scheduled' && scheduledAt ? scheduledLabel(scheduledAt) : STATE_LABELS[state];
+  return <Pill tone={TONES[state]} label={label} hint={STATE_HINTS[state]} style={style} />;
 }
 
 /** A document state or a "Needs you" reason, whichever the row has. */

@@ -198,3 +198,48 @@ test('the disabled Publish button says why', () => {
   assert.equal(publishHint('Publishing...', true), null);
   assert.equal(publishHint('Publish', false), null);
 });
+
+// Round 2 (R1, R2)
+import { canTakeOff, takeOffRequest } from './studio-editor-polish.ts';
+
+test('R2: nothing new reads calmly; only a real error says not ready', () => {
+  const idle = { hasDraft: false, published: true, hasErrors: false };
+  assert.equal(publishHint('Publish', true, idle), 'Up to date on the website');
+  assert.equal(
+    publishHint('Publish', true, { ...idle, published: false }),
+    'Nothing new to publish',
+  );
+  assert.equal(publishHint('Published', true, idle), 'Up to date on the website');
+  assert.equal(publishHint('Publish', true, { ...idle, hasDraft: true }), 'Checking your changes');
+  assert.equal(
+    publishHint('Publish', true, { hasDraft: true, published: true, hasErrors: true }),
+    'Not ready to publish yet',
+  );
+  assert.equal(publishHint('Publishing...', true, idle), null);
+  assert.equal(publishHint('Publish', false, idle), null);
+});
+
+test('R1: Take off the website is offered only where it belongs', () => {
+  const opts = { singletons: new Set(['homePage']), pageTypes: new Set(['page']) };
+  assert.equal(canTakeOff('sermon', true, opts), true);
+  assert.equal(canTakeOff('sermon', false, opts), false); // no published copy to take off
+  assert.equal(canTakeOff('page', true, opts), false); // pages use Archive
+  assert.equal(canTakeOff('homePage', true, opts), false);
+  assert.equal(canTakeOff('sermon', true, { ...opts, liveEdit: true }), false);
+  assert.equal(canTakeOff('trashedItem', true, opts), false);
+});
+
+test('R1: the request is the Actions API unpublish, and Undo puts it back', () => {
+  assert.deepEqual(takeOffRequest('drafts.abc'), {
+    actionType: 'sanity.action.document.unpublish',
+    draftId: 'drafts.abc',
+    publishedId: 'abc',
+  });
+  // The toast's Undo is the existing plan: write the published copy back, drop a draft that
+  // was only a copy.
+  const pub = { _id: 'abc', _type: 'sermon', title: 'Easter' };
+  const plan = planUndoUnpublish('abc', pub, false);
+  assert.equal(plan.create[0]._id, 'abc');
+  assert.deepEqual(plan.remove, ['drafts.abc']);
+  assert.deepEqual(planUndoUnpublish('abc', pub, true).remove, []);
+});
