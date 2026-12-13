@@ -318,10 +318,12 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
     if (a.kind === 'sanity-search') {
       // Close first, then press Sanity's hidden search button once we are out of the way.
       onClose(false);
-      window.setTimeout(
-        () => document.querySelector<HTMLButtonElement>('[data-testid="studio-search"]')?.click(),
-        50,
-      );
+      window.setTimeout(() => {
+        // On a phone the search icon opens this palette, so tell that handler to let this one click through.
+        document.documentElement.dataset.ashSearchPass = '1';
+        document.querySelector<HTMLButtonElement>('[data-testid="studio-search"]')?.click();
+        delete document.documentElement.dataset.ashSearchPass;
+      }, 50);
       return;
     }
     if (a.kind === 'site') {

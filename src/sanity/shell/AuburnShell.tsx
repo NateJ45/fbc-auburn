@@ -35,6 +35,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ComponentType,
   type MouseEvent,
@@ -670,6 +671,46 @@ function openPalette() {
   window.dispatchEvent(new Event(PALETTE_OPEN_EVENT));
 }
 
+/**
+ * Phones (2026-12-13): the bar has no search box, so Sanity's magnifying glass is the way in. It opens
+ * the same command palette the wide box does (a full-screen sheet on a phone; "Search all content..."
+ * in it still reaches Sanity's own search). The menu button and the glass also get the tour's
+ * anchor names, so the tour can point at them instead of falling back to a note in the middle.
+ */
+function PhoneBarHooks({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const mark = () => {
+      // The first button in Sanity's row is the one that opens the phone menu.
+      root.querySelector<HTMLElement>('button')?.setAttribute('data-tour', 'shell-rail');
+      root
+        .querySelector<HTMLElement>('[data-testid="studio-search"]')
+        ?.setAttribute('data-tour', 'shell-search');
+    };
+    mark();
+    const seen = new MutationObserver(mark);
+    seen.observe(root, { childList: true, subtree: true });
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className="ash-bar__sanity"
+      onClickCapture={(e) => {
+        const hit = (e.target as HTMLElement).closest('[data-testid="studio-search"]');
+        if (!hit || document.documentElement.dataset.ashSearchPass) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openPalette();
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function BarLead() {
   const title = useScreenTitle();
   const today = useToday();
@@ -794,7 +835,7 @@ export function makeShellNavbar(light: RootTheme) {
       return (
         <ThemeProvider theme={light} scheme="light">
           <div className="auburn-shell__bar auburn-shell__bar--phone">
-            <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+            <PhoneBarHooks>{props.renderDefault(props)}</PhoneBarHooks>
             <div className="ash-bar__end">
               <NewMenu compact />
               <AccountMenu />

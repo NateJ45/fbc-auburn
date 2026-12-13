@@ -38,6 +38,11 @@ const FORM_TITLE = `[data-auburn-shell][data-wide] [data-testid="form-view"]:has
 //    real control (a button), in which case it stays.
 const TABLE_HEADER = `[data-auburn-shell][data-wide] [data-testid="pane"]:has([data-auburn-collection]) [data-testid="pane-header"]:not(:has(button))`;
 
+// 8. Phones: the table's pane Box is overflow:auto but as tall as its content, so the floating bulk bar
+//    (position:sticky, bottom) stuck to the end of the whole list, off screen at 1345px on a 812px phone.
+//    Letting that Box overflow lets the bar stick to the pane that really scrolls.
+const TABLE_BOX = `[data-auburn-shell]:not([data-wide]) [data-ui="Box"]:has(> .ncs-ui > .ct)`;
+
 export const FOCUS_CSS = `
 ${ROOT},
 ${ROOT} + [data-ui="Layer"],
@@ -46,6 +51,7 @@ ${FOLDER} + [data-ui="Layer"],
 ${SANITY_CRUMB},
 ${FORM_TITLE},
 ${TABLE_HEADER}{display:none !important}
+${TABLE_BOX}{overflow:visible !important}
 /* 7. The permanent Delete is last in a document's actions menu, under a divider (R6). Sanity's menu
    has no divider call for an action, so it is drawn here; the menu is in a portal, so the rule is
    not scoped to the shell. Auburn's Delete label is the stock one: "Delete". */

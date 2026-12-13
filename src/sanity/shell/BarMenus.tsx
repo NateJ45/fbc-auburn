@@ -19,6 +19,7 @@
 
 import { useCallback, useId, type ComponentType } from 'react';
 import { useCurrentUser, useSchema, useWorkspace } from 'sanity';
+import { useMediaIndex } from '@sanity/ui';
 import { Menu, MenuButton, MenuDivider, MenuItem } from '@sanity/ui/menu';
 import { AddIcon } from '@sanity/icons/Add';
 import { BellIcon } from '@sanity/icons/Bell';
@@ -108,6 +109,8 @@ export function AccountMenu() {
   const id = useId();
   const guide = tools.some((t) => t.name === 'site-guide') ? linkTo({ tool: 'site-guide' }) : null;
   const role = user?.roles?.map((r) => r.title || r.name).join(', ');
+  // A phone has no keyboard, and its shortcuts sheet is switched off, so the row would do nothing there.
+  const wide = useMediaIndex() >= 3;
   const signOut = useCallback(() => {
     void auth.logout?.();
   }, [auth]);
@@ -147,12 +150,14 @@ export function AccountMenu() {
               text="Site Guide"
             />
           ) : null}
-          <MenuItem
-            icon={ControlsIcon}
-            text="Keyboard shortcuts"
-            hotkeys={['?']}
-            onClick={openShortcuts}
-          />
+          {wide ? (
+            <MenuItem
+              icon={ControlsIcon}
+              text="Keyboard shortcuts"
+              hotkeys={['?']}
+              onClick={openShortcuts}
+            />
+          ) : null}
           <MenuItem
             as="a"
             href={typeof window === 'undefined' ? '/' : `${window.location.origin}/`}
