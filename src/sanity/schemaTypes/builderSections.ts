@@ -32,6 +32,11 @@ import { MoonIcon } from '@sanity/icons/Moon';
 import { ExpandIcon } from '@sanity/icons/Expand';
 import { UsersIcon } from '@sanity/icons/Users'; // scaffold: planner
 import { BlockquoteIcon } from '@sanity/icons/Blockquote';
+// scaffold: porch-pages
+import { HeartIcon } from '@sanity/icons/Heart';
+import { EnvelopeIcon } from '@sanity/icons/Envelope';
+import { PRAYER_LIGHTS_OPTIONS, SPINE_SERVICE_OPTIONS } from '../../lib/porch';
+// scaffold:end
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
 import { TIME_OPTIONS } from '../../lib/builder-blocks';
@@ -630,6 +635,294 @@ export const plannerSection = defineType({
 });
 // scaffold:end
 
+// scaffold: porch-pages
+// ── Letters from the porch (2026-12-13) ──────────────────────────────────────
+// Three page blocks from the inner-page design Nathan chose ("A, Letters from the porch", with a
+// little of B's interactivity; docs/design-directions/2026-12-13-inner-pages/). Each opens its page
+// (it draws the page's main title when it is the first section) and draws its own ground, so none
+// takes a look and all three sit outside the cadence (SELF_CONTAINED_TYPES). The logic is in
+// src/lib/porch.ts. `lightsWith` and `service` drive the drawing, so both are in NON_STEGA_FIELDS.
+
+// Prayer: a dark half that speaks (a verse and a line from the pastor) beside a paper note that
+// listens (the church's prayer form, its boxes drawn as ruled lines, signed off at the bottom), then
+// "What happens to your request", whose steps light up as the boxes on the note are ticked.
+const prayerStep = defineArrayMember({
+  name: 'prayerStep',
+  title: 'Step',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'What happens',
+      type: 'string',
+      description: 'A few words, like "He prays for it".',
+      validation: (R) => R.required().max(40),
+    }),
+    defineField({
+      name: 'body',
+      title: 'A short line under it (optional)',
+      type: 'string',
+      validation: (R) => R.max(120),
+    }),
+    defineField({
+      name: 'lightsWith',
+      title: 'When does this step show as happening?',
+      type: 'string',
+      initialValue: 'always',
+      description:
+        'A step tied to a tick box on the note stays faint until the visitor ticks that box. Boxes are counted in the order the form asks them.',
+      options: { list: [...PRAYER_LIGHTS_OPTIONS], layout: 'radio' },
+    }),
+  ],
+  preview: {
+    select: { title: 'title', lights: 'lightsWith' },
+    prepare: ({ title, lights }) => ({
+      title: title || 'A step',
+      subtitle:
+        PRAYER_LIGHTS_OPTIONS.find((o) => o.value === lights)?.title ??
+        PRAYER_LIGHTS_OPTIONS[0].title,
+    }),
+  },
+});
+
+export const prayerNoteSection = defineType({
+  name: 'prayerNoteSection',
+  title: 'Prayer note (a letter to the pastor)',
+  type: 'object',
+  icon: HeartIcon,
+  description:
+    'A dark half with a verse and a line from the pastor, beside the prayer form drawn as a handwritten note. Underneath, what happens to a request, lighting up as boxes are ticked.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Tell us what to pray for."',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'verse',
+      title: 'Bible verse (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'verseRef',
+      title: 'Where the verse is from',
+      type: 'string',
+      description: 'Like "1 Peter 5:7".',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'person',
+      title: 'Who reads the requests',
+      type: 'reference',
+      to: [{ type: 'person' }],
+      description: 'Their photo (or initials) and name sit beside the line below.',
+    }),
+    defineField({
+      name: 'fromLine',
+      title: 'A line from them',
+      type: 'string',
+      description: 'Like "Pastor Jacob reads every request and prays for each one."',
+      validation: (R) => R.max(160),
+    }),
+    defineField({
+      name: 'form',
+      title: 'The form',
+      type: 'reference',
+      to: [{ type: 'form' }],
+      description: 'The prayer form. Its questions become the lines and boxes on the note.',
+      validation: (R) => R.required(),
+    }),
+    defineField({
+      name: 'greeting',
+      title: 'How the note starts',
+      type: 'string',
+      description: 'Like "Dear Pastor Jacob,".',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'stepsHeading',
+      title: 'Heading over the steps (optional)',
+      type: 'string',
+      description: 'Like "What happens to your request". Left empty, the steps are not shown.',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'steps',
+      title: 'What happens, step by step',
+      type: 'array',
+      of: [prayerStep],
+      validation: (R) => R.max(5),
+    }),
+    defineField({
+      name: 'link',
+      title: 'A link beside "Would you rather talk?" (optional)',
+      type: 'ctaBlock',
+      description:
+        'Shown after the call and text buttons, which come from Church facts. Like "Need the pastor?"',
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Prayer note', subtitle: 'Prayer note' }),
+  },
+});
+
+// Contact: a large portrait of the pastor beside three big doors (call, text, write) from Church
+// facts, with the live time in Auburn and when he usually answers.
+export const contactPorchSection = defineType({
+  name: 'contactPorchSection',
+  title: 'Contact: a portrait and three ways in',
+  type: 'object',
+  icon: EnvelopeIcon,
+  description:
+    'A tall photo of the pastor beside three big buttons: call the church, text the pastor, write to us. The numbers come from Church facts, and the live time in Auburn shows.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "A real person reads every message."',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'person',
+      title: 'Who is in the photo',
+      type: 'reference',
+      to: [{ type: 'person' }],
+      description:
+        'Their name and role sit on the photo. Their photo is used unless one is set below.',
+    }),
+    imageWithAlt({
+      name: 'image',
+      title: 'A different photo (optional)',
+      description:
+        'A tall photo, like the pastor on the church steps. Left empty, the person’s own photo is used.',
+    }),
+    defineField({
+      name: 'answerLine',
+      title: 'When messages get an answer',
+      type: 'string',
+      description:
+        'Shown beside the time in Auburn. Like "Most messages get an answer within a day."',
+      validation: (R) => R.max(80),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', media: 'image' },
+    prepare: ({ title, media }) => ({
+      title: title || 'Contact',
+      subtitle: 'Portrait and three ways in',
+      media,
+    }),
+  },
+});
+
+// Plan your visit: a Sunday morning told down a spine of bricks, the times on one side and a photo
+// or a small brick drawing on the other. Each stop lights as it reaches the middle of the screen,
+// and a small clock follows along, turning to that stop's time.
+const spineStop = defineArrayMember({
+  name: 'spineStop',
+  title: 'Stop',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'service',
+      title: 'Is this one of the Sunday gatherings?',
+      type: 'string',
+      description:
+        'Pick one and its time comes from Church facts, so it stays right if the time changes.',
+      options: { list: [...SPINE_SERVICE_OPTIONS], layout: 'radio' },
+    }),
+    timeField(
+      'time',
+      'Time (when it is not a gathering)',
+      'Like the time to park. Ignored when a gathering is picked above.',
+    ),
+    defineField({
+      name: 'title',
+      title: 'What happens',
+      type: 'string',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'body',
+      title: 'A sentence or two',
+      type: 'text',
+      rows: 3,
+      validation: (R) => R.max(240),
+    }),
+    imageWithAlt({
+      name: 'image',
+      title: 'Photo (optional)',
+      description: 'Left empty, a small brick drawing that fits the words stands in.',
+    }),
+  ],
+  preview: {
+    select: { title: 'title', time: 'time', service: 'service', media: 'image' },
+    prepare: ({ title, time, service, media }) => ({
+      title: title || 'A stop',
+      subtitle: service
+        ? `At ${SPINE_SERVICE_OPTIONS.find((o) => o.value === service)?.title ?? service} time`
+        : time || 'No time',
+      media,
+    }),
+  },
+});
+
+export const sundaySpineSection = defineType({
+  name: 'sundaySpineSection',
+  title: 'A Sunday morning, step by step',
+  type: 'object',
+  icon: ClockIcon,
+  description:
+    'The morning told down a line of bricks: times on one side, photos or brick drawings on the other. Each stop lights up as it is read, and a small clock turns to its time.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "A Sunday morning at Auburn".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'stops',
+      title: 'The stops',
+      type: 'array',
+      of: [spineStop],
+      validation: (R) => R.min(2).max(8),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', stops: 'stops' },
+    prepare: ({ title, stops }) => ({
+      title: title || 'A Sunday morning',
+      subtitle: `Step by step, ${Array.isArray(stops) ? stops.length : 0} stops`,
+    }),
+  },
+});
+// scaffold:end
+
 export const builderSectionSchemas = [
   eventDetailsSection,
   scheduleSection,
@@ -638,6 +931,11 @@ export const builderSectionSchemas = [
   photoBreakSection,
   memberStoriesSection,
   plannerSection, // scaffold: planner
+  // scaffold: porch-pages
+  prayerNoteSection,
+  contactPorchSection,
+  sundaySpineSection,
+  // scaffold:end
 ];
 
 /**
@@ -648,6 +946,13 @@ export const builderSectionSchemas = [
 export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] }[] = [
   { name: 'basics', title: 'Basics', of: ['photoCardsSection'] },
   { name: 'visit', title: 'Your first visit', of: ['plannerSection'] }, // scaffold: planner
+  // scaffold: porch-pages
+  {
+    name: 'porch',
+    title: 'Page openers',
+    of: ['prayerNoteSection', 'contactPorchSection', 'sundaySpineSection'],
+  },
+  // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },
   {
     name: 'dates',

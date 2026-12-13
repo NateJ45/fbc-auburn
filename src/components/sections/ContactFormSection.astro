@@ -85,6 +85,7 @@ const hasRoadmap = roadmapSteps.length > 0;
 ---
 
 <section
+  id="write"
   class:list={[
     'mx-auto grid max-w-content grid-cols-1 gap-section-md px-m py-section-lg',
     sidebar && 'lg:grid-cols-3',
@@ -122,13 +123,15 @@ const hasRoadmap = roadmapSteps.length > 0;
       />
     </>
 
+    {/* The reach rows (fixed 2026-12-13): they were 15px at three-quarter ink with grey icons, and
+        read as switched off. Now body size, full ink, brick icons. */}
     {/* Email failsafe — surfaced right after the form so visitors who hit
         a submission error or just prefer email have a clear alternate path
         without scrolling away to the sidebar. The widget itself opens a
         mail draft on click and has a small copy button beside it. */}
     {email && (
-      <p class="mt-m flex flex-wrap items-center gap-xs text-sm text-foreground/75">
-        <Mail size={14} aria-hidden="true" className="text-secondary" />
+      <p class="mt-m flex flex-wrap items-center gap-xs text-base text-foreground cf-reach">
+        <Mail size={18} aria-hidden="true" className="text-primary" />
         <span>Prefer email? Reach us directly at</span>
         <CopyEmailButton email={email.display} variant="link" />
         <NotConfirmed confirmed={email.confirmed} />
@@ -138,8 +141,8 @@ const hasRoadmap = roadmapSteps.length > 0;
     {(phone || pastorPhone) && sidebar && (
       <div class="max-lg:hidden">
         {phone && (
-          <p class="mt-s flex flex-wrap items-center gap-xs text-sm text-foreground/75 max-lg:hidden">
-            <Phone size={14} aria-hidden="true" className="text-secondary" />
+          <p class="mt-s flex flex-wrap items-center gap-xs text-base text-foreground cf-reach max-lg:hidden">
+            <Phone size={18} aria-hidden="true" className="text-primary" />
             <span>{phone.sms ? 'Or call or text' : 'Or call'}</span>
             {/* Phones (phone polish, 2026-10-24): each link a 44px fingertip tall, and the "To confirm"
             tag kept on the line of the link before it instead of wrapping onto a line alone. */}
@@ -163,8 +166,8 @@ const hasRoadmap = roadmapSteps.length > 0;
           </p>
         )}
         {pastorPhone && (
-          <p class="mt-s flex flex-wrap items-center gap-xs text-sm text-foreground/75">
-            <Phone size={14} aria-hidden="true" className="text-secondary" />
+          <p class="mt-s flex flex-wrap items-center gap-xs text-base text-foreground cf-reach">
+            <Phone size={18} aria-hidden="true" className="text-primary" />
             <span>Or contact {pastorPhone.label}, call or text</span>
             <a
               href={pastorPhone.tel}

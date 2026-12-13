@@ -101,6 +101,66 @@ export interface ProjectedPlannerSection {
 }
 // scaffold:end
 
+// scaffold: porch-pages
+/** A person as the porch blocks project them (name, role, photo). */
+export interface ProjectedPorchPerson {
+  name?: string | null;
+  role?: string | null;
+  photo?: ProjectedImage | null;
+}
+
+/** Prayer note (2026-12-13): the form's words come projected like the Form block's. */
+export interface ProjectedPrayerNoteSection {
+  _type: 'prayerNoteSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  verse?: string;
+  verseRef?: string;
+  person?: ProjectedPorchPerson | null;
+  fromLine?: string;
+  form?: Record<string, unknown> | null;
+  greeting?: string;
+  stepsHeading?: string;
+  steps?: {
+    _key: string;
+    title?: string | null;
+    body?: string | null;
+    lightsWith?: string | null;
+  }[];
+  link?: ProjectedCtaBlock | null;
+}
+
+/** Contact porch (2026-12-13): a portrait and three doors from Church facts. */
+export interface ProjectedContactPorchSection {
+  _type: 'contactPorchSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  person?: ProjectedPorchPerson | null;
+  image?: ProjectedImage | null;
+  answerLine?: string;
+}
+
+/** A Sunday morning down a spine (2026-12-13). */
+export interface ProjectedSundaySpineSection {
+  _type: 'sundaySpineSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  stops?: {
+    _key: string;
+    service?: string | null;
+    time?: string | null;
+    title?: string | null;
+    body?: string | null;
+    image?: ProjectedImage | null;
+  }[];
+}
+// scaffold:end
+
 export type BuilderPageBlock =
   | ProjectedEventDetailsSection
   | ProjectedScheduleSection
@@ -108,7 +168,12 @@ export type BuilderPageBlock =
   | ProjectedCandlelightSection
   | ProjectedPhotoBreakSection
   | ProjectedMemberStoriesSection
-  | ProjectedPlannerSection; // scaffold: planner
+  | ProjectedPlannerSection // scaffold: planner
+  // scaffold: porch-pages
+  | ProjectedPrayerNoteSection
+  | ProjectedContactPorchSection
+  | ProjectedSundaySpineSection;
+// scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
 export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock['_type']>([
@@ -119,6 +184,11 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'photoBreakSection',
   'memberStoriesSection',
   'plannerSection', // scaffold: planner
+  // scaffold: porch-pages
+  'prayerNoteSection',
+  'contactPorchSection',
+  'sundaySpineSection',
+  // scaffold:end
 ]);
 
 /** Narrow a page-builder block to a builder block. */

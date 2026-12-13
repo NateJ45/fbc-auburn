@@ -396,6 +396,25 @@ export function journalCoverShot(img: unknown): Shot | null {
   return hasPhoto && isStandInPhoto(img) ? JOURNAL_COVER : null;
 }
 
+// scaffold: porch-pages
+/** The Contact porch's portrait (2026-12-13): the pastor, tall, before his own photo is in. */
+const CONTACT_PORTRAIT: Shot = {
+  title: 'You on the church steps',
+  person: true,
+  detail:
+    'Standing by the front door, looking at the camera, in natural light. Hold the phone upright.',
+  orientation: 'portrait',
+  example: { file: 'pastor-portrait', credit: 'Susmit Sam on Unsplash' },
+};
+
+/** The Contact porch's portrait slot: the request while it is empty or a stand-in, before launch. */
+export function contactPortraitShot(img: unknown): Shot | null {
+  if (!CLIENT_NOTES_ACTIVE) return null;
+  const hasPhoto = Boolean((img as { asset?: unknown } | null | undefined)?.asset);
+  return !hasPhoto || isStandInPhoto(img) ? CONTACT_PORTRAIT : null;
+}
+// scaffold:end
+
 /** A photo break's slot: the request while it is empty or a stand-in, before launch. */
 export function photoBreakShot(img: unknown): Shot | null {
   if (!CLIENT_NOTES_ACTIVE) return null;

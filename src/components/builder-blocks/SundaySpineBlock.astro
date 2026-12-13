@@ -1,0 +1,214 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// A Sunday morning, step by step (sundaySpineSection, 2026-12-13): Plan your visit in "Letters from
+// the porch" (docs/design-directions/2026-12-13-inner-pages/a-visit.html). The morning told down a
+// spine of bricks: on a wide screen the times and words sit on one side and a photo on the other,
+// swapping sides stop by stop; on a phone the spine runs down the left edge and everything stacks
+// beside it. A stop with no photo shows a small brick drawing instead (the stone icon its words
+// call for, src/lib/walk-stops.ts, on a few laid bricks); a stop with a photo wears the same icon
+// small on its corner.
+//
+// Times (rule 13, src/lib/porch.ts): a stop tied to a Sunday gathering takes that gathering's time
+// from Church facts; any other stop takes its own typed time.
+//
+// From direction B: as each stop reaches the middle of the screen it lights, and a small brown clock
+// pinned to the bottom of the screen turns to that stop's time and names it. The clock is extra (the
+// times are in the words), so it is aria-hidden; with reduced motion it still updates, without the
+// swing. Without script every stop is lit and there is no clock. Styles: src/styles/porch.css.
+// The section answers to #walk, the anchor the walk-through it replaced had (the opening banner's
+// "See your first Sunday" and church-anchors.ts point there).
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { stoneIconSrc } from '@/components/motion/stones';
+import { getChurchFacts } from '@/lib/church-data';
+import { clockHands, spineStops, type SpineService } from '@/lib/porch';
+import { walkStopIcon } from '@/lib/walk-stops';
+import type { ProjectedSundaySpineSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedSundaySpineSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+// The stops sit one level under the section heading, so an opener's stops are h2 (axe heading-order).
+const StopHeading = opens ? 'h2' : 'h3';
+const facts = await getChurchFacts();
+const services: SpineService[] = facts.serviceTimes
+  .filter((s) => s.day === 'sunday')
+  .map((s) => ({
+    key: s.key,
+    label: s.label,
+    minutes: s.minutes,
+    timeLabel: s.timeLabel,
+    confirmed: s.confirmed,
+  }));
+const stops = spineStops(block.stops, services);
+const icons = await Promise.all(stops.map((s, i) => stoneIconSrc(walkStopIcon(s.stop, i))));
+const first = stops.find((s) => s.minutes !== null);
+const startHands = first?.minutes != null ? clockHands(first.minutes) : { hour: 0, minute: 0 };
+---
+
+{stops.length > 0 && (
+  <section
+    class="porch-spine"
+    id="walk"
+    data-builder-block="sundaySpineSection"
+    data-spine
+    aria-labelledby={headingId}
+  >
+    <div class="ps-in">
+      <header class="ps-head">
+        {block.eyebrow && (
+          <p class="porch-eyebrow">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="ps-title">
+          {block.heading}
+        </Heading>
+        {block.intro && <p class="ps-lede">{block.intro}</p>}
+      </header>
+
+      <ol class="ps-spine" role="list" data-spine-list>
+        {stops.map((s, i) => (
+          <li
+            class="ps-stop"
+            data-spine-stop
+            data-minutes={s.minutes ?? undefined}
+            data-time={s.time || undefined}
+          >
+            <div class="ps-txt">
+              {s.time && (
+                <p class="ps-time">
+                  {s.time}
+                  {!s.confirmed && <span class="sr-only"> (to be confirmed)</span>}
+                </p>
+              )}
+              <StopHeading class="ps-stop__title">{s.stop.title}</StopHeading>
+              {s.stop.body && <p class="ps-body">{s.stop.body}</p>}
+            </div>
+            <div class:list={['ps-pic', !s.stop.image?.asset && 'ps-pic--drawn']}>
+              {s.stop.image?.asset ? (
+                <SanityImage
+                  source={s.stop.image}
+                  width={720}
+                  height={540}
+                  sizes="(min-width: 64rem) 34rem, 92vw"
+                  class="ps-photo"
+                />
+              ) : (
+                <span class="ps-wall" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              )}
+              {icons[i] && (
+                <img
+                  class="ps-icon"
+                  src={icons[i]}
+                  alt=""
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    {first && (
+      <div class="ps-dial" aria-hidden="true" data-spine-dial>
+        <svg viewBox="0 0 100 100" width="48" height="48">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#e3bfa6" stroke-width="5" />
+          <line
+            class="ps-hand"
+            data-hand="hour"
+            x1="50"
+            y1="50"
+            x2="50"
+            y2="28"
+            stroke="#fff"
+            stroke-width="7"
+            stroke-linecap="round"
+            style={`transform: rotate(${startHands.hour}deg)`}
+          />
+          <line
+            class="ps-hand"
+            data-hand="minute"
+            x1="50"
+            y1="50"
+            x2="50"
+            y2="14"
+            stroke="#e9896f"
+            stroke-width="5"
+            stroke-linecap="round"
+            style={`transform: rotate(${startHands.minute}deg)`}
+          />
+          <circle cx="50" cy="50" r="5" fill="#fff" />
+        </svg>
+        <span>
+          <b data-dial-time>{first.time}</b>
+          <span data-dial-label>{first.stop.title}</span>
+        </span>
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+  function runSpines() {
+    // Light the stop nearest the middle of the screen and turn the clock to its time.
+    for (const root of document.querySelectorAll<HTMLElement>('[data-spine]')) {
+      const stops = [...root.querySelectorAll<HTMLElement>('[data-spine-stop]')];
+      const dial = root.querySelector<HTMLElement>('[data-spine-dial]');
+      const list = root.querySelector<HTMLElement>('[data-spine-list]');
+      if (!stops.length || !('IntersectionObserver' in window)) continue;
+      root.classList.add('is-live');
+      // The minute hand keeps turning forward: each stop adds its whole minutes since midnight, so
+      // going from 9:45 to 11:00 sweeps 75 minutes rather than jumping back round the dial.
+      const set = (stop: HTMLElement) => {
+        for (const s of stops) s.classList.toggle('is-lit', s === stop);
+        if (!dial) return;
+        const t = dial.querySelector('[data-dial-time]');
+        const l = dial.querySelector('[data-dial-label]');
+        if (l) l.textContent = stop.querySelector('h3')?.textContent ?? '';
+        // A stop with no time of its own (the door, coffee) keeps the hands where they were and
+        // reads "Then".
+        if (!stop.dataset.minutes) {
+          if (t) t.textContent = 'Then';
+          return;
+        }
+        const minutes = Number(stop.dataset.minutes);
+        const hour = dial.querySelector<SVGElement>('[data-hand="hour"]');
+        const minute = dial.querySelector<SVGElement>('[data-hand="minute"]');
+        if (hour) hour.style.transform = `rotate(${minutes * 0.5}deg)`;
+        if (minute) minute.style.transform = `rotate(${minutes * 6}deg)`;
+        if (t) t.textContent = stop.dataset.time ?? '';
+      };
+      set(stops[0]);
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.isIntersecting && set(e.target as HTMLElement)),
+        { rootMargin: '-45% 0px -45% 0px' },
+      );
+      stops.forEach((s) => io.observe(s));
+      if (dial && list) {
+        new IntersectionObserver(([e]) => dial.classList.toggle('is-shown', e.isIntersecting), {
+          rootMargin: '0px 0px -20% 0px',
+        }).observe(list);
+      }
+    }
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', runSpines);
+</script>

@@ -199,6 +199,24 @@ const SECTION_ARMS = `
     _type == "memberStoriesSection" => { ..., items[]{ ..., photo${IMAGE_PROJECTION} } },
     // Plan your Sunday (2026-12-02): the photo beside it and the button under the card.
     _type == "plannerSection" => { ..., image${IMAGE_PROJECTION}, button${CTA_PROJECTION} }, // scaffold: planner
+    // scaffold: porch-pages
+    // Letters from the porch (2026-12-13): the person's name, role and photo; the prayer note's form
+    // projected like the Form block's; each spine stop's photo.
+    _type == "prayerNoteSection" => {
+      ...,
+      person->{ name, role, photo${IMAGE_PROJECTION} },
+      link${CTA_PROJECTION},
+      "form": form->{
+        _id, title, intro, mode, askForContact, allowAnonymous, questions, recipient,
+        submitLabel, successMessage,
+        "recipientName": *[_type == "siteSettings"][0].formRecipients[key == ^.recipient][0].name
+      }
+    },
+    _type == "contactPorchSection" => {
+      ..., image${IMAGE_PROJECTION}, person->{ name, role, photo${IMAGE_PROJECTION} }
+    },
+    _type == "sundaySpineSection" => { ..., stops[]{ ..., image${IMAGE_PROJECTION} } },
+    // scaffold:end
     // The form's words only. The recipient's NAME is looked up for the page; its address is
     // never in the dataset (src/lib/church-form.ts).
     // The RSVP form names its event "<document id>:<block key>" (card 127).

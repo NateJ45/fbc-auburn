@@ -25,8 +25,15 @@ brief, and two directions mocked on Prayer, Contact and Plan your visit: **A, Le
 ground per page, no hard bands or dividers, dark passages as floating panels, a faint brick trail behind the
 page. **Decided 2026-12-13: A as the base with B's interactive moments** (README "Decision"). The flow rule shipped first (2026-12-13, `src/styles/section-flow.css`: no painted section breaks, tinted
 bands fade in and out, dark bands float as rounded panels, no footer sill, the page fades into the footer, the
-stone path behind every inner page). Next: the three pages, then the rest in groups. Also fix
-the faint "Prefer email? / Or call / Or text" rows under the Contact form, which read as switched off.
+stone path behind every inner page). **Done 2026-12-13: Prayer, Contact and Plan your visit** as three
+page-opening blocks (Prayer note, Contact porch, Sunday spine; DESIGN.md "Letters from the porch",
+`docs/agent/changelog.md`), and the faint "Prefer email? / Or call / Or text" rows under the Contact
+form are fixed. **Next, waiting on Nathan's go-ahead:** the other pages in groups (Give, Watch,
+Leadership, Events, Next steps, Pastoral care, Bulletin), each with its A-style device from the
+README's "What carries over" table. Known gaps on the three: the Contact portrait shows the Photo
+needed box until Pastor Jacob's photo is on his person card; the Sunday spine's door, coffee and kids
+stops carry no time of their own (the clock reads "Then" there); `walkSection` stays in the Studio
+but is no longer on any page.
 
 ### 1zu4. Serving rota: apply migrations 0008 and 0009, turn on reminders, check signed in (opened 2026-12-13)
 
