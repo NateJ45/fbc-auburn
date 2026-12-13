@@ -151,7 +151,7 @@ printed into `src/assets/brand/`). The old seven colours are gone from the CSS, 
   `scripts/lib/brick-print.mjs`, used by the path, sill, tiles, markers, share cards, Studio
   strips and the letterforms.
 - **The building sketch** (2026-10-23, redrawn from the real site 2026-10-24, the building only): a pen-and-pencil rendering of the church, lifted off its
-  paper and painted in navy (pale navy in the footer) through `BuildingSketch.astro`, as two masks
+  paper and painted in navy through `BuildingSketch.astro`, as two masks
   (pen lines, pencil shading) so it draws itself in on scroll, lines first (2026-10-24). Used as the
   About "Our building" band and as the Plan your visit walk's opener with the
   front door pinned. Master and notes: `brand/illustration/`.
@@ -184,12 +184,11 @@ corners and four section H2 sizes. Tokens at the top of `src/styles/auburn.css`;
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the
 building sketch and a full-width brick "Auburn" signature. Now: the brick sill; on the left the mark,
-the Give button and the link rows in four columns (two on a phone); then the scene, then the close
-(2026-12-12): "This Sunday" with the date and street, the service times set huge in Young Serif, the
-Wednesday times, Directions, phone and calendar link, on every page; then the slim bottom bar. Since 2026-11-09 the building sketch
-is the footer's scene, a short band of its own after the links and before the bottom bar: the
-drawing in pale navy standing on a few pencil strokes of lawn under a low band of sky (light navy
-mixed into the ink), about 140px on a phone, never printed. It was a 16% ghost behind the links. The buttons stay because Home, Contact,
+the Give button and the link rows in one row of columns, Contact a little wider (two columns on a
+phone); then the close (2026-12-12): "This Sunday" with the date and street, the service times set
+big in Young Serif (up to 4.25rem since 2026-12-13, was 9.5rem), the Wednesday times, Directions,
+phone and calendar link, on every page; then the slim bottom bar. The building sketch scene
+(2026-11-09 to 2026-12-13) came out to keep the footer short: about 900px at 1280, was 1,300. The buttons stay because Home, Contact,
 Give, Sermons, Bulletin and Privacy end with no closing band of their own.
 
 ## Elevation

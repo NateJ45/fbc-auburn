@@ -1749,8 +1749,8 @@ html.motion .sill.is-laid .sill-brick {
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-  padding-top: clamp(32px, 4vw, 48px);
-  padding-bottom: clamp(28px, 3.5vw, 44px);
+  padding-top: clamp(24px, 3vw, 36px);
+  padding-bottom: clamp(20px, 2.5vw, 28px);
 }
 .sf-invite__brand {
   display: flex;
@@ -2026,64 +2026,6 @@ html.motion .sill.is-laid .sill-brick {
   isolation: isolate;
 }
 
-/* ---- The footer scene (2026-11-09) ----
-   The building sketch standing on its lawn under a low sky, between the links and the bottom bar
-   (Footer.astro). It replaced the faint copy that sat behind the links at 16%. Everything is sized
-   from the drawing's width, --scene-w (the sketch is 2:1): the band crops the empty paper above the
-   steeple and below the lawn hatching, the sky runs down to the drawing's horizon, and the lawn
-   strokes start there and run out to both edges, so the drawing's own ground carries on across the
-   footer. The sky is the light navy (--auburn-sky) mixed into the ink, one soft two-stop band from
-   nothing to 13%: a dusk, not a glow. Phones keep the band about 140px tall. */
-.sf-scene {
-  --scene-w: clamp(330px, 36vw, 500px);
-  --scene-ink: #e3bfa6;
-  /* Where the drawing's ground meets the sky, and how much of the drawing shows. */
-  --scene-horizon: calc(var(--scene-w) * 0.265);
-  position: relative;
-  height: calc(var(--scene-w) * 0.42);
-  overflow: hidden;
-  pointer-events: none;
-  background: linear-gradient(
-      to bottom,
-      transparent 0,
-      color-mix(in srgb, var(--auburn-sky) 13%, #2b130b) var(--scene-horizon),
-      transparent var(--scene-horizon)
-    )
-    no-repeat;
-}
-.sf-scene__lawn {
-  position: absolute;
-  /* Starts a few pixels under the sky's edge, so the first stroke does not double it. */
-  inset: calc(var(--scene-horizon) + 4px) 0 0;
-  width: 100%;
-  height: calc(100% - var(--scene-horizon) - 4px);
-  fill: none;
-  stroke: var(--scene-ink);
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  opacity: 0.4;
-}
-.sf-scene__lawn path {
-  vector-effect: non-scaling-stroke;
-}
-.sf-scene__inner {
-  position: relative;
-  height: 100%;
-}
-.sf-scene__art {
-  width: var(--scene-w);
-  max-width: 100%;
-  margin-left: auto;
-  /* Lift the drawing so its top margin of empty paper sits above the band. */
-  margin-top: calc(var(--scene-w) * -0.035);
-  opacity: 0.6;
-}
-@media (max-width: 767px) {
-  .sf-scene {
-    --scene-w: min(340px, 100vw - 40px);
-  }
-}
-
 /* The link rows sit in the footer's left column, under the buttons, not in a band of their own. */
 .sf-invite .site-footer__links {
   max-width: none;
@@ -2120,25 +2062,39 @@ html.motion .sill.is-laid .sill-brick {
   .sf-invite .site-footer__links {
     margin-top: 0;
   }
+  /* One row of even columns, however many groups Sanity sends, with Contact a little wider so its
+     email, phone lines and social icons do not wrap into a tall stack (compact footer,
+     2026-12-13: Contact was 422px tall at 1024). */
   .sf-top .site-footer__links {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    gap: 24px 28px;
+  }
+  .sf-top .site-footer__links > * {
+    flex: 1 1 0;
   }
   .sf-top .site-footer__links > .sf-touch {
-    grid-column: auto;
+    flex-grow: 1.7;
   }
   .sf-top .sf-touch__rows {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 2px;
+  }
+  /* Mouse-sized rows, like the link columns beside them. */
+  .sf-top .sf-touch__rows a {
+    min-height: 32px !important;
+  }
+  .sf-top .sf-touch__social {
+    margin-top: 12px;
   }
 }
 
 /* ---- The close (content-led design, 2026-12-12) ------------------------------------------------
-   The coming Sunday's times, huge, as the last thing on every page (Footer.astro). Young Serif
+   The coming Sunday's times, big, as the last thing on every page (Footer.astro). Young Serif
    numerals on the footer's brown, one hairline above. */
 .sf-close {
   border-top: 1px solid #4a2a1e;
-  padding-block: clamp(32px, 5vw, 56px) clamp(24px, 3vw, 36px);
+  padding-block: clamp(24px, 3vw, 32px) clamp(16px, 2vw, 24px);
   color: #e3bfa6;
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -2151,8 +2107,8 @@ html.motion .sill.is-laid .sill-brick {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px clamp(32px, 7vw, 96px);
-  margin: 12px 0 0;
+  gap: 8px clamp(32px, 5vw, 64px);
+  margin: 8px 0 0;
 }
 /* A phone keeps the two times side by side, each label wrapping under its own numeral. */
 @media (max-width: 767px) {
@@ -2169,7 +2125,8 @@ html.motion .sill.is-laid .sill-brick {
 }
 .sf-close__times dt {
   font-family: var(--font-display);
-  font-size: clamp(4rem, 14vw, 9.5rem);
+  /* Big, not a page of its own (compact footer, 2026-12-13: was up to 9.5rem). */
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
   line-height: 1;
   color: #ffffff;
 }
@@ -2180,11 +2137,11 @@ html.motion .sill.is-laid .sill-brick {
 /* Two numerals share a phone's width, down to 320px. */
 @media (max-width: 767px) {
   .sf-close__times dt {
-    font-size: clamp(2.75rem, 14vw, 6rem);
+    font-size: clamp(2.25rem, 11vw, 3.25rem);
   }
 }
 .sf-close__week {
-  margin: 20px 0 0;
+  margin: 12px 0 0;
   font-size: var(--fs-lead);
   color: #ffffff;
 }
