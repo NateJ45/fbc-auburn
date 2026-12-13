@@ -16,6 +16,10 @@ sequence).
 
 ## Queued work
 
+### 1zu3. Inbox and Contacts: apply migration 0007, backfill, check signed in (opened 2026-12-13)
+
+The Inbox and Contacts (`docs/agent/studio-inbox.md`, `docs/agent/studio-contacts.md`) need `migrations/0007_contacts.sql` on the live database, applied by hand after the PR merges: `npx wrangler d1 migrations apply fbc-auburn-contact --remote`, then the backfill dry and applied (`OPERATIONS.md`, "Inbox and Contacts"). Until then both screens say they are not switched on; nothing else breaks. Checked so far: unit tests on real SQLite with every migration, the route guards on `wrangler dev`, the backfill on local D1, and screenshots in the kit harness at 1440, 375 and 320 with the two routes stubbed. Not yet seen through a real session: the live lists and counts, Assigned to with the members key, Reply by email opening a mail app, the RSVP spreadsheet link, and Remove on a real contact. Known limits: `/api/contact/`, `/api/rsvp/` and the newsletter confirm are PORTABLE starter files, so their rows are linked on the next Studio read (`linkUnlinked`) rather than at once; making them upsert at write time is a starter change (a port card) if wanted.
+
 ### 1zu2. Notification bell: check it signed in (opened 2026-12-13)
 
 The bell (`docs/agent/studio-shell.md`, "Notification bell") was checked in the kit harness at 1440, 375 and 320 with the data routes stubbed; the harness has no signed-in session, so the live reads (messages, requests, RSVP counts, the deploy route) were not seen through a real session. On the live Studio: confirm the count and list match Messages, Requests and RSVPs, that a failed update shows and clears after "Try again", that Mark all read sticks after a reload, and that a Helper (no Church accounts tool) sees no account rows. Not yet covered: a bell entry for form-message replies and for Sanity's own Tasks. At 320px wide the round + is hidden to make room (it stays at 341px and up).

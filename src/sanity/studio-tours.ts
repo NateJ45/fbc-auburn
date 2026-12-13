@@ -74,7 +74,7 @@ const ALL_TOURS: TourDef[] = [
         title: 'The menu',
         short: 'Menu',
         meaning: 'content',
-        body: 'Content, Calendar, Live preview, Messages and the rest are here. On a phone, tap the menu button at the top left to open the same list.',
+        body: 'Content, Calendar, Live preview, the Inbox and the rest are here. On a phone, tap the menu button at the top left to open the same list.',
       },
       {
         anchor: 'shell-search',
@@ -122,11 +122,11 @@ const ALL_TOURS: TourDef[] = [
         body: 'The small weekly jobs, made easy on a phone: a notice, an event, a news post, a photo.',
       },
       {
-        anchor: 'tool-messages',
-        title: 'Messages',
-        short: 'Messages',
+        anchor: 'tool-inbox',
+        title: 'Inbox',
+        short: 'Inbox',
         meaning: 'message',
-        body: 'What people send through the website forms. Mark each one when it has been answered, so nobody answers twice.',
+        body: 'Messages, prayer requests, RSVPs, forms and team requests in one list. Give each one to a person and mark it Done when it has been answered, so nobody answers twice.',
       },
       {
         anchor: 'tool-site-guide',
@@ -466,7 +466,7 @@ const ALL_TOURS: TourDef[] = [
         anchor: 'quick:rsvps',
         title: 'Messages and RSVPs',
         meaning: 'message',
-        body: 'These two tiles open their own screens: what people sent through the website, and who is coming to an event.',
+        body: 'These two tiles open the Inbox: what people sent through the website, and who is coming to an event.',
       },
     ],
   },
@@ -547,9 +547,19 @@ export const WELCOME: WelcomeConfig = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-13',
+    title: 'One Inbox, and Contacts',
+    items: [
+      'Messages, prayer requests, RSVPs, forms and team requests now sit together in the Inbox, under Share with the church. Pick New, Mine, Done or All, or one kind.',
+      'Open any item to give it to someone, mark it In progress or Done, leave a private note, or press Reply by email to answer from your own email app.',
+      'Contacts keeps one card per person who has written, signed up or RSVPed: their stage, tags, notes and everything they sent, newest first.',
+      'Everyone you add to the Studio can see contacts and prayer requests. The words of a prayer request still go only to the person who prays over them.',
+    ],
+  },
+  {
+    date: '2026-12-13',
     title: 'A bell for what is new',
     items: [
-      'The bell at the top, beside New, shows a number when something needs a look: a new message, a request, RSVPs, a website update that did not go through, or an account that renews soon.',
+      'The bell at the top, beside New, shows a number when something needs a look: a new message, a team request, RSVPs, a website update that did not go through, or an account that renews soon.',
       'Click the bell to see them listed under Today and Earlier. Click any line to go straight to that screen, or press Mark all read to clear the number.',
       'It checks quietly once a minute while the Studio is open. On a phone the list slides up from the bottom.',
     ],

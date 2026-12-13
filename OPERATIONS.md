@@ -541,7 +541,7 @@ once the organiser has downloaded them (the key is in the RSVPs tool's download 
   `npx wrangler secret put SHARE_PREVIEW_SECRET` (for example the output of
   `node -e "console.log(crypto.randomBytes(32).toString('base64url'))"`). Locally, add it to `.dev.vars`. Rotating
   it stops every link at once. The webhook filter above must include `"previewShare"`.
-- **Messages.** Shows "Forms are not set up yet" until the forms are switched on (see "Forms" below). When they are,
+- **Messages** (now inside the Inbox, see below). Shows "Forms are not set up yet" until the forms are switched on (see "Forms" below). When they are,
   apply `migrations/0003_message_status.sql` with the others: `npx wrangler d1 migrations apply fbc-auburn-contact --remote`.
   Test locally: `npm run build`, uncomment `d1_databases` with any id, then
   `npx wrangler d1 migrations apply fbc-auburn-contact --local -c dist/server/wrangler.json` and `npm run preview`
@@ -551,6 +551,16 @@ once the organiser has downloaded them (the key is in the RSVPs tool's download 
   applied by hand, never by the deploy: `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (it applies only the
   ones not yet applied, so 0006 alone). Until then the tool says "Requests are not set up yet" and nothing breaks. The
   "assign to" list needs the same `SANITY_MEMBERS_TOKEN` as People; without it, to-dos go to "anyone".
+- **Inbox and Contacts** (2026-12-13; `docs/agent/studio-inbox.md`, `docs/agent/studio-contacts.md`). Both need
+  `migrations/0007_contacts.sql` on the same database as the forms. Applied by hand after the PR merges, never by the deploy:
+  `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (applies only 0007). Then link the rows already there, dry first:
+  `node scripts/contacts-backfill.mjs --remote` (prints counts only, writes nothing), then
+  PowerShell: `$env:NCS_PRODUCTION_WRITE='yes'; node scripts/contacts-backfill.mjs --remote --apply; Remove-Item Env:NCS_PRODUCTION_WRITE`.
+  It only adds and links (nothing is deleted) and is safe to run twice. A copy first costs nothing:
+  `npx wrangler d1 export fbc-auburn-contact --remote --output $HOME\fbc-d1-before-0007.sql` (PowerShell; outside the repo).
+  Skipping the backfill is harmless too: the Inbox and Contacts routes link up to 100 unlinked rows per table on every read.
+  Locally: `npm run build`, then `npx wrangler d1 migrations apply fbc-auburn-contact --local -c dist/server/wrangler.json` and
+  `node scripts/contacts-backfill.mjs --apply`. Until 0007 is applied both screens say "This is not switched on for the website yet".
 - **Table views.** Sermons, Downloads and People each have "... as a table" under the normal list. Columns live in
   `src/sanity/tables.config.ts`.
 

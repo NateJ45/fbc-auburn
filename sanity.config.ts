@@ -82,6 +82,7 @@ import { ncsMailTools } from './src/sanity/mail';
 import { ncsPeopleTool } from './src/sanity/people';
 import { auburnSundayBoard } from './src/sanity/sunday';
 import { ncsRequests } from './src/sanity/requests';
+import { auburnInbox } from './src/sanity/inbox';
 import { brandIcons, typeIcon, withBrandPreviews } from './src/sanity/brandIcons';
 import { OWN_NEWSLETTER } from './src/sanity/ownNewsletter';
 
@@ -308,6 +309,10 @@ export default defineConfig({
     // Requests: to-dos on a page and "Ask to publish" for Helpers (src/sanity/requests/,
     // 2026-12-12). Before the kit, so its tool order and staff view place "requests".
     ncsRequests(kitConfig),
+    // The Inbox and Contacts (src/sanity/inbox/, 2026-12-13). AFTER the workflow, mail and
+    // requests plugins (it turns Messages, RSVPs and Requests into doorways into the Inbox) and
+    // BEFORE the kit, so the kit's tool order and staff view place "inbox" and "contacts".
+    auburnInbox(),
     // "Calendar": one month of everything dated (src/sanity/calendar/, 2026-12-12). Before the kit.
     auburnCalendar(),
     // "Church accounts": who holds each service login the website leans on (src/sanity/accounts/, 2026-12-13). Before the kit.

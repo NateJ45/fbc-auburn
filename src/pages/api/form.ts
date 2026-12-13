@@ -21,6 +21,8 @@
 //   5. email the form's recipient (Email binding, else Web3Forms);
 //   6. a prayer request whose email was accepted has its words cleared from
 //      D1, so the recipient's inbox is the only lasting copy.
+//   Between 4 and 5, a non-prayer reply with an email is filed under that
+//   person's contact card (src/lib/studio-contacts.ts, the Studio's Contacts).
 //
 // NO PERSONAL DATA IN SANITY: nothing here ever writes to the dataset.
 //
@@ -64,6 +66,7 @@ import { sanityFetch } from '@/lib/sanity';
 import { site } from '@/data/site';
 import { workerMailer, type MailWorkerEnv } from '@/lib/mail-env';
 import { reportToInbox, type InboxEnv } from '@/lib/site-inbox';
+import { upsertContact } from '@/lib/studio-contacts';
 
 export const prerender = false;
 
@@ -253,6 +256,23 @@ export const POST: APIRoute = async ({ request, locals }) => {
       rowId = (res.meta?.last_row_id as number | undefined) ?? null;
     } catch (err) {
       console.error('[form] could not store submission:', err);
+    }
+  }
+
+  // ---- The Studio's Contacts (2026-12-13) --------------------------------------
+  // A named, non-prayer reply files under its sender's contact card (by email).
+  // A prayer request never links, named or anonymous. Before migration 0007 the
+  // contacts table is missing and this quietly does nothing.
+  if (rowId !== null && e.CONTACT_DB && form.mode !== 'prayer' && value.email) {
+    try {
+      const contactId = await upsertContact(e.CONTACT_DB, { email: value.email, name: value.name });
+      if (contactId) {
+        await e.CONTACT_DB.prepare('UPDATE form_submissions SET contact_id = ? WHERE id = ?')
+          .bind(contactId, rowId)
+          .run();
+      }
+    } catch {
+      // No contacts table yet, or D1 busy: the Studio's linker picks the row up later.
     }
   }
 
