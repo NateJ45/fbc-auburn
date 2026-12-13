@@ -40,6 +40,7 @@ import { useStudioLink } from '../kit/shared';
 import { deskGroups, deskPath } from '../../lib/studio-desk-nav';
 import { studioPathname } from '../desk/focusState';
 import { privateDocId } from '../../lib/private-pages';
+import { SITE_URL_FOR_PREVIEW } from '../urls';
 
 /**
  * The rest of a folder, drawn in the table's header instead of as a column (2026-12-12):
@@ -151,7 +152,8 @@ function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig
               title: doneText(ok.length, def.noun, 'published'),
               description: (
                 <KitToastBody>
-                  {held.length ? `${heldLine} ` : ''}They go on the website at the next update.
+                  {held.length ? `${heldLine} ` : ''}
+                  {ok.length === 1 ? 'It goes' : 'They go'} on the website in a few minutes.
                 </KitToastBody>
               ),
               duration: held.length ? 12000 : 8000,
@@ -254,6 +256,7 @@ function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig
         error={error}
         openId={openId}
         nav={nav}
+        siteUrl={SITE_URL_FOR_PREVIEW}
         bulk={{ canTrash, onPublish, onTrash }}
         onNew={() => {
           if (!def.privateIds) return router.navigateIntent('create', { type });

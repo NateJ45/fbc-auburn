@@ -340,9 +340,11 @@ export function publishHint(
   const l = label.trim().toLowerCase();
   if (l.startsWith('publishing')) return null;
   if (ctx) {
-    if (ctx.hasErrors) return 'Not ready to publish yet';
+    // Nothing waiting comes first: a live page with an old gap in it (a section missing a
+    // field) has nothing to publish, so "Not ready" would be the wrong thing to say.
     if (!ctx.hasDraft)
       return ctx.published ? 'Up to date on the website' : 'Nothing new to publish';
+    if (ctx.hasErrors) return 'Not ready to publish yet';
     // A draft with no error: Sanity is still checking it, or has not caught up with a Publish.
     return 'Checking your changes';
   }
