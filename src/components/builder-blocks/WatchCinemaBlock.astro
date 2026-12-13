@@ -1,0 +1,226 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Watch: the cinema panel (watchCinemaSection, 2026-12-13): the Watch page in "Letters from the
+// porch", group 2 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over": a
+// darker cinema band with this Sunday's sermon, and B's "Live in" countdown). A floating brown panel
+// on the page's one ground (the flow rule's dark passage): the heading and a few words, a live pill
+// that counts down to worship, the Watch live button, then the latest message big, like a screen.
+//
+// NO NEW FEEDS. Everything comes the way the Watch block (src/components/sections/WatchSection.astro)
+// gets it: the stream and the Facebook page from Church facts, worship's start from worshipStart()
+// (the last Sunday gathering), the message from the same first-match order (a sermon from the last
+// eight days, then the YouTube replay through LastSunday, then the newest sermon as "Latest
+// message", then the editor's "no video yet" line), and "Live now" from the live layer
+// (src/lib/live-client.ts: window.__churchLive and the `church:live` event).
+//
+// The countdown: built as a pill saying "Next live: Sunday 11:00 am" (true without script). In the
+// browser it becomes "Live in" over dark tiles, two digits each for days, hours and minutes, on the
+// church's clock, with the Watch live button below; while the live layer says worship is on, the
+// tiles give way to a red-lit "Live now" pill. Screen readers get the sentence ("Live in 2 days, 4
+// hours") instead of the tiles. The maths is in src/lib/porch.ts (minutesUntilWorship,
+// countdownParts, liveCountdownLabel, unit-tested). It ticks every 30 seconds and the timer is
+// cleared before a view-transition swap. With no stream link the countdown and button are left out.
+// Borrowed, not copied (2026-12-13): the countdown as separate dark tiles over the picture, with the
+// buttons below (Details: The Art of Documentary, its hero's flip countdown; no seconds and no flip
+// here, the tiles turn over once a minute); the message's label as a small tag over its title
+// (Mobbin: Webflow's livestream cards); the red-lit Live now capsule (Mobbin: MasterClass's LIVE).
+// When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import LastSunday from '@/components/church/LastSunday.astro';
+import SermonArt from '@/components/collections/SermonArt.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import { churchDataNow } from '@/lib/church-feeds';
+import { clockLabel, monthDay } from '@/lib/church-facts';
+import { watchLabel, worshipStart } from '@/lib/live-service';
+import { sermonHref, watchSermon } from '@/lib/sermons';
+import { fixtureNewestSermon } from '@/lib/collection-queries';
+import type { ProjectedWatchCinemaSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedWatchCinemaSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+  /** 'primary' when this block holds the page's one red button (SectionRenderer decides). */
+  primaryVariant?: 'primary' | 'navy';
+}
+const { block, headingId, opens = false, primaryVariant = 'navy' } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const facts = await getChurchFacts();
+const { liveUrl, facebookUrl } = facts;
+const start = worshipStart(facts);
+const offLabel = start === null ? 'Watch live' : `Next live: Sunday ${clockLabel(start)}`;
+const facebookLine = facebookUrl && facebookUrl !== liveUrl ? facebookUrl : null;
+const { fresh: sermonNow, latest: sermonAny } = watchSermon(
+  block.latestSermon ?? (await fixtureNewestSermon()),
+  churchDataNow(),
+);
+const sermon = sermonNow ?? sermonAny;
+const sermonLabel = sermonNow ? 'Last Sunday' : 'Latest message';
+// On the brown panel the second-strength button is the cream one (navy would vanish into it).
+const buttonClass = primaryVariant === 'primary' ? 'btn-auburn--primary' : 'pw-go--cream';
+---
+
+<section class="porch-cinema" data-builder-block="watchCinemaSection" aria-labelledby={headingId}>
+  <div class="pw-panel">
+    <div class="pw-head">
+      <div class="pw-words">
+        {block.eyebrow && (
+          <p class="porch-eyebrow porch-eyebrow--dark">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="pw-title">
+          {block.heading}
+        </Heading>
+      </div>
+      <div class="pw-side">
+        {block.intro && <p class="pw-lede">{block.intro}</p>}
+        {liveUrl && start !== null && (
+          <div class="pw-count" data-cinema-count data-start={start}>
+            <p class="pw-live" data-cinema-pill>
+              <i aria-hidden="true" />
+              <span data-cinema-label>{offLabel}</span>
+            </p>
+            <div class="pw-tiles" data-cinema-tiles hidden>
+              <p class="pw-tiles__q" aria-hidden="true">
+                Live in
+              </p>
+              <div class="pw-tiles__row" aria-hidden="true">
+                {(
+                  [
+                    ['days', 'Days'],
+                    ['hours', 'Hours'],
+                    ['minutes', 'Minutes'],
+                  ] as const
+                ).map(([unit, name]) => (
+                  <span class="pw-unit">
+                    <span class="pw-unit__digits" data-unit={unit}>
+                      <b>0</b>
+                      <b>0</b>
+                    </span>
+                    <small>{name}</small>
+                  </span>
+                ))}
+              </div>
+              <span class="sr-only" data-cinema-say />
+            </div>
+          </div>
+        )}
+        {liveUrl && (
+          <div class="pw-actions">
+            <a
+              class:list={['btn-auburn', buttonClass, 'press-tactile', 'pw-go']}
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-live-link={liveUrl}
+            >
+              {watchLabel(facts.liveVia)}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        )}
+        {facebookLine && (
+          <p class="pw-fb">
+            News and photos are on{' '}
+            <a href={facebookLine} target="_blank" rel="noopener noreferrer">
+              the church's Facebook page<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
+          </p>
+        )}
+      </div>
+    </div>
+
+    <div class="pw-screen">
+      <LastSunday fallbackOnly={Boolean(sermonNow)}>
+        {sermon ? (
+          <a slot="fallback" class="pw-sermon" href={sermonHref(sermon?.slug)}>
+            <SermonArt
+              sermon={sermon}
+              play
+              width={1200}
+              sizes="(min-width: 75rem) 70rem, 92vw"
+              loading={opens ? 'eager' : 'lazy'}
+            />
+            <span class="pw-sermon__label">
+              {sermonLabel} ·{' '}
+              <time datetime={sermon?.date ?? undefined}>
+                {sermon?.date ? monthDay(sermon.date) : ''}
+              </time>
+            </span>
+            <span class="pw-sermon__title">{sermon?.title}</span>
+          </a>
+        ) : (
+          block.fallback && (
+            <p slot="fallback" class="pw-fallback">
+              {block.fallback}
+            </p>
+          )
+        )}
+      </LastSunday>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { countdownParts, liveCountdownLabel, minutesUntilWorship } from '@/lib/porch';
+  import { weekMinutesIn } from '@/lib/live-service';
+
+  function runCinemas() {
+    const counts = [...document.querySelectorAll<HTMLElement>('[data-cinema-count]')];
+    if (!counts.length) return;
+    const tick = () => {
+      const live = Boolean(window.__churchLive?.live);
+      let week: number | null = null;
+      try {
+        week = weekMinutesIn(new Date());
+      } catch {
+        // No Intl time zone support: keep the built words.
+        return;
+      }
+      for (const count of counts) {
+        const pill = count.querySelector<HTMLElement>('[data-cinema-pill]');
+        const label = count.querySelector<HTMLElement>('[data-cinema-label]');
+        const tiles = count.querySelector<HTMLElement>('[data-cinema-tiles]');
+        const say = count.querySelector<HTMLElement>('[data-cinema-say]');
+        const start = Number(count.dataset.start);
+        const left = minutesUntilWorship(week, Number.isFinite(start) ? start : null);
+        if (!pill || !label || !tiles || left === null) continue;
+        const words = liveCountdownLabel(left, live);
+        const now = words === 'Live now';
+        // Live: the red-lit pill alone. Counting: the tiles, the pill hidden.
+        pill.hidden = !now;
+        pill.classList.toggle('is-live', now);
+        label.textContent = now ? 'Live now' : label.textContent;
+        tiles.hidden = now;
+        if (say) say.textContent = now ? '' : words;
+        if (now) continue;
+        const parts = countdownParts(left);
+        for (const unit of ['days', 'hours', 'minutes'] as const) {
+          const digits = tiles.querySelectorAll<HTMLElement>(`[data-unit="${unit}"] b`);
+          digits.forEach((d, i) => {
+            const next = parts[unit][i] ?? '0';
+            if (d.textContent !== next) d.textContent = next;
+          });
+        }
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+    document.addEventListener('church:live', tick);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.clearInterval(timer);
+        document.removeEventListener('church:live', tick);
+      },
+      { once: true },
+    );
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', runCinemas);
+</script>

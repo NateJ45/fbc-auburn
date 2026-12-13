@@ -1,0 +1,141 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Give: where a gift goes (givingLedgerSection, 2026-12-13): the Give page in "Letters from the
+// porch", group 2 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over":
+// "Where a gift goes" as a handwritten ledger). On the left the heading, a few words and a verse;
+// on the right a paper ledger card: a title over a double rule, then ruled lines, each a place a
+// gift goes with a dotted leader running out to a small brick tick where a ledger would keep the
+// amount, and a line at the foot.
+//
+// WORDS ONLY. There are no amounts or percentages anywhere in this block: the church has published
+// no figures, so the tick stands where a number would, and nothing is ever invented to fill it.
+//
+// Borrowed from a Mobbin reference (2026-12-13), not copied: Unfair's receipt card (label rows over
+// hairlines, a heavier rule before the closing line) gives the ledger its rhythm; the tick sits in
+// the column where the receipt keeps its figure.
+//
+// Ink-in: with script, the lines wait unwritten until the card scrolls into view, then ink in one
+// after another (a CSS transition with a per-line delay). Without script, or with reduced motion,
+// every line is simply there.
+//
+// Read line by line (borrowed, not copied, from Details: Native's services list, where the row in
+// hand sharpens to dark words under a thin accent rule while the others sit back): once inked, the
+// line nearest the middle of the screen is the one in hand, its words full ink under a thin brick
+// rule drawn across its top, while the others step back to the muted brown. The muted lines stay
+// readable (#80695C is 5:1 on the paper), so nothing is ever hidden; without script all are ink.
+// When this block opens the page it draws the page's h1, and the
+// ledger's title drops to h2. The ways to give (givingSection) stay their own block below it.
+// Logic: src/lib/porch.ts (ledgerRows). Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import { ledgerRows } from '@/lib/porch';
+import type { ProjectedGivingLedgerSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedGivingLedgerSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const CardHeading = opens ? 'h2' : 'h3';
+const rows = ledgerRows(block.rows);
+const ledgerTitle = block.ledgerTitle?.trim() || 'Where a gift goes';
+---
+
+<section
+  class="porch-ledger"
+  data-builder-block="givingLedgerSection"
+  data-ledger
+  aria-labelledby={headingId}
+>
+  <div class="pl-in">
+    <div class="pl-say">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="pl-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="pl-lede">{block.intro}</p>}
+      {block.verse && (
+        <blockquote class="pl-verse">
+          <p>{block.verse}</p>
+          {block.verseRef && <cite>{block.verseRef}</cite>}
+        </blockquote>
+      )}
+    </div>
+
+    {rows.length > 0 && (
+      <div class="pl-card" data-ledger-card>
+        <CardHeading class="pl-card__title">{ledgerTitle}</CardHeading>
+        <ol class="pl-rows" role="list">
+          {rows.map((r, i) => (
+            <li class="pl-row" style={`--i: ${i}`} data-ledger-row>
+              <span class="pl-row__line">
+                <span class="pl-row__title">{r.title}</span>
+                <span class="pl-row__dots" aria-hidden="true" />
+                <svg class="pl-row__tick" viewBox="0 0 20 16" aria-hidden="true">
+                  <path d="M2 8.5l5 5L18 2.5" />
+                </svg>
+              </span>
+              {r.note && <span class="pl-row__note">{r.note}</span>}
+            </li>
+          ))}
+        </ol>
+        {block.footnote && <p class="pl-foot">{block.footnote}</p>}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  function runLedgers() {
+    // Hold the lines back, then ink them in once the card is in view (at once when it already is);
+    // then follow the line in hand. Reduced motion skips the ink-in (the lines are simply there)
+    // but keeps the line in hand, which is a change of colour, not a movement.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const root of document.querySelectorAll<HTMLElement>('[data-ledger]')) {
+      const card = root.querySelector<HTMLElement>('[data-ledger-card]');
+      const rows = [...root.querySelectorAll<HTMLElement>('[data-ledger-row]')];
+      if (!card || !rows.length || !('IntersectionObserver' in window)) continue;
+      if (root.dataset.ledgerReady) continue;
+      root.dataset.ledgerReady = '1';
+      const read = () => {
+        root.classList.add('is-reading');
+        const hand = (row: HTMLElement) =>
+          rows.forEach((r) => r.classList.toggle('is-now', r === row));
+        hand(rows[0]);
+        const rowsIo = new IntersectionObserver(
+          (entries) => entries.forEach((e) => e.isIntersecting && hand(e.target as HTMLElement)),
+          { rootMargin: '-42% 0px -42% 0px' },
+        );
+        rows.forEach((r) => rowsIo.observe(r));
+        document.addEventListener('astro:before-swap', () => rowsIo.disconnect(), { once: true });
+      };
+      if (still) {
+        read();
+        continue;
+      }
+      root.classList.add('is-live');
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          root.classList.add('is-inked');
+          io.disconnect();
+          // The line in hand starts once the last line has finished inking.
+          window.setTimeout(read, rows.length * 220 + 500);
+        },
+        { rootMargin: '0px 0px -15% 0px' },
+      );
+      io.observe(card);
+      document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+    }
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', runLedgers);
+</script>

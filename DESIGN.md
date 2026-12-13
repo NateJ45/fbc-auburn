@@ -253,6 +253,21 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     bricks) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a
     phone. Each stop lights as it reaches the middle of the screen while a small brown clock pinned to
     the bottom of the screen turns to its time.
+  - **Giving ledger** (Give): the why on the left (heading, a short word, a verse) and a paper ledger
+    card on the right, a second sheet tucked behind it, a red margin rule and a double rule under its
+    title: rows of where a gift goes with dotted leaders and a small brick tick, never an amount. The
+    rows ink in one after another as the card comes into view, then the line nearest the middle of the
+    screen is the one in hand (full ink under a thin brick rule) while the others sit back in a muted
+    brown that still reads. The ways to give stay their own block under it.
+  - **Watch cinema** (Watch): one floating brown panel, the heading and a short word over "Live in" and
+    dark tiles counting down (days, hours, minutes) on the church's clock, the Watch live button below,
+    and the latest message big underneath (or the live player while worship is on). Live, the tiles give
+    way to a red-lit "Live now" pill. Without script a "Next live: Sunday 11:00 am" pill stands in.
+  - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
+    down the left on a dotted gold trail, from 64rem each step is a row over hairlines (the stone, its
+    boxed number and title, then its words), every other stone stepping across so the trail winds. A
+    chip lights its step ("Start here"), scrolls to it and sets the rest back; without script every step
+    is lit and the chips are hidden.
     The rest of the inner pages follow in groups (the README's "What carries over" table).
 - **Big times:** the Sunday times close every page; Ministries shows Wednesday night the same way.
 - **Gable tops** on standalone photos.

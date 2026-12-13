@@ -1,0 +1,171 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Next steps: a path of stones (stonePathSection, 2026-12-13): the Next steps page in "Letters from
+// the porch", group 2 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over":
+// a stepping-stone path, one stone per step, and B's "Where are you?" picker). Each step is a stone
+// (its stone icon, src/lib/stone-icons.ts, standing on one of the mark's gold stepping stones), its
+// title, a few sentences and a link. On a phone the stones run down the left with a trail of small
+// stones between them; from 64rem each step is a row, the stone, then its number and title, then its
+// words, the stones stepping from side to side down the trail so the path winds.
+//
+// "Where are you?": one chip per stone that has a `whereLabel` ("I have trusted Jesus" lights Be
+// baptized). Tapping a chip lights that stone (a "Start here" tag, aria-current="step"), dims the
+// rest, scrolls it gently into view and presses the chip (aria-pressed); tapping it again clears.
+// Without script the chooser stays hidden and every stone is lit. The path ends on the closing line.
+// Borrowed, not copied (2026-12-13): numbered two-column rows where the step in hand is sharp and
+// the rest sit back (Details: Ruul's How it works; here the chooser, not the scroll, decides which
+// step is in hand, and the faded rows keep a readable brown, never a ghost); each number in a small
+// box (Mobbin: Runway's 01 Kickoff tags); stones stepping side to side down a trail (Mobbin:
+// ClickUp's step path).
+// When this block opens the page it draws the page's h1 and the stones' titles are h2.
+// Logic: src/lib/porch.ts (pathStones). Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import { stoneIconSrc, stoneSrcs } from '@/components/motion/stones';
+import { pathStones } from '@/lib/porch';
+import { withTrailingSlash } from '@/lib/href';
+import type { ProjectedStonePathSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedStonePathSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const StoneHeading = opens ? 'h2' : 'h3';
+const stones = pathStones(block.stones);
+const icons = await Promise.all(stones.map((s) => stoneIconSrc(s.stone.icon)));
+const steps = await stoneSrcs();
+const chips = stones.filter((s) => s.where);
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const idOf = (key: string) => `${headingId}-${key}`;
+---
+
+{stones.length > 0 && (
+  <section
+    class="porch-path"
+    data-builder-block="stonePathSection"
+    data-path
+    aria-labelledby={headingId}
+  >
+    <div class="pt-in">
+      <header class="pt-head">
+        {block.eyebrow && (
+          <p class="porch-eyebrow">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="pt-title">
+          {block.heading}
+        </Heading>
+        {block.intro && <p class="pt-lede">{block.intro}</p>}
+      </header>
+
+      {chips.length > 0 && (
+        <div class="pt-choose" data-path-chooser hidden>
+          <p class="pt-choose__q" id={`${headingId}-where`}>
+            {block.chooserLabel?.trim() || 'Where are you?'}
+          </p>
+          <div class="pt-chips" role="group" aria-labelledby={`${headingId}-where`}>
+            {chips.map((c) => (
+              <button
+                type="button"
+                class="pt-chip"
+                aria-pressed="false"
+                aria-controls={idOf(c.key)}
+                data-path-chip={c.key}
+              >
+                {c.where}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <ol class="pt-path" role="list" style={`--n: ${stones.length}`}>
+        {stones.map((s, i) => (
+          <li class="pt-stone" id={idOf(s.key)} data-path-stone={s.key} style={`--i: ${i}`}>
+            <span class="pt-mark" aria-hidden="true">
+              <img class="pt-step" src={steps[i % 3]} alt="" width="120" height="49" />
+              {icons[i] && (
+                <img class="pt-icon" src={icons[i]} alt="" width="84" height="84" loading="lazy" />
+              )}
+            </span>
+            <div class="pt-lead">
+              <span class="pt-here" data-path-here hidden>
+                Start here
+              </span>
+              <p class="pt-n" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <StoneHeading class="pt-stone__title">{s.stone.title}</StoneHeading>
+            </div>
+            <div class="pt-more">
+              {s.stone.body && <p class="pt-body">{s.stone.body}</p>}
+              {s.link && (
+                <a
+                  class="pt-go"
+                  href={isExternal(s.link.href) ? s.link.href : withTrailingSlash(s.link.href)}
+                  target={isExternal(s.link.href) ? '_blank' : undefined}
+                  rel={isExternal(s.link.href) ? 'noopener noreferrer' : undefined}
+                >
+                  {s.link.label}
+                  {isExternal(s.link.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {block.endHeading && (
+        <p class="pt-end">
+          <img src={steps[stones.length % 3]} alt="" width="72" height="29" aria-hidden="true" />
+          {block.endHeading}
+        </p>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  function runPaths() {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const root of document.querySelectorAll<HTMLElement>('[data-path]')) {
+      const chooser = root.querySelector<HTMLElement>('[data-path-chooser]');
+      if (!chooser || root.dataset.pathReady) continue;
+      root.dataset.pathReady = '1';
+      chooser.hidden = false;
+      const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-path-chip]')];
+      const stones = [...root.querySelectorAll<HTMLElement>('[data-path-stone]')];
+      const choose = (key: string | null) => {
+        root.classList.toggle('is-choosing', key !== null);
+        for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.pathChip === key));
+        for (const s of stones) {
+          const lit = s.dataset.pathStone === key;
+          s.classList.toggle('is-lit', lit);
+          if (lit) s.setAttribute('aria-current', 'step');
+          else s.removeAttribute('aria-current');
+          const here = s.querySelector<HTMLElement>('[data-path-here]');
+          if (here) here.hidden = !lit;
+          if (lit) {
+            s.scrollIntoView({
+              behavior: still ? 'auto' : 'smooth',
+              block: window.innerWidth < 1024 ? 'center' : 'nearest',
+            });
+          }
+        }
+      };
+      for (const c of chips) {
+        c.addEventListener('click', () =>
+          choose(c.getAttribute('aria-pressed') === 'true' ? null : (c.dataset.pathChip ?? null)),
+        );
+      }
+    }
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', runPaths);
+</script>

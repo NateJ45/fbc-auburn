@@ -28,7 +28,10 @@ bands fade in and out, dark bands float as rounded panels, no footer sill, the p
 stone path behind every inner page). **Done 2026-12-13: Prayer, Contact and Plan your visit** as three
 page-opening blocks (Prayer note, Contact porch, Sunday spine; DESIGN.md "Letters from the porch",
 `docs/agent/changelog.md`), and the faint "Prefer email? / Or call / Or text" rows under the Contact
-form are fixed. **Next, waiting on Nathan's go-ahead:** the other pages in groups (Give, Watch,
+form are fixed. **Built 2026-12-13 (branch `claude/porch-group-2`, not yet merged or applied): Give,
+Watch and Next steps** as Giving ledger, Watch cinema and Stone path; `scripts/content/porch-pages.mjs`
+now also moves those three pages (and Prayer's verse to the LSB wording), run it dry before any write.
+**Next, waiting on Nathan's go-ahead:** the other pages in groups (Give, Watch,
 Leadership, Events, Next steps, Pastoral care, Bulletin), each with its A-style device from the
 README's "What carries over" table. Known gaps on the three: the Contact portrait shows the Photo
 needed box until Pastor Jacob's photo is on his person card; the Sunday spine's door, coffee and kids

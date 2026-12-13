@@ -300,6 +300,19 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   contactPorchSection: { eyebrow: 40, heading: 60, intro: 200, answerLine: 80 },
   sundaySpineSection: { eyebrow: 40, heading: 60, intro: 200 },
   spineStop: { title: 60, body: 240 },
+  givingLedgerSection: {
+    eyebrow: 40,
+    heading: 60,
+    intro: 240,
+    verse: 200,
+    verseRef: 40,
+    ledgerTitle: 40,
+    footnote: 240,
+  },
+  ledgerRow: { title: 60, note: 160 },
+  watchCinemaSection: { eyebrow: 40, heading: 60, intro: 200, fallback: 160 },
+  stonePathSection: { eyebrow: 40, heading: 60, intro: 240, chooserLabel: 60, endHeading: 60 },
+  pathStone: { title: 60, body: 600, whereLabel: 60 },
   // scaffold:end
 };
 const COUNT: Record<string, [string, number, number]> = {
@@ -321,6 +334,8 @@ const COUNT: Record<string, [string, number, number]> = {
   plannerSection: ['rows', 1, 12], // scaffold: planner
   prayerNoteSection: ['steps', 0, 5], // scaffold: porch-pages
   sundaySpineSection: ['stops', 2, 8], // scaffold: porch-pages
+  givingLedgerSection: ['rows', 2, 7], // scaffold: porch-pages
+  stonePathSection: ['stones', 2, 7], // scaffold: porch-pages
 };
 const REQUIRED: Record<string, string[]> = {
   heroSection: ['headline'],
@@ -367,7 +382,10 @@ function checkLimits(id: string, value: unknown) {
       if (o[field] === undefined) continue;
       assert.ok(TIMES.has(String(o[field])), `${id}: ${type}.${field} "${String(o[field])}"`);
     }
-    if ((type === 'iconCard' || type === 'railStep') && o.icon !== undefined) {
+    if (
+      (type === 'iconCard' || type === 'railStep' || type === 'pathStone') &&
+      o.icon !== undefined
+    ) {
       assert.ok(ICONS.has(String(o.icon)), `${id}: ${String(o.icon)} is not a stone icon`);
     }
   }

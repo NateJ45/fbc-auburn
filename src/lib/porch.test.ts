@@ -6,7 +6,12 @@ import assert from 'node:assert/strict';
 import {
   clockHands,
   clockMinutes,
+  countdownParts,
   findService,
+  ledgerRows,
+  liveCountdownLabel,
+  minutesUntilWorship,
+  pathStones,
   porchDoors,
   prayerSteps,
   spineStops,
@@ -151,5 +156,93 @@ describe('porchDoors', () => {
       [['write', 'mailto:office@example.org', 'office@example.org']],
     );
     assert.deepEqual(porchDoors({ phone: null, pastorPhone: null, email: null }, null), []);
+  });
+});
+
+describe('ledgerRows', () => {
+  it('keeps titled rows, in order, with stega stripped', () => {
+    const rows = ledgerRows([
+      { _key: 'a', title: 'Missions beyond Auburn', note: 'Through the Cooperative Program.' },
+      { _key: 'b', title: '  ' },
+      { title: 'Counted by two people' },
+    ]);
+    assert.deepEqual(rows, [
+      { key: 'a', title: 'Missions beyond Auburn', note: 'Through the Cooperative Program.' },
+      { key: 'row1', title: 'Counted by two people', note: '' },
+    ]);
+    assert.deepEqual(ledgerRows(null), []);
+  });
+});
+
+describe('minutesUntilWorship', () => {
+  // Worship at 11:00 on Sunday is week minute 660.
+  it('counts forward to this Sunday', () => {
+    assert.equal(minutesUntilWorship(0, 660), 660); // Sunday midnight
+    assert.equal(minutesUntilWorship(640, 660), 20); // Sunday 10:40
+    assert.equal(minutesUntilWorship(660, 660), 0); // the minute it starts
+  });
+  it('wraps the week once worship has started', () => {
+    assert.equal(minutesUntilWorship(661, 660), 10079);
+    // Friday 7:00 pm: 5 days 19 hours in, so 1 day 16 hours to go.
+    assert.equal(minutesUntilWorship(5 * 1440 + 19 * 60, 660), 1440 + 16 * 60);
+  });
+  it('has nothing to count to without a Sunday gathering', () => {
+    assert.equal(minutesUntilWorship(100, null), null);
+    assert.equal(minutesUntilWorship(Number.NaN, 660), null);
+  });
+});
+
+describe('liveCountdownLabel', () => {
+  it('words the two largest units', () => {
+    assert.equal(liveCountdownLabel(2 * 1440 + 4 * 60 + 13), 'Live in 2 days, 4 hours');
+    assert.equal(liveCountdownLabel(3 * 60 + 20), 'Live in 3 hours, 20 minutes');
+    assert.equal(liveCountdownLabel(12), 'Live in 12 minutes');
+  });
+  it('drops a zero second unit and says one, not ones', () => {
+    assert.equal(liveCountdownLabel(1440 + 30), 'Live in 1 day');
+    assert.equal(liveCountdownLabel(60), 'Live in 1 hour');
+    assert.equal(liveCountdownLabel(61), 'Live in 1 hour, 1 minute');
+    assert.equal(liveCountdownLabel(1), 'Live in 1 minute');
+  });
+  it('says Live now while live or at the start, and Watch live with no time', () => {
+    assert.equal(liveCountdownLabel(0), 'Live now');
+    assert.equal(liveCountdownLabel(9000, true), 'Live now');
+    assert.equal(liveCountdownLabel(null), 'Watch live');
+  });
+});
+
+describe('pathStones', () => {
+  it('gives a chip only to stones with a where line, and a link only with words and address', () => {
+    const stones = pathStones([
+      {
+        _key: 'know',
+        title: 'Know Jesus',
+        whereLabel: 'I am still asking questions',
+        linkLabel: 'Read the good news',
+        linkHref: '/what-we-believe/#the-gospel',
+      },
+      { _key: 'member', title: 'Become a member', linkLabel: 'Ask' },
+      { _key: 'blank', title: '' },
+    ]);
+    assert.equal(stones.length, 2);
+    assert.equal(stones[0].where, 'I am still asking questions');
+    assert.deepEqual(stones[0].link, {
+      label: 'Read the good news',
+      href: '/what-we-believe/#the-gospel',
+    });
+    assert.equal(stones[1].where, '');
+    assert.equal(stones[1].link, null);
+  });
+});
+
+describe('countdownParts', () => {
+  it('splits minutes into two-digit days, hours and minutes', () => {
+    assert.deepEqual(countdownParts(2 * 1440 + 2 * 60 + 5), {
+      days: '02',
+      hours: '02',
+      minutes: '05',
+    });
+    assert.deepEqual(countdownParts(0), { days: '00', hours: '00', minutes: '00' });
+    assert.deepEqual(countdownParts(10079), { days: '06', hours: '23', minutes: '59' });
   });
 });
