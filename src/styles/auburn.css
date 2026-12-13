@@ -2166,6 +2166,80 @@ html.motion .sill.is-laid .sill-brick {
   text-underline-offset: 3px;
 }
 
+/* ---- The phone footer, shorter (Nathan, 2026-12-13) --------------------------------------------
+   About at 375 was 1,490px, nearly two screens. Each cut keeps every link and every tap target at
+   36px or more: the name row keeps Give beside the name, the link rows go to 36px, the close drops
+   the church's number (Contact, just above it, has it), the Wednesday line is body size, and the
+   bottom bar drops the one-line description (the About page says it). */
+@media (max-width: 767px) {
+  .site-footer__links > nav ul a {
+    min-height: 36px !important;
+  }
+  .sf-close {
+    padding-block: 20px 16px;
+  }
+  .sf-close__week {
+    margin-top: 8px;
+    font-size: var(--fs-body);
+  }
+  .sf-close__links a[href^='tel:'] {
+    display: none;
+  }
+  .sf-bottom__about {
+    display: none !important;
+  }
+  .sf-bottom__inner {
+    padding-block: 8px;
+  }
+  .sf-close__times dd {
+    font-size: var(--fs-body);
+  }
+  /* Contact: the pastor's line sits over the number and Text, which share one row. */
+  .sf-touch__phone > .block {
+    flex-basis: 100%;
+  }
+  /* Watch live (and Facebook) and the social icons share one row. */
+  .sf-touch {
+    flex-flow: row wrap !important;
+    align-items: center;
+    column-gap: 16px;
+  }
+  .sf-touch > p:first-child {
+    flex-basis: 100%;
+  }
+  /* The rows join the Contact flow (a later phone rule makes them a flex row of their own). */
+  .sf-touch .sf-touch__rows {
+    display: contents;
+  }
+  .sf-touch__rows > p {
+    margin: 0;
+  }
+  .sf-touch__rows > p:has(> .block) {
+    flex-basis: 100%;
+  }
+  .sf-touch__social {
+    margin-top: 0 !important;
+  }
+}
+/* Phones from 360px: a smaller mark and name so Give stays on the name row instead of a line of its
+   own (it wrapped under 400px). Under 360px it still wraps. */
+@media (min-width: 22.5rem) and (max-width: 24.99rem) {
+  .sf-invite__brand:has(.sf-invite__name--led) {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .sf-invite__brand:has(.sf-invite__name--led) .sf-invite__mark {
+    width: 40px;
+  }
+  .sf-invite__brand .sf-invite__name--led {
+    font-size: 28px;
+  }
+  .sf-invite__brand:has(.sf-invite__name--led) .sf-invite__give {
+    margin-left: auto;
+    padding-inline: 0.75rem;
+  }
+}
+
 /* ---- Menu panels (content-led design, 2026-12-12) ----------------------------------------------
    A group in the desktop nav opens a full-width brown sheet under the bar: its name and line, the
    links with a few words each, and one featured card with a gable-topped photo. The panel is in
