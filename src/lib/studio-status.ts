@@ -2,7 +2,8 @@
 // Where a document stands, in one status language for the whole Studio (FBC Auburn, 2026-12-12).
 // The pill that draws it is src/sanity/ui/status.tsx.
 
-export type DocState = 'live' | 'changes' | 'draft' | 'scheduled' | 'ended';
+export type DocState =
+  'live' | 'changes' | 'draft' | 'scheduled' | 'ended' | 'archived' | 'archivedPending';
 
 export const STATE_LABELS: Record<DocState, string> = {
   live: 'Live',
@@ -10,6 +11,8 @@ export const STATE_LABELS: Record<DocState, string> = {
   draft: 'Draft',
   scheduled: 'Scheduled',
   ended: 'Ended',
+  archived: 'Archived',
+  archivedPending: 'Archived, not published yet',
 };
 
 /** What each state means, for the pill's hover hint. */
@@ -19,6 +22,8 @@ export const STATE_HINTS: Record<DocState, string> = {
   draft: 'Not on the website yet',
   scheduled: 'Goes live by itself at the time set',
   ended: 'Past its end date',
+  archived: 'Taken off the website and kept here',
+  archivedPending: 'Archived, but still on the website until you publish',
 };
 
 /**
@@ -30,9 +35,13 @@ export function docStatus(input: {
   draft: boolean;
   publishAt?: string | null;
   endsAt?: string | null;
+  /** The page is archived (pageActions.tsx sets the flag on the draft and the published copy). */
+  archived?: boolean;
   now?: number;
 }): DocState {
   const now = input.now ?? Date.now();
+  // Archiving is a change to the website like any other: until it is published it is pending.
+  if (input.archived) return input.draft ? 'archivedPending' : 'archived';
   if (input.publishAt && Date.parse(input.publishAt) > now && input.draft) return 'scheduled';
   if (input.published && input.endsAt && Date.parse(input.endsAt) < now) return 'ended';
   if (input.published && input.draft) return 'changes';

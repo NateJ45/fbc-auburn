@@ -26,6 +26,7 @@ import type { ReactNode } from 'react';
 import {
   GIVE_UP_MS,
   POLL_MS,
+  publishMoment,
   applyPoll,
   shouldPoll,
   startWatch,
@@ -139,7 +140,12 @@ function onVisibility() {
  * public address (null for something with no page of its own, which then has no
  * "View it").
  */
-export function reportPublish(toastPush: PushToast, url: string | null) {
+export function reportPublish(
+  toastPush: PushToast,
+  url: string | null,
+  /** The published copy's own _updatedAt (server time), so a slow or fast computer clock cannot mislead the check. */
+  publishedAt?: string | null,
+) {
   push = toastPush;
   viewUrl = url; // the newest publish's page; null means no link
   if (!listening && typeof document !== 'undefined') {
@@ -148,7 +154,7 @@ export function reportPublish(toastPush: PushToast, url: string | null) {
   }
   // Home and the navbar line re-check soon after a Publish (kit PUBLISHED_EVENT).
   window.dispatchEvent(new Event(PUBLISHED_EVENT));
-  const now = Date.now();
+  const now = publishMoment(publishedAt, Date.now());
   state = startWatch(state, now);
   draw();
   // The build that is live right now: the new one must be later than it.

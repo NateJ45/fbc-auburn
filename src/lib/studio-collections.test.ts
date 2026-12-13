@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   COLLECTIONS,
+  LISTS,
+  defFor,
   emptyCopy,
   collectionQuery,
   dayText,
@@ -211,4 +213,19 @@ test('empty copy: a bare list offers create, a filtered tab is calm with no butt
       assert.ok(c.title && !c.title.includes('\u2014'));
     }
   }
+});
+
+test('every smaller list has a def, a query and words, and Bulletins filters Downloads (E10)', () => {
+  for (const [key, def] of Object.entries(LISTS)) {
+    assert.ok(def.emptyLead.length > 10, key);
+    assert.ok(def.newLabel.length > 3, key);
+    const q = collectionQuery(def);
+    for (const k of ['"title"', '"extra"', 'versions.**']) assert.ok(q.includes(k), key);
+  }
+  assert.equal(LISTS.bulletin.type, 'download');
+  assert.ok(collectionQuery(LISTS.bulletin).includes('category == "bulletin"'));
+  assert.ok(!collectionQuery(LISTS.download).includes('bulletin'));
+  assert.equal(defFor('sermon'), COLLECTIONS.sermon);
+  assert.equal(defFor('person'), LISTS.person);
+  assert.equal(LISTS.privatePage.privateIds, true);
 });

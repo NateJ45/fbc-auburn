@@ -93,6 +93,22 @@ export const MAX_FAILURES = 2;
  */
 export const TYPICAL_MINUTES = 2;
 
+/**
+ * A build must be stamped at least this long after the publish to count as ours. The site
+ * stamps /build-info.json LATE in a build (src/pages/build-info.json.ts, a PORTABLE file), and
+ * a deploy runs about two minutes, so a stamp within this gap of a publish comes from a build
+ * that was already running when the publish happened: it does not hold that publish. This is
+ * what made a second publish, a minute after the first, read "Live" when the first one's
+ * build landed (E12). The cost, a very fast build reading Live one poll later, is harmless.
+ */
+export const BUILD_STAMP_GAP_MS = 45_000;
+
+/** The moment of a publish: the server's own timestamp when it is readable, else this computer's clock. */
+export function publishMoment(serverTime: string | null | undefined, now: number): number {
+  const t = serverTime ? Date.parse(serverTime) : NaN;
+  return Number.isNaN(t) ? now : t;
+}
+
 export type WatchState =
   | { phase: 'idle' }
   | {
@@ -117,8 +133,8 @@ export function startWatch(
 }
 
 /**
- * Is this build newer than the publish? It must be later than the publish time
- * AND later than the build that was live when the publish happened. The second
+ * Is this build newer than the publish? It must be stamped BUILD_STAMP_GAP_MS after the
+ * publish time AND later than the build that was live when the publish happened. The second
  * check is what keeps a Studio computer whose clock runs a little slow from
  * calling the old build "new".
  */
@@ -130,7 +146,7 @@ export function isNewerBuild(
   if (!builtAt) return false;
   const built = new Date(builtAt).getTime();
   if (Number.isNaN(built)) return false;
-  if (built <= since) return false;
+  if (built < since + BUILD_STAMP_GAP_MS) return false;
   if (baseline) {
     const base = new Date(baseline).getTime();
     if (!Number.isNaN(base) && built <= base) return false;
@@ -256,3 +272,21 @@ export function planUndoUnpublish(
 
 /** How long the Undo toast stays up. */
 export const UNDO_MS = 8000;
+
+// -----------------------------------------------------------------------------
+// The top Publish button when it cannot be pressed (E2)
+// -----------------------------------------------------------------------------
+
+/**
+ * The short reason shown beside a Publish button that cannot be pressed, from the
+ * words on Sanity's own footer button. "Published" means there is nothing new;
+ * "Publishing..." needs no reason (the label says it); anything else is a wait or
+ * something to fix first.
+ */
+export function publishHint(label: string, disabled: boolean): string | null {
+  if (!disabled) return null;
+  const l = label.trim().toLowerCase();
+  if (l.startsWith('publishing')) return null;
+  if (l === 'published') return 'Nothing new to publish';
+  return 'Not ready to publish yet';
+}

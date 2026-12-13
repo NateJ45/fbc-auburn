@@ -78,7 +78,7 @@ export const resolve: PresentationPluginOptions['resolve'] = {
       select: { title: 'title', slug: 'slug.current' },
       resolve: (doc) => {
         const slug = doc?.slug;
-        if (!slug) return { locations: [], message: 'Give this page a slug to preview it.' };
+        if (!slug) return { locations: [], message: 'Give this page a web address to preview it.' };
         return { locations: [{ title: doc?.title ?? slug, href: previewHref(slug) }] };
       },
     }),

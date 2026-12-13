@@ -71,7 +71,7 @@ function memoWrapper(make: (action: DocumentActionComponent) => DocumentActionCo
 // The toast with an Undo button
 // -----------------------------------------------------------------------------
 
-function UndoBody({
+export function UndoBody({
   text,
   label,
   onUndo,
@@ -167,7 +167,11 @@ export const withPublishStatus: Wrapper = memoWrapper((publishAction) => {
       if (!draftRev && publishedRev && publishedRev !== armed.current) {
         armed.current = null;
         if (showsOnSite(props.type)) {
-          reportPublish(toast.push, addressFor(props.type, props.published));
+          reportPublish(
+            toast.push,
+            addressFor(props.type, props.published),
+            props.published?._updatedAt,
+          );
         }
       }
     }, [draftRev, publishedRev, toast, props.type, props.published]);

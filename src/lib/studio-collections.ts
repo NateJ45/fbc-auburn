@@ -19,12 +19,34 @@ import { docStatus, type DocState } from './studio-status.ts';
 import { agoWords } from './studio-requests.ts';
 
 export type CollectionType = 'sermon' | 'journalEntry' | 'page' | 'event' | 'announcement';
+/**
+ * The smaller lists (staff, downloads, series, redirects...) drawn by the same table, so they open
+ * the same way as the main ones (2026-12-12, E10). Each key is a table; `type` inside the def is the
+ * document type (two keys can share one, like Downloads and Bulletins).
+ */
+export type ListType =
+  | 'person'
+  | 'personGroup'
+  | 'download'
+  | 'bulletin'
+  | 'sermonSeries'
+  | 'redirect'
+  | 'shortLink'
+  | 'faqItem'
+  | 'faqCategory'
+  | 'popup'
+  | 'journalCategory'
+  | 'sectionPreset'
+  | 'privatePage'
+  | 'form'
+  | 'newsletter';
 export type SortKey = 'title' | 'date' | 'updated';
 export type SortDir = 'asc' | 'desc';
 export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled' | 'coming' | 'past';
 
 export interface CollectionDef {
-  type: CollectionType;
+  /** The document type (a CollectionType, or the type a ListType shows). */
+  type: string;
   /** The heading ("Sermons"). */
   title: string;
   /** What the "+" button adds: "New sermon". */
@@ -55,6 +77,10 @@ export interface CollectionDef {
   groq: { title: string; date: string; dateEnd: string; extra: string; thumb: string };
   /** What `ended` means for the status pill (a notice past its end date). */
   endsAtField: string | null;
+  /** An extra GROQ condition, for a table that shows part of a type (Bulletins are downloads). */
+  filter?: string;
+  /** Private pages: every id is under the privatePage. path (src/lib/private-pages.ts). */
+  privateIds?: boolean;
 }
 
 const NO = 'null';
@@ -189,9 +215,228 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
   },
 };
 
+/** The tabs the smaller lists show: they have no schedule. */
+const LIST_TABS: TabKey[] = ['all', 'live', 'drafts'];
+
+/** The shared shape of a smaller list; each entry only says what is different. */
+function listDef(
+  type: string,
+  o: Partial<CollectionDef> &
+    Pick<CollectionDef, 'title' | 'noun' | 'newLabel' | 'explain' | 'emptyLead'>,
+  groq: Partial<CollectionDef['groq']> = {},
+): CollectionDef {
+  return {
+    type,
+    addressPrefix: null,
+    dateLabel: null,
+    extraLabel: null,
+    showTime: false,
+    dateIsRange: false,
+    hasThumb: false,
+    defaultSort: { key: 'title', dir: 'asc' },
+    tabs: LIST_TABS,
+    groq: { title: 'title', date: NO, dateEnd: NO, extra: NO, thumb: NO, ...groq },
+    endsAtField: null,
+    ...o,
+  };
+}
+
+/**
+ * Every smaller list as a table (E10). Words are the ones the old lists and the folder's
+ * "Start here" page used; every column is optional, so a list with one real column shows one.
+ */
+export const LISTS: Record<ListType, CollectionDef> = {
+  person: listDef(
+    'person',
+    {
+      title: 'Staff and leaders',
+      noun: 'people',
+      newLabel: 'Add a person',
+      explain:
+        'The pastor, staff, deacons and missionaries the website names, each with a photo and a line about them.',
+      emptyLead: 'The people the website names live here.',
+      extraLabel: 'Role',
+    },
+    { title: 'name', extra: 'coalesce(role, group->title)' },
+  ),
+  personGroup: listDef(
+    'personGroup',
+    {
+      title: 'Groups',
+      noun: 'groups',
+      newLabel: 'New group',
+      explain: 'The headings people are listed under, like "Staff", "Deacons" or "Missionaries".',
+      emptyLead: 'The headings people are listed under live here.',
+      extraLabel: 'Position',
+    },
+    { extra: 'select(defined(order) => "Position " + string(order), null)' },
+  ),
+  download: listDef(
+    'download',
+    {
+      title: 'All downloads',
+      noun: 'downloads',
+      newLabel: 'Upload a download',
+      explain:
+        'Files people can open from the website: the weekly bulletin, a newsletter, a form to print.',
+      emptyLead: 'Files people can open from the website live here.',
+      dateLabel: 'Date',
+      extraLabel: 'Kind',
+      defaultSort: { key: 'date', dir: 'desc' },
+    },
+    { date: 'date', extra: 'category' },
+  ),
+  bulletin: listDef(
+    'download',
+    {
+      title: 'Bulletins',
+      noun: 'bulletins',
+      newLabel: 'Upload a bulletin',
+      explain: 'The weekly bulletin, newest first, as people open it from the website.',
+      emptyLead: 'The weekly bulletins live here.',
+      dateLabel: 'Date',
+      defaultSort: { key: 'date', dir: 'desc' },
+      filter: 'category == "bulletin"',
+    },
+    { date: 'date' },
+  ),
+  sermonSeries: listDef(
+    'sermonSeries',
+    {
+      title: 'Sermon series',
+      noun: 'series',
+      newLabel: 'New series',
+      explain: 'A run of sermons on one theme, with its own picture and page.',
+      emptyLead: 'Each run of sermons on one theme lives here.',
+      hasThumb: true,
+    },
+    { thumb: 'art.asset->url' },
+  ),
+  redirect: listDef(
+    'redirect',
+    {
+      title: 'Redirects (old links)',
+      noun: 'redirects',
+      newLabel: 'New redirect',
+      explain:
+        'Sends an old web address to a new one so old links keep working. Most are made for you when a page address changes.',
+      emptyLead: 'Old addresses that forward to a new one live here.',
+      extraLabel: 'Goes to',
+    },
+    { title: 'from', extra: 'to' },
+  ),
+  shortLink: listDef(
+    'shortLink',
+    {
+      title: 'Short links (like /vbs)',
+      noun: 'short links',
+      newLabel: 'New short link',
+      explain: 'A short address for a bulletin or a QR code, like /vbs or /easter.',
+      emptyLead: 'Short addresses like /vbs live here.',
+      extraLabel: 'Goes to',
+    },
+    { title: 'address', extra: 'coalesce(url, "/" + page->slug.current + "/")' },
+  ),
+  faqItem: listDef(
+    'faqItem',
+    {
+      title: 'Questions',
+      noun: 'questions',
+      newLabel: 'New question',
+      explain: 'Questions visitors ask, with the answer, shown on Plan your visit.',
+      emptyLead: 'Questions visitors ask live here.',
+      extraLabel: 'Group',
+    },
+    { title: 'question', extra: 'coalesce(categoryRef->title, category)' },
+  ),
+  faqCategory: listDef('faqCategory', {
+    title: 'Question groups',
+    noun: 'question groups',
+    newLabel: 'New group',
+    explain: 'The headings the questions are sorted under.',
+    emptyLead: 'The headings for the questions live here.',
+  }),
+  popup: listDef(
+    'popup',
+    {
+      title: 'Popups',
+      noun: 'popups',
+      newLabel: 'New popup',
+      explain: 'A small message that opens over a page for a set time.',
+      emptyLead: 'Messages that open over a page live here.',
+      dateLabel: 'Showing',
+      dateIsRange: true,
+      extraLabel: 'Switch',
+      endsAtField: 'endDate',
+    },
+    {
+      date: 'startDate',
+      dateEnd: 'endDate',
+      extra: 'select(enabled == true => "On", "Off")',
+    },
+  ),
+  journalCategory: listDef('journalCategory', {
+    title: 'Post categories',
+    noun: 'categories',
+    newLabel: 'New category',
+    explain: 'The headings News and notes posts are sorted under.',
+    emptyLead: 'The headings for posts live here.',
+  }),
+  sectionPreset: listDef(
+    'sectionPreset',
+    {
+      title: 'Saved sections',
+      noun: 'saved sections',
+      newLabel: 'New saved section',
+      explain:
+        'A band of a page kept for reuse. Save one from a page, then add it to any page from here.',
+      emptyLead: 'Bands of a page kept for reuse live here.',
+      extraLabel: 'Kind',
+    },
+    { extra: 'sectionType' },
+  ),
+  form: listDef('form', {
+    title: 'Forms',
+    noun: 'forms',
+    newLabel: 'New form',
+    explain:
+      'Forms people fill in on the website, like a prayer request or a sign-up. Add one to a page with the Form section.',
+    emptyLead: 'Forms people fill in on the website live here.',
+  }),
+  newsletter: listDef(
+    'newsletter',
+    {
+      title: 'Newsletter',
+      noun: 'issues',
+      newLabel: 'New issue',
+      explain:
+        'The email that goes to everyone who signed up on the website. Write an issue, publish it, send yourself a test, then send it.',
+      emptyLead: 'Each issue of the email newsletter lives here.',
+      dateLabel: 'Issue date',
+      defaultSort: { key: 'date', dir: 'desc' },
+    },
+    { title: 'subject', date: 'date' },
+  ),
+  privatePage: listDef('privatePage', {
+    title: 'Private pages (password)',
+    noun: 'private pages',
+    newLabel: 'New private page',
+    explain: 'Pages only people with the password can open.',
+    emptyLead: 'Password pages live here.',
+    addressPrefix: '/private/',
+    privateIds: true,
+  }),
+};
+
+/** A table's definition by key, for the main collections and the smaller lists alike. */
+export function defFor(key: CollectionType | ListType): CollectionDef {
+  return key in COLLECTIONS ? COLLECTIONS[key as CollectionType] : LISTS[key as ListType];
+}
+
 /** The one GROQ query for a collection. Run it in the raw perspective so drafts come back too. */
 export function collectionQuery(def: CollectionDef): string {
-  return `*[_type == $type && !(_id in path("versions.**"))]{
+  const only = def.filter ? ` && (${def.filter})` : '';
+  return `*[_type == $type && !(_id in path("versions.**"))${only}]{
   _id, _updatedAt, publishAt, allDay, repeats, endsOn,
   "title": ${def.groq.title},
   "slug": slug.current,

@@ -44,6 +44,8 @@ const TONES: Record<DocState, Tone> = {
   draft: { fg: '#8a2f1d', bg: '#ffffff', border: '#e2b4a8', hollow: true },
   scheduled: { fg: '#1f4f86', bg: '#e4eefa', border: '#bcd2ee' },
   ended: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
+  archived: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
+  archivedPending: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
 };
 
 // Home's "Needs you" reasons, in the same family (Auburn's brick for a fix).

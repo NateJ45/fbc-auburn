@@ -21,6 +21,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useClient, useSchema } from 'sanity';
 import { API_VERSION, PUBLISHED_EVENT } from '../kit/shared';
 import { KIT_BOOKKEEPING_TYPES } from '../../lib/studio-kit';
+import { isRecentWorthy } from '../../lib/studio-needs';
 import { resolveChurchFacts, thisSunday, type ThisSunday } from '../../lib/church-facts';
 import { studioApi } from '../workflow/studioApi';
 
@@ -170,7 +171,7 @@ export function useRecentDocsState(limit = 4): RecentDoc[] | null {
         const out: RecentDoc[] = [];
         for (const d of docs ?? []) {
           const id = d._id.replace(/^drafts\./, '');
-          if (seen.has(id)) continue;
+          if (seen.has(id) || !isRecentWorthy(d._type)) continue;
           seen.add(id);
           const typeTitle = schema.get(d._type)?.title ?? 'Untitled';
           out.push({

@@ -3,7 +3,13 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeNeeds, needsAttention, needsSummary } from './studio-needs.ts';
+import {
+  isRecentWorthy,
+  mergeNeeds,
+  needsAttention,
+  needsSummary,
+  savedSectionsLine,
+} from './studio-needs.ts';
 
 const NOW = Date.parse('2026-12-12T18:00:00Z');
 const ago = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
@@ -231,5 +237,50 @@ describe('needsSummary and needsAttention', () => {
     );
     assert.equal(needsAttention(more), true);
     assert.equal(needsSummary([...items, ...more]), '2 things need you');
+  });
+});
+
+describe('saved sections (E7)', () => {
+  const draft = (id: string, type: string, h: number, name = id) => ({
+    id,
+    type,
+    typeTitle: type,
+    name,
+    updatedAt: ago(h),
+    published: false,
+  });
+  const many = Array.from({ length: 14 }, (_, i) => draft(`s${i}`, 'sectionPreset', 24 * 47 + i));
+
+  it('folds every unpublished saved section into one row', () => {
+    const items = mergeNeeds({ drafts: [...many, draft('p1', 'page', 1, 'Kids')] }, NOW);
+    assert.equal(items.length, 2);
+    const row = items.find((i) => i.key === 'draft:saved-sections');
+    assert.equal(row?.title, '14 saved sections are still drafts');
+    assert.deepEqual(row?.target, { pane: 'pages;sectionPreset' });
+    // The page keeps its own row, first.
+    assert.equal(items[0].title, 'Kids');
+  });
+  it('does not count the folded row as a thing that needs you', () => {
+    const items = mergeNeeds({ drafts: many }, NOW);
+    assert.equal(needsSummary(items), null);
+    assert.equal(needsAttention(items), false);
+  });
+  it('says one in the singular and adds nothing when there are none', () => {
+    assert.equal(savedSectionsLine(1), '1 saved section is still a draft');
+    assert.equal(mergeNeeds({ drafts: [] }, NOW).length, 0);
+    const one = mergeNeeds({ drafts: [draft('s', 'sectionPreset', 5)] }, NOW);
+    assert.equal(one[0].title, '1 saved section is still a draft');
+  });
+  it('a scheduled saved section is left to Coming up like any draft', () => {
+    const d = { ...draft('s', 'sectionPreset', 5), publishAt: ahead(5) };
+    assert.equal(mergeNeeds({ drafts: [d] }, NOW).length, 0);
+  });
+});
+
+describe('Recent edits (E8)', () => {
+  it('never lists the Trash record of something that was moved to the Trash', () => {
+    assert.equal(isRecentWorthy('trashedItem'), false);
+    assert.equal(isRecentWorthy('sermon'), true);
+    assert.equal(isRecentWorthy('page'), true);
   });
 });

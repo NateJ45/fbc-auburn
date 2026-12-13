@@ -29,10 +29,15 @@ const FOLDER = `${W} > [data-testid="structure-tool-list-pane"]:has(~ [data-test
 //    the same with the site's names and a real link, so Sanity's hides while ours shows.
 const SANITY_CRUMB = `[data-auburn-shell][data-wide] [data-testid="document-pane"]:has(.fb-back) [data-testid="document-header-breadcrumb"]`;
 
+// 5. Sanity draws the document title again at the top of the form (a small type label, then a big
+//    title). The bar already carries the title, so the form begins with the bar (E1).
+const FORM_TITLE = `[data-auburn-shell][data-wide] [data-testid="form-view"]:has(.fb-back) div:has(> [data-testid="document-panel-document-title"])`;
+
 export const FOCUS_CSS = `
 ${ROOT},
 ${ROOT} + [data-ui="Layer"],
 ${FOLDER},
 ${FOLDER} + [data-ui="Layer"],
-${SANITY_CRUMB}{display:none !important}
+${SANITY_CRUMB},
+${FORM_TITLE}{display:none !important}
 `;

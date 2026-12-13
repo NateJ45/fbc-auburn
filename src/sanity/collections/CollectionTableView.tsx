@@ -144,7 +144,7 @@ const CSS = `
 .ct-dialog-go button:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 .ct[data-mode=cards] .ct-bar-float{bottom:10px;padding-left:14px}
 .ct[data-mode=cards] .ct-c-check{grid-area:check;align-self:center}
-.ct{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;box-sizing:border-box;padding:clamp(14px,2.2vw,28px);max-width:1500px;margin:0 auto;font-family:var(--ui-body);color:var(--ui-ink)}
+.ct{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;box-sizing:border-box;width:100%;padding:clamp(14px,2.2vw,28px);max-width:1500px;margin:0 auto;font-family:var(--ui-body);color:var(--ui-ink)}
 .ct-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .ct-title{margin:0;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(26px,2vw + 14px,36px);line-height:1.1;color:var(--ui-heading)}
 .ct-count{padding:2px 10px;border-radius:999px;background:var(--ui-paper);border:1px solid var(--ui-rule);font-size:14px;font-weight:650;color:var(--ui-muted)}

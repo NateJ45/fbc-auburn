@@ -27,7 +27,7 @@ const DISPLAY = brand.studio.fonts.display;
 const W = '[data-auburn-shell][data-wide]';
 
 export const SHELL_CSS = `
-[data-auburn-shell]{display:flex;height:100%;min-height:0;width:100%}
+[data-auburn-shell]{display:flex;height:100%;min-height:0;width:100%;max-width:100vw;overflow-x:clip}
 [data-auburn-shell] > .auburn-shell__main{flex:1 1 auto;min-width:0;height:100%;display:flex;flex-direction:column}
 [data-auburn-shell] > .auburn-shell__main > *{flex:1 1 auto;min-height:0}
 
@@ -179,7 +179,7 @@ export const SHELL_CSS = `
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]:hover{background-color:color-mix(in srgb, ${dark['--foreground']} 8%, transparent)!important}
 
 /* ---------- The top bar (wide) ---------- */
-.auburn-shell__bar{display:flex;align-items:stretch;min-width:0;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
+.auburn-shell__bar{display:flex;align-items:stretch;min-width:0;max-width:100%;overflow-x:clip;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
 .ash-bar__lead{flex:0 1 auto;display:flex;align-items:center;gap:20px;padding:0 8px 0 24px;min-width:0;font-family:${BODY}}
 .ash-bar__where{display:grid;gap:1px;min-width:0}
 .ash-bar__title{display:block;max-width:min(40vw,520px);font-family:${DISPLAY};font-size:20px;line-height:1.15;color:${light['--foreground']};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -192,6 +192,9 @@ export const SHELL_CSS = `
 .ash-search__icon{display:grid;font-size:20px}
 .ash-search__text{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ash-search__keys{flex:none;font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;background:${light['--muted']};color:${light['--muted-foreground']};border:1px solid ${light['--border']}}
+/* Narrow windows (E13): the lead and its 220px search box have no room below the wide rule, so they never draw there, and above it they may shrink instead of pushing the bar past the screen. */
+.ash-search{max-width:100%;flex:0 1 auto}
+@media (max-width:899px){.ash-bar__lead{display:none!important}}
 .ash-bar__sanity{flex:1 1 auto;min-width:0}
 /* Inside Content, the line under the title is the way back: Content / Pages. */
 .ash-crumbs{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;white-space:nowrap}
@@ -235,7 +238,12 @@ export const SHELL_CSS = `
 /* Phones: the workspace button only repeats the church's name, cut short; the mark stays. */
 .auburn-shell__bar--phone [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child [data-ui="MenuButton"]{display:none!important}
 /* Sanity's product announcements card ("What's new in Sanity") is not for church editors. */
-[data-auburn-shell] ~ * [data-ui="whats-new-root"], body [data-ui="whats-new-root"]{display:none!important}
+[data-auburn-shell] ~ * [data-ui="whats-new-root"], body [data-ui="whats-new-root"],
+/* ...and the empty 320px popover box it sits in, which a narrow phone can push past the edge. */
+body [data-ui="Popover"]:has([data-ui="whats-new-root"]), body [data-portal]:has(> [data-ui="Popover"] [data-ui="whats-new-root"]){display:none!important}
+
+/* The document actions menu (the "..." in the editor footer) opens upward: on a short screen it scrolls inside itself instead of running off the top of the window (E11). */
+body [data-ui="Popover"] [data-ui="Menu"]:has([data-testid^="action-"]){max-height:max(220px,calc(100vh - 210px));overflow-y:auto;overscroll-behavior:contain}
 
 [data-auburn-shell] [data-tour="navbar-status"]{
   --card-bg-color:${light['--background']};

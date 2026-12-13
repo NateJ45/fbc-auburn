@@ -92,7 +92,13 @@ export function bulkChoices(
 
 /** "3 sermons", "1 sermon". `plural` is the collection's noun ("sermons"). */
 export function countNoun(n: number, plural: string): string {
-  return `${n} ${n === 1 ? plural.replace(/s$/, '') : plural}`;
+  // "series" and "people" have no separate singular to strip an s from.
+  const one = /(series|people)$/.test(plural)
+    ? plural
+    : /ies$/.test(plural)
+      ? plural.replace(/ies$/, 'y')
+      : plural.replace(/s$/, '');
+  return `${n} ${n === 1 ? one : plural}`;
 }
 
 /** "3 selected". */
