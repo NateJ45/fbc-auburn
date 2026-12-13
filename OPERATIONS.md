@@ -574,7 +574,7 @@ once the organiser has downloaded them (the key is in the RSVPs tool's download 
   example.com and slots with `wrangler d1 execute ... --local`, and start
   `npx wrangler dev -c dist/server/wrangler.json --test-scheduled --var MAIL_SECRET:<any 32+ characters> --var MAIL_FROM:test@example.com --var MAIL_PROVIDER:cloudflare`.
   Locally the `EMAIL` binding only writes each message to `dist/server/.wrangler/tmp/email/` (nothing leaves the machine). Fire the
-  cron with GET `/cdn-cgi/handler/scheduled?cron=0+14+*+*+4&time=<a Thursday in epoch milliseconds>`, read the `[rota]` count
+  cron with GET `/cdn-cgi/handler/scheduled?cron=0+14+*+*+THU&time=<a Thursday in epoch milliseconds>`, read the `[rota]` count
   line in the log, then open the link from a saved email to try the answer page. Never point these steps at `--remote`.
 - **Table views.** Sermons, Downloads and People each have "... as a table" under the normal list. Columns live in
   `src/sanity/tables.config.ts`.

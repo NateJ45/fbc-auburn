@@ -175,8 +175,8 @@
   // Sunday who has not had one (reminded_at). Needs the email backbone above and
   // MAIL_SECRET; without them the run does nothing. Test locally, never on the live site:
   //   npm run preview -- --test-scheduled, then GET
-  //   /cdn-cgi/handler/scheduled?cron=0+14+*+*+4&time=<Thursday in epoch milliseconds>
-  "triggers": { "crons": ["0 14 * * 4"] },
+  //   /cdn-cgi/handler/scheduled?cron=0+14+*+*+THU&time=<Thursday in epoch milliseconds>
+  "triggers": { "crons": ["0 14 * * THU"] },
   "assets": {
     // These two reach the Worker first: the asset store ignores Range, and iPhones
     // expect a 206 for video. Keep in step with isVideoPath in src/lib/video-ranges.ts.
