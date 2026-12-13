@@ -64,10 +64,10 @@ const ALL_TOURS: TourDef[] = [
       },
       {
         anchor: 'home-quick-actions',
-        title: 'Four big buttons',
+        title: 'Quick buttons',
         short: 'Buttons',
         meaning: 'step',
-        body: "Add Sunday's sermon, Quick update, Add a page or event, and This Sunday. Most weeks start with one of them.",
+        body: "Add Sunday's sermon, Quick update, New page, New event and This Sunday. Most weeks start with one of them.",
       },
       {
         anchor: 'shell-rail',
@@ -152,9 +152,9 @@ const ALL_TOURS: TourDef[] = [
       },
       {
         anchor: 'home-quick-actions',
-        title: 'Four quick actions',
+        title: 'Quick actions',
         meaning: 'step',
-        body: "Add Sunday's sermon, Quick update, Add a page or event, and This Sunday, which gets the coming Sunday ready.",
+        body: "Add Sunday's sermon, Quick update, New page, New event and This Sunday, which gets the coming Sunday ready.",
       },
       {
         anchor: 'home-is-it-live',
@@ -538,13 +538,23 @@ export const WELCOME: WelcomeConfig = {
   title: 'Welcome to your church website',
   body: 'This is where you look after the website. You cannot break anything by looking around: nothing changes for visitors until you press Publish.',
   points: [
-    'Home shows what needs you this week, and four big buttons for the common jobs.',
+    'Home shows what needs you this week, with a row of buttons for the common jobs.',
     'The menu on the left has your sermons, events, pages and posts as lists you can search.',
     'The Site Guide explains every job, step by step.',
   ],
 };
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-13',
+    title: 'A cleaner Home',
+    items: [
+      "Home opens with a greeting and one row of buttons: Add Sunday's sermon, Quick update, New page, New event and This Sunday.",
+      'Your website shows a small picture of the home page with its Live or Updating label. Every status in the Studio now uses the same few colors.',
+      'Cards show a gray outline while they load, and an empty list shows one of the church icons with one button to get started.',
+      'The menu on the left is lighter: the screen you are on is marked with a thin line instead of a solid block.',
+    ],
+  },
   {
     date: '2026-12-12',
     title: 'A new look for the Studio',

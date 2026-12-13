@@ -13,7 +13,8 @@
 //   ended      past its end date, still showing     (grey)
 //
 // docStatus() works the state out from what a query already has, so callers
-// never decide it themselves. NeedPill draws Home's "Needs you" reasons (Needs a fix,
+// never decide it themselves. TonePill draws any other status (the website's
+// Live / Updating) on the same five tones. NeedPill draws Home's "Needs you" reasons (Needs a fix,
 // Worth a look, New message, Request, Sign-ups) in the same shape.
 // =============================================================================
 import type { CSSProperties } from 'react';
@@ -44,26 +45,48 @@ interface Tone {
   hollow?: boolean;
 }
 
-// Colours chosen to read on white and cream at AA for 12.5px bold text.
-const TONES: Record<DocState, Tone> = {
-  live: { fg: '#1d5b34', bg: '#e3f1e7', border: '#bcdcc6' },
-  changes: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
+/**
+ * The five tones, and only these (2026-12-13: one pill system, the purple Request
+ * and the separate Live-badge colours on Home retired). Chosen to read on white
+ * and cream at AA for 12.5px bold text.
+ *
+ *   ok      all is well           (green)
+ *   warn    worth a look, waiting (amber)
+ *   alert   needs fixing now      (solid brick)
+ *   info    news, a person asked  (blue)
+ *   quiet   finished, put away    (grey)
+ *   draft   not on the website    (brick outline, hollow dot)
+ */
+export type PillTone = 'ok' | 'warn' | 'alert' | 'info' | 'quiet' | 'draft';
+
+const TONE: Record<PillTone, Tone> = {
+  ok: { fg: '#1d5b34', bg: '#e3f1e7', border: '#bcdcc6' },
+  warn: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
+  alert: { fg: '#ffffff', bg: '#8e3519', border: '#8e3519' },
+  info: { fg: '#1f4f86', bg: '#e4eefa', border: '#bcd2ee' },
+  quiet: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
   draft: { fg: '#8a2f1d', bg: '#ffffff', border: '#e2b4a8', hollow: true },
-  scheduled: { fg: '#1f4f86', bg: '#e4eefa', border: '#bcd2ee' },
-  ended: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
-  archived: { fg: '#55504b', bg: '#efedea', border: '#d9d5d0' },
-  archivedPending: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
-  archivedEdits: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
-  restorePending: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
 };
 
-// Home's "Needs you" reasons, in the same family (Auburn's brick for a fix).
+const TONES: Record<DocState, Tone> = {
+  live: TONE.ok,
+  changes: TONE.warn,
+  draft: TONE.draft,
+  scheduled: TONE.info,
+  ended: TONE.quiet,
+  archived: TONE.quiet,
+  archivedPending: TONE.warn,
+  archivedEdits: TONE.warn,
+  restorePending: TONE.warn,
+};
+
+// Home's "Needs you" reasons, on the same five tones (a request reads as news, like a message).
 const NEED_TONES: Record<NeedState, Tone> = {
-  fix: { fg: '#ffffff', bg: '#8e3519', border: '#8e3519' },
-  look: { fg: '#7a4a05', bg: '#fbefd6', border: '#efd39a' },
-  new: { fg: '#1f4f86', bg: '#e4eefa', border: '#bcd2ee' },
-  request: { fg: '#5a2a6e', bg: '#f3e8f7', border: '#dcc4e6' },
-  signups: { fg: '#1d5b34', bg: '#e3f1e7', border: '#bcdcc6' },
+  fix: TONE.alert,
+  look: TONE.warn,
+  new: TONE.info,
+  request: TONE.info,
+  signups: TONE.ok,
 };
 
 function Pill({
@@ -125,6 +148,24 @@ export function StatusPill({
   const label =
     state === 'scheduled' && scheduledAt ? scheduledLabel(scheduledAt) : STATE_LABELS[state];
   return <Pill tone={TONES[state]} label={label} hint={STATE_HINTS[state]} style={style} />;
+}
+
+/**
+ * Any other status on a Studio surface (the website's Live / Updating / Update failed,
+ * a setup step, an account): pick a tone, never a new colour.
+ */
+export function TonePill({
+  tone,
+  label,
+  hint,
+  style,
+}: {
+  tone: PillTone;
+  label: string;
+  hint?: string;
+  style?: CSSProperties;
+}) {
+  return <Pill tone={TONE[tone]} label={label} hint={hint ?? label} style={style} />;
 }
 
 /** A document state or a "Needs you" reason, whichever the row has. */

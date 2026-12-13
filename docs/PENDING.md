@@ -18,7 +18,7 @@ sequence).
 
 ### 1zu1. Site Guide pictures that need a signed-in capture (opened 2026-12-12)
 
-The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way.
+The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way. **Open since 2026-12-13 (Home and rail visual pass):** `home-tiles` (the four big tiles are now one row of five buttons), `home-live` (the Your website card has an address bar and a new pill) and `studio-tabs` (the rail is lighter) show the old look; they can be retaken from the kit harness, with their alt text and marks in `shots.ts` rewritten to match.
 
 ### 1zt4. Auburn classic: the smaller follow-ups (opened 2026-12-02)
 
