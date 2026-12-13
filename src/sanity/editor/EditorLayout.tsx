@@ -45,6 +45,7 @@ import {
 import { docStatus } from '../../lib/studio-status';
 import { StatusPill } from '../ui/status';
 import { SITE_URL_FOR_PREVIEW } from '../urls';
+import { EditorHeader } from './EditorHeader';
 import { EDITOR_LAYOUTS, livePathFor, type TypeEditorLayout } from './layout';
 
 const DISPLAY = brand.studio.fonts.display;
@@ -173,33 +174,36 @@ function TwoColumnEditor({ input, layout }: { input: ObjectInputProps; layout: T
     />
   );
 
+  const value = input.value as { _updatedAt?: string } | undefined;
+
   return (
-    <div
-      ref={ref}
-      data-auburn-editor={wide ? 'wide' : 'single'}
-      style={
-        wide
-          ? {
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 380px)',
-              gap: 36,
-              alignItems: 'start',
-            }
-          : undefined
-      }
-    >
-      <div style={{ minWidth: 0 }}>{input.renderDefault({ ...input, members: mainMembers })}</div>
-      {wide ? (
-        <aside aria-label="Settings" style={{ display: 'grid', gap: 16, minWidth: 0 }}>
-          {plan.side.map(({ card, fields }) => (
-            <SideCard key={card} card={card}>
-              {card === 'status' ? <StatusSummary input={input} layout={layout} /> : null}
-              {fields.length > 0 ? renderMembers(fields) : null}
-              {card === 'web' ? <LiveAddress input={input} /> : null}
-            </SideCard>
-          ))}
-        </aside>
-      ) : null}
+    <div ref={ref} data-auburn-editor={wide ? 'wide' : 'single'}>
+      <EditorHeader updatedAt={value?._updatedAt} />
+      <div
+        style={
+          wide
+            ? {
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 380px)',
+                gap: 36,
+                alignItems: 'start',
+              }
+            : undefined
+        }
+      >
+        <div style={{ minWidth: 0 }}>{input.renderDefault({ ...input, members: mainMembers })}</div>
+        {wide ? (
+          <aside aria-label="Settings" style={{ display: 'grid', gap: 16, minWidth: 0 }}>
+            {plan.side.map(({ card, fields }) => (
+              <SideCard key={card} card={card}>
+                {card === 'status' ? <StatusSummary input={input} layout={layout} /> : null}
+                {fields.length > 0 ? renderMembers(fields) : null}
+                {card === 'web' ? <LiveAddress input={input} /> : null}
+              </SideCard>
+            ))}
+          </aside>
+        ) : null}
+      </div>
     </div>
   );
 }
