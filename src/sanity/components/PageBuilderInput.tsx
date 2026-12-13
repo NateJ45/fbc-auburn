@@ -35,6 +35,8 @@
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
   useClient,
+  set,
+  unset,
   useFormValue,
   type ArrayOfObjectsInputProps,
   type ObjectSchemaType,
@@ -96,7 +98,7 @@ const startsWith = (path: unknown[], prefix: unknown[]) =>
   });
 
 export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
-  const { schemaType, readOnly, path, onInsert, onItemMove } = props;
+  const { schemaType, readOnly, path, onInsert, onItemMove, onChange } = props;
   useSectionPickerStyles();
   const sections = useMemo(() => (props.value ?? []) as Section[], [props.value]);
   const [slot, setSlot] = useState<number | null>(null);
@@ -165,6 +167,14 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
 
   const canAdd = !readOnly;
   const keys = useMemo(() => sections.map((s) => s._key), [sections]);
+  // "Hide from visitors" / "Show to visitors" (2026-12-12): sets or unsets the section's own `hidden`
+  // through the array's patch, the same call a field edit makes. Showing UNSETS it, so a section
+  // that was never hidden never gains a stored `false`.
+  const setHidden = useCallback(
+    (key: string, hidden: boolean) =>
+      onChange(hidden ? set(true, [{ _key: key }, 'hidden']) : unset([{ _key: key }, 'hidden'])),
+    [onChange],
+  );
   const context = useMemo<SectionListContextValue>(
     () => ({
       path,
@@ -174,8 +184,9 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
       canAdd,
       keys,
       moveItem: onItemMove,
+      setHidden,
     }),
-    [path, sections.length, problemsFor, canAdd, keys, onItemMove],
+    [path, sections.length, problemsFor, canAdd, keys, onItemMove, setHidden],
   );
 
   // Where the dialog will put it, in words: "between Welcome and Visit".

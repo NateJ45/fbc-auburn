@@ -994,11 +994,13 @@ export type PrivacyPolicySection = {
     _type: 'block';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type ContactFormSection = {
   _type: 'contactFormSection';
   sidebar?: boolean;
+  hidden?: boolean;
 };
 
 export type DynamicListSection = {
@@ -1024,6 +1026,7 @@ export type DynamicListSection = {
   source?: 'journal' | 'faqs';
   limit?: number;
   cta?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type TeamSection = {
@@ -1066,6 +1069,7 @@ export type TeamSection = {
     _type: 'teamMember';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type FaqItemReference = {
@@ -1101,11 +1105,13 @@ export type FaqSection = {
     } & FaqItemReference
   >;
   cta?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type GuaranteeSection = {
   _type: 'guaranteeSection';
   text?: string;
+  hidden?: boolean;
 };
 
 export type ServiceAreaSection = {
@@ -1114,6 +1120,7 @@ export type ServiceAreaSection = {
   headline?: string;
   description?: string;
   showTravelFees?: boolean;
+  hidden?: boolean;
 };
 
 export type StorySection = {
@@ -1149,6 +1156,7 @@ export type StorySection = {
   attribution?: string;
   credentialLine?: string;
   serviceAreaLine?: string;
+  hidden?: boolean;
 };
 
 export type FounderSection = {
@@ -1182,6 +1190,7 @@ export type FounderSection = {
     _key: string;
   }>;
   cta?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type SectionPresetReference = {
@@ -1194,6 +1203,7 @@ export type SectionPresetReference = {
 export type SyncedSection = {
   _type: 'syncedSection';
   preset?: SectionPresetReference;
+  hidden?: boolean;
 };
 
 export type SectionPreset = {
@@ -1471,6 +1481,7 @@ export type PlannerSection = {
     _key: string;
   }>;
   button?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type MemberStoriesSection = {
@@ -1484,6 +1495,7 @@ export type MemberStoriesSection = {
     _type: 'memberStory';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type PhotoBreakSection = {
@@ -1498,6 +1510,7 @@ export type PhotoBreakSection = {
   };
   line?: string;
   link?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type CandlelightSection = {
@@ -1505,6 +1518,7 @@ export type CandlelightSection = {
   heading?: string;
   text?: string;
   candles?: 5 | 6 | 7 | 8 | 9;
+  hidden?: boolean;
 };
 
 export type PhotoCardsSection = {
@@ -1520,6 +1534,7 @@ export type PhotoCardsSection = {
     _key: string;
   }>;
   look?: 'standard' | 'stone';
+  hidden?: boolean;
 };
 
 export type ScheduleSection = {
@@ -1611,6 +1626,7 @@ export type ScheduleSection = {
     _key: string;
   }>;
   look?: 'standard' | 'feature' | 'stone';
+  hidden?: boolean;
 };
 
 export type EventDetailsSection = {
@@ -1782,6 +1798,7 @@ export type EventDetailsSection = {
   button?: CtaBlock;
   showCalendar?: boolean;
   look?: 'standard' | 'stone';
+  hidden?: boolean;
 };
 
 export type RsvpSection = {
@@ -1801,6 +1818,7 @@ export type RsvpSection = {
     } & FormQuestion
   >;
   confirmationNote?: string;
+  hidden?: boolean;
 };
 
 export type FormReference = {
@@ -1813,6 +1831,7 @@ export type FormReference = {
 export type FormSection = {
   _type: 'formSection';
   form?: FormReference;
+  hidden?: boolean;
 };
 
 export type Form = {
@@ -1853,6 +1872,7 @@ export type PhotoSection = {
     _type: 'image';
   };
   caption?: string;
+  hidden?: boolean;
 };
 
 export type ColumnsSection = {
@@ -1883,6 +1903,7 @@ export type ColumnsSection = {
     _key: string;
   }>;
   look?: 'standard' | 'feature' | 'stone';
+  hidden?: boolean;
 };
 
 export type ContactCardSection = {
@@ -1890,6 +1911,7 @@ export type ContactCardSection = {
   heading?: string;
   intro?: string;
   callButtons?: boolean;
+  hidden?: boolean;
 };
 
 export type ButtonRowSection = {
@@ -1904,6 +1926,7 @@ export type ButtonRowSection = {
     _key: string;
   }>;
   look?: 'standard' | 'stone';
+  hidden?: boolean;
 };
 
 export type AffiliationsSection = {
@@ -1918,6 +1941,7 @@ export type AffiliationsSection = {
     _type: 'affiliation';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type ProgressSection = {
@@ -1928,12 +1952,14 @@ export type ProgressSection = {
   raised?: number;
   asOf?: string;
   link?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type CalendarSubscribeSection = {
   _type: 'calendarSubscribeSection';
   heading?: string;
   intro?: string;
+  hidden?: boolean;
 };
 
 export type NewsletterSection = {
@@ -1941,6 +1967,7 @@ export type NewsletterSection = {
   heading?: string;
   intro?: string;
   signupUrl?: string;
+  hidden?: boolean;
 };
 
 export type EventsSection = {
@@ -1951,6 +1978,7 @@ export type EventsSection = {
   keywords?: string;
   showSubscribe?: boolean;
   emptyText?: string;
+  hidden?: boolean;
 };
 
 export type LivestreamSection = {
@@ -1958,6 +1986,7 @@ export type LivestreamSection = {
   heading?: string;
   intro?: string;
   videoUrl?: string;
+  hidden?: boolean;
 };
 
 export type GivingSection = {
@@ -1965,6 +1994,7 @@ export type GivingSection = {
   heading?: string;
   intro?: string;
   textToGive?: string;
+  hidden?: boolean;
 };
 
 export type CountdownSection = {
@@ -1976,6 +2006,7 @@ export type CountdownSection = {
   duringText?: string;
   afterText?: string;
   link?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type NoticeSection = {
@@ -1986,6 +2017,7 @@ export type NoticeSection = {
   link?: CtaBlock;
   startDate?: string;
   endDate?: string;
+  hidden?: boolean;
 };
 
 export type ScriptureSection = {
@@ -1993,6 +2025,7 @@ export type ScriptureSection = {
   verse?: string;
   reference?: string;
   translation?: 'LSB' | 'CSB' | 'KJV' | 'NKJV' | 'ESV' | 'NIV' | 'NASB';
+  hidden?: boolean;
 };
 
 export type TabsSection = {
@@ -2022,6 +2055,7 @@ export type TabsSection = {
     _type: 'tabPanel';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type AccordionSection = {
@@ -2051,6 +2085,7 @@ export type AccordionSection = {
     _type: 'accordionItem';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type TimelineSection = {
@@ -2066,6 +2101,7 @@ export type TimelineSection = {
     _key: string;
   }>;
   after?: string;
+  hidden?: boolean;
 };
 
 export type BeliefsSection = {
@@ -2081,6 +2117,7 @@ export type BeliefsSection = {
   }>;
   translation?: 'LSB' | 'CSB' | 'KJV' | 'NKJV' | 'ESV' | 'NIV' | 'NASB';
   linkFaithAndMessage?: boolean;
+  hidden?: boolean;
 };
 
 export type MapSection = {
@@ -2088,6 +2125,7 @@ export type MapSection = {
   heading?: string;
   intro?: string;
   note?: string;
+  hidden?: boolean;
 };
 
 export type ServiceTimesSection = {
@@ -2095,29 +2133,34 @@ export type ServiceTimesSection = {
   heading?: string;
   intro?: string;
   show?: 'all' | 'wednesday';
+  hidden?: boolean;
 };
 
 export type BulletinSection = {
   _type: 'bulletinSection';
   postedWhen?: string;
   earlierHeading?: string;
+  hidden?: boolean;
 };
 
 export type PodcastSection = {
   _type: 'podcastSection';
   heading?: string;
   intro?: string;
+  hidden?: boolean;
 };
 
 export type SermonArchiveSection = {
   _type: 'sermonArchiveSection';
   heading?: string;
+  hidden?: boolean;
 };
 
 export type JournalPostsSection = {
   _type: 'journalPostsSection';
   showCategories?: boolean;
   showNewsletter?: boolean;
+  hidden?: boolean;
 };
 
 export type DownloadsSection = {
@@ -2128,6 +2171,7 @@ export type DownloadsSection = {
   limit?: number;
   showDates?: boolean;
   featureBulletin?: boolean;
+  hidden?: boolean;
 };
 
 export type PersonGroupReference = {
@@ -2160,6 +2204,7 @@ export type PeopleSection = {
     } & PersonReference
   >;
   showBios?: boolean;
+  hidden?: boolean;
 };
 
 export type SermonSeriesSection = {
@@ -2168,6 +2213,7 @@ export type SermonSeriesSection = {
   intro?: string;
   limit?: number;
   hideWhenEmpty?: boolean;
+  hidden?: boolean;
 };
 
 export type LatestSermonSection = {
@@ -2176,6 +2222,7 @@ export type LatestSermonSection = {
   intro?: string;
   mode?: 'newest' | 'pick';
   sermon?: SermonReference;
+  hidden?: boolean;
 };
 
 export type WalkSection = {
@@ -2193,6 +2240,7 @@ export type WalkSection = {
   endBody?: string;
   endLinkLabel?: string;
   endLinkHref?: string;
+  hidden?: boolean;
 };
 
 export type StepsRailSection = {
@@ -2228,6 +2276,7 @@ export type StepsRailSection = {
   endHeading?: string;
   primaryCta?: CtaBlock;
   secondaryCta?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type WatchSection = {
@@ -2246,6 +2295,7 @@ export type WatchSection = {
     _type: 'image';
   };
   fallback?: string;
+  hidden?: boolean;
 };
 
 export type ThisWeekSection = {
@@ -2253,6 +2303,7 @@ export type ThisWeekSection = {
   heading?: string;
   intro?: string;
   mode?: 'thisWeek' | 'everyWeek';
+  hidden?: boolean;
 };
 
 export type LetterSection = {
@@ -2285,6 +2336,7 @@ export type LetterSection = {
   name?: string;
   role?: string;
   link?: CtaBlock;
+  hidden?: boolean;
 };
 
 export type FindYourPlaceSection = {
@@ -2336,6 +2388,7 @@ export type FindYourPlaceSection = {
     _type: 'fypGroup';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type IconCardsSection = {
@@ -2378,6 +2431,7 @@ export type IconCardsSection = {
     _key: string;
   }>;
   look?: 'standard' | 'stone' | 'bricks';
+  hidden?: boolean;
 };
 
 export type EmbedSection = {
@@ -2389,6 +2443,7 @@ export type EmbedSection = {
   embedCode?: string;
   runsOnPage?: boolean;
   heightHint?: 'short' | 'medium' | 'tall';
+  hidden?: boolean;
 };
 
 export type LogoStripSection = {
@@ -2405,11 +2460,13 @@ export type LogoStripSection = {
     _key: string;
   }>;
   layout?: 'row' | 'grid';
+  hidden?: boolean;
 };
 
 export type SpacerSection = {
   _type: 'spacerSection';
   variant?: 'ornament' | 'line' | 'space';
+  hidden?: boolean;
 };
 
 export type VideoSection = {
@@ -2418,6 +2475,7 @@ export type VideoSection = {
   heading?: string;
   caption?: string;
   look?: 'standard' | 'feature' | 'stone';
+  hidden?: boolean;
 };
 
 export type CtaBandSection = {
@@ -2450,6 +2508,7 @@ export type CtaBandSection = {
     alt?: string;
     _type: 'image';
   };
+  hidden?: boolean;
 };
 
 export type StatSection = {
@@ -2462,6 +2521,7 @@ export type StatSection = {
     _type: 'statItem';
     _key: string;
   }>;
+  hidden?: boolean;
 };
 
 export type QuoteSection = {
@@ -2474,6 +2534,7 @@ export type QuoteSection = {
   attribution?: string;
   detail?: string;
   look?: 'standard' | 'feature' | 'stone' | 'brick';
+  hidden?: boolean;
 };
 
 export type GallerySection = {
@@ -2491,6 +2552,7 @@ export type GallerySection = {
   }>;
   columns?: 2 | 3 | 4;
   look?: 'standard' | 'feature' | 'stone';
+  hidden?: boolean;
 };
 
 export type ImageTextSection = {
@@ -2546,6 +2608,7 @@ export type ImageTextSection = {
   }>;
   cta?: CtaBlock;
   look?: 'standard' | 'feature' | 'stone';
+  hidden?: boolean;
 };
 
 export type RichTextSection = {
@@ -2575,6 +2638,7 @@ export type RichTextSection = {
   width?: 'normal' | 'narrow';
   align?: 'left' | 'center';
   look?: 'standard' | 'feature' | 'stone';
+  hidden?: boolean;
 };
 
 export type HeroSection = {
@@ -2633,6 +2697,7 @@ export type HeroSection = {
   primaryCta?: CtaBlock;
   secondaryCta?: CtaBlock;
   size?: 'tall' | 'short';
+  hidden?: boolean;
 };
 
 export type FormTickQuestion = {

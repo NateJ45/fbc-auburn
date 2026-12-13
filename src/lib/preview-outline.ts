@@ -12,6 +12,7 @@
 //   moveBy           Move up / Move down, built on moveToSlot
 //   insertAtSlot     the patches that put new sections into a gap
 //   removeSection    the patch that takes one out
+//   setSectionHidden the patch that hides a section from visitors, or shows it again
 //   duplicateSection a copy just below, with fresh keys at every depth
 //   dropSlot         which gap a drag is over, from the row and the pointer
 //   activeSectionKey which section the open editor is on (from the path param)
@@ -39,6 +40,8 @@ export interface OutlineRow {
   headline: string;
   /** Its place in the list, from 0. */
   index: number;
+  /** Present (true) only when the section is hidden from visitors; absent means shown. */
+  hidden?: true;
 }
 
 /** A Sanity mutation patch, the subset the outline sends. */
@@ -46,6 +49,7 @@ export type OutlinePatch =
   | { insert: { before: string; items: OutlineSection[] } }
   | { insert: { after: string; items: OutlineSection[] } }
   | { unset: string[] }
+  | { set: Record<string, unknown> }
   | { setIfMissing: Record<string, unknown[]> };
 
 /** A section's path in the patch language: `pageBuilder[_key=="abc"]`. */
@@ -69,7 +73,14 @@ export function outlineRows(
   asList(sections).forEach((s, index) => {
     if (typeof s._key !== 'string' || !s._key) return;
     const type = typeof s._type === 'string' ? s._type : '';
-    rows.push({ key: s._key, type, name: nameFor(type), headline: headlineFor(s), index });
+    rows.push({
+      key: s._key,
+      type,
+      name: nameFor(type),
+      headline: headlineFor(s),
+      index,
+      ...(s.hidden === true ? { hidden: true as const } : {}),
+    });
   });
   return rows;
 }
@@ -144,6 +155,16 @@ export function insertAtSlot(
 /** Take one section out. */
 export function removeSection(field: string, key: string): OutlinePatch[] {
   return [{ unset: [itemPath(field, key)] }];
+}
+
+/**
+ * Hide a section from visitors, or show it again ("Hide this section", 2026-12-12). Hiding sets
+ * `hidden` to true on that item; showing UNSETS it, so a section that was never hidden never
+ * gains a stored `false`. Keyed by `_key`, like every other patch here.
+ */
+export function setSectionHidden(field: string, key: string, hidden: boolean): OutlinePatch[] {
+  const path = `${itemPath(field, key)}.hidden`;
+  return hidden ? [{ set: { [path]: true } }] : [{ unset: [path] }];
 }
 
 /**

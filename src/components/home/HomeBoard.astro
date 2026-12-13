@@ -20,6 +20,7 @@
 // SectionRenderer does. The live site never passes it, and the wrapper is then a Fragment.
 import '@/styles/home-board.css';
 import { resolveLook } from '@/lib/section-looks';
+import { isHidden, withoutHidden } from '@/lib/section-hidden';
 import HomeHero from './HomeHero.astro';
 import HomeWalk from './HomeWalk.astro';
 import HomeBand from './HomeBand.astro';
@@ -42,7 +43,10 @@ interface Props {
   editDoc?: EditDoc;
 }
 const { sections, editDoc } = Astro.props;
-const blocks = (sections ?? []) as PageBuilderBlock[];
+// "Hide this section" (2026-12-12, src/lib/section-hidden.ts): the live Home drops hidden sections
+// before it plans its rows. The preview keeps them, each as an "other" row, so SectionRenderer draws
+// it dimmed and labelled in place; they never take a Home band's place (the first hero, the walk).
+const blocks = (editDoc ? (sections ?? []) : withoutHidden(sections)) as PageBuilderBlock[];
 
 type Row =
   | { kind: 'hero'; key: string; block: ProjectedHeroSection }
@@ -72,7 +76,9 @@ let seenBelong = false;
 for (let i = 0; i < blocks.length; i++) {
   const b = blocks[i];
   const key = (b as { _key?: string })._key ?? `home-${i}`;
-  if (b._type === 'heroSection' && !seenHero) {
+  if (isHidden(b)) {
+    rows.push({ kind: 'other', key, block: b });
+  } else if (b._type === 'heroSection' && !seenHero) {
     seenHero = true;
     rows.push({ kind: 'hero', key, block: b as ProjectedHeroSection });
   } else if ((b as { _type: string })._type === 'stepsRailSection' && !seenWalk) {
@@ -99,6 +105,7 @@ for (let i = 0; i < blocks.length; i++) {
     const next = blocks[i + 1];
     const pairs =
       next &&
+      !isHidden(next) &&
       next._type !== b._type &&
       (next._type === 'thisWeekSection' || next._type === 'watchSection');
     const group = pairs ? [b, next] : [b];

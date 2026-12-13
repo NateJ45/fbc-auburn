@@ -92,6 +92,9 @@ export function previewUnconfiguredResponse(missing: string[]): Response {
 // arrival.
 // -----------------------------------------------------------------------------
 const NON_STEGA_FIELDS = new Set([
+  // 2026-12-12: "Hide this section" (src/lib/section-hidden.ts). A boolean carries no stega, but
+  // it drives whether a section renders at all, so it is listed with the other logic-driving fields.
+  'hidden',
   // Present in this template's schemas today (sections.ts, richSections.ts,
   // ctaBlock.ts, journalEntry.ts, announcement.ts, siteSettings.ts,
   // businessInfo.ts, testimonial.ts, faqItem.ts, page.ts, studioGuide.ts,
