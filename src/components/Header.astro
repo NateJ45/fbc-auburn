@@ -557,6 +557,20 @@ function isGroupActive(items: { href: string }[]) {
   {/* Visitor search (card 126): the dialog the search pill and the menu row open. */}
   {site.search.enabled && <SiteSearch />}
 </header>
+{/* Home's full-screen hero (2026-12-13, src/styles/home-hero-full.css) must be on before the first
+    paint, or the page paints the old layout and then jumps (Lighthouse measured a 0.52 layout shift
+    when this waited for the module script below). Inline, so it runs as soon as the bar is parsed:
+    it measures the bar and turns the see-through hero on. The module script keeps it current. */}
+{isHome && <script is:inline>
+  (function () {
+    var h = document.querySelector('.site-header');
+    if (!h) return;
+    var r = document.documentElement;
+    r.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+    r.setAttribute('data-hero-under', '');
+    h.setAttribute('data-over-hero', '');
+  })();
+</script>}
 
 <style>
   /* The theme-aware logo only lacks a src when the inline swap script never

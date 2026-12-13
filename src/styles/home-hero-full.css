@@ -19,10 +19,14 @@ html[data-hero-under] .hb-hero--full {
 html[data-hero-under] .hb-hero--full .hb-hero__inner {
   padding-bottom: clamp(48px, 9vh, 104px);
 }
-/* The Live now strip sits above the header; the old hero shortened itself for it (photo-hero.css).
-   A full-screen hero does not need to. */
+/* While Sunday worship streams, the Live now strip (about 42px) sits above the header, so the hero
+   gives that height back and the welcome and its button stay on the first screen
+   (tests/clean-view.spec.ts). --live-h is read by every first-screen height below. */
 html[data-hero-under] body:has(.live-banner:not([hidden])) .hb-hero--full {
-  min-height: 100svh;
+  --live-h: 42px;
+}
+html[data-hero-under] .hb-hero--full {
+  min-height: calc(100svh - var(--live-h, 0px));
 }
 @media (min-width: 961px) {
   /* The card used to hang 230px past the hero's foot (home-board.css); here it stands inside the
@@ -46,6 +50,19 @@ html[data-hero-under] body:has(.live-banner:not([hidden])) .hb-hero--full {
         rgb(43 19 11 / 0.3) 100%
       );
   }
+}
+
+/* Before launch the "Photo needed" note lies over the top of the photo, under the bar, at every width, instead of
+   pushing the words below the first screen. */
+html[data-hero-under] .hb-hero--full .hb-hero__shot {
+  position: absolute;
+  /* Below the Pause button (44px tall at the same top) when there is a clip. */
+  top: calc(var(--hdr-h, 0px) + 68px);
+  right: 0;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  padding-top: 0;
 }
 
 /* ---- Phones and tablets: the words fill the first screen, the card follows ----------------- */
@@ -74,24 +91,12 @@ html[data-hero-under] body:has(.live-banner:not([hidden])) .hb-hero--full {
     box-sizing: border-box;
     justify-content: flex-end;
     min-height: 100vh;
-    min-height: 100svh;
+    min-height: calc(100svh - var(--live-h, 0px));
     padding: calc(var(--hdr-h, 0px) + 24px) 0 40px;
   }
   /* phone-rhythm.css keeps a strip of photo above the words (5.5rem, with an id-strength selector);
      the full hero places its words at the foot of the screen instead, so that strip goes. */
   html[data-hero-under] main:not(#_) .hb-hero--full .hb-hero__inner {
-    padding-top: 0;
-  }
-  /* Before launch the "Photo needed" note lies over the top of the photo, under the bar, instead of
-     pushing the words below the first screen. */
-  html[data-hero-under] .hb-hero--full .hb-hero__shot {
-    position: absolute;
-    /* Below the Pause button (44px tall at the same top) when there is a clip. */
-    top: calc(var(--hdr-h, 0px) + 68px);
-    right: 0;
-    left: 0;
-    z-index: 3;
-    margin: 0;
     padding-top: 0;
   }
   html[data-hero-under] .hb-hero--full .hb-h1 {
