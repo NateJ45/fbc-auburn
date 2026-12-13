@@ -226,8 +226,14 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
 - **Numbered rows** for the beliefs (open in place, one at a time on a phone) and for a list whose
   items start with a bold phrase inside a Text block.
 - **Heading column:** long text with a heading sets the heading beside it from 64rem.
-- **Menu panels:** each desktop menu group opens a full-width brown sheet with a featured Plan your
-  visit card.
+- **Menu panels:** each desktop menu group opens a floating cream card under the bar (since
+  2026-12-13; it was a full-width brown sheet): the featured Plan your visit photo card on the left,
+  the links as ruled rows on the right. It slides down out of the bar, the page behind dims and the
+  other menu labels step back; hovering a row draws a line under it and slides an arrow in.
+- **The footer fold (2026-12-13):** the page is a sheet lying on the brown footer. As the footer
+  comes up, the page's bottom draws in at the sides and its corners round over the brown, and the
+  footer's contents rise and brighten into place (a CSS scroll timeline, `section-flow.css`). It
+  replaced the blended fade into the footer.
 - **Big times:** the Sunday times close every page; Ministries shows Wednesday night the same way.
 - **Gable tops** on standalone photos.
 

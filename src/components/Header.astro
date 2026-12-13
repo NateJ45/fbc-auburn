@@ -4,9 +4,11 @@
 //   ┌─────────────────────────────────────── 4px accent stripe
 //   │   [logo]                  [nav]  │  [Give] [Plan your visit]
 //   └───────────────────────────────────────
-// On a wide screen each menu group opens a full-width brown panel: the group's name and line, its
-// links with a few words each, and one featured Plan your visit card (content-led design,
-// 2026-12-12; it replaced the thin utility row, whose Watch live and phone moved into the panels).
+// On a wide screen each menu group opens a panel: the group's name and line, its links with a few
+// words each, and one featured Plan your visit card (content-led design, 2026-12-12; it replaced the
+// thin utility row, whose Watch live and phone moved into the panels). Since 2026-12-13 the panel
+// is a floating cream card under the bar (the photo card left, ruled links right) that slides down
+// while the page behind dims, not a full-width brown band (auburn.css, "Menu panels").
 // On mobile the main row centers the logo with the hamburger pinned absolute to the right.
 //
 // siteSettings is optional. Defaults render cleanly so the header works
@@ -447,7 +449,7 @@ function isGroupActive(items: { href: string }[]) {
                 />
               </summary>
 
-              {/* The menu panel: a full-width brown sheet under the bar (auburn.css, "Menu
+              {/* The menu panel: a floating cream card under the bar (auburn.css, "Menu
                   panels"). Server-rendered with everything in it (repo rule 4). */}
               <div class="site-nav__menu nav-panel">
                 <div

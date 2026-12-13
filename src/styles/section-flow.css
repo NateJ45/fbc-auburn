@@ -6,7 +6,7 @@
    separation lines. One ground per page; a tinted band fades in and out over a long
    gradient instead of starting and stopping at an edge; a dark band (the Feature and
    Brick looks) floats as a rounded panel on the ground instead of running edge to edge;
-   the page fades into the brown footer instead of meeting the brick sill; and the faint
+   the page lifts off the brown footer instead of meeting the brick sill; and the faint
    stone path runs behind the whole inner page (motion.ts, laid from BoardPageHead).
    References: the Markopolo and Beside v3 landing pages (saaspo.com/pages). Decision and
    mockups: docs/design-directions/2026-12-13-inner-pages/ (README, "The flow rule").
@@ -88,19 +88,82 @@ html main:is(:has(.board-head), :has(> .hb)) section.itp .itp__grid {
   overflow: clip;
 }
 
-/* ---- 4. The page fades into the footer -----------------------------------------------------
-   The brick sill across the footer's top edge was the last hard line on the page. It goes on
-   every page (Home too), and the end of <main> fades from the ground into the footer's brown.
-   The fade is in flow (main::after), so it never lies over the last section's words. */
+/* ---- 4. The page lifts off the footer (2026-12-13) ---------------------------------------
+   The brick sill across the footer's top edge was the last hard line on the page, and the blended
+   fade that replaced it read as frost (Nathan). Now the page is a sheet lying on the footer: as
+   the footer comes up, the bottom of the page draws in at the sides and its corners round over
+   the brown, and the footer's contents rise out from under it and brighten into place.
+   Reference: the Details "Sidejob" footer (a scrubbed panel narrowing to 95% with rounded corners
+   over a dark backing; the footer grid from -8vw and 0.25 opacity). Here it is CSS scroll
+   timelines on the footer's own view timeline, no library. Without scroll timelines, or with
+   reduced motion, the page simply meets the footer. */
 html .site-footer__sill {
   display: none;
 }
-html main#main::after {
-  content: '';
-  display: block;
-  height: clamp(96px, 12vw, 180px);
-  background: linear-gradient(to bottom, transparent, #2b130b);
-  pointer-events: none;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html body {
+      timeline-scope: --foot;
+    }
+    html .site-footer {
+      view-timeline: --foot block;
+    }
+    /* The sheet: opaque (the ground, with the page grain the body paints under it), above the
+       footer. */
+    html main#main {
+      position: relative;
+      z-index: 1;
+      background-color: var(--background);
+      animation: foot-lift linear both;
+      animation-timeline: --foot;
+      animation-range: entry 0% entry 70%;
+    }
+    html main#main::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+      background-size: 220px 220px;
+    }
+    /* The brown the page's corners round over: a screen of it reaching up behind the page's
+       end, so the narrowing never shows the ground. */
+    html .site-footer::before {
+      content: '';
+      position: absolute;
+      inset: -100vh 0 auto;
+      height: 100vh;
+      background: #2b130b;
+      pointer-events: none;
+    }
+    html .site-footer > * {
+      animation: foot-rise linear both;
+      animation-timeline: --foot;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes foot-lift {
+  from {
+    clip-path: inset(-100vh 0 0 0 round 0);
+  }
+  to {
+    clip-path: inset(
+      -100vh 2.5% 0 2.5% round 0 0 var(--flow-panel-radius) var(--flow-panel-radius)
+    );
+  }
+}
+@keyframes foot-rise {
+  from {
+    opacity: 0.25;
+    translate: 0 -8vw;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 /* ---- 5. The stone path, back on the inner pages -------------------------------------------
@@ -116,7 +179,12 @@ html main:has(.board-head) > svg.bgpath .bgstone.in {
 }
 
 @media print {
-  html main#main::after {
+  html main#main {
+    animation: none;
+    clip-path: none;
+  }
+  html main#main::after,
+  html .site-footer::before {
     display: none;
   }
 }
