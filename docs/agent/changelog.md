@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: a keyboard shortcuts sheet in the Studio._ Press ? anywhere (except while typing in a box) to see a short list of keys that save time: search and jump, collapse the menu, publish, undo and redo (Command instead of Ctrl on a Mac). It also opens from the search box (type "keyboard") and from a small link at the foot of the sidebar. One column on a phone. The list lives in `src/lib/studio-shortcuts.ts` with a unit test; see `docs/agent/studio-shell.md`.
+
 _2026-12-12: the Studio sidebar collapses._ On a computer, "Collapse menu" at the foot of the sidebar (or Ctrl+\, Cmd+\ on a Mac) shrinks it to a slim strip of icons, with counts as dots and the names on hover; it stays that way until you expand it again.
 
 _2026-12-12: Make a graphic removed._ Nathan asked for the graphics maker to go entirely: the Studio tool and its sidebar entry, the "Make a graphic" document action on sermons, series and pages, the drawing engine (`src/lib/graphics/`), its tests, the wall (`/styleguide/graphics/`), `scripts/shoot-graphics.mjs`, `scripts/graphics-sheets.mjs`, the Site Guide article and `docs/agent/graphics.md`. It stored nothing in Sanity, so no content changed. The fonts, mark and textures it inlined are shared with the site and stay; the design record in `docs/design-directions/2026-10-27-graphics/` stays as history.
