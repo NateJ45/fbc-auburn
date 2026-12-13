@@ -76,6 +76,7 @@ import { CHURCH_INSERT_GROUPS, churchSectionSchemas } from './churchSections';
 // FBC Auburn: the event and holiday page blocks (builderSections.ts, 2026-10-26)
 import { BUILDER_INSERT_GROUPS, builderSectionSchemas } from './builderSections';
 import { imageMember, imageWithAlt } from './_imageWithAlt';
+import { sectionThumbnailPath } from '../../lib/section-picker';
 
 // The hero video checks, shared by the main clip and the phone copy (2026-10-25/26): an error for a
 // type the hero cannot play, a warning over the size budget, and a warning when an .mp4 is not
@@ -925,9 +926,9 @@ export const SECTION_TYPES = [...LIBRARY_SECTION_TYPES, { type: syncedSection.na
  * `npm run thumbnails` into public/section-thumbnails/ and served by the site
  * itself, which is the Studio's own origin. A type without a picture (a block a
  * fork added and has not shot yet) falls back to its icon, so nothing breaks.
+ * The Add a section dialog and the card rows use the same pictures (2026-12-12).
  */
-export const sectionThumbnailUrl = (type: string): string | undefined =>
-  type === 'syncedSection' ? undefined : `/section-thumbnails/${type}.jpg`;
+export const sectionThumbnailUrl = sectionThumbnailPath;
 
 // =============================================================================
 // The grouped, searchable insert menu (2026-08-28, PORTS.md card 17)
@@ -992,7 +993,7 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
     },
     {
       // The authoring kit (card 109). A saved section can also be dropped in as
-      // a COPY from the "Insert a saved section" button under the sections list.
+      // a COPY from Saved sections in the Add a section dialog (PageBuilderInput).
       name: 'saved',
       title: 'Saved and synced',
       of: ['syncedSection'],
@@ -1034,8 +1035,25 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
   ]),
 };
 
-/** The `options` block every pageBuilder array should carry. */
-export const sectionArrayOptions: ArrayOptions = { insertMenu: SECTION_INSERT_MENU };
+/**
+ * The `options` block every pageBuilder array should carry.
+ *
+ * The Studio editing plan, phase 1 (docs/agent/studio-editing-plan.md, 2026-12-12):
+ *   - disableActions: Sanity's own "Add item" button and its "Add item before /
+ *     after" row menu items are off. Sections are added from the Add a section
+ *     dialog instead (PageBuilderInput: the button under the list and the "+ Add
+ *     a section here" lines), so EVERY array carrying these options must use
+ *     PageBuilderInput (pageBuilderAuthoring, or sectionPreset's own). Duplicate,
+ *     copy and remove stay on.
+ *   - collapseItemsAfter: false shows the whole list, not "Show all 9 items".
+ *   - insertMenu stays: the live preview's in-canvas insert control still opens
+ *     Sanity's grouped menu from it.
+ */
+export const sectionArrayOptions: ArrayOptions = {
+  insertMenu: SECTION_INSERT_MENU,
+  disableActions: ['add', 'addBefore', 'addAfter'],
+  collapseItemsAfter: false,
+};
 
 // Reusable "extra sections" field for pages that keep their own structure but
 // want an append zone for library blocks. The consuming schema must declare an

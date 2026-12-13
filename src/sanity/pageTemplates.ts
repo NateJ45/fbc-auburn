@@ -1811,7 +1811,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     id: 'page-blank',
     group: 'Blank',
     title: 'Blank page',
-    description: 'No sections. Add your own with "+ Add item".',
+    description: 'No sections. Add your own with "Add a section".',
     sections: () => [],
   },
 ];

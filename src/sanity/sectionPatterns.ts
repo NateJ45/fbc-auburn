@@ -7,7 +7,7 @@
 // Easter times on the home page, a snow-Sunday notice at the top of Plan a
 // visit, the building fund bar on Give.
 //
-// WHERE THEY LIVE. The page builder's "Insert a saved section" button reads
+// WHERE THEY LIVE. The Add a section dialog's Saved sections category reads
 // saved sections (`sectionPreset` documents) from the dataset, so a pattern has
 // to exist there to be offered. This file is the source of truth for their
 // words; scripts/content/seed-section-patterns.mjs copies them into the dataset
@@ -57,7 +57,7 @@ type Rec = Record<string, unknown>;
 export interface SectionPattern {
   /** Stable id. The saved section is stored as `pattern-<id>`. */
   id: string;
-  /** The saved section's name, as the "Insert a saved section" list shows it. */
+  /** The saved section's name, as the Add a section dialog shows it. */
   title: string;
   /** One line under the name: where it fits and what to change. */
   note: string;

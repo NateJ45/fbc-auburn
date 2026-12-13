@@ -480,7 +480,7 @@ const allGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the page you want it on, like the home page.',
-          'Scroll to the bottom of its sections and click `Insert a saved section`.',
+          'Click `Add a section` under its sections (or `Add a section here` between two of them), then choose `Saved sections` on the left.',
           'Pick the one you want and click `Add a copy`. It goes at the bottom; drag it where you want it.',
           'Replace every Example line, pick any date the Studio asks for, then publish.',
           'When the season is over, remove the sections from the page. The saved section stays for next year.',
@@ -525,7 +525,7 @@ const allGuides: Guide[] = [
           'Open the page that has the section you like.',
           'Open the menu next to `Publish` and choose `Save a section as preset...`.',
           'Pick the section, give it a name you will recognize, and save.',
-          'To keep several sections together, open the saved section under `Saved sections` and add more sections to it with `+ Add item`. Then publish it.',
+          'To keep several sections together, open the saved section under `Saved sections` and add more sections to it with `Add a section`. Then publish it.',
         ],
       },
       { kind: 'h', text: 'Add one to a page' },
@@ -533,7 +533,7 @@ const allGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the page and scroll to its sections.',
-          'Click `Insert a saved section` under the list.',
+          'Click `Add a section` under the list and choose `Saved sections` on the left.',
           'Pick one and click `Add a copy`. It goes at the bottom of the page; drag it where you want it.',
         ],
       },
@@ -545,7 +545,7 @@ const allGuides: Guide[] = [
       },
       {
         kind: 'p',
-        text: '_The `+ Add item` menu opens on pictures of every kind of section. Type in its search box to find one by name, or switch it to a plain list with the buttons at the top._',
+        text: '_`Add a section` opens a window with a picture of every kind of section, sorted into groups down the left, with the ones that suit this page first. Type in its search box in plain words ("map", "times", "giving") to find one._',
       },
       { kind: 'seealso', items: ['Keep a section the same on every page'] },
     ],
@@ -568,7 +568,7 @@ const allGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Make and publish the saved section first (see the guide on reusing sections).',
-          'Open a page and click `Insert a saved section` under its sections.',
+          'Open a page, click `Add a section` under its sections and choose `Saved sections`.',
           'Pick the saved section and click `Add synced`.',
           'In the sections list it shows as **Synced:** and the saved section name.',
         ],
@@ -788,7 +788,7 @@ const allGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open `Home`, then the `Page layout` tab.',
-          'Drag a section to move it. Use the `...` menu on a section to remove it, and `Add item` to add one from the library. `Insert a saved section`, under the list, adds one you saved earlier.',
+          'Drag a section to move it. Use the `...` menu on a section to remove it. `Add a section` under the list, or `Add a section here` between two sections, adds one from the library or one you saved earlier.',
           'Publish.',
         ],
       },
@@ -935,7 +935,7 @@ const allGuides: Guide[] = [
     body: [
       {
         kind: 'p',
-        text: 'Open any page, go to its sections and press `+ Add item`. The sections are sorted into groups, and the search box finds one by name. Sections marked **from Church facts** fill themselves from Site settings, so you never type a time or an address twice.',
+        text: 'Open any page, go to its sections and press `Add a section` (or `Add a section here` where you want it). The sections are sorted into groups, and the search box finds one in plain words. Sections marked **from Church facts** fill themselves from Site settings, so you never type a time or an address twice.',
       },
       {
         kind: 'bullets',
@@ -991,7 +991,7 @@ const allGuides: Guide[] = [
           'Under `Who receives it`, pick the person whose email the answers go to.',
           'Add your `Questions`. For each one pick the kind of answer: a short line, a paragraph, a choice from a list, a checkbox, an email or a phone number. Turn on `Must be answered?` only where you really need the answer.',
           'Publish the form.',
-          'Open the page it belongs on, press `+ Add item`, choose `Form`, pick your form, and publish the page.',
+          'Open the page it belongs on, press `Add a section`, choose `Form`, pick your form, and publish the page.',
         ],
       },
       {
@@ -1048,7 +1048,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open the home page (or any page) and press `+ Add item`, then `Notice with dates`.',
+          'Open the home page (or any page) and press `Add a section`, then `Notice with dates`.',
           'Type the `Message`, like "No services this Sunday because of the snow. Stay safe."',
           'For weather or a cancellation, pick `Urgent` under `How important is it?`.',
           'Set `Show from` and `Show until`. Both days are included. Leave `Show from` empty to show it straight away.',
@@ -1109,7 +1109,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'On the page you want, press `+ Add item`, then `Countdown to a date`.',
+          'On the page you want, press `Add a section`, then `Countdown`.',
           'Type what you are counting down to, like "Vacation Bible School".',
           'Pick the `First day`, and the `Last day` if it runs all week.',
           'Change the "during" and "afterward" lines if you like. Empty the "afterward" line to hide the countdown once VBS is over.',
@@ -1658,7 +1658,7 @@ guides.push({
     {
       kind: 'steps',
       items: [
-        'Open the page and click `+ Add item` where you want the widget.',
+        'Open the page and click `Add a section here` where you want the widget.',
         'Pick `Custom code or embed`.',
         'Give it a headline if you like, then paste the link or the whole snippet into the box at the top. The block puts it in the right place below.',
         'Open `Presentation` and look at the page. The widget runs in the preview exactly as it will on the website.',

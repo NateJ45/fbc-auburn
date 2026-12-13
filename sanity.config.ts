@@ -51,6 +51,7 @@ import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { auburnEditorLayout } from './src/sanity/editor';
+import { auburnSectionList } from './src/sanity/components/sectionPicker';
 import {
   isMoveToTrash,
   withPublishStatus,
@@ -278,6 +279,9 @@ export default defineConfig({
     // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
     // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
     auburnEditorLayout(),
+    // A page's sections as cards, with "+ Add a section here" between them (the Studio
+    // editing plan, phase 1: src/sanity/components/sectionPicker/, docs/agent/studio-editing-plan.md).
+    auburnSectionList(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.

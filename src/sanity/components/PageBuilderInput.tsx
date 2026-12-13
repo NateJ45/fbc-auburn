@@ -1,186 +1,213 @@
 // Safe to edit by hand
 // =============================================================================
-// PageBuilderInput - the sections list, plus "Insert a saved section"
+// PageBuilderInput - a page's sections list, with "Add a section"
 // =============================================================================
-// Part of the authoring kit (PORTS.md card 109). Wraps Sanity's own array input
-// (drag to reorder, "+ Add item" with the picture grid, everything editors
-// already know) and adds one button underneath it: Insert a saved section.
+// Part of the authoring kit (PORTS.md card 109), rebuilt for the Studio editing
+// plan, phase 1 (docs/agent/studio-editing-plan.md, 2026-12-12). It wraps
+// Sanity's own array input, so dragging to reorder, the "..." menu (duplicate,
+// copy, remove) and opening a section to edit it all work as they always have,
+// and adds:
 //
-// WHY A WRAPPER. The "+ Add item" menu lists block TYPES only; it cannot list
-// documents, and a saved section is a document (`sectionPreset`). So the saved
-// sections get their own button right below the menu, where an editor building
-// a page is already looking.
+//   - "Add a section", a big button under the list, and a "+ Add a section
+//     here" line above every row (drawn by sectionPicker/SectionListItem.tsx).
+//     Both open the Add a section dialog (sectionPicker/AddSectionDialog.tsx)
+//     for that spot, so a section can go straight into the middle of a page.
+//   - Saved sections inside that dialog, as their own category, in place of
+//     the old separate "Insert a saved section" button.
+//   - Card rows: the rows show a picture, the section's heading and its
+//     problems in words (the context below hands each row what it needs).
 //
-// Each saved section offers two ways in:
-//   - "Add a copy": deep copies its sections into the page with fresh `_key`s.
-//     The copy is the page's own from then on; editing the saved section later
-//     never touches it.
-//   - "Add synced": adds ONE synced section that points at it. The page shows
-//     whatever the saved section holds today, so editing it once updates every
-//     page that uses it. Offered only once the saved section is published,
-//     because a page cannot be published while it points at an unpublished one.
+// Sanity's own "Add item" button and its add-before and add-after menu items
+// are turned off by `disableActions` in sectionArrayOptions (sections.ts), so
+// there is one way to add a section, not two.
 //
-// A saved section holding a block this list does not accept (a home-page-only
-// block, offered on a custom page, say) is shown greyed out with the reason.
-//
-// The pure parts (reading presets, copying, fit) are in src/lib/authoring.ts
-// and tested there; this file is only the dialog.
+// HOW A SECTION GOES IN. Through Sanity's own insert (`onInsert`), keyed to the
+// section it goes next to (insertTarget in src/lib/section-picker.ts). That is
+// the same call Sanity's menu made, so a new section gets exactly the starting
+// content (its initialValue) and the kind of key it always did, and opens for
+// editing. A saved section goes in as a COPY (fresh keys, its own from then on)
+// or SYNCED (one section pointing at it); both skip the starting content,
+// because they arrive filled in.
 // =============================================================================
 
-import { useCallback, useState } from 'react';
-import { insert, PatchEvent, setIfMissing, useClient, type ArrayOfObjectsInputProps } from 'sanity';
-import { Box, Button, Card, Dialog, Flex, Stack, Text } from '@sanity/ui';
-import { BlockElementIcon } from '@sanity/icons/BlockElement';
+import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  useClient,
+  useFormValue,
+  type ArrayOfObjectsInputProps,
+  type ObjectSchemaType,
+  type ValidationMarker,
+} from 'sanity';
+import { useDocumentPane } from 'sanity/structure';
+import { AddIcon } from '@sanity/icons/Add';
 import {
   patternCopies,
-  patternsFrom,
+  randomKey,
   syncedBlockFor,
-  typesNotAllowed,
   type Pattern,
   type PatternDoc,
 } from '../../lib/authoring';
-import { sectionLabel } from '../../lib/page-checks';
+import {
+  describeSection,
+  insertTarget,
+  sectionHeadline,
+  slotLabel,
+  suggestSections,
+} from '../../lib/section-picker';
+import {
+  AddSectionDialog,
+  type PickerGroup,
+  type PickerType,
+} from './sectionPicker/AddSectionDialog';
+import { SectionListContext, type SectionListContextValue } from './sectionPicker/context';
+import { useSectionPickerStyles } from './sectionPicker/picker.css';
 
+type Section = { _key: string; _type?: string } & Record<string, unknown>;
+
+const NO_MARKERS: ValidationMarker[] = [];
 const API = { apiVersion: '2025-01-01' } as const;
+const SAVED_QUERY = '*[_type == "sectionPreset"] | order(title asc){ _id, title, note, section }';
 
-const describeTypes = (types: string[], count: number) =>
-  `${count === 1 ? '1 section' : `${count} sections`}: ${types.map(sectionLabel).join(', ')}`;
+/**
+ * The open document's validation, when there is a document pane around this
+ * input (the desk and the live preview's edit panel both have one). Elsewhere
+ * there is none, and the rows simply show no problem line.
+ */
+function useDocumentMarkers(): ValidationMarker[] {
+  try {
+    return useDocumentPane().validation ?? NO_MARKERS;
+  } catch {
+    return NO_MARKERS;
+  }
+}
+
+const startsWith = (path: unknown[], prefix: unknown[]) =>
+  prefix.every((seg, i) => {
+    const other = path[i];
+    if (seg && typeof seg === 'object' && other && typeof other === 'object') {
+      return (seg as { _key?: string })._key === (other as { _key?: string })._key;
+    }
+    return seg === other;
+  });
 
 export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
-  const { onChange, schemaType, readOnly } = props;
+  const { schemaType, readOnly, path, onInsert } = props;
+  useSectionPickerStyles();
+  const sections = useMemo(() => (props.value ?? []) as Section[], [props.value]);
+  const [slot, setSlot] = useState<number | null>(null);
   const client = useClient(API);
-  const [open, setOpen] = useState(false);
-  const [patterns, setPatterns] = useState<Pattern[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const loadSaved = useCallback(() => client.fetch<PatternDoc[]>(SAVED_QUERY), [client]);
 
-  const allowed = (schemaType.of ?? []).map((t) => t.name);
+  // The page this list belongs to, for the suggestions.
+  const docType = useFormValue(['_type']) as string | undefined;
+  const docId = useFormValue(['_id']) as string | undefined;
+  const slug = (useFormValue(['slug']) as { current?: string } | undefined)?.current;
+  const title = useFormValue(['title']) as string | undefined;
+
+  const memberTypes = useMemo(() => (schemaType.of ?? []) as ObjectSchemaType[], [schemaType.of]);
+  const allowed = useMemo(() => memberTypes.map((t) => t.name), [memberTypes]);
   const acceptsSynced = allowed.includes('syncedSection');
 
-  const openDialog = useCallback(() => {
-    setOpen(true);
-    setFailed(false);
-    client
-      .fetch<PatternDoc[]>('*[_type == "sectionPreset"]{ _id, title, note, section }')
-      .then((docs) => setPatterns(patternsFrom(docs ?? [])))
-      .catch((err) => {
-        console.error('[page-builder] could not load saved sections', err);
-        setFailed(true);
-        setPatterns([]);
-      });
-  }, [client]);
+  // What the dialog offers: every type but the synced section (that one is
+  // added from a saved section, under Saved sections), with its icon.
+  const types = useMemo<PickerType[]>(
+    () =>
+      memberTypes
+        .filter((t) => t.name !== 'syncedSection')
+        .map((t) => {
+          const Icon = t.icon as ComponentType | undefined;
+          const icon: ReactNode = typeof Icon === 'function' ? <Icon /> : undefined;
+          return { name: t.name, title: t.title, icon };
+        }),
+    [memberTypes],
+  );
+  const groups = useMemo<PickerGroup[]>(
+    () =>
+      (schemaType.options?.insertMenu?.groups ?? []).map((g) => ({
+        name: g.name,
+        title: g.title ?? g.name,
+        of: g.of ?? [],
+      })),
+    [schemaType.options],
+  );
 
-  const add = useCallback(
-    (items: Record<string, unknown>[]) => {
-      onChange(PatchEvent.from([setIfMissing([]), insert(items, 'after', [-1])]));
-      setOpen(false);
+  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
+  const suggestions = useMemo(
+    () => suggestSections({ docType, slug, title, present, allowed }),
+    [docType, slug, title, present, allowed],
+  );
+
+  // Each row's problems, from the document's validation (field errors and the
+  // page builder's own warnings alike).
+  const markers = useDocumentMarkers();
+  const problemsFor = useCallback(
+    (key: string) => {
+      const prefix = [...path, { _key: key }];
+      return markers.filter((m) => m.path.length >= prefix.length && startsWith(m.path, prefix));
     },
-    [onChange],
+    [markers, path],
+  );
+
+  const canAdd = !readOnly;
+  const context = useMemo<SectionListContextValue>(
+    () => ({ path, count: sections.length, openAt: setSlot, problemsFor, canAdd }),
+    [path, sections.length, problemsFor, canAdd],
+  );
+
+  // Where the dialog will put it, in words: "between Welcome and Visit".
+  const names = useMemo(
+    () => sections.map((s) => sectionHeadline(s, 40) || describeSection(s._type ?? '').name),
+    [sections],
+  );
+
+  const put = useCallback(
+    (items: Section[], opts: { fresh: boolean }) => {
+      if (slot === null) return;
+      const target = insertTarget(
+        sections.map((s) => s._key),
+        slot,
+      );
+      setSlot(null);
+      onInsert({
+        items,
+        position: target.position,
+        referenceItem: target.referenceItem,
+        // A new section gets its starting content and opens for editing, as
+        // Sanity's own menu did; a saved one arrives filled in and stays shut.
+        skipInitialValue: !opts.fresh,
+        open: opts.fresh,
+      });
+    },
+    [slot, sections, onInsert],
   );
 
   return (
-    <Stack gap={3}>
-      {props.renderDefault(props)}
-      {!readOnly && (
-        <Flex>
-          <Button
-            icon={BlockElementIcon}
-            mode="ghost"
-            text="Insert a saved section"
-            onClick={openDialog}
-          />
-        </Flex>
+    <SectionListContext.Provider value={context}>
+      <div style={{ display: 'grid', gap: 12 }}>
+        {props.renderDefault(props)}
+        {canAdd && (
+          <button type="button" className="slc-end" onClick={() => setSlot(sections.length)}>
+            <AddIcon aria-hidden />
+            {sections.length === 0 ? 'Add the first section' : 'Add a section'}
+          </button>
+        )}
+      </div>
+      {slot !== null && (
+        <AddSectionDialog
+          types={types}
+          groups={groups}
+          suggestions={suggestions}
+          where={slotLabel(names, slot)}
+          allowed={allowed}
+          acceptsSynced={acceptsSynced}
+          excludePresetId={docType === 'sectionPreset' ? docId : undefined}
+          loadSaved={loadSaved}
+          onAddType={(type) => put([{ _type: type, _key: randomKey() }], { fresh: true })}
+          onAddCopy={(p: Pattern) => put(patternCopies(p) as Section[], { fresh: false })}
+          onAddSynced={(p: Pattern) => put([syncedBlockFor(p) as Section], { fresh: false })}
+          onClose={() => setSlot(null)}
+        />
       )}
-      {open && (
-        <Dialog
-          id="insert-saved-section"
-          header="Insert a saved section"
-          width={1}
-          onClose={() => setOpen(false)}
-          onClickOutside={() => setOpen(false)}
-        >
-          <Box padding={4}>
-            <Stack gap={4}>
-              <Text size={1} muted>
-                Saved sections are sections (or whole groups of them) kept for reuse. A copy is
-                yours to change on this page. A synced one stays the same everywhere: edit the saved
-                section and every page using it changes. New ones go at the bottom of the page; drag
-                them where you want them.
-              </Text>
-              {patterns === null && <Text size={1}>Loading your saved sections...</Text>}
-              {failed && (
-                <Text size={1}>Could not load your saved sections. Please try again.</Text>
-              )}
-              {patterns?.length === 0 && !failed && (
-                <Text size={1}>
-                  None yet. Open a page and use "Save a section as preset..." in its publish menu,
-                  or make one under Pages, then Saved sections.
-                </Text>
-              )}
-              {patterns?.map((p) => {
-                const missing = typesNotAllowed(p, allowed);
-                const empty = p.sections.length === 0;
-                const blocked = missing.length > 0 || empty;
-                return (
-                  <Card
-                    key={p.id}
-                    padding={3}
-                    radius={2}
-                    border
-                    tone={blocked ? 'transparent' : 'default'}
-                  >
-                    <Stack gap={3}>
-                      <Stack gap={2}>
-                        <Text size={1} weight="semibold">
-                          {p.title}
-                        </Text>
-                        {!empty && (
-                          <Text size={1} muted>
-                            {describeTypes(p.types, p.sections.length)}
-                          </Text>
-                        )}
-                        {p.note && (
-                          <Text size={1} muted>
-                            {p.note}
-                          </Text>
-                        )}
-                        {missing.length > 0 && (
-                          <Text size={1}>
-                            This page cannot hold {missing.map(sectionLabel).join(', ')}, so this
-                            one cannot go here.
-                          </Text>
-                        )}
-                        {empty && <Text size={1}>This saved section is empty.</Text>}
-                      </Stack>
-                      {!blocked && (
-                        <Flex gap={2} wrap="wrap">
-                          <Button
-                            mode="ghost"
-                            text="Add a copy"
-                            onClick={() => add(patternCopies(p))}
-                          />
-                          {acceptsSynced && (
-                            <Button
-                              mode="ghost"
-                              text="Add synced"
-                              disabled={!p.published}
-                              title={
-                                p.published
-                                  ? 'Stays the same as the saved section, on every page.'
-                                  : 'Publish the saved section first, then it can be synced.'
-                              }
-                              onClick={() => add([syncedBlockFor(p)])}
-                            />
-                          )}
-                        </Flex>
-                      )}
-                    </Stack>
-                  </Card>
-                );
-              })}
-            </Stack>
-          </Box>
-        </Dialog>
-      )}
-    </Stack>
+    </SectionListContext.Provider>
   );
 }

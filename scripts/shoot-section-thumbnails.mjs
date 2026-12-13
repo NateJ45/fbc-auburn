@@ -1,14 +1,16 @@
 // Safe to edit by hand
 // =============================================================================
-// shoot-section-thumbnails.mjs - pictures for the "+ Add item" grid view
+// shoot-section-thumbnails.mjs - pictures for the Add a section dialog
 // =============================================================================
 // The authoring kit (PORTS.md card 109). The page builder's insert menu opens
 // on a grid of pictures, one per block type, so an editor picks "the one that
 // looks like that" instead of decoding names like "Image text". The pictures
 // are shot here from /styleguide/sections/ (src/pages/styleguide/sections.astro,
 // every block with fixed data, drawn by the real SectionRenderer in this site's
-// brand) into public/section-thumbnails/<type>.jpg, which the Studio loads from
-// the site's own origin (sectionThumbnailUrl in src/sanity/schemaTypes/sections.ts).
+// brand) into public/section-thumbnails/<type>.webp, which the Studio loads from
+// the site's own origin (sectionThumbnailPath in src/lib/section-picker.ts). The
+// Add a section dialog, the section list's card rows and Sanity's own insert menu
+// (still opened by the live preview's in-canvas control) all use them.
 //
 // Run it after a reskin, or after adding a block (src/lib/authoring.test.ts
 // fails until the new block has a picture):
@@ -19,33 +21,81 @@
 // It serves the BUILT site (dist/client) itself on a free port, uncompressed,
 // so build first. `--url http://localhost:4321` points it at a server you are
 // already running instead. Light theme only: the Studio picker is a chooser,
-// not a design review. Each picture is 600 by 400 (the grid's 3:2 tile), the
-// top of the block at a 1200px desktop width, scaled by half.
+// not a design review. Each picture is the top of the block at a 1200px desktop
+// width, shot at full size and saved as a 960 by 640 WebP (the dialog's 3:2
+// card, sharp on a 2x screen; the Studio editing plan, 2026-12-12). A block
+// shorter than that makes a shorter picture.
 //
-// Images in the fixtures are fake Sanity references; every request to the
-// Sanity CDN is answered with tests/visual/fixtures/layout-hero.jpg, so the
+// Images in the fixtures are fake Sanity references. Every request to the
+// Sanity CDN is answered with one of the example church photos in
+// public/shot-examples/ (Unsplash, see CREDITS.md there), picked by the image's
+// id so a gallery shows different photos, and the video stand-in shows the
+// sermon poster. If that folder is gone (it is pre-launch only), the shots fall
+// back to tests/visual/fixtures/layout-hero.jpg and a plain panel. Either way the
 // shots need no network and no Sanity project.
 // =============================================================================
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
+import sharp from 'sharp';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const OUT = join(ROOT, 'public', 'section-thumbnails');
 const FIXTURE = join(ROOT, 'tests', 'visual', 'fixtures', 'layout-hero.jpg');
 const WIDTH = 1200;
 const HEIGHT = 800;
+/** The saved picture: 960 wide, WebP. Check the folder's size after a reshoot (about 1 MB). */
+const OUT_WIDTH = 960;
+const QUALITY = 74;
 
-/** What a video or embed frame shows in a thumbnail: a dark panel, a play mark. */
-const STAND_IN =
-  '<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#3a3f47">' +
-  '<svg width="96" height="96" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#e8e8e8"/></svg>' +
+// Real-looking photos for the fake image references (see the header).
+const EXAMPLES = join(ROOT, 'public', 'shot-examples');
+const PHOTOS = [
+  'worship-wide-800.webp',
+  'church-family-800.webp',
+  'after-service-800.webp',
+  'bible-study-800.webp',
+  'front-door-800.webp',
+  'preaching-800.webp',
+  'nursery-800.webp',
+  'food-pantry-800.webp',
+  'baptism-800.webp',
+  'hero-800.webp',
+]
+  .map((f) => join(EXAMPLES, f))
+  .filter((f) => existsSync(f));
+const POSTER = join(EXAMPLES, 'sermon-poster.webp');
+
+/**
+ * Which photo a Sanity image request gets. Every fixture on the wall points at the same fake
+ * image, so the page's images are numbered in document order first (`ph=<n>`, added below)
+ * and the number picks the photo: a gallery shows different photos, the same on every run.
+ */
+function photoFor(url) {
+  if (PHOTOS.length === 0) return { path: FIXTURE, contentType: 'image/jpeg' };
+  const n = Number(new URL(url).searchParams.get('ph') ?? 0) || 0;
+  return { path: PHOTOS[n % PHOTOS.length], contentType: 'image/webp' };
+}
+
+/** What a video or embed frame shows in a thumbnail: the sermon poster (or a dark panel), a play mark. */
+const standIn = (poster) =>
+  '<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#3a3f47' +
+  (poster ? ` url(${poster}) center/cover` : '') +
+  '">' +
+  '<svg width="96" height="96" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.45)"/>' +
+  '<path d="M9.5 7v10l8-5z" fill="#fff"/></svg>' +
   '</body></html>';
 const argUrl = process.argv.includes('--url')
   ? process.argv[process.argv.indexOf('--url') + 1]
+  : null;
+// `--only heroSection` reshoots one block. A block that fills itself from live data and has
+// nothing to show (the calendar buttons, with no upcoming events) is skipped, and its old
+// picture stays.
+const only = process.argv.includes('--only')
+  ? process.argv[process.argv.indexOf('--only') + 1]
   : null;
 
 async function waitFor(url, ms = 30_000) {
@@ -116,14 +166,19 @@ try {
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: WIDTH, height: HEIGHT },
-    deviceScaleFactor: 0.5,
+    deviceScaleFactor: 1,
     colorScheme: 'light',
     reducedMotion: 'reduce',
   });
   const page = await context.newPage();
   await page.route('**/cdn.sanity.io/**', (route) =>
-    route.fulfill({ path: FIXTURE, contentType: 'image/jpeg' }),
+    route.fulfill(photoFor(route.request().url())),
   );
+  // The poster for the video stand-in, inline: the stand-in frame is on the video site's (https)
+  // origin, which would refuse a picture from this plain-http server.
+  const poster = existsSync(POSTER)
+    ? `data:image/webp;base64,${(await readFile(POSTER)).toString('base64')}`
+    : null;
   // Third-party frames (the video player, an embedded map or form) are not the
   // block's design and would need the network. Answer them with a plain
   // stand-in panel so the shot is offline and deterministic but still reads as
@@ -135,10 +190,25 @@ try {
   );
   await page.route(
     /youtube(-nocookie)?\.com\/embed|player\.vimeo\.com|embed\.example\.com/,
-    (route) => route.fulfill({ contentType: 'text/html', body: STAND_IN }),
+    (route) => route.fulfill({ contentType: 'text/html', body: standIn(poster) }),
   );
 
   await page.goto(`${base}/styleguide/sections/`, { waitUntil: 'networkidle' });
+  // Number the Sanity images in document order (see photoFor), then let the new ones load.
+  await page.evaluate(() => {
+    const tag = (value, n) =>
+      value.replace(
+        /https:\/\/cdn\.sanity\.io\/[^\s,"')]+/g,
+        (u) => `${u}${u.includes('?') ? '&' : '?'}ph=${n}`,
+      );
+    document.querySelectorAll('img, source').forEach((el, n) => {
+      for (const attr of ['srcset', 'src']) {
+        const v = el.getAttribute(attr);
+        if (v && v.includes('cdn.sanity.io')) el.setAttribute(attr, tag(v, n));
+      }
+    });
+  });
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
   // Reveal-on-scroll styles start hidden; show everything as if scrolled to.
   await page.addStyleTag({
@@ -163,7 +233,9 @@ try {
     els.map((el) => el.getAttribute('data-section-type')),
   );
   let shot = 0;
+  let total = 0;
   for (const type of types) {
+    if (only && type !== only) continue;
     // .first(): a type can have two fixtures on the wall (Cards with stone icons does, a second
     // one for a test); the thumbnail is the first, and Playwright's strict mode would stop at two.
     const box = page.locator(`[data-section-type="${type}"]`).first();
@@ -180,23 +252,28 @@ try {
       console.warn(`  skip ${type}: it rendered nothing`);
       continue;
     }
-    const file = join(OUT, `${type}.jpg`);
-    await page.screenshot({
-      path: file,
-      type: 'jpeg',
-      quality: 72,
+    const file = join(OUT, `${type}.webp`);
+    const png = await page.screenshot({
+      type: 'png',
       // The top of the block, no taller than the grid's 3:2 tile. A shorter
       // block makes a shorter picture; the Studio letterboxes it, which is more
       // honest than showing the neighbouring block underneath.
       clip: { x: 0, y: rect.y, width: WIDTH, height: Math.min(HEIGHT, rect.height) },
       fullPage: true,
     });
-    if (statSync(file).size === 0) throw new Error(`${file} is empty`);
+    await sharp(png).resize({ width: OUT_WIDTH }).webp({ quality: QUALITY }).toFile(file);
+    const bytes = statSync(file).size;
+    if (bytes === 0) throw new Error(`${file} is empty`);
+    // The JPEGs this script used to write (before 2026-12-12) go once a WebP replaces them.
+    rmSync(join(OUT, `${type}.jpg`), { force: true });
     shot += 1;
-    console.log(`  ${type}.jpg`);
+    total += bytes;
+    console.log(`  ${type}.webp  ${Math.round(bytes / 1024)} KB`);
   }
   await browser.close();
-  console.log(`\nShot ${shot} of ${types.length} sections into public/section-thumbnails/.`);
+  console.log(
+    `\nShot ${shot} of ${types.length} sections into public/section-thumbnails/ (${Math.round(total / 1024)} KB in all).`,
+  );
 } finally {
   if (server) server.close();
 }

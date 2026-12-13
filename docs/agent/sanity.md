@@ -254,16 +254,35 @@ What a WordPress block-editor handover gives a client, built on the page builder
    it replaces a draft only when it is unpublished and still matches a snapshot of the old pattern, and backs it
    up first).
 
-2. **The picture picker.** `SECTION_INSERT_MENU` in `schemaTypes/sections.ts` carries
-   `views: [grid, list]`; the grid's `previewImageUrl` is `/section-thumbnails/<type>.jpg`, served by the site (the
-   Studio's own origin). The pictures are shot by `npm run thumbnails` (`scripts/shoot-section-thumbnails.mjs`, build
-   first) from `/styleguide/sections/`, a fixed-data wall of every block rendered by the real `SectionRenderer`, so the
-   pictures are in the site's brand. Re-run it after a reskin. A type with no picture falls back to its icon. The
-   authoring test fails if a block in `sections.ts` or `richSections.ts` has no fixture on the wall or no picture.
+2. **The picture picker: Add a section (2026-12-12, the Studio editing plan phase 1,
+   `docs/agent/studio-editing-plan.md`).** Sections are added from one dialog,
+   `components/sectionPicker/AddSectionDialog.tsx`, opened by **Add a section** under the list and by a **+ Add a
+   section here** line above every row (so a section goes straight into the middle of a page). Categories down the
+   left (Suggested for this page, Saved sections, then the groups of `SECTION_INSERT_MENU`, then anything not in a
+   group), pictures in two or three columns with a plain name and a one-line "use it for", search in plain words with
+   synonyms ("map" finds Map and directions, "money" finds Ways to give), arrows to move, Enter to add, Esc to close; a
+   full-screen sheet with one column and the categories in a dropdown on a phone. The words, the synonyms, the
+   per-page suggestions and where a section lands are pure functions in `src/lib/section-picker.ts` (tested in
+   `section-picker.test.ts`, which also fails if a grouped type has no catalog entry). Sanity's own **Add item**
+   and its add-before and add-after menu items are off (`disableActions` in `sectionArrayOptions`), so EVERY array
+   carrying those options must use `PageBuilderInput` (`pageBuilderAuthoring` does; `sectionPreset` sets it itself).
+   A new section goes in through Sanity's own `onInsert`, keyed to its neighbour, so it gets the same initialValue,
+   key and "opens for editing" as Sanity's menu gave it. `SECTION_INSERT_MENU` stays: the live preview's in-canvas
+   insert control still opens Sanity's grouped menu from it. The rows of the list are cards
+   (`sectionPicker/SectionListItem.tsx`, an item component registered by the `auburnSectionList` plugin that only
+   touches a list `PageBuilderInput` drew): the picture, the section's own heading, its kind and number, and its first
+   problem in words; Sanity's drag handle and "..." menu (duplicate, copy, remove) are its own, untouched. The whole
+   list shows (`collapseItemsAfter: false`). The pictures (`/section-thumbnails/<type>.webp`, 960 by 640, about 1 MB
+   in all) are shot by `npm run thumbnails` (`scripts/shoot-section-thumbnails.mjs`, build first) from
+   `/styleguide/sections/`, a fixed-data wall of every block rendered by the real `SectionRenderer`, with the example
+   church photos from `public/shot-examples/` in place of the fixtures' fake images, so the pictures are in the site's
+   brand. Re-run it after a reskin. A type with no picture falls back to its icon. The authoring test fails if a block
+   in `sections.ts` or `richSections.ts` has no fixture on the wall or no picture.
 3. **Patterns.** A `sectionPreset` (Saved section) can hold up to 12 sections now (it was capped at one; one-section
    presets stay valid). Every `pageBuilder` field spreads `pageBuilderAuthoring` (`src/sanity/pageBuilderAuthoring.ts`),
-   whose input (`components/PageBuilderInput.tsx`) adds **Insert a saved section** under Sanity's own list: **Add a copy**
-   (deep copy, fresh keys, the page's own from then on) or **Add synced**. A preset holding a block the list does not
+   whose input (`components/PageBuilderInput.tsx`) offers saved sections as the **Saved sections** category of the Add a
+   section dialog (the separate "Insert a saved section" button went on 2026-12-12): **Add a copy**
+   (deep copy, fresh keys, the page's own from then on) or **Add synced**, at the spot the dialog was opened for. A preset holding a block the list does not
    accept is shown greyed out with the reason. The Presentation navigator's Saved sections panel adds every section of
    a pattern, in order. The "Save a section as preset..." action still saves one section; make a pattern by opening the
    saved section and adding more.
@@ -378,4 +397,4 @@ wall checks `tests/builder-blocks.spec.ts`.
 
 ## Authoring kit (moved from CLAUDE.md)
 
-Clients build their own pages (PORTS.md card 109): page templates (`src/sanity/pageTemplates.ts`, the site's own), a picture grid in the "+ Add item" menu (`npm run thumbnails` after a reskin or a new block), saved sections that can hold several sections and go in as a copy or SYNCED (`syncedSection`, resolved in `sectionsProjection()` and expanded by `SectionRenderer`), and page-builder WARNINGS (`pageRules` in `kit.config.ts`; never errors). A new block needs a fixture on `/styleguide/sections/` and a thumbnail, or the `authoring` unit test fails. Auburn has 39 templates in seven groups (shown as "Group: Title") plus 14 seasonal saved sections in `src/sanity/sectionPatterns.ts`, seeded by `scripts/content/seed-section-patterns.mjs`; its five church blocks are on the wall too, and every main page builder (Contact, Privacy, News and notes and Sermons too since 2026-10-26) gets the same Insert a saved section button. The event and holiday page blocks (2026-10-26: Event details, Schedule, Cards with photos, and since 2026-11-09 Candlelight, a band of candles with a "Lights down" switch, in `builderSections.ts`, drawn by `src/components/builder-blocks/`) and the opening banner's "Photo behind the words" style (`PhotoHero.astro`, shared with Home) let Jacob build an event page himself. Full notes: `docs/agent/sanity.md`.
+Clients build their own pages (PORTS.md card 109): page templates (`src/sanity/pageTemplates.ts`, the site's own), the Add a section dialog with a picture of every block and "+ Add a section here" between the rows (`npm run thumbnails` after a reskin or a new block; `docs/agent/studio-editing-plan.md`), saved sections that can hold several sections and go in as a copy or SYNCED (`syncedSection`, resolved in `sectionsProjection()` and expanded by `SectionRenderer`), and page-builder WARNINGS (`pageRules` in `kit.config.ts`; never errors). A new block needs a fixture on `/styleguide/sections/` and a thumbnail, or the `authoring` unit test fails. Auburn has 39 templates in seven groups (shown as "Group: Title") plus 14 seasonal saved sections in `src/sanity/sectionPatterns.ts`, seeded by `scripts/content/seed-section-patterns.mjs`; its five church blocks are on the wall too, and every main page builder (Contact, Privacy, News and notes and Sermons too since 2026-10-26) offers them in the Add a section dialog. The event and holiday page blocks (2026-10-26: Event details, Schedule, Cards with photos, and since 2026-11-09 Candlelight, a band of candles with a "Lights down" switch, in `builderSections.ts`, drawn by `src/components/builder-blocks/`) and the opening banner's "Photo behind the words" style (`PhotoHero.astro`, shared with Home) let Jacob build an event page himself. Full notes: `docs/agent/sanity.md`.
