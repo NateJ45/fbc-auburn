@@ -3,8 +3,8 @@
 // useQueue: one Sanity read for a Home card (FBC Auburn, 2026-12-12)
 // =============================================================================
 // Runs `fetcher` once when the card appears, again when the browser tab regains
-// focus, and a few seconds after a Publish (the kit's PUBLISHED_EVENT), so the
-// "Waiting to publish" and "Due for a refresh" cards stay honest without polling.
+// focus, and a few seconds after a Publish (the kit's PUBLISHED_EVENT), so
+// Home's drafts, launch list and refresh items stay honest without polling.
 // A failed read gives `failed`, which the cards show as a calm line, never an error.
 // =============================================================================
 import { useCallback, useEffect, useState } from 'react';

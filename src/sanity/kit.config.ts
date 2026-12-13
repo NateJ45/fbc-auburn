@@ -47,9 +47,6 @@ import { PAGE_BUILDER_TYPES } from './pageBuilderConfig';
 import { slugify } from '../lib/slugify';
 import { OWN_NEWSLETTER, OWN_NEWSLETTER_JOBS } from './ownNewsletter';
 import { boardConfig } from '../config/board';
-import { GlanceCard } from './home/GlanceCard';
-import { DraftsCard } from './home/DraftsCard';
-import { LaunchCard } from './home/LaunchCard';
 
 const PUBLISHED = '!(_id in path("drafts.**"))';
 
@@ -814,9 +811,9 @@ export const kitConfig: KitConfig = {
 
   liveSlowAfterMinutes: 15,
 
-  // Auburn-only status cards in Home's rail (kit card 202); each hides itself for
-  // people who lack the matching tool. Detail: docs/agent/studio-home-cards.md.
-  homeRail: [LaunchCard, GlanceCard, DraftsCard],
+  // No homeRail: Auburn draws its own calm Home (src/sanity/home/AuburnHome.tsx, swapped in
+  // by auburnShell), which folds the old rail cards into "Your website" and "Needs you".
+  // Detail: docs/agent/studio-home-cards.md.
 
   features: {
     home: true,
