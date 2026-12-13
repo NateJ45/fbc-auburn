@@ -47,7 +47,6 @@ import { CharacterCountInput } from './src/sanity/components/CharacterCountInput
 import { documentBadges } from './src/sanity/components/documentBadges';
 import { shareDraftLinkAction } from './src/sanity/components/shareDraftLink';
 import { qrCodeAction } from './src/sanity/actions/qrCode';
-import { auburnGraphics, makeGraphicAction } from './src/sanity/graphics';
 import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
@@ -259,9 +258,6 @@ export default defineConfig({
     // Newsletter send buttons and the RSVPs tool (the email backbone, card 127).
     // Before the kit, so the kit's tool order and staff view place "rsvps".
     ncsMailTools(),
-    // "Make a graphic" (2026-10-27, src/sanity/graphics/, docs/agent/graphics.md): posts,
-    // slides and print in the church's look. Before the kit, so it places "graphics".
-    auburnGraphics(),
     // "This Sunday" (2026-12-12, src/sanity/sunday/, docs/agent/sunday-board.md): the coming
     // Sunday as a checklist. Before the kit, so it can place 'sunday' in its tool order.
     auburnSundayBoard(),
@@ -409,8 +405,6 @@ export default defineConfig({
         // "QR code" (2026-10-26): every short link and every document with a page of its
         // own; returns null for the rest. src/sanity/actions/qrCode.tsx.
         qrCodeAction,
-        // "Make a graphic" (2026-10-27): sermons, series and pages; null for the rest.
-        makeGraphicAction,
       ];
     },
   },

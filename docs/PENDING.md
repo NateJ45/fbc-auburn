@@ -155,37 +155,6 @@ Launch gate, still open:
 `[webkit-iphone]` test failed in shard 3. `ci.yml`'s `e2e` job now says `runs-on: ubuntu-24.04`.
 Unpin it once a Playwright release supports 26.04 (try it on a branch first).
 
-### 1zp. Make a graphic: try it signed in, and the real photos (opened 2026-10-27)
-
-The graphics maker (`docs/agent/graphics.md`) is live (fbc-auburn#251). Checked signed in on the live
-Studio 2026-10-28: the tool opens from the top bar, This Sunday fills from Church facts with the "not
-confirmed" notice, Light and Bold both draw, a Studio photo drops in, Share shows, and a sermon's
-`Make a graphic` action opens the tool on that sermon (its placeholder title gives "Type a headline
-first"); no console errors. Downloads and every kind were checked headless in the kit harness. Left:
-
-- **Signed in, on a phone:** download and Share from an iPhone (Safari saves through the share
-  sheet), print a Letter flyer to PDF, and upload a photo (the upload writes to the dataset, so it
-  was not tried for him).
-- **Nathan:** confirm the two looks (Light, Bold) or drop one (`docs/design-directions/2026-10-27-graphics/`).
-- **Photos:** every kind works without one; the real photos from the photo Sunday (1x shot list) will
-  make them better. Pick two or three as defaults for each kind once they exist.
-- **Print shop check:** the 6 x 11 postcard size and bleed for Every Door Direct Mail, and the yard
-  sign's 150 dpi, with whichever printer the church uses. Since 2026-10-28 there is a postcard
-  mailing side (`postcard-back`, EDDM Retail indicia and "Postal Customer") and a "Save a PDF for
-  the print shop" path (full size with bleed, vector text): have the post office approve the
-  mailing side's indicia and layout, and the printer accept the PDF, before the first mailing.
-- **Not built yet (2026-10-28):** crop marks on the print-shop PDF, CMYK or PDF/X output. The
-  carousel, sermon series art and the short Story video were added the same day and checked in the
-  kit harness (an MP4 of 7.01s at 1080 x 1920 that plays); try them signed in on a phone (does iOS
-  Safari record an MP4 that Instagram takes, and does the carousel post in order from Photos?).
-  Bold's foot warns that the web address is too long on tall posts and carousel frames while the
-  address is the long workers.dev one; it goes at cutover. The Light look draws no words
-  beside its QR yet, so it does not print `qrLabel`; Bold reads it through `qrLabelFor()`.
-- **Invite a friend and the caption box:** try them signed in on a phone (Copy uses the clipboard,
-  which iOS allows only from a tap).
-- **At cutover:** QR codes and printed web addresses follow `site.url`; anything printed before the
-  domain moves points at the workers.dev address. Print nothing for the public until then.
-
 ### 1zq. Every main page a page builder: Jacob's two asks and a signed-in look (opened 2026-10-26)
 
 Contact, Privacy, News and notes and Sermons are page builders, and Give and This week's bulletin
