@@ -128,6 +128,12 @@ export const takeInboxOpen = () => take<InboxOpen>(INBOX_KEY);
 export const openContactWith = (id: number) => put(CONTACT_KEY, { id });
 export const takeContactOpen = () => take<{ id: number }>(CONTACT_KEY)?.id ?? null;
 
+/** The Rota tool (src/sanity/rota/), opened on the week holding this Sunday. */
+export const ROTA_TOOL = 'rota';
+const ROTA_KEY = 'auburn-rota-open';
+export const openRotaWith = (date: string) => put(ROTA_KEY, { date });
+export const takeRotaOpen = () => take<{ date: string }>(ROTA_KEY)?.date ?? null;
+
 // ---------------------------------------------------------------------------
 // The sidebar badge
 // ---------------------------------------------------------------------------

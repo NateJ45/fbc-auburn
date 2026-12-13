@@ -48,7 +48,9 @@ import {
   loadContact,
   loadContacts,
   openInboxWith,
+  openRotaWith,
   problemWords,
+  ROTA_TOOL,
   takeContactOpen,
 } from './api';
 import { whenWords } from './InboxTool';
@@ -200,6 +202,11 @@ function ContactCard({
     dialogRef.current?.close();
     if (r.body.ok) onRemoved(c.id);
     else setError(problemWords(r.status, r.body.error));
+  };
+  /** A rota row opens the Rota on that week (src/sanity/rota/). */
+  const openInRota = (date: string) => {
+    openRotaWith(date);
+    router.navigateUrl({ path: `${basePath}/${ROTA_TOOL}` });
   };
   const openInInbox = (key: string) => {
     openInboxWith({ kind: 'all', item: key });
@@ -384,7 +391,15 @@ function ContactCard({
             {card.timeline.map((t) => (
               <li key={t.key}>
                 <div className="aib-timeline__title">
-                  {t.inboxKey ? (
+                  {t.rotaDate ? (
+                    <button
+                      type="button"
+                      className="aib-link"
+                      onClick={() => openInRota(t.rotaDate as string)}
+                    >
+                      {t.title}
+                    </button>
+                  ) : t.inboxKey ? (
                     <button
                       type="button"
                       className="aib-link"

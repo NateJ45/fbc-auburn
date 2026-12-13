@@ -24,6 +24,7 @@ import { useRouter } from 'sanity/router';
 import { ArrowLeftIcon } from '@sanity/icons/ArrowLeft';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { UserIcon } from '@sanity/icons/User';
+import { ClipboardIcon } from '@sanity/icons/Clipboard';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { DownloadIcon } from '@sanity/icons/Download';
 import {
@@ -55,7 +56,9 @@ import {
   CONTACTS_TOOL,
   loadInbox,
   openContactWith,
+  openRotaWith,
   problemWords,
+  ROTA_TOOL,
   takeInboxOpen,
 } from './api';
 import { INBOX_CSS } from './inbox.css';
@@ -256,6 +259,11 @@ function Detail({
   }, [people, me, item.assignee]);
 
   const mailto = replyMailto(item);
+  const openRota = () => {
+    if (item.rotaDate) openRotaWith(item.rotaDate);
+    router.navigateUrl({ path: `${basePath}/${ROTA_TOOL}` });
+  };
+
   const openContact = () => {
     if (!item.contactId) return;
     openContactWith(item.contactId);
@@ -284,7 +292,9 @@ function Detail({
         </div>
       </header>
 
-      <p className={`aib-text${item.kind === 'prayer' ? 'aib-text--quiet' : ''}`}>{item.body}</p>
+      <p className={item.kind === 'prayer' ? 'aib-text aib-text--quiet' : 'aib-text'}>
+        {item.body}
+      </p>
 
       <div className="aib-actions">
         {mailto && (
@@ -313,6 +323,11 @@ function Detail({
             }
           >
             <DocumentIcon aria-hidden /> Open the page
+          </button>
+        ) : null}
+        {item.kind === 'rota' ? (
+          <button type="button" className="aib-btn" onClick={openRota}>
+            <ClipboardIcon aria-hidden /> Open the rota
           </button>
         ) : null}
         {item.status !== 'done' && (

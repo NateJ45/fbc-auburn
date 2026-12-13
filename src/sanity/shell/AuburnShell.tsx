@@ -74,6 +74,7 @@ import { SunIcon } from '@sanity/icons/Sun';
 import { TaskIcon } from '@sanity/icons/Task';
 import { InboxIcon } from '@sanity/icons/Inbox';
 import { UserIcon } from '@sanity/icons/User';
+import { ClipboardIcon } from '@sanity/icons/Clipboard';
 import { useInboxNewCount } from '../inbox/api';
 import { PlugIcon } from '@sanity/icons/Plug';
 import { UsersIcon } from '@sanity/icons/Users';
@@ -120,7 +121,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
     title: 'Edit the website',
     tools: ['sunday', 'quick-update', 'structure', 'calendar', 'presentation', 'media'],
   },
-  { title: 'Share with the church', tools: ['inbox', 'contacts'] },
+  { title: 'Share with the church', tools: ['inbox', 'contacts', 'rota'] },
   { title: 'Keep it running', tools: ['checkup', 'report', 'accounts', 'people'] },
 ];
 
@@ -156,6 +157,7 @@ export const SHELL_ICONS: Record<string, ComponentType> = {
   media: ImagesIcon,
   inbox: InboxIcon,
   contacts: UserIcon,
+  rota: ClipboardIcon,
   messages: EnvelopeIcon,
   rsvps: CalendarIcon,
   checkup: ActivityIcon,
@@ -178,6 +180,7 @@ export const SHELL_HINTS: Record<string, string> = {
   media: 'Every photo and file you have uploaded',
   inbox: 'Messages, prayer requests, RSVPs, forms and team requests in one place',
   contacts: 'Everyone who has reached the church through the website, one card each',
+  rota: 'Who is serving each Sunday: greeters, sound, slides, nursery and more',
   messages: 'What people sent through the website forms',
   rsvps: 'Who is coming to each event',
   checkup: 'Things on the website that need a look',

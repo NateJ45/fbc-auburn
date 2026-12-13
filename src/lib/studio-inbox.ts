@@ -3,8 +3,9 @@
 // studio-inbox - the Studio's one Inbox (FBC Auburn, 2026-12-13)
 // =============================================================================
 // Everything that needs a person, in one list: contact-form messages, form
-// replies, prayer requests, RSVPs and the team's own requests (to-dos and "ask to
-// publish"). It replaces the separate Messages, RSVPs and Requests screens; their
+// replies, prayer requests, RSVPs, the team's own requests (to-dos and "ask to
+// publish") and, since the serving rota (2026-12-13), a volunteer's "Can't make it"
+// (kind "rota", one item per declined slot in rota_slots, src/lib/studio-rota.ts). It replaces the separate Messages, RSVPs and Requests screens; their
 // old addresses open the Inbox with the matching kind picked.
 //
 // Each item gets a status (New, In progress, Done), an assignee (a Studio person)
@@ -28,8 +29,9 @@
 import type { D1Database } from './mail-db.ts';
 import { answersLine, cleanNotes, cleanText, type Person } from './church-contacts.ts';
 import { linkUnlinked, markContacted, resolveAssignee, hasContacts } from './studio-contacts.ts';
+import { churchNow } from './church-facts.ts';
 
-export const INBOX_KINDS = ['message', 'prayer', 'rsvp', 'form', 'task'] as const;
+export const INBOX_KINDS = ['message', 'prayer', 'rsvp', 'form', 'task', 'rota'] as const;
 export type InboxKind = (typeof INBOX_KINDS)[number];
 
 export const KIND_LABELS: Record<InboxKind, string> = {
@@ -38,6 +40,7 @@ export const KIND_LABELS: Record<InboxKind, string> = {
   rsvp: 'RSVP',
   form: 'Form',
   task: 'Team request',
+  rota: 'Rota',
 };
 
 export const KIND_PLURALS: Record<InboxKind, string> = {
@@ -46,6 +49,7 @@ export const KIND_PLURALS: Record<InboxKind, string> = {
   rsvp: 'RSVPs',
   form: 'Forms',
   task: 'Team requests',
+  rota: 'Rota',
 };
 
 export const isKind = (v: unknown): v is InboxKind =>
@@ -73,7 +77,7 @@ export const VIEW_LABELS: Record<InboxView, string> = {
   all: 'All',
 };
 
-export type InboxSource = 'contact' | 'form' | 'rsvp' | 'request';
+export type InboxSource = 'contact' | 'form' | 'rsvp' | 'request' | 'rota';
 
 export interface InboxItem {
   key: string;
@@ -101,6 +105,8 @@ export interface InboxItem {
   eventKey?: string;
   docId?: string;
   docType?: string;
+  /** Rota: the Sunday (YYYY-MM-DD), so "Open the rota" can land on that week. */
+  rotaDate?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -152,6 +158,15 @@ export interface TeamRequestRow {
   assigned_to_name: string | null;
   status: string;
   created_at: string;
+}
+export interface RotaDeclineInboxRow {
+  id: number;
+  service_date: string;
+  updated_at: string;
+  role_name: string;
+  contact_id: number | null;
+  name: string | null;
+  email: string | null;
 }
 export interface StateRow {
   source: string;
@@ -311,6 +326,35 @@ export function taskItem(row: TeamRequestRow, x: Extras = {}): InboxItem {
   };
 }
 
+/** A volunteer said they cannot make a Sunday: someone needs to find a stand-in. */
+export function rotaItem(row: RotaDeclineInboxRow, x: Extras = {}): InboxItem {
+  const who = row.name || row.email || 'A volunteer';
+  const day = new Date(`${row.service_date}T12:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  return {
+    key: `rota-${row.id}`,
+    source: 'rota',
+    id: row.id,
+    kind: 'rota',
+    title: `${row.role_name}, ${day}`,
+    from: who,
+    email: row.email || null,
+    preview: "Can't make it. Find someone else on the Rota.",
+    body: `${who} can't make it as ${row.role_name} on ${day}. Open the Rota to ask someone else.`,
+    receivedAt: row.updated_at,
+    status: isInboxStatus(x.state?.status) ? x.state.status : 'new',
+    assignee: assigneeOf(x.state),
+    note: x.state?.note ?? '',
+    contactId: row.contact_id ?? null,
+    emailed: true,
+    rotaDate: row.service_date,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Views, filters and moving around
 // ---------------------------------------------------------------------------
@@ -352,7 +396,10 @@ export function viewCounts(
 
 /** How many New items of each kind (for the kind filter). */
 export function kindCounts(items: readonly InboxItem[]): Record<InboxKind, number> {
-  const out = { message: 0, prayer: 0, rsvp: 0, form: 0, task: 0 } as Record<InboxKind, number>;
+  const out = { message: 0, prayer: 0, rsvp: 0, form: 0, task: 0, rota: 0 } as Record<
+    InboxKind,
+    number
+  >;
   for (const i of items) if (i.status === 'new') out[i.kind]++;
   return out;
 }
@@ -379,7 +426,7 @@ export function afterRemoval(list: readonly InboxItem[], removed: string): strin
 /** Parse "contact-12" style keys. */
 export function parseInboxKey(key: unknown): { source: InboxSource; id: number } | null {
   if (typeof key !== 'string') return null;
-  const m = /^(contact|form|rsvp|request)-(\d+)$/.exec(key);
+  const m = /^(contact|form|rsvp|request|rota)-(\d+)$/.exec(key);
   return m ? { source: m[1] as InboxSource, id: Number(m[2]) } : null;
 }
 
@@ -397,7 +444,12 @@ export function replyMailto(
   item: Pick<InboxItem, 'email' | 'title' | 'from' | 'body' | 'receivedAt' | 'kind'>,
 ): string | null {
   if (!item.email || item.kind === 'prayer' || item.kind === 'task') return null;
-  const base = item.kind === 'rsvp' ? `Your RSVP: ${item.title}` : item.title;
+  const base =
+    item.kind === 'rsvp'
+      ? `Your RSVP: ${item.title}`
+      : item.kind === 'rota'
+        ? `Serving: ${item.title}`
+        : item.title;
   const subject = /^re:/i.test(base) ? base : `Re: ${base}`;
   const day = new Date(item.receivedAt);
   const when = Number.isNaN(day.getTime())
@@ -439,11 +491,11 @@ export interface InboxData {
   events: RsvpEvent[];
 }
 
-export async function readInbox(db: D1Database): Promise<InboxData> {
+export async function readInbox(db: D1Database, today?: string): Promise<InboxData> {
   const tables = await tableSet(db);
   const rows = async <T>(table: string, sql: string): Promise<T[]> =>
     tables.has(table) ? ((await db.prepare(sql).bind(PER_SOURCE).all<T>()).results ?? []) : [];
-  const [contacts, forms, rsvps, tasks, states, legacy, events] = await Promise.all([
+  const [contacts, forms, rsvps, tasks, states, legacy, events, declines] = await Promise.all([
     rows<ContactSubmissionRow>(
       'contact_submissions',
       'SELECT id, received_at, name, email, subject, message, notified, contact_id FROM contact_submissions ORDER BY received_at DESC LIMIT ?',
@@ -486,6 +538,20 @@ export async function readInbox(db: D1Database): Promise<InboxData> {
           .all<RsvpEvent>()
           .then((r) => r.results ?? [])
       : Promise.resolve([] as RsvpEvent[]),
+    // The rota's "Can't make it" answers for Sundays still to come (0008).
+    tables.has('rota_slots') && tables.has('contacts')
+      ? db
+          .prepare(
+            `SELECT s.id, s.service_date, s.updated_at, r.name AS role_name, s.contact_id, c.name, c.email
+             FROM rota_slots s JOIN rota_roles r ON r.id = s.role_id
+             LEFT JOIN contacts c ON c.id = s.contact_id
+             WHERE s.status = 'declined' AND s.service_date >= ?
+             ORDER BY s.updated_at DESC LIMIT ?`,
+          )
+          .bind(today ?? '0000-00-00', PER_SOURCE)
+          .all<RotaDeclineInboxRow>()
+          .then((r) => r.results ?? [])
+      : Promise.resolve([] as RotaDeclineInboxRow[]),
   ]);
   const state = new Map(states.map((s) => [`${s.source}-${s.item_id}`, s]));
   const old = new Map(legacy.map((s) => [`${s.source}-${s.message_id}`, s.status]));
@@ -495,6 +561,7 @@ export async function readInbox(db: D1Database): Promise<InboxData> {
     ...forms.map((r) => formItem(r, x(`form-${r.id}`))),
     ...rsvps.map((r) => rsvpItem(r, x(`rsvp-${r.id}`))),
     ...tasks.map((r) => taskItem(r, x(`request-${r.id}`))),
+    ...declines.map((r) => rotaItem(r, x(`rota-${r.id}`))),
   ].sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1));
   return { items, events };
 }
@@ -642,7 +709,7 @@ export async function handleInbox(request: Request, deps: InboxDeps): Promise<Re
     if (!(await hasContacts(db))) return notSetUp();
     if (request.method === 'GET') {
       await linkUnlinked(db, at).catch(() => 0);
-      const data = await readInbox(db);
+      const data = await readInbox(db, churchNow(new Date(at)).date);
       if (new URL(request.url).searchParams.get('count')) {
         return json({
           ok: true,
@@ -668,7 +735,7 @@ export async function handleInbox(request: Request, deps: InboxDeps): Promise<Re
     }
     const v = validateChange(body);
     if (!v.ok) return json({ ok: false, error: v.error }, 400);
-    const { items } = await readInbox(db);
+    const { items } = await readInbox(db, churchNow(new Date(at)).date);
     const item = items.find((i) => i.key === v.value.key);
     if (!item) return json({ ok: false, error: 'That item is not in the Inbox any more.' }, 404);
     let assignee: Person | null | undefined;

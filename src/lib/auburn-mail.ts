@@ -543,3 +543,77 @@ export function renderRecipientConfirm(o: {
     text: joinText([why, ask, o.link, expiry]),
   };
 }
+
+// -----------------------------------------------------------------------------
+// The serving rota's reminder (src/lib/studio-rota.ts, 2026-12-13)
+// -----------------------------------------------------------------------------
+
+export interface RotaReminder {
+  /** The volunteer's first name, or '' when the card has none. */
+  firstName: string;
+  role: string;
+  /** "Sunday, December 20". */
+  dateLabel: string;
+  /** "Sunday School at 9:45 am and Worship at 11:00 am", or ''. */
+  services: string;
+  acceptUrl: string;
+  declineUrl: string;
+  /** Where a reply goes, said in the foot when there is one. */
+  replyTo?: string;
+  siteName?: string;
+}
+
+/**
+ * Thursday's note to one volunteer: their role, the date and the service times,
+ * one brick button (Yes, I'll be there) and a plain link (I can't make it). Both
+ * links open a small page on the website that asks once more, so a mail scanner
+ * that follows them changes nothing.
+ */
+export function renderRotaReminder(r: RotaReminder): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const siteName = r.siteName || SITE_NAME;
+  const hello = r.firstName ? `Hi ${r.firstName},` : 'Hello,';
+  const lead = `You are on the serving rota this Sunday. Thank you for helping.`;
+  const what = `${r.role}, ${r.dateLabel}`;
+  const times = r.services ? `Services: ${r.services}.` : '';
+  const ask = 'Please let us know you can still make it.';
+  const cant = "Can't make it? Tell us, and we will find someone else.";
+  const reply = r.replyTo
+    ? `Questions? Reply to this email and it goes to the church.`
+    : `Questions? Get in touch with the church.`;
+  const declineHref = safeHref(r.declineUrl);
+  const html = shell({
+    title: `You're serving this Sunday`,
+    label: 'Serving rota',
+    preheader: `${what}. Let us know you can make it.`,
+    siteName,
+    body: [
+      para(hello),
+      para(lead),
+      `<table ${TABLE} width="100%" style="table-layout:fixed;width:100%;margin:0 0 16px;"><tr><td class="a-line" style="padding:14px 0 12px;border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};"><p class="a-muted" style="margin:0 0 4px;${SMALL}">Your role</p><p class="a-ink" style="margin:0 0 10px;font-family:${SANS};font-size:19px;line-height:1.4;font-weight:700;color:${C.ink};${WRAP}">${esc(r.role)}</p><p class="a-muted" style="margin:0 0 4px;${SMALL}">When</p><p class="a-ink" style="margin:0;font-family:${SANS};font-size:17px;line-height:1.5;color:${C.ink};${WRAP}">${esc(r.dateLabel)}${r.services ? `<br>${esc(r.services)}` : ''}</p></td></tr></table>`,
+      para(ask),
+      button("Yes, I'll be there", r.acceptUrl),
+      declineHref
+        ? `<p class="a-ink" style="${P}">${esc("Can't make it?")} ${link(declineHref, 'Tell us here')}, and we will find someone else.</p>`
+        : '',
+    ].join('\n'),
+    foot: [
+      footLine(esc(reply)),
+      footLine(`Sent by the ${esc(siteName)} website because you are on this Sunday's rota.`),
+    ].join(''),
+  });
+  const text = joinText([
+    hello,
+    lead,
+    `Your role: ${r.role}\nWhen: ${r.dateLabel}`,
+    times,
+    ask,
+    `Yes, I'll be there:\n${r.acceptUrl}`,
+    `${cant}\n${r.declineUrl}`,
+    reply,
+  ]);
+  return { subject: oneLine(`Serving this Sunday: ${what}`), html, text };
+}

@@ -16,6 +16,7 @@
 //                                idempotent pass on every read instead, so a new
 //                                message has its contact card by the time anyone
 //                                looks. /api/form/ (Auburn's own) upserts at once.
+//   (Removing a person also puts their serving-rota Sundays back to open, 0008.)
 //   handleContacts(request)      the Studio route: same origin and a signed-in
 //                                Studio member first, on every method.
 //
@@ -229,14 +230,32 @@ export async function readContact(db: D1Database, id: number): Promise<ContactCa
         unsubscribed_at: string | null;
       }>(),
   ]);
+  // The serving rota (0008), when it is set up: the Sundays this person was put down for.
+  const rota = await db
+    .prepare(
+      `SELECT s.id, s.service_date, s.status, s.updated_at, r.name AS role_name
+       FROM rota_slots s JOIN rota_roles r ON r.id = s.role_id
+       WHERE s.contact_id = ? ORDER BY s.service_date DESC LIMIT 100`,
+    )
+    .bind(id)
+    .all<{
+      id: number;
+      service_date: string;
+      status: string;
+      updated_at: string;
+      role_name: string;
+    }>()
+    .then((r) => r.results ?? [])
+    .catch(() => []);
   const input = {
     messages: messages.results ?? [],
     forms: forms.results ?? [],
     rsvps: rsvps.results ?? [],
     subscriber: subscriber ?? null,
+    rota,
   };
   const timeline = buildTimeline(input);
-  const lastSeen = timeline.find((t) => t.kind !== 'newsletter')?.at ?? null;
+  const lastSeen = timeline.find((t) => t.kind !== 'newsletter' && t.kind !== 'rota')?.at ?? null;
   return {
     contact: toContact(row, {
       items: input.messages.length + input.forms.length + input.rsvps.length,
@@ -379,6 +398,15 @@ export async function removeContact(
     const r = await db.prepare(`DELETE FROM ${table} WHERE contact_id = ?`).bind(id).run();
     removed[source] = r.meta?.changes ?? 0;
   }
+  // Their Sundays on the serving rota go back to open (the slot stays, the person goes).
+  const released = await db
+    .prepare(
+      "UPDATE rota_slots SET contact_id = NULL, status = 'open', token_nonce = NULL, reminded_at = NULL WHERE contact_id = ?",
+    )
+    .bind(id)
+    .run()
+    .catch(() => null);
+  if (released) removed.rota = released.meta?.changes ?? 0;
   await db.prepare('DELETE FROM contacts WHERE id = ?').bind(id).run();
   return removed;
 }

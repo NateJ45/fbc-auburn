@@ -13,6 +13,7 @@ import { renderIssue } from './mail-newsletter.ts';
 import { rsvpConfirmationEmail, type CleanRsvp, type RsvpEvent } from './mail-rsvp.ts';
 import { confirmationEmail as signupEmail, type ListDeps } from './mail-subscribe.ts';
 import type { MailBrand } from './mail-template.ts';
+import { renderRotaReminder } from './auburn-mail.ts';
 
 export interface PreviewEmail {
   id: string;
@@ -233,6 +234,19 @@ export function previewEmails(o: {
       link: `${origin}/api/form-recipient/confirm/?t=preview-only-token-that-is-rather-long-so-it-wraps`,
     }),
   });
+
+  // The serving rota's Thursday reminder (src/lib/studio-rota.ts). The links are placeholders.
+  const rota = renderRotaReminder({
+    firstName: 'Martha',
+    role: 'Greeter',
+    dateLabel: 'Sunday, December 20',
+    services: 'Sunday School at 9:45 am and Worship at 11:00 am',
+    acceptUrl: `${origin}/api/rota/respond/?t=preview-only-token&a=accept`,
+    declineUrl: `${origin}/api/rota/respond/?t=preview-only-token&a=decline`,
+    replyTo: 'office@example.org',
+    siteName: site,
+  });
+  out.push({ id: 'rota', name: 'Serving rota reminder', to: 'a volunteer', ...rota });
 
   return out;
 }

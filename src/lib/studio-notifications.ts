@@ -9,6 +9,7 @@
 // What becomes a notification:
 //   - the website's last update: going live, live (for a day), or failed;
 //   - form messages still marked New, open requests, and RSVP counts;
+//   - a volunteer's "Can't make it" on the serving rota (2026-12-13), opening the Inbox's Rota kind;
 //   - a church account that needs attention, or one that renews within 30 days.
 //
 // Each notification has a stable `id`, so the same fact never shows twice and a "read" tick
@@ -19,7 +20,7 @@
 
 import type { AccountRow } from './studio-accounts.ts';
 
-export type NoteKind = 'deploy' | 'message' | 'request' | 'rsvp' | 'renewal' | 'attention';
+export type NoteKind = 'deploy' | 'message' | 'request' | 'rsvp' | 'renewal' | 'attention' | 'rota';
 
 /** Where a click goes: a Studio tool by name. */
 export interface Notification {
@@ -36,7 +37,7 @@ export interface Notification {
    * "New message from Ruth" lands on Messages. Since 2026-12-13 the old Messages,
    * RSVPs and Requests screens are the Inbox (src/sanity/inbox/).
    */
-  inboxKind?: 'message' | 'rsvp' | 'task';
+  inboxKind?: 'message' | 'rsvp' | 'task' | 'rota';
   /** True when `at` was taken from `firstSeen` (the caller should remember it). */
   inferred: boolean;
   /** Reads as a problem (a failed update, an overdue renewal). */
@@ -68,6 +69,17 @@ export interface RsvpInput {
   replies: number;
 }
 
+/** A "Can't make it" on the rota (/api/studio/rota/?declines=1). */
+export interface RotaDeclineInput {
+  id: number;
+  /** The Sunday, YYYY-MM-DD. */
+  date: string;
+  role: string;
+  name: string;
+  /** When they answered, ISO. */
+  at: string;
+}
+
 export interface NoteInputs {
   /** Date.now() */
   now: number;
@@ -77,6 +89,7 @@ export interface NoteInputs {
   requests?: readonly RequestInput[] | null;
   rsvps?: readonly RsvpInput[] | null;
   accounts?: readonly AccountRow[] | null;
+  rota?: readonly RotaDeclineInput[] | null;
   /** id -> ISO time this browser first saw it. */
   firstSeen?: Readonly<Record<string, string>>;
 }
@@ -179,6 +192,19 @@ export function buildNotifications(input: NoteInputs): Notification[] {
       tool: 'inbox',
       inboxKind: 'rsvp',
       urgent: false,
+    });
+  }
+
+  for (const r of (input.rota ?? []).slice(0, PER_SOURCE)) {
+    add({
+      // The answer's time is in the id, so a second "Can't make it" for the same slot is news again.
+      id: `rota:${r.id}:${r.at}`,
+      kind: 'rota',
+      title: `${clip(r.name || 'A volunteer')} can't make it (${clip(r.role, 24)})`,
+      at: r.at,
+      tool: 'inbox',
+      inboxKind: 'rota',
+      urgent: true,
     });
   }
 

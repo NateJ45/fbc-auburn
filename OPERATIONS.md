@@ -561,6 +561,21 @@ once the organiser has downloaded them (the key is in the RSVPs tool's download 
   Skipping the backfill is harmless too: the Inbox and Contacts routes link up to 100 unlinked rows per table on every read.
   Locally: `npm run build`, then `npx wrangler d1 migrations apply fbc-auburn-contact --local -c dist/server/wrangler.json` and
   `node scripts/contacts-backfill.mjs --apply`. Until 0007 is applied both screens say "This is not switched on for the website yet".
+- **Serving rota** (2026-12-13; `docs/agent/studio-rota.md`). Needs `migrations/0008_rota.sql` on the same database, applied by
+  hand after the PR merges, never by the deploy: `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (applies only 0008;
+  0007 must already be there). It adds two tables and six starter roles; nothing is changed or deleted. Until then the Rota says
+  "This is not switched on for the website yet" and nothing else breaks. **Reminders** run from a Worker cron, Thursday 14:00 UTC
+  (`triggers` in `wrangler.jsonc`, carried into `dist/server/wrangler.json` by the adapter; the entry is `src/auburn-worker.ts`,
+  which wraps the shared `src/worker.ts`). They need a sender (`MAIL_PROVIDER` and `MAIL_FROM`, as for the newsletter) and a
+  `MAIL_SECRET` of 32 characters or more; without them the tool says "Reminders are off" and the cron sends nothing. Replies go to
+  `MAIL_REPLY_TO`, else `CONTACT_TO`. Each slot is emailed once (`reminded_at`), so a rerun is safe.
+  **Testing reminders safely, on your own machine only:** `npm run build`, then
+  `npx wrangler d1 migrations apply fbc-auburn-contact --local -c dist/server/wrangler.json`, add a few made-up contacts on
+  example.com and slots with `wrangler d1 execute ... --local`, and start
+  `npx wrangler dev -c dist/server/wrangler.json --test-scheduled --var MAIL_SECRET:<any 32+ characters> --var MAIL_FROM:test@example.com --var MAIL_PROVIDER:cloudflare`.
+  Locally the `EMAIL` binding only writes each message to `dist/server/.wrangler/tmp/email/` (nothing leaves the machine). Fire the
+  cron with GET `/cdn-cgi/handler/scheduled?cron=0+14+*+*+4&time=<a Thursday in epoch milliseconds>`, read the `[rota]` count
+  line in the log, then open the link from a saved email to try the answer page. Never point these steps at `--remote`.
 - **Table views.** Sermons, Downloads and People each have "... as a table" under the normal list. Columns live in
   `src/sanity/tables.config.ts`.
 

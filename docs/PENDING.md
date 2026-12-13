@@ -16,6 +16,10 @@ sequence).
 
 ## Queued work
 
+### 1zu4. Serving rota: apply migration 0008, turn on reminders, check signed in (opened 2026-12-13)
+
+The Rota (`docs/agent/studio-rota.md`) needs `migrations/0008_rota.sql` on the live database after the PR merges and after 0007 (1zu3): `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (`OPERATIONS.md`, "Serving rota"). Reminders also need a mail sender and a `MAIL_SECRET`; until both are set the tool says "Reminders are off" and the rest works. Checked so far: unit tests on real SQLite with every migration (assign, copy, volunteers, roles, reminders once only even when two runs race, the answer page's expired, forged and reassigned links), the cron and the answer page on `wrangler dev` with local D1 and the local email sink, and screenshots in the kit harness at 1440, 375 and 320 with the route stubbed. Not yet seen: the live grid signed in, the first real Thursday cron run in the Cloudflare dashboard, and a reminder in a real inbox.
+
 ### 1zu3. Inbox and Contacts: apply migration 0007, backfill, check signed in (opened 2026-12-13)
 
 The Inbox and Contacts (`docs/agent/studio-inbox.md`, `docs/agent/studio-contacts.md`) need `migrations/0007_contacts.sql` on the live database, applied by hand after the PR merges: `npx wrangler d1 migrations apply fbc-auburn-contact --remote`, then the backfill dry and applied (`OPERATIONS.md`, "Inbox and Contacts"). Until then both screens say they are not switched on; nothing else breaks. Checked so far: unit tests on real SQLite with every migration, the route guards on `wrangler dev`, the backfill on local D1, and screenshots in the kit harness at 1440, 375 and 320 with the two routes stubbed. Not yet seen through a real session: the live lists and counts, Assigned to with the members key, Reply by email opening a mail app, the RSVP spreadsheet link, and Remove on a real contact. Known limits: `/api/contact/`, `/api/rsvp/` and the newsletter confirm are PORTABLE starter files, so their rows are linked on the next Studio read (`linkUnlinked`) rather than at once; making them upsert at write time is a starter change (a port card) if wanted.

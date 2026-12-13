@@ -1684,6 +1684,42 @@ guides.push(
       },
     ],
   },
+  {
+    slug: 'serving-rota',
+    category: 'Housekeeping',
+    title: 'Plan who is serving on Sunday',
+    icon: 'clipboard',
+    lead: 'Greeters, sound, slides, nursery and the rest, four Sundays at a time.',
+    diy: 'self',
+    body: [
+      {
+        kind: 'p',
+        text: 'Click `Rota` in the menu on the left, under **Share with the church**. Each column is a Sunday and each row is a job. A dashed spot still needs someone.',
+      },
+      {
+        kind: 'steps',
+        items: [
+          'Click a spot. Search for the person by name or email and click them. They show as **Asked** until they answer.',
+          'Someone new? Click **Add a new volunteer**, type their name and email, and they are added to `Contacts` with the tag volunteer.',
+          'To fill a whole Sunday the way last week went, click **Copy last week** under the date. It only fills empty spots.',
+          'To change the jobs, click **Roles** at the top right. You can rename, move, hide or add one.',
+        ],
+      },
+      {
+        kind: 'bullets',
+        items: [
+          "**Green**: confirmed. **Amber**: asked, no answer yet. **Red**: they can't make it, so find someone else.",
+          "On the Thursday before each Sunday the website emails everyone on that Sunday who has not had a reminder, with a button to say yes and a link to say they can't make it. **Send reminders now** does the same straight away.",
+          "When someone says they can't make it, it shows in the `Inbox` under **Rota** and on the bell.",
+          'Volunteers do not sign in. Their link only shows their own job and date, and stops working after that Sunday.',
+        ],
+      },
+      {
+        kind: 'p',
+        text: 'If the top of the page says **Reminders are off**, the website cannot send email yet. Everything else still works; ask for help to turn email on.',
+      },
+    ],
+  },
 );
 
 // ── Custom code (PORTS.md card 121) ──────────────────────────────────────────

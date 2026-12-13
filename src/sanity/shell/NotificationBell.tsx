@@ -37,6 +37,7 @@ import { BellIcon } from '@sanity/icons/Bell';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { CloseIcon } from '@sanity/icons/Close';
 import { CommentIcon } from '@sanity/icons/Comment';
+import { ClipboardIcon } from '@sanity/icons/Clipboard';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { UsersIcon } from '@sanity/icons/Users';
@@ -62,6 +63,7 @@ import {
   type NoteKind,
   type Notification,
   type RequestInput,
+  type RotaDeclineInput,
   type RsvpInput,
   type SeenState,
 } from '../../lib/studio-notifications';
@@ -83,6 +85,7 @@ const KIND_ICON: Record<NoteKind, ComponentType> = {
   rsvp: UsersIcon,
   renewal: CalendarIcon,
   attention: WarningOutlineIcon,
+  rota: ClipboardIcon,
 };
 
 // -----------------------------------------------------------------------------
@@ -122,6 +125,7 @@ interface Sources {
   requests: RequestInput[] | null;
   rsvps: RsvpInput[] | null;
   accounts: AccountRow[] | null;
+  rota: RotaDeclineInput[] | null;
   /** True once every source this person can read has answered at least once. */
   complete: boolean;
 }
@@ -132,6 +136,7 @@ const EMPTY: Sources = {
   requests: null,
   rsvps: null,
   accounts: null,
+  rota: null,
   complete: false,
 };
 
@@ -178,7 +183,7 @@ function useSources(): Sources {
       busy = true;
       last = Date.now();
       try {
-        const [deploy, messages, requests, rsvps] = await Promise.all([
+        const [deploy, messages, requests, rsvps, rota] = await Promise.all([
           readDeploy(),
           has('messages')
             ? studioApi<{ messages?: MessageInput[] }>(client, '/api/studio/messages/').then((r) =>
@@ -194,6 +199,12 @@ function useSources(): Sources {
             ? studioApi<{ events?: RsvpInput[] }>(client, RSVPS_API).then((r) =>
                 r.body.ok && Array.isArray(r.body.events) ? r.body.events : null,
               )
+            : null,
+          has('rota')
+            ? studioApi<{ declines?: RotaDeclineInput[] }>(
+                client,
+                '/api/studio/rota/?declines=1',
+              ).then((r) => (r.body.ok && Array.isArray(r.body.declines) ? r.body.declines : null))
             : null,
         ]);
         if (cancelled) return;
@@ -216,6 +227,7 @@ function useSources(): Sources {
             requests: requests ?? prev.requests,
             rsvps: rsvps ?? prev.rsvps,
             accounts: accounts ?? prev.accounts,
+            rota: rota ?? prev.rota,
           };
           return {
             ...next,
@@ -223,7 +235,8 @@ function useSources(): Sources {
               next.deploy !== null &&
               (!has('messages') || next.messages !== null) &&
               (!has('requests') || next.requests !== null) &&
-              (!has('rsvps') || next.rsvps !== null),
+              (!has('rsvps') || next.rsvps !== null) &&
+              (!has('rota') || next.rota !== null),
           };
         });
       } catch {
@@ -295,6 +308,7 @@ export function NotificationBell() {
         requests: sources.requests,
         rsvps: sources.rsvps,
         accounts: sources.accounts,
+        rota: sources.rota,
         firstSeen,
       }).filter((n) => tools.some((t) => t.name === n.tool)),
     [now, sources, firstSeen, tools],
