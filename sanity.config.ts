@@ -51,15 +51,19 @@ import { qrCodeAction } from './src/sanity/actions/qrCode';
 import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
+import { PUBLISH_PANEL_NAME } from './src/sanity/kit/PublishPanel';
 import { auburnEditorLayout } from './src/sanity/editor';
 import { auburnSectionList } from './src/sanity/components/sectionPicker';
 import { auburnDeskFocus } from './src/sanity/desk/deskFocus';
 import {
   isMoveToTrash,
   withPublishStatus,
-  withUndoTrash,
+  withoutShortcut,
   withUndoUnpublish,
 } from './src/sanity/editor/actionWrappers';
+import { makeAuburnMoveToTrash } from './src/sanity/editor/trashAction';
+import { makeTakeOffAction } from './src/sanity/editor/takeOffAction';
+import { withReadyNote } from './src/sanity/ready/ReadyPanel';
 import { archivePageActionWithPublish } from './src/sanity/editor/archiveAction';
 import { duplicatePageAction, PAGE_OPS_TYPES } from './src/sanity/components/pageActions';
 import { withSlugRedirect } from './src/sanity/components/slugRedirect';
@@ -379,6 +383,12 @@ export default defineConfig({
       }
       return options;
     },
+    // "Before you publish" also says how many Ready to publish items are open, so it never
+    // contradicts the "N to do" badge (R3, src/sanity/ready/ReadyPanel.tsx).
+    inspectors: (prev) =>
+      prev.map((inspector) =>
+        inspector.name === PUBLISH_PANEL_NAME ? withReadyNote(inspector) : inspector,
+      ),
     actions: (prev, { schemaType }) => {
       let base = SINGLETON_TYPES.has(schemaType)
         ? prev.filter(({ action }) => !['unpublish', 'delete', 'duplicate'].includes(action || ''))
@@ -409,9 +419,19 @@ export default defineConfig({
       base = base.map((action) => {
         if (action.action === 'publish') return withPublishStatus(withSlugRedirect(action));
         if (action.action === 'unpublish') return withUndoUnpublish(action);
-        if (isMoveToTrash(action)) return withUndoTrash(action);
+        // The kit's Move to Trash pushes its own toast and leaves the editor on a deleted
+        // document: this one gives one toast with Undo and goes back to the list (R7).
+        if (isMoveToTrash(action)) return auburnMoveToTrash;
+        // A permanent delete one keystroke from "Move to Trash" is a trap (R6).
+        if (action.action === 'delete') return withoutShortcut(action);
         return action;
       });
+      // Destructive actions go last, in this order: Take off the website, Move to Trash, and the
+      // permanent Delete at the very bottom (a divider above it, src/sanity/desk/focus.css.ts).
+      const isDelete = (a: { action?: string }) => a.action === 'delete';
+      const isTrash = (a: unknown) => a === auburnMoveToTrash;
+      const gentle = base.filter((a) => !isDelete(a) && !isTrash(a));
+      const trashAndDelete = [...base.filter(isTrash), ...base.filter(isDelete)];
 
       // "Copy share link" sits in the publish menu of every document that has a
       // page of its own; the action returns null for the rest, so appending it
@@ -433,8 +453,12 @@ export default defineConfig({
         ? [SaveSectionPresetAction, CheckPageAction, UndoAction, RedoAction]
         : [];
 
+      // The one way to take something off the website and keep it (R1): Sanity's own Unpublish
+      // never shows in the Drafts view. Not offered for pages (Archive) or one-of-a-kind pages.
+      takeOff ??= makeTakeOffAction(SINGLETON_TYPES);
+
       return [
-        ...base,
+        ...gentle,
         duplicatePageAction,
         archivePageActionWithPublish,
         ...pageHelpers,
@@ -442,10 +466,16 @@ export default defineConfig({
         // "QR code" (2026-10-26): every short link and every document with a page of its
         // own; returns null for the rest. src/sanity/actions/qrCode.tsx.
         qrCodeAction,
+        takeOff,
+        ...trashAndDelete,
       ];
     },
   },
 });
+
+/** Built on first use: SINGLETON_TYPES is declared below this config. */
+let takeOff: ReturnType<typeof makeTakeOffAction> | undefined;
+const auburnMoveToTrash = makeAuburnMoveToTrash(kitConfig.trashTypes, kitConfig.helper.name);
 
 // Singleton document types - one instance each, not duplicable.
 const SINGLETON_TYPES = new Set<string>([

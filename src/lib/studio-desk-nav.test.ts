@@ -143,3 +143,26 @@ describe('breadcrumbText', () => {
     assert.equal(breadcrumbText(null, '  '), 'Untitled');
   });
 });
+
+// Round 2 (R5): an address Content does not know goes to the overview.
+import { unknownPaneRedirect } from './studio-desk-nav.ts';
+
+describe('unknownPaneRedirect', () => {
+  const types = new Set(['sermon', 'homePage']);
+  const isType = (n: string) => types.has(n);
+  it('sends an unknown first pane to the overview', () => {
+    assert.deepEqual(unknownPaneRedirect(['staff'], isType), [OVERVIEW_PANE]);
+    assert.deepEqual(unknownPaneRedirect(['nope', 'sermon'], isType), [OVERVIEW_PANE]);
+  });
+  it('leaves every real address alone', () => {
+    assert.equal(unknownPaneRedirect([], isType), null);
+    assert.equal(unknownPaneRedirect(['sermons', 'sermon'], isType), null);
+    assert.equal(unknownPaneRedirect(['people', 'person'], isType), null);
+    assert.equal(unknownPaneRedirect(['overview'], isType), null);
+    assert.equal(unknownPaneRedirect(['sermon'], isType), null); // a document type's own list
+    assert.equal(unknownPaneRedirect(['homePage', 'homePage'], isType), null);
+    assert.equal(unknownPaneRedirect(['__edit__abc,type=sermon'], isType), null);
+    assert.equal(unknownPaneRedirect(['church-at-a-glance'], isType), null);
+    assert.equal(unknownPaneRedirect(['sermons,view=x'], isType), null);
+  });
+});

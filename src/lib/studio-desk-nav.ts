@@ -121,6 +121,30 @@ export function groupId(group: string): string {
 }
 
 /**
+ * Pane ids that exist at the top of Content besides the ones named above (the document type
+ * lists and singleton documents are known by their schema type: see unknownPaneRedirect).
+ */
+const OTHER_ROOT_PANES = ['church-at-a-glance', 'brand-kit', 'siteSettings'];
+
+/**
+ * An address whose first pane is not one Content has ("#/structure/staff") shows Sanity's bare
+ * list. Send it to the overview instead. `isType` says whether a name is a document type (a
+ * type's own list or singleton document). Returns the new groups, or null to stay.
+ */
+export function unknownPaneRedirect(
+  groups: string[],
+  isType: (name: string) => boolean = () => false,
+): string[] | null {
+  if (groups.length === 0) return null;
+  if (groups[0].startsWith('__edit__')) return null;
+  const id = groupId(groups[0]);
+  if (!id) return null;
+  if (id in PANE_LABELS || id in FOLDER_HOMES || OTHER_ROOT_PANES.includes(id)) return null;
+  if (isType(id)) return null;
+  return [OVERVIEW_PANE];
+}
+
+/**
  * Where a wide screen moves a thin desk address, as the new groups, or null to stay.
  * Bare Content -> the overview; a folder alone -> its main table.
  */

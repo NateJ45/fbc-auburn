@@ -20,10 +20,10 @@
 // Docs: docs/agent/studio-shell.md ("Moving through Content").
 // =============================================================================
 import { useEffect } from 'react';
-import { definePlugin, useWorkspace, type LayoutProps } from 'sanity';
+import { definePlugin, useSchema, useWorkspace, type LayoutProps } from 'sanity';
 import { useRouter, useRouterState } from 'sanity/router';
 import { useMediaIndex } from '@sanity/ui';
-import { deskGroups, deskPath, deskRedirect } from '../../lib/studio-desk-nav';
+import { deskGroups, deskPath, deskRedirect, unknownPaneRedirect } from '../../lib/studio-desk-nav';
 import { forgetClosed, studioPathname } from './focusState';
 import { FOCUS_CSS } from './focus.css';
 
@@ -33,16 +33,24 @@ function DeskFocusLayout(props: LayoutProps) {
   // Re-render on every move, so the address below is the current one.
   useRouterState();
   const { basePath } = useWorkspace();
+  const schema = useSchema();
   const path = studioPathname();
   forgetClosed(path);
 
   useEffect(() => {
-    if (!wide) return;
     const groups = deskGroups(path);
     if (!groups) return;
+    // An address Content does not know ("#/structure/staff") goes to the overview, on every
+    // screen: otherwise Sanity shows its bare folder list (R5).
+    const lost = unknownPaneRedirect(groups, (name) => Boolean(schema.get(name)));
+    if (lost) {
+      router.navigateUrl({ path: deskPath(basePath, lost), replace: true });
+      return;
+    }
+    if (!wide) return;
     const next = deskRedirect(groups);
     if (next) router.navigateUrl({ path: deskPath(basePath, next), replace: true });
-  }, [wide, path, basePath, router]);
+  }, [wide, path, basePath, router, schema]);
 
   return (
     <>

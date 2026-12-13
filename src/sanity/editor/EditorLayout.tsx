@@ -78,9 +78,35 @@ export function EditorLayoutInput(props: InputProps) {
   return (
     <>
       <FocusBar schemaType={props.schemaType.name} />
-      {layout ? <TwoColumnEditor input={props} layout={layout} /> : props.renderDefault(props)}
+      {layout ? (
+        <TwoColumnEditor input={props} layout={layout} />
+      ) : (
+        <>
+          <KeepFormWidth />
+          {props.renderDefault(props)}
+        </>
+      )}
     </>
   );
+}
+
+/**
+ * A document type with no two-column layout still keeps one steady width: Sanity's form container
+ * is shrink-to-fit in focus mode, so a tab with little in it would otherwise narrow the whole
+ * form (R9). Its 640px cap stays; it just always fills the pane up to that.
+ */
+function KeepFormWidth() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const apply = () => {
+      const capped = findCappedAncestor(ref.current);
+      if (capped && capped.style.width !== '100%') capped.style.width = '100%';
+    };
+    apply();
+    const id = window.setInterval(apply, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return <span ref={ref} hidden />;
 }
 
 /** Marks the container whose cap we lifted, so a later look still finds it. */
@@ -145,18 +171,24 @@ function TwoColumnEditor({ input, layout }: { input: ObjectInputProps; layout: T
     () => planEditorLayout(members.map(memberName), layout.cards),
     [members, layout.cards],
   );
-  const wide = plan.twoColumn && isWideEnough(width);
+  // The shell is as wide as the pane allows on EVERY tab (R9): a tab with one small field (the
+  // page's Publishing tab) used to shrink the whole form to a few hundred pixels and lose the
+  // rail. `wide` is only whether the rail has cards to show right now.
+  const roomy = isWideEnough(width);
+  const wide = plan.twoColumn && roomy;
 
-  // Lift Sanity's ~640px form cap only while two columns are showing.
+  // Lift Sanity's ~640px form cap, and give the container the pane's width, while there is room.
   useLayoutEffect(() => {
-    if (!capped || !wide) return;
+    if (!capped || !roomy) return;
     capped.style.maxWidth = `${WIDE_MAX}px`;
+    capped.style.width = '100%';
     capped.setAttribute(LIFTED, '');
     return () => {
       capped.style.maxWidth = '';
+      capped.style.width = '';
       capped.removeAttribute(LIFTED);
     };
-  }, [capped, wide]);
+  }, [capped, roomy]);
 
   const byName = useMemo(() => {
     const map = new Map<string, ObjectMember>();
@@ -188,9 +220,10 @@ function TwoColumnEditor({ input, layout }: { input: ObjectInputProps; layout: T
       <EditorHeader updatedAt={value?._updatedAt} />
       <div
         style={
-          wide
+          roomy
             ? {
                 display: 'grid',
+                // The rail's space is kept on a tab with no cards, so the column never changes width.
                 gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 380px)',
                 gap: 36,
                 alignItems: 'start',
@@ -274,15 +307,22 @@ function StatusSummary({ input, layout }: { input: ObjectInputProps; layout: Typ
     draft: Boolean(draft),
     publishAt: pick(layout.publishAtField),
     endsAt: pick(layout.endsAtField),
-    archived: (draft ?? published)?.archived === true,
+    archivedPublished: published?.archived === true,
+    archivedDraft: draft?.archived === true,
   });
+  const publishAt = pick(layout.publishAtField) ?? null;
   const when = formatWhen(
     (draft?._updatedAt as string | undefined) ?? (published?._updatedAt as string | undefined),
   );
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px' }}>
-      <StatusPill state={state} />
+      <StatusPill state={state} scheduledAt={publishAt} />
       <p style={muted}>{when ? `Last changed ${when}` : 'Not saved yet'}</p>
+      {state === 'scheduled' ? (
+        <p style={{ ...muted, flexBasis: '100%' }}>
+          It goes live by itself at that time. The Publish button still publishes it now.
+        </p>
+      ) : null}
     </div>
   );
 }
