@@ -97,7 +97,7 @@ import {
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
-import { AccountMenu, NewMenu } from './BarMenus';
+import { AccountMenu, NewMenu, NotificationBell } from './BarMenus';
 import { makeAuburnHome } from '../home/AuburnHome';
 import type { KitConfig } from '../kit/types';
 import { ShortcutsSheet, openShortcuts } from './ShortcutsSheet';
@@ -875,6 +875,7 @@ export function makeShellNavbar(light: RootTheme) {
           <div className="auburn-shell__bar auburn-shell__bar--phone">
             <PhoneBarHooks>{props.renderDefault(props)}</PhoneBarHooks>
             <div className="ash-bar__end">
+              <NotificationBell />
               <NewMenu compact />
               <AccountMenu />
             </div>
@@ -889,6 +890,7 @@ export function makeShellNavbar(light: RootTheme) {
             {props.renderDefault(props)}
           </div>
           <div className="ash-bar__end">
+            <NotificationBell />
             <NewMenu />
             <AccountMenu />
           </div>

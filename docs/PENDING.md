@@ -16,6 +16,10 @@ sequence).
 
 ## Queued work
 
+### 1zu2. Notification bell: check it signed in (opened 2026-12-13)
+
+The bell (`docs/agent/studio-shell.md`, "Notification bell") was checked in the kit harness at 1440, 375 and 320 with the data routes stubbed; the harness has no signed-in session, so the live reads (messages, requests, RSVP counts, the deploy route) were not seen through a real session. On the live Studio: confirm the count and list match Messages, Requests and RSVPs, that a failed update shows and clears after "Try again", that Mark all read sticks after a reload, and that a Helper (no Church accounts tool) sees no account rows. Not yet covered: a bell entry for form-message replies and for Sanity's own Tasks. At 320px wide the round + is hidden to make room (it stays at 341px and up).
+
 ### 1zu1. Site Guide pictures that need a signed-in capture (opened 2026-12-12)
 
 The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way. **Open since 2026-12-13 (Home and rail visual pass):** `home-tiles` (the four big tiles are now one row of five buttons), `home-live` (the Your website card has an address bar and a new pill) and `studio-tabs` (the rail is lighter) show the old look; they can be retaken from the kit harness, with their alt text and marks in `shots.ts` rewritten to match.
