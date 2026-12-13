@@ -105,7 +105,7 @@ const CSS = `
 .apo-end:focus-visible{outline:2px solid ${BRICK};outline-offset:2px}
 
 /* ---------- 3. The toolbar ---------- */
-.apt{container-type:inline-size;border-bottom:1px solid ${RULE};background:${PAPER};font-family:${BODY};color:${INK}}
+.apt{flex:1 1 0;min-width:0;width:100%;container-type:inline-size;border-bottom:1px solid ${RULE};background:${PAPER};font-family:${BODY};color:${INK}}
 .apt-bar{display:flex;align-items:center;gap:8px;min-height:52px;padding:7px 10px}
 .apt-group{display:flex;align-items:center;gap:6px;min-width:0}
 .apt-grow{flex:1 1 auto}
@@ -159,6 +159,9 @@ ${PREVIEW}[data-auburn-viewport=mobile] iframe{
   box-sizing:content-box !important;border:${BEZEL}px solid ${INK} !important;border-radius:40px !important;
   background:#fff !important;box-shadow:0 18px 50px rgba(${TINT_RGB},.22),0 0 0 1px ${RULE} !important;
 }
+
+/* The outline needs room for a thumbnail and two lines of words; Sanity sizes the panel by share of the window. */
+@media (min-width:1200px){${NAVIGATOR}{min-width:320px}}
 
 /* ---------- 5. The section editor, wide, beside the preview ---------- */
 @media (min-width:900px){
