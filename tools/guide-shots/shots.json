@@ -3,11 +3,52 @@
   "viewport": { "width": 1280, "height": 800 },
   "shots": [
     {
-      "key": "quick-update-list",
+      "key": "studio-tabs",
+      "path": "/home",
+      "waitFor": "[data-tour=\"shell-rail\"]",
+      "clip": { "x": 0, "y": 0, "width": 760, "height": 560 },
+      "measure": {
+        "Edit the website: Quick update, Content and Live preview live here.": "[data-tour=\"tool-structure\"]",
+        "Site Guide: step-by-step help, where you are reading now.": "[data-tour=\"tool-site-guide\"]",
+        "Search or jump to: finds anything by name.": "[data-tour=\"shell-search\"]",
+        "New: starts a sermon, event, notice, page or news post.": "[data-tour=\"shell-new\"]"
+      }
+    },
+    {
+      "key": "home-tiles",
+      "path": "/home",
+      "waitFor": "[data-tour=\"home-quick-actions\"]",
+      "clip": "[data-tour=\"home-quick-actions\"]",
+      "measure": {
+        "Four big buttons for the jobs you do most.": "[data-tour=\"home-quick-actions\"]"
+      }
+    },
+    {
+      "key": "home-live",
+      "path": "/home",
+      "waitFor": "[data-tour=\"home-is-it-live\"]",
+      "clip": "[data-tour=\"home-is-it-live\"]",
+      "measure": {
+        "Your website: Live, or Updating after you publish.": "[data-tour=\"home-is-it-live\"]"
+      }
+    },
+    {
+      "key": "quick-update",
       "path": "/quick-update",
       "waitFor": "[data-tour=\"quick-list\"]",
       "clip": "[data-tour=\"quick-list\"]",
       "measure": { "Pick the job you want to do.": "[data-quick=\"notice\"]" }
+    },
+    {
+      "key": "content-table",
+      "path": "/structure/sermons;sermon",
+      "waitFor": "[data-tour=\"table-rows\"]",
+      "clip": { "x": 260, "y": 60, "width": 1020, "height": 560 },
+      "measure": {
+        "New sermon: starts a new one.": "[data-tour=\"table-new\"]",
+        "Tabs: All, Live, Drafts and Scheduled.": "[data-tour=\"table-tabs\"]",
+        "Search by title.": "[data-tour=\"table-search\"]"
+      }
     }
   ]
 }

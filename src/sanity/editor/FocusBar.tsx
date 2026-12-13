@@ -199,12 +199,18 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
   return (
     <KitScope>
       <style>{CSS}</style>
-      <div ref={ref as RefObject<HTMLDivElement>} className="fb" data-auburn-focus-bar="">
+      <div
+        ref={ref as RefObject<HTMLDivElement>}
+        className="fb"
+        data-auburn-focus-bar=""
+        data-tour="editor-bar"
+      >
         {back ? (
           <nav className="fb-trail" aria-label="Breadcrumb">
             <>
               <a
                 className="fb-back"
+                data-tour="editor-back"
                 href={backHref}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey) return;
@@ -226,7 +232,11 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
           </nav>
         ) : null}
         <div className="fb-go">
-          {saved ? <StatusPill state={state} /> : null}
+          {saved ? (
+            <span data-tour="editor-status" style={{ display: 'inline-flex' }}>
+              <StatusPill state={state} />
+            </span>
+          ) : null}
           {hint ? (
             <span className="fb-hint" role="status">
               {hint}
@@ -236,6 +246,7 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
             <button
               type="button"
               className="fb-publish"
+              data-tour="editor-publish"
               data-pending={publish === undefined ? '' : undefined}
               disabled={!publish || publish.disabled}
               onClick={() => findFooterPublish(ref.current)?.click()}

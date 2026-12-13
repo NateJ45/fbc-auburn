@@ -57,11 +57,16 @@ export function NewMenu({ compact }: { compact?: boolean }) {
       popover={POPOVER}
       button={
         compact ? (
-          <button type="button" className="ash-new ash-new--round" aria-label="New">
+          <button
+            type="button"
+            className="ash-new ash-new--round"
+            aria-label="New"
+            data-tour="shell-new"
+          >
             <AddIcon aria-hidden />
           </button>
         ) : (
-          <button type="button" className="ash-new">
+          <button type="button" className="ash-new" data-tour="shell-new">
             <AddIcon aria-hidden />
             <span>New</span>
             <ChevronDownIcon aria-hidden className="ash-new__chev" />
@@ -115,6 +120,7 @@ export function AccountMenu() {
         <button
           type="button"
           className="ash-avatar"
+          data-tour="shell-account"
           aria-label={`Your account: ${user.name ?? 'signed in'}`}
           title={user.name ?? undefined}
         >

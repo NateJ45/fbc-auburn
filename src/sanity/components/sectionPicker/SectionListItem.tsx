@@ -132,7 +132,7 @@ export function MoveButtons({
 }) {
   const { canMoveUp, canMoveDown } = moveState(index, count);
   return (
-    <div className="slc-move" role="group" aria-label="Move this section">
+    <div className="slc-move" role="group" aria-label="Move this section" data-tour="section-move">
       <button
         type="button"
         disabled={!canMoveUp}
@@ -217,7 +217,7 @@ export function SectionListItem(props: ItemProps) {
   return (
     <div>
       {ctx.canAdd && <AddHereLine index={index} onClick={() => ctx.openAt(index)} />}
-      <div className="slc-item">
+      <div className="slc-item" data-tour="section-row">
         <div className="slc-item__row">
           {props.renderDefault({
             ...item,

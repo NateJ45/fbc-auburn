@@ -148,7 +148,7 @@ const CSS = `
 .ct-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .ct-title{margin:0;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(26px,2vw + 14px,36px);line-height:1.1;color:var(--ui-heading)}
 .ct-count{padding:2px 10px;border-radius:999px;background:var(--ui-paper);border:1px solid var(--ui-rule);font-size:14px;font-weight:650;color:var(--ui-muted)}
-.ct-head .ui-action{margin-left:auto}
+.ct-head>[data-tour=table-new]{margin-left:auto}
 .ct-nav{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 16px;margin-top:-6px;border-bottom:1px solid var(--ui-rule)}
 .ct-nav-list{display:flex;flex-wrap:wrap;gap:0 2px;margin:0;padding:0;list-style:none;min-width:0}
 .ct-nav-link{box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ui-muted);font:650 15px/1.2 var(--ui-body);text-decoration:none;cursor:pointer;white-space:nowrap}
@@ -221,7 +221,8 @@ const CSS = `
 .ct[data-mode=cards] .ct-c-x,.ct[data-mode=cards] .ct-c-upd{display:none}
 .ct[data-mode=cards] .ct-tools{flex-basis:100%;justify-content:stretch}
 .ct[data-mode=cards] .ct-search{max-width:none}
-.ct[data-mode=cards] .ct-head .ui-action{margin-left:0;flex:1 1 100%;justify-content:center;min-height:48px}
+.ct[data-mode=cards] .ct-head>[data-tour=table-new]{margin-left:0;flex:1 1 100%}
+.ct[data-mode=cards] .ct-head .ui-action{flex:1 1 100%;justify-content:center;min-height:48px}
 .ct[data-mode=cards] .ct-tab{min-height:44px;padding:0 9px;gap:5px;font-size:14px}
 .ct[data-mode=cards] .ct-tabs{gap:0;flex-wrap:nowrap;max-width:100%;overflow-x:auto}
 .ct[data-mode=cards] .ct-tab small{padding:3px 6px}
@@ -320,7 +321,7 @@ function SectionNav({ nav, label }: { nav: CollectionNav; label: string }) {
     navRef.current?.querySelector<HTMLButtonElement>(`[data-menu="${i}"]`)?.focus();
   };
   return (
-    <nav ref={navRef} className="ct-nav" aria-label={`More in ${label}`}>
+    <nav ref={navRef} className="ct-nav" aria-label={`More in ${label}`} data-tour="table-nav">
       <ul className="ct-nav-list">
         <li>
           <span className="ct-nav-link" aria-current="page">
@@ -515,10 +516,12 @@ export function CollectionTableView({
               {countText}
             </span>
           )}
-          <KitAction strong onClick={onNew}>
-            <AddIcon style={{ fontSize: 20, marginRight: 4 }} />
-            {def.newLabel}
-          </KitAction>
+          <span data-tour="table-new" style={{ display: 'inline-flex' }}>
+            <KitAction strong onClick={onNew}>
+              <AddIcon style={{ fontSize: 20, marginRight: 4 }} />
+              {def.newLabel}
+            </KitAction>
+          </span>
         </div>
         {nav && <SectionNav nav={nav} label={def.title} />}
 
@@ -544,7 +547,12 @@ export function CollectionTableView({
         {rows && total > 0 && counts && (
           <>
             <div className="ct-bar">
-              <div className="ct-tabs" role="tablist" aria-label={`Show ${def.noun}`}>
+              <div
+                className="ct-tabs"
+                role="tablist"
+                aria-label={`Show ${def.noun}`}
+                data-tour="table-tabs"
+              >
                 {tabs.map((x) => (
                   <button
                     key={x.key}
@@ -576,7 +584,7 @@ export function CollectionTableView({
                   <option value="updated:desc">Updated, newest</option>
                   <option value="updated:asc">Updated, oldest</option>
                 </select>
-                <label className="ct-search">
+                <label className="ct-search" data-tour="table-search">
                   <SearchIcon aria-hidden />
                   <input
                     type="search"
@@ -589,7 +597,13 @@ export function CollectionTableView({
               </div>
             </div>
 
-            <div className="ct-table" role="table" aria-label={def.title} style={style}>
+            <div
+              className="ct-table"
+              role="table"
+              aria-label={def.title}
+              style={style}
+              data-tour="table-rows"
+            >
               <div className="ct-row ct-row--head" role="row">
                 {bulk && (
                   <div className="ct-cell ct-hcell" role="columnheader">
@@ -648,7 +662,7 @@ export function CollectionTableView({
                   >
                     {bulk && (
                       <div className="ct-cell ct-c-check" role="cell">
-                        <label className="ct-check">
+                        <label className="ct-check" data-tour="table-tick">
                           <input
                             type="checkbox"
                             checked={picked.has(r.id)}

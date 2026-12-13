@@ -16,6 +16,10 @@ sequence).
 
 ## Queued work
 
+### 1zu1. Site Guide pictures that need a signed-in capture (opened 2026-12-12)
+
+The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The harness's pretend administrator cannot publish or edit and cannot open the live preview, so three keys still show the old Studio: `publish-button` (the Publish button now sits in the editor bar at the top right), `edit-page` (the section list with Add a section and Move up and down) and `live-preview` (now with the page outline), plus `checkup`. Retake them in the real `/studio` as an administrator (`tools/guide-shots/shots.json`, signed-in browser), then move the marks in `src/sanity/guides/shots.ts`. Also when "Take off the website", "Scheduled for ..." and Hide or Show to visitors ship, add them to the guides (`guides/studioNow.ts`) and the tours.
+
 ### 1zt4. Auburn classic: the smaller follow-ups (opened 2026-12-02)
 
 The classic palette (PR 1), Home and the header (PR 2) and Plan your visit (PR 3, `scripts/content/pyv-classic.mjs`)

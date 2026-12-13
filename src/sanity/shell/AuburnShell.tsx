@@ -313,9 +313,12 @@ function NavItem({
   hint,
   badge,
   trail,
+  tour,
   children,
 }: {
   hint?: string;
+  /** A tour anchor (data-tour) so a Studio tour can point at this link. */
+  tour?: string;
   /** A count beside the label; 0 or null draws nothing. */
   badge?: { count: number | null; label: string; tone?: 'alert' | 'quiet' };
   /** Small text at the right edge (a time, for Recently edited). */
@@ -338,6 +341,7 @@ function NavItem({
       onClick={onClick}
       className={sub ? 'ash-item ash-item--sub' : 'ash-item'}
       aria-current={current ? 'page' : undefined}
+      data-tour={tour}
       title={tip}
       {...(external ? { target: '_blank', rel: 'noopener' } : {})}
     >
@@ -426,6 +430,7 @@ function ToolList({
                   Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
                   hint={SHELL_HINTS[tool.name]}
                   badge={badges[tool.name]}
+                  tour={`tool-${tool.name}`}
                 >
                   {tool.title}
                 </NavItem>
@@ -495,6 +500,7 @@ function FootLinks({ tools, onNavigate }: { tools: Tool[]; onNavigate?: () => vo
             current={where.tool === tool.name}
             Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
             hint={SHELL_HINTS[tool.name]}
+            tour={`tool-${tool.name}`}
           >
             {tool.title}
           </NavItem>
@@ -596,7 +602,7 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
   const home = linkTo({ tool: 'home' });
 
   return (
-    <aside className="ash-rail" aria-label="Studio menu">
+    <aside className="ash-rail" aria-label="Studio menu" data-tour="shell-rail">
       <a
         href={home.href}
         onClick={home.onClick}
@@ -620,6 +626,7 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
         <button
           type="button"
           className="ash-collapse"
+          data-tour="shell-collapse"
           onClick={onToggle}
           aria-expanded={!collapsed}
           aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}
@@ -704,7 +711,7 @@ function BarLead() {
           <span className="ash-bar__date">{today}</span>
         )}
       </div>
-      <button type="button" className="ash-search" onClick={openPalette}>
+      <button type="button" className="ash-search" data-tour="shell-search" onClick={openPalette}>
         <span className="ash-search__icon" aria-hidden>
           <SearchIcon />
         </span>

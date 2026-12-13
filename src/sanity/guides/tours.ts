@@ -2,11 +2,13 @@
 // =============================================================================
 // FBC Auburn's tutorial-video scripts, as DATA (2026-10-19)
 // =============================================================================
-// The tours that used to live here moved to src/sanity/studio-tours.ts when starter
-// card 137 landed. What stays is the shot-by-shot scripts for the six videos, to be
-// recorded at launch once the content is real (the recorder and the player are also
-// card 137: tools/tutorial-videos/, src/sanity/guides/videos.ts). Nothing reads this
-// file yet. Plan and reasons: docs/agent/studio-plan.md.
+// The tours live in src/sanity/studio-tours.ts. What stays here is the shot-by-shot
+// scripts for the videos, to be recorded at launch once the content is real (the
+// recorder and the player are starter card 137: tools/tutorial-videos/,
+// src/sanity/guides/videos.ts). Nothing reads this file yet. Rewritten 2026-12-12 for
+// the redesigned Studio: every action and caption uses the words on screen today
+// (menu on the left, New button, solid Publish at the top right, tables, the Add a
+// section window, Live preview with its outline). Plan: docs/agent/studio-plan.md.
 //
 // Sample data only: never a real person's name, phone number, prayer need or
 // address other than the church's own public one.
@@ -47,7 +49,10 @@ const ALL_VIDEOS: VideoScript[] = [
       videoUrl: 'https://youtu.be/SAMPLE00001',
     },
     shots: [
-      { action: 'Studio Home on a phone; tap Quick update.', caption: 'Open Quick update' },
+      {
+        action: 'Studio Home on a phone; tap Quick update (or the Add Sunday’s sermon button).',
+        caption: 'Open Quick update',
+      },
       { action: "Tap Add Sunday's sermon link.", caption: "Tap Add Sunday's sermon link" },
       { action: 'Type the title.', caption: 'Type the sermon title' },
       { action: 'Paste the sample video link.', caption: 'Paste the video link' },
@@ -66,14 +71,14 @@ const ALL_VIDEOS: VideoScript[] = [
     sample: { title: 'Bulletin for October 25', file: 'sample-bulletin.pdf (one page, lorem)' },
     shots: [
       {
-        action: "Home; tap Put up this week's bulletin.",
+        action: "Home; tap Quick update, then Put up this week's bulletin.",
         caption: "Tap Put up this week's bulletin",
       },
       { action: 'Type the title; Kind already shows Bulletin.', caption: 'Give it a title' },
       { action: 'Set the date to the coming Sunday.', caption: 'Pick the Sunday it is for' },
       { action: 'Upload the sample PDF under File.', caption: 'Upload the PDF' },
       {
-        action: 'Tap Publish; the status line shows the update.',
+        action: 'Tap the solid Publish button at the top right; the bar says Updating the website.',
         caption: 'Publish. It is at /bulletin/',
       },
     ],
@@ -122,7 +127,7 @@ const ALL_VIDEOS: VideoScript[] = [
         action: 'Choose A new News and notes post; type the title.',
         caption: 'Make it a news post',
       },
-      { action: 'Save; open it; press Publish.', caption: 'Check it, then Publish' },
+      { action: 'Open it; press the solid Publish button.', caption: 'Check it, then Publish' },
     ],
   },
   {
@@ -142,8 +147,11 @@ const ALL_VIDEOS: VideoScript[] = [
         action: 'Open it in the full editor; show the sermon and events picks.',
         caption: 'The sermon and events fill in',
       },
-      { action: 'Publish.', caption: 'Publish it first' },
-      { action: 'Arrow beside Publish; Send a test to me.', caption: 'Send yourself a test' },
+      { action: 'Press Publish at the top right.', caption: 'Publish it first' },
+      {
+        action: 'Open the ... menu at the bottom of the page; Send a test to me.',
+        caption: 'Send yourself a test',
+      },
       {
         action: 'Send to everyone; the confirm dialog (stop before confirming).',
         caption: 'Then send it to everyone',
@@ -169,6 +177,113 @@ const ALL_VIDEOS: VideoScript[] = [
         action: 'Open it in the full editor; add a cover image.',
         caption: 'Add a photo if you like',
       },
+    ],
+  },
+  {
+    guide: 'find-your-way',
+    title: 'Finding your way around the Studio',
+    device: 'desk',
+    sample: {},
+    shots: [
+      {
+        action: 'Studio Home; pause on the greeting and the four buttons.',
+        caption: 'Home opens first',
+      },
+      {
+        action:
+          'Point along the menu on the left: Edit the website, Share with the church, Keep it running.',
+        caption: 'The menu, in three groups',
+      },
+      { action: 'Click Content; show the list of lists.', caption: 'Content holds every list' },
+      {
+        action: 'Press Collapse menu, then press it again.',
+        caption: 'Shrink the menu if you like',
+      },
+      { action: 'Press Ctrl K, type "sermon", show the results.', caption: 'Search or jump to' },
+      { action: 'Open the New button; show the five choices.', caption: 'New starts anything' },
+      { action: 'Open the initials menu; show Site Guide.', caption: 'Help is always here' },
+    ],
+  },
+  {
+    guide: 'find-in-a-list',
+    title: 'Find things in a list, and work on several',
+    device: 'desk',
+    sample: { search: 'Easter' },
+    shots: [
+      { action: 'Content, then Sermons.', caption: 'Open a list' },
+      {
+        action: 'Click the tabs: All, Live, Drafts, Scheduled.',
+        caption: 'The tabs sort by status',
+      },
+      { action: 'Type the sample word in the search box.', caption: 'Search by title' },
+      {
+        action: 'Tick two rows; the bar appears at the bottom.',
+        caption: 'Tick to work on several',
+      },
+      {
+        action: 'Press Move to Trash, then Undo in the message.',
+        caption: 'Undo brings them back',
+      },
+    ],
+  },
+  {
+    guide: 'build-a-page',
+    title: 'Build and rearrange a page',
+    device: 'desk',
+    sample: { search: 'times' },
+    shots: [
+      { action: 'Content, Pages, open a sample page.', caption: 'A page is a stack of sections' },
+      { action: 'Press Add a section; the big window opens.', caption: 'Add a section' },
+      { action: 'Type the sample word and press Enter.', caption: 'Search, then Enter adds it' },
+      {
+        action: 'Click the new row; show the tabs Words, Pictures, Look, More.',
+        caption: 'Edit it',
+      },
+      {
+        action: 'Press Move up on the row; open the ... menu; show Duplicate and Remove.',
+        caption: 'Move, copy or remove',
+      },
+      { action: 'Press Publish at the top right.', caption: 'Publish when it reads right' },
+    ],
+  },
+  {
+    guide: 'edit-while-you-look',
+    title: 'Edit while you look at the page',
+    device: 'desk',
+    sample: {},
+    shots: [
+      {
+        action: 'Click Live preview; pick the Home page.',
+        caption: 'The real page, with your draft',
+      },
+      { action: 'Switch Desktop to Phone and back.', caption: 'See it the way visitors do' },
+      {
+        action: 'Click a card in the outline; the editor opens beside the page.',
+        caption: 'Click a section to edit it',
+      },
+      {
+        action: 'Open a card’s ... menu; show Move up, Duplicate, Remove.',
+        caption: 'Move or copy from the outline',
+      },
+      { action: 'Press + Add between two cards.', caption: 'Add a section right there' },
+    ],
+  },
+  {
+    guide: 'take-down-and-bring-back',
+    title: 'Take something off the website, or bring it back',
+    device: 'desk',
+    sample: {},
+    shots: [
+      { action: 'Open a sample notice; ... menu; Unpublish.', caption: 'Take it off the website' },
+      {
+        action: 'Show the message "Taken off the website"; press Undo.',
+        caption: 'Undo puts it straight back',
+      },
+      {
+        action: 'Open the ... menu; Move to Trash; press Undo.',
+        caption: 'The Trash is not final',
+      },
+      { action: 'Content overview; Trash; Bring it back.', caption: 'Bring it back later' },
     ],
   },
 ];

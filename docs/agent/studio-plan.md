@@ -82,11 +82,18 @@ Card 137 added the missing pieces, and Quick update now also holds (2026-10-19):
 
 `src/sanity/studio-tours.ts` holds the tours, as card 137 data: a first-run welcome for the pastor (role `editor`)
 and a shorter one for staff, the Home and Quick update "How this screen works" tours, walk-throughs for the sermon,
-bulletin and newsletter editors (started with `startTour('<id>')`), and the "What's new" entry. The Phase A stops
-that were marked `needsHook` use the kit's hooks (`home-this-week`, `home-quick-actions`, `quick:<form id>`,
-`newsletter-send-everyone`); a stop with no anchor is centred. `src/sanity/guides/tours.ts` keeps the six video
-scripts (sermon, bulletin, event, photo, newsletter, news post) with sample data and a caption for every shot; the
-videos are recorded at launch from them.
+bulletin and newsletter editors (started with `startTour('<id>')`), and the "What's new" entries.
+
+**Rewritten 2026-12-12** for the redesigned Studio. Tours: `welcome`, `welcome-staff`, `home`, `getting-around` (menu,
+search, New, account), `table` (a list: New, tabs, search, rows, tick, section links), `sermon-editor`, `editor` (the
+editor bar and publishing), `page-builder`, `live-preview` (toolbar and outline), `quick-update`, `bulletin-editor`,
+`newsletter-editor`. Every step anchor is a `data-tour` an Auburn-only component draws (`shell-*`, `tool-<name>`,
+`table-*`, `editor-*`, `page-*`, `section-*`, `preview-*`, plus Home's `home-*`); `src/lib/studio-tour-anchors.test.ts`
+fails when a step names one nothing renders. A new control a tour should point at gets a `data-tour` in the same
+commit. `src/sanity/guides/tours.ts` keeps the video scripts (sermon, bulletin, event, photo, newsletter, news post,
+finding your way, lists, building a page, live preview, taking things off the website) with sample data and a caption
+for every shot; the videos are recorded at launch from them. The new Studio articles are in
+`src/sanity/guides/studioNow.ts`.
 
 ## Ideas, not built
 

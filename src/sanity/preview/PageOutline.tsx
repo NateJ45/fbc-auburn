@@ -143,7 +143,13 @@ function Gap({
   return (
     <li className="apo-gap" data-drop={drop} onDragOver={onDragOver} onDrop={onDrop}>
       {canEdit && (
-        <button type="button" className="apo-gap__btn" onClick={onAdd} aria-label={label}>
+        <button
+          type="button"
+          className="apo-gap__btn"
+          onClick={onAdd}
+          aria-label={label}
+          data-tour="preview-add"
+        >
           <AddIcon aria-hidden />
           Add
         </button>
@@ -196,7 +202,7 @@ export function OutlineView(props: OutlineViewProps) {
   };
 
   return (
-    <div className="apo" aria-label={`Sections on ${pageLabel}`}>
+    <div className="apo" aria-label={`Sections on ${pageLabel}`} data-tour="preview-outline">
       <div className="apo-head">
         <p className="apo-title">{pageLabel}</p>
         <p className="apo-sub">
@@ -294,6 +300,7 @@ export function OutlineView(props: OutlineViewProps) {
                         padding={2}
                         icon={EllipsisHorizontalIcon}
                         aria-label={`More for ${row.headline || row.name}`}
+                        data-tour="preview-more"
                         title="Move, copy or remove"
                       />
                     }
