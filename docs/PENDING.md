@@ -44,6 +44,19 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zz6. Sample events and posts: out before launch (opened 2026-12-13)
+
+**Blocker: Pastor Jacob's own events and posts, or launch, whichever comes first.** Six sample events
+(Christmas Eve, a monthly men's breakfast and ladies study, a soup supper and a spring workday with sign-up
+forms, a five-day VBS) and six sample News and notes posts are in the live dataset so he can see the
+Events page, This week, event pages, `/events.ics` and News and notes full. Written by
+`scripts/content/sample-content.mjs`; every id starts `sample-` and each body ends with an italic "Sample
+event/post" line. He may edit one into a real event (the id stays `sample-`; the remove step would then
+delete his edit, so check titles first). To take them out: `node scripts/content/sample-content.mjs
+--remove <backup-folder>` (dry), then the same with `--apply` and `NCS_PRODUCTION_WRITE=yes`. They are not
+in `ci/sanity-snapshot.ndjson.gz` on purpose: a snapshot refresh while they are live bakes them into CI, so remove them first (1zz5). Post covers
+are the church's own photos, because a stock cover shows the "Photo needed" box before launch.
+
 ### 1zz5. Events: the church's first five events (opened 2026-12-12)
 
 **Blocker: Pastor Jacob sends them.** The calendar lives in the Studio
