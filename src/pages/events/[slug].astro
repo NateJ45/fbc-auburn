@@ -20,6 +20,7 @@ import BoardRule from '@/components/home/BoardRule.astro';
 import EventDetailsBlock from '@/components/builder-blocks/EventDetailsBlock.astro';
 import RsvpBlock from '@/components/church-blocks/RsvpBlock.astro';
 import PortableTextStatic from '@/components/PortableTextStatic.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
 import { sanityFetch, urlFor } from '@/lib/sanity';
 import { getSiteSettings, IMAGE_PROJECTION } from '@/lib/queries';
 import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
@@ -175,6 +176,17 @@ const schemas = [
   )}
   <section class="bg-background" aria-label="More events">
     <div class="mx-auto max-w-content px-m py-section">
+      {/* Pass it on (2026-12-13, the polish pass): the same share row as a sermon or a News post,
+          the phone's own share sheet first, a copy-link fallback. Not for a cancelled event. */}
+      {!cancelled && (
+        <ShareButtons
+          title={ev.title}
+          path={`/events/${slug}/`}
+          heading="Share this event"
+          buttonClass="btn-auburn btn-auburn--secondary press-tactile gap-2"
+          class="mb-l"
+        />
+      )}
       <a class="ev-all" href="/events/">
         See all events <span aria-hidden="true">→</span>
       </a>

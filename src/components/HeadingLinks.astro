@@ -1,0 +1,326 @@
+---
+// Safe to edit by hand
+// Copy-link headings (2026-12-13). Every section heading on a page has a readable id worked out at
+// build time from its words (SectionRenderer through sectionIds() in src/lib/page-index.ts; What we
+// believe's beliefs and every FAQ question too). This adds the quiet control that copies a link to
+// one:
+//
+//   - Desktop (a mouse): a small link icon after the heading, shown while the heading is hovered or
+//     the icon has keyboard focus. Touch screens: always there, faint, with a 44px target.
+//   - A belief's title sits inside the row's <summary>, where a second button would be a control
+//     inside a control, so its link is a small "Copy link to this belief" button at the top of the
+//     open row instead.
+//   - A click copies the full address with the #anchor and says "Link copied" in a toast (a polite
+//     live region). If the clipboard is blocked, the toast shows the address in a box, selected,
+//     ready for Ctrl+C.
+//   - Arriving on (or moving to) an address with an #anchor: the heading lands below the sticky
+//     header and chip row (html's scroll-padding-top), a closed belief or FAQ question it belongs
+//     to opens (the FAQ island opens its own, FaqAccordion.tsx), and the heading glows softly for a
+//     moment. Reduced motion: no glow animation.
+//
+// Which headings: <main>'s H2s with an id, minus the numbered or form ids no one would share, and
+// anything marked [data-heading-link] (the beliefs and FAQ questions). Headings inside a React
+// island are wired after it hydrates, so React never finds a node it did not draw. Progressive:
+// without JavaScript the ids still work as plain links. Re-armed on every astro:page-load.
+---
+
+<div class="hlink-toast" role="status" aria-live="polite" data-hlink-toast hidden></div>
+
+<style is:global>
+  .hlink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 44px;
+    height: 44px;
+    /* No room taken: the end margin cancels the width, so the icon hangs after the last word and
+       a heading never rewraps or grows when it arrives (measured 2026-12-13: an inline 44px box
+       pushed a word onto a new line on a dozen headings). */
+    margin-block: -22px;
+    margin-inline: 0 -44px;
+    padding: 0 0 0 6px;
+    border: 0;
+    border-radius: var(--radius-tag, 8px);
+    background: transparent;
+    color: var(--muted-foreground);
+    vertical-align: middle;
+    cursor: pointer;
+    opacity: 0.55;
+    transition:
+      opacity 160ms ease,
+      color 160ms ease;
+  }
+  .hlink svg {
+    width: 18px;
+    height: 18px;
+  }
+  .hlink:hover {
+    color: var(--heading-solid);
+    opacity: 1;
+  }
+  /* Keyboard focus shows it at once (no fade), so a focused control is never half drawn. */
+  .hlink:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -4px;
+    opacity: 1;
+    transition: none;
+  }
+  /* A mouse: hidden until the heading is hovered or the icon focused (kept in the layout, so the
+     heading never shifts when it appears). */
+  @media (hover: hover) and (pointer: fine) {
+    .hlink {
+      opacity: 0;
+    }
+    :is(h2, h3):hover .hlink,
+    .hlink:focus-visible {
+      opacity: 1;
+    }
+  }
+  /* A last line that already reaches the screen's edge: the hanging icon would push the page wider
+     than the screen, so it takes its own room instead and drops under the last word (the script
+     sets this after measuring; a handful of headings at 320 to 375px). */
+  .hlink--wrap {
+    margin-inline-end: 0;
+  }
+  /* The text version, at the top of an open belief. */
+  .hlink--text {
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    margin: 0 0 0.25rem;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hlink--text {
+      opacity: 1;
+    }
+  }
+
+  /* The landing glow: a soft tint behind the heading, gone in about a second and a half. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hlink-target {
+      animation: hlink-glow 1.6s ease-out;
+      border-radius: var(--radius-tag, 8px);
+    }
+  }
+  @keyframes hlink-glow {
+    0%,
+    35% {
+      background-color: rgb(212 160 23 / 0.22);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  .hlink-toast {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    max-width: min(26rem, calc(100vw - 32px));
+    padding: 12px 18px;
+    border-radius: var(--radius-inner, 14px);
+    background: var(--heading-solid);
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-raised);
+    transform: translateX(-50%);
+  }
+  .hlink-toast[hidden] {
+    display: none;
+  }
+  .hlink-toast input {
+    display: block;
+    width: 100%;
+    min-width: 16rem;
+    margin-top: 6px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--radius-tag, 4px);
+    font: inherit;
+    font-weight: 400;
+    color: var(--foreground);
+    background: #fff;
+  }
+  /* Phones: above the Sunday bar (67px to 80px tall) when it is showing. */
+  @media (max-width: 47.99rem) {
+    html:has(.sundaybar:not([hidden])) .hlink-toast {
+      bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media print {
+    .hlink,
+    .hlink-toast {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+  /** Ids no visitor would share: numbered fallbacks (page-3), "-heading" ids, form parts. */
+  const SKIP_ID = /(^[a-z]+-\d+$)|(-heading$)|(-error$)|(-hint$)/;
+
+  let toastTimer = 0;
+  let glowTimer = 0;
+
+  function toast(message: string, url?: string) {
+    const el = document.querySelector<HTMLElement>('[data-hlink-toast]');
+    if (!el) return;
+    window.clearTimeout(toastTimer);
+    el.textContent = message;
+    if (url) {
+      const box = document.createElement('input');
+      box.type = 'text';
+      box.readOnly = true;
+      box.value = url;
+      box.setAttribute('aria-label', 'Link to this section');
+      el.append(box);
+      el.hidden = false;
+      box.focus();
+      box.select();
+      toastTimer = window.setTimeout(() => (el.hidden = true), 8000);
+      return;
+    }
+    el.hidden = false;
+    toastTimer = window.setTimeout(() => (el.hidden = true), 2200);
+  }
+
+  async function copyLink(id: string) {
+    const url = `${location.origin}${location.pathname}${location.search}#${encodeURIComponent(id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied');
+    } catch {
+      toast('Copy this link:', url);
+    }
+    // The address bar shows the section too, without a jump (the page's scroll is untouched).
+    history.replaceState(history.state, '', `#${encodeURIComponent(id)}`);
+  }
+
+  function makeButton(heading: HTMLElement, asText: boolean): HTMLButtonElement {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = asText ? 'hlink hlink--text' : 'hlink';
+    btn.dataset.hlink = heading.id;
+    if (asText) {
+      btn.innerHTML = `${ICON}<span>Copy link to this belief</span>`;
+    } else {
+      btn.innerHTML = ICON;
+      btn.setAttribute('aria-label', 'Copy link to this section');
+    }
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      void copyLink(heading.id);
+    });
+    return btn;
+  }
+
+  /** Hang the icon after the last word, unless that would run past the screen's edge. */
+  function fit(btn: HTMLElement) {
+    btn.classList.remove('hlink--wrap');
+    if (btn.getBoundingClientRect().right > document.documentElement.clientWidth - 1) {
+      btn.classList.add('hlink--wrap');
+    }
+  }
+
+  function wire(heading: HTMLElement) {
+    if (heading.dataset.hlinkReady !== undefined || !heading.id) return;
+    heading.dataset.hlinkReady = '';
+    const summary = heading.closest('summary');
+    if (summary) {
+      const body = summary.parentElement?.querySelector<HTMLElement>(':scope > :not(summary)');
+      body?.prepend(makeButton(heading, true));
+      return;
+    }
+    const btn = makeButton(heading, false);
+    heading.append(btn);
+    wired.push(heading);
+    requestAnimationFrame(() => fit(btn));
+  }
+
+  function headings(): HTMLElement[] {
+    const main = document.getElementById('main');
+    if (!main) return [];
+    const list = [
+      ...main.querySelectorAll<HTMLElement>('h2[id]'),
+      ...main.querySelectorAll<HTMLElement>('[data-heading-link][id]'),
+    ];
+    return [...new Set(list)].filter(
+      (h) =>
+        !SKIP_ID.test(h.id) &&
+        !h.closest('nav, dialog, form, [data-otp], [data-no-heading-link], [data-sanity]') &&
+        h.offsetParent !== null,
+    );
+  }
+
+  /** The heading the address points at: open what hides it, then glow. */
+  function land() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target || !/^H[1-6]$/.test(target.tagName)) return;
+    const details = target.closest('details');
+    if (details && !details.open) details.open = true;
+    window.clearTimeout(glowTimer);
+    target.classList.remove('hlink-target');
+    void target.offsetWidth;
+    target.classList.add('hlink-target');
+    glowTimer = window.setTimeout(() => target.classList.remove('hlink-target'), 1700);
+  }
+
+  let islandObserver: MutationObserver | null = null;
+  let wired: HTMLElement[] = [];
+
+  // The flow layer splits a heading into line spans for its entrance and can put the heading's
+  // own nodes back on a resize (src/scripts/flow.ts); a control added in between would be lost.
+  // After a resize, any wired heading that lost its control gets it back.
+  let resizeQueued = false;
+  function ensure() {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    window.setTimeout(() => {
+      resizeQueued = false;
+      for (const h of wired) {
+        if (h.isConnected && !h.closest('summary') && !h.querySelector('.hlink')) {
+          h.append(makeButton(h, false));
+        }
+        const btn = h.querySelector<HTMLElement>('.hlink:not(.hlink--text)');
+        if (btn) fit(btn);
+      }
+    }, 400);
+  }
+  window.addEventListener('resize', ensure, { passive: true });
+
+  function init() {
+    islandObserver?.disconnect();
+    wired = [];
+    const waiting: HTMLElement[] = [];
+    for (const h of headings()) {
+      // Inside an island that has not hydrated yet: wait, so React finds only its own nodes.
+      if (h.closest('astro-island[ssr]')) waiting.push(h);
+      else wire(h);
+    }
+    if (waiting.length) {
+      islandObserver = new MutationObserver(() => {
+        for (const h of waiting) if (!h.closest('astro-island[ssr]')) wire(h);
+        if (waiting.every((h) => h.dataset.hlinkReady !== undefined)) islandObserver?.disconnect();
+      });
+      for (const island of new Set(waiting.map((h) => h.closest('astro-island')))) {
+        if (island) islandObserver.observe(island, { attributes: true, attributeFilter: ['ssr'] });
+      }
+    }
+    land();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  window.addEventListener('hashchange', land);
+</script>

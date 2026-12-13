@@ -12,6 +12,7 @@
 import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
+import { indexAllowed } from '@/lib/page-index';
 import { getPage, getAllPageSlugs, getSiteSettings } from '@/lib/queries';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
@@ -107,5 +108,10 @@ const schemas = [
   {seoImage}
   ogCard={{ kicker: shareKicker }}
 >
-  <SectionRenderer sections={(pageDoc as any).pageBuilder} idPrefix="page" leadImage pageIndex />
+  <SectionRenderer
+    sections={(pageDoc as any).pageBuilder}
+    idPrefix="page"
+    leadImage
+    pageIndex={indexAllowed(slug)}
+  />
 </BaseLayout>

@@ -9,6 +9,7 @@
 import ChurchBand from './ChurchBand.astro';
 import { bibleGatewayUrl, splitReferences } from '@/lib/church-blocks';
 import { splitStega } from '@/lib/preview-stega';
+import { beliefHeadingId } from '@/lib/page-index';
 import type { ProjectedBeliefsSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -46,7 +47,13 @@ const firstSentence = (text?: string) =>
                   {i + 1}
                 </span>
                 <span class="cb-belief__head">
-                  <Title class="cb-belief__title">{b.title}</Title>
+                  <Title
+                    class="cb-belief__title"
+                    id={beliefHeadingId(b.title ?? '', !!block.heading) || undefined}
+                    data-heading-link
+                  >
+                    {b.title}
+                  </Title>
                   {peek && <span class="cb-belief__peek">{peek}</span>}
                 </span>
                 <span class="cb-belief__toggle" aria-hidden="true" />

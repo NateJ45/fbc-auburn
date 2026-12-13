@@ -26,6 +26,7 @@ import Footer from '@/components/Footer.astro';
 import ClientNotes from '@/components/ClientNotes.astro';
 import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
 import SitePopup from '@/components/SitePopup.astro';
+import HeadingLinks from '@/components/HeadingLinks.astro';
 import LiveBanner from '@/components/church/LiveBanner.astro';
 import Analytics from '@/components/Analytics.astro';
 import SiteEvents from '@/components/analytics/SiteEvents.astro';
@@ -421,6 +422,9 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
     >
       <slot />
     </main>
+
+    {/* Copy-link headings and anchor landing (2026-12-13, HeadingLinks.astro). */}
+    <HeadingLinks />
 
     {/* The stone path's motion: reveals, the background path, the Walk in with us plan. */}
     <script>
