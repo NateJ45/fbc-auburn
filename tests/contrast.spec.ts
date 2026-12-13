@@ -59,6 +59,12 @@ interface Checked {
   undetermined: boolean;
   /** Present only for elements measured against a photograph or gradient. */
   box?: Box;
+  /**
+   * Where the element's own top-left corner sat (page coordinates) when `box`
+   * was taken. The photo pass moves `box` by however far the element has
+   * shifted since, so a late layout change cannot aim the camera elsewhere.
+   */
+  anchor?: { x: number; y: number };
 }
 
 /**
@@ -301,6 +307,10 @@ async function measure(page: Parameters<typeof settle>[0], selectors: string[]) 
           ratio: 0,
           required,
           undetermined: true,
+          anchor: {
+            x: (el as HTMLElement).getBoundingClientRect().left + window.scrollX,
+            y: (el as HTMLElement).getBoundingClientRect().top + window.scrollY,
+          },
           box: {
             x: Math.max(0, Math.floor(r.left + window.scrollX)),
             y: Math.max(0, Math.floor(r.top + window.scrollY)),
@@ -377,127 +387,154 @@ async function measureOverImages(
     }
     done += 1;
 
-    // Hide this element, AND any other text sitting inside its box.
-    //
-    // visibility:hidden removes an element and its background from the paint
-    // while keeping layout identical, so nothing behind it shifts between the
-    // measurement and the real render.
-    //
-    // WHY THE NEIGHBOURS GO TOO. Hiding only the target leaves any text that
-    // overlaps its box in the photograph, and that ink is then sampled AS IF IT
-    // WERE THE BACKGROUND. A per-letter headline proved it: with one letter
-    // hidden, its neighbours leaned into the gap and the letter was reported at
-    // 1.05:1 against what was really the letter next to it. Only leaf elements
-    // are hidden, so this never takes out a section and the real background
-    // (including a card's own photograph) is left exactly as it paints.
-    await page.evaluate((sel) => {
-      const el = document.querySelector(sel) as HTMLElement | null;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const also: HTMLElement[] = [];
-      for (const other of document.querySelectorAll<HTMLElement>('body *')) {
-        if (other === el || other.contains(el) || el.contains(other)) continue;
-        if (other.children.length > 0) continue;
-        if (!other.textContent || !other.textContent.trim()) continue;
-        const o = other.getBoundingClientRect();
-        if (o.right <= r.left || o.left >= r.right || o.bottom <= r.top || o.top >= r.bottom) {
-          continue;
-        }
-        also.push(other);
+    // A FAILING READING IS TAKEN AGAIN, UP TO TWICE (2026-12-12). fbc-auburn's
+    // main went red and green on the same code: white headline words on the
+    // navy brick band, and once the hero headline, came back at 1:1, which
+    // neither can be. Chromium's capture beyond the viewport (`fullPage`)
+    // sometimes returned the wrong pixels on a loaded CI runner; the trace's
+    // frames for the clip showed the top of the page and the word still drawn.
+    // A bad capture is a one-off, a real contrast problem fails every time, so
+    // the best of three is kept. (Scrolling each element into view instead was
+    // tried and dropped: a site with scroll-linked effects, like
+    // erin-schmerr-photography's footer card, moves what is behind the text.)
+    const attempt = async (): Promise<number | null> => {
+      // Hide this element, AND any other text sitting inside its box.
+      //
+      // visibility:hidden removes an element and its background from the paint
+      // while keeping layout identical, so nothing behind it shifts between the
+      // measurement and the real render.
+      //
+      // WHY THE NEIGHBOURS GO TOO. Hiding only the target leaves any text that
+      // overlaps its box in the photograph, and that ink is then sampled AS IF IT
+      // WERE THE BACKGROUND. A per-letter headline proved it: with one letter
+      // hidden, its neighbours leaned into the gap and the letter was reported at
+      // 1.05:1 against what was really the letter next to it. Only leaf elements
+      // are hidden, so this never takes out a section and the real background
+      // (including a card's own photograph) is left exactly as it paints.
+      const shift = await page.evaluate(
+        ([sel, anchor]: [string, { x: number; y: number } | null]) => {
+          const el = document.querySelector(sel) as HTMLElement | null;
+          if (!el) return { dx: 0, dy: 0 };
+          const r = el.getBoundingClientRect();
+          const also: HTMLElement[] = [];
+          for (const other of document.querySelectorAll<HTMLElement>('body *')) {
+            if (other === el || other.contains(el) || el.contains(other)) continue;
+            if (other.children.length > 0) continue;
+            if (!other.textContent || !other.textContent.trim()) continue;
+            const o = other.getBoundingClientRect();
+            if (o.right <= r.left || o.left >= r.right || o.bottom <= r.top || o.top >= r.bottom) {
+              continue;
+            }
+            also.push(other);
+          }
+          el.style.visibility = 'hidden';
+          for (const a of also) a.style.visibility = 'hidden';
+          (window as unknown as { __contrastHidden?: HTMLElement[] }).__contrastHidden = also;
+          return anchor
+            ? { dx: r.left + window.scrollX - anchor.x, dy: r.top + window.scrollY - anchor.y }
+            : { dx: 0, dy: 0 };
+        },
+        [row.selector, row.anchor ?? null] as [string, { x: number; y: number } | null],
+      );
+      const box = {
+        ...row.box!,
+        x: Math.max(0, Math.round(row.box!.x + shift.dx)),
+        y: Math.max(0, Math.round(row.box!.y + shift.dy)),
+      };
+
+      let shot: string | null = null;
+      try {
+        // fullPage, because row.box is in PAGE coordinates. A viewport screenshot
+        // would clip the same numbers against the viewport origin, so anything
+        // below the fold came back as the wrong region entirely: the first run
+        // reported dark ink at 1.05:1 against a slice of a different section.
+        const buf = await page.screenshot({ clip: box, fullPage: true });
+        shot = buf.toString('base64');
+      } catch {
+        // A box that is off-screen or zero-area cannot be photographed. Leave the
+        // row undetermined rather than inventing a number for it.
       }
-      el.style.visibility = 'hidden';
-      for (const a of also) a.style.visibility = 'hidden';
-      (window as unknown as { __contrastHidden?: HTMLElement[] }).__contrastHidden = also;
-    }, row.selector);
 
-    let shot: string | null = null;
-    try {
-      // fullPage, because row.box is in PAGE coordinates. A viewport screenshot
-      // would clip the same numbers against the viewport origin, so anything
-      // below the fold came back as the wrong region entirely: the first run
-      // reported dark ink at 1.05:1 against a slice of a different section.
-      const buf = await page.screenshot({ clip: row.box, fullPage: true });
-      shot = buf.toString('base64');
-    } catch {
-      // A box that is off-screen or zero-area cannot be photographed. Leave the
-      // row undetermined rather than inventing a number for it.
+      await page.evaluate((sel) => {
+        const el = document.querySelector(sel) as HTMLElement | null;
+        if (el) el.style.visibility = '';
+        const w = window as unknown as { __contrastHidden?: HTMLElement[] };
+        for (const a of w.__contrastHidden ?? []) a.style.visibility = '';
+        w.__contrastHidden = [];
+      }, row.selector);
+
+      if (!shot) return null;
+
+      return await page.evaluate(
+        async ([b64, fgColour]: [string, string]) => {
+          const img = new Image();
+          img.src = 'data:image/png;base64,' + b64;
+          await img.decode();
+          const c = document.createElement('canvas');
+          c.width = img.width;
+          c.height = img.height;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return null;
+          ctx.drawImage(img, 0, 0);
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+
+          const lin = (v: number) => {
+            const n = v / 255;
+            return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+          };
+          const lumOf = (r: number, g: number, b: number) =>
+            0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+
+          // The text colour, resolved the same way the rest of the suite does it.
+          const probe = document.createElement('canvas');
+          probe.width = probe.height = 1;
+          const pctx = probe.getContext('2d', { willReadFrequently: true });
+          if (!pctx) return null;
+          pctx.fillStyle = '#010203';
+          pctx.fillStyle = fgColour;
+          pctx.fillRect(0, 0, 1, 1);
+          const fp = pctx.getImageData(0, 0, 1, 1).data;
+          const fgLum = lumOf(fp[0], fp[1], fp[2]);
+
+          // Histogram the background, then find the ratio that 95% of it meets.
+          const BUCKETS = 128;
+          const hist = new Array(BUCKETS).fill(0);
+          let total = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const l = lumOf(data[i], data[i + 1], data[i + 2]);
+            hist[Math.min(BUCKETS - 1, Math.floor(l * BUCKETS))] += 1;
+            total += 1;
+          }
+          if (!total) return null;
+
+          const ratios: { ratio: number; count: number }[] = [];
+          for (let i = 0; i < BUCKETS; i += 1) {
+            if (!hist[i]) continue;
+            const l = (i + 0.5) / BUCKETS;
+            const ratio = (Math.max(fgLum, l) + 0.05) / (Math.min(fgLum, l) + 0.05);
+            ratios.push({ ratio, count: hist[i] });
+          }
+          ratios.sort((a, b) => a.ratio - b.ratio);
+
+          // Walk from the worst ratio up until 5% of the area is behind us; the
+          // ratio there is the one that holds for the remaining 95%.
+          let seen = 0;
+          for (const r of ratios) {
+            seen += r.count;
+            if (seen / total >= 0.05) return Math.round(r.ratio * 100) / 100;
+          }
+          return Math.round(ratios[ratios.length - 1].ratio * 100) / 100;
+        },
+        [shot, row.fg] as [string, string],
+      );
+    };
+    let result: number | null = null;
+    for (let tries = 0; tries < 3; tries += 1) {
+      if (tries > 0) await page.waitForTimeout(300);
+      const got = await attempt();
+      if (got !== null && (result === null || got > result)) result = got;
+      if (result === null || result >= row.required) break;
     }
-
-    await page.evaluate((sel) => {
-      const el = document.querySelector(sel) as HTMLElement | null;
-      if (el) el.style.visibility = '';
-      const w = window as unknown as { __contrastHidden?: HTMLElement[] };
-      for (const a of w.__contrastHidden ?? []) a.style.visibility = '';
-      w.__contrastHidden = [];
-    }, row.selector);
-
-    if (!shot) {
-      out.push(row);
-      continue;
-    }
-
-    const result = await page.evaluate(
-      async ([b64, fgColour]: [string, string]) => {
-        const img = new Image();
-        img.src = 'data:image/png;base64,' + b64;
-        await img.decode();
-        const c = document.createElement('canvas');
-        c.width = img.width;
-        c.height = img.height;
-        const ctx = c.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return null;
-        ctx.drawImage(img, 0, 0);
-        const data = ctx.getImageData(0, 0, c.width, c.height).data;
-
-        const lin = (v: number) => {
-          const n = v / 255;
-          return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
-        };
-        const lumOf = (r: number, g: number, b: number) =>
-          0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-
-        // The text colour, resolved the same way the rest of the suite does it.
-        const probe = document.createElement('canvas');
-        probe.width = probe.height = 1;
-        const pctx = probe.getContext('2d', { willReadFrequently: true });
-        if (!pctx) return null;
-        pctx.fillStyle = '#010203';
-        pctx.fillStyle = fgColour;
-        pctx.fillRect(0, 0, 1, 1);
-        const fp = pctx.getImageData(0, 0, 1, 1).data;
-        const fgLum = lumOf(fp[0], fp[1], fp[2]);
-
-        // Histogram the background, then find the ratio that 95% of it meets.
-        const BUCKETS = 128;
-        const hist = new Array(BUCKETS).fill(0);
-        let total = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const l = lumOf(data[i], data[i + 1], data[i + 2]);
-          hist[Math.min(BUCKETS - 1, Math.floor(l * BUCKETS))] += 1;
-          total += 1;
-        }
-        if (!total) return null;
-
-        const ratios: { ratio: number; count: number }[] = [];
-        for (let i = 0; i < BUCKETS; i += 1) {
-          if (!hist[i]) continue;
-          const l = (i + 0.5) / BUCKETS;
-          const ratio = (Math.max(fgLum, l) + 0.05) / (Math.min(fgLum, l) + 0.05);
-          ratios.push({ ratio, count: hist[i] });
-        }
-        ratios.sort((a, b) => a.ratio - b.ratio);
-
-        // Walk from the worst ratio up until 5% of the area is behind us; the
-        // ratio there is the one that holds for the remaining 95%.
-        let seen = 0;
-        for (const r of ratios) {
-          seen += r.count;
-          if (seen / total >= 0.05) return Math.round(r.ratio * 100) / 100;
-        }
-        return Math.round(ratios[ratios.length - 1].ratio * 100) / 100;
-      },
-      [shot, row.fg] as [string, string],
-    );
 
     if (result === null) {
       out.push(row);
