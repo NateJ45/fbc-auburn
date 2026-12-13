@@ -298,7 +298,7 @@ All seven audit PRs (#170 to #174, #176, #177) are merged and their content appl
   otherwise Home and the 404 only).
 - **Fixed test noise (2026-12-12, starter card 235):** the contrast spec on `/` sometimes read white
   headline words at 1:1 (the hero, the gospel band), because its full-page capture returned the wrong
-  pixels on a loaded CI runner. It now photographs each element in view. If it comes back, look at
+  pixels on a loaded CI runner. A failing reading is now taken again up to twice. If it comes back, look at
   `measureOverImages()` in `tests/contrast.spec.ts` before the page.
 - **At cutover:** run the HSTS subdomain check in `docs/agent/deployment.md` before putting
   `includeSubDomains` and `preload` back. A pasted form that posts off-site needs its origin on the
