@@ -109,7 +109,7 @@ supporting pieces of each icon. Ink for body text is a deeper navy, `#16263D`. T
 warm white, `#FBF8F3`, deliberately lighter than the `#F4EFE7` soft band (`--muted`) and far from
 the FBC Muncie cream paper this brief rules out below; borders are `#E6DED2`. The Stone look is
 the light navy tinted (`#E9EEF5`, gaps `#D3DCE8`). Cards stay pure white. Masters: `brand/logo/`
-(the linocut brick-cross mark and lockups, wired in 2026-10-23) and `brand/icons/` (the stone icons, all drawn in brick courses since round 25 on 2026-10-24,
+(the round brick-wall mark and lockups, redrawn in code on 2026-12-13) and `brand/icons/` (the stone icons, all drawn in brick courses since round 25 on 2026-10-24,
 printed into `src/assets/brand/`). The old seven colours are gone from the CSS, the textures
 (`src/assets/textures/tile-*.svg`, file names kept), the Studio banner and the OG card.
 
@@ -217,13 +217,15 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
 - **Big times:** the Sunday times close every page; Ministries shows Wednesday night the same way.
 - **Gable tops** on standalone photos.
 
-- Logo (2026-10-23): the linocut print, a brick wall with a white cross cut out of it and enclosed
-  in brick on every side, traced as Gemini printed it (grain, flecks and the darker rim kept). The
-  full print shows at about 64 px and up (Home hero, page head, closing band), the small cut with no
-  flecks below that (header, favicon, share cards, Studio). The cross is enclosed, so it reads on
-  any light ground with no panel; on a dark ground the mark sits on its paper plate (the footer).
-  A roadside-red version, with the cross filled `#D9262E`, is kept ready in
-  `brand/logo/alternates/roadside-red/` in case the church prefers it, for large uses only.
+- Logo (2026-12-13): a round wall of worn brick (cream disc, thin brick ring) with a cross cut through
+  it, drawn by code (`scripts/lib/auburn-mark.mjs`, seeded) rather than traced. The upright curls in
+  from the lower left and runs straight up, the crossbar arches over it, and both run to the edge of
+  the wall; a thin even mortar line follows the cut. The full mark shows at about 64 px and up (Home
+  hero, page head, closing band), the small mark (flat) below that (header, share cards, Studio), and
+  the tiny mark (a solid disc cut into four pieces) at 32 px and under (favicon, Studio side rail).
+  The name is always small tracked caps "First Baptist Church of" over a large "Auburn" in Young
+  Serif. Colours: brick `#8E3519`, ink `#2B130B`, cream `#FBF6EF`. On a dark ground the mark's own
+  cream disc is its plate (the footer).
   Horizontal lockup in the header; Auburn-led lockup where the place name should lead.
 - Stone icons (2026-10-24, round 25: every icon is drawn in brick courses, like the Ministries set, so the older pebble
   mosaic is gone; 2026-10-23: printed like the brick, rugged and lived in: chipped edges, a darker rim in each tile's colour, grain and white flecks, baked by `scripts/print-icons.mjs` from the masters in `brand/icons/`) for the Sunday facts and the main entry points (clock, map pin, coffee, Bible,

@@ -1,19 +1,20 @@
 ---
 // Safe to edit by hand
 // The church mark, large (the "mark" picture choice on an Image and text block, and the Steps rail).
-// Since 2026-10-23 the mark is the linocut print (brand/logo/mark.svg), shown from its raster
-// (src/assets/brand/mark-print.png, as WebP) because the SVG is about 900 KB of grain.
+// Since 2026-12-13 the mark is the round brick wall with the flowing cross cut through it
+// (brand/logo/mark.svg, drawn by scripts/lib/auburn-mark.mjs), shown from its raster
+// (src/assets/brand/mark-print.png, as WebP) because the SVG is about 300 KB of grain.
 //
 // It builds itself (2026-10-24): when it scrolls into view the wall is laid one brick at a time,
-// bottom course first, each brick dropping into place with weight, until the last course seals the
-// top of the cross. Each brick is the print clipped to that brick's outline
-// (mark-bricks.generated.ts, from `npm run gen:mark`), so the grain is the real print. When the
-// last brick lands the whole print is shown underneath, so the finished mark is pixel for pixel
-// the logo. Styles: src/styles/motion.css ("The mark build"). No JS, `?still` or reduced motion:
+// bottom course first, each brick dropping into place with weight, until the last course tops
+// the wall. Each brick is the picture clipped to that brick's outline
+// (mark-bricks.generated.ts, from `npm run gen:mark`), inside the wall's circle, so the grain is
+// the real mark. When the last brick lands the whole picture is shown underneath (the mortar, the
+// ring and the cream disc with it), so the finished mark is pixel for pixel the logo. Styles: src/styles/motion.css ("The mark build"). No JS, `?still` or reduced motion:
 // the finished mark, no build. The cross itself never moves; it is the space the bricks leave.
 import { getImage } from 'astro:assets';
 import markPrint from '@/assets/brand/mark-print.png';
-import { MARK_BRICKS, MARK_COURSES, MARK_VIEWBOX } from './mark-bricks.generated';
+import { MARK_BRICKS, MARK_COURSES, MARK_VIEWBOX, MARK_WALL } from './mark-bricks.generated';
 
 interface Props {
   class?: string;
@@ -26,8 +27,8 @@ const uid = `mk${Math.random().toString(36).slice(2, 7)}`;
 
 // Timing: a steady beat between bricks and a breath between courses, so it reads as a wall being
 // laid by hand rather than a ripple. About two and a half seconds start to finish (was five
-// until 2026-10-25, which felt slow).
-const BRICK_MS = 40;
+// until 2026-10-25, which felt slow); 30ms a brick since the round mark's 50 bricks (2026-12-13).
+const BRICK_MS = 30;
 const COURSE_MS = 80;
 const bricks = MARK_BRICKS.map((b, i) => ({ ...b, delay: i * BRICK_MS + b.course * COURSE_MS }));
 const total = bricks[bricks.length - 1].delay;
@@ -38,11 +39,14 @@ const total = bricks[bricks.length - 1].delay;
     class="mark-lay"
     viewBox={MARK_VIEWBOX}
     role="img"
-    aria-label="The church's mark: a wall of red-brown brick with a plain cross cut out of it"
+    aria-label="The church's mark: a round wall of red-brown brick with a cross cut through it"
     data-courses={MARK_COURSES}
     style={`--mark-total:${total}ms`}
   >
     <defs>
+      <clipPath id={`${uid}-wall`}>
+        <circle cx={MARK_WALL.cx} cy={MARK_WALL.cy} r={MARK_WALL.r} />
+      </clipPath>
       {bricks.map((b, i) => (
         <clipPath id={`${uid}-${i}`}>
           <path d={b.d} />
@@ -50,11 +54,13 @@ const total = bricks[bricks.length - 1].delay;
       ))}
     </defs>
     <image class="mark-lay__whole" href={img.src} width={vw} height={vh} />
-    {bricks.map((b, i) => (
-      <g class="mark-lay__brick" style={`--t:${b.delay}ms`}>
-        <image href={img.src} width={vw} height={vh} clip-path={`url(#${uid}-${i})`} />
-      </g>
-    ))}
+    <g clip-path={`url(#${uid}-wall)`}>
+      {bricks.map((b, i) => (
+        <g class="mark-lay__brick" style={`--t:${b.delay}ms`}>
+          <image href={img.src} width={vw} height={vh} clip-path={`url(#${uid}-${i})`} />
+        </g>
+      ))}
+    </g>
   </svg>
 </div>
 

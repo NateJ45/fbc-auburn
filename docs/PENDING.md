@@ -534,22 +534,21 @@ added. Two new Church facts: `phoneTakesTexts` ("Call or text") and `memberLogin
 - Plan your visit's last step does not link to Next steps yet; add it once Jacob has filled the page.
 - Youth uses the coffee cup until a youth stone icon is drawn.
 
-### 1x. Logo: the linocut print follow-ups (wired in 2026-10-23)
+### 1x. Logo: the round brick wall follow-ups (redrawn 2026-12-13)
 
-**Blocker: the church has not seen it yet.** The mark is the linocut print (2026-10-23, replacing
-the 2026-10-21 drawn brick cross): `brand/logo/mark.svg` and `mark-small.svg` are the traced
-masters, and `npm run logo` builds the lockups, seal, favicon, red alternates and site copies from
-them (`brand/logo/README.md`). The full print shows large (Home hero, arch page head, closing band,
-via `src/assets/brand/mark-print.png`), the small cut elsewhere, and the ink footer uses the small
-cut on its paper plate. Open:
+**Blocker: the church has not seen it yet.** The mark is a round brick wall with a cross cut
+through it, drawn by code (`scripts/lib/auburn-mark.mjs`; it replaced the 2026-10-23 linocut
+print). `npm run logo` builds the marks, lockups and site copies from it
+(`brand/logo/README.md`). The full mark shows large (Home hero, arch page head, closing band, via
+`src/assets/brand/mark-print.png`), the small mark in the header and share cards, the tiny mark in
+the favicon and the Studio side rail. Open:
 
-- Show the church the plain print and the roadside-red alternate
-  (`brand/logo/alternates/roadside-red/`); if they pick red, swap the large slots to it and keep the
-  white cross at small sizes.
+- Show the church the new mark and lockup, and fold in whatever they ask to change.
+- The share cards (`scripts/lib/og-card.mjs`) still use the navy ground from the earlier palette,
+  while the site is brick and brown; bring them onto the brick and brown ground.
 - `brand/illustration/church.svg` (the traced church drawing) is not used yet, and its door frames
   have two red slivers to clean up by hand.
-- Still on the old stone art: the animated `MarkBuild.astro` (`mark-layered.svg`, used by the Image
-  and text and Steps rail blocks) and `baptism-layered.svg`, which need a layered redraw.
+- `baptism-layered.svg` is still the old stone art and needs a layered redraw.
 - `npm run favicon` rewrites `site.webmanifest` and drops its maskable entry and short name:
   `git checkout` it after.
 

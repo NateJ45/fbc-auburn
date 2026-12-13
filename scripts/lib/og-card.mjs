@@ -119,9 +119,9 @@ export function cardHtml({ title, kicker, home = false, brand = {}, mark }) {
     -webkit-mask:url(${SKETCH}) right bottom/contain no-repeat;mask:url(${SKETCH}) right bottom/contain no-repeat}
   .sill{position:absolute;left:0;bottom:0;width:${OG_WIDTH}px;height:${SILL_H}px}
   .lockup{position:absolute;left:76px;top:64px;display:flex;align-items:center;gap:17px}
-  .lockup img{width:60px;height:60px;display:block;object-fit:contain;border-radius:${mark ? '12px' : '0'}}
-  .lockup .n1{font-family:YoungSerif,serif;font-size:26px;line-height:1;color:${NIGHT.cream}}
-  .lockup .n2{font-weight:600;font-size:19px;line-height:1.1;color:${NIGHT.pale};margin-top:4px}
+  .lockup img{width:68px;height:68px;display:block;object-fit:contain;border-radius:${mark ? '12px' : '0'}}
+  .lockup .n1{font-family:YoungSerif,serif;font-size:12.5px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:${NIGHT.pale}}
+  .lockup .n2{font-family:YoungSerif,serif;font-size:42px;line-height:.95;color:${NIGHT.cream};margin-top:5px}
   .body{position:absolute;left:76px;top:200px;width:760px;height:310px;display:flex;flex-direction:column;justify-content:center}
   .kicker{font-weight:700;font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:${NIGHT.kicker};margin-bottom:20px}
   .title{font-family:YoungSerif,serif;line-height:1.02;letter-spacing:-.015em;text-wrap:balance;color:${NIGHT.cream}}
@@ -178,8 +178,9 @@ export async function closeCards() {
 }
 
 export const DEFAULT_BRAND = {
-  line1: 'First Baptist',
-  line2: 'Church of Auburn',
+  // The lockup beside the mark: small caps over the place, as in the logo (brand/logo/).
+  line1: 'First Baptist Church of',
+  line2: 'Auburn',
   lead: 'First Baptist Church of',
   place: 'Auburn',
   // The Home card's kicker.

@@ -344,11 +344,11 @@ html.motion .reveal:not(.in) {
 }
 
 /* The mark build (MarkBuild.astro, 2026-10-24): the brick print is laid one brick at a time,
-   bottom course first, until the last course closes over the top of the cross. Each brick drops
+   bottom course first, until the last course tops the wall. Each brick drops
    with weight (accelerating, a small settle on impact); --t is its turn, set at build time. When
    the last brick lands the script adds .is-laid: the whole print shows underneath (identical
    pixels, so nothing visibly changes) and the mark gives one slow swell. Lengths inside the SVG
-   are viewBox units (762 wide), so -110 is about a seventh of the mark. The old stone mark's
+   are viewBox units (1000 wide), so -145 is about a seventh of the mark. The old stone mark's
    .mark-build rules below are retired and match nothing. */
 .mark-lay {
   transform-origin: 50% 60%;
@@ -371,7 +371,7 @@ html.motion:has([data-flow-full]) .mark-lay.is-laid {
 @keyframes mark-brick-lay {
   0% {
     opacity: 0;
-    transform: translateY(-110px);
+    transform: translateY(-145px);
     animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
   }
   30% {
