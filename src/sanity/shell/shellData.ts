@@ -223,20 +223,43 @@ export function useDocTitle(id: string | undefined): string | null {
       return;
     }
     let live = true;
-    client
-      .fetch<{ _type: string; name?: string | null } | null>(
-        `coalesce(*[_id == $draft][0], *[_id == $id][0]){_type, "name": ${NAME}}`,
-        { id, draft: `drafts.${id}` },
-      )
-      .then((d) => {
-        if (!live) return;
-        if (!d) return setTitle(null);
-        const name = typeof d.name === 'string' ? d.name.trim() : '';
-        setTitle(name || schema.get(d._type)?.title || null);
+    const params = { id, draft: `drafts.${id}` };
+    const load = () =>
+      client
+        .fetch<{ _type: string; name?: string | null } | null>(
+          `coalesce(*[_id == $draft][0], *[_id == $id][0]){_type, "name": ${NAME}}`,
+          params,
+        )
+        .then((d) => {
+          if (!live) return;
+          if (!d) return setTitle(null);
+          const name = typeof d.name === 'string' ? d.name.trim() : '';
+          setTitle(name || schema.get(d._type)?.title || null);
+        })
+        .catch(() => live && setTitle(null));
+    void load();
+    // Keep the title in step while the document is open. A brand-new sermon has no title when
+    // the bar first asks (it does not exist yet), so without this the bar said "Untitled" for as
+    // long as it stayed open, and a renamed page kept its old name. One reread after typing
+    // settles, never per keystroke.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sub = client
+      .listen('*[_id in [$id, $draft]]', params, {
+        events: ['mutation'],
+        includeResult: false,
+        visibility: 'query',
       })
-      .catch(() => live && setTitle(null));
+      .subscribe({
+        next: () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => void load(), 600);
+        },
+        error: () => undefined,
+      });
     return () => {
       live = false;
+      clearTimeout(timer);
+      sub.unsubscribe();
     };
   }, [client, schema, id]);
   return title;
