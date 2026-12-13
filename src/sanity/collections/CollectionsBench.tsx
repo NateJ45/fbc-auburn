@@ -222,6 +222,7 @@ export default function CollectionsBench({ type }: { type: string }) {
             error={state === 'error'}
             openId={q.get('open')}
             onNew={() => undefined}
+            siteUrl="https://firstauburn.org"
             bulk={{
               // The bench has no Sanity: pretend the write takes a moment and goes through.
               canTrash: type !== 'page' && type !== 'event',

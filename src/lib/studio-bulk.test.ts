@@ -122,3 +122,83 @@ test('heldBackText names the first item and counts the rest', async () => {
     'One of them (and 1 more) needs fixing first: Required. Open it to see what is missing.',
   );
 });
+
+// --- The row "..." menu ---
+import { isViewable, liveHref, rowMenuItems } from './studio-bulk.ts';
+
+const addr = (state: CollectionRow['state'], address: string | null) => ({ state, address });
+const ALL = { canPublish: true, canTrash: true, canView: true };
+
+test('rowMenuItems: a live row with an address opens, views and trashes (no Publish)', () => {
+  const items = rowMenuItems(addr('live', '/sermons/a/'), ALL);
+  assert.deepEqual(
+    items.map((i) => i.action),
+    ['open', 'view', 'trash'],
+  );
+});
+
+test('rowMenuItems: changes waiting adds Publish, in the order Open, View, Publish, Trash', () => {
+  const items = rowMenuItems(addr('changes', '/sermons/a/'), ALL);
+  assert.deepEqual(
+    items.map((i) => i.action),
+    ['open', 'view', 'publish', 'trash'],
+  );
+});
+
+test('rowMenuItems: a draft has no website address to view but can be published', () => {
+  const items = rowMenuItems(addr('draft', '/sermons/a/'), ALL);
+  assert.deepEqual(
+    items.map((i) => i.action),
+    ['open', 'publish', 'trash'],
+  );
+});
+
+test('rowMenuItems: no address means no View, scheduled and ended rows never publish here', () => {
+  assert.equal(
+    rowMenuItems(addr('live', null), ALL).some((i) => i.action === 'view'),
+    false,
+  );
+  for (const s of ['scheduled', 'ended', 'archived'] as const) {
+    const items = rowMenuItems(addr(s, '/x/'), ALL);
+    assert.equal(
+      items.some((i) => i.action === 'publish'),
+      false,
+      s,
+    );
+  }
+});
+
+test('rowMenuItems: Trash only when the type allows it, last, critical, under a divider', () => {
+  const none = rowMenuItems(addr('live', '/a/'), { ...ALL, canTrash: false });
+  assert.equal(
+    none.some((i) => i.action === 'trash'),
+    false,
+  );
+  const last = rowMenuItems(addr('live', '/a/'), ALL).at(-1)!;
+  assert.equal(last.action, 'trash');
+  assert.equal(last.label, 'Move to Trash');
+  assert.equal(last.critical, true);
+  assert.equal(last.dividerBefore, true);
+});
+
+test('rowMenuItems: without publish rights or a site address those items are gone', () => {
+  const items = rowMenuItems(addr('changes', '/a/'), {
+    canPublish: false,
+    canTrash: false,
+    canView: false,
+  });
+  assert.deepEqual(
+    items.map((i) => i.action),
+    ['open'],
+  );
+});
+
+test('isViewable and liveHref', () => {
+  assert.equal(isViewable(addr('archivedPending', '/a/')), true);
+  assert.equal(isViewable(addr('restorePending', '/a/')), false);
+  assert.equal(
+    liveHref('https://firstauburn.org/', '/sermons/a/'),
+    'https://firstauburn.org/sermons/a/',
+  );
+  assert.equal(liveHref('https://x.org', 'a/'), 'https://x.org/a/');
+});

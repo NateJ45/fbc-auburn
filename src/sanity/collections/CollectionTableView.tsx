@@ -13,7 +13,7 @@
 // Rows are 52px. A row is one link (the title) stretched over the whole row, so it is one tab
 // stop, and the open document's row is tinted.
 // =============================================================================
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseIcon } from '@sanity/icons/Close';
 import { AddIcon } from '@sanity/icons/Add';
@@ -22,13 +22,22 @@ import { ArrowDownIcon } from '@sanity/icons/ArrowDown';
 import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
 import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
+import { EllipsisHorizontalIcon } from '@sanity/icons/EllipsisHorizontal';
+import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
+import { LaunchIcon } from '@sanity/icons/Launch';
+import { PublishIcon } from '@sanity/icons/Publish';
+import { TrashIcon } from '@sanity/icons/Trash';
+import { Menu, MenuButton, MenuDivider, MenuItem } from '@sanity/ui/menu';
 import { EmptyState, KitAction, KitLoading, KitNotice, KitScope, useLookTokens } from '../kit/ui';
 import { StatusPill } from '../ui/status';
 import {
   bulkChoices,
   headerCheck,
+  liveHref,
   needsTrashConfirm,
   pruneSelection,
+  rowMenuItems,
+  type RowMenuAction,
   selectedRows,
   selectedText,
   toggleAll,
@@ -82,6 +91,11 @@ export interface CollectionTableViewProps {
   /** Wraps the title in the link that opens the document. */
   renderLink: (row: CollectionRow, children: ReactNode, className: string) => ReactNode;
   onNew: () => void;
+  /**
+   * The site's public address ("https://firstauburn.org"), for each row menu's "View on the
+   * website". Leave it out and that item is not offered.
+   */
+  siteUrl?: string;
   /**
    * Bulk select. Leave it out and the table has no checkboxes. Each handler does the work and
    * answers true when it went through (the table then clears the ticks); the pane that owns
@@ -207,13 +221,25 @@ const CSS = `
 .ct-row:hover .ct-link a{color:var(--ui-heading);text-decoration:underline}
 .ct-addr{font-size:13px;color:var(--ui-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ct-clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ct-c-menu{display:flex;justify-content:flex-end}
+.ct-menu-btn{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;margin:0 -8px 0 0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ui-muted);cursor:pointer}
+.ct-menu-btn svg{font-size:26px}
+.ct-menu-btn:hover,.ct-menu-btn[aria-expanded=true]{background:color-mix(in srgb,var(--ui-heading) 10%,transparent);color:var(--ui-heading)}
+.ct-menu-btn:focus-visible{outline:3px solid var(--ui-focus);outline-offset:-3px;opacity:1}
+@media (hover:hover) and (pointer:fine){
+.ct:not([data-mode=cards]) .ct-menu-btn{opacity:0}
+.ct:not([data-mode=cards]) .ct-row:hover .ct-menu-btn,.ct:not([data-mode=cards]) .ct-row:focus-within .ct-menu-btn,.ct:not([data-mode=cards]) .ct-menu-btn[aria-expanded=true]{opacity:1}
+}
 .ct-empty{padding:28px 20px;text-align:center;color:var(--ui-muted);font-size:16px;display:grid;gap:10px;justify-items:center}
 .ct-empty button{border:0;background:transparent;color:var(--ui-heading);font:650 15px var(--ui-body);text-decoration:underline;cursor:pointer;min-height:40px}
 .ct[data-mode=mid] .ct-x{display:none}
 .ct[data-mode=cards] .ct-row--head{display:none}
 .ct[data-mode=cards] .ct-select{display:block}
-.ct[data-mode=cards] .ct-row[data-bulk=true]{grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"check name state" "check date date";gap:2px 8px}
-.ct[data-mode=cards] .ct-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name state" "date date";gap:2px 12px;padding:12px 14px;min-height:52px;align-items:start}
+.ct[data-mode=cards] .ct-row[data-bulk=true]{grid-template-columns:30px minmax(0,1fr) auto 40px;grid-template-areas:"check name state menu" "check date date menu";gap:2px 8px}
+.ct[data-mode=cards] .ct-row{grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"name state menu" "date date menu";gap:2px 8px;padding:12px 6px 12px 14px;min-height:52px;align-items:start}
+.ct[data-mode=cards] .ct-c-menu{grid-area:menu;align-self:center}
+.ct[data-mode=cards] .ct-menu-btn{margin:0}
 .ct[data-mode=cards] .ct-c-name{grid-area:name}
 .ct[data-mode=cards] .ct-c-state{grid-area:state}
 .ct[data-mode=cards] .ct-c-date{grid-area:date;padding-left:48px;font-size:14px;color:var(--ui-muted)}
@@ -397,6 +423,7 @@ export function CollectionTableView({
   onNew,
   bulk,
   nav,
+  siteUrl,
 }: CollectionTableViewProps) {
   const t = useLookTokens();
   const [wrap, mode] = useMode();
@@ -453,6 +480,84 @@ export function CollectionTableView({
   };
   const clearPicked = () => setPicked(new Set());
 
+  // One row's "..." menu. Open clicks the row's own title link (so it opens exactly as a click
+  // does); Publish and Move to Trash are the bulk handlers called with one id, so the toast and
+  // its Undo are the same. A single item never asks "are you sure" (needsTrashConfirm).
+  const runOne = async (action: RowMenuAction, row: CollectionRow) => {
+    if (action === 'open') {
+      const rowEl = Array.from(
+        wrap.current?.querySelectorAll<HTMLElement>('.ct-row[data-row-id]') ?? [],
+      ).find((el) => el.dataset.rowId === row.id);
+      rowEl?.querySelector<HTMLAnchorElement>('.ct-link a')?.click();
+      return;
+    }
+    if (!bulk || busy) return;
+    if (action === 'publish') {
+      setBusy('publish');
+      await bulk.onPublish([row.id]);
+    } else if (action === 'trash') {
+      setBusy('trash');
+      await bulk.onTrash([row.id]);
+    }
+    setBusy(null);
+    setPicked((p) => (p.has(row.id) ? toggleId(p, row.id) : p));
+  };
+  const menuIcons = {
+    open: ArrowRightIcon,
+    view: LaunchIcon,
+    publish: PublishIcon,
+    trash: TrashIcon,
+  } as const;
+  const rowMenu = (r: CollectionRow, first: boolean) => {
+    const items = rowMenuItems(r, {
+      canPublish: Boolean(bulk),
+      canTrash: Boolean(bulk?.canTrash),
+      canView: Boolean(siteUrl) && !def.privateIds,
+    });
+    return (
+      <MenuButton
+        id={`${groupId}-row-${r.id}`}
+        popover={{ portal: true, placement: 'bottom-end', constrainSize: true }}
+        button={
+          <button
+            type="button"
+            className="ct-menu-btn"
+            aria-label={`More for ${r.title}`}
+            data-tour={first ? 'table-row-menu' : undefined}
+          >
+            <EllipsisHorizontalIcon aria-hidden />
+          </button>
+        }
+        menu={
+          <Menu aria-label={`More for ${r.title}`} style={{ minWidth: 200 }}>
+            {items.map((it) => (
+              <Fragment key={it.action}>
+                {it.dividerBefore && <MenuDivider />}
+                {it.action === 'view' && siteUrl && r.address ? (
+                  <MenuItem
+                    as="a"
+                    href={liveHref(siteUrl, r.address)}
+                    target="_blank"
+                    rel="noopener"
+                    icon={menuIcons.view}
+                    text={it.label}
+                  />
+                ) : (
+                  <MenuItem
+                    icon={menuIcons[it.action]}
+                    text={it.label}
+                    tone={it.critical ? 'critical' : undefined}
+                    onClick={() => void runOne(it.action, r)}
+                  />
+                )}
+              </Fragment>
+            ))}
+          </Menu>
+        }
+      />
+    );
+  };
+
   // Columns present for this collection: title, status, date, extra, updated.
   const cols = [
     bulk ? '28px' : null,
@@ -461,6 +566,7 @@ export function CollectionTableView({
     def.dateLabel ? (def.dateIsRange ? '230px' : def.showTime ? '190px' : '140px') : null,
     def.extraLabel ? 'minmax(0,170px)' : null,
     '120px',
+    '40px',
   ].filter(Boolean);
   const extraAt = (bulk ? 1 : 0) + (def.dateLabel ? 3 : 2);
   const colsMid = cols.filter((_, i) => !(def.extraLabel && i === extraAt));
@@ -646,13 +752,17 @@ export function CollectionTableView({
                 >
                   {sortButton('updated', 'Updated')}
                 </div>
+                <div className="ct-cell ct-hcell" role="columnheader">
+                  <span className="ct-sr">Actions</span>
+                </div>
               </div>
 
               <div className="ct-body" role="rowgroup">
-                {shown.map((r) => (
+                {shown.map((r, rowIndex) => (
                   <div
                     key={r.id}
                     className="ct-row"
+                    data-row-id={r.id}
                     role="row"
                     data-open={openId === r.id}
                     data-picked={picked.has(r.id)}
@@ -701,6 +811,9 @@ export function CollectionTableView({
                     )}
                     <div className="ct-cell ct-c-upd ct-muted" role="cell">
                       {r.updatedText}
+                    </div>
+                    <div className="ct-cell ct-c-menu" role="cell">
+                      {rowMenu(r, rowIndex === 0)}
                     </div>
                   </div>
                 ))}

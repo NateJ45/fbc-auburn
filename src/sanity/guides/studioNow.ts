@@ -92,7 +92,7 @@ export const studioNowGuides: Guide[] = [
           'Type a few letters of the title in the box that says `Search sermons` (or pages, events, posts). The list narrows as you type.',
           'Pick a tab: `All`, `Live` (on the website), `Drafts` (never published) or `Scheduled` (set to publish by itself). Events have `Coming up`, `Past` and `Drafts`. The small number on each tab is how many are in it.',
           'Click a column name, like `Title` or `Updated`, to sort. Click it again to flip the order. On a phone, a `Sort by` box does the same.',
-          'Click a row to open it.',
+          'Click a row to open it. Or press the `...` at the end of the row for a short menu: `Open`, `View on the website`, `Publish` and `Move to Trash`, each shown only when it applies.',
         ],
       },
       {
