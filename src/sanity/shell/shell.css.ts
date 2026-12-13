@@ -239,8 +239,8 @@ export const SHELL_CSS = `
 .auburn-shell__bar--phone [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child [data-ui="MenuButton"]{display:none!important}
 /* Sanity's product announcements card ("What's new in Sanity") is not for church editors. */
 [data-auburn-shell] ~ * [data-ui="whats-new-root"], body [data-ui="whats-new-root"],
-/* ...and the empty 320px popover box it sits in, which a narrow phone can push past the edge. */
-body [data-ui="Popover"]:has([data-ui="whats-new-root"]), body [data-portal]:has(> [data-ui="Popover"] [data-ui="whats-new-root"]){display:none!important}
+/* ...and the empty 320px popover box it sits in, which a narrow phone can push past the edge. Only the Popover itself: Sanity draws every popover, menu and dialog in ONE shared [data-portal], so hiding the portal (the first try) hid the New menu, the account menu and the welcome dialog too. */
+body [data-ui="Popover"]:has([data-ui="whats-new-root"]){display:none!important}
 
 /* The document actions menu (the "..." in the editor footer) opens upward: on a short screen it scrolls inside itself instead of running off the top of the window (E11). */
 body [data-ui="Popover"] [data-ui="Menu"]:has([data-testid^="action-"]){max-height:max(220px,calc(100vh - 210px));overflow-y:auto;overscroll-behavior:contain}
@@ -302,4 +302,27 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
   .ashp__input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.ashp,.ashp__card{animation:none}}
+/* ---- Phones (2026-12-13 phone pass): thumb-sized controls --------------------------------------
+   Sanity draws its buttons 27px square, too small for a thumb. Below the wide rule they are 40px
+   at least, the bar drops the presence button (nobody else is editing on a phone), and menus
+   and the tour's buttons get 44px rows. */
+@media (max-width:899px){
+  [data-auburn-shell]:not([data-wide]) :is([data-ui="Button"],[data-ui="StatusButton"],[data-ui="MenuButton"]){min-width:40px;min-height:40px}
+  [data-portal] :is([data-ui="Button"],[data-ui="StatusButton"],[data-ui="MenuButton"]){min-width:40px;min-height:40px}
+  [data-auburn-shell]:not([data-wide]) .ui-howto{min-height:40px}
+  body .ui-action{min-height:44px!important}
+  .ashp__close{min-height:44px;min-width:44px}
+  .ashp__title{font-size:12.5px}
+  .auburn-shell__bar--phone #global-presence-menu{display:none!important}
+  .ash-new--round,.ash-avatar{width:40px;height:40px}
+  .auburn-shell__bar--phone .ash-bar__end{gap:4px;padding-right:6px}
+  body [data-ui="MenuItem"]{min-height:44px}
+  body .ncs-tour-pop__foot button{min-height:44px!important;min-width:44px!important}
+  .ash-group__title{font-size:12.5px}
+  .ash-item{min-height:46px}
+  .ash-group--recent .ash-item{min-height:44px}
+  /* The Published / Draft chips sat in a 107px strip beside eight header icons, so "Published" was cut off at the left. They take the whole first line; the icons wrap under them. */
+  [data-ui="Flex"]:has(> [data-ui="Card"] > [data-testid="document-perspective-list"]){flex-wrap:wrap;row-gap:2px}
+  [data-ui="Card"]:has(> [data-testid="document-perspective-list"]){flex:1 1 100%;max-width:100%}
+}
 `;

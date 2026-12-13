@@ -181,7 +181,8 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
   .ahm-tile__title{font-size:16.5px}
   .ahm-tile--split{flex-wrap:nowrap}
   .ahm-tile__pair{width:auto;padding-left:0;flex-wrap:nowrap;margin-left:auto}
-  .ahm-chip{min-height:36px;padding:0 11px}
+  .ahm-chip{min-height:40px;padding:0 13px}
+  .ahm-btn--small{min-height:40px}
   .ahm-card{padding:16px}
   /* A need: the pill and its button on one line, the words full width under them. */
   .ahm-row--need{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"pill . btn" "words words words";gap:6px 10px;align-items:center}

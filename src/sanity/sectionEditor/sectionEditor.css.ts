@@ -218,4 +218,6 @@ ${DIALOG} [data-testid="image-input"] img[data-testid="hotspot-image-input"]{max
   --input-box-shadow:inset 0 0 0 1px ${FIELD_BORDER};
 }
 [data-testid^="field-"] select[data-ui="Select"]:not(:disabled):not(:focus){box-shadow:inset 0 0 0 1px ${FIELD_BORDER}}
+/* Phone (2026-12-13): the header's link and arrows were 36px tall. */
+@media (max-width:640px){.ase-head__link,.ase-head__step{min-height:44px}.ase-head__step{min-width:44px}}
 `;

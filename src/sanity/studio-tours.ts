@@ -81,7 +81,7 @@ const ALL_TOURS: TourDef[] = [
         title: 'Search or jump to',
         short: 'Search',
         meaning: 'search',
-        body: 'Tap here, or press Ctrl K (Command K on a Mac), and type where you want to go: a page, a sermon, or "new sermon".',
+        body: 'Tap here (the magnifying glass on a phone), or press Ctrl K (Command K on a Mac), and type where you want to go: a page, a sermon, or "new sermon".',
       },
       {
         anchor: 'shell-new',
@@ -217,7 +217,7 @@ const ALL_TOURS: TourDef[] = [
         anchor: 'shell-search',
         title: 'Search or jump to',
         meaning: 'search',
-        body: 'Press Ctrl K (Command K on a Mac) from anywhere. Type a few letters to find a page or a sermon, or to start a new one.',
+        body: 'On a phone, tap the magnifying glass at the top. On a computer, press Ctrl K (Command K on a Mac) from anywhere. Type a few letters to find a page or a sermon, or to start a new one.',
       },
       {
         anchor: 'shell-new',
@@ -521,7 +521,18 @@ const ALL_TOURS: TourDef[] = [
     ],
   },
 ];
-export const TOURS = ALL_TOURS.filter((tour) => OWN_NEWSLETTER || tour.id !== OWN_NEWSLETTER_TOUR);
+// A phone has no collapsible rail, so the "Make the menu smaller" step would only be a note about a
+// button that is not there. Dropped at load on a phone-sized window (the unit tests run in Node, where
+// there is no window, and see every step).
+const ON_PHONE = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 899px)').matches;
+const PHONE_SKIPS = new Set(['shell-collapse']);
+export const TOURS = ALL_TOURS.filter(
+  (tour) => OWN_NEWSLETTER || tour.id !== OWN_NEWSLETTER_TOUR,
+).map((tour) =>
+  ON_PHONE
+    ? { ...tour, steps: tour.steps.filter((st) => !PHONE_SKIPS.has(st.anchor ?? '')) }
+    : tour,
+);
 
 export const WELCOME: WelcomeConfig = {
   title: 'Welcome to your church website',
