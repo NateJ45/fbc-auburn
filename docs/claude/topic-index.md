@@ -46,6 +46,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Shapes, Find your place, wayfinding (times band, where next, letter, phone menu)                         | `docs/agent/shapes.md`                                               |
 | Events: the `event` type, `/events/<slug>/`, `/events.ics`, the quick job, how every list reads them     | `docs/agent/events.md`                                               |
 | The Studio's Calendar tool: a month of events, sermons, notices, scheduled pages, changed Sundays        | `docs/agent/studio-calendar.md`                                      |
+| Studio collection tables: sermons, posts, pages, events, notices with status tabs, search, sorting       | `docs/agent/studio-collections.md`                                   |
 | Editor-driven vs hardcoded                                                                               | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                            | `PORTS.md`                                                           |
 | Change history (prose ledger; the checkable matrix lives in PORTS.md)                                    | `docs/agent/changelog.md`                                            |

@@ -1,0 +1,389 @@
+// Safe to edit by hand
+// =============================================================================
+// Collection tables: the logic (FBC Auburn, 2026-12-12)
+// =============================================================================
+// The Studio opens Sermons, News and notes, Pages, Events and Notices as a full-width table
+// (src/sanity/collections/CollectionTable.tsx), the way Webflow, Framer and HubSpot do. This file
+// is everything that needs no React: what each collection reads, how query results become one row
+// per document (a draft and its published copy merge), the All / Live / Drafts / Scheduled tabs,
+// the title search and the sorting. Unit-tested in studio-collections.test.ts.
+//
+// The tabs read the Studio's one status language (studio-status.ts):
+//   Live       = live, changes (published with edits waiting) and ended
+//   Drafts     = never published
+//   Scheduled  = set to publish by itself later (the site's own publishAt field)
+// They never overlap, so the counts always add up to All.
+// =============================================================================
+
+import { docStatus, type DocState } from './studio-status.ts';
+import { agoWords } from './studio-requests.ts';
+
+export type CollectionType = 'sermon' | 'journalEntry' | 'page' | 'event' | 'announcement';
+export type SortKey = 'title' | 'date' | 'updated';
+export type SortDir = 'asc' | 'desc';
+export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled';
+
+export interface CollectionDef {
+  type: CollectionType;
+  /** The heading ("Sermons"). */
+  title: string;
+  /** What the "+" button adds: "New sermon". */
+  newLabel: string;
+  /** Plural noun for the empty and search-miss words ("sermons"). */
+  noun: string;
+  /** A sentence for an empty collection. */
+  explain: string;
+  /** Where a document lives on the site, for the muted line under the title. null = no page. */
+  addressPrefix: string | null;
+  /** Column headings; null hides the column. */
+  dateLabel: string | null;
+  extraLabel: string | null;
+  /** Show a clock time with the date (events). */
+  showTime: boolean;
+  /** The date column is a span with an end (notices). */
+  dateIsRange: boolean;
+  hasThumb: boolean;
+  defaultSort: { key: SortKey; dir: SortDir };
+  /** GROQ projection pieces; every one is evaluated per document. */
+  groq: { title: string; date: string; dateEnd: string; extra: string; thumb: string };
+  /** What `ended` means for the status pill (a notice past its end date). */
+  endsAtField: string | null;
+}
+
+const NO = 'null';
+
+export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
+  sermon: {
+    type: 'sermon',
+    title: 'Sermons',
+    newLabel: 'New sermon',
+    noun: 'sermons',
+    explain:
+      "Each Sunday's message: the title, the passage and the video link. They fill the Sermons page and the podcast.",
+    addressPrefix: '/sermons/',
+    dateLabel: 'Preached',
+    extraLabel: 'Series',
+    showTime: false,
+    dateIsRange: false,
+    hasThumb: true,
+    defaultSort: { key: 'date', dir: 'desc' },
+    groq: {
+      title: 'title',
+      date: 'date',
+      dateEnd: NO,
+      extra: 'coalesce(series->title, passage)',
+      thumb: 'coalesce(picture.asset->url, series->art.asset->url)',
+    },
+    endsAtField: null,
+  },
+  journalEntry: {
+    type: 'journalEntry',
+    title: 'News and notes',
+    newLabel: 'New post',
+    noun: 'posts',
+    explain:
+      'News from the church: a word about Sunday, an event coming up, a prayer need. Newest first on the News and notes page.',
+    addressPrefix: '/journal/',
+    dateLabel: 'Posted',
+    extraLabel: 'Category',
+    showTime: false,
+    dateIsRange: false,
+    hasThumb: true,
+    defaultSort: { key: 'date', dir: 'desc' },
+    groq: {
+      title: 'title',
+      date: 'publishedAt',
+      dateEnd: NO,
+      extra: 'categories[0]->title',
+      thumb: 'coverImage.asset->url',
+    },
+    endsAtField: null,
+  },
+  page: {
+    type: 'page',
+    title: 'Pages',
+    newLabel: 'New page',
+    noun: 'pages',
+    explain:
+      'Pages you build yourself: a ministry, an event, a sermon series. Start from a template and change the words.',
+    addressPrefix: '/',
+    dateLabel: null,
+    extraLabel: 'In the menu',
+    showTime: false,
+    dateIsRange: false,
+    hasThumb: false,
+    defaultSort: { key: 'updated', dir: 'desc' },
+    groq: {
+      title: 'title',
+      date: NO,
+      dateEnd: NO,
+      extra:
+        'select(addToMainNav && addToFooter => "Top and footer", addToMainNav => "Top menu", addToFooter => "Footer", archived == true => "Archived", "Not in a menu")',
+      thumb: NO,
+    },
+    endsAtField: null,
+  },
+  event: {
+    type: 'event',
+    title: 'Events',
+    newLabel: 'New event',
+    noun: 'events',
+    explain:
+      'Everything happening at the church, like a picnic, a Bible study or VBS. Each one shows on the Events page, in This week on the home page, and gets a page of its own.',
+    addressPrefix: '/events/',
+    dateLabel: 'Starts',
+    extraLabel: 'Where',
+    showTime: true,
+    dateIsRange: false,
+    hasThumb: true,
+    defaultSort: { key: 'date', dir: 'desc' },
+    groq: {
+      title: 'title',
+      date: 'start',
+      dateEnd: 'end',
+      extra: 'location',
+      thumb: 'image.asset->url',
+    },
+    endsAtField: null,
+  },
+  announcement: {
+    type: 'announcement',
+    title: 'Notices',
+    newLabel: 'New notice',
+    noun: 'notices',
+    explain:
+      'A short line across the top of every page, like a weather closing or a special service. Each one can take itself down on a date you pick.',
+    addressPrefix: null,
+    dateLabel: 'Showing',
+    extraLabel: 'Message',
+    showTime: false,
+    dateIsRange: true,
+    hasThumb: false,
+    defaultSort: { key: 'updated', dir: 'desc' },
+    groq: {
+      title: 'coalesce(internalTitle, message)',
+      date: 'startDate',
+      dateEnd: 'endDate',
+      extra: 'message',
+      thumb: NO,
+    },
+    endsAtField: 'endDate',
+  },
+};
+
+/** The one GROQ query for a collection. Run it in the raw perspective so drafts come back too. */
+export function collectionQuery(def: CollectionDef): string {
+  return `*[_type == $type && !(_id in path("versions.**"))]{
+  _id, _updatedAt, publishAt, allDay,
+  "title": ${def.groq.title},
+  "slug": slug.current,
+  "date": ${def.groq.date},
+  "dateEnd": ${def.groq.dateEnd},
+  "extra": ${def.groq.extra},
+  "thumb": ${def.groq.thumb}
+}`;
+}
+
+/** A small, cropped version of an image CDN address. */
+export function thumbUrl(url: string | null | undefined, size = 96): string | null {
+  if (!url) return null;
+  if (!/^https?:/.test(url)) return url; // already a small inline image
+  return `${url}?w=${size}&h=${size}&fit=crop&auto=format`;
+}
+
+// -----------------------------------------------------------------------------
+// Rows
+// -----------------------------------------------------------------------------
+
+/** One document as the query returns it (a draft and its published copy are separate here). */
+export interface RawDoc {
+  _id: string;
+  _updatedAt?: string | null;
+  publishAt?: string | null;
+  allDay?: boolean | null;
+  title?: string | null;
+  slug?: string | null;
+  date?: string | null;
+  dateEnd?: string | null;
+  extra?: string | null;
+  thumb?: string | null;
+}
+
+export interface CollectionRow {
+  /** The published id: what the editor opens. */
+  id: string;
+  title: string;
+  /** "/sermons/easter/", or null. */
+  address: string | null;
+  thumb: string | null;
+  state: DocState;
+  /** The key date as stored (ISO), for sorting; null when the document has none. */
+  date: string | null;
+  dateText: string;
+  extra: string;
+  updatedAt: string | null;
+  updatedText: string;
+}
+
+const isDraftId = (id: string) => id.startsWith('drafts.');
+const publishedId = (id: string) => (isDraftId(id) ? id.slice('drafts.'.length) : id);
+const CLOCK = 'America/New_York';
+
+const parseDay = (s: string): Date | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)) : null;
+};
+
+/** "Dec 14, 2026": a plain date has no clock, so it is read as that day wherever the browser is. */
+export function dayText(iso: string | null | undefined, withTime = false): string {
+  if (!iso) return '';
+  const plain = parseDay(iso);
+  if (plain) {
+    return new Intl.DateTimeFormat('en-US', {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    }).format(plain);
+  }
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: CLOCK }).format(d);
+  if (!withTime) return day;
+  const time = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: CLOCK,
+  }).format(d);
+  return `${day}, ${time}`;
+}
+
+/** A notice's window in words. */
+export function rangeText(from?: string | null, to?: string | null): string {
+  const a = dayText(from);
+  const b = dayText(to);
+  if (a && b) return `${a} to ${b}`;
+  if (a) return `From ${a}`;
+  if (b) return `Until ${b}`;
+  return 'No dates set';
+}
+
+function pick(draft: RawDoc | undefined, pub: RawDoc | undefined): RawDoc {
+  return (draft ?? pub) as RawDoc;
+}
+
+/**
+ * One row per document. The draft's words win (that is what the editor sees); the published
+ * copy only decides "Live" or "Changes". Documents with no title still get a row, named so.
+ */
+export function rowsFromDocs(
+  docs: RawDoc[],
+  def: CollectionDef,
+  now: number = Date.now(),
+): CollectionRow[] {
+  const byId = new Map<string, { draft?: RawDoc; pub?: RawDoc }>();
+  for (const d of docs) {
+    const id = publishedId(d._id);
+    const slot = byId.get(id) ?? {};
+    if (isDraftId(d._id)) slot.draft = d;
+    else slot.pub = d;
+    byId.set(id, slot);
+  }
+  const rows: CollectionRow[] = [];
+  for (const [id, { draft, pub }] of byId) {
+    const d = pick(draft, pub);
+    const endsAt = def.endsAtField ? (d.dateEnd ?? null) : null;
+    const updated = [draft?._updatedAt, pub?._updatedAt].filter(Boolean).sort().pop() ?? null;
+    const date = d.date ?? null;
+    const dateText = def.dateIsRange
+      ? rangeText(d.date, d.dateEnd)
+      : date
+        ? dayText(date, def.showTime && !d.allDay)
+        : '';
+    const title = d.title?.trim() || `Untitled ${def.noun.replace(/s$/, '')}`;
+    rows.push({
+      id,
+      title,
+      address: def.addressPrefix && d.slug ? `${def.addressPrefix}${d.slug}/` : null,
+      thumb: def.hasThumb ? thumbUrl(d.thumb) : null,
+      state: docStatus({
+        published: Boolean(pub),
+        draft: Boolean(draft),
+        publishAt: draft?.publishAt ?? null,
+        endsAt,
+        now,
+      }),
+      date,
+      dateText,
+      extra: d.extra?.trim() ?? '',
+      updatedAt: updated,
+      updatedText: updated ? agoWords(updated, new Date(now)) : '',
+    });
+  }
+  return rows;
+}
+
+// -----------------------------------------------------------------------------
+// Tabs, search, sorting
+// -----------------------------------------------------------------------------
+
+export const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
+  { key: 'all', label: 'All' },
+  { key: 'live', label: 'Live' },
+  { key: 'drafts', label: 'Drafts' },
+  { key: 'scheduled', label: 'Scheduled' },
+];
+
+const inTab = (state: DocState, tab: TabKey): boolean => {
+  if (tab === 'all') return true;
+  if (tab === 'live') return state === 'live' || state === 'changes' || state === 'ended';
+  if (tab === 'drafts') return state === 'draft';
+  return state === 'scheduled';
+};
+
+export function tabCounts(rows: CollectionRow[]): Record<TabKey, number> {
+  const out: Record<TabKey, number> = { all: 0, live: 0, drafts: 0, scheduled: 0 };
+  for (const r of rows) for (const t of TABS) if (inTab(r.state, t.key)) out[t.key] += 1;
+  return out;
+}
+
+/** Rows in a tab whose title or web address contains every word typed. */
+export function filterRows(rows: CollectionRow[], tab: TabKey, query: string): CollectionRow[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter((r) => {
+    if (!inTab(r.state, tab)) return false;
+    const hay = `${r.title} ${r.address ?? ''}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+
+const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+
+/** Sorted copy. Rows without a date or update time always go last, whichever way it sorts. */
+export function sortRows(rows: CollectionRow[], key: SortKey, dir: SortDir): CollectionRow[] {
+  const sign = dir === 'asc' ? 1 : -1;
+  const value = (r: CollectionRow) =>
+    key === 'title' ? r.title : key === 'date' ? r.date : r.updatedAt;
+  return [...rows].sort((a, b) => {
+    const x = value(a);
+    const y = value(b);
+    if (!x && !y) return collator.compare(a.title, b.title);
+    if (!x) return 1;
+    if (!y) return -1;
+    const c = key === 'title' ? collator.compare(x, y) : x < y ? -1 : x > y ? 1 : 0;
+    return c === 0 ? collator.compare(a.title, b.title) : c * sign;
+  });
+}
+
+/** What a first click on a heading does: words and dates start newest first, titles A to Z. */
+export function nextSort(
+  current: { key: SortKey; dir: SortDir },
+  key: SortKey,
+): { key: SortKey; dir: SortDir } {
+  if (current.key === key) return { key, dir: current.dir === 'asc' ? 'desc' : 'asc' };
+  return { key, dir: key === 'title' ? 'asc' : 'desc' };
+}
+
+/** The sort note a screen reader and the heading both use. */
+export function sortWords(key: SortKey, dir: SortDir): string {
+  if (key === 'title') return dir === 'asc' ? 'A to Z' : 'Z to A';
+  return dir === 'asc' ? 'oldest first' : 'newest first';
+}
