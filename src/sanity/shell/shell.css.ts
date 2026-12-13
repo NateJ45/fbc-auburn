@@ -96,6 +96,29 @@ export const SHELL_CSS = `
 .ash-item--sub[aria-current="page"]{background:var(--ash-hover);color:var(--ash-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--ash-label)}
 @media (prefers-reduced-motion:reduce){.ash-item{transition:none}}
 
+/* ---------- Collapse (wide screens): the button, then the icons-only rail ---------- */
+.ash-rail{transition:width .18s ease}
+.ash-collapse{display:flex;align-items:center;gap:12px;width:100%;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ash-muted);font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.ash-collapse:hover{background:var(--ash-hover);color:var(--ash-ink)}
+.ash-collapse:focus-visible{outline:2px solid var(--ash-ink);outline-offset:-2px}
+.ash-collapse__icon{flex:none;width:22px;height:22px;display:grid;place-items:center;font-size:20px}
+.ash-collapse__icon svg{width:20px;height:20px}
+.ash-collapse__label{flex:1 1 auto}
+.ash-collapse__keys{font:inherit;font-size:11.5px;color:var(--ash-muted);opacity:.8}
+[data-collapsed] .ash-rail{width:76px}
+[data-collapsed] .ash-brand{justify-content:center;padding:18px 0 16px}
+[data-collapsed] .ash-brand__words{display:none}
+[data-collapsed] .ash-rail__scroll{padding:12px 10px;overflow-x:hidden}
+[data-collapsed] .ash-rail__foot{padding:10px 10px 14px}
+[data-collapsed] .ash-group__title{height:1px;padding:0;margin:8px 10px 6px;overflow:hidden;font-size:0;background:var(--ash-rule)}
+[data-collapsed] .ash-item{position:relative;justify-content:center;gap:0;padding:0}
+[data-collapsed] .ash-item__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[data-collapsed] .ash-item__time,[data-collapsed] .ash-item__trail,[data-collapsed] .ash-subs,[data-collapsed] .ash-group--recent,[data-collapsed] .ash-sunday{display:none}
+[data-collapsed] .ash-badge{position:absolute;top:3px;right:5px;min-width:17px;height:17px;padding:0 4px;font-size:10.5px}
+[data-collapsed] .ash-collapse{justify-content:center;padding:0;gap:0}
+[data-collapsed] .ash-collapse__label,[data-collapsed] .ash-collapse__keys{display:none}
+@media (prefers-reduced-motion:reduce){.ash-rail{transition:none}}
+
 /* The phone drawer: the rail's deep brick-brown and palette, so phone and desktop match. */
 .ash-nav--drawer{
   --ash-ink:${dark['--foreground']};

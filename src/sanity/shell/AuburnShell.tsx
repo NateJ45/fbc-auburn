@@ -26,7 +26,16 @@
 // line set (@sanity/icons), one per tool, so the rail reads as one family.
 // =============================================================================
 
-import { useEffect, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ComponentType,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import {
   definePlugin,
   useWorkspace,
@@ -53,6 +62,8 @@ import { ImagesIcon } from '@sanity/icons/Images';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import { SearchIcon } from '@sanity/icons/Search';
+import { DoubleChevronLeftIcon } from '@sanity/icons/DoubleChevronLeft';
+import { DoubleChevronRightIcon } from '@sanity/icons/DoubleChevronRight';
 import { SunIcon } from '@sanity/icons/Sun';
 import { TaskIcon } from '@sanity/icons/Task';
 import { useOpenRequestCount } from '../requests/count';
@@ -230,6 +241,44 @@ function groupTools(tools: Tool[]): { title: string; tools: Tool[] }[] {
 }
 
 // -----------------------------------------------------------------------------
+// Collapsing the rail (wide screens): icons only, remembered per browser, Ctrl/Cmd+\ toggles
+// -----------------------------------------------------------------------------
+
+const COLLAPSE_KEY = 'auburn-rail-collapsed';
+const CollapsedContext = createContext(false);
+
+function useCollapseState(): [boolean, () => void] {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = useCallback(() => {
+    setCollapsed((c) => {
+      try {
+        window.localStorage.setItem(COLLAPSE_KEY, c ? '0' : '1');
+      } catch {
+        /* private mode: still toggles for this visit */
+      }
+      return !c;
+    });
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        e.preventDefault();
+        toggle();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggle]);
+  return [collapsed, toggle];
+}
+
+// -----------------------------------------------------------------------------
 // The list (in the rail on a wide screen, in Sanity's drawer on a phone)
 // -----------------------------------------------------------------------------
 
@@ -258,13 +307,17 @@ function NavItem({
   external?: boolean;
   children: ReactNode;
 }) {
+  // Collapsed, the label is hidden visually, so the hover hint leads with it.
+  const collapsed = useContext(CollapsedContext);
+  const label = typeof children === 'string' ? children : undefined;
+  const tip = collapsed && label ? (hint ? `${label}: ${hint}` : label) : hint;
   return (
     <a
       href={href}
       onClick={onClick}
       className={sub ? 'ash-item ash-item--sub' : 'ash-item'}
       aria-current={current ? 'page' : undefined}
-      title={hint}
+      title={tip}
       {...(external ? { target: '_blank', rel: 'noopener' } : {})}
     >
       {Icon ? (
@@ -509,14 +562,21 @@ function SundayCard() {
 // The rail
 // -----------------------------------------------------------------------------
 
-function Rail() {
+function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const { tools } = useWorkspace();
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  const keys = mac ? '⌘ \\' : 'Ctrl \\';
   const linkTo = useStudioLink();
   const home = linkTo({ tool: 'home' });
 
   return (
     <aside className="ash-rail" aria-label="Studio menu">
-      <a href={home.href} onClick={home.onClick} className="ash-brand">
+      <a
+        href={home.href}
+        onClick={home.onClick}
+        className="ash-brand"
+        title={collapsed ? `${BRAND_LINES.name}: Home` : undefined}
+      >
         <span className="ash-brand__mark" aria-hidden>
           <img src="/studio-banner/mark.svg" alt="" draggable={false} />
         </span>
@@ -531,6 +591,20 @@ function Rail() {
       <div className="ash-rail__foot">
         <FootLinks tools={tools} />
         <SundayCard />
+        <button
+          type="button"
+          className="ash-collapse"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand the menu' : 'Collapse the menu'}
+          title={`${collapsed ? 'Expand' : 'Collapse'} the menu (${keys})`}
+        >
+          <span className="ash-collapse__icon" aria-hidden>
+            {collapsed ? <DoubleChevronRightIcon /> : <DoubleChevronLeftIcon />}
+          </span>
+          <span className="ash-collapse__label">Collapse menu</span>
+          <kbd className="ash-collapse__keys">{keys}</kbd>
+        </button>
       </div>
     </aside>
   );
@@ -601,11 +675,22 @@ export interface ShellThemes {
 export const auburnShell = definePlugin<ShellThemes>(() => {
   function ShellLayout(props: LayoutProps) {
     const wide = useWide();
+    const [collapsed, toggle] = useCollapseState();
+    const narrow = wide && collapsed;
     return (
-      <div data-auburn-shell="" className="auburn-shell" data-wide={wide ? '' : undefined}>
+      <div
+        data-auburn-shell=""
+        className="auburn-shell"
+        data-wide={wide ? '' : undefined}
+        data-collapsed={narrow ? '' : undefined}
+      >
         <style>{SHELL_CSS}</style>
         <CommandPalette />
-        {wide && <Rail />}
+        {wide && (
+          <CollapsedContext.Provider value={narrow}>
+            <Rail collapsed={narrow} onToggle={toggle} />
+          </CollapsedContext.Provider>
+        )}
         <div className="auburn-shell__main">{props.renderDefault(props)}</div>
       </div>
     );
