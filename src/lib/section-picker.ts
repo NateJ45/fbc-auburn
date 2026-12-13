@@ -114,6 +114,24 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'Phone, email and address, side by side.',
     words: ['phone', 'email', 'address', 'contact', 'call', 'reach'],
   },
+  // scaffold: porch-pages
+  prayerNoteSection: {
+    name: 'Prayer note',
+    useFor:
+      'A verse and a line from the pastor beside the prayer form, drawn as a handwritten note.',
+    words: ['prayer', 'pray', 'request', 'note', 'letter', 'form'],
+  },
+  contactPorchSection: {
+    name: 'Portrait and three ways in',
+    useFor: 'A tall photo of the pastor beside big call, text and write buttons.',
+    words: ['contact', 'call', 'text', 'phone', 'reach', 'pastor', 'portrait'],
+  },
+  sundaySpineSection: {
+    name: 'A Sunday morning, step by step',
+    useFor: 'The morning down a line of bricks, with times, photos and a small clock.',
+    words: ['visit', 'sunday', 'first time', 'morning', 'timeline', 'times', 'steps'],
+  },
+  // scaffold:end
   plannerSection: {
     name: 'Plan your Sunday',
     useFor: 'Visitors tap who is coming and see their morning, step by step.',
@@ -531,6 +549,11 @@ const ONCE = new Set([
   'privacyPolicySection',
   'plannerSection',
   'walkSection',
+  // scaffold: porch-pages
+  'prayerNoteSection',
+  'contactPorchSection',
+  'sundaySpineSection',
+  // scaffold:end
   'sermonArchiveSection',
   'journalPostsSection',
   'calendarSubscribeSection',
@@ -568,6 +591,7 @@ export const PAGE_RULES: PageRule[] = [
       'serviceTimesSection',
       'mapSection',
       'walkSection',
+      'sundaySpineSection', // scaffold: porch-pages
       'plannerSection',
       'accordionSection',
       'contactCardSection',
@@ -615,7 +639,13 @@ export const PAGE_RULES: PageRule[] = [
   {
     match: /contact|reach|connect/,
     why: 'For a contact page',
-    types: ['contactFormSection', 'contactCardSection', 'mapSection', 'formSection'],
+    types: [
+      'contactPorchSection', // scaffold: porch-pages
+      'contactFormSection',
+      'contactCardSection',
+      'mapSection',
+      'formSection',
+    ],
   },
   {
     match: /kid|child|youth|student|teen|nursery|ministr|group|class|women|men|senior/,
@@ -631,7 +661,12 @@ export const PAGE_RULES: PageRule[] = [
   {
     match: /pray/,
     why: 'For a prayer page',
-    types: ['formSection', 'scriptureSection', 'quoteSection'],
+    types: [
+      'prayerNoteSection', // scaffold: porch-pages
+      'formSection',
+      'scriptureSection',
+      'quoteSection',
+    ],
   },
   {
     match: /news|journal|notes|blog/,

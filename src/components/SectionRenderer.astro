@@ -215,6 +215,13 @@ const firstFaq = rows.findIndex(({ block, hidden }) => !hidden && block._type ==
 // head, so a hero, a spacer or a notice band is skipped. -1 when leadImage is off.
 // The Service times block never draws a photo, so the lead passes it too.
 const LEAD_SKIP = new Set(['heroSection', 'spacerSection', 'noticeSection', 'serviceTimesSection']);
+// The page's first visible section (2026-12-13): a page opener (the Letters from the porch blocks)
+// draws the page's h1 when it is first, as a hero would.
+const openRow = rows.findIndex(({ hidden }) => !hidden);
+// The Contact porch's Write to us door goes to the Contact form on the same page (#write).
+const writeHref = rows.some(({ block, hidden }) => !hidden && block._type === 'contactFormSection')
+  ? '#write'
+  : null;
 const leadRow = leadImage
   ? rows.findIndex(({ block, hidden }) => !hidden && !LEAD_SKIP.has(block._type))
   : -1;
@@ -641,6 +648,8 @@ const editKeyOf = (block: unknown) => {
           headingId={headingId}
           primaryVariant={primaryVariant(rowIndex)}
           isFirst={rowIndex === leadRow}
+          opens={rowIndex === openRow}
+          writeHref={writeHref}
         />
       ) : isChurchBlock(s) ? (
         <ChurchBlock

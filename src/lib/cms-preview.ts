@@ -122,6 +122,8 @@ const NON_STEGA_FIELDS = new Set([
   'candles',
   // 2026-12-02: the planner row's group (src/lib/planner.ts): it decides which chip shows a row.
   'who', // scaffold: planner
+  // 2026-12-13: a prayer step's tick box (src/lib/porch.ts): it decides which box lights the step.
+  'lightsWith', // scaffold: porch-pages
   // 2026-10-26: a popup's "Which pages" and "How often" (src/lib/popup.ts compares both).
   'where',
   'frequency',

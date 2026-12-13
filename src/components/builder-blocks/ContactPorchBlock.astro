@@ -1,0 +1,149 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Contact: a portrait and three ways in (contactPorchSection, 2026-12-13): the Contact page in
+// "Letters from the porch" (docs/design-directions/2026-12-13-inner-pages/a-contact.html). A person,
+// not a form: a tall portrait of the pastor with his name and role on a small brown tag, beside the
+// heading and three big doors (call the church, text the pastor, write to us). The numbers come
+// from Church facts (src/lib/porch.ts porchDoors); "Write to us" goes to the Contact form further
+// down the page (#write, given to the first Contact form or Form section after this block), or to
+// the church's email when there is none.
+//
+// The pill under the words gives the live time in Auburn ("It is 2:15 pm in Auburn."), drawn by
+// the browser on the church's clock, and the pastor's own line about when messages get answered.
+// Without script the pill keeps the answer line only.
+//
+// The portrait: the block's own photo, else the person's photo, else (before launch) the shot-list's
+// "Photo needed" box with an example (src/data/shot-list.ts, CONTACT_PORTRAIT), else a quiet paper
+// panel. On a phone the portrait comes after the doors, so the ways in are in the first screen.
+// When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import ShotRequest from '@/components/ShotRequest.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import { CHURCH_TIME_ZONE, porchDoors } from '@/lib/porch';
+import { contactPortraitShot } from '@/data/shot-list';
+import type { ProjectedContactPorchSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedContactPorchSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+  /** Where "Write to us" goes: the form further down the page, or null for none. */
+  writeHref?: string | null;
+}
+const { block, headingId, opens = false, writeHref = null } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const facts = await getChurchFacts();
+const doors = porchDoors(facts, writeHref);
+const person = block.person;
+const photo = block.image?.asset ? block.image : person?.photo?.asset ? person.photo : null;
+const shot = contactPortraitShot(photo);
+const portraitAlt =
+  (photo as { alt?: string } | null)?.alt || (person?.name ? `${person.name}` : '');
+---
+
+<section class="porch-contact" data-builder-block="contactPorchSection" aria-labelledby={headingId}>
+  <div class="pc-in">
+    <div class:list={['pc-portrait', !photo && !shot && 'pc-portrait--empty']}>
+      {shot ? (
+        <ShotRequest shot={shot} class="shot--fill" priority={opens} />
+      ) : photo ? (
+        <SanityImage
+          source={photo}
+          width={760}
+          height={1000}
+          sizes="(min-width: 64rem) 30rem, 92vw"
+          alt={portraitAlt}
+          loading={opens ? 'eager' : 'lazy'}
+          fetchpriority={opens ? 'high' : undefined}
+          class="pc-photo"
+        />
+      ) : null}
+      {person?.name && (
+        <p class="pc-tag">
+          <b>{person.name}</b>
+          {person.role && <span>{person.role}</span>}
+        </p>
+      )}
+    </div>
+
+    <div class="pc-say">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="pc-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="pc-lede">{block.intro}</p>}
+      {block.answerLine && (
+        <p class="pc-clock" data-porch-clock data-zone={CHURCH_TIME_ZONE}>
+          <i aria-hidden="true" />
+          <span>
+            <span data-porch-now />
+            {block.answerLine}
+          </span>
+        </p>
+      )}
+      {doors.length > 0 && (
+        <ul class="pc-doors" role="list">
+          {doors.map((d) => (
+            <li>
+              <a class="pc-door" href={d.href} data-door={d.kind}>
+                <span class="pc-door__ic" aria-hidden="true">
+                  {d.kind === 'call' ? (
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+                    </svg>
+                  ) : d.kind === 'text' ? (
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 5h16v11H9l-5 4z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24">
+                      <path d="M3 6h18v12H3z M3 6l9 7 9-7" />
+                    </svg>
+                  )}
+                </span>
+                <span class="pc-door__words">
+                  <b>{d.title}</b>
+                  <span>{d.note}</span>
+                </span>
+                <em class="pc-door__go">{d.action}</em>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  function runClocks() {
+    // The live time in Auburn, so the page feels like someone is there. Updated each minute.
+    for (const pill of document.querySelectorAll<HTMLElement>('[data-porch-clock]')) {
+      const out = pill.querySelector<HTMLElement>('[data-porch-now]');
+      if (!out) continue;
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: pill.dataset.zone || 'America/New_York',
+      });
+      const tick = () => {
+        out.textContent = `It is ${fmt.format(new Date()).toLowerCase()} in Auburn. `;
+      };
+      tick();
+      const timer = window.setInterval(tick, 60_000);
+      document.addEventListener('astro:before-swap', () => window.clearInterval(timer), {
+        once: true,
+      });
+    }
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', runClocks);
+</script>

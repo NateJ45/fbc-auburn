@@ -1,0 +1,1009 @@
+/* scaffold-file: porch-pages */
+/* ---- Letters from the porch (2026-12-13) -------------------------------------------------------
+   The three page blocks from the inner-page design Nathan chose (docs/design-directions/
+   2026-12-13-inner-pages/, direction A with B's interactive moments): the Prayer note, the Contact
+   porch and the Sunday spine. Light only (rule 3). Each sits on the page's one ground (the flow
+   rule, section-flow.css): no bands, no rules; the one dark passage (the prayer's speaking half)
+   is a rounded panel. Phone first: everything below is the 375px layout, widened at 48rem and 64rem.
+
+   Contrast pairs used here (all AA or better): ink #2B130B on ground #FBF6EF 16:1; muted #6B5246 on
+   ground 6.9:1 and on paper #FFFDF8 7.3:1; brick #8E3519 on paper 7.9:1; on the brown #33170E panel
+   white 16:1, sand #E3BFA6 9.6:1, clay #D9A58A 7.5:1. */
+
+.porch-prayer,
+.porch-contact,
+.porch-spine {
+  --porch-brown: #33170e;
+  --porch-brown-mid: #6b3a26;
+  --porch-sand: #e3bfa6;
+  --porch-brick: #8e3519;
+  --porch-ink: #2b130b;
+  --porch-muted: #6b5246;
+  --porch-paper: #fffdf8;
+  --porch-line: #e2d3c4;
+  --porch-soft: #f1e8de;
+  color: var(--porch-ink);
+  position: relative;
+}
+
+/* The small worded label with its one brick (the house eyebrow, rule 17's restraint pass). */
+.porch-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--porch-brick);
+}
+.porch-brick {
+  width: 22px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--porch-brick);
+  flex: none;
+}
+.porch-eyebrow--dark {
+  color: var(--porch-sand);
+}
+.porch-eyebrow--dark .porch-brick {
+  background: #d9a58a;
+}
+
+/* ══ Prayer note ═══════════════════════════════════════════════════════════════════════════════ */
+.porch-prayer {
+  padding-block: clamp(16px, 3vw, 32px) var(--spacing-section-md, 72px);
+}
+.pp-split {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+  display: grid;
+  gap: clamp(12px, 3vw, 40px);
+}
+@media (min-width: 64rem) {
+  .pp-split {
+    grid-template-columns: 5fr 7fr;
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+
+/* The half that speaks: a floating brown panel with a low brick wall climbing out of its corner. */
+.pp-speak {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--flow-panel-radius);
+  background: var(--porch-brown);
+  color: #fff;
+  padding: 36px 22px 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (min-width: 48rem) {
+  .pp-speak {
+    border-radius: var(--flow-panel-radius);
+    padding: clamp(48px, 6vw, 88px) clamp(28px, 4vw, 64px) 96px;
+    gap: 28px;
+  }
+}
+.pp-speak::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  bottom: 0;
+  width: 180px;
+  height: 64px;
+  opacity: 0.4;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--porch-brick), var(--porch-brick)) 120px 0 / 56px 18px no-repeat,
+    linear-gradient(var(--porch-brick), var(--porch-brick)) 60px 22px / 56px 18px no-repeat,
+    linear-gradient(var(--porch-brick), var(--porch-brick)) 120px 22px / 56px 18px no-repeat,
+    linear-gradient(var(--porch-brick), var(--porch-brick)) 0 44px / 56px 20px no-repeat,
+    linear-gradient(var(--porch-brick), var(--porch-brick)) 60px 44px / 56px 20px no-repeat,
+    linear-gradient(var(--porch-brick), var(--porch-brick)) 120px 44px / 56px 20px no-repeat;
+}
+.pp-speak .porch-eyebrow {
+  margin: 0;
+}
+.pp-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.4rem + 3.6vw, 4.4rem);
+  line-height: 1.04;
+  color: #fff;
+  text-wrap: balance;
+}
+.pp-verse {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 3px solid #b5503a;
+}
+.pp-verse p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.55rem);
+  line-height: 1.38;
+  color: var(--porch-sand);
+}
+.pp-verse cite {
+  display: block;
+  margin-top: 10px;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #d9a58a;
+}
+.pp-from {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+}
+.pp-face {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--porch-brown-mid);
+  color: var(--porch-sand);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  outline: 2px solid #b5503a;
+  outline-offset: 3px;
+}
+.pp-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pp-from p {
+  margin: 0;
+  color: var(--porch-sand);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.pp-from__name {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* The half that listens: a paper note, a margin rule down its left, a quarter-degree tilt on wide
+   screens. Its request box is ruled like writing paper. */
+.pp-listen {
+  display: grid;
+  align-content: center;
+  padding-block: 8px;
+}
+@media (min-width: 64rem) {
+  .pp-listen {
+    padding: clamp(24px, 4vw, 56px) 0 clamp(24px, 4vw, 56px) clamp(0px, 2vw, 24px);
+  }
+}
+.pp-note {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 26px 18px 24px 34px;
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+  box-shadow:
+    0 1px 0 var(--porch-line),
+    0 18px 40px -24px rgba(43, 19, 11, 0.35);
+}
+.pp-note::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e8b9a6;
+}
+@media (min-width: 48rem) {
+  .pp-note {
+    padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 48px) clamp(28px, 4vw, 44px)
+      clamp(44px, 5vw, 64px);
+  }
+  .pp-note::before {
+    left: clamp(24px, 3vw, 32px);
+  }
+}
+@media (min-width: 64rem) {
+  .pp-note:not(.pp-off) {
+    rotate: -0.4deg;
+  }
+}
+.pp-note > * {
+  position: relative;
+}
+.pp-dear {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+.pp-note .cb-field {
+  display: grid;
+  gap: 4px;
+}
+.pp-note .cb-field .pp-ruled {
+  display: block;
+  width: 100%;
+  min-height: 216px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  resize: vertical;
+  background: transparent repeating-linear-gradient(transparent 0 35px, var(--porch-line) 35px 36px);
+  font: 1.125rem/36px var(--font-body);
+  color: var(--porch-ink);
+}
+.pp-note .cb-field .pp-ruled::placeholder {
+  color: #8f7464;
+}
+.pp-note .cb-field .pp-ruled:focus-visible {
+  outline: 2px solid var(--porch-brick);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+.pp-note .pp-tick {
+  margin-top: 14px;
+}
+.pp-note .pp-tick + .pp-tick {
+  margin-top: 4px;
+}
+.pp-note .cb-check {
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.pp-note .cb-check input {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--porch-brick);
+}
+/* A line to sign on: the label in Young Serif on the line itself ("From,"), the box a ruled line. */
+.pp-note .pp-line {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: 12px;
+  margin-top: 18px;
+}
+.pp-note .pp-line > label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  padding-bottom: 8px;
+}
+.pp-note .pp-line--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pp-note .pp-line--stack > label {
+  white-space: normal;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  padding-bottom: 0;
+}
+.pp-note .pp-line.cb-field input,
+.pp-note .pp-line.cb-field select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--porch-brown-mid);
+  border-radius: 0;
+  background: transparent;
+  font: 1.0625rem var(--font-body);
+  color: var(--porch-ink);
+}
+.pp-note .pp-line.cb-field input::placeholder {
+  color: #8f7464;
+}
+.pp-note .pp-line.cb-field input:focus-visible,
+.pp-note .pp-line.cb-field select:focus-visible {
+  outline: none;
+  border-bottom-color: var(--porch-brick);
+  box-shadow: 0 2px 0 var(--porch-brick); /* off-scale: the ruled line thickens on focus */
+}
+.pp-note .pp-line .cb-error {
+  grid-column: 1 / -1;
+}
+.pp-note .cb-field[data-invalid] input,
+.pp-note .cb-field[data-invalid] select {
+  border-bottom-color: #702913;
+}
+.pp-sign {
+  margin-top: 10px;
+}
+.pp-hint,
+.pp-small {
+  margin: 8px 0 0;
+  color: var(--porch-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.pp-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: 26px;
+}
+.pp-send .pp-small {
+  margin: 0;
+  max-width: 30ch;
+}
+.pp-send button {
+  border: 0;
+  cursor: pointer;
+}
+.pp-send button[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.pp-done {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow-overlay);
+}
+.pp-off p {
+  margin: 0 0 6px;
+}
+
+/* What happens next: steps on a rising course of bricks (each a little higher than the last on a
+   wide screen). A step tied to a tick box waits faint and dashed until the box is ticked. */
+.pp-next {
+  max-width: var(--container-content);
+  margin: clamp(48px, 7vw, 96px) auto 0;
+  padding-inline: var(--spacing-m, 20px);
+}
+@media (min-width: 64rem) {
+  .pp-next {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.pp-next__title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem);
+  line-height: 1.12;
+}
+.pp-next__lede {
+  margin: 10px 0 0;
+  color: var(--porch-muted);
+}
+.pp-steps {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 48rem) {
+  .pp-steps {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+    gap: 16px;
+    margin-top: 36px;
+  }
+  .pp-step:nth-child(2) {
+    margin-bottom: 20px;
+  }
+  .pp-step:nth-child(3) {
+    margin-bottom: 40px;
+  }
+  .pp-step:nth-child(4) {
+    margin-bottom: 60px;
+  }
+  .pp-step:nth-child(5) {
+    margin-bottom: 80px;
+  }
+}
+.pp-step {
+  padding: 20px 22px;
+  border: 1px solid var(--porch-line);
+  border-top: 8px solid var(--porch-brick);
+  border-radius: var(--radius-card);
+  background: #fff;
+  transition:
+    opacity 0.3s,
+    translate 0.3s,
+    border-color 0.3s;
+}
+.pp-step.is-off {
+  opacity: 0.55;
+  border-style: dashed;
+  border-top-style: solid;
+  border-top-color: var(--porch-sand);
+  translate: 0 6px;
+}
+.pp-step__if {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.pp-step.is-off .pp-step__if {
+  color: var(--porch-muted);
+}
+.pp-step b {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.pp-step p {
+  margin: 0;
+  color: var(--porch-muted);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-step {
+    transition: none;
+  }
+}
+.pp-talk {
+  max-width: var(--container-content);
+  margin: 40px auto 0;
+  padding-inline: var(--spacing-m, 20px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+@media (min-width: 64rem) {
+  .pp-talk {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.pp-talk > p {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+@media (min-width: 48rem) {
+  .pp-talk > p {
+    width: auto;
+  }
+}
+
+/* ══ Contact porch ═════════════════════════════════════════════════════════════════════════════ */
+.porch-contact {
+  padding-block: clamp(24px, 5vw, 72px) clamp(32px, 5vw, 64px);
+}
+.pc-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 64rem) {
+  .pc-in {
+    grid-template-columns: 5fr 6fr;
+    gap: clamp(40px, 5vw, 72px);
+    align-items: stretch;
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+/* On a phone the ways in come first; the portrait follows them. */
+.pc-portrait {
+  order: 2;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  background: var(--porch-soft);
+}
+@media (min-width: 64rem) {
+  .pc-portrait {
+    order: 0;
+    aspect-ratio: auto;
+    max-height: none;
+    min-height: 560px;
+  }
+}
+.pc-portrait--empty {
+  background: var(--porch-soft)
+    repeating-linear-gradient(135deg, transparent 0 14px, rgba(142, 53, 25, 0.06) 14px 15px);
+}
+.pc-portrait > img,
+.pc-portrait picture,
+.pc-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pc-portrait .shot {
+  position: absolute;
+  inset: 0;
+}
+.pc-tag {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 2;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background: var(--porch-brown);
+  color: #fff;
+  display: grid;
+  gap: 2px;
+}
+@media (min-width: 64rem) {
+  .pc-tag {
+    top: auto;
+    bottom: 16px;
+  }
+}
+.pc-tag b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.1rem;
+}
+.pc-tag span {
+  color: var(--porch-sand);
+  font-size: 0.875rem;
+}
+.pc-say {
+  align-self: center;
+}
+.pc-title {
+  margin: 0 0 14px;
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.pc-lede {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+.pc-clock {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 0 24px;
+  padding: 9px 16px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-control);
+  background: #fff;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.pc-clock i {
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #3f7d47;
+  box-shadow: 0 0 0 4px rgba(63, 125, 71, 0.15);
+}
+.pc-doors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pc-door {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    translate 0.15s;
+}
+@media (min-width: 48rem) {
+  .pc-door {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 18px;
+    padding: 18px 20px;
+  }
+}
+.pc-door:hover,
+.pc-door:focus-visible {
+  border-color: var(--porch-brick);
+  translate: 4px 0;
+}
+.pc-door:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-door {
+    transition: border-color 0.15s;
+  }
+  .pc-door:hover,
+  .pc-door:focus-visible {
+    translate: none;
+  }
+}
+.pc-door__ic {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-card);
+  background: var(--porch-brown);
+  display: grid;
+  place-items: center;
+}
+@media (min-width: 48rem) {
+  .pc-door__ic {
+    grid-row: auto;
+    width: 56px;
+    height: 56px;
+  }
+}
+.pc-door__ic svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--porch-sand);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.pc-door__words b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.pc-door__words span {
+  color: var(--porch-muted);
+  font-size: 0.95rem;
+}
+.pc-door__go {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--porch-brick);
+  white-space: nowrap;
+}
+
+/* ══ Sunday spine ══════════════════════════════════════════════════════════════════════════════ */
+.porch-spine {
+  padding-block: var(--spacing-section-md, 72px);
+}
+.ps-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+}
+@media (min-width: 64rem) {
+  .ps-in {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.ps-head {
+  margin-bottom: 40px;
+}
+@media (min-width: 64rem) {
+  .ps-head {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .ps-head .porch-eyebrow {
+    justify-content: center;
+  }
+}
+.ps-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.8rem);
+  line-height: 1.1;
+}
+.ps-lede {
+  margin: 10px 0 0;
+  max-width: 46ch;
+  color: var(--porch-muted);
+  font-size: 1.0625rem;
+}
+@media (min-width: 64rem) {
+  .ps-lede {
+    margin-inline: auto;
+  }
+}
+
+/* The spine: a column of bricks, down the left on a phone and the middle on a wide screen. */
+.ps-spine {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 44px;
+}
+.ps-spine::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(var(--porch-brick) 0 22px, transparent 22px 26px);
+  opacity: 0.85;
+}
+.ps-stop {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding-left: 40px;
+  transition: opacity 0.45s;
+}
+.ps-stop::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 4px solid var(--porch-brown);
+  border-radius: 50%;
+  background: var(--color-bg, #fbf6ef);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+@media (min-width: 64rem) {
+  .ps-spine {
+    gap: clamp(40px, 5vw, 64px);
+  }
+  .ps-spine::before {
+    left: 50%;
+    width: 14px;
+    translate: -50% 0;
+  }
+  .ps-stop {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(48px, 7vw, 96px);
+    align-items: center;
+    padding-left: 0;
+  }
+  .ps-stop::before {
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    border-width: 5px;
+    translate: -50% -50%;
+  }
+  .ps-txt {
+    text-align: right;
+  }
+  .ps-txt .ps-body {
+    margin-left: auto;
+  }
+  .ps-stop:nth-child(even) .ps-txt {
+    order: 2;
+    text-align: left;
+  }
+  .ps-stop:nth-child(even) .ps-txt .ps-body {
+    margin-left: 0;
+  }
+}
+/* From B: with script, stops wait dim until they reach the middle of the screen. */
+.porch-spine.is-live .ps-stop {
+  opacity: 0.45;
+}
+.porch-spine.is-live .ps-stop.is-lit {
+  opacity: 1;
+}
+.ps-stop.is-lit::before {
+  border-color: var(--porch-brick);
+  background: var(--porch-brick);
+  box-shadow: 0 0 0 6px rgba(142, 53, 25, 0.15);
+}
+.ps-time {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 1.6rem + 2.4vw, 3.6rem);
+  line-height: 1;
+  color: var(--porch-brick);
+}
+.ps-stop__title {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.ps-body {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--porch-muted);
+  line-height: 1.55;
+}
+.ps-pic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--porch-soft);
+}
+.ps-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The small brick drawing: the stop's stone icon on its corner, or, with no photo, set large on
+   a few laid bricks. */
+.ps-icon {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--porch-paper);
+  box-shadow: var(--shadow-button);
+}
+.ps-pic--drawn {
+  display: grid;
+  place-items: center;
+  background: var(--porch-soft);
+}
+.ps-pic--drawn .ps-icon {
+  position: static;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  margin-bottom: 40px;
+}
+.ps-wall {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: 196px;
+  height: 46px;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  opacity: 0.75;
+}
+.ps-wall span {
+  border-radius: 2px;
+  background: var(--porch-brick);
+  grid-column: span 2;
+}
+.ps-wall span:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.ps-wall span:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+/* The small clock, pinned to the bottom of the screen while the spine is in view. */
+.ps-dial {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 7px 18px 7px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--porch-brown);
+  color: #fff;
+  box-shadow: var(--shadow-overlay);
+  opacity: 0;
+  translate: -50% 12px;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+}
+@media (min-width: 64rem) {
+  .ps-dial {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    translate: 0 12px;
+  }
+}
+/* The phone Sunday bar (67 to 80px) is pinned to the bottom under 768px: sit above it while it shows. */
+@media (max-width: 47.99rem) {
+  body:has(.sundaybar:not([hidden])) .ps-dial {
+    bottom: 92px;
+  }
+}
+.ps-dial.is-shown {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (min-width: 64rem) {
+  .ps-dial.is-shown {
+    translate: 0 0;
+  }
+}
+.ps-dial svg {
+  flex: none;
+}
+.ps-hand {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.ps-dial b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.ps-dial span span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 220px;
+  font-size: 0.85rem;
+  color: var(--porch-sand);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-stop,
+  .ps-stop::before,
+  .ps-dial,
+  .ps-hand {
+    transition: none;
+  }
+}

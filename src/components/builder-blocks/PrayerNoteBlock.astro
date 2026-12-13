@@ -1,0 +1,380 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Prayer note (prayerNoteSection, 2026-12-13): the Prayer page in "Letters from the porch"
+// (docs/design-directions/2026-12-13-inner-pages/a-prayer.html). A split page: a dark brown half
+// that speaks (the heading, a verse, a line from the person who reads the requests, with their
+// photo or initials) beside a paper note that listens. The note IS the church's prayer form (a
+// `form` document): the request is a ruled box, the tick boxes sit under it, and the name and email
+// are signed off at the bottom ("From," and "Reply to"). Both are optional: left empty, the request
+// goes without a name (form[data-auto-anonymous], src/scripts/church-form.ts, which also posts it,
+// checks it and shows the thank-you or the "please email us instead" note, like the Form block).
+//
+// Under the split, "What happens to your request": steps on a rising row of bricks. A step tied to a
+// tick box (src/lib/porch.ts) stays faint until that box is ticked, then says "You asked for this"
+// (from direction B). Then "Would you rather talk?" with call and text buttons from Church facts.
+// When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
+import '@/styles/porch.css';
+import CtaLink from '@/components/CtaLink.astro';
+import SanityImage from '@/components/SanityImage.astro';
+import NotConfirmed from '@/components/church/NotConfirmed.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import { normalizeForm } from '@/lib/church-form';
+import { prayerSteps } from '@/lib/porch';
+import type { ProjectedPrayerNoteSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedPrayerNoteSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const StepsHeading = opens ? 'h2' : 'h3';
+const form = normalizeForm(block.form);
+const facts = await getChurchFacts();
+const { email, phone, pastorPhone } = facts;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+const fid = (s: string) => `${headingId}-${s}`;
+const who = form?.recipientName || 'the church office';
+const person = block.person;
+const initials = (person?.name ?? '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase();
+const steps = prayerSteps(
+  block.steps,
+  (form?.questions ?? []).map((q) => q.kind),
+);
+const showSteps = Boolean(block.stepsHeading?.trim()) && steps.length > 0;
+const anyTied = steps.some((s) => s.question !== null);
+// A label of a few words sits on the line beside its box ("From,"); a longer one sits above it.
+const short = (label: string) => label.length <= 16;
+const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
+---
+
+{form && (
+  <section
+    class="porch-prayer"
+    data-builder-block="prayerNoteSection"
+    data-prayer-note
+    aria-labelledby={headingId}
+  >
+    <div class="pp-split">
+      <div class="pp-speak">
+        {block.eyebrow && (
+          <p class="porch-eyebrow porch-eyebrow--dark">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="pp-title">
+          {block.heading}
+        </Heading>
+        {block.verse && (
+          <blockquote class="pp-verse">
+            <p>{block.verse}</p>
+            {block.verseRef && <cite>{block.verseRef}</cite>}
+          </blockquote>
+        )}
+        {(block.fromLine || person?.name) && (
+          <div class="pp-from">
+            <span class="pp-face" aria-hidden="true">
+              {person?.photo?.asset ? (
+                <SanityImage source={person.photo} width={112} height={112} alt="" sizes="56px" />
+              ) : (
+                initials
+              )}
+            </span>
+            <p>
+              {block.fromLine}
+              {person?.name && <span class="pp-from__name">{person.name}</span>}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div class="pp-listen" data-cb-form-wrap>
+        <form
+          class="pp-note"
+          action="/api/form/"
+          method="post"
+          novalidate
+          data-cb-form
+          data-auto-anonymous={anonymousOk ? '' : undefined}
+          data-form-id={form.id}
+          data-track-form={form.title}
+          data-success={form.successMessage}
+          aria-label={form.title}
+        >
+          <div class="cb-hp" aria-hidden="true">
+            <label>
+              Company (leave this empty)
+              <input type="text" name="company" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+          {block.greeting && (
+            <p class="pp-dear" aria-hidden="true">
+              {block.greeting}
+            </p>
+          )}
+          {form.questions.map((q, i) => {
+            const id = fid(`q${i}`);
+            const err = `${id}-error`;
+            const label =
+              q.required || /optional/i.test(q.label) ? q.label : `${q.label} (optional)`;
+            if (q.kind === 'textarea') {
+              return (
+                <div class="cb-field pp-field pp-field--ruled" data-q={i}>
+                  <label for={id} class="sr-only">
+                    {label}
+                  </label>
+                  <textarea
+                    id={id}
+                    name={`q${i}`}
+                    class="pp-ruled"
+                    rows={6}
+                    maxlength={2000}
+                    required={q.required}
+                    placeholder="Please pray for..."
+                    aria-describedby={err}
+                  />
+                  <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+                </div>
+              );
+            }
+            if (q.kind === 'checkbox') {
+              return (
+                <div class="cb-field pp-field pp-tick" data-q={i}>
+                  <label class="cb-check">
+                    <input
+                      type="checkbox"
+                      name={`q${i}`}
+                      required={q.required}
+                      aria-describedby={err}
+                      data-pp-box={i}
+                    />
+                    {q.label}
+                  </label>
+                  <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+                </div>
+              );
+            }
+            if (q.kind === 'multi') {
+              return (
+                <fieldset class="cb-field pp-field pp-multi" data-q={i} data-q-multi>
+                  <legend>{label}</legend>
+                  {q.options.map((o) => (
+                    <label class="cb-check">
+                      <input type="checkbox" name={`q${i}`} value={o} />
+                      {o}
+                    </label>
+                  ))}
+                  <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+                </fieldset>
+              );
+            }
+            return (
+              <div
+                class:list={['cb-field pp-field pp-line', !short(label) && 'pp-line--stack']}
+                data-q={i}
+              >
+                <label for={id}>{label}</label>
+                {q.kind === 'select' ? (
+                  <select id={id} name={`q${i}`} required={q.required} aria-describedby={err}>
+                    <option value="">Choose one</option>
+                    {q.options.map((o) => (
+                      <option value={o}>{o}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id={id}
+                    name={`q${i}`}
+                    type={
+                      q.kind === 'email'
+                        ? 'email'
+                        : q.kind === 'phone'
+                          ? 'tel'
+                          : q.kind === 'date'
+                            ? 'date'
+                            : 'text'
+                    }
+                    autocomplete={q.kind === 'email' ? 'email' : q.kind === 'phone' ? 'tel' : 'off'}
+                    maxlength={2000}
+                    required={q.required}
+                    aria-describedby={err}
+                  />
+                )}
+                <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+              </div>
+            );
+          })}
+          {form.askForContact && (
+            <div class="pp-sign">
+              <div class="cb-field pp-field pp-line" data-cb-contact>
+                <label for={fid('name')}>From,</label>
+                <input
+                  id={fid('name')}
+                  type="text"
+                  name="name"
+                  autocomplete="name"
+                  placeholder={anonymousOk ? 'Your name (optional)' : 'Your name'}
+                  required={!anonymousOk}
+                  aria-describedby={`${fid('name-error')} ${fid('sign-hint')}`}
+                />
+                <p class="cb-error" id={fid('name-error')} data-error-for="name" hidden />
+              </div>
+              <div class="cb-field pp-field pp-line" data-cb-contact>
+                <label for={fid('email')}>Reply to</label>
+                <input
+                  id={fid('email')}
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder={anonymousOk ? 'Your email (optional)' : 'Your email'}
+                  required={!anonymousOk}
+                  aria-describedby={`${fid('email-error')} ${fid('sign-hint')}`}
+                />
+                <p class="cb-error" id={fid('email-error')} data-error-for="email" hidden />
+              </div>
+              {anonymousOk && (
+                <p class="pp-hint" id={fid('sign-hint')}>
+                  Leave both empty to send it without your name. We will not be able to reply.
+                </p>
+              )}
+            </div>
+          )}
+          {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} />}
+          <p class="cb-error" role="alert" data-form-error hidden />
+          <div class="pp-send">
+            <p class="pp-small" data-cb-prayer-note>
+              It goes to {who} by email. It is never shown on the website.
+            </p>
+            <button type="submit" class="btn-auburn btn-auburn--primary press-tactile">
+              {form.submitLabel}
+            </button>
+          </div>
+        </form>
+        <p class="pp-done" role="status" tabindex="-1" data-cb-done hidden>
+          {form.successMessage}
+        </p>
+        <div class="pp-note pp-off" data-cb-unavailable hidden>
+          <p>
+            This form is not switched on yet, so please get in touch directly
+            {email || phone || pastorPhone ? ':' : '.'}
+          </p>
+          {email && (
+            <p>
+              Email{' '}
+              <a class="cb-link" href={email.href}>
+                {email.display}
+              </a>
+            </p>
+          )}
+          {phone && (
+            <p>
+              {phone.sms ? 'Call or text' : 'Call'}{' '}
+              <a class="cb-link" href={phone.tel}>
+                {phone.display}
+              </a>
+            </p>
+          )}
+          {pastorPhone && (
+            <p>
+              Call or text {pastorPhone.label}{' '}
+              <a class="cb-link" href={pastorPhone.tel}>
+                {pastorPhone.display}
+              </a>
+            </p>
+          )}
+        </div>
+        <noscript>
+          <p class="pp-small">
+            This form needs JavaScript to send. You can also <a href="/contact/">contact us</a>{' '}
+            directly.
+          </p>
+        </noscript>
+      </div>
+    </div>
+
+    {showSteps && (
+      <div class="pp-next">
+        <StepsHeading class="pp-next__title">{block.stepsHeading}</StepsHeading>
+        {anyTied && <p class="pp-next__lede">This follows the boxes you tick on the note.</p>}
+        <ol class="pp-steps" role="list">
+          {steps.map((s) => (
+            <li
+              class:list={['pp-step', s.question !== null && 'is-off']}
+              data-pp-step={s.question ?? undefined}
+              data-if={s.ifLine || undefined}
+            >
+              {s.ifLine && (
+                <span class="pp-step__if" data-pp-if>
+                  {s.ifLine}
+                </span>
+              )}
+              <b>{s.title}</b>
+              {s.body && <p>{s.body}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+
+    {(phone || pastorPhone || block.link?.label) && (
+      <div class="pp-talk">
+        <p>Would you rather talk?</p>
+        {phone && (
+          <a class="btn-auburn btn-auburn--secondary press-tactile" href={phone.tel}>
+            Call {phone.display}
+          </a>
+        )}
+        {pastorPhone && (
+          <a class="btn-auburn btn-auburn--secondary press-tactile" href={pastorPhone.sms}>
+            Text {pastorPhone.label}
+          </a>
+        )}
+        {block.link?.label && <CtaLink cta={block.link} variant="secondary" />}
+        {phone && <NotConfirmed confirmed={phone.confirmed} />}
+      </div>
+    )}
+  </section>
+)}
+
+{siteKey && form && (
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+)}
+
+<script>
+  import '@/scripts/church-form';
+
+  function lightSteps() {
+    // From direction B: a step tied to a tick box lights up while that box is ticked.
+    for (const root of document.querySelectorAll<HTMLElement>('[data-prayer-note]')) {
+      const steps = [...root.querySelectorAll<HTMLElement>('[data-pp-step]')];
+      for (const box of root.querySelectorAll<HTMLInputElement>('[data-pp-box]')) {
+        const mine = steps.filter((s) => s.dataset.ppStep === box.dataset.ppBox);
+        if (!mine.length) continue;
+        const sync = () => {
+          for (const step of mine) {
+            step.classList.toggle('is-off', !box.checked);
+            const line = step.querySelector<HTMLElement>('[data-pp-if]');
+            if (line)
+              line.textContent = box.checked ? 'You asked for this' : (step.dataset.if ?? '');
+          }
+        };
+        box.addEventListener('change', sync);
+        // The form resets after sending: the steps go back with it.
+        box.form?.addEventListener('reset', () => requestAnimationFrame(sync));
+        sync();
+      }
+    }
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', lightSteps);
+</script>

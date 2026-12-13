@@ -234,6 +234,26 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   comes up, the page's bottom draws in at the sides and its corners round over the brown, and the
   footer's contents rise and brighten into place (a CSS scroll timeline, `section-flow.css`). It
   replaced the blended fade into the footer.
+- **Letters from the porch (2026-12-13, the inner pages):** each inner page gets one device of its own,
+  tied to why someone opened it, built as a page-builder block that opens the page and draws its h1
+  (`docs/design-directions/2026-12-13-inner-pages/`, direction A with B's interactive moments;
+  `src/styles/porch.css`). Built so far:
+  - **Prayer note** (Prayer): a split page. A floating brown panel speaks (the heading, a verse, a
+    line from Pastor Jacob with his photo or initials, a low brick wall in its corner); a paper note
+    listens: the prayer form with the request as ruled writing lines, the tick boxes under it, and
+    "From," and "Reply to" signed on lines at the bottom (both optional). Under it "What happens to
+    your request" on a rising course of bricks; a step tied to a tick box waits faint and dashed and
+    lights when the box is ticked.
+  - **Contact porch** (Contact): a tall portrait of the pastor with a brown name tag, beside the
+    heading and three big doors (call the church, text the pastor, write to us) from Church facts, and
+    a pill with the live time in Auburn and when messages get answered. On a phone the doors come
+    first and the portrait follows.
+  - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
+    brick red on one side, a photo or a small brick drawing (the stop's stone icon on three laid
+    bricks) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a
+    phone. Each stop lights as it reaches the middle of the screen while a small brown clock pinned to
+    the bottom of the screen turns to its time.
+    The rest of the inner pages follow in groups (the README's "What carries over" table).
 - **Big times:** the Sunday times close every page; Ministries shows Wednesday night the same way.
 - **Gable tops** on standalone photos.
 

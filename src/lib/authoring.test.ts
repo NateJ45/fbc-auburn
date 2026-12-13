@@ -286,6 +286,21 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   memberStory: { quote: 280, name: 40 },
   plannerSection: { eyebrow: 40, heading: 80, intro: 200 }, // scaffold: planner
   plannerRow: { title: 60, note: 140 }, // scaffold: planner
+  // scaffold: porch-pages
+  prayerNoteSection: {
+    eyebrow: 40,
+    heading: 60,
+    verse: 200,
+    verseRef: 40,
+    fromLine: 160,
+    greeting: 40,
+    stepsHeading: 60,
+  },
+  prayerStep: { title: 40, body: 120 },
+  contactPorchSection: { eyebrow: 40, heading: 60, intro: 200, answerLine: 80 },
+  sundaySpineSection: { eyebrow: 40, heading: 60, intro: 200 },
+  spineStop: { title: 60, body: 240 },
+  // scaffold:end
 };
 const COUNT: Record<string, [string, number, number]> = {
   buttonRowSection: ['links', 2, 6],
@@ -304,6 +319,8 @@ const COUNT: Record<string, [string, number, number]> = {
   photoCardsSection: ['cards', 2, 6],
   memberStoriesSection: ['items', 0, 6],
   plannerSection: ['rows', 1, 12], // scaffold: planner
+  prayerNoteSection: ['steps', 0, 5], // scaffold: porch-pages
+  sundaySpineSection: ['stops', 2, 8], // scaffold: porch-pages
 };
 const REQUIRED: Record<string, string[]> = {
   heroSection: ['headline'],

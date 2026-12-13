@@ -61,6 +61,12 @@ export const SELF_CONTAINED_TYPES = new Set([
   'memberStoriesSection',
   // Plan your Sunday draws its own cream band with a white card (2026-12-02).
   'plannerSection', // scaffold: planner
+  // scaffold: porch-pages
+  // Letters from the porch (2026-12-13): each opens its page on its own ground.
+  'prayerNoteSection',
+  'contactPorchSection',
+  'sundaySpineSection',
+  // scaffold:end
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',
   'privacyPolicySection',

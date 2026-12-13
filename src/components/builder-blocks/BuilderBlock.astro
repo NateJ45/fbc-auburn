@@ -15,6 +15,11 @@ import PhotoCardsBlock from './PhotoCardsBlock.astro';
 import PhotoBreakBlock from './PhotoBreakBlock.astro';
 import MemberStoriesBlock from './MemberStoriesBlock.astro';
 import PlannerBlock from './PlannerBlock.astro'; // scaffold: planner
+// scaffold: porch-pages
+import PrayerNoteBlock from './PrayerNoteBlock.astro';
+import ContactPorchBlock from './ContactPorchBlock.astro';
+import SundaySpineBlock from './SundaySpineBlock.astro';
+// scaffold:end
 
 interface Props {
   block: BuilderPageBlock;
@@ -25,6 +30,10 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
   /** True for the first section under the page head: its photo loads first. */
   isFirst?: boolean;
+  /** True for the page's first section: a page opener (the porch blocks) draws the h1. */
+  opens?: boolean;
+  /** Where the Contact porch's Write to us door goes: the form on the page, or null. */
+  writeHref?: string | null;
 }
 
 const {
@@ -33,6 +42,8 @@ const {
   headingId,
   primaryVariant = 'navy',
   isFirst,
+  opens = false,
+  writeHref = null,
 } = Astro.props;
 ---
 
@@ -57,4 +68,13 @@ const {
 ) : // scaffold-branch: planner
 b._type === 'plannerSection' ? (
   <PlannerBlock block={b} headingId={headingId} />
+) : // scaffold-branch: porch-pages
+b._type === 'prayerNoteSection' ? (
+  <PrayerNoteBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'contactPorchSection' ? (
+  <ContactPorchBlock block={b} headingId={headingId} opens={opens} writeHref={writeHref} />
+) : // scaffold-branch: porch-pages
+b._type === 'sundaySpineSection' ? (
+  <SundaySpineBlock block={b} headingId={headingId} opens={opens} />
 ) : null}

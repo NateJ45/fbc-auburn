@@ -1074,6 +1074,111 @@ const SECTIONS: Record<string, unknown>[] = [
     button: cta('Let the pastor know'),
   },
   // scaffold:end
+  // scaffold: porch-pages
+  // Letters from the porch (2026-12-13): the three page openers. The prayer note's form adds two
+  // tick boxes and a phone line to the prayer fixture, so the steps tied to them show faint.
+  {
+    _type: 'prayerNoteSection',
+    _key: 'bb-prayer-note',
+    eyebrow: 'We will pray with you',
+    heading: 'Tell us what to pray for.',
+    verse: 'Cast all your anxiety on him because he cares for you.',
+    verseRef: '1 Peter 5:7',
+    person: { name: 'Jacob Wysong', role: 'Senior pastor' },
+    fromLine: 'Pastor Jacob reads every request and prays for each one.',
+    greeting: 'Dear Pastor Jacob,',
+    form: {
+      ...FIXTURE_FORMS['fixture-prayer'],
+      questions: [
+        ...(FIXTURE_FORMS['fixture-prayer'].questions as unknown[]),
+        {
+          _key: 'p2',
+          _type: 'formQuestion',
+          label: 'You may share this with the church family',
+          kind: 'checkbox',
+        },
+        {
+          _key: 'p3',
+          _type: 'formQuestion',
+          label: 'I would like Pastor Jacob to call me',
+          kind: 'checkbox',
+        },
+        { _key: 'p4', _type: 'formQuestion', label: 'Call me at', kind: 'phone' },
+      ],
+    },
+    stepsHeading: 'What happens to your request',
+    steps: [
+      {
+        _key: 's1',
+        _type: 'prayerStep',
+        title: 'It reaches Jacob',
+        body: 'By email, the same day.',
+      },
+      {
+        _key: 's2',
+        _type: 'prayerStep',
+        title: 'He prays for it',
+        body: 'By name if you gave one.',
+      },
+      {
+        _key: 's3',
+        _type: 'prayerStep',
+        title: 'The church prays too',
+        body: 'Through the church prayer group.',
+        lightsWith: 'tick1',
+      },
+      {
+        _key: 's4',
+        _type: 'prayerStep',
+        title: 'Jacob gives you a call',
+        body: 'At the number you leave on the note.',
+        lightsWith: 'tick2',
+      },
+    ],
+    link: cta('Need the pastor?'),
+  },
+  {
+    _type: 'contactPorchSection',
+    _key: 'bb-contact-porch',
+    eyebrow: 'Reach us',
+    heading: 'A real person reads every message.',
+    intro: 'Ask a question, tell us you are coming on Sunday, or just say hello.',
+    person: { name: 'Jacob Wysong', role: 'Senior pastor' },
+    answerLine: 'Most messages get an answer within a day.',
+  },
+  {
+    _type: 'sundaySpineSection',
+    _key: 'bb-sunday-spine',
+    eyebrow: 'Your first Sunday',
+    heading: 'A Sunday morning at Auburn',
+    intro: 'Walk through it before you come. Wear whatever you like.',
+    stops: [
+      {
+        _key: 'st1',
+        _type: 'spineStop',
+        time: '09:30',
+        title: 'Park in the lot',
+        body: 'Turn in from the road and park in front of the church.',
+        image: image('The church sign by the road'),
+      },
+      {
+        _key: 'st2',
+        _type: 'spineStop',
+        service: 'sunday-school',
+        title: 'Life Groups, if you would like',
+        body: 'Sunday School for every age. It is optional.',
+      },
+      {
+        _key: 'st3',
+        _type: 'spineStop',
+        service: 'worship',
+        title: 'Worship',
+        body: 'Singing, prayer and a sermon from the Bible, about an hour.',
+        image: image('The front of the sanctuary'),
+      },
+    ],
+  },
+  // scaffold:end
 ];
 
 // Variants of the event-page blocks for tests/builder-blocks.spec.ts: the photo opening banner, an
