@@ -12,6 +12,9 @@
 // (shell.css.ts). Sanity's Drafts, Tasks, presence and help icons stay.
 // On a phone the New button is a round + (same menu) and the avatar stays.
 //
+// The notification bell (NotificationBell.tsx) is re-exported from here so the bar imports all
+// three right-hand controls from one place.
+//
 // Sign out calls the workspace's own auth store (`useWorkspace().auth.logout`),
 // the same call Sanity's avatar menu makes, so the session ends on the server too.
 // Menus are @sanity/ui's MenuButton: arrow keys, Escape and focus return built in.
@@ -34,6 +37,9 @@ import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
 import { ControlsIcon } from '@sanity/icons/Controls';
 import { useStudioLink } from '../kit/shared';
 import { openShortcuts } from './ShortcutsSheet';
+
+// The bell sits beside New and the avatar (NotificationBell.tsx has the rules and the reads).
+export { NotificationBell } from './NotificationBell';
 
 /** What "New" makes: [schema type, menu label, icon]. A type the schema lacks is skipped. */
 export const NEW_ITEMS: [string, string, ComponentType][] = [

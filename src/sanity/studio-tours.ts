@@ -547,6 +547,15 @@ export const WELCOME: WelcomeConfig = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-13',
+    title: 'A bell for what is new',
+    items: [
+      'The bell at the top, beside New, shows a number when something needs a look: a new message, a request, RSVPs, a website update that did not go through, or an account that renews soon.',
+      'Click the bell to see them listed under Today and Earlier. Click any line to go straight to that screen, or press Mark all read to clear the number.',
+      'It checks quietly once a minute while the Studio is open. On a phone the list slides up from the bottom.',
+    ],
+  },
+  {
+    date: '2026-12-13',
     title: 'Your setup checklist and Church accounts',
     items: [
       'Home has a checklist of what only you can give: your first five events, the giving funds, photos and releases, a bulletin, the Christmas Eve time and where pastor@ mail should go. Each item has a Do it button that opens the right screen, and ticks itself off when it is done.',

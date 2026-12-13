@@ -45,6 +45,7 @@ export const studioNowGuides: Guide[] = [
         items: [
           'On the left it says where you are. Inside `Content` it shows the way back, like `Content / Sermons`.',
           '`Search or jump to` finds anything by name. Press Ctrl and K together (Command and K on a Mac), type a few letters, and press Enter. It also starts new things: type "new sermon".',
+          'The bell shows a number when something is new: a message, a request, RSVPs, a website update that did not go through, or an account that renews soon. Click it to see the list under `Today` and `Earlier`, click a line to open that screen, and press `Mark all read` to clear the number. Each browser keeps its own count. On a phone the list slides up from the bottom.',
           '`New` starts a `Sermon`, `Event`, `Notice`, `Page` or `News post` from any screen.',
           'Your initials open your account menu: `Site Guide`, `Keyboard shortcuts`, `View the website` and `Sign out`.',
         ],
@@ -341,7 +342,7 @@ export const studioNowGuides: Guide[] = [
     body: [
       {
         kind: 'p',
-        text: 'Open the Studio in your phone’s browser and sign in. On a phone the screen has a menu button at the top left, a round `+` for new things, and your initials.',
+        text: 'Open the Studio in your phone’s browser and sign in. On a phone the screen has a menu button at the top left, a bell for what is new, a round `+` for new things (it steps aside on the very smallest phones), and your initials.',
       },
       {
         kind: 'bullets',
