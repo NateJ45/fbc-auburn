@@ -371,12 +371,16 @@ no scroll library); without either, in print and under the tests' `settle` it is
 bleed with square corners. The block carries `data-flow="off"`, so the flow layer's photo zoom never
 fights it.
 
-## "On this page" (2026-11-21)
+## "On this page" (2026-11-21; the sticky section nav, 2026-12-13)
 
 `OnThisPage.astro` marks the heading you are reading with one IntersectionObserver (a line 30% down
 the screen) plus a once-a-frame passive scroll check for jumps the observer cannot see. The rail's
 open and close is a 220ms width and colour change, off with reduced motion. No scrolling of its own:
-the links are plain anchors, and the site's `data-smooth-scroll` press listener glides them.
+the links are plain anchors, and the site's `data-smooth-scroll` press listener glides them. Under
+1024px the chip row's `top` follows the header (300ms, the header's own curve) and the current
+chip is slid into view by scrolling the row sideways (smooth, instant under reduced motion); the
+page's scroll is never touched. `HeadingLinks.astro`'s landing glow (1.6s gold tint behind a linked
+heading) runs only under `prefers-reduced-motion: no-preference`.
 
 ## The stone path (FBC Auburn, 2026-10-17)
 
