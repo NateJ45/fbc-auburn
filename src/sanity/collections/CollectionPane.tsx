@@ -107,6 +107,8 @@ function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig
       void load();
       // A change to any document of this type refreshes the list, after a short pause so a
       // burst of keystrokes in the editor is one read.
+      // The listener also reads once when it connects ('welcome'): a change saved between the
+      // first read and the connection would otherwise be missed (a brand-new sermon showed as "T").
       let timer: ReturnType<typeof setTimeout> | undefined;
       const again = () => {
         clearTimeout(timer);
@@ -115,7 +117,11 @@ function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig
       let sub: { unsubscribe: () => void } | undefined;
       try {
         sub = client
-          .listen('*[_type == $type]', { type }, { visibility: 'query', events: ['mutation'] })
+          .listen(
+            '*[_type == $type]',
+            { type },
+            { visibility: 'query', events: ['welcome', 'mutation'] },
+          )
           .subscribe({ next: again, error: () => undefined });
       } catch {
         // No listener here: the focus refresh below still keeps it fresh.
@@ -206,7 +212,9 @@ function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig
                       : 'They could not be put back',
                     description: back.failed
                       ? `${back.failed} could not be put back. Open Trash (bring things back) in Content to get ${back.failed === 1 ? 'it' : 'them'}. (${back.firstError ?? ''})`
-                      : 'They are back where they were.',
+                      : back.restored === 1
+                        ? 'It is back where it was.'
+                        : 'They are back where they were.',
                     duration: 8000,
                     closable: true,
                   });
