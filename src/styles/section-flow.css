@@ -1,0 +1,120 @@
+/* Foundation, edit with care
+   =============================================================================
+   The flow rule (Nathan, 2026-12-13). Not to be confused with src/styles/flow.css, the scroll
+   motion layer (reveals, brick laying); this file is about how sections meet.
+   The flow rule: sections run into each other, with no hard
+   separation lines. One ground per page; a tinted band fades in and out over a long
+   gradient instead of starting and stopping at an edge; a dark band (the Feature and
+   Brick looks) floats as a rounded panel on the ground instead of running edge to edge;
+   the page fades into the brown footer instead of meeting the brick sill; and the faint
+   stone path runs behind the whole inner page (motion.ts, laid from BoardPageHead).
+   References: the Markopolo and Beside v3 landing pages (saaspo.com/pages). Decision and
+   mockups: docs/design-directions/2026-12-13-inner-pages/ (README, "The flow rule").
+
+   Scope: the board pages (Home's `.hb` and every inner page with a `.board-head`), the
+   same scope board.css uses. Every selector starts with `html` so it outranks board.css,
+   which components import and which can therefore land after this file in the bundle.
+   Light only (rule 3). No colour field on any block (rule 9): this re-paints surfaces the
+   cadence already chose; it adds none.
+   ============================================================================= */
+
+/* How long a tint takes to fade in and out at a band's top and bottom. */
+:root {
+  --flow-fade: clamp(64px, 9vw, 140px);
+  --flow-panel-radius: clamp(20px, 2.4vw, 28px);
+  --flow-panel-gutter: var(--board-gutter, 20px);
+}
+
+/* ---- 1. One ground: the section breaks paint nothing ------------------------------------- */
+html main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap {
+  background: transparent;
+}
+
+/* ---- 2. Tinted bands fade in and out ------------------------------------------------------
+   The cadence's alternate band and the Stone look keep their tint (#F1E8DE, the measured
+   pair in src/lib/surfaces.ts), but only in the middle: the top and bottom run into the
+   ground. The words sit in the band's padding-free middle, so their contrast is the tint's.
+   A band gets extra room top and bottom so the fade happens in empty space, never under text. */
+html
+  main:is(:has(.board-head), :has(> .hb))
+  section:is(.bg-muted, .surface-stone):not(.final-cta--light, .itp) {
+  background-color: transparent;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--flow-tint) var(--flow-fade),
+    var(--flow-tint) calc(100% - var(--flow-fade)),
+    transparent 100%
+  );
+  --flow-tint: var(--stone-paint, #f1e8de);
+  padding-block: calc(var(--flow-fade) * 0.5);
+}
+
+/* ---- 3. Dark bands float as panels --------------------------------------------------------
+   The Feature (brown) and Brick (auburn) looks become rounded panels, inset from the window by
+   the page gutter and no wider than the content column, so the cream runs round them. */
+html main:is(:has(.board-head), :has(> .hb)) section:is(.surface-feature, .surface-brick) {
+  width: min(var(--container-content, 80rem), 100% - 2 * var(--flow-panel-gutter));
+  margin-inline: auto;
+  border-radius: var(--flow-panel-radius);
+  overflow: clip;
+}
+/* A panel needs air above and below it, which a flush band never did. */
+html
+  main:is(:has(.board-head), :has(> .hb))
+  .board-rule-wrap
+  + section:is(.surface-feature, .surface-brick) {
+  margin-top: 8px;
+}
+html
+  main:is(:has(.board-head), :has(> .hb))
+  section:is(.surface-feature, .surface-brick)
+  + .board-rule-wrap {
+  padding-top: clamp(32px, 5vw, 64px);
+}
+
+/* The photo-and-panel band (ImageText, layout panel: .itp) floats the same way: the photo half and
+   the brown half together become one rounded panel, with the ground round it. */
+html main:is(:has(.board-head), :has(> .hb)) section.itp {
+  background: transparent;
+  padding-block: clamp(16px, 3vw, 40px);
+}
+html main:is(:has(.board-head), :has(> .hb)) section.itp .itp__grid {
+  width: min(var(--container-content, 80rem), 100% - 2 * var(--flow-panel-gutter));
+  margin-inline: auto;
+  border-radius: var(--flow-panel-radius);
+  overflow: clip;
+}
+
+/* ---- 4. The page fades into the footer -----------------------------------------------------
+   The brick sill across the footer's top edge was the last hard line on the page. It goes on
+   every page (Home too), and the end of <main> fades from the ground into the footer's brown.
+   The fade is in flow (main::after), so it never lies over the last section's words. */
+html .site-footer__sill {
+  display: none;
+}
+html main#main::after {
+  content: '';
+  display: block;
+  height: clamp(96px, 12vw, 180px);
+  background: linear-gradient(to bottom, transparent, #2b130b);
+  pointer-events: none;
+}
+
+/* ---- 5. The stone path, back on the inner pages -------------------------------------------
+   board.css hid it there (its stones drifted under body text). motion.ts now steers every
+   stone clear of words and controls, so it runs behind the whole page and is what links one
+   section to the next. Home keeps it off: its photo hero and ribbon are its thread. */
+html main:has(.board-head) > svg.bgpath {
+  display: block;
+}
+/* Fainter than on the Walk (0.45 there): behind a whole page it is a hint of a path, not confetti. */
+html main:has(.board-head) > svg.bgpath .bgstone.in {
+  opacity: 0.16;
+}
+
+@media print {
+  html main#main::after {
+    display: none;
+  }
+}

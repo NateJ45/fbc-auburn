@@ -23,8 +23,9 @@ the brown link stack). `docs/design-directions/2026-12-13-inner-pages/` has the 
 brief, and two directions mocked on Prayer, Contact and Plan your visit: **A, Letters from the porch**
 (editorial, personal) and **B, A guide that answers back** (interactive). Both follow Nathan's flow rule: one
 ground per page, no hard bands or dividers, dark passages as floating panels, a faint brick trail behind the
-page. **Decided 2026-12-13: A as the base with B's interactive moments** (README "Decision"). Next: the flow rule lands first on its own PR (section
-surfaces in `auburn.css` and `board.css`, DESIGN.md), then the three pages, then the rest in groups. Also fix
+page. **Decided 2026-12-13: A as the base with B's interactive moments** (README "Decision"). The flow rule shipped first (2026-12-13, `src/styles/section-flow.css`: no painted section breaks, tinted
+bands fade in and out, dark bands float as rounded panels, no footer sill, the page fades into the footer, the
+stone path behind every inner page). Next: the three pages, then the rest in groups. Also fix
 the faint "Prefer email? / Or call / Or text" rows under the Contact form, which read as switched off.
 
 ### 1zu4. Serving rota: apply migrations 0008 and 0009, turn on reminders, check signed in (opened 2026-12-13)
