@@ -43,7 +43,6 @@ import { BarChartIcon } from '@sanity/icons/BarChart';
 import { BoltIcon } from '@sanity/icons/Bolt';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { CodeIcon } from '@sanity/icons/Code';
-import { ColorWheelIcon } from '@sanity/icons/ColorWheel';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { DocumentsIcon } from '@sanity/icons/Documents';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
@@ -92,7 +91,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
     title: 'Edit the website',
     tools: ['sunday', 'quick-update', 'structure', 'calendar', 'presentation', 'media'],
   },
-  { title: 'Share with the church', tools: ['graphics', 'messages', 'rsvps'] },
+  { title: 'Share with the church', tools: ['messages', 'rsvps'] },
   { title: 'Keep it running', tools: ['requests', 'checkup', 'report', 'people'] },
 ];
 
@@ -125,7 +124,6 @@ export const SHELL_ICONS: Record<string, ComponentType> = {
   structure: DocumentsIcon,
   presentation: EyeOpenIcon,
   media: ImagesIcon,
-  graphics: ColorWheelIcon,
   messages: EnvelopeIcon,
   rsvps: CalendarIcon,
   checkup: ActivityIcon,
@@ -145,7 +143,6 @@ export const SHELL_HINTS: Record<string, string> = {
   structure: 'Every page, sermon, post and list on the website',
   presentation: 'Edit while you look at the real page',
   media: 'Every photo and file you have uploaded',
-  graphics: 'Make a share graphic or slide in the church colors',
   messages: 'What people sent through the website forms',
   rsvps: 'Who is coming to each event',
   checkup: 'Things on the website that need a look',
