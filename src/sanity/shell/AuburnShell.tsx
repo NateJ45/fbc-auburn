@@ -72,6 +72,7 @@ import { useStudioLink } from '../kit/shared';
 import { todayLine } from '../../lib/studio-home';
 import { deskTypeIcon } from './deskIcons';
 import { shortLabel } from '../../lib/church-facts';
+import { OVERVIEW_PANE, sidebarTarget } from '../../lib/studio-desk-nav';
 import {
   useComingSunday,
   useContentCounts,
@@ -114,6 +115,7 @@ export const SHELL_FOOT_TOOLS = ['site-guide'];
 export const CONTENT_LINKS: { pane: string; title: string; type?: string }[] = [
   { pane: 'pages', title: 'Pages', type: 'page' },
   { pane: 'sermons', title: 'Sermons', type: 'sermon' },
+  { pane: 'events', title: 'Events', type: 'event' },
   { pane: 'journal', title: 'News and notes', type: 'journalEntry' },
   { pane: 'content', title: 'Questions and notices' },
   // Not "People": that is the editor accounts tool under Keep it running.
@@ -399,7 +401,10 @@ function ToolList({
                 <NavItem
                   href={link.href}
                   onClick={go(link)}
-                  current={where.tool === tool.name && !(isContent && where.pane)}
+                  current={
+                    where.tool === tool.name &&
+                    !(isContent && where.pane && where.pane !== OVERVIEW_PANE)
+                  }
                   Icon={SHELL_ICONS[tool.name] ?? DocumentIcon}
                   hint={SHELL_HINTS[tool.name]}
                   badge={badges[tool.name]}
@@ -409,7 +414,9 @@ function ToolList({
                 {isContent && where.tool === 'structure' ? (
                   <div className="ash-subs">
                     {CONTENT_LINKS.map((item) => {
-                      const sub = linkTo({ pane: item.pane });
+                      // Straight to the folder's table ('sermons;sermon'), not the folder's
+                      // own thin list (src/lib/studio-desk-nav.ts).
+                      const sub = linkTo({ pane: sidebarTarget(item.pane) });
                       return (
                         <NavItem
                           key={item.pane}

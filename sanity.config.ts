@@ -51,6 +51,7 @@ import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { auburnEditorLayout } from './src/sanity/editor';
+import { auburnDeskFocus } from './src/sanity/desk/deskFocus';
 import {
   isMoveToTrash,
   withPublishStatus,
@@ -278,6 +279,10 @@ export default defineConfig({
     // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
     // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
     auburnEditorLayout(),
+    // Content without thin columns (src/sanity/desk/, docs/agent/studio-shell.md): bare Content
+    // and a folder alone move on to the overview or the table, and the root and folder lists
+    // hide beside a table on a wide screen.
+    auburnDeskFocus(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.
