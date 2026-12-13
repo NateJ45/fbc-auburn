@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: bulk select in the collection tables, and friendlier empty lists._ Sermons, News and notes, Pages, Events and Notices now have a checkbox column. Tick rows and a bar floats at the bottom: Publish (drafts and rows with changes), Move to Trash (Sermons, posts and Notices, with a question first when it is more than one) and Clear; Esc clears too. A toast says what happened ("3 sermons published"). An empty list now says what it is for with a New button, and an empty tab (Past, Drafts) says so calmly. Files: `src/lib/studio-bulk.ts` (+ test), `src/sanity/collections/bulkActions.ts`, `CollectionTableView.tsx`, `CollectionPane.tsx`, `studio-collections.ts`; docs in `docs/agent/studio-collections.md`.
+
 _2026-12-12: a keyboard shortcuts sheet in the Studio._ Press ? anywhere (except while typing in a box) to see a short list of keys that save time: search and jump, collapse the menu, publish, undo and redo (Command instead of Ctrl on a Mac). It also opens from the search box (type "keyboard") and from a small link at the foot of the sidebar. One column on a phone. The list lives in `src/lib/studio-shortcuts.ts` with a unit test; see `docs/agent/studio-shell.md`.
 
 _2026-12-12: the Studio sidebar collapses._ On a computer, "Collapse menu" at the foot of the sidebar (or Ctrl+\, Cmd+\ on a Mac) shrinks it to a slim strip of icons, with counts as dots and the names on hover; it stays that way until you expand it again.

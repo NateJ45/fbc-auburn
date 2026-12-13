@@ -222,6 +222,12 @@ export default function CollectionsBench({ type }: { type: string }) {
             error={state === 'error'}
             openId={q.get('open')}
             onNew={() => undefined}
+            bulk={{
+              // The bench has no Sanity: pretend the write takes a moment and goes through.
+              canTrash: type !== 'page' && type !== 'event',
+              onPublish: async () => new Promise((ok) => setTimeout(() => ok(true), 500)),
+              onTrash: async () => new Promise((ok) => setTimeout(() => ok(true), 500)),
+            }}
             renderLink={(row, children, className) => (
               <span className={className}>
                 <a href={`#${row.id}`}>{children}</a>
