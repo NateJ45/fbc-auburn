@@ -17,10 +17,10 @@
 import SundayWeather from '@/components/church/SundayWeather.astro';
 import SundayChange from '@/components/church/SundayChange.astro';
 import { getChurchFacts } from '@/lib/church-data';
-import { clockLabel, sundayIcs, thisSunday } from '@/lib/church-facts';
+import { clockLabel, sundayIcs, thisSunday, thisWeek } from '@/lib/church-facts';
 import { watchLive } from '@/lib/live-service';
 import { site } from '@/data/site';
-import { churchDataNow, loadUpcomingStream } from '@/lib/church-feeds';
+import { churchDataNow, loadChurchEvents, loadUpcomingStream } from '@/lib/church-feeds';
 
 interface Props {
   /** The build moment; tests pass a fixed one. */
@@ -54,6 +54,16 @@ const streamedThatDay = streamed ? sunday?.services.find((s) => s.key === stream
 const liveStart = sunday?.changed && streamed ? (streamedThatDay?.minutes ?? null) : live?.start;
 const liveAt = liveStart != null ? short(clockLabel(liveStart)) : '';
 const streamHref = stream?.watchUrl ?? live?.href;
+// The week ahead (2026-12-13, the full-screen Home hero): everything else on in the next seven days,
+// the weekday gatherings from Church facts and the dated events from the calendar, in date order,
+// the same thisWeek() rows the Events page reads. This Sunday's own services are the list above,
+// so they are left out here. Derived at build time (rule 13); the daily rebuild moves it on.
+const WEEK_ROWS = 5;
+const ahead = thisWeek(facts, await loadChurchEvents(), now).filter((r) => r.date !== sunday?.date);
+const weekRows = ahead.slice(0, WEEK_ROWS);
+// "December 16" -> "Dec 16", so the day and date fit one short column.
+const shortDate = (label: string) => label.replace(/^([A-Za-z]{3})[A-Za-z]*/, '$1');
+const dayShort = (when: string) => (/^(Today|Tomorrow)$/.test(when) ? when : when.slice(0, 3));
 ---
 
 {sunday && (
@@ -87,6 +97,29 @@ const streamHref = stream?.watchUrl ?? live?.href;
     </dl>
     {/* A different Sunday (2026-10-26): the times above are that date's; this says what changed. */}
     <SundayChange sunday={sunday} class="hb-sunday__change" />
+    {weekRows.length > 0 && (
+      <div class="hb-sunday__week">
+        <h3 class="hb-sunday__subtitle">The week ahead</h3>
+        <ul class="hb-sunday__weeklist hb-num">
+          {weekRows.map((r) => (
+            <li class:list={[r.cancelled && 'is-cancelled']}>
+              <span class="hb-sunday__wday">
+                {dayShort(r.when)} <span class="hb-sunday__wdate">{shortDate(r.dateLabel)}</span>
+              </span>{' '}
+              <span class="hb-sunday__wwhat">
+                {r.cancelled ? <s>{r.what}</s> : r.what}
+                {r.time && <span class="hb-sunday__wtime"> · {r.time}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <a class="hb-sunday__more" href="/events/">
+          {ahead.length > weekRows.length
+            ? `${ahead.length - weekRows.length} more on the calendar`
+            : 'The full calendar'}
+        </a>
+      </div>
+    )}
     {hasCalendar && (
       <a class="hb-sunday__cal" href="/sunday.ics" download>
         Add Sundays to my calendar

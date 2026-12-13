@@ -1,0 +1,387 @@
+/* Safe to edit by hand.
+   Home's full-screen opening (Nathan, 2026-12-13; the reference is the Crestview media hub's public
+   hero): the photo fills the first screen, the header lies over it with no ground of its own, the
+   welcome sits near the foot of the screen, and the This Sunday card beside it carries the whole
+   week (SundayCard.astro, "The week ahead").
+
+   It only switches on once the header's script has measured the bar and set two things on <html>:
+   data-hero-under (Home has a full hero under the header) and --hdr-h (the bar's height). With
+   JavaScript off neither is set and Home draws as it did, a hero below a cream header, so nothing is
+   ever white on cream. Header.astro: the script at the end. Light only (rule 3). */
+
+/* ---- The hero: the whole first screen, pulled up under the header --------------------------- */
+html[data-hero-under] .hb-hero--full {
+  margin-top: calc(-1 * var(--hdr-h, 0px));
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--hdr-h, 0px) + 32px);
+}
+html[data-hero-under] .hb-hero--full .hb-hero__inner {
+  padding-bottom: clamp(48px, 9vh, 104px);
+}
+/* While Sunday worship streams, the Live now strip (about 42px) sits above the header, so the hero
+   gives that height back and the welcome and its button stay on the first screen
+   (tests/clean-view.spec.ts). --live-h is read by every first-screen height below. */
+html[data-hero-under] body:has(.live-banner:not([hidden])) .hb-hero--full {
+  --live-h: 42px;
+}
+html[data-hero-under] .hb-hero--full {
+  min-height: calc(100svh - var(--live-h, 0px));
+}
+@media (min-width: 961px) {
+  /* The card used to hang 230px past the hero's foot (home-board.css); here it stands inside the
+     first screen, so the whole week is in view. */
+  html[data-hero-under] .hb-hero--full .hb-hero__card {
+    margin-bottom: 0;
+  }
+  html[data-hero-under] .hb-hero--full .hb-h1 {
+    font-size: clamp(64px, 7.4vw, 112px);
+    line-height: 0.98;
+  }
+  /* The shade darkens the foot and the left, where the words now sit lower. */
+  html[data-hero-under] .hb-hero--full .hb-photo__shade {
+    background:
+      linear-gradient(to top, rgb(43 19 11 / 0.7) 0%, rgb(43 19 11 / 0) 55%),
+      linear-gradient(to bottom, rgb(43 19 11 / 0.55) 0%, rgb(43 19 11 / 0) 22%),
+      linear-gradient(
+        to right,
+        rgb(43 19 11 / 0.8) 0%,
+        rgb(43 19 11 / 0.55) 45%,
+        rgb(43 19 11 / 0.3) 100%
+      );
+  }
+}
+
+/* Before launch the "Photo needed" note lies over the top of the photo, under the bar, at every width, instead of
+   pushing the words below the first screen. */
+html[data-hero-under] .hb-hero--full .hb-hero__shot {
+  position: absolute;
+  /* Below the Pause button (44px tall at the same top) when there is a clip. */
+  top: calc(var(--hdr-h, 0px) + 68px);
+  right: 0;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  padding-top: 0;
+}
+
+/* ---- Phones and tablets: the words fill the first screen, the card follows ----------------- */
+@media (max-width: 960px) {
+  html[data-hero-under] .hb-hero--full {
+    min-height: 0;
+    padding-top: 0;
+  }
+  /* The photo and its shade cover the first screen only; the card below sits on the plain dark
+     ground the shade ends in, rather than on a photo stretched over the whole column. */
+  html[data-hero-under] .hb-hero--full .hb-photo,
+  html[data-hero-under] .hb-hero--full .hb-photo__shade {
+    bottom: auto;
+    height: 100vh;
+    height: 100svh;
+  }
+  html[data-hero-under] .hb-hero--full .hb-photo__shade {
+    background:
+      linear-gradient(to bottom, rgb(43 19 11 / 0.6) 0%, rgb(43 19 11 / 0) 20%),
+      linear-gradient(to top, #2b130b 0%, rgb(43 19 11 / 0.75) 38%, rgb(43 19 11 / 0.1) 75%);
+  }
+  html[data-hero-under] .hb-hero--full {
+    background: #2b130b;
+  }
+  html[data-hero-under] .hb-hero--full .hb-hero__copy {
+    box-sizing: border-box;
+    justify-content: flex-end;
+    min-height: 100vh;
+    min-height: calc(100svh - var(--live-h, 0px));
+    padding: calc(var(--hdr-h, 0px) + 24px) 0 40px;
+  }
+  /* phone-rhythm.css keeps a strip of photo above the words (5.5rem, with an id-strength selector);
+     the full hero places its words at the foot of the screen instead, so that strip goes. */
+  html[data-hero-under] main:not(#_) .hb-hero--full .hb-hero__inner {
+    padding-top: 0;
+  }
+  html[data-hero-under] .hb-hero--full .hb-h1 {
+    font-size: clamp(48px, 13vw, 72px);
+    line-height: 1;
+  }
+}
+
+/* ---- The header over the photo ------------------------------------------------------------
+   While the hero is under it (data-over-hero, set by the header script), the bar has no ground, no hairline and no stripe; its
+   words, the lockup and the search and menu pills turn white; Give becomes a white outline and the
+   red Plan your visit button stays as it is (the page's one red button). The dropdown panels keep
+   their own white ground and dark words: only the top row changes. Past the hero the bar takes the plain page ground, never the frosted white bar (Nathan,
+   2026-12-13). */
+html[data-hero-under] .site-header[data-home][data-over-hero] {
+  background: transparent;
+  box-shadow: none;
+}
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__stripe {
+  opacity: 0;
+}
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__row {
+  border-color: transparent;
+}
+/* The white-letter lockup (logo-on-photo.svg, Home only) stands in for the usual one over the photo. */
+.site-header__logo.site-header__logo-photo {
+  display: none;
+}
+html[data-hero-under]
+  .site-header[data-home][data-over-hero]
+  .site-header__logo:not(.site-header__logo-photo) {
+  display: none;
+}
+html[data-hero-under]
+  .site-header[data-home][data-over-hero]
+  .site-header__logo.site-header__logo-photo {
+  display: block;
+}
+html[data-hero-under]
+  .site-header[data-home][data-over-hero]
+  .site-nav
+  > .site-nav__group
+  > summary,
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-nav > a,
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__note {
+  color: #ffffff;
+}
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__nav > .bg-border-soft {
+  background: rgb(255 255 255 / 0.4);
+}
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__give {
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  color: #ffffff;
+}
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__give:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+html[data-hero-under]
+  .site-header[data-home][data-over-hero]
+  :is(.search-pill, .menu-pill, .site-header__pill) {
+  background: rgb(43 19 11 / 0.35);
+  border-color: rgb(255 255 255 / 0.6);
+  color: #ffffff;
+}
+html[data-hero-under]
+  .site-header[data-home][data-over-hero]
+  :is(.search-pill, .menu-pill)
+  :is(svg, span) {
+  color: inherit;
+}
+html[data-hero-under]
+  .site-header[data-home][data-over-hero]
+  :is(a, summary, button):focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---- The week ahead, inside the This Sunday card ------------------------------------------ */
+.hb-sunday__week {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.hb-sunday__subtitle {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #ead9c8;
+}
+.hb-sunday__weeklist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+.hb-sunday__weeklist li {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 12px;
+}
+.hb-sunday__wday {
+  font-weight: 700;
+  color: #ffffff;
+}
+.hb-sunday__wdate {
+  display: block;
+  font-weight: 500;
+  color: #ead9c8;
+}
+.hb-sunday__wtime {
+  color: #ead9c8;
+}
+.hb-sunday__weeklist li.is-cancelled {
+  opacity: 0.75;
+}
+/* On a phone the card is narrow: the day and date share one line and the gathering runs full width
+   under it, rather than a thin second column. */
+@media (max-width: 960px) {
+  .hb-sunday__weeklist li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .hb-sunday__wdate {
+    display: inline;
+    margin-left: 4px;
+  }
+}
+
+/* The video's Pause button sits below the see-through bar, not under it. From 961px the card
+   takes the right-hand side, so the button moves to the left, above the words. */
+html[data-hero-under] .hb-hero--full .hb-video-toggle {
+  top: calc(var(--hdr-h, 0px) + 12px);
+}
+@media (min-width: 961px) {
+  html[data-hero-under] .hb-hero--full .hb-video-toggle {
+    right: auto;
+    left: max(var(--hb-gutter), calc((100% - var(--container-content)) / 2 + var(--hb-gutter)));
+  }
+
+  /* A tighter card, so the whole week fits beside the welcome on a 1280 by 800 laptop. */
+  html[data-hero-under] .hb-hero--full .hb-sunday {
+    padding: calc(var(--pad-card) + 4px) var(--pad-card) calc(var(--pad-card) - 6px);
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__date {
+    margin: 2px 0 0;
+    font-size: clamp(28px, 2.4vw, 34px);
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday .sunday-weather {
+    margin-bottom: 10px;
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__times {
+    gap: 8px 18px;
+    padding-top: 12px;
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__times dt {
+    font-size: clamp(26px, 2.2vw, 32px);
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__week {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__weeklist {
+    gap: 6px;
+  }
+  /* Day and date on one line in the left column ("Wed Dec 16"). */
+  html[data-hero-under] .hb-hero--full .hb-sunday__weeklist li {
+    grid-template-columns: 6.8em minmax(0, 1fr);
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__wdate {
+    display: inline;
+  }
+  html[data-hero-under] .hb-hero--full :is(.hb-sunday__cal, .hb-sunday__watch, .hb-sunday__where) {
+    margin-top: 8px;
+  }
+  html[data-hero-under] .hb-hero--full .hb-sunday__where {
+    padding-top: 10px;
+  }
+}
+.hb-sunday__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 8px;
+  color: #ffffff;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hb-sunday__more:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Over the hero the bar stays clear even once it has compacted (data-scrolled draws the frosted bar
+   everywhere else). Past the hero, on Home, the plain cream ground with its hairline, no frost. */
+html[data-hero-under] .site-header[data-home][data-over-hero] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-hero-under] .site-header[data-home][data-scrolled]:not([data-over-hero]) {
+  background: var(--background);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The page meets the hero with rounded top corners at every width (Nathan, 2026-12-13: a hard edge
+   is fine, rounding it helps). On a phone it simply overlaps the hero's foot by the radius. */
+html[data-hero-under] .hb-hero-wrap + section,
+html[data-hero-under] .hb-hero-wrap + script + section {
+  position: relative;
+  z-index: 4;
+  margin-top: calc(-1 * var(--flow-panel-radius, 28px));
+  border-radius: var(--flow-panel-radius, 28px) var(--flow-panel-radius, 28px) 0 0;
+  background: var(--background);
+}
+@media (max-width: 960px) {
+  html[data-hero-under] .hb-hero--full {
+    padding-bottom: var(--flow-panel-radius, 28px);
+  }
+}
+
+/* ---- The hand-off: the hero stays put while the page rises over it -------------------------
+   As on the Crestview media hub. From 961px (where the hero is one screen tall; on a phone the card
+   follows the words, so pinning would hide it): the wrapper is the hero plus --hand of room, the
+   hero sticks to the top through that room, and the first section after it is pulled up by the same
+   amount, on the page's own ground with rounded top corners, so it slides up over the photo. The
+   edge is a hard one on purpose; the rounding is what softens it. With no script (no
+   data-hero-under) or with reduced motion, nothing pins and the page scrolls as before. */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  html[data-hero-under] .hb-hero-wrap {
+    --hand: 40svh;
+    margin-bottom: calc(-1 * var(--hand));
+  }
+  html[data-hero-under] .hb-hero-wrap::after {
+    content: '';
+    display: block;
+    height: var(--hand);
+  }
+  html[data-hero-under] .hb-hero-wrap > .hb-hero--full {
+    position: sticky;
+    top: 0;
+  }
+  html[data-hero-under] .hb-hero-wrap + section,
+  html[data-hero-under] .hb-hero-wrap + script + section {
+    margin-top: 0;
+    padding-top: clamp(48px, 6vw, 88px);
+  }
+
+  /* The settle: through the first 60% of a screen of scrolling the photo draws in to 96% with
+     rounded corners and darkens a little, as the page comes up. Scroll-driven, so it needs no
+     script; a browser without scroll timelines simply keeps the hero still. */
+  @supports (animation-timeline: scroll()) {
+    html[data-hero-under] .hb-hero--full .hb-photo {
+      animation: hb-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60svh;
+      transform-origin: 50% 40%;
+    }
+    html[data-hero-under] .hb-hero--full::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: #2b130b;
+      opacity: 0;
+      pointer-events: none;
+      animation: hb-dim linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60svh;
+    }
+  }
+}
+@keyframes hb-settle {
+  to {
+    scale: 0.96;
+    border-radius: var(--flow-panel-radius);
+  }
+}
+@keyframes hb-dim {
+  to {
+    opacity: 0.35;
+  }
+}

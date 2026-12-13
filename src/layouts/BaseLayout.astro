@@ -369,6 +369,11 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
     {siteCode?.headCode && <Fragment set:html={siteCode.headCode} />}
 
     <ClientRouter />
+    {/* Home's full-screen hero sets its words at the foot of the screen, so a hero painted while its
+        HTML is still arriving would jump as the rest streams in (layout shift). Chrome holds the first
+        paint until the hero's end marker is parsed (HomeHero.astro #hb-hero-end); other browsers
+        ignore it. 2026-12-13, src/styles/home-hero-full.css. */}
+    {Astro.url.pathname === '/' && <link rel="expect" href="#hb-hero-end" blocking="render" />}
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#main" class="skip-link">Skip to main content</a>

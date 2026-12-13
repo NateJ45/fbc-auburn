@@ -36,6 +36,9 @@ import { churchDataNow } from '@/lib/church-feeds';
 import logoLightAsset from '@/assets/logo-light.svg';
 import markAsset from '@/assets/brand/fbc-auburn-icon-full-color.svg';
 import logoDarkAsset from '@/assets/logo-dark.svg';
+// The lockup with white letters, for the bar over Home's full-screen photo (2026-12-13). A copy of
+// logo-light.svg with the wordmark's #2B130B fills set to white; the round mark is unchanged.
+import logoOnPhotoAsset from '@/assets/logo-on-photo.svg';
 import { resolveSiteSettings, type RawChromeSettings } from '@/lib/siteSettings';
 import { telHref } from '@/lib/phone';
 import { urlFor } from '@/lib/sanity';
@@ -340,6 +343,17 @@ function isGroupActive(items: { href: string }[]) {
         {/* Home below 1280px (Home audit research, 2026-10-17): the round mark alone while the hero's
             big "Auburn" lockup is on screen, so the name shows once; the full lockup comes back
             when that lockup passes under the bar (data-past). CSS in src/styles/auburn.css. */}
+        {isHome && !logo && (
+          <img
+            src={logoOnPhotoAsset.src}
+            width={logoOnPhotoAsset.width}
+            height={logoOnPhotoAsset.height}
+            alt=""
+            class="site-header__logo site-header__logo-photo"
+            loading="eager"
+            decoding="async"
+          />
+        )}
         {isHome && (
           <img
             src={markSrc}
@@ -543,6 +557,20 @@ function isGroupActive(items: { href: string }[]) {
   {/* Visitor search (card 126): the dialog the search pill and the menu row open. */}
   {site.search.enabled && <SiteSearch />}
 </header>
+{/* Home's full-screen hero (2026-12-13, src/styles/home-hero-full.css) must be on before the first
+    paint, or the page paints the old layout and then jumps (Lighthouse measured a 0.52 layout shift
+    when this waited for the module script below). Inline, so it runs as soon as the bar is parsed:
+    it measures the bar and turns the see-through hero on. The module script keeps it current. */}
+{isHome && <script is:inline>
+  (function () {
+    var h = document.querySelector('.site-header');
+    if (!h) return;
+    var r = document.documentElement;
+    r.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+    r.setAttribute('data-hero-under', '');
+    h.setAttribute('data-over-hero', '');
+  })();
+</script>}
 
 <style>
   /* The theme-aware logo only lacks a src when the inline swap script never
@@ -712,6 +740,25 @@ function isGroupActive(items: { href: string }[]) {
     const y = window.scrollY;
     if (y > COMPACT_AT) header.setAttribute('data-scrolled', '');
     else if (y <= OPEN_AT) header.removeAttribute('data-scrolled');
+    // Home's full-screen hero lies under the bar (2026-12-13, src/styles/home-hero-full.css): the
+    // bar's own height goes on <html> as --hdr-h, so the hero can pull itself up by exactly that,
+    // and data-hero-under turns the see-through bar on. Set here, as the header is parsed, so the
+    // first paint is already the full hero; dropped again if the page turns out to have no full
+    // hero (checked once the page has loaded). No script, no attribute: Home draws as before.
+    const root = document.documentElement;
+    const hero = document.querySelector('.hb-hero--full');
+    const pageLoaded = document.readyState !== 'loading';
+    if (header.hasAttribute('data-home') && (hero || !pageLoaded)) {
+      root.style.setProperty('--hdr-h', `${header.offsetHeight}px`);
+      root.setAttribute('data-hero-under', '');
+      // Over the hero (its foot still below the bar) the bar has no ground; past it, the plain page
+      // ground comes back. No frosted bar on Home (Nathan, 2026-12-13).
+      const foot = hero ? hero.getBoundingClientRect().bottom : Infinity;
+      header.toggleAttribute('data-over-hero', foot > header.offsetHeight);
+    } else {
+      root.removeAttribute('data-hero-under');
+      header.removeAttribute('data-over-hero');
+    }
     if (!header.hasAttribute('data-home')) return;
     const masthead = document.querySelector<HTMLElement>('.hb-masthead');
     // Home opens on a photo hero since 2026-10-23, with no big lockup of its own, so the bar shows
@@ -739,6 +786,8 @@ function isGroupActive(items: { href: string }[]) {
     );
     window.addEventListener('resize', updateHeaderState, { passive: true });
     document.addEventListener('astro:page-load', updateHeaderState);
+    // The lockup's picture and the web fonts can settle the bar's height after the first measure.
+    window.addEventListener('load', updateHeaderState);
   }
   updateHeaderState();
 </script>
