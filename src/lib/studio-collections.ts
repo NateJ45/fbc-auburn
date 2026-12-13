@@ -21,7 +21,7 @@ import { agoWords } from './studio-requests.ts';
 export type CollectionType = 'sermon' | 'journalEntry' | 'page' | 'event' | 'announcement';
 export type SortKey = 'title' | 'date' | 'updated';
 export type SortDir = 'asc' | 'desc';
-export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled';
+export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled' | 'coming' | 'past';
 
 export interface CollectionDef {
   type: CollectionType;
@@ -44,6 +44,11 @@ export interface CollectionDef {
   dateIsRange: boolean;
   hasThumb: boolean;
   defaultSort: { key: SortKey; dir: SortDir };
+  /** The tabs, in order (default All, Live, Drafts, Scheduled). Events: Coming up, Past, Drafts. */
+  tabs?: TabKey[];
+  /** The tab it opens on (default the first), and a sort each tab switches to. */
+  defaultTab?: TabKey;
+  tabSort?: Partial<Record<TabKey, { key: SortKey; dir: SortDir }>>;
   /** GROQ projection pieces; every one is evaluated per document. */
   groq: { title: string; date: string; dateEnd: string; extra: string; thumb: string };
   /** What `ended` means for the status pill (a notice past its end date). */
@@ -136,7 +141,13 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
     showTime: true,
     dateIsRange: false,
     hasThumb: true,
-    defaultSort: { key: 'date', dir: 'desc' },
+    defaultSort: { key: 'date', dir: 'asc' },
+    tabs: ['coming', 'past', 'drafts'],
+    defaultTab: 'coming',
+    tabSort: {
+      coming: { key: 'date', dir: 'asc' },
+      past: { key: 'date', dir: 'desc' },
+    },
     groq: {
       title: 'title',
       date: 'start',
@@ -174,7 +185,7 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
 /** The one GROQ query for a collection. Run it in the raw perspective so drafts come back too. */
 export function collectionQuery(def: CollectionDef): string {
   return `*[_type == $type && !(_id in path("versions.**"))]{
-  _id, _updatedAt, publishAt, allDay,
+  _id, _updatedAt, publishAt, allDay, repeats, endsOn,
   "title": ${def.groq.title},
   "slug": slug.current,
   "date": ${def.groq.date},
@@ -201,6 +212,9 @@ export interface RawDoc {
   _updatedAt?: string | null;
   publishAt?: string | null;
   allDay?: boolean | null;
+  /** Events: how it repeats ("none", "weekly"...) and the last day of the run, "YYYY-MM-DD". */
+  repeats?: string | null;
+  endsOn?: string | null;
   title?: string | null;
   slug?: string | null;
   date?: string | null;
@@ -217,6 +231,8 @@ export interface CollectionRow {
   address: string | null;
   thumb: string | null;
   state: DocState;
+  /** Events: still on (see eventStillOn). True for every other type. */
+  upcoming: boolean;
   /** The key date as stored (ISO), for sorting; null when the document has none. */
   date: string | null;
   dateText: string;
@@ -266,6 +282,30 @@ export function rangeText(from?: string | null, to?: string | null): string {
   return 'No dates set';
 }
 
+/**
+ * Is an event still to come? It starts ahead, or ends ahead, or repeats with no last day (or a
+ * last day still to come). Same rule the Events list used before the table (the old
+ * EVENT_STILL_ON filter), now run on rows so the editor's own clock decides.
+ */
+export function eventStillOn(
+  e: {
+    date?: string | null;
+    dateEnd?: string | null;
+    repeats?: string | null;
+    endsOn?: string | null;
+  },
+  now: number,
+): boolean {
+  const at = (v?: string | null) => (v ? Date.parse(v) : NaN);
+  if (at(e.date) >= now) return true;
+  if (at(e.dateEnd) >= now) return true;
+  if (e.repeats && e.repeats !== 'none') {
+    if (!e.endsOn) return true;
+    return Date.parse(`${e.endsOn}T23:59:59Z`) >= now;
+  }
+  return false;
+}
+
 function pick(draft: RawDoc | undefined, pub: RawDoc | undefined): RawDoc {
   return (draft ?? pub) as RawDoc;
 }
@@ -304,6 +344,7 @@ export function rowsFromDocs(
       title,
       address: def.addressPrefix && d.slug ? `${def.addressPrefix}${d.slug}/` : null,
       thumb: def.hasThumb ? thumbUrl(d.thumb) : null,
+      upcoming: def.type === 'event' ? eventStillOn(d, now) : true,
       state: docStatus({
         published: Boolean(pub),
         draft: Boolean(draft),
@@ -325,23 +366,37 @@ export function rowsFromDocs(
 // Tabs, search, sorting
 // -----------------------------------------------------------------------------
 
-export const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
-  { key: 'all', label: 'All' },
-  { key: 'live', label: 'Live' },
-  { key: 'drafts', label: 'Drafts' },
-  { key: 'scheduled', label: 'Scheduled' },
-];
-
-const inTab = (state: DocState, tab: TabKey): boolean => {
-  if (tab === 'all') return true;
-  if (tab === 'live') return state === 'live' || state === 'changes' || state === 'ended';
-  if (tab === 'drafts') return state === 'draft';
-  return state === 'scheduled';
+const TAB_LABELS: Record<TabKey, string> = {
+  all: 'All',
+  live: 'Live',
+  drafts: 'Drafts',
+  scheduled: 'Scheduled',
+  coming: 'Coming up',
+  past: 'Past',
 };
 
-export function tabCounts(rows: CollectionRow[]): Record<TabKey, number> {
-  const out: Record<TabKey, number> = { all: 0, live: 0, drafts: 0, scheduled: 0 };
-  for (const r of rows) for (const t of TABS) if (inTab(r.state, t.key)) out[t.key] += 1;
+const DEFAULT_TABS: TabKey[] = ['all', 'live', 'drafts', 'scheduled'];
+
+/** The tabs a collection shows, in order. */
+export function tabsFor(def: Pick<CollectionDef, 'tabs'>): Array<{ key: TabKey; label: string }> {
+  return (def.tabs ?? DEFAULT_TABS).map((key) => ({ key, label: TAB_LABELS[key] }));
+}
+
+const inTab = (r: Pick<CollectionRow, 'state' | 'upcoming'>, tab: TabKey): boolean => {
+  if (tab === 'all') return true;
+  if (tab === 'coming') return r.upcoming;
+  if (tab === 'past') return !r.upcoming;
+  if (tab === 'live') return r.state === 'live' || r.state === 'changes' || r.state === 'ended';
+  if (tab === 'drafts') return r.state === 'draft';
+  return r.state === 'scheduled';
+};
+
+export function tabCounts(
+  rows: CollectionRow[],
+  def: Pick<CollectionDef, 'tabs'>,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const t of tabsFor(def)) out[t.key] = rows.filter((r) => inTab(r, t.key)).length;
   return out;
 }
 
@@ -349,7 +404,7 @@ export function tabCounts(rows: CollectionRow[]): Record<TabKey, number> {
 export function filterRows(rows: CollectionRow[], tab: TabKey, query: string): CollectionRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return rows.filter((r) => {
-    if (!inTab(r.state, tab)) return false;
+    if (!inTab(r, tab)) return false;
     const hay = `${r.title} ${r.address ?? ''}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });

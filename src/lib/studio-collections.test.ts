@@ -5,6 +5,8 @@ import {
   COLLECTIONS,
   collectionQuery,
   dayText,
+  eventStillOn,
+  tabsFor,
   filterRows,
   nextSort,
   rangeText,
@@ -69,7 +71,7 @@ test('states: live, draft, scheduled', () => {
 });
 
 test('tab counts never overlap and add up to All', () => {
-  const c = tabCounts(rowsFromDocs(docs, sermon, NOW));
+  const c = tabCounts(rowsFromDocs(docs, sermon, NOW), sermon);
   assert.deepEqual(c, { all: 4, live: 2, drafts: 1, scheduled: 1 });
   assert.equal(c.live + c.drafts + c.scheduled, c.all);
 });
@@ -81,7 +83,7 @@ test('a notice past its end date is Ended and still sits in Live', () => {
     NOW,
   );
   assert.equal(rows[0].state, 'ended');
-  assert.equal(tabCounts(rows).live, 1);
+  assert.equal(tabCounts(rows, COLLECTIONS.announcement).live, 1);
   assert.equal(rows[0].dateText, 'Dec 1, 2026 to Dec 2, 2026');
 });
 
@@ -146,4 +148,51 @@ test('thumbnails are cropped small; every query projects the columns', () => {
     for (const k of ['"title"', '"date"', '"extra"', '"thumb"', 'versions.**'])
       assert.ok(q.includes(k));
   }
+});
+
+test('events: coming up is start ahead, end ahead, or repeating with no last day or one ahead', () => {
+  const on = (e: Parameters<typeof eventStillOn>[0]) => eventStillOn(e, NOW);
+  assert.equal(on({ date: '2026-12-13T15:00:00Z' }), true);
+  assert.equal(on({ date: '2026-12-10T15:00:00Z' }), false);
+  assert.equal(on({ date: '2026-12-10T15:00:00Z', dateEnd: '2026-12-13T15:00:00Z' }), true);
+  assert.equal(on({ date: '2026-01-04T15:00:00Z', repeats: 'weekly' }), true);
+  assert.equal(on({ date: '2026-01-04T15:00:00Z', repeats: 'weekly', endsOn: '2026-12-20' }), true);
+  assert.equal(
+    on({ date: '2026-01-04T15:00:00Z', repeats: 'weekly', endsOn: '2026-12-01' }),
+    false,
+  );
+  assert.equal(on({ date: '2026-01-04T15:00:00Z', repeats: 'none' }), false);
+  assert.equal(on({}), false);
+});
+
+test('events table: tabs are Coming up, Past, Drafts; opens on Coming up, soonest first', () => {
+  const ev = COLLECTIONS.event;
+  assert.deepEqual(
+    tabsFor(ev).map((t) => t.label),
+    ['Coming up', 'Past', 'Drafts'],
+  );
+  assert.equal(ev.defaultTab, 'coming');
+  assert.deepEqual(ev.tabSort?.coming, { key: 'date', dir: 'asc' });
+  assert.deepEqual(ev.tabSort?.past, { key: 'date', dir: 'desc' });
+  const rows = rowsFromDocs(
+    [
+      { _id: 'a', title: 'Soon', date: '2026-12-20T15:00:00Z' },
+      { _id: 'b', title: 'Later', date: '2027-02-01T15:00:00Z' },
+      { _id: 'c', title: 'Done', date: '2026-11-01T15:00:00Z' },
+      { _id: 'd', title: 'Weekly study', date: '2026-01-04T15:00:00Z', repeats: 'weekly' },
+      { _id: 'drafts.e', title: 'Idea', date: '2026-12-30T15:00:00Z' },
+    ],
+    ev,
+    NOW,
+  );
+  assert.deepEqual(tabCounts(rows, ev), { coming: 4, past: 1, drafts: 1 });
+  assert.deepEqual(
+    sortRows(filterRows(rows, 'coming', ''), 'date', 'asc').map((r) => r.id),
+    ['d', 'a', 'e', 'b'],
+  );
+  assert.deepEqual(
+    filterRows(rows, 'past', '').map((r) => r.id),
+    ['c'],
+  );
+  assert.ok(collectionQuery(ev).includes('repeats'));
 });

@@ -23,7 +23,9 @@ Every table also has the title with its web address in muted text under it, a st
 
 ## Tabs
 
-They read the one status language (`docStatus` in `src/lib/studio-status.ts`, drawn by `StatusPill` in `src/sanity/ui/status.tsx`) and never overlap, so the counts add up to All:
+Most read the one status language (`docStatus` in `src/lib/studio-status.ts`, drawn by `StatusPill` in `src/sanity/ui/status.tsx`) and never overlap, so the counts add up to All:
+
+These are the tabs for every collection except Events:
 
 - **Live**: live, changes (published with edits waiting) and ended (a notice past its end date)
 - **Drafts**: never published
@@ -36,6 +38,6 @@ The layout follows the pane's own width (`ResizeObserver`), not the screen's, be
 ## Notes
 
 - The desk item keeps its old id (`sermon`, `journalEntry`, `page`, `announcement`, and `events`), so links like `sermons;sermon` and `content;announcement` still work. The editor opens through `S.document()` with no views set, so the site's `defaultDocumentNode` (the per-type tabs) still applies.
-- Events used to be two lists, Coming up and Past. It is now one table; click "Starts" to read soonest first.
+- Events has its own tabs, **Coming up**, **Past** and **Drafts**, and opens on Coming up sorted soonest first (Past switches to newest first). Coming up is the old list's rule, `eventStillOn()`: it starts ahead, ends ahead, or repeats with no last day (or a last day still ahead); Past is the rest. Drafts can also sit in Coming up, so those counts may overlap.
 - The Sermons "as a table" extra item from the starter's table pane is gone (this replaces it); `tables.config.ts` is untouched.
 - A failed read shows a calm "could not load" notice. An empty collection shows the type's explainer and a create button.

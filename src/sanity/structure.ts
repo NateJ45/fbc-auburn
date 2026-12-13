@@ -345,8 +345,8 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
 
       // scaffold: events
       // Events (2026-12-12, schemaTypes/event.ts): the church calendar, typed here since Church
-      // Trac went. One table of every event with All / Live / Drafts / Scheduled tabs; click
-      // "Starts" to read it soonest first (it used to be two lists, Coming up and Past).
+      // Trac went. One table of every event with Coming up, Past and Drafts tabs (it opens on
+      // Coming up, soonest first; it used to be two lists).
       collectionListItem(S, { id: 'events', type: 'event', icon: typeIcon('event') }),
       // scaffold:end
 

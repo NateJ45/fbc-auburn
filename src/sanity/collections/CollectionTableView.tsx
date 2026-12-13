@@ -21,7 +21,7 @@ import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
 import { EmptyState, KitAction, KitLoading, KitNotice, KitScope, useLookTokens } from '../kit/ui';
 import { StatusPill } from '../ui/status';
 import {
-  TABS,
+  tabsFor,
   filterRows,
   nextSort,
   sortRows,
@@ -138,11 +138,19 @@ export function CollectionTableView({
 }: CollectionTableViewProps) {
   const t = useLookTokens();
   const [wrap, mode] = useMode();
-  const [tab, setTab] = useState<TabKey>('all');
+  const [tab, setTab] = useState<TabKey>(def.defaultTab ?? tabsFor(def)[0].key);
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(def.defaultSort);
+  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(
+    def.tabSort?.[def.defaultTab ?? 'all'] ?? def.defaultSort,
+  );
+  const tabs = tabsFor(def);
+  const pickTab = (key: TabKey) => {
+    setTab(key);
+    const next = def.tabSort?.[key];
+    if (next) setSort(next);
+  };
 
-  const counts = useMemo(() => (rows ? tabCounts(rows) : null), [rows]);
+  const counts = useMemo(() => (rows ? tabCounts(rows, def) : null), [rows, def]);
   const shown = useMemo(
     () => (rows ? sortRows(filterRows(rows, tab, query), sort.key, sort.dir) : []),
     [rows, tab, query, sort],
@@ -224,14 +232,14 @@ export function CollectionTableView({
           <>
             <div className="ct-bar">
               <div className="ct-tabs" role="tablist" aria-label={`Show ${def.noun}`}>
-                {TABS.map((x) => (
+                {tabs.map((x) => (
                   <button
                     key={x.key}
                     type="button"
                     role="tab"
                     className="ct-tab"
                     aria-selected={tab === x.key}
-                    onClick={() => setTab(x.key)}
+                    onClick={() => pickTab(x.key)}
                   >
                     {x.label}
                     <small>{counts[x.key]}</small>
@@ -347,17 +355,13 @@ export function CollectionTableView({
                   <span>
                     {query
                       ? `No ${def.noun} match "${query}".`
-                      : `Nothing under ${TABS.find((x) => x.key === tab)?.label} yet.`}
+                      : `Nothing under ${tabs.find((x) => x.key === tab)?.label} yet.`}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      setTab('all');
-                    }}
-                  >
-                    Show all {def.noun}
-                  </button>
+                  {query && (
+                    <button type="button" onClick={() => setQuery('')}>
+                      Clear the search
+                    </button>
+                  )}
                 </div>
               )}
             </div>
