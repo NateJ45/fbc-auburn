@@ -1,0 +1,43 @@
+# Studio collection tables
+
+Added 2026-12-12. Sermons, News and notes (posts), Pages, Events and Notices open in the Studio as a full-width table (the way Webflow, Framer and HubSpot CMSs do) instead of Sanity's narrow list. Auburn-only; nothing here is PORTABLE. The People, Downloads and other lists keep their normal lists (People and Downloads still have the starter's "as a table" extra item).
+
+## Files
+
+- `src/lib/studio-collections.ts`: the pure logic. `COLLECTIONS` says what each type reads and shows (the GROQ pieces, column headings, default sort); `collectionQuery()` builds the one query; `rowsFromDocs()` folds each draft and its published copy into one row; `tabCounts`, `filterRows`, `sortRows`, `nextSort`. Tests: `src/lib/studio-collections.test.ts`.
+- `src/sanity/collections/CollectionTableView.tsx`: the drawing (header, tabs, search, rows). No Sanity reads, so the bench can feed it pretend rows.
+- `src/sanity/collections/CollectionPane.tsx`: reads with the editor's session in the `raw` perspective, refreshes on any change to that type (a live listener, plus on window focus), and exports `collectionListItem(S, { id, type, icon, title })` for `src/sanity/structure.ts`. Clicking a row opens the document in the normal editor pane to the right (`ChildLink`; the open row is tinted).
+- `src/sanity/collections/CollectionsBench.tsx` and `src/pages/kit-harness/collections/[type].astro`: the dev-only bench, `/kit-harness/collections/<sermon|journalEntry|page|event|announcement>/`. The harness Studio cannot read Sanity, so the bench draws the real view with pretend documents. `?w=420` sets the pane width, `?open=<id>` opens a row, `?state=loading|error|empty`.
+
+## What each table shows
+
+| Collection | Thumbnail            | Key date                          | Extra column                        |
+| ---------- | -------------------- | --------------------------------- | ----------------------------------- |
+| Sermons    | picture, else series | Preached (`date`)                 | Series, else passage                |
+| Posts      | cover image          | Posted (`publishedAt`)            | First category                      |
+| Pages      | none                 | none                              | In the menu (top, footer, archived) |
+| Events     | picture              | Starts (with time unless all-day) | Where                               |
+| Notices    | none                 | Showing (start to end)            | Message                             |
+
+Every table also has the title with its web address in muted text under it, a status pill, and "Updated" (relative time). Click Title, the date or Updated to sort; click again to flip. Search matches the title and web address.
+
+## Tabs
+
+Most read the one status language (`docStatus` in `src/lib/studio-status.ts`, drawn by `StatusPill` in `src/sanity/ui/status.tsx`) and never overlap, so the counts add up to All:
+
+These are the tabs for every collection except Events:
+
+- **Live**: live, changes (published with edits waiting) and ended (a notice past its end date)
+- **Drafts**: never published
+- **Scheduled**: a draft with a future `publishAt` (the site's own publish-at field)
+
+## Layout
+
+The layout follows the pane's own width (`ResizeObserver`), not the screen's, because the editor opens beside the list: 960px and up shows every column; 700 to 960 hides the extra column; under 700 each row is a stacked card (title, status, date) with no horizontal scroll, and a Sort select replaces the column headings. Rows are 52px. A row is one link (the title) stretched over the row, so it is a single tab stop with a visible focus ring.
+
+## Notes
+
+- The desk item keeps its old id (`sermon`, `journalEntry`, `page`, `announcement`, and `events`), so links like `sermons;sermon` and `content;announcement` still work. The editor opens through `S.document()` with no views set, so the site's `defaultDocumentNode` (the per-type tabs) still applies.
+- Events has its own tabs, **Coming up**, **Past** and **Drafts**, and opens on Coming up sorted soonest first (Past switches to newest first). Coming up is the old list's rule, `eventStillOn()`: it starts ahead, ends ahead, or repeats with no last day (or a last day still ahead); Past is the rest. Drafts can also sit in Coming up, so those counts may overlap.
+- The Sermons "as a table" extra item from the starter's table pane is gone (this replaces it); `tables.config.ts` is untouched.
+- A failed read shows a calm "could not load" notice. An empty collection shows the type's explainer and a create button.

@@ -33,6 +33,7 @@ import { type BrandIcon } from './brandIcons';
 // List-row icons are line icons, matching the sidebar (Auburn's shell).
 import { deskBrandIcon as brandIcon, deskTypeIcon as typeIcon } from './shell/deskIcons';
 import { emptyAwareList } from './kit/emptyList';
+import { collectionListItem } from './collections/CollectionPane';
 import { STAFF_TYPE, WEEK_TYPE } from '../lib/studio-kit';
 import { tableListItem } from './workflow';
 import { TABLES } from './tables.config';
@@ -58,16 +59,6 @@ const SINGLETON_TYPES = [
 ] as const;
 
 const ORDERABLE_TYPES = [] as const;
-
-// scaffold: events
-// An event is still on while it starts or ends ahead of now, or repeats with no last date (or a
-// last date still to come). A Studio list filter, so the editor's own clock decides.
-const EVENT_STILL_ON = [
-  'start >= now()',
-  '(defined(end) && end >= now())',
-  '(defined(repeats) && repeats != "none" && (!defined(endsOn) || dateTime(endsOn + "T23:59:59Z") >= now()))',
-].join(' || ');
-// scaffold:end
 
 const HIDDEN_FROM_DEFAULT = new Set<string>([
   ...SINGLETON_TYPES,
@@ -208,13 +199,12 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
 
               // Custom pages: editors build these themselves from the section library.
               // Multi-instance (not a singleton), so it is a normal document list.
-              emptyAwareList(S, context, {
+              // A full-width table (src/sanity/collections, docs/agent/studio-collections.md).
+              collectionListItem(S, {
                 id: 'page',
                 type: 'page',
                 title: 'Custom pages (build your own)',
                 icon: typeIcon('page'),
-                explain:
-                  'Pages you build yourself: a ministry, an event, a sermon series. Start from a template and change the words.',
               }),
 
               // Private pages (PORTS.md card 122): only people with the
@@ -304,13 +294,11 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               // Each one has a date window (startDate / endDate) and an on/off toggle.
               // The active announcement is picked at build time; a rebuild is required
               // for the banner to appear or disappear on the live site.
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'announcement',
                 type: 'announcement',
                 title: 'Notices',
                 icon: typeIcon('announcement'),
-                explain:
-                  'A short line across the top of every page, like a weather closing or a special service. Each one can take itself down on a date you pick.',
               }),
               // Popups (2026-10-26, schemaTypes/popup.ts): one at a time, with dates.
               emptyAwareList(S, context, {
@@ -357,43 +345,9 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
 
       // scaffold: events
       // Events (2026-12-12, schemaTypes/event.ts): the church calendar, typed here since Church
-      // Trac went. "Coming up" holds anything with a date still ahead (a repeating event until
-      // its last date); "Past" keeps the rest out of the way. Soonest first, as a calendar reads.
-      S.listItem()
-        .id('events')
-        .title('Events')
-        .icon(typeIcon('event'))
-        .child(
-          S.list()
-            .id('events-lists')
-            .title('Events')
-            .items([
-              emptyAwareList(S, context, {
-                id: 'event',
-                type: 'event',
-                title: 'Coming up',
-                icon: typeIcon('event'),
-                explain:
-                  'Everything happening at the church, like a picnic, a Bible study or VBS. Each one shows on the Events page, in This week on the home page, and gets a page of its own.',
-                createLabel: 'Add an event',
-                list: (S) =>
-                  S.documentTypeList('event')
-                    .title('Coming up, soonest first')
-                    .filter(`_type == "event" && (${EVENT_STILL_ON})`)
-                    .defaultOrdering([{ field: 'start', direction: 'asc' }]),
-              }),
-              S.listItem()
-                .id('events-past')
-                .title('Past events')
-                .icon(typeIcon('event'))
-                .child(
-                  S.documentTypeList('event')
-                    .title('Past events, latest first')
-                    .filter(`_type == "event" && !(${EVENT_STILL_ON})`)
-                    .defaultOrdering([{ field: 'start', direction: 'desc' }]),
-                ),
-            ]),
-        ),
+      // Trac went. One table of every event with Coming up, Past and Drafts tabs (it opens on
+      // Coming up, soonest first; it used to be two lists).
+      collectionListItem(S, { id: 'events', type: 'event', icon: typeIcon('event') }),
       // scaffold:end
 
       // The collections (FBC Auburn, 2026-10-18): three headings the pastor keeps himself, each
@@ -413,21 +367,8 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 .title('Start here')
                 .icon(brandIcon('guide'))
                 .child(S.component(SermonsIntro).id('sermons-start-view').title('Sermons')),
-              emptyAwareList(S, context, {
-                id: 'sermon',
-                type: 'sermon',
-                title: 'Sermons',
-                icon: typeIcon('sermon'),
-                explain:
-                  "Each Sunday's message: the title, the passage and the video link. They fill the Sermons page and the podcast.",
-                createLabel: 'Add the first sermon',
-                list: (S) =>
-                  S.documentTypeList('sermon')
-                    .title('Sermons, newest first')
-                    .defaultOrdering([{ field: 'date', direction: 'desc' }]),
-              }),
-              // The same list as a sortable table (card 117, tables.config.ts).
-              ...TABLES.filter((c) => c.type === 'sermon').map((c) => tableListItem(S, c)),
+              // The Sermons table: thumbnails, status, date, series (docs/agent/studio-collections.md).
+              collectionListItem(S, { id: 'sermon', type: 'sermon', icon: typeIcon('sermon') }),
               emptyAwareList(S, context, {
                 id: 'sermonSeries',
                 type: 'sermonSeries',
@@ -543,14 +484,11 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
           S.list()
             .title('News and notes')
             .items([
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'journalEntry',
                 type: 'journalEntry',
                 title: 'Posts',
                 icon: typeIcon('journalEntry'),
-                explain:
-                  'News from the church: a word about Sunday, an event coming up, a prayer need. Newest first on the News and notes page.',
-                createLabel: 'Write the first post',
               }),
               emptyAwareList(S, context, {
                 id: 'journalCategory',
