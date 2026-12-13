@@ -51,6 +51,7 @@ import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { auburnEditorLayout } from './src/sanity/editor';
+import { auburnDeskFocus } from './src/sanity/desk/deskFocus';
 import {
   isMoveToTrash,
   withPublishStatus,
@@ -279,6 +280,10 @@ export default defineConfig({
     // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
     // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
     auburnEditorLayout(),
+    // Content without thin columns (src/sanity/desk/, docs/agent/studio-shell.md): bare Content
+    // and a folder alone move on to the overview or the table, and the root and folder lists
+    // hide beside a table on a wide screen.
+    auburnDeskFocus(),
     // The wide section editor (src/sanity/sectionEditor/, 2026-12-12): the header with "Section 3
     // of 9", previous and next, "See it on the page", and the tab bar with problem counts.
     sectionEditor(),
@@ -293,7 +298,8 @@ export default defineConfig({
     // Auburn's frame (src/sanity/shell/AuburnShell.tsx, 2026-12-12): the brick rail of
     // grouped links on the left, Crestview's structure in Auburn's colours. Last, so its
     // tool menu sees the kit's final tool list and icons.
-    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS) }),
+    // `kit` swaps Home for Auburn's calm Home (src/sanity/home/AuburnHome.tsx).
+    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS), kit: kitConfig }),
   ],
 
   schema: {

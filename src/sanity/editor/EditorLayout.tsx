@@ -46,6 +46,7 @@ import { docStatus } from '../../lib/studio-status';
 import { StatusPill } from '../ui/status';
 import { SITE_URL_FOR_PREVIEW } from '../urls';
 import { EditorHeader } from './EditorHeader';
+import { FocusBar } from './FocusBar';
 import { EDITOR_LAYOUTS, livePathFor, type TypeEditorLayout } from './layout';
 
 const DISPLAY = brand.studio.fonts.display;
@@ -72,8 +73,14 @@ export function EditorLayoutInput(props: InputProps) {
     return props.renderDefault(props);
   }
   const layout = EDITOR_LAYOUTS[props.schemaType.name];
-  if (!layout) return props.renderDefault(props);
-  return <TwoColumnEditor input={props} layout={layout} />;
+  // Every document in Content gets the focused editor's top bar (FocusBar.tsx): the way
+  // back, the status and a solid Publish. Mapped types then get the two columns.
+  return (
+    <>
+      <FocusBar schemaType={props.schemaType.name} />
+      {layout ? <TwoColumnEditor input={props} layout={layout} /> : props.renderDefault(props)}
+    </>
+  );
 }
 
 /** Marks the container whose cap we lifted, so a later look still finds it. */

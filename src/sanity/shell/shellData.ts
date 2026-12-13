@@ -138,17 +138,32 @@ export interface RecentDoc {
   updatedAt: string;
   /** True when the newest copy is a draft (saved, not published). */
   draft: boolean;
+  /** True when a published copy exists (Home's pill: Changes rather than Draft). */
+  published: boolean;
 }
 
 /** The last `limit` documents changed, newest first, one row per document. */
 export function useRecentDocs(limit = 4): RecentDoc[] {
+  return useRecentDocsState(limit) ?? [];
+}
+
+/** The same list, but null until the first read lands (Home draws a skeleton meanwhile). */
+export function useRecentDocsState(limit = 4): RecentDoc[] | null {
   const client = useClient({ apiVersion: API_VERSION });
   const schema = useSchema();
-  const [rows, setRows] = useState<RecentDoc[]>([]);
+  const [rows, setRows] = useState<RecentDoc[] | null>(null);
   const load = useCallback(() => {
     client
-      .fetch<{ _id: string; _type: string; _updatedAt: string; name?: string | null }[]>(
-        `*[${CONTENT_DOCS}] | order(_updatedAt desc)[0...${limit * 3}]{_id, _type, _updatedAt, "name": ${NAME}}`,
+      .fetch<
+        {
+          _id: string;
+          _type: string;
+          _updatedAt: string;
+          name?: string | null;
+          published?: boolean;
+        }[]
+      >(
+        `*[${CONTENT_DOCS}] | order(_updatedAt desc)[0...${limit * 3}]{_id, _type, _updatedAt, "name": ${NAME}, "published": !(_id in path("drafts.**")) || defined(*[_id == string::split(^._id, "drafts.")[1]][0]._id)}`,
       )
       .then((docs) => {
         const seen = new Set<string>();
@@ -168,6 +183,7 @@ export function useRecentDocs(limit = 4): RecentDoc[] {
                 : typeTitle,
             updatedAt: d._updatedAt,
             draft: d._id.startsWith('drafts.'),
+            published: d.published !== false,
           });
           if (out.length >= limit) break;
         }

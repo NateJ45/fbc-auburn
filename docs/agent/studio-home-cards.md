@@ -1,42 +1,32 @@
-# Studio Home cards: Getting the website ready, At a glance, Waiting to publish
+# Studio Home: the calm Home (this site only, 2026-12-12)
 
-Auburn-only cards in the status rail on Studio Home (under "Is it live?", above the Fix-it list). They use the kit's `homeRail` hook (card 202) set in `src/sanity/kit.config.ts`, and live in `src/sanity/home/`. Nothing here is PORTABLE.
+Auburn draws its own Home, not the kit's. `src/sanity/home/AuburnHome.tsx` (CSS in `home.css.ts`) is swapped in for the kit's `HomeTool` component by `auburnShell` (`src/sanity/shell/AuburnShell.tsx`, its `tools` reducer keeps the kit's Home tool name, title, icon and place and replaces only the component; `sanity.config.ts` passes `kit: kitConfig`). The kit's `HomeTool.tsx` and `HomeCards.tsx` are PORTABLE starter copies and stay untouched; `kitConfig.homeRail` is no longer set. Nothing here is PORTABLE.
 
-## Getting the website ready (`LaunchCard.tsx`, rules in `src/lib/studio-launch.ts`)
+Modelled on the homes in Mintlify and Plane: one greeting, one "Your website" card, four quick actions, one "Needs you" list, then two short lists and a stats strip. Before (2026-12-12 morning) Home had a banner, seven tiles and twelve cards; at 1440 it was 2307px tall and at 1920 2021px. Now it is five cards and four tiles, 861px at 1440 and one screen (no scroll) at 1920 and 2560 in the harness.
 
-- First card in `homeRail`. A heading, a bar with "N of M done", the next three open items ("Show all N open" reveals the rest), and the done ones folded under "Show done (N)". Rows are tight (the sentence clamps to two lines, and the button sits inline to the right once the card is 520px wide; CSS `.ui-launch` in `shell/shell.css.ts`). Each row says in one plain sentence what is missing and has a button that opens the right document and field (`StudioTarget`, so a field opens its own part).
-- One read (`LAUNCH_QUERY`: every published content document, the Checkup's filter minus drafts), then pure rules, unit tests in `studio-launch.test.ts`. Nothing is stored: every item is derived from the data each time, so fixing the thing turns the item done by itself.
-- The 12 items (from docs/PENDING.md "Launch gate" and docs/agent/church-data.md): address, service times, phone, email and founding year each confirmed (the `confirmed` flags on Site settings; a value that is empty is open even if its flag is ticked); no `[Jacob: ...]` or `[Placeholder: ...]` text left in any document (`PLACEHOLDER_PATTERN`, opens the first one); every leader has a photo; every page that shows in search has a Google description (`seoDescription`; `hideFromSearch` pages are skipped); YouTube channel id set (UC plus 22 characters); online giving link set (https); a real sermon published (the example sermon, which carries a `[Jacob:` note, does not count); a bulletin published.
-- To add or drop an item, edit `launchItems()` and its test; keep the list between 8 and 14, and only things that gate launch.
-- The card hides itself once every item is done (launch done), and for people without the Content (`structure`) tool. A failed read shows one calm line.
+## What is on it
 
-## At a glance (`GlanceCard.tsx`)
+- **Greeting**: "Good evening, Nathan", the date and "Nothing is public until you press Publish." No banner.
+- **Quick actions** (four): Add Sunday's sermon (create intent), Quick update (tool), Add a page or event (two chips: the Pages list, where + offers the ready-made pages, and a new event), This Sunday (tool). Each hides when the person lacks the tool or the type. Everything else is in the sidebar, the top bar's New menu and Ctrl K.
+- **Your website**: a live thumbnail of `/` (an iframe drawn at 1440 by 900 and scaled to the card; `sandbox="allow-same-origin"` with no scripts, so the visitor counter never runs and nothing animates; pointer events off, the picture is a link to the site). It shows once the frame's HTML is parsed, not after every image, with a skeleton holding the space. Then the Live / Updating / Taking a while / Update failed pill (`liveStatus`, `deployProblem` from `useLiveData`, the same data as the navbar line), "Updated 6 minutes ago" from `/build-info.json`, **View the website**, and **Getting ready to launch**: a bar with "N of M done" and a disclosure listing the open items, each with its button (`launchItems()` in `src/lib/studio-launch.ts`, unit tested; the 12 items are listed there). The launch part disappears once all are done, and for people without Content. A failed deploy turns the card's alert edge on and offers Try again.
+- **Needs you**: one list from five sources, merged and ordered by `mergeNeeds()` in `src/lib/studio-needs.ts` (tested in `studio-needs.test.ts`). Tiers, most urgent first, newest first inside a tier: Checkup findings marked Needs doing; open requests and new form messages; changes saved but not published (a draft set to publish by itself is left to Coming up); Worth a look findings, then pages, notices and the sermon list due for a refresh (`staleItems()` in `src/lib/studio-stale.ts`, oldest first); upcoming events with sign-ups (soonest first). Each row has its pill (`NeedPill` in `src/sanity/ui/status.tsx`: Needs a fix, Request, New message, Changes, Draft, Worth a look, Sign-ups), the name, one line on what is wanted with "2 hours ago", and a button that opens the right place. Six show, then "Show all N". The card waits for every source (at most six seconds, then shows what has arrived with "Still checking a few things...") so it never reshuffles under the reader. Its colour edge and icon appear only when a fix, a request or a message is waiting.
+- **Coming up**: drafts set to publish by themselves, soonest first, four at most, each with a date chip and a Scheduled pill, and a Calendar link. It reads the same drafts query as Needs you (`DRAFTS_QUERY`, one read for both).
+- **Recent edits**: the last five documents changed with a Live, Changes or Draft pill (`useRecentDocsState` in `shell/shellData.ts`, the same live-updating read the sidebar uses).
+- **Stats strip**: visits this week against the week before and the most-read page (`/api/studio/visitors/`), clicks from Google over four weeks and the average place (`/api/studio/search/`), and "The full report" when the Report tool is on. One calm line when neither is set up.
+- **Foot**: Site Guide, Email Nathan, Show me around, How this screen works, What's new, and the staff view switch (the same as the kit's Home foot).
 
-One compact card that replaced the separate Messages, RSVPs and Due for a refresh cards (2026-12-12; the rail was twice as tall as the main column). Three rows, each an icon, a name, a count or "None" and an open link: New messages ("Open inbox"), RSVPs ("See replies") and Due for a refresh ("Open content"). A row with something in it is a button that opens a short list (three at most, the same rows the old cards showed); a row with nothing stays one quiet line.
+## Who sees what
 
-- Messages reads `/api/studio/messages/` through `studioApi` and keeps status New, newest first. Calm lines: "Forms are not set up yet" (503 or `configured: false`) and "Could not load just now".
-- RSVPs uses `useRsvpOverview()`, `isUpcoming()` and `countWords()` from `src/sanity/mail/rsvpData.ts` (the numbers match the RSVPs tool). Calm lines: "No sign-ups yet", "None coming up".
-- Due for a refresh uses `useQueue`, `STALE_QUERY` and `staleItems()` (`src/lib/studio-stale.ts`; the rules: published pages untouched for six months with no draft waiting, notices and popups still on after their "Hide after" date, a newest sermon over three months old; events and series left out on purpose; Eastern time).
-- Permission gating is per row: Messages needs the `messages` tool, RSVPs the `rsvps` tool, Due for a refresh the Content (`structure`) tool. The card renders nothing when a person has none of them.
+Every source checks `useWorkspace().tools`: messages need the Messages tool, requests the Requests tool, sign-ups the RSVPs tool, and drafts, refresh items, launch, Coming up and Recent edits need Content (`structure`). A Helper without them sees fewer rows, never an empty card that cannot load. Personal data stays in D1; nothing is written to Sanity.
 
-## Waiting to publish (`DraftsCard.tsx`)
+## Layout
 
-- One GROQ read of every draft (ids under `drafts.**`), leaving out system records, release versions and kit bookkeeping (the same filter idea as the sidebar's Content badge in `shell/shellData.ts`), newest first.
-- A row shows the name (singletons by their type title), the type title, "changed 2 hours ago" (`timeAgo`) and a tag: "New" when the document was never published, "Changes" when a published copy exists. Rows open the document. Five show, then "Show all N" expands the rest; the count sits in the card title.
-- Calm states: loading, "Nothing waiting", "could not load".
+Container queries on `.ahm` (the pane, not the window): under 760px one column (greeting, the four quick actions as thumb-sized rows, Needs you, Your website, Coming up, Recent edits, stats; a need's pill and button share a line and its words go full width under them); 760 to 1439px two columns (Your website and stats, then Needs you, Coming up and Recent edits); 1440px and up three columns, at most 2200px wide. Every card reserves its height with one skeleton while it loads.
 
-## Refreshing
+## Tour anchors
 
-The cards read once when they appear, again when the browser tab regains focus, and a few seconds after a Publish (`PUBLISHED_EVENT`), through `useQueue.ts`. They need the Content (`structure`) tool (the At a glance rows their own tools) and render nothing without it.
+Kept so `src/sanity/studio-tours.ts` still finds its stops: `home-banner` the greeting, `home-quick-actions` the four tiles, `home-this-week` the This Sunday tile, `home-is-it-live` the Your website card, `home-fix-it` the Needs you card, `home-pick-up` the Needs you list (present when it has rows), `home-coming-up` Coming up, `home-recent` Recent edits, `home-visitors` the stats strip, `home-help` the foot, `home-ask` the Email link in the foot. Gone: `home-pages` and `home-videos` (no Your pages or videos card on Home any more).
 
-## Who sees them
+## Changing it
 
-Each card (and each At a glance row) checks `useWorkspace().tools` for its tool and renders nothing without it, so Helpers who lack those tools see no empty card. The link to the tool sits at the foot of the card, not beside the title, so the title never collides with it on a 320px phone.
-
-## Changing them
-
-The kit draws the rail in `homeRail` order. Add another card by writing a component in `src/sanity/home/` and listing it there. Use `Panel` and `Quiet` from `kit/HomeCards.tsx` and `ArtRow`, `KitAction` from `kit/ui` so it matches the others. Personal data stays in D1; nothing is written to Sanity.
-
-## Layout on wide panes
-
-`shell/shell.css.ts` (Auburn's overrides; the kit's own CSS is PORTABLE) changes the dashboard grid by container width, measured on `.ui-dash-wrap`: from 1400px the rail is two CSS columns (`columns:2`, cards `break-inside:avoid`) and no longer sticky (it is taller than the screen), the dashboard's max-width goes from 1760px to 2240px, and the main column stays single; from 1800px the rail column widens to 700 to 820px and the main column returns to two. Below 1400px nothing changes. The rail cannot get shorter than its tallest kit card (Fix-it list, Sunday checklist, about 900px each), so on a short main column the ratio stays above 1.
+The words and the four quick actions are safe to edit in `AuburnHome.tsx`. A new kind of "Needs you" row goes into `mergeNeeds()` with a test first, then a source hook in `NeedsCard`. Keep new cards quiet: the shared `Card` frame in `AuburnHome.tsx`, `alert` only when something is waiting.

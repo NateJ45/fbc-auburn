@@ -39,3 +39,25 @@ export function docStatus(input: {
   if (input.published) return 'live';
   return 'draft';
 }
+
+/**
+ * Home's "Needs you" list (src/lib/studio-needs.ts) also says why a row is there, in the
+ * same pill: a Checkup finding, a person waiting, or sign-ups for an event.
+ */
+export type NeedState = 'fix' | 'look' | 'new' | 'request' | 'signups';
+
+export const NEED_LABELS: Record<NeedState, string> = {
+  fix: 'Needs a fix',
+  look: 'Worth a look',
+  new: 'New message',
+  request: 'Request',
+  signups: 'Sign-ups',
+};
+
+export const NEED_HINTS: Record<NeedState, string> = {
+  fix: 'The Checkup found something broken or missing',
+  look: 'The Checkup suggests a small improvement',
+  new: 'Someone sent this through a website form',
+  request: 'Someone on the team asked for this',
+  signups: 'People have signed up for this event',
+};

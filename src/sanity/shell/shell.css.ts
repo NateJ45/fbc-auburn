@@ -12,12 +12,9 @@
 //   group titles  palette.dark --primary (the warm peach)
 //   the top bar   palette.light (paper, ink, muted, border)
 //
-// Wide screens only ([data-wide], the rail showing):
-//   - the kit's "Website up to date" strip is drawn in the light paper and at a
-//     readable size, so the bar and the strip read as one light band;
-//   - Home in the Crestview grammar: a calmer welcome banner and compact
-//     "Go to" tiles (restyling the kit's classes WITHOUT editing that starter
-//     copy). A phone keeps Home exactly as it was.
+// The kit's "Website up to date" strip is drawn in the light paper and at a
+// readable size, so the bar and the strip read as one light band. Home has its
+// own stylesheet now (src/sanity/home/home.css.ts, Auburn's calm Home).
 // =============================================================================
 
 import brand from '../../../brand/brand.config.json';
@@ -196,11 +193,43 @@ export const SHELL_CSS = `
 .ash-search__text{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ash-search__keys{flex:none;font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;background:${light['--muted']};color:${light['--muted-foreground']};border:1px solid ${light['--border']}}
 .ash-bar__sanity{flex:1 1 auto;min-width:0}
+/* Inside Content, the line under the title is the way back: Content / Pages. */
+.ash-crumbs{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;white-space:nowrap}
+.ash-crumbs a{color:${light['--muted-foreground']};text-decoration:none;overflow:hidden;text-overflow:ellipsis}
+.ash-crumbs a:hover{color:${theme['--color-primary']};text-decoration:underline;text-underline-offset:3px}
+.ash-crumbs a:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px;border-radius:3px}
+.ash-crumbs__sep{color:${light['--border']}}
+/* The right end: a solid "New" with its menu, then the account avatar (BarMenus.tsx). */
+.ash-bar__end{flex:none;display:flex;align-items:center;gap:10px;padding:0 16px 0 6px}
+.ash-new{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 10px;border:0;border-radius:10px;background:${theme['--color-primary']};color:#fff;font-family:${BODY};font-size:14.5px;font-weight:650;cursor:pointer}
+.ash-new:hover{background:${theme['--color-primary-dark']}}
+.ash-new:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
+.ash-new svg{width:20px;height:20px}
+.ash-new .ash-new__chev{width:16px;height:16px;opacity:.85}
+.ash-new--round{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}
+.ash-avatar{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid ${light['--border']};background:${light['--muted']};color:${theme['--color-primary']};font-family:${BODY};font-size:13px;font-weight:700;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.ash-avatar:hover{border-color:${theme['--color-primary']}}
+.ash-avatar:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
+.ash-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ash-who{display:grid;gap:2px;padding:8px 12px 10px;font-family:${BODY}}
+.ash-who__name{font-size:15px;font-weight:650;color:${light['--foreground']}}
+.ash-who__role{font-size:12.5px;color:${light['--muted-foreground']}}
+.auburn-shell__bar--phone .ash-bar__end{padding:0 10px 0 2px;gap:8px}
+/* Very narrow phones: + and the avatar need the room, so Sanity's mark (the drawer shows it)
+   and its Tasks icon step aside rather than overlapping Drafts. */
+@media (max-width:400px){
+  .auburn-shell__bar--phone [data-testid="studio-navbar"] a:has(img[src$="favicon.svg"]){display:none!important}
+  .auburn-shell__bar--phone [data-testid="tasks-toolbar"]{display:none!important}
+  .auburn-shell__bar--phone .ash-bar__end{gap:6px;padding-right:8px}
+}
+/* Sanity's own + and avatar menu are replaced by New and the account menu above. */
+.auburn-shell__bar [data-testid="new-document-button"],
+.auburn-shell__bar #user-menu{display:none!important}
 .ash-bar__sanity [data-ui="Navbar"], .ash-bar__sanity > [data-ui="Card"]{border-bottom:0!important;background:transparent!important}
 
 /* Sanity's own logo, workspace button and search icon repeat the rail's lockup and the
    labelled search box, so on a wide screen they step aside (the search box opens the same
-   search). Create (+), drafts, help and the account menu stay. */
+   search). Drafts, Tasks, presence and help stay; + and the avatar are ours (below). */
 .auburn-shell__bar:not(.auburn-shell__bar--phone) .ash-bar__sanity [data-testid="studio-navbar"] > [data-ui="Grid"] > [data-ui="Flex"]:first-child > :first-child{display:none!important}
 .auburn-shell__bar:not(.auburn-shell__bar--phone) .ash-bar__sanity span:has(> [data-testid="studio-search"]){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Phones: the workspace button only repeats the church's name, cut short; the mark stays. */
@@ -219,16 +248,6 @@ export const SHELL_CSS = `
   padding-top:6px!important;padding-bottom:6px!important;
 }
 [data-auburn-shell] [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
-
-/* ---------- Home (wide) ---------- */
-${W} .ncs-hb [data-hb-part="body"]{padding:28px 32px 20px}
-${W} .ncs-hb [data-hb-part="title"]{font-size:clamp(28px,1.4vw + 14px,40px)!important;line-height:1.1!important}
-${W} .ncs-hb__mark{width:88px!important;height:88px!important}
-${W} .ncs-hb__who{gap:24px}
-${W} nav[aria-label="Ways in"]{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))!important;gap:12px!important}
-${W} nav[aria-label="Ways in"] .ui-tile__in{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px 16px 16px;min-height:0}
-${W} nav[aria-label="Ways in"] .ui-tile__title{font-size:18px}
-${W} nav[aria-label="Ways in"] .ui-tile__lead{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* Content lists (the desk). Roomier rows and a clear title on every column, the way the
    list screens in Stripe, Kajabi and Linear read: one line per item, 44px to hit, the
@@ -275,40 +294,4 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
   .ashp__input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.ashp,.ashp__card{animation:none}}
-/* Studio Home, compact (2026-12-12): the status rail used to run twice as tall as the main column.
-   On a wide pane (1400px and up) the rail takes two columns and the dashboard may grow to 2240px and the main column stays single until 1800px; the rail is
-   then taller than the screen, so it stops being sticky. Selectors carry .ui-dash-wrap to win over the kit's. */
-@container (min-width:1400px){
-  .ui-dash-wrap .ui-dash{max-width:2240px;grid-template-columns:minmax(0,1fr) minmax(680px,760px)}
-  .ui-dash-wrap .ui-dash__rail{display:block;columns:2;column-gap:24px;position:static}
-  .ui-dash-wrap .ui-dash__rail>*{break-inside:avoid;margin-bottom:24px}
-  .ui-dash-wrap .ui-dash__main{grid-template-columns:minmax(0,1fr)}
-}
-@container (min-width:1800px){
-  .ui-dash-wrap .ui-dash{grid-template-columns:minmax(0,1fr) minmax(700px,820px)}
-  .ui-dash-wrap .ui-dash__main{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-/* "Getting the website ready": the open items as short rows, the button inline once the card is wide. */
-.ncs-ui .ui-launch{container-type:inline-size}
-.ncs-ui .ui-launch .ui-row__meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.ncs-ui .ui-launch .ui-row__hit{padding-block:7px}
-.ncs-ui .ui-launch .ui-row__action{padding-bottom:8px}
-@container (min-width:520px){
-  .ncs-ui .ui-launch .ui-row--action{flex-wrap:nowrap;gap:12px}
-  .ncs-ui .ui-launch .ui-row--action .ui-row__action{flex-basis:auto;padding:0}
-}
-/* "At a glance": three summary lines; a line opens into a short list only when it has something. */
-.ncs-ui .ui-glance{list-style:none;margin:0;padding:0;display:grid}
-.ncs-ui .ui-glance__row{border-top:1px solid var(--ui-rule);padding:9px 0}
-.ncs-ui .ui-glance__row:first-child{border-top:0;padding-top:0}
-.ncs-ui .ui-glance__row:last-child{padding-bottom:0}
-.ncs-ui .ui-glance__line{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
-.ncs-ui .ui-glance__words{flex:1 1 150px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
-.ncs-ui .ui-glance__toggle{cursor:pointer;border-radius:8px}
-.ncs-ui .ui-glance__toggle:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
-.ncs-ui .ui-glance__toggle:hover .ui-glance__label{text-decoration:underline;text-underline-offset:3px}
-.ncs-ui .ui-glance__label{font-weight:650;font-size:15.5px;color:var(--ui-ink)}
-.ncs-ui .ui-glance__count{font-size:14px;color:var(--ui-muted)}
-.ncs-ui .ui-glance__line>.ui-action{margin-left:auto}
-.ncs-ui .ui-glance__row .ui-rows{margin-top:6px}
 `;

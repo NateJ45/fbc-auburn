@@ -6,10 +6,22 @@ Added 2026-12-12. Sermons, News and notes (posts), Pages, Events and Notices ope
 
 - `src/lib/studio-collections.ts`: the pure logic. `COLLECTIONS` says what each type reads and shows (the GROQ pieces, column headings, default sort); `collectionQuery()` builds the one query; `rowsFromDocs()` folds each draft and its published copy into one row; `tabCounts`, `filterRows`, `sortRows`, `nextSort`. Tests: `src/lib/studio-collections.test.ts`.
 - `src/sanity/collections/CollectionTableView.tsx`: the drawing (header, tabs, search, rows). No Sanity reads, so the bench can feed it pretend rows.
-- `src/sanity/collections/CollectionPane.tsx`: reads with the editor's session in the `raw` perspective, refreshes on any change to that type (a live listener, plus on window focus), and exports `collectionListItem(S, { id, type, icon, title })` for `src/sanity/structure.ts`. Clicking a row opens the document in the normal editor pane to the right (`ChildLink`; the open row is tinted).
+- `src/sanity/collections/CollectionPane.tsx`: reads with the editor's session in the `raw` perspective, refreshes on any change to that type (a live listener, plus on window focus), and exports `collectionListItem(S, { id, type, icon, title })` for `src/sanity/structure.ts`. Clicking a row opens the document in the normal editor pane (`ChildLink`; the open row is tinted), in focus mode on a wide screen.
 - `src/lib/studio-bulk.ts`: the pure rules for bulk select (ticking, the header checkbox's none/some/all, dropping ticks on rows that left the screen, which actions apply, the toast and dialog words). Tests: `src/lib/studio-bulk.test.ts`.
 - `src/sanity/collections/bulkActions.ts`: the two writes. `validateMany` first runs Sanity's own `validateDocument` on each draft (the same rules as the editor's Publish button) and holds back any with an error, keeping those rows ticked and naming the first in the toast (`blockingError`, `heldBackText` in `src/lib/studio-bulk.ts`); `publishMany` then publishes the rest in one Actions API call (`client.action([...{ actionType: 'sanity.action.document.publish', draftId, publishedId }])`, one transaction). `trashMany` makes the kit's own `trashedItem` (`buildTrashRecord`) with one transaction per item, and skips an item something else still uses.
 - `src/sanity/collections/CollectionsBench.tsx` and `src/pages/kit-harness/collections/[type].astro`: the dev-only bench, `/kit-harness/collections/<sermon|journalEntry|page|event|announcement>/`. The harness Studio cannot read Sanity, so the bench draws the real view with pretend documents. `?w=420` sets the pane width, `?open=<id>` opens a row, `?state=loading|error|empty`.
+
+## The folder's other lists, in the header (2026-12-12)
+
+On a wide screen the folder column beside a table is hidden (`src/sanity/desk/focus.css.ts`, see `studio-shell.md`, "Moving through Content"), so the table header carries what that column held: a row of underlined links under the title (`SectionNav` in `CollectionTableView.tsx`, from the `nav` option of `collectionListItem()` in `structure.ts`). The table itself is first and marked current; a `menu` entry is one button with a short drop-down list (Esc or a click elsewhere closes it and focus goes back to the button); `help` is a quiet "How this works" link to the folder's Start here page. On phones the row wraps and the menu spans the width.
+
+- **Sermons:** Sermons · Series · Page and podcast settings, and How this works.
+- **Pages (custom pages):** Custom pages · Built-in pages (menu: Home, About, Contact, News and notes list page, Page not found, Privacy policy) · Private pages · Saved sections · Redirects · Short links.
+- **Notices:** Notices · Questions · Question groups · Popups · Forms (· Newsletter when the site's own newsletter is on).
+- **News and notes:** Posts · Categories.
+- **Events:** none (it has no folder).
+
+Each link is the old desk path (`sermons;sermonSeries`, `pages;homePage`), so nothing moved. Clicking a row on a wide screen opens the document in Sanity's focus mode (`ChildLink` with `childParameters={{ mode: 'focus' }}`), so the editor takes the whole canvas; its "< Sermons" link comes back here (`studio-editor-layout.md`, "Focused editor").
 
 ## What each table shows
 
