@@ -29,7 +29,9 @@ name: Deploy
 # second and three of them are gates rather than ordinary suites: colour
 # contrast over the theme palette, the layout-variant column derivation, and
 # the section-field drift check. `astro build` does NOT type-check, so without
-# this step a red repo could still ship.
+# this step a red repo could still ship. A Studio publish skips them (and the
+# type generation): it changes no code, and the code it builds passed them on
+# the push that put it on main.
 #
 # Playwright is deliberately NOT run here. ci.yml runs it on the same push, in
 # parallel, and duplicating a browser matrix in the deploy path buys nothing:
@@ -63,43 +65,44 @@ on:
     - cron: '0 10 * * *'
     - cron: '0 18 * * 0'
 
-# Deploys queue rather than cancelling each other. cancel-in-progress would
-# abort a run mid `wrangler deploy`, and three spare minutes is a much better
-# outcome than an interrupted upload.
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+# ── TWO JOBS, TWO QUEUES (2026-12-13) ───────────────────────────────────────
+# Until now the whole workflow was one queue, so a second publish waited out
+# the whole of the first run and took about four minutes to go live. The work
+# is now split where it is safe to interrupt:
+#
+#   build    cancellable. A newer run (a second publish, a merge) stops an
+#            older build at once, because the newer one builds the same code
+#            with newer content and the older result would only be replaced.
+#   deploy   never cancelled mid-upload. It is a few seconds long, so queueing
+#            behind another one costs almost nothing.
+#
+# GitHub keeps one waiting job per group and drops older waiting ones, so the
+# newest build always wins the deploy slot.
 
 jobs:
-  gate:
+  build:
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-build
+      cancel-in-progress: true
+    permissions:
+      contents: read
     outputs:
-      ready: ${{ steps.check.outputs.ready }}
+      wrangler: ${{ steps.wrangler.outputs.version }}
     steps:
-      - id: check
-        # A secret cannot be read in an `if:` expression, so the check happens
-        # in a step. Missing credentials warn and skip rather than failing, so
-        # a fresh fork of this starter is never red for a reason it cannot yet
-        # fix. Same pattern as uptime.yml and sanity-backup.yml.
+      # A secret cannot be read in an `if:` expression, so the check is a step.
+      # This repo has the credentials, so a missing one is a real fault: fail
+      # here, in a second, instead of after the build.
+      - name: Check Cloudflare credentials
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Cloudflare credentials not set; skipping the production deploy."
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::Cloudflare credentials are not set; the site cannot deploy."
+            exit 1
           fi
 
-  deploy:
-    needs: gate
-    if: needs.gate.outputs.ready == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write # the two "tell someone" steps at the end
-    steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
@@ -107,8 +110,25 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # node_modules itself is kept between runs, keyed on the lockfile, so a
+      # run only pays for `npm ci` when a dependency changed (2026-12-13).
+      # `node_modules/*` and not `node_modules`: the exclusion below only works
+      # against a glob, and .cache has its own two caches further down.
+      - id: deps
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules/*
+            !node_modules/.cache
+          key: deps-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
+
       - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund
+
+      # The deploy job has no node_modules, so it is told which wrangler to use.
+      - id: wrangler
+        run: echo "version=$(node -p "require('./node_modules/wrangler/package.json').version")" >> "$GITHUB_OUTPUT"
 
       # Text read out of uploaded files for site search, kept between runs so each
       # file is fetched and read once (PORTS.md card 154). After npm ci, which
@@ -131,10 +151,16 @@ jobs:
           key: og-cards-${{ github.run_id }}
           restore-keys: og-cards-
 
+      # Both of these check CODE, and a Studio publish changes none: the code a
+      # publish run builds already passed them on the push that put it on main.
+      # Skipping them takes about 35 seconds off every publish (2026-12-13).
+      # The types file is committed and the build does not read it.
       - name: Generate Sanity types
+        if: github.event_name != 'repository_dispatch'
         run: npm run typegen
 
       - name: Unit tests
+        if: github.event_name != 'repository_dispatch'
         run: npm run test:unit
 
       # NO SHARE-CARD FRESHNESS CHECK NEEDED (2026-10-26): `npm run build` draws
@@ -174,6 +200,38 @@ jobs:
           fi
           npm run build
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write # closes the failure issue once a deploy is green again
+    steps:
+      # Two files only: the wrangler config the built one points back to, and
+      # the site data the smoke step reads the domain and name from.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            wrangler.jsonc
+            src/data/site.ts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
       # THE CONFIG FLAG IS LOAD-BEARING. This is a hybrid static+SSR build, and
       # a plain `wrangler deploy` reads the SOURCE wrangler.jsonc, which knows
       # nothing about the adapter's generated asset manifest: every sub-route
@@ -185,6 +243,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ needs.build.outputs.wrangler }}
           command: deploy -c dist/server/wrangler.json
 
       # A deploy that 200s on the home page and empties every sub-route is a
@@ -239,8 +298,29 @@ jobs:
       # emails to whoever watches the repo, the owner by default. The next green
       # deploy closes it. The words are public on a public repo, so they carry
       # the event name and the run link and nothing else.
+      # The telling itself is the `tell-someone` job below, so that a failed
+      # BUILD is reported as well as a failed deploy.
+      - name: Close the failure issue once it is green again
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for n in $(gh issue list --label deploy-failed --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Deployed fine again: $RUN_URL"
+          done
+
+  # Runs only when the build or the deploy FAILED. A build that a newer run
+  # cancelled is not a failure and tells nobody.
+  tell-someone:
+    needs: [build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
       - name: Tell someone the deploy failed
-        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -254,14 +334,3 @@ jobs:
           else
             gh issue create --title "The website did not update" --label deploy-failed --body "$BODY"
           fi
-
-      - name: Close the failure issue once it is green again
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          for n in $(gh issue list --label deploy-failed --state open --json number --jq '.[].number'); do
-            gh issue close "$n" --comment "Deployed fine again: $RUN_URL"
-          done
