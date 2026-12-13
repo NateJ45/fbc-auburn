@@ -68,6 +68,7 @@ import { kitConfig } from './src/sanity/kit.config';
 import { ncsWorkflowTools } from './src/sanity/workflow';
 import { ncsMailTools } from './src/sanity/mail';
 import { ncsPeopleTool } from './src/sanity/people';
+import { auburnSundayBoard } from './src/sanity/sunday';
 import { ncsRequests } from './src/sanity/requests';
 import { brandIcons, typeIcon, withBrandPreviews } from './src/sanity/brandIcons';
 import { OWN_NEWSLETTER } from './src/sanity/ownNewsletter';
@@ -260,6 +261,9 @@ export default defineConfig({
     // "Make a graphic" (2026-10-27, src/sanity/graphics/, docs/agent/graphics.md): posts,
     // slides and print in the church's look. Before the kit, so it places "graphics".
     auburnGraphics(),
+    // "This Sunday" (2026-12-12, src/sanity/sunday/, docs/agent/sunday-board.md): the coming
+    // Sunday as a checklist. Before the kit, so it can place 'sunday' in its tool order.
+    auburnSundayBoard(),
     // Requests: to-dos on a page and "Ask to publish" for Helpers (src/sanity/requests/,
     // 2026-12-12). Before the kit, so its tool order and staff view place "requests".
     ncsRequests(kitConfig),
