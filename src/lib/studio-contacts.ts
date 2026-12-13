@@ -16,7 +16,7 @@
 //                                idempotent pass on every read instead, so a new
 //                                message has its contact card by the time anyone
 //                                looks. /api/form/ (Auburn's own) upserts at once.
-//   (Removing a person also puts their serving-rota Sundays back to open, 0008.)
+//   (Removing a person also puts their serving-rota spots back to open and drops their rota skills, away dates and pause, 0008 and 0009.)
 //   handleContacts(request)      the Studio route: same origin and a signed-in
 //                                Studio member first, on every method.
 //
@@ -230,11 +230,12 @@ export async function readContact(db: D1Database, id: number): Promise<ContactCa
         unsubscribed_at: string | null;
       }>(),
   ]);
-  // The serving rota (0008), when it is set up: the Sundays this person was put down for.
+  // The serving rota (0008, services 0009), when it is set up: the dates this person was put down for.
   const rota = await db
     .prepare(
-      `SELECT s.id, s.service_date, s.status, s.updated_at, r.name AS role_name
+      `SELECT s.id, s.service_date, s.status, s.updated_at, r.name AS role_name, v.name AS service_name
        FROM rota_slots s JOIN rota_roles r ON r.id = s.role_id
+       JOIN rota_services v ON v.id = s.service_id
        WHERE s.contact_id = ? ORDER BY s.service_date DESC LIMIT 100`,
     )
     .bind(id)
@@ -244,6 +245,7 @@ export async function readContact(db: D1Database, id: number): Promise<ContactCa
       status: string;
       updated_at: string;
       role_name: string;
+      service_name: string;
     }>()
     .then((r) => r.results ?? [])
     .catch(() => []);
@@ -401,12 +403,21 @@ export async function removeContact(
   // Their Sundays on the serving rota go back to open (the slot stays, the person goes).
   const released = await db
     .prepare(
-      "UPDATE rota_slots SET contact_id = NULL, status = 'open', token_nonce = NULL, reminded_at = NULL WHERE contact_id = ?",
+      // updated_at moves too, so a Rota tab open on that date refuses a stale write (409).
+      "UPDATE rota_slots SET contact_id = NULL, status = 'open', token_nonce = NULL, reminded_at = NULL, updated_at = ? WHERE contact_id = ?",
     )
-    .bind(id)
+    .bind(new Date().toISOString(), id)
     .run()
     .catch(() => null);
   if (released) removed.rota = released.meta?.changes ?? 0;
+  // Their rota details (0009) go with them: jobs they can do, away dates, a pause.
+  for (const table of ['rota_skills', 'rota_away', 'rota_people']) {
+    await db
+      .prepare(`DELETE FROM ${table} WHERE contact_id = ?`)
+      .bind(id)
+      .run()
+      .catch(() => undefined);
+  }
   await db.prepare('DELETE FROM contacts WHERE id = ?').bind(id).run();
   return removed;
 }

@@ -164,6 +164,8 @@ export interface RotaDeclineInboxRow {
   service_date: string;
   updated_at: string;
   role_name: string;
+  /** The service ("Sunday worship"), since 0009. */
+  service_name?: string | null;
   contact_id: number | null;
   name: string | null;
   email: string | null;
@@ -328,7 +330,10 @@ export function taskItem(row: TeamRequestRow, x: Extras = {}): InboxItem {
 
 /** A volunteer said they cannot make a Sunday: someone needs to find a stand-in. */
 export function rotaItem(row: RotaDeclineInboxRow, x: Extras = {}): InboxItem {
-  const who = row.name || row.email || 'A volunteer';
+  // A placeholder address (a volunteer added with no email) is no email at all.
+  const email = row.email && !row.email.toLowerCase().endsWith('.invalid') ? row.email : null;
+  const who = row.name || email || 'A volunteer';
+  const service = row.service_name ? `${row.service_name}, ` : '';
   const day = new Date(`${row.service_date}T12:00:00Z`).toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
@@ -340,11 +345,11 @@ export function rotaItem(row: RotaDeclineInboxRow, x: Extras = {}): InboxItem {
     source: 'rota',
     id: row.id,
     kind: 'rota',
-    title: `${row.role_name}, ${day}`,
+    title: `${row.role_name}, ${service}${day}`,
     from: who,
-    email: row.email || null,
+    email,
     preview: "Can't make it. Find someone else on the Rota.",
-    body: `${who} can't make it as ${row.role_name} on ${day}. Open the Rota to ask someone else.`,
+    body: `${who} can't make it as ${row.role_name}${row.service_name ? ` at ${row.service_name}` : ''} on ${day}. Open the Rota to ask someone else.`,
     receivedAt: row.updated_at,
     status: isInboxStatus(x.state?.status) ? x.state.status : 'new',
     assignee: assigneeOf(x.state),
@@ -538,12 +543,13 @@ export async function readInbox(db: D1Database, today?: string): Promise<InboxDa
           .all<RsvpEvent>()
           .then((r) => r.results ?? [])
       : Promise.resolve([] as RsvpEvent[]),
-    // The rota's "Can't make it" answers for Sundays still to come (0008).
-    tables.has('rota_slots') && tables.has('contacts')
+    // The rota's "Can't make it" answers for dates still to come (0008, services 0009).
+    tables.has('rota_slots') && tables.has('rota_services') && tables.has('contacts')
       ? db
           .prepare(
-            `SELECT s.id, s.service_date, s.updated_at, r.name AS role_name, s.contact_id, c.name, c.email
+            `SELECT s.id, s.service_date, s.updated_at, r.name AS role_name, v.name AS service_name, s.contact_id, c.name, c.email
              FROM rota_slots s JOIN rota_roles r ON r.id = s.role_id
+             JOIN rota_services v ON v.id = s.service_id
              LEFT JOIN contacts c ON c.id = s.contact_id
              WHERE s.status = 'declined' AND s.service_date >= ?
              ORDER BY s.updated_at DESC LIMIT ?`,

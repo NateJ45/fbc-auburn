@@ -128,7 +128,7 @@ export const takeInboxOpen = () => take<InboxOpen>(INBOX_KEY);
 export const openContactWith = (id: number) => put(CONTACT_KEY, { id });
 export const takeContactOpen = () => take<{ id: number }>(CONTACT_KEY)?.id ?? null;
 
-/** The Rota tool (src/sanity/rota/), opened on the week holding this Sunday. */
+/** The Rota tool (src/sanity/rota/), opened on the weeks holding this date. */
 export const ROTA_TOOL = 'rota';
 const ROTA_KEY = 'auburn-rota-open';
 export const openRotaWith = (date: string) => put(ROTA_KEY, { date });

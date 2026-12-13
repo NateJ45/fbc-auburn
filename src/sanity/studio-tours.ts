@@ -547,6 +547,17 @@ export const WELCOME: WelcomeConfig = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-13',
+    title: 'More from the rota',
+    items: [
+      'Rota now takes any service: add a Wednesday Bible study or a one-off like Christmas Eve under Services, and each one gets its own columns.',
+      'A job can need more than one person. Set it under Jobs.',
+      'Volunteers lists everyone on the rota. Tick the jobs they do and add dates they are away, and the rota suggests the right people first.',
+      'Copy from... fills a date from an earlier one, and Print this month gives you a page for the notice board.',
+      'Reminders go out three days before every service.',
+    ],
+  },
+  {
+    date: '2026-12-13',
     title: 'A serving rota',
     items: [
       'Rota, under Share with the church, shows who is serving each Sunday: greeters, sound, slides, nursery, coffee and readers. Click a spot to ask someone, or Copy last week to fill a Sunday in one go.',

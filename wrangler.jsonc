@@ -171,12 +171,15 @@
   "main": "./src/auburn-worker.ts",
 
   // ── The serving rota's reminders (src/auburn-worker.ts, docs/agent/studio-rota.md) ──
-  // Thursday 14:00 UTC (9 or 10 am in Ohio): one email to each volunteer on the coming
-  // Sunday who has not had one (reminded_at). Needs the email backbone above and
-  // MAIL_SECRET; without them the run does nothing. Test locally, never on the live site:
-  //   npm run preview -- --test-scheduled, then GET
-  //   /cdn-cgi/handler/scheduled?cron=0+14+*+*+THU&time=<Thursday in epoch milliseconds>
-  "triggers": { "crons": ["0 14 * * THU"] },
+  // Every day at 14:00 UTC (9 or 10 am in Ohio): one email to each volunteer serving at
+  // any service exactly 3 days later (the Rota's "remind days" setting) who has not had
+  // one (reminded_at), so Sunday, midweek and one-off services all get theirs. Daily on
+  // purpose: no weekday field, so Cloudflare's weekday numbering (Sunday = 1, so a bare
+  // 4 is Wednesday) cannot bite; if a day is ever needed, write it as a name (THU).
+  // Needs the email backbone above and MAIL_SECRET; without them the run does nothing.
+  // Test locally, never on the live site: npm run preview -- --test-scheduled, then GET
+  //   /cdn-cgi/handler/scheduled?cron=0+14+*+*+*&time=<epoch milliseconds>
+  "triggers": { "crons": ["0 14 * * *"] },
   "assets": {
     // These two reach the Worker first: the asset store ignores Range, and iPhones
     // expect a 206 for video. Keep in step with isVideoPath in src/lib/video-ranges.ts.

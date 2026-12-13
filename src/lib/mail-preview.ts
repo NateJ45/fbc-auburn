@@ -235,12 +235,12 @@ export function previewEmails(o: {
     }),
   });
 
-  // The serving rota's Thursday reminder (src/lib/studio-rota.ts). The links are placeholders.
+  // The serving rota's reminder, three days before a service (src/lib/studio-rota.ts). The links are placeholders.
   const rota = renderRotaReminder({
     firstName: 'Martha',
     role: 'Greeter',
     dateLabel: 'Sunday, December 20',
-    services: 'Sunday School at 9:45 am and Worship at 11:00 am',
+    service: 'Sunday worship at 11:00 am',
     acceptUrl: `${origin}/api/rota/respond/?t=preview-only-token&a=accept`,
     declineUrl: `${origin}/api/rota/respond/?t=preview-only-token&a=decline`,
     replyTo: 'office@example.org',

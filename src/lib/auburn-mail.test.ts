@@ -475,16 +475,17 @@ describe('the rota reminder (2026-12-13)', () => {
     firstName: 'Martha',
     role: 'Greeter <b>',
     dateLabel: 'Sunday, December 20',
-    services: 'Worship at 11:00 am',
+    service: 'Wednesday Bible study at 6:00 pm',
     acceptUrl: 'https://example.org/api/rota/respond/?t=x&a=accept',
     declineUrl: 'https://example.org/api/rota/respond/?t=x&a=decline',
     replyTo: 'office@example.org',
   });
-  it('says the role, the date and the times, with one brick button and a plain decline link', () => {
-    assert.match(mail.subject, /Serving this Sunday: Greeter <b>, Sunday, December 20/);
+  it('says the role, the date and the service, with one brick button and a plain decline link', () => {
+    assert.match(mail.subject, /You're serving: Greeter <b>, Sunday, December 20/);
     assert.match(mail.html, /Greeter &lt;b&gt;/);
     assert.doesNotMatch(mail.html, /Greeter <b>/);
-    assert.match(mail.html, /Worship at 11:00 am/);
+    assert.match(mail.html, /Wednesday Bible study at 6:00 pm/);
+    assert.match(mail.text, /for Wednesday Bible study at 6:00 pm on Sunday, December 20/);
     assert.equal((mail.html.match(/class="a-btn-t"/g) ?? []).length, 1);
     assert.match(mail.html, /a=decline/);
     assert.match(mail.text, /a=accept/);

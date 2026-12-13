@@ -1687,31 +1687,45 @@ guides.push(
   {
     slug: 'serving-rota',
     category: 'Housekeeping',
-    title: 'Plan who is serving on Sunday',
+    title: 'Plan who is serving',
     icon: 'clipboard',
-    lead: 'Greeters, sound, slides, nursery and the rest, four Sundays at a time.',
+    lead: 'Greeters, sound, slides, nursery and the rest, for Sunday worship and any other service.',
     diy: 'self',
     body: [
       {
         kind: 'p',
-        text: 'Click `Rota` in the menu on the left, under **Share with the church**. Each column is a Sunday and each row is a job. A dashed spot still needs someone.',
+        text: 'Click `Rota` in the menu on the left, under **Share with the church**. Each column is one service on one date, and each row is a job. A dashed spot still needs someone. If there is more than one service, the buttons above the grid show them all or just one.',
       },
       {
         kind: 'steps',
         items: [
-          'Click a spot. Search for the person by name or email and click them. They show as **Asked** until they answer.',
-          'Someone new? Click **Add a new volunteer**, type their name and email, and they are added to `Contacts` with the tag volunteer.',
-          'To fill a whole Sunday the way last week went, click **Copy last week** under the date. It only fills empty spots.',
-          'To change the jobs, click **Roles** at the top right. You can rename, move, hide or add one.',
+          'Click a spot. The people who do that job and are free that day come first. Click a name and they show as **Asked** until they answer.',
+          'A note under a name (away that day, already serving, a busy month, no email) is only a warning. You can still pick them.',
+          'Someone new? Click **Add a new volunteer**, type their name, and an email if you have one. With no email they get no reminders.',
+          'To fill a date the way an earlier one went, click **Copy from...** under the date and pick one. It only fills empty spots.',
+          'To print a month for the notice board, click **Print this month**, pick the service and the month, and print. It shows names and jobs only.',
+        ],
+      },
+      {
+        kind: 'h',
+        text: 'Services, jobs and volunteers',
+      },
+      {
+        kind: 'bullets',
+        items: [
+          '**Services**: add a weekly service (like a Wednesday Bible study) or a one-off date (like Christmas Eve), change its name, day or time, pause it, or untick the jobs it does not need.',
+          '**Jobs**: rename, move, hide or add a job, and set how many people it needs. A job that needs two shows two spots.',
+          '**Volunteers**: tick the jobs each person does, add dates they are away, mark someone as not serving for now, or take them off the rota. Taking someone off keeps their contact card and the dates they served.',
         ],
       },
       {
         kind: 'bullets',
         items: [
           "**Green**: confirmed. **Amber**: asked, no answer yet. **Red**: they can't make it, so find someone else.",
-          "On the Thursday before each Sunday the website emails everyone on that Sunday who has not had a reminder, with a button to say yes and a link to say they can't make it. **Send reminders now** does the same straight away.",
+          "Three days before each service the website emails everyone on it who has not had a reminder, with a button to say yes and a link to say they can't make it. **Send reminders now** does the same straight away for the date you pick.",
           "When someone says they can't make it, it shows in the `Inbox` under **Rota** and on the bell.",
-          'Volunteers do not sign in. Their link only shows their own job and date, and stops working after that Sunday.',
+          'Volunteers do not sign in. Their link only shows their own job and date, and stops working after that day.',
+          'If two people change the same spot at once, the second sees a note and what was saved, so nobody is overwritten.',
         ],
       },
       {
