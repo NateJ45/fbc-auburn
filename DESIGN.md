@@ -70,7 +70,11 @@ Young Serif were each used at every opportunity, so none of them was special. No
   page may have no red body button at all, or give it to its own step ("Tell us you are coming", "Call"). Every other button is solid navy or the navy outline. Card meta lines, menu arrows,
   every connector is navy; auburn is the mark and that one button. The walk's numbered bricks went
   red brick on 2026-10-27 (see Colors).
-- **Less brick**: one sill per page (the footer's); the cream brick wall, the sky and navy tiles behind text and
+- **Sections flow** (2026-12-13, `src/styles/section-flow.css`): no hard line between sections. Breaks paint
+  nothing, tinted bands fade in and out, dark bands (Feature, Brick, the Image + text panel) float as rounded
+  panels inset from the window, the footer has no sill and the page fades into its brown, and the faint stone
+  path runs behind every inner page.
+- **Less brick**: no sill (retired by the flow rule); the cream brick wall, the sky and navy tiles behind text and
   the This Sunday card's tile are gone (the card is plain navy with one 12px brick course on top); at most two
   brick surfaces in view. **Three surfaces**: the ground, white, and one tint `#E9EEF5`. On the inner pages the
   cadence alternates ground and white (2026-11-21: the alternate band, `bg-muted`, paints white there, so two
