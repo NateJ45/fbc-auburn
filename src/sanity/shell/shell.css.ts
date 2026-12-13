@@ -241,6 +241,10 @@ export const SHELL_CSS = `
 [data-auburn-shell] ~ * [data-ui="whats-new-root"], body [data-ui="whats-new-root"],
 /* ...and the empty 320px popover box it sits in, which a narrow phone can push past the edge. Only the Popover itself: Sanity draws every popover, menu and dialog in ONE shared [data-portal], so hiding the portal (the first try) hid the New menu, the account menu and the welcome dialog too. */
 body [data-ui="Popover"]:has([data-ui="whats-new-root"]){display:none!important}
+/* The Drafts / Published menu opened zero pixels tall (Sanity sized it to the room it measured in
+   the bar, which came out as none), so it seemed not to open at all. Give it its height back. */
+[data-ui="MenuButton__popover"]:has([data-testid^="release-"]){max-height:min(70vh,480px)!important}
+[data-ui="ReleasesNav"]{cursor:pointer}
 
 /* The document actions menu (the "..." in the editor footer) opens upward: on a short screen it scrolls inside itself instead of running off the top of the window (E11). */
 body [data-ui="Popover"] [data-ui="Menu"]:has([data-testid^="action-"]){max-height:max(220px,calc(100vh - 210px));overflow-y:auto;overscroll-behavior:contain}

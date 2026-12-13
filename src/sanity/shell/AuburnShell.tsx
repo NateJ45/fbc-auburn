@@ -668,6 +668,17 @@ function useScreenTitle(): string {
 }
 
 /** Opens the command palette, which keeps Sanity's own search as "Search all content...". */
+/**
+ * The Drafts / Published pill: only its small arrow is a button, and the word beside it is plain
+ * text, so a tap on "Drafts" did nothing (2026-12-13, seen on a phone). A press anywhere on the
+ * pill presses the arrow.
+ */
+function pressPerspectivePill(target: EventTarget | null) {
+  const pill = (target as HTMLElement | null)?.closest?.('[data-ui="ReleasesNav"]');
+  if (!pill || (target as HTMLElement).closest('button, a')) return;
+  pill.querySelector<HTMLButtonElement>('[data-ui="MenuButton"]')?.click();
+}
+
 function openPalette() {
   window.dispatchEvent(new Event(PALETTE_OPEN_EVENT));
 }
@@ -699,6 +710,7 @@ function PhoneBarHooks({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       className="ash-bar__sanity"
+      onClick={(e) => pressPerspectivePill(e.target)}
       onClickCapture={(e) => {
         const hit = (e.target as HTMLElement).closest('[data-testid="studio-search"]');
         if (!hit || document.documentElement.dataset.ashSearchPass) return;
@@ -870,7 +882,9 @@ export function makeShellNavbar(light: RootTheme) {
       <ThemeProvider theme={light} scheme="light">
         <div className="auburn-shell__bar">
           <BarLead />
-          <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+          <div className="ash-bar__sanity" onClick={(e) => pressPerspectivePill(e.target)}>
+            {props.renderDefault(props)}
+          </div>
           <div className="ash-bar__end">
             <NewMenu />
             <AccountMenu />
