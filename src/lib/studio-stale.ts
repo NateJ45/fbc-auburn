@@ -3,7 +3,7 @@
 // "Due for a refresh": the rules behind the Studio Home card (FBC Auburn, 2026-12-12)
 // =============================================================================
 // Pure functions, no Sanity and no React, so the rules are unit tested
-// (studio-stale.test.ts). The card (src/sanity/home/GlanceCard.tsx) runs one GROQ
+// (studio-stale.test.ts). Home's "Needs you" list (src/sanity/home/AuburnHome.tsx) runs one GROQ
 // read, passes the rows here, and draws what comes back.
 //
 // What counts as due:

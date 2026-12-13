@@ -294,7 +294,8 @@ export default defineConfig({
     // Auburn's frame (src/sanity/shell/AuburnShell.tsx, 2026-12-12): the brick rail of
     // grouped links on the left, Crestview's structure in Auburn's colours. Last, so its
     // tool menu sees the kit's final tool list and icons.
-    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS) }),
+    // `kit` swaps Home for Auburn's calm Home (src/sanity/home/AuburnHome.tsx).
+    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS), kit: kitConfig }),
   ],
 
   schema: {

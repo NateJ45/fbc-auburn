@@ -12,9 +12,13 @@
 //   - toolMenu: on a wide screen the rail lists the tools, so Sanity's tab row
 //               in the top bar draws nothing. In Sanity's own phone drawer
 //               (context 'sidebar') the same groups and icons are drawn.
-//   - navbar:   on a wide screen the top bar is drawn in the LIGHT theme, led
-//               by the name of the screen you are on and a labelled search box.
-//               On a phone it stays exactly as before: brick, Sanity's menu.
+//   - navbar:   the top bar is drawn in the LIGHT theme. Wide: led by where
+//               you are (title, and "Content / Pages" crumbs inside Content),
+//               a labelled search box, Sanity's own icons, then a solid "New"
+//               menu and the account menu (BarMenus.tsx). Phone: Sanity's row,
+//               a round + and the avatar.
+//   - tools:    Home's component is Auburn's own calm Home (home/AuburnHome.tsx)
+//               in place of the kit's, when sanity.config.ts passes `kit`.
 //
 // "Wide" is Sanity's own rule for showing its tool tabs (media index 3 and up),
 // read with the same hook, so the rail and the phone drawer never both show and
@@ -85,6 +89,9 @@ import {
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
+import { AccountMenu, NewMenu } from './BarMenus';
+import { makeAuburnHome } from '../home/AuburnHome';
+import type { KitConfig } from '../kit/types';
 import { ShortcutsSheet, openShortcuts } from './ShortcutsSheet';
 
 // -----------------------------------------------------------------------------
@@ -649,23 +656,40 @@ function BarLead() {
   const title = useScreenTitle();
   const today = useToday();
   const where = useWhere();
+  const linkTo = useStudioLink();
+  const { tools } = useWorkspace();
   const docTitle = useDocTitle(where.tool === 'structure' ? where.doc : undefined);
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  // Inside Content the small line under the title is the way back: Content, then the list.
+  const contentTitle = tools.find((t) => t.name === 'structure')?.title ?? 'Content';
+  // Only when there is somewhere to go back to (a known list, or a document open).
+  const inContent =
+    where.tool === 'structure' && Boolean(where.pane) && (Boolean(docTitle) || title !== 'Content');
+  const content = linkTo({ tool: 'structure' });
+  const list = where.pane ? linkTo({ pane: where.pane }) : null;
   return (
     <div className="ash-bar__lead">
       <div className="ash-bar__where">
-        <span className="ash-bar__title">
-          {title}
-          {docTitle ? (
-            <>
-              <span className="ash-bar__sep" aria-hidden>
-                /
-              </span>
-              <span className="ash-bar__doc">{docTitle}</span>
-            </>
-          ) : null}
-        </span>
-        <span className="ash-bar__date">{today}</span>
+        <span className="ash-bar__title">{docTitle ?? title}</span>
+        {inContent ? (
+          <nav className="ash-crumbs" aria-label="Where you are">
+            <a href={content.href} onClick={content.onClick}>
+              {contentTitle}
+            </a>
+            {docTitle && list && title !== 'Content' ? (
+              <>
+                <span className="ash-crumbs__sep" aria-hidden>
+                  /
+                </span>
+                <a href={list.href} onClick={list.onClick}>
+                  {title}
+                </a>
+              </>
+            ) : null}
+          </nav>
+        ) : (
+          <span className="ash-bar__date">{today}</span>
+        )}
       </div>
       <button type="button" className="ash-search" onClick={openPalette}>
         <span className="ash-search__icon" aria-hidden>
@@ -687,9 +711,12 @@ export interface ShellThemes {
   light: RootTheme;
   /** The brick chrome theme (buildChromeTheme). Kept for callers; the rail draws itself. */
   chrome: RootTheme;
+  /** The kit's config: given, Home draws Auburn's own calm Home instead of the kit's. */
+  kit?: KitConfig;
 }
 
-export const auburnShell = definePlugin<ShellThemes>(() => {
+export const auburnShell = definePlugin<ShellThemes>((options) => {
+  const AuburnHome = options?.kit ? makeAuburnHome(options.kit) : null;
   function ShellLayout(props: LayoutProps) {
     const wide = useWide();
     const [collapsed, toggle] = useCollapseState();
@@ -724,13 +751,19 @@ export const auburnShell = definePlugin<ShellThemes>(() => {
   return {
     name: 'auburn-shell',
     studio: { components: { layout: ShellLayout, toolMenu: ShellToolMenu } },
+    // Registered last, so the kit's Home tool is already in the list: keep its name, title,
+    // icon and place, and swap only what it draws.
+    tools: (prev) =>
+      AuburnHome
+        ? prev.map((t) => (t.name === 'home' ? { ...t, component: AuburnHome } : t))
+        : prev,
   };
 });
 
 /**
  * The root navbar (sanity.config.ts). Wide: the light theme, led by where you are and a
- * labelled search box; Sanity's own bar (create, drafts, help, account) follows. Phone:
- * the brick bar with the wordmark, as before.
+ * labelled search box; Sanity's own icons (drafts, tasks, presence, help) follow, then the
+ * New menu and the account menu. Phone: Sanity's row, a round + and the avatar.
  */
 export function makeShellNavbar(light: RootTheme) {
   return function ShellNavbar(props: NavbarProps) {
@@ -742,6 +775,10 @@ export function makeShellNavbar(light: RootTheme) {
         <ThemeProvider theme={light} scheme="light">
           <div className="auburn-shell__bar auburn-shell__bar--phone">
             <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+            <div className="ash-bar__end">
+              <NewMenu compact />
+              <AccountMenu />
+            </div>
           </div>
         </ThemeProvider>
       );
@@ -750,6 +787,10 @@ export function makeShellNavbar(light: RootTheme) {
         <div className="auburn-shell__bar">
           <BarLead />
           <div className="ash-bar__sanity">{props.renderDefault(props)}</div>
+          <div className="ash-bar__end">
+            <NewMenu />
+            <AccountMenu />
+          </div>
         </div>
       </ThemeProvider>
     );
