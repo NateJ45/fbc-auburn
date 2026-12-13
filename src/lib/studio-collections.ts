@@ -33,6 +33,8 @@ export interface CollectionDef {
   noun: string;
   /** A sentence for an empty collection. */
   explain: string;
+  /** The second half of the empty-list line: "No sermons yet." + this. */
+  emptyLead: string;
   /** Where a document lives on the site, for the muted line under the title. null = no page. */
   addressPrefix: string | null;
   /** Column headings; null hides the column. */
@@ -65,6 +67,7 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
     noun: 'sermons',
     explain:
       "Each Sunday's message: the title, the passage and the video link. They fill the Sermons page and the podcast.",
+    emptyLead: "Each Sunday's message lives here.",
     addressPrefix: '/sermons/',
     dateLabel: 'Preached',
     extraLabel: 'Series',
@@ -88,6 +91,7 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
     noun: 'posts',
     explain:
       'News from the church: a word about Sunday, an event coming up, a prayer need. Newest first on the News and notes page.',
+    emptyLead: 'News and notes for the church live here.',
     addressPrefix: '/journal/',
     dateLabel: 'Posted',
     extraLabel: 'Category',
@@ -111,6 +115,7 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
     noun: 'pages',
     explain:
       'Pages you build yourself: a ministry, an event, a sermon series. Start from a template and change the words.',
+    emptyLead: 'Pages you build yourself live here.',
     addressPrefix: '/',
     dateLabel: null,
     extraLabel: 'In the menu',
@@ -135,6 +140,7 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
     noun: 'events',
     explain:
       'Everything happening at the church, like a picnic, a Bible study or VBS. Each one shows on the Events page, in This week on the home page, and gets a page of its own.',
+    emptyLead: 'Everything happening at the church lives here.',
     addressPrefix: '/events/',
     dateLabel: 'Starts',
     extraLabel: 'Where',
@@ -164,6 +170,7 @@ export const COLLECTIONS: Record<CollectionType, CollectionDef> = {
     noun: 'notices',
     explain:
       'A short line across the top of every page, like a weather closing or a special service. Each one can take itself down on a date you pick.',
+    emptyLead: 'Short lines for the top of every page live here.',
     addressPrefix: null,
     dateLabel: 'Showing',
     extraLabel: 'Message',
@@ -441,4 +448,35 @@ export function nextSort(
 export function sortWords(key: SortKey, dir: SortDir): string {
   if (key === 'title') return dir === 'asc' ? 'A to Z' : 'Z to A';
   return dir === 'asc' ? 'oldest first' : 'newest first';
+}
+
+// -----------------------------------------------------------------------------
+// Empty states
+// -----------------------------------------------------------------------------
+
+/** What an empty list says, and whether it offers the create button. */
+export interface EmptyCopy {
+  title: string;
+  lead: string;
+  /** Only a list with nothing at all offers "New sermon"; a filtered tab is just calm. */
+  create: boolean;
+}
+
+/**
+ * The words for a list with nothing to show. No rows at all: what the list is for, plus a create
+ * button. An empty tab (Past, Drafts...) gets one calm line and no button. A search that matches
+ * nothing is handled by the table itself (it has its own "Clear the search").
+ */
+export function emptyCopy(def: CollectionDef, tab: TabKey | null): EmptyCopy {
+  if (tab === null || tab === 'all') {
+    return { title: `No ${def.noun} yet.`, lead: def.emptyLead, create: true };
+  }
+  const lines: Record<Exclude<TabKey, 'all'>, string> = {
+    live: `Nothing is live yet. Published ${def.noun} show up here.`,
+    drafts: `No drafts waiting. Everything you have started is published.`,
+    scheduled: `Nothing is scheduled. Set a publish date on a draft and it waits here.`,
+    coming: `Nothing coming up. New ${def.noun} you add show up here.`,
+    past: `Nothing in the past yet.`,
+  };
+  return { title: lines[tab], lead: '', create: false };
 }

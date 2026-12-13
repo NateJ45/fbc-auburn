@@ -13,7 +13,9 @@
 // Rows are 52px. A row is one link (the title) stretched over the whole row, so it is one tab
 // stop, and the open document's row is tinted.
 // =============================================================================
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { CloseIcon } from '@sanity/icons/Close';
 import { AddIcon } from '@sanity/icons/Add';
 import { SearchIcon } from '@sanity/icons/Search';
 import { ArrowDownIcon } from '@sanity/icons/ArrowDown';
@@ -21,6 +23,19 @@ import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
 import { EmptyState, KitAction, KitLoading, KitNotice, KitScope, useLookTokens } from '../kit/ui';
 import { StatusPill } from '../ui/status';
 import {
+  bulkChoices,
+  headerCheck,
+  needsTrashConfirm,
+  pruneSelection,
+  selectedRows,
+  selectedText,
+  toggleAll,
+  toggleId,
+  trashConfirmText,
+  countNoun,
+} from '../../lib/studio-bulk';
+import {
+  emptyCopy,
   tabsFor,
   filterRows,
   nextSort,
@@ -45,6 +60,17 @@ export interface CollectionTableViewProps {
   /** Wraps the title in the link that opens the document. */
   renderLink: (row: CollectionRow, children: ReactNode, className: string) => ReactNode;
   onNew: () => void;
+  /**
+   * Bulk select. Leave it out and the table has no checkboxes. Each handler does the work and
+   * answers true when it went through (the table then clears the ticks); the pane that owns
+   * them shows its own toast.
+   */
+  bulk?: {
+    /** This type may go to the Trash (kit.config.ts trashTypes). */
+    canTrash: boolean;
+    onPublish: (ids: string[]) => Promise<boolean>;
+    onTrash: (ids: string[]) => Promise<boolean>;
+  };
 }
 
 type Mode = 'wide' | 'mid' | 'cards';
@@ -69,6 +95,33 @@ function useMode(): [React.RefObject<HTMLDivElement | null>, Mode] {
 }
 
 const CSS = `
+.ct-check{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 0 0 -10px;cursor:pointer}
+.ct-check input{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin:0;border:2px solid var(--ui-muted);border-radius:6px;background:var(--ui-surface) center/16px no-repeat;cursor:pointer}
+.ct-check input:hover{border-color:var(--ui-heading)}
+.ct-check input:checked,.ct-check input:indeterminate{border-color:var(--ui-heading);background-color:var(--ui-heading)}
+.ct-check input:checked{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
+.ct-check input:indeterminate{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8h9' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/></svg>")}
+.ct-check input:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ct-row[data-picked=true],.ct-body .ct-row[data-picked=true]:hover{background:color-mix(in srgb,var(--ui-heading) 10%,var(--ui-surface))}
+.ct-bar-float{position:sticky;bottom:16px;z-index:5;justify-self:center;box-sizing:border-box;max-width:calc(100% - 8px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:8px 8px 8px 18px;border-radius:999px;background:var(--ui-heading);color:var(--ui-paper);box-shadow:0 8px 28px rgba(0,0,0,.28);font:650 15px/1.2 var(--ui-body)}
+.ct-bar-float output{margin-right:6px;white-space:nowrap}
+.ct-bar-float button{min-height:40px;padding:0 16px;border:1px solid color-mix(in srgb,var(--ui-paper) 55%,transparent);border-radius:999px;background:transparent;color:inherit;font:650 15px/1 var(--ui-body);cursor:pointer;white-space:nowrap}
+.ct-bar-float button:hover:not(:disabled){background:color-mix(in srgb,var(--ui-paper) 16%,transparent)}
+.ct-bar-float button:disabled{opacity:.55;cursor:default}
+.ct-bar-float button:focus-visible{outline:3px solid var(--ui-paper);outline-offset:2px}
+.ct-bar-float .ct-bar-go{background:var(--ui-paper);color:var(--ui-heading);border-color:var(--ui-paper)}
+.ct-bar-float .ct-bar-go:hover:not(:disabled){background:color-mix(in srgb,var(--ui-paper) 88%,var(--ui-heading))}
+.ct-bar-float .ct-bar-x{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:0}
+.ct-bar-float .ct-bar-x svg{font-size:22px}
+.ct-veil{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(20,12,8,.5)}
+.ct-dialog{box-sizing:border-box;width:min(100%,420px);padding:22px 22px 18px;border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-ink);box-shadow:0 18px 60px rgba(0,0,0,.35);font-family:var(--ui-body);display:grid;gap:16px}
+.ct-dialog p{margin:0;font-size:17px;line-height:1.55}
+.ct-dialog-go{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ct-dialog-go button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ui-heading);background:transparent;color:var(--ui-heading);font:650 15px/1 var(--ui-body);cursor:pointer}
+.ct-dialog-go .ct-dialog-yes{background:var(--ui-heading);color:var(--ui-paper)}
+.ct-dialog-go button:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ct[data-mode=cards] .ct-bar-float{bottom:10px;padding-left:14px}
+.ct[data-mode=cards] .ct-c-check{grid-area:check;align-self:center}
 .ct{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;box-sizing:border-box;padding:clamp(14px,2.2vw,28px);max-width:1500px;margin:0 auto;font-family:var(--ui-body);color:var(--ui-ink)}
 .ct-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .ct-title{margin:0;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(26px,2vw + 14px,36px);line-height:1.1;color:var(--ui-heading)}
@@ -114,6 +167,7 @@ const CSS = `
 .ct[data-mode=mid] .ct-x{display:none}
 .ct[data-mode=cards] .ct-row--head{display:none}
 .ct[data-mode=cards] .ct-select{display:block}
+.ct[data-mode=cards] .ct-row[data-bulk=true]{grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"check name state" "check date date";gap:2px 8px}
 .ct[data-mode=cards] .ct-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name state" "date date";gap:2px 12px;padding:12px 14px;min-height:52px;align-items:start}
 .ct[data-mode=cards] .ct-c-name{grid-area:name}
 .ct[data-mode=cards] .ct-c-state{grid-area:state}
@@ -128,6 +182,76 @@ const CSS = `
 .ct[data-mode=cards] .ct-tab small{padding:3px 6px}
 `;
 
+/**
+ * "Move 3 sermons to Trash?" A small centred dialog over everything (a portal to the page, so
+ * the pane's own scrolling cannot clip it). Focus starts on the safe button, Tab stays inside,
+ * Esc or "No" closes it.
+ */
+function TrashConfirm({
+  text,
+  yes,
+  onYes,
+  onNo,
+}: {
+  text: string;
+  yes: string;
+  onYes: () => void;
+  onNo: () => void;
+}) {
+  const no = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const textId = useId();
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    no.current?.focus();
+    return () => before?.focus?.();
+  }, []);
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <KitScope>
+      <style>{CSS}</style>
+      <div className="ct-veil" onMouseDown={(e) => e.target === e.currentTarget && onNo()}>
+        <div
+          ref={card}
+          className="ct-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          aria-describedby={textId}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onNo();
+            } else if (e.key === 'Tab') {
+              const btns = card.current?.querySelectorAll('button');
+              if (!btns?.length) return;
+              const first = btns[0];
+              const last = btns[btns.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }}
+        >
+          <p id={textId}>{text}</p>
+          <div className="ct-dialog-go">
+            <button type="button" ref={no} onClick={onNo}>
+              No, keep them
+            </button>
+            <button type="button" className="ct-dialog-yes" onClick={onYes}>
+              {yes}
+            </button>
+          </div>
+        </div>
+      </div>
+    </KitScope>,
+    document.body,
+  );
+}
+
 export function CollectionTableView({
   def,
   rows,
@@ -135,6 +259,7 @@ export function CollectionTableView({
   openId,
   renderLink,
   onNew,
+  bulk,
 }: CollectionTableViewProps) {
   const t = useLookTokens();
   const [wrap, mode] = useMode();
@@ -156,15 +281,52 @@ export function CollectionTableView({
     [rows, tab, query, sort],
   );
 
+  // Bulk select: the ticked ids (only rows on screen stay ticked), the busy flag and the
+  // "move several to Trash?" dialog.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [busy, setBusy] = useState<null | 'publish' | 'trash'>(null);
+  const [asking, setAsking] = useState(false);
+  const shownIds = useMemo(() => shown.map((r) => r.id), [shown]);
+  useEffect(() => setPicked((p) => pruneSelection(p, shownIds)), [shownIds]);
+  const pickedRows = useMemo(() => selectedRows(shown, picked), [shown, picked]);
+  const choices = bulkChoices(pickedRows, def.type, bulk?.canTrash ? { [def.type]: '' } : {});
+  const check = headerCheck(shownIds, picked);
+  const headRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (headRef.current) headRef.current.indeterminate = check === 'some';
+  }, [check, mode]);
+  const groupId = useId();
+
+  const runPublish = async () => {
+    if (!bulk || busy) return;
+    setBusy('publish');
+    const ok = await bulk.onPublish(
+      pickedRows.filter((r) => r.state === 'draft' || r.state === 'changes').map((r) => r.id),
+    );
+    setBusy(null);
+    if (ok) setPicked(new Set());
+  };
+  const runTrash = async () => {
+    if (!bulk || busy) return;
+    setAsking(false);
+    setBusy('trash');
+    const ok = await bulk.onTrash(pickedRows.map((r) => r.id));
+    setBusy(null);
+    if (ok) setPicked(new Set());
+  };
+  const clearPicked = () => setPicked(new Set());
+
   // Columns present for this collection: title, status, date, extra, updated.
   const cols = [
+    bulk ? '28px' : null,
     'minmax(0,1fr)',
     '116px',
     def.dateLabel ? (def.dateIsRange ? '230px' : def.showTime ? '190px' : '140px') : null,
     def.extraLabel ? 'minmax(0,170px)' : null,
     '120px',
   ].filter(Boolean);
-  const colsMid = cols.filter((_, i) => !(def.extraLabel && i === (def.dateLabel ? 3 : 2)));
+  const extraAt = (bulk ? 1 : 0) + (def.dateLabel ? 3 : 2);
+  const colsMid = cols.filter((_, i) => !(def.extraLabel && i === extraAt));
   const style = {
     '--ct-cols': (mode === 'wide' ? cols : colsMid).join(' '),
     '--ct-tint': t.tones.note.bg,
@@ -195,7 +357,18 @@ export function CollectionTableView({
   return (
     <KitScope>
       <style>{CSS}</style>
-      <div className="ct" data-mode={mode} ref={wrap}>
+      <div
+        className="ct"
+        data-mode={mode}
+        ref={wrap}
+        onKeyDown={(e) => {
+          // Esc clears the ticks (the confirm dialog handles its own Esc first).
+          if (e.key === 'Escape' && picked.size > 0 && !asking && !busy) {
+            e.stopPropagation();
+            clearPicked();
+          }
+        }}
+      >
         <div className="ct-head">
           <h1 className="ct-title">{def.title}</h1>
           {rows && (
@@ -218,8 +391,8 @@ export function CollectionTableView({
 
         {rows && total === 0 && (
           <EmptyState
-            title={`Nothing in ${def.title} yet`}
-            lead={def.explain}
+            title={emptyCopy(def, null).title}
+            lead={emptyCopy(def, null).lead}
             action={
               <KitAction strong onClick={onNew}>
                 {`+ ${def.newLabel}`}
@@ -278,6 +451,20 @@ export function CollectionTableView({
 
             <div className="ct-table" role="table" aria-label={def.title} style={style}>
               <div className="ct-row ct-row--head" role="row">
+                {bulk && (
+                  <div className="ct-cell ct-hcell" role="columnheader">
+                    <label className="ct-check">
+                      <input
+                        ref={headRef}
+                        type="checkbox"
+                        checked={check === 'all'}
+                        disabled={shown.length === 0}
+                        aria-label={`Select all ${countNoun(shown.length, def.noun)} shown`}
+                        onChange={() => setPicked((p) => toggleAll(shownIds, p))}
+                      />
+                    </label>
+                  </div>
+                )}
                 <div className="ct-cell ct-hcell" role="columnheader" aria-sort={ariaSort('title')}>
                   {sortButton('title', 'Title')}
                 </div>
@@ -314,8 +501,23 @@ export function CollectionTableView({
                     className="ct-row"
                     role="row"
                     data-open={openId === r.id}
+                    data-picked={picked.has(r.id)}
+                    data-bulk={bulk ? 'true' : undefined}
                     aria-current={openId === r.id ? 'true' : undefined}
+                    aria-selected={bulk ? picked.has(r.id) : undefined}
                   >
+                    {bulk && (
+                      <div className="ct-cell ct-c-check" role="cell">
+                        <label className="ct-check">
+                          <input
+                            type="checkbox"
+                            checked={picked.has(r.id)}
+                            aria-label={`Select ${r.title}`}
+                            onChange={() => setPicked((p) => toggleId(p, r.id))}
+                          />
+                        </label>
+                      </div>
+                    )}
                     <div className="ct-cell ct-c-name" role="cell">
                       <div className="ct-name">
                         {def.hasThumb &&
@@ -353,9 +555,7 @@ export function CollectionTableView({
               {shown.length === 0 && (
                 <div className="ct-empty">
                   <span>
-                    {query
-                      ? `No ${def.noun} match "${query}".`
-                      : `Nothing under ${tabs.find((x) => x.key === tab)?.label} yet.`}
+                    {query ? `No ${def.noun} match "${query}".` : emptyCopy(def, tab).title}
                   </span>
                   {query && (
                     <button type="button" onClick={() => setQuery('')}>
@@ -365,9 +565,64 @@ export function CollectionTableView({
                 </div>
               )}
             </div>
+
+            {bulk && picked.size > 0 && (
+              <div
+                className="ct-bar-float"
+                role="region"
+                aria-label={`Actions for the selected ${def.noun}`}
+              >
+                <output aria-live="polite" id={groupId}>
+                  {selectedText(picked.size)}
+                </output>
+                {choices.publish > 0 && (
+                  <button
+                    type="button"
+                    className="ct-bar-go"
+                    disabled={busy !== null}
+                    onClick={() => void runPublish()}
+                  >
+                    {busy === 'publish'
+                      ? 'Publishing...'
+                      : choices.publish === picked.size
+                        ? 'Publish'
+                        : `Publish ${choices.publish}`}
+                  </button>
+                )}
+                {choices.trash > 0 && (
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() =>
+                      needsTrashConfirm(choices.trash) ? setAsking(true) : void runTrash()
+                    }
+                  >
+                    {busy === 'trash' ? 'Moving...' : 'Move to Trash'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="ct-bar-x"
+                  disabled={busy !== null}
+                  aria-label="Clear the selection"
+                  title="Clear (Esc)"
+                  onClick={clearPicked}
+                >
+                  <CloseIcon aria-hidden />
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
+      {asking && (
+        <TrashConfirm
+          text={trashConfirmText(choices.trash, def.noun)}
+          yes={`Yes, move ${choices.trash} to Trash`}
+          onYes={() => void runTrash()}
+          onNo={() => setAsking(false)}
+        />
+      )}
     </KitScope>
   );
 }
