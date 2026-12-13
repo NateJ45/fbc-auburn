@@ -1,9 +1,9 @@
 // Safe to edit by hand
 // =============================================================================
-// "Getting the website ready": the launch list behind Studio Home's card
+// "Getting ready to launch": the launch list in Studio Home's "Your website" card
 // =============================================================================
 // Pure functions, no Sanity and no React, so the rules are unit tested
-// (studio-launch.test.ts). The card (src/sanity/home/LaunchCard.tsx) runs one
+// (studio-launch.test.ts). Home's "Your website" card (src/sanity/home/AuburnHome.tsx) runs one
 // GROQ read (LAUNCH_QUERY), hands the published documents here, and draws what
 // comes back.
 //
