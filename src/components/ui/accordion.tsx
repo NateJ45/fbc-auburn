@@ -30,10 +30,18 @@ function AccordionItem({
 function AccordionTrigger({
   className,
   children,
+  headerId,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+}: React.ComponentProps<typeof AccordionPrimitive.Trigger> & {
+  /** An id for the heading around the trigger, so a link can land on the question. */
+  headerId?: string;
+}) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header
+      className="flex"
+      id={headerId}
+      {...(headerId ? { 'data-heading-link': '' } : {})}
+    >
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         // Note: removed `text-sm font-medium` from the shadcn-generated base

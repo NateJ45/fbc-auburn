@@ -288,6 +288,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     From 64rem a small plus or minus in each corner opens one panel at a time; on a phone they stack.
     On a Sunday morning the order's current line is lit with a "Now" tag.
     The rest of the inner pages follow in groups (the README's "What carries over" table).
+- **Section nav (2026-12-13):** a long inner page (three or more sections) carries its sections
+  twice over: from 1024px the slim rail in the left gutter (ticks that open into a card on hover or
+  focus, the current one longer and brick red); under 1024px a sticky row of pill chips under the
+  header, frosted ground, no line or shadow, the current chip filled ink. Never on Home, Prayer,
+  Contact, Give, the bulletin or Ministries (which has its own chips). Section headings carry a small
+  link icon (on hover on desktop, faint and always there on touch) that copies the section's address
+  and says "Link copied"; a linked heading glows gold for a moment when you land on it.
 - **Big times:** the Sunday times close every page; Ministries shows Wednesday night the same way.
 - **Gable tops** on standalone photos.
 

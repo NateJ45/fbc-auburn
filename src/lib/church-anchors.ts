@@ -2,12 +2,15 @@
 // Auburn's named anchors for page sections (site audit, 2026-10-25). A section whose block key is
 // listed here gets that name as its heading's id, so a link can land on it: Home's "The good news"
 // and Next steps link to /what-we-believe/#the-gospel, Home's Worship step to /plan-your-visit/#kids.
-// Any other section keeps its numbered id (`page-3`), as before.
+// Every other headed section is named from its heading since 2026-12-13 (copy-link headings:
+// sectionIds() in page-index.ts runs the starter's sectionAnchors() with this list as overrides);
+// a section with no heading keeps its numbered id (`page-3`).
 //
 // This lived in src/lib/section-anchors.ts until 2026-10-27. That path is now the starter's
-// PORTABLE copy (PORTS.md card 158: every headed section named from its heading). Auburn does not
-// use it: naming every heading would change ids that links, the flow layer and the board styles
-// rely on. Auburn keeps its key-pinned list here instead.
+// PORTABLE copy (PORTS.md card 158: every headed section named from its heading). Auburn held off
+// until 2026-12-13, when the copy-link headings needed readable ids everywhere; nothing in the
+// styles or the flow layer keyed on the numbered ids (checked by grep). These pinned names still
+// win, so the links to #the-gospel, #kids and the rest are unchanged.
 //
 // The keys are the ones scripts/content/audit-pages.mjs (and earlier content scripts) gave the
 // blocks. They are stable: the Studio never changes a block's key, only a new block gets a new one.

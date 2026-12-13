@@ -67,14 +67,14 @@ import BuilderBlock from '@/components/builder-blocks/BuilderBlock.astro';
 import { isBuilderBlock } from '@/lib/builderBlocks.types';
 import { withoutEmptyStories } from '@/lib/member-stories';
 import { LOOKS_BY_TYPE } from '@/lib/section-looks';
-import { anchorFor } from '@/lib/church-anchors';
+import { SECTION_ANCHORS } from '@/lib/church-anchors';
 import { getSiteSettings } from '@/lib/queries';
 import { resolveSiteSettings } from '@/lib/siteSettings';
 import { ctaHref, type CtaTarget } from '@/lib/church-cta-href';
 import { repeatsHeaderCta } from '@/lib/cta-budget';
 import type { CadenceSurface } from '@/lib/surfaces';
 import OnThisPage from '@/components/OnThisPage.astro';
-import { pageIndex, showsIndex } from '@/lib/page-index';
+import { isPageHead, pageIndex, sectionIds, showsIndex } from '@/lib/page-index';
 
 interface Props {
   sections?: unknown[];
@@ -167,16 +167,16 @@ if (editDoc && expanded.some(isHidden)) {
     }
   });
 }
-const rows = classified.map((row) => ({
-  ...row,
-  headingId: anchorFor((row.block as { _key?: string })._key, row.headingId),
-}));
+// Readable heading ids (copy-link headings, 2026-12-13): every headed section is named from its
+// heading ("Our history" is #our-history); Auburn's pinned names (church-anchors.ts) still win.
+const namedIds = sectionIds(classified, SECTION_ANCHORS);
+const rows = classified.map((row, n) => ({ ...row, headingId: namedIds[n] ?? row.headingId }));
 
 // "On this page" (2026-11-21): the page's H2s, worked out from the rows (rule 13). It sits right
 // after the opening banner, or before everything when the page does not open with one.
 const indexEntries = wantsIndex ? pageIndex(rows) : [];
 const withIndex = showsIndex(indexEntries);
-const indexAfter = rows[0]?.block._type === 'heroSection' ? 0 : -1;
+const indexAfter = isPageHead(rows[0]?.block._type, 0) ? 0 : -1;
 
 // FBC Auburn, board E on the inner pages (2026-10-17). Every section after the hero opens with a
 // rule of three stepping stones and a hairline (BoardRule), which replaced the gold-stone divider

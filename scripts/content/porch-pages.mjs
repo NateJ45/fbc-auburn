@@ -267,7 +267,6 @@ function letterFrom(hero, people, pastor) {
     heading: hero?.headline ?? 'Leadership',
     person: jacob,
     letter: paras.join('\n\n'),
-    signOff: 'Grateful to serve with you,',
     postscript: 'I also post short videos on',
     psLinkLabel: 'TikTok',
     psLinkHref: 'https://www.tiktok.com/@auburn.pastor',

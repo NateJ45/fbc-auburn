@@ -2,14 +2,22 @@
 // Safe to edit by hand
 // "On this page" (2026-11-21, the inner-page rhythm pass): an index of a long page's H2s, worked
 // out at build time by src/lib/page-index.ts (rule 13). SectionRenderer draws it on pages that ask
-// for it (`pageIndex`) once there are five or more H2s.
+// for it (`pageIndex`: About and every Custom page outside INDEX_SKIP) once
+// there are three or more H2s (five until the sticky section nav, 2026-12-13).
 //
 //   From 1024px: a slim rail fixed in the left gutter, one short line per heading; the line of the
 //   section you are reading is longer and auburn. Hover it, or Tab into it, and it opens into a
 //   white card with the headings written out. The words are always in the links (clipped, never
 //   removed), so a screen reader hears the full list and keyboard focus works the same.
-//   Phones and tablets: a small "On this page" disclosure under the page head (a real
-//   <details>), closed by default; a tap on a link closes it.
+//   The rail stays the wide-screen answer (sticky section nav, 2026-12-13): it costs no reading
+//   height, the header keeps its own row of links, and it is always on screen beside the text.
+//   Phones and tablets (under 1024px): a sticky row of section chips pinned under the header, in
+//   place of the old closed disclosure. It follows the header (up to the top when the header hides
+//   on a scroll down, back under it when it returns), scrolls sideways with its right edge faded,
+//   marks the chip of the section in view (filled navy) and slides that chip into view. Chips are
+//   44px tall and carry the short label page-index.ts works out (`chipLabel()`). It hides while
+//   the phone menu is open. html's scroll-padding-top grows by the row's height on pages with it,
+//   so an anchor lands below the header and the row.
 //
 // The rail sits inside <main>, whose view-transition name makes it a layer of its own, so at the
 // foot of the page the footer slides over it rather than the rail floating on the footer.
@@ -41,87 +49,114 @@ const { entries } = Astro.props;
         ))}
       </ol>
     </nav>
-    <div class="otp-m-wrap" data-otp data-flow="off">
-      <details class="otp-m">
-        <summary class="otp-m__summary">On this page</summary>
-        <nav aria-label="On this page">
-          <ol class="otp-m__list" role="list">
-            {entries.map((e) => (
-              <li>
-                <a class="otp-m__link" href={`#${e.id}`} data-otp-link={e.id}>
-                  {e.text}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </details>
-    </div>
+    <nav class="otp-bar" aria-label="On this page" data-otp data-otp-bar data-flow="off">
+      <ol class="otp-bar__list" role="list">
+        {entries.map((e) => (
+          <li>
+            <a
+              class="otp-bar__chip"
+              href={`#${e.id}`}
+              data-otp-link={e.id}
+              title={e.short !== e.text ? e.text : undefined}
+            >
+              {e.short}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   </>
 )}
 
 <style>
-  /* ---- Phones and tablets: the disclosure -------------------------------------------------- */
-  .otp-m-wrap {
-    max-width: var(--container-content);
-    margin-inline: auto;
-    padding: 8px var(--board-gutter, 20px) 0;
+  /* ---- Phones and tablets: the sticky chip row ------------------------------------------- */
+  /* Pinned under the sticky header and following it: the base layout hides the header on a scroll
+     down (data-state="hidden", 300ms), so the row rides up to the top with it and comes back down
+     when the header does. --otp-header is the header's own height, measured by the script. The
+     same frosted ground as the Find your place chips (FindYourPlace.astro), so the two read as one
+     family; no hard line and no shadow under it (the flow rule, and the site's flat surfaces). */
+  .otp-bar {
+    position: sticky;
+    z-index: 40;
+    top: var(--otp-header, 73px);
+    display: block;
+    margin: 0;
+    padding: 8px var(--board-gutter, 20px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: top 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .otp-m {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card, 20px);
-    background: var(--card);
-  }
-  .otp-m__summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    padding: 0 18px;
-    font-weight: 600;
-    color: var(--heading-solid);
-    cursor: pointer;
-    list-style: none;
-  }
-  .otp-m__summary::-webkit-details-marker {
+  .otp-bar::-webkit-scrollbar {
     display: none;
   }
-  .otp-m__summary::after {
-    content: '';
-    width: 9px;
-    height: 9px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: translateY(-2px) rotate(45deg);
-    transition: transform 200ms ease;
+  :global(body:has(.site-header[data-state='hidden'])) .otp-bar {
+    top: 0;
   }
-  .otp-m[open] > .otp-m__summary::after {
-    transform: translateY(2px) rotate(-135deg);
+  /* Out of the way while the phone menu is open (its panels float over the page). */
+  :global(html:has(dialog[data-menu][open])) .otp-bar {
+    visibility: hidden;
   }
-  .otp-m__summary:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-    border-radius: var(--radius-card, 20px);
-  }
-  .otp-m__list {
-    margin: 0;
-    padding: 0 18px 14px;
+  .otp-bar__list {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    margin: 0 auto;
+    padding: 0;
     list-style: none;
   }
-  .otp-m__link {
-    display: block;
-    padding: 10px 0;
-    border-top: 1px solid var(--border);
-    color: var(--link);
-    text-decoration: none;
-  }
-  .otp-m__link[aria-current='location'] {
+  .otp-bar__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid color-mix(in srgb, var(--heading-solid) 22%, transparent);
+    border-radius: var(--radius-pill, 999px);
+    background: var(--background);
+    font-size: 0.9375rem;
     font-weight: 600;
+    line-height: 1.2;
     color: var(--heading-solid);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
   }
-  .otp-m__link:focus-visible {
+  .otp-bar__chip:hover {
+    border-color: var(--heading-solid);
+  }
+  .otp-bar__chip[aria-current='location'] {
+    background: var(--heading-solid);
+    border-color: var(--heading-solid);
+    color: #fff;
+  }
+  .otp-bar__chip:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Phones: the row runs past the screen's edge with nothing to say so, so its right edge fades
+     and the row scrolls far enough that the last chip clears the fade. */
+  @media (max-width: 47.99rem) {
+    .otp-bar {
+      padding-right: 3rem;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+    .otp-bar__list {
+      margin: 0;
+    }
+  }
+  /* Anchors land below the header (html's own scroll-padding-top, auburn.css) plus this row,
+     about 60px: 73px or 77px of header, 60px of row, 12px of air. */
+  @media (max-width: 63.99rem) {
+    :global(html:has(.otp-bar)) {
+      scroll-padding-top: 9.5rem;
+    }
   }
 
   /* ---- From 1024px: the rail ---------------------------------------------------------------- */
@@ -129,7 +164,7 @@ const { entries } = Astro.props;
     display: none;
   }
   @media (width >= 64rem) {
-    .otp-m-wrap {
+    .otp-bar {
       display: none;
     }
     .otp {
@@ -255,7 +290,8 @@ const { entries } = Astro.props;
     .otp,
     .otp__tick,
     .otp__text,
-    .otp-m__summary::after {
+    .otp-bar,
+    .otp-bar__chip {
       transition: none;
     }
   }
@@ -264,8 +300,8 @@ const { entries } = Astro.props;
   @media print {
     .otp,
     .otp *,
-    .otp-m-wrap,
-    .otp-m-wrap * {
+    .otp-bar,
+    .otp-bar * {
       display: none;
     }
   }
@@ -277,6 +313,7 @@ const { entries } = Astro.props;
   let observer: IntersectionObserver | null = null;
   let footerObserver: IntersectionObserver | null = null;
   let onScroll: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
 
   function stop() {
     observer?.disconnect();
@@ -285,6 +322,8 @@ const { entries } = Astro.props;
     footerObserver = null;
     if (onScroll) window.removeEventListener('scroll', onScroll);
     onScroll = null;
+    if (onResize) window.removeEventListener('resize', onResize);
+    onResize = null;
   }
 
   function init() {
@@ -306,6 +345,27 @@ const { entries } = Astro.props;
     }
     const targets = [...ids].map((id) => document.getElementById(id) as HTMLElement);
     const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-otp-link]')];
+    const bar = document.querySelector<HTMLElement>('[data-otp-bar]');
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // The chip row sits under the header: its height (not its moved position) places the row.
+    const measure = () => {
+      if (bar && header) bar.style.setProperty('--otp-header', `${header.offsetHeight}px`);
+    };
+    measure();
+    onResize = measure;
+    window.addEventListener('resize', onResize, { passive: true });
+
+    // Slide the current chip into the row's view, without moving the page (rule 5: the page's
+    // scroll stays the browser's own; this only scrolls the row sideways).
+    const showChip = (id: string) => {
+      if (!bar || bar.scrollWidth <= bar.clientWidth) return;
+      const chip = bar.querySelector<HTMLElement>(`[data-otp-link="${CSS.escape(id)}"]`);
+      if (!chip) return;
+      const left = chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2;
+      bar.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
 
     // The current heading: the last one whose top has passed 30% of the way down the screen.
     let current = '';
@@ -318,6 +378,7 @@ const { entries } = Astro.props;
       }
       if (id === current) return;
       current = id;
+      showChip(id);
       for (const a of links) {
         if (a.dataset.otpLink === id) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
@@ -348,11 +409,6 @@ const { entries } = Astro.props;
         for (const l of lists) l.toggleAttribute('data-otp-away', entry.isIntersecting);
       });
       footerObserver.observe(footer);
-    }
-
-    // A tap in the phone list closes it, so the section is not hidden under the open list.
-    for (const a of document.querySelectorAll<HTMLAnchorElement>('.otp-m__link')) {
-      a.addEventListener('click', () => a.closest('details')?.removeAttribute('open'));
     }
   }
 
