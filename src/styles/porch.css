@@ -1895,15 +1895,32 @@
     align-items: start;
   }
 }
+/* Phones and tablets: a compact avatar row (picture beside name and role), so the page's h1 is on
+   the first screen. From 64rem the portrait is the tall card beside the letter. */
 .ll-portrait {
   margin: 0;
   display: grid;
-  gap: 14px;
-  max-width: 22rem;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.ll-portrait .ll-portrait__frame {
+  aspect-ratio: 1;
+}
+.ll-portrait .ll-initials {
+  font-size: 2rem;
 }
 @media (min-width: 64rem) {
   .ll-portrait {
-    max-width: none;
+    grid-template-columns: none;
+    align-items: start;
+    gap: 14px;
+  }
+  .ll-portrait .ll-portrait__frame {
+    aspect-ratio: 4 / 5;
+  }
+  .ll-portrait .ll-initials {
+    font-size: clamp(4rem, 3rem + 5vw, 7rem);
   }
 }
 .ll-portrait__frame {
