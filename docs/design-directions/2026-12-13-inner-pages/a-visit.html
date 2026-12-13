@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A. Letters from the porch: Plan your visit</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  /* Device: a Sunday morning told down a spine of bricks, times on one side, pictures on the other. */
+  .hero { display: grid; grid-template-columns: 6fr 5fr; gap: 40px; align-items: end; padding: clamp(36px, 6vw, 88px) 0 32px; }
+  .hero h1 { font-size: clamp(2.6rem, 1.3rem + 4.4vw, 5rem); margin: 18px 0; max-width: 12ch; }
+  .hero p { font-size: 1.15rem; color: var(--muted); max-width: 42ch; }
+  .hero .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .hero img { mix-blend-mode: multiply; width: 100%; }
+  .glance { display: flex; flex-wrap: wrap; gap: 0; background: #fff; border-radius: 20px; padding: 4px 24px; box-shadow: 0 20px 40px -30px rgba(43,19,11,.35); }
+  .glance div { flex: 1 1 200px; padding: 18px 0; display: grid; gap: 2px; }
+  .glance div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+  .glance b { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; }
+  .glance span { color: var(--muted); font-size: 0.92rem; }
+
+  .morning { padding: clamp(56px, 7vw, 104px) 0; }
+  .morning h2 { font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.8rem); text-align: center; }
+  .morning .lede { text-align: center; color: var(--muted); margin: 10px auto 48px; max-width: 46ch; }
+  .spine { position: relative; display: grid; gap: clamp(32px, 5vw, 64px); }
+  /* The spine itself: a column of bricks running down the centre. */
+  .spine::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 14px; transform: translateX(-50%); background: repeating-linear-gradient(var(--auburn) 0 22px, var(--ground) 22px 26px); opacity: 0.85; border-radius: 2px; }
+  .stop { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 96px); align-items: center; position: relative; }
+  .stop::before { content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; transform: translate(-50%, -50%); background: var(--ground); border: 5px solid var(--brown); border-radius: 50%; }
+  .stop .txt { text-align: right; }
+  .stop:nth-child(even) .txt { order: 2; text-align: left; }
+  .time { font-family: var(--serif); font-size: clamp(2.4rem, 1.6rem + 2.4vw, 3.6rem); color: var(--auburn); line-height: 1; }
+  .stop h3 { font-size: 1.55rem; margin: 10px 0 8px; }
+  .stop p { color: var(--muted); margin: 0; }
+  .stop:nth-child(odd) .txt p { margin-left: auto; max-width: 38ch; }
+  .stop:nth-child(even) .txt p { max-width: 38ch; }
+  .pic { border-radius: 4px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--ground-soft); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .pic.sketch { background: transparent; }
+  .pic.sketch img { object-fit: contain; mix-blend-mode: multiply; }
+
+  .coming { background: var(--brown); color: var(--ground); padding: clamp(36px, 5vw, 72px) clamp(20px, 4vw, 56px); width: var(--wrap); margin: 0 auto; border-radius: clamp(20px, 3vw, 28px); }
+  .coming .inner { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; }
+  .coming h2 { font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.8rem); color: #fff; }
+  .coming p { color: var(--brown-light); margin: 10px 0 0; max-width: 50ch; }
+
+  /* From B: the Sunday clock. Stops dim until they reach the middle of the screen; a dial follows you. */
+  .js .stop { opacity: 0.4; transition: opacity 0.45s; }
+  .js .stop.lit { opacity: 1; }
+  .stop.lit::before { background: var(--auburn); border-color: var(--auburn); box-shadow: 0 0 0 6px rgba(142, 53, 25, 0.15); }
+  .dial { position: fixed; right: 24px; bottom: 24px; z-index: 5; display: flex; align-items: center; gap: 12px; background: var(--brown); color: #fff; border-radius: 999px; padding: 8px 20px 8px 8px; box-shadow: 0 18px 40px -18px rgba(43, 19, 11, 0.6); opacity: 0; transform: translateY(12px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
+  .dial.show { opacity: 1; transform: none; }
+  .dial svg { width: 52px; height: 52px; }
+  .dial .hand { transform-origin: 50px 50px; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .dial b { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; display: block; line-height: 1; }
+  .dial span { font-size: 0.85rem; color: var(--brown-light); }
+  @media (prefers-reduced-motion: reduce) { .js .stop, .dial, .dial .hand { transition: none; } }
+  @media (max-width: 860px) { .dial { right: 50%; transform: translate(50%, 12px); bottom: 16px; } .dial.show { transform: translate(50%, 0); } }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero img { max-width: 420px; }
+    .glance div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+    .spine::before { left: 7px; transform: none; width: 10px; }
+    .stop { grid-template-columns: 1fr; gap: 16px; padding-left: 40px; }
+    .stop::before { left: 12px; top: 22px; width: 22px; height: 22px; border-width: 4px; }
+    .stop .txt, .stop:nth-child(even) .txt { text-align: left; order: 0; }
+    .stop:nth-child(odd) .txt p { margin-left: 0; }
+    .coming .inner { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-label">Direction A, Letters from the porch: Plan your visit <a href="index.html">All mockups</a></div>
+<header class="top"><div class="wrap"><a class="logo" href="#"><img src="../../../src/assets/logo-light.svg" alt="First Baptist Church of Auburn" /></a><nav><a href="#">New here</a><a href="#">Get involved</a><a href="#">This week</a><a href="#">Reach us</a></nav><a class="btn btn-red" href="#">Plan your visit</a></div></header>
+
+<main>
+  <svg class="trail" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M88 0 C 70 120, 12 180, 18 330 S 92 520, 80 660 S 10 820, 46 1000" /></svg>
+  <section class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow"><span class="bricks"></span>Your first Sunday</span>
+        <h1>Your first Sunday, start to finish.</h1>
+        <p>Whether you have followed Christ for years or are just looking for a church home, here is the whole morning, so nothing is a surprise.</p>
+        <div class="acts"><a class="btn btn-red" href="#coming">Tell us you're coming</a><a class="btn btn-line" href="#">Get directions</a></div>
+      </div>
+      <img src="../../../src/assets/brand/building-sketch-lines.webp" alt="A drawing of the church building" />
+    </div>
+    <div class="glance">
+      <div><b>9:45 am</b><span>Life Groups, Sunday School for all ages</span></div>
+      <div><b>11:00 am</b><span>Worship, about an hour</span></div>
+      <div><b>Wear anything</b><span>Come as you are</span></div>
+    </div>
+  </section>
+
+  <section class="morning"><div class="wrap">
+    <h2>A Sunday morning at Auburn</h2>
+    <p class="lede">Walk through it before you come. Wear whatever you like, come as you are.</p>
+    <div class="spine">
+      <div class="stop"><div class="txt"><span class="time">9:35</span><h3>Park in the lot</h3><p>Turn in from Hamilton-Scipio Road and park in the lot in front of the church.</p></div><div class="pic sketch"><img src="../../../src/assets/brand/building-sketch-shade.webp" alt="" /></div></div>
+      <div class="stop"><div class="txt"><span class="time">9:40</span><h3>Someone meets you at the door</h3><p>A greeter will say hello, show you where things are and answer any question. Come early, or right on time.</p></div><div class="pic"><img src="../../../public/shot-examples/front-door-800.webp" alt="" /></div></div>
+      <div class="stop"><div class="txt"><span class="time">9:45</span><h3>Life Groups, if you would like</h3><p>Sunday School for every age. It is optional; come for worship only if you prefer.</p></div><div class="pic"><img src="../../../public/shot-examples/bible-study-800.webp" alt="" /></div></div>
+      <div class="stop"><div class="txt"><span class="time">11:00</span><h3>Worship</h3><p>Singing, prayer and a sermon from the Bible, about an hour.</p></div><div class="pic"><img src="../../../public/shot-examples/after-service-800.webp" alt="" /></div></div>
+    </div>
+    <p class="stand-in" style="text-align:center;margin-top:28px">Photos are stand-ins until the church's own photo Sunday.</p>
+  </div></section>
+
+  <section class="coming" id="coming"><div class="inner">
+    <div><h2>Tell us you're coming</h2><p>Not required. If you let us know, someone will look out for you at the door.</p></div>
+    <a class="btn btn-red" href="#">Tell us you're coming</a>
+  </div></section>
+</main>
+<div class="dial" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#e3bfa6" stroke-width="5" /><line class="hand" id="hr" x1="50" y1="50" x2="50" y2="28" stroke="#fff" stroke-width="7" stroke-linecap="round" /><line class="hand" id="mn" x1="50" y1="50" x2="50" y2="14" stroke="#b5503a" stroke-width="5" stroke-linecap="round" /><circle cx="50" cy="50" r="5" fill="#fff" /></svg><div><b id="dt">9:35</b><span id="dl">Park in the lot</span></div></div>
+<div class="foot-fade" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap"><strong>First Baptist Church of Auburn</strong>4241 Hamilton-Scipio Road, Hamilton, OH 45013</div></footer>
+<script>
+  // Light the stop nearest the middle of the screen and turn the dial to its time.
+  document.documentElement.classList.add('js');
+  const stops = [...document.querySelectorAll('.stop')], dial = document.querySelector('.dial');
+  const set = (st) => { stops.forEach((x) => x.classList.toggle('lit', x === st));
+    const t = st.querySelector('.time').textContent, [h, m] = t.split(':').map(Number);
+    document.getElementById('dt').textContent = t; document.getElementById('dl').textContent = st.querySelector('h3').textContent;
+    document.getElementById('mn').style.transform = 'rotate(' + (h * 60 + m) * 6 + 'deg)';
+    document.getElementById('hr').style.transform = 'rotate(' + ((h % 12) * 30 + m * 0.5) + 'deg)'; };
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set(e.target)), { rootMargin: '-45% 0px -45% 0px' });
+  stops.forEach((st) => io.observe(st));
+  new IntersectionObserver(([e]) => dial.classList.toggle('show', e.isIntersecting)).observe(document.querySelector('.spine'));
+</script>
+</body>
+</html>

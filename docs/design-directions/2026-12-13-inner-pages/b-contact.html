@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B. A guide that answers back: Contact</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  /* Device: "What do you need?" Four answers, and each one shows the single best way to reach the church. */
+  .ask { padding: clamp(36px, 5vw, 80px) 0 28px; }
+  .ask h1 { font-size: clamp(2.4rem, 1.3rem + 3.8vw, 4.4rem); margin: 16px 0 26px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font: 600 1.02rem var(--sans); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 20px; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+  .chip:hover { border-color: var(--brown-mid); }
+  .chip[aria-pressed='true'] { background: var(--brown); border-color: var(--brown); color: #fff; }
+  .chip .k { width: 18px; height: 10px; background: var(--auburn); border-radius: 2px; }
+  .chip[aria-pressed='true'] .k { background: var(--brown-light); }
+
+  .answer { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(20px, 3vw, 36px); padding-bottom: clamp(48px, 6vw, 88px); }
+  .panel { display: none; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: clamp(24px, 4vw, 48px); border-top: 10px solid var(--auburn); }
+  .panel.on { display: block; animation: up 0.3s ease both; }
+  @keyframes up { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .panel.on { animation: none; } }
+  .panel small { color: var(--auburn); font-weight: 600; }
+  .panel h2 { font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.6rem); margin: 8px 0 12px; }
+  .panel > p { color: var(--muted); max-width: 46ch; font-size: 1.08rem; }
+  .big { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .big .btn { min-height: 54px; font-size: 1.05rem; padding: 0 24px; }
+  .mini { display: grid; gap: 12px; margin-top: 18px; }
+  .mini input, .mini textarea { font: 1rem var(--sans); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 48px; width: 100%; }
+  .mini textarea { min-height: 120px; }
+  .mini .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .card { background: var(--brown); color: var(--brown-light); border-radius: clamp(20px, 3vw, 28px); padding: clamp(22px, 3vw, 32px); display: grid; gap: 18px; align-content: start; }
+  .card h3 { color: #fff; font-size: 1.35rem; }
+  .card dl { margin: 0; display: grid; gap: 14px; }
+  .card dt { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #c99f84; }
+  .card dd { margin: 2px 0 0; color: #fff; font-size: 1.05rem; }
+  .card dd a { text-decoration-color: var(--auburn); text-underline-offset: 4px; }
+  .who { display: flex; gap: 14px; align-items: center; border-top: 1px solid rgba(227, 191, 166, 0.25); padding-top: 18px; }
+  .who .face { width: 52px; height: 52px; border-radius: 50%; background: var(--brown-mid); display: grid; place-items: center; font-family: var(--serif); color: var(--brown-light); flex: none; }
+  .who p { margin: 0; font-size: 0.92rem; }
+
+  @media (max-width: 860px) {
+    .answer { grid-template-columns: 1fr; }
+    .mini .row { grid-template-columns: 1fr; }
+    .chip { flex: 1 1 100%; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-label">Direction B, A guide that answers back: Contact <a href="index.html">All mockups</a></div>
+<header class="top"><div class="wrap"><a class="logo" href="#"><img src="../../../src/assets/logo-light.svg" alt="First Baptist Church of Auburn" /></a><nav><a href="#">New here</a><a href="#">Get involved</a><a href="#">This week</a><a href="#">Reach us</a></nav><a class="btn btn-red" href="#">Plan your visit</a></div></header>
+
+<main class="wrap">
+  <svg class="trail" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M88 0 C 70 120, 12 180, 18 330 S 92 520, 80 660 S 10 820, 46 1000" /></svg>
+  <section class="ask">
+    <span class="eyebrow"><span class="bricks"></span>Reach us</span>
+    <h1>What do you need?</h1>
+    <div class="chips" role="group" aria-label="What do you need?">
+      <button class="chip" aria-pressed="true" data-p="visit"><span class="k"></span>I'm thinking of visiting</button>
+      <button class="chip" aria-pressed="false" data-p="question"><span class="k"></span>I have a question</button>
+      <button class="chip" aria-pressed="false" data-p="prayer"><span class="k"></span>I'd like prayer</button>
+      <button class="chip" aria-pressed="false" data-p="pastor"><span class="k"></span>I need the pastor</button>
+    </div>
+  </section>
+
+  <section class="answer" aria-live="polite">
+    <div>
+      <div class="panel on" id="visit">
+        <small>Best way: Plan your visit</small>
+        <h2>We would love to meet you.</h2>
+        <p>The visit page walks you through a Sunday morning. Tell us you are coming and someone will look out for you at the door.</p>
+        <div class="big"><a class="btn btn-red" href="#">Plan your visit</a><a class="btn btn-line" href="#">Get directions</a></div>
+      </div>
+      <div class="panel" id="question">
+        <small>Best way: write to us</small>
+        <h2>Ask away.</h2>
+        <p>A real person reads every message, usually within a day or two.</p>
+        <form class="mini" onsubmit="return false"><div class="row"><input placeholder="Your name" autocomplete="name" /><input placeholder="Email or phone" autocomplete="email" /></div><textarea placeholder="Your question"></textarea><div><button class="btn btn-red">Send message</button></div></form>
+      </div>
+      <div class="panel" id="prayer">
+        <small>Best way: a prayer request</small>
+        <h2>We will pray with you.</h2>
+        <p>Pastor Jacob reads every request. You can leave your name off, and you decide whether the church family hears about it.</p>
+        <div class="big"><a class="btn btn-red" href="#">Send a prayer request</a></div>
+      </div>
+      <div class="panel" id="pastor">
+        <small>Best way: text or call Jacob</small>
+        <h2>Reach Pastor Jacob directly.</h2>
+        <p>For the hospital, a death in the family or a hard day. You do not need to be a member.</p>
+        <div class="big"><a class="btn btn-red" href="#">Text (937) 620-8693</a><a class="btn btn-line" href="#">Call (937) 620-8693</a></div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <h3>Everything at once</h3>
+      <dl>
+        <div><dt>Church phone</dt><dd><a href="#">(513) 863-3500</a></dd></div>
+        <div><dt>Email</dt><dd><a href="#">jacob@firstauburn.org</a></dd></div>
+        <div><dt>Address</dt><dd>4241 Hamilton-Scipio Road<br />Hamilton, OH 45013</dd></div>
+        <div><dt>Sundays</dt><dd>9:45 Life Groups, 11:00 Worship</dd></div>
+      </dl>
+      <div class="who"><span class="face">JW</span><p>Every message comes to Pastor Jacob Wysong.</p></div>
+    </aside>
+  </section>
+</main>
+<div class="foot-fade" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap"><strong>First Baptist Church of Auburn</strong>4241 Hamilton-Scipio Road, Hamilton, OH 45013</div></footer>
+<script>
+  // Pick a need, show the matching panel.
+  document.querySelector('.chips').addEventListener('click', (e) => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === c.dataset.p));
+  });
+</script>
+</body>
+</html>

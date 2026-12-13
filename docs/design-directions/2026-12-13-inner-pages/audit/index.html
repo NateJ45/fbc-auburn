@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Inner pages audit, 2026-12-13</title>
+<style>
+  body { margin: 0; padding: 24px; background: #222; font: 14px system-ui; color: #eee; }
+  h1 { font-weight: 500; margin: 0 0 16px; }
+  .g { display: grid; gap: 14px; }
+  .desk { grid-template-columns: repeat(5, 1fr); }
+  .phone { grid-template-columns: repeat(15, 1fr); align-items: start; }
+  figure { margin: 0; }
+  figcaption { padding: 4px 0; }
+  .desk .f { height: 620px; overflow: hidden; background: #fff; }
+  img { width: 100%; display: block; }
+</style>
+<h1>Desktop, top of each page</h1>
+<div class="g desk" id="d"></div>
+<h1 style="margin-top: 28px">Phone, whole page</h1>
+<div class="g phone" id="p"></div>
+<script>
+  const P = ['home', 'about', 'plan-your-visit', 'what-we-believe', 'ministries', 'leadership', 'next-steps', 'events', 'watch', 'sermons', 'give', 'prayer', 'pastoral-care', 'contact', 'bulletin'];
+  for (const s of P) {
+    document.getElementById('d').insertAdjacentHTML('beforeend', '<figure><figcaption>' + s + '</figcaption><div class="f"><img src="' + s + '-desk.jpg"></div></figure>');
+    document.getElementById('p').insertAdjacentHTML('beforeend', '<figure><figcaption>' + s + '</figcaption><img src="' + s + '-phone.jpg"></figure>');
+  }
+</script>
