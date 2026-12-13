@@ -153,7 +153,8 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
   },
   careChooserSection: {
     name: 'Pastoral care: what has happened?',
-    useFor: 'A quiet card with the pastor’s number, then rows that say what to do when life happens.',
+    useFor:
+      'A quiet card with the pastor’s number, then rows that say what to do when life happens.',
     words: ['pastoral care', 'pastor', 'hospital', 'funeral', 'wedding', 'help', 'care', 'crisis'],
   },
   noticeboardSection: {

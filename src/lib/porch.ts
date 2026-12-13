@@ -455,6 +455,7 @@ export function litLine(minutes: (number | null)[], weekMinutes: number): number
   const last = Math.max(...timed.map((t) => t.m));
   if (weekMinutes < first || weekMinutes >= last + ORDER_TAIL_MINUTES) return -1;
   let lit = -1;
-  for (const t of timed) if (t.m <= weekMinutes && (lit < 0 || t.m >= (minutes[lit] ?? 0))) lit = t.i;
+  for (const t of timed)
+    if (t.m <= weekMinutes && (lit < 0 || t.m >= (minutes[lit] ?? 0))) lit = t.i;
   return lit;
 }
