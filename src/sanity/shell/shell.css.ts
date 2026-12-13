@@ -105,6 +105,39 @@ export const SHELL_CSS = `
 .ash-collapse__icon svg{width:20px;height:20px}
 .ash-collapse__label{flex:1 1 auto}
 .ash-collapse__keys{font:inherit;font-size:11.5px;color:var(--ash-muted);opacity:.8}
+.ash-shortcuts{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:32px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ash-muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-align:left}
+.ash-shortcuts:hover{background:var(--ash-hover);color:var(--ash-ink)}
+.ash-shortcuts:focus-visible{outline:2px solid var(--ash-ink);outline-offset:-2px}
+.ash-shortcuts__key{font:inherit;font-size:11.5px;min-width:20px;text-align:center;padding:0 5px;border-radius:5px;border:1px solid var(--ash-rule);opacity:.85}
+[data-collapsed] .ash-shortcuts{display:none}
+/* Keyboard shortcuts sheet (2026-12-12): a modal over everything, two columns on a wide screen, one on a phone. */
+.ashk{position:fixed;inset:0;z-index:2000000;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:color-mix(in srgb, ${theme['--color-accent']} 45%, transparent);font-family:${BODY};animation:ashp-fade .14s ease-out}
+.ashk__card{display:flex;flex-direction:column;width:min(720px,100%);max-height:min(620px,80vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
+.ashk__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 14px 22px;border-bottom:1px solid ${light['--border']}}
+.ashk__title{margin:0;font-family:${DISPLAY};font-size:22px;font-weight:400;line-height:1.15}
+.ashk__close{flex:none;font:inherit;font-size:13px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid ${light['--border']};background:${light['--muted']};color:${light['--foreground']};cursor:pointer}
+.ashk__close:hover{background:${light['--border']}}
+.ashk__close:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
+.ashk__cols{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;padding:8px 22px 16px;align-content:start}
+.ashk__gtitle{margin:0;padding:14px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${theme['--color-primary']}}
+.ashk__list{list-style:none;margin:0;padding:0}
+.ashk__row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;border-bottom:1px solid ${light['--border']}}
+.ashk__row:last-child{border-bottom:0}
+.ashk__what{display:grid;min-width:0}
+.ashk__label{font-size:15.5px}
+.ashk__hint{font-size:12.5px;color:${light['--muted-foreground']}}
+.ashk__keys{flex:none;display:inline-flex;gap:4px}
+.ashk kbd{font:inherit;font-size:12.5px;min-width:26px;text-align:center;padding:3px 8px;border-radius:6px;border:1px solid ${light['--border']};border-bottom-width:2px;background:${light['--muted']};color:${light['--foreground']}}
+.ashk__foot{padding:9px 22px;border-top:1px solid ${light['--border']};font-size:12.5px;color:${light['--muted-foreground']}}
+.ashk__foot kbd{font-size:11.5px;min-width:0;padding:1px 6px;border-bottom-width:1px}
+@media (max-width:899px){
+  .ash-shortcuts{display:none}
+  .ashk{padding:0}
+  .ashk__card{width:100%;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none}
+  .ashk__cols{grid-template-columns:minmax(0,1fr)}
+  .ashk__foot{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ashk,.ashk__card{animation:none}}
 [data-collapsed] .ash-rail{width:76px}
 [data-collapsed] .ash-brand{justify-content:center;padding:18px 0 16px}
 [data-collapsed] .ash-brand__words{display:none}
