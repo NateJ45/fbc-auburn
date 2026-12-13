@@ -70,9 +70,8 @@ const total = bricks[bricks.length - 1].delay;
   function initMarkLay() {
     const marks = document.querySelectorAll<SVGSVGElement>('.mark-lay:not(.is-laying)');
     if (!marks.length || !document.documentElement.classList.contains('motion')) return;
-    // The brick laying is for Home and the 404 only (audit 2026-10-25): elsewhere (About) the
-    // finished mark shows at once.
-    if (!document.querySelector('#main [data-flow-full]')) {
+    // Laid on every page since 2026-12-13; a data-flow-calm page shows the finished mark at once.
+    if (document.querySelector('#main [data-flow-calm]')) {
       return;
     }
     const finish = (svg: SVGSVGElement) => svg.classList.add('is-laid');

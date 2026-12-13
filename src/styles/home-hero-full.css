@@ -230,15 +230,30 @@ html[data-hero-under]
   }
 }
 
-/* The video's Pause button sits below the see-through bar, not under it. From 961px the card
-   takes the right-hand side, so the button moves to the left, above the words. */
+/* The video's Pause button (2026-12-13, Nathan: the wide pill under the logo sat awkwardly): a
+   small round icon button, its words kept for screen readers. Phones: top right, just below the
+   see-through bar. From 961px: the hero's bottom-right corner, under the card and in line with its
+   right edge, where a video's controls usually sit. */
 html[data-hero-under] .hb-hero--full .hb-video-toggle {
   top: calc(var(--hdr-h, 0px) + 12px);
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-color: rgb(255 255 255 / 0.4);
+}
+html[data-hero-under] .hb-hero--full .hb-video-toggle__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 @media (min-width: 961px) {
   html[data-hero-under] .hb-hero--full .hb-video-toggle {
-    right: auto;
-    left: max(var(--hb-gutter), calc((100% - var(--container-content)) / 2 + var(--hb-gutter)));
+    top: auto;
+    bottom: 16px;
+    right: max(var(--hb-gutter), calc((100% - var(--container-content)) / 2 + var(--hb-gutter)));
   }
 
   /* A tighter card, so the whole week fits beside the welcome on a 1280 by 800 laptop. */
