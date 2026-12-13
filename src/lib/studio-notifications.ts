@@ -31,6 +31,12 @@ export interface Notification {
   at: string;
   /** The Studio tool to open. */
   tool: string;
+  /**
+   * For the Inbox: the kind it opens with (message, rsvp, task), so a click on
+   * "New message from Ruth" lands on Messages. Since 2026-12-13 the old Messages,
+   * RSVPs and Requests screens are the Inbox (src/sanity/inbox/).
+   */
+  inboxKind?: 'message' | 'rsvp' | 'task';
   /** True when `at` was taken from `firstSeen` (the caller should remember it). */
   inferred: boolean;
   /** Reads as a problem (a failed update, an overdue renewal). */
@@ -144,7 +150,8 @@ export function buildNotifications(input: NoteInputs): Notification[] {
       kind: 'message',
       title: `New message from ${clip(m.from || 'someone')}`,
       at: m.receivedAt,
-      tool: 'messages',
+      tool: 'inbox',
+      inboxKind: 'message',
       urgent: false,
     });
   }
@@ -157,7 +164,8 @@ export function buildNotifications(input: NoteInputs): Notification[] {
         ? `${clip(r.askedByName || 'Someone')} asked about ${clip(r.docTitle, 32)}`
         : `${clip(r.askedByName || 'Someone')} left a request`,
       at: r.createdAt,
-      tool: 'requests',
+      tool: 'inbox',
+      inboxKind: 'task',
       urgent: false,
     });
   }
@@ -168,7 +176,8 @@ export function buildNotifications(input: NoteInputs): Notification[] {
       kind: 'rsvp',
       title: `${plural(e.replies, 'RSVP', 'RSVPs')} for ${clip(e.name, 32)}`,
       at: null,
-      tool: 'rsvps',
+      tool: 'inbox',
+      inboxKind: 'rsvp',
       urgent: false,
     });
   }

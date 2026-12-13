@@ -91,7 +91,8 @@ describe('buildNotifications', () => {
     });
     assert.equal(notes.length, 1);
     assert.equal(notes[0].title, 'New message from Ruth Adams');
-    assert.equal(notes[0].tool, 'messages');
+    assert.equal(notes[0].tool, 'inbox');
+    assert.equal(notes[0].inboxKind, 'message');
   });
 
   it('turns requests and RSVP counts into rows, skipping events with no replies', () => {

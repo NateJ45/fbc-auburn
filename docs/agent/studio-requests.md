@@ -1,5 +1,7 @@
 # Requests (to-dos and "Ask to publish")
 
+> Since 2026-12-13 the Requests screen is a doorway: requests are listed, assigned and closed in the Inbox under "Team requests" (`docs/agent/studio-inbox.md`). Creating them ("Leave a to-do", "Ask to publish") is unchanged.
+
 Sanity's Comments, Tasks and approval features are paid. On the Free plan the Studio has its own small version, built here.
 Added 2026-12-12.
 

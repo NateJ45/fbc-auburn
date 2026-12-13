@@ -72,7 +72,9 @@ import { DoubleChevronLeftIcon } from '@sanity/icons/DoubleChevronLeft';
 import { DoubleChevronRightIcon } from '@sanity/icons/DoubleChevronRight';
 import { SunIcon } from '@sanity/icons/Sun';
 import { TaskIcon } from '@sanity/icons/Task';
-import { useOpenRequestCount } from '../requests/count';
+import { InboxIcon } from '@sanity/icons/Inbox';
+import { UserIcon } from '@sanity/icons/User';
+import { useInboxNewCount } from '../inbox/api';
 import { PlugIcon } from '@sanity/icons/Plug';
 import { UsersIcon } from '@sanity/icons/Users';
 import { useStudioLink } from '../kit/shared';
@@ -90,7 +92,6 @@ import {
   useContentCounts,
   useDocTitle,
   useDraftCount,
-  useNewMessages,
   useRecentDocs,
   type RecentDoc,
 } from './shellData';
@@ -119,8 +120,8 @@ export const SHELL_GROUPS: ShellGroup[] = [
     title: 'Edit the website',
     tools: ['sunday', 'quick-update', 'structure', 'calendar', 'presentation', 'media'],
   },
-  { title: 'Share with the church', tools: ['messages', 'rsvps'] },
-  { title: 'Keep it running', tools: ['requests', 'checkup', 'report', 'accounts', 'people'] },
+  { title: 'Share with the church', tools: ['inbox', 'contacts'] },
+  { title: 'Keep it running', tools: ['checkup', 'report', 'accounts', 'people'] },
 ];
 
 /** Pinned at the foot of the rail, under the groups. */
@@ -153,6 +154,8 @@ export const SHELL_ICONS: Record<string, ComponentType> = {
   structure: DocumentsIcon,
   presentation: EyeOpenIcon,
   media: ImagesIcon,
+  inbox: InboxIcon,
+  contacts: UserIcon,
   messages: EnvelopeIcon,
   rsvps: CalendarIcon,
   checkup: ActivityIcon,
@@ -173,6 +176,8 @@ export const SHELL_HINTS: Record<string, string> = {
   structure: 'Every page, sermon, post and list on the website',
   presentation: 'Edit while you look at the real page',
   media: 'Every photo and file you have uploaded',
+  inbox: 'Messages, prayer requests, RSVPs, forms and team requests in one place',
+  contacts: 'Everyone who has reached the church through the website, one card each',
   messages: 'What people sent through the website forms',
   rsvps: 'Who is coming to each event',
   checkup: 'Things on the website that need a look',
@@ -185,8 +190,10 @@ export const SHELL_HINTS: Record<string, string> = {
 /**
  * Tools the rail never lists. 'schedules' is Sanity's Scheduled Publishing screen, which
  * only says it is not enabled (the site schedules with its own field; sanity.config.ts).
+ * 'messages', 'rsvps' and 'requests' are doorways into the Inbox since 2026-12-13
+ * (src/sanity/inbox/index.tsx): they stay registered so old links land, but never listed.
  */
-export const SHELL_HIDDEN = new Set(['schedules']);
+export const SHELL_HIDDEN = new Set(['schedules', 'messages', 'rsvps', 'requests']);
 
 /**
  * The lockup's two lines, from brand.config.json (never typed here): the name before
@@ -391,22 +398,16 @@ function ToolList({
   const linkTo = useStudioLink();
   const where = useWhere();
   const drafts = useDraftCount();
-  const newMessages = useNewMessages(tools.some((t) => t.name === 'messages'));
-  const openRequests = useOpenRequestCount();
+  const newItems = useInboxNewCount(tools.some((t) => t.name === 'inbox'));
   const counts = useContentCounts(CONTENT_TYPES);
   const badges: Record<string, NonNullable<Parameters<typeof NavItem>[0]['badge']>> = {
     structure: {
       count: drafts,
       label: drafts === 1 ? 'change not published yet' : 'changes not published yet',
     },
-    requests: {
-      count: openRequests,
-      label: openRequests === 1 ? 'open request' : 'open requests',
-      tone: 'alert',
-    },
-    messages: {
-      count: newMessages,
-      label: newMessages === 1 ? 'new message' : 'new messages',
+    inbox: {
+      count: newItems,
+      label: newItems === 1 ? 'new item in the Inbox' : 'new items in the Inbox',
       tone: 'alert',
     },
   };

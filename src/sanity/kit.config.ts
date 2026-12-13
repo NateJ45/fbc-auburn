@@ -113,6 +113,10 @@ export const kitConfig: KitConfig = {
     'quick-update',
     'structure',
     'presentation',
+    // Everyone signed in sees the Inbox and Contacts, prayer requests included (Nathan, 2026-12-13).
+    'inbox',
+    'contacts',
+    // The old screens are doorways into the Inbox now (src/sanity/inbox/index.tsx); kept so links land.
     'messages',
     'requests',
     'rsvps',
@@ -125,6 +129,8 @@ export const kitConfig: KitConfig = {
     'quick-update',
     'structure',
     'presentation',
+    'inbox',
+    'contacts',
     'messages',
     'requests',
     'rsvps',
@@ -575,7 +581,7 @@ export const kitConfig: KitConfig = {
     {
       id: 'messages',
       title: 'Messages',
-      detail: 'What people sent through the website forms.',
+      detail: 'What people sent through the website forms, in the Inbox.',
       icon: EnvelopeIcon,
       meaning: 'message',
       job: { kind: 'link', target: { tool: 'messages' } },
@@ -583,7 +589,7 @@ export const kitConfig: KitConfig = {
     {
       id: 'rsvps',
       title: 'RSVPs',
-      detail: 'Who has said they are coming to an event.',
+      detail: 'Who has said they are coming to an event, in the Inbox.',
       icon: CalendarIcon,
       meaning: 'event',
       job: { kind: 'link', target: { tool: 'rsvps' } },
@@ -861,7 +867,7 @@ export const kitConfig: KitConfig = {
           'Can edit pages, sermons and notices and publish them. Sees the simple view of the Studio and cannot delete anything for good.',
       },
     },
-    lead: 'Invite a deacon, a secretary or a volunteer. Sanity, the company that runs this editor, emails them a link to join.',
+    lead: 'Invite a deacon, a secretary or a volunteer. Sanity, the company that runs this editor, emails them a link to join. Everyone you add to the Studio can see contacts and prayer requests.',
   },
 };
 

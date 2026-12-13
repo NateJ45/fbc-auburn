@@ -9,7 +9,8 @@
 // What it lists (the rules, sorting and unread logic are src/lib/studio-notifications.ts,
 // unit tested): the website's last update (going live, live, failed), new form messages,
 // open requests, RSVP counts, and church accounts that need attention or renew inside 30
-// days. A source is read only when this person has its tool.
+// days. A source is read only when this person has its tool. Message, request and RSVP rows open
+// the Inbox on the matching kind (2026-12-13; the old screens are doorways into it).
 //
 // Reads are quiet and gentle: once a minute (never faster), only while the tab is visible,
 // again when the tab comes back, and a few seconds after a Publish. A failed read keeps what
@@ -66,6 +67,7 @@ import {
 } from '../../lib/studio-notifications';
 import { DEPLOY_STATUS_PATH, PUBLISHED_EVENT, useStudioLink } from '../kit/shared';
 import { loadRequests, REQUESTS_CHANGED } from '../requests/api';
+import { openInboxWith } from '../inbox/api';
 import { RSVPS_API } from '../mail/rsvpData';
 import { EmptyState } from '../ui/EmptyState';
 import { FONT, HAIRLINE, INK, MOTION, RADIUS, space, SURFACE_CSS } from '../ui/surface';
@@ -370,6 +372,8 @@ export function NotificationBell() {
           href={link.href}
           onClick={(e: MouseEvent) => {
             saveSeen(markRead(seen, n.id));
+            // The Inbox opens on the matching kind (src/sanity/inbox/api.ts hand-off).
+            if (n.inboxKind) openInboxWith({ kind: n.inboxKind });
             link.onClick(e);
             close(false);
           }}

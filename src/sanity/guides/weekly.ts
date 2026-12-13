@@ -136,7 +136,7 @@ export const weeklyGuides: Guide[] = [
       { kind: 'h', text: 'Need to know who is coming?' },
       {
         kind: 'p',
-        text: 'For a meal, VBS or anything with a headcount, open the event under `Events`, go to its **Sign-up** tab and pick **A form on this site**. Replies show under `RSVPs` in the top bar.',
+        text: 'For a meal, VBS or anything with a headcount, open the event under `Events`, go to its **Sign-up** tab and pick **A form on this site**. Replies show in the `Inbox` (pick RSVPs), with a spreadsheet for each event.',
       },
       {
         kind: 'callout',
