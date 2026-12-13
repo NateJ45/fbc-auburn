@@ -164,6 +164,10 @@ ${DIALOG} [data-ui="DialogCard"]{
   width:min(960px,94vw) !important;max-width:100% !important;
   height:min(86vh,900px) !important;min-height:0 !important;max-height:100% !important;
 }
+/* Menus, pickers and tips opened from inside the editor are drawn by Sanity in the pane's own
+   layer (z 5500), which is under this dialog: the photo "Select" menu opened but could not be
+   seen. Lift them above the dialog while it is open. */
+body:has(${DIALOG}) :is([data-ui="MenuButton__popover"],[data-ui="Popover"],[data-ui="Autocomplete__popover"],[data-ui="Tooltip"]){z-index:30010 !important}
 /* Sanity centres a short card inside the dialog; stretch it so the content area is always the full height. */
 ${DIALOG} [data-ui="DialogCard"] > [data-ui="Card"]{flex:1 1 auto;width:100%;height:100%;min-height:0}
 ${DIALOG} [data-ui="DialogCard"] > [data-ui="Card"] > [data-ui="Flex"]{flex:1 1 auto;width:100%;height:100%;min-height:0}
