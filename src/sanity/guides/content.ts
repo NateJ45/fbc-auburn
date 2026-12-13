@@ -43,6 +43,7 @@ import { collectionGuides } from './collections.ts';
 import { peopleGuides } from './people.ts';
 import { EVERY_WEEK, WEEKLY_CATEGORY, weeklyGuides } from './weekly.ts';
 import { linkGuides } from './links.ts';
+import { studioNowGuides } from './studioNow.ts';
 
 import type { KitGuideBlock } from '../kit/guide/GuidePage';
 import { phoneGuides } from './phoneGuides.ts';
@@ -125,10 +126,10 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open the thing you want to change from the menu on the left.',
+          'Open the thing you want to change: a button on Home, a list under `Content`, or `Search or jump to` at the top.',
           'Edit the boxes. Your typing saves itself as a draft as you go.',
-          'When it looks right, click the `Publish` button at the bottom right.',
-          'Wait two or three minutes. The website rebuilds itself and your change appears.',
+          'When it looks right, press the solid `Publish` button in the bar at the top right. If it is grey, the reason is beside it, like "Nothing new to publish".',
+          'The bar says **Updating the website** for a few minutes, then **Live on the website**.',
         ],
       },
       { kind: 'shot', key: 'publish-button' },
@@ -136,20 +137,23 @@ const allGuides: Guide[] = [
         kind: 'callout',
         tone: 'primary',
         title: 'Give it a couple of minutes.',
-        text: 'The website does not change the instant you publish. It is built in advance for speed, so it has to rebuild in the background. Publish, go and do something else, then refresh the page you changed.',
+        text: 'The website does not change the instant you publish. It is built in advance for speed, so it has to rebuild in the background. Publish, go and do something else, then refresh the page you changed. **Your website** on Home says `Live` again when it has caught up.',
       },
       { kind: 'h', text: 'Where things are' },
       {
         kind: 'bullets',
         items: [
-          '`Home` (the top bar) shows what to do this week and whether your last change is on the website.',
-          '`Content` is where everything is edited. Its first item, `Our church at a glance`, shows the service times, address and contact details the website uses, with anything still to confirm marked.',
-          '`Live preview` shows the real pages with your changes in place.',
+          '`Home` shows what needs you this week, and whether your last change is on the website.',
+          '`Content` opens the lists: pages, sermons, events, news posts and the rest. `Our church at a glance` on its overview shows the service times, address and contact details the website uses.',
+          '`Live preview` shows the real pages with your changes in place, with an outline of each page’s sections.',
           '`Site Guide`, where you are now, has the step-by-step help. `Help for this page` brings the right part of it up beside whatever you are editing.',
         ],
       },
       { kind: 'shot', key: 'studio-tabs' },
-      { kind: 'seealso', items: ['Change the words on a page'] },
+      {
+        kind: 'seealso',
+        items: ['Finding your way around the Studio', 'Change the words on a page'],
+      },
     ],
   },
 
@@ -158,7 +162,7 @@ const allGuides: Guide[] = [
     category: 'Pages and words',
     title: 'Change the words on a page',
     icon: 'document',
-    lead: 'Every page is a stack of blocks. You edit the blocks.',
+    lead: 'Every page is a stack of sections. You edit the sections.',
     diy: 'self',
     body: [
       { kind: 'h', text: 'How a page is built' },
@@ -167,16 +171,20 @@ const allGuides: Guide[] = [
         text: 'A page is a stack of **sections**, one on top of the other. You edit what is inside a section. You do not have to think about colors or spacing: the design decides those from where the section sits on the page, which is why the site stays consistent no matter who edits it.',
       },
       { kind: 'shot', key: 'edit-page' },
-      { kind: 'h', text: 'Seeing it as you type' },
+      { kind: 'h', text: 'Open the page' },
       {
         kind: 'steps',
         items: [
-          'Click `Live preview` in the bar at the top of the Studio.',
-          'Pick the page on the left. The real page appears beside it.',
-          'Click any words on the page to jump to the box that holds them.',
-          'Type. The page updates as you go.',
-          'Publish when it reads right.',
+          'Open `Content`, then `Pages`, and click the page. The main pages (Home, About, Contact and the rest) are in the `Built-in pages` menu under the title.',
+          'Click a section’s row. A wide editor opens with the tabs `Words`, `Pictures`, `Look` and `More`.',
+          'Change the words, then close the editor with the cross at the top.',
+          'Press `Publish` in the bar at the top right.',
         ],
+      },
+      { kind: 'h', text: 'Seeing it as you type' },
+      {
+        kind: 'p',
+        text: 'Click `Live preview` in the menu, pick the page, and the real page appears beside the editor. Click any words on the page to jump to the box that holds them. The guide on editing while you look at the page has the details.',
       },
       { kind: 'shot', key: 'live-preview' },
       {
@@ -188,13 +196,17 @@ const allGuides: Guide[] = [
       { kind: 'h', text: 'Publishing it' },
       {
         kind: 'p',
-        text: 'The `Publish` button is at the bottom right of every page you edit. Press it when the words read right.',
+        text: 'The `Publish` button is in the bar at the top of every page you edit, next to its status. Press it when the words read right.',
       },
       { kind: 'shot', key: 'publish-button' },
       { kind: 'h', text: 'Changing Contact, Sermons, News and notes, Give or Privacy' },
       {
         kind: 'p',
-        text: 'Every main page is built from sections, like Home and About. Open the page, go to the `Page layout` tab, and drag a section to move it, remove one, or add a new one from the library. The contact form, the sermon list and the posts are sections too, so you can put a photo or a note above or below them.',
+        text: 'Every main page is built from sections, like Home and About. Open the page, go to the `Page layout` tab, and use `Move up` and `Move down` to rearrange, `Remove` in a row’s `...` menu to take one away, or `Add a section` to add one. The contact form, the sermon list and the posts are sections too, so you can put a photo or a note above or below them.',
+      },
+      {
+        kind: 'seealso',
+        items: ['Build and rearrange a page', 'Edit while you look at the page'],
       },
     ],
   },
@@ -210,12 +222,12 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Pages`, then `Custom pages (build your own)`, then the `+` button.',
+          'Press `New` at the top and choose `Page`. Or open `Content`, then `Pages`, and press `New page`.',
           'Pick a starting point. Each one starts with its group, like `Visitors: Plan a visit` or `Blank: Simple page`. The guide on page templates says what each group gives you.',
           'Give it a title. The **web address ending**, the part of the address after the slash, is made from it when you click `Generate`.',
-          'Replace the example text, and add or remove sections until it says what you want. Drag them to change the order.',
+          'Replace the example text, and add or remove sections until it says what you want. Use `Move up` and `Move down` to change the order.',
           'To put it in the menu, open the `Menu placement` tab and turn on `Show in the top menu`. It joins the end of the menu. `Show in the footer` adds it to the last row of footer links.',
-          'Publish.',
+          'Press `Publish`.',
         ],
       },
       {
@@ -230,7 +242,11 @@ const allGuides: Guide[] = [
       },
       {
         kind: 'seealso',
-        items: ['Start a page from a template', 'Rename a page without breaking links'],
+        items: [
+          'Start a page from a template',
+          'Build and rearrange a page',
+          'Rename a page without breaking links',
+        ],
       },
     ],
   },
@@ -250,7 +266,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Pages`, then `Custom pages (build your own)`, then the `+` button.',
+          'Press `New` at the top and choose `Page`, or open `Content`, then `Pages`, and press `New page`.',
           'Pick a template. The groups are below, and each has its own short guide.',
           'Give the page a title, then click `Generate` beside the web address ending.',
           'Read down the page and replace every line that starts **Example:** with your own words.',
@@ -285,7 +301,7 @@ const allGuides: Guide[] = [
         kind: 'callout',
         tone: 'primary',
         title: 'A template is only a starting point.',
-        text: 'Once the page is made it is yours. Add, remove and drag sections exactly as on any other page; the template never comes back and changes anything.',
+        text: 'Once the page is made it is yours. Add, move and remove sections exactly as on any other page; the template never comes back and changes anything.',
       },
       {
         kind: 'seealso',
@@ -316,7 +332,7 @@ const allGuides: Guide[] = [
       },
       {
         kind: 'p',
-        text: 'Get in touch has a form section. Make the form first under `Content`, then `Forms`, then pick it in the section.',
+        text: 'Get in touch has a form section. Make the form first under `Content`, then `Questions and notices`, then `Forms`, then pick it in the section.',
       },
       { kind: 'seealso', items: ['Start a page from a template', 'Make a new form'] },
     ],
@@ -364,7 +380,7 @@ const allGuides: Guide[] = [
         items: [
           '`Ministries: Ministry (any)` is the plain version, for a ministry without its own template.',
           '`Ministries: Mission trip` has a countdown. Pick the first day of the trip before you publish.',
-          '`Ministries: Serve` and `Ministries: Prayer` each end with a form. Make the form under `Content`, then `Forms`, and pick it in the section. For Prayer, choose `Prayer requests (kept private)` when you make the form.',
+          '`Ministries: Serve` and `Ministries: Prayer` each end with a form. Make the form under `Content`, then `Questions and notices`, then `Forms`, and pick it in the section. For Prayer, choose `Prayer requests (kept private)` when you make the form.',
         ],
       },
       {
@@ -426,7 +442,7 @@ const allGuides: Guide[] = [
           'Make the page from the template, like `Seasonal: Easter`.',
           'Open the countdown and pick the `First day` (and the `Last day` for something that runs all week, like VBS or revival).',
           'Replace the Example lines with this year’s times and details.',
-          'For VBS, make a sign-up form under `Content`, then `Forms`, and pick it in the form section.',
+          'For VBS, make a sign-up form under `Content`, then `Questions and notices`, then `Forms`, and pick it in the form section.',
           'Publish. Next year, change the dates and the details and publish again: the page is ready to reuse.',
         ],
       },
@@ -474,14 +490,14 @@ const allGuides: Guide[] = [
     body: [
       {
         kind: 'p',
-        text: 'Under `Pages`, then `Saved sections`, there is a ready-made set for the church year: Easter services, Christmas services, Homecoming Sunday, Revival week, Trunk-or-treat and fall festival, Thanksgiving meal, Building fund, Anniversary year, Snow Sunday closing notice, the Lottie Moon and Annie Armstrong mission offerings, and Memorial for a member.',
+        text: 'Under `Content`, then `Pages`, then `Saved sections` (a link under the title), there is a ready-made set for the church year: Easter services, Christmas services, Homecoming Sunday, Revival week, Trunk-or-treat and fall festival, Thanksgiving meal, Building fund, Anniversary year, Snow Sunday closing notice, the Lottie Moon and Annie Armstrong mission offerings, and Memorial for a member.',
       },
       {
         kind: 'steps',
         items: [
           'Open the page you want it on, like the home page.',
           'Click `Add a section` under its sections (or `Add a section here` between two of them), then choose `Saved sections` on the left.',
-          'Pick the one you want and click `Add a copy`. It goes at the bottom; drag it where you want it.',
+          'Pick the one you want and click `Add a copy`. It goes where you chose to add it; use `Move up` and `Move down` to adjust.',
           'Replace every Example line, pick any date the Studio asks for, then publish.',
           'When the season is over, remove the sections from the page. The saved section stays for next year.',
         ],
@@ -496,7 +512,7 @@ const allGuides: Guide[] = [
         kind: 'bullets',
         items: [
           '**Building fund** and the mission offerings have a progress bar. Type the goal and the amount raised so far, and update the amount each week.',
-          '**Snow Sunday closing notice** shows only between the dates you set. Drag it to the top of the page.',
+          '**Snow Sunday closing notice** shows only between the dates you set. Use `Move up` until it is at the top of the page.',
         ],
       },
       {
@@ -516,14 +532,14 @@ const allGuides: Guide[] = [
     body: [
       {
         kind: 'p',
-        text: 'A **saved section** is a section (or a group of sections that belong together, like a banner, a picture with text and a call to action) kept so you can add it again. Saved sections live under `Pages`, then `Saved sections`.',
+        text: 'A **saved section** is a section (or a group of sections that belong together, like a banner, a picture with text and a call to action) kept so you can add it again. Saved sections live under `Content`, then `Pages`, then `Saved sections`.',
       },
       { kind: 'h', text: 'Save one' },
       {
         kind: 'steps',
         items: [
           'Open the page that has the section you like.',
-          'Open the menu next to `Publish` and choose `Save a section as preset...`.',
+          'Open the `...` menu at the bottom of the page and choose `Save a section as preset...`.',
           'Pick the section, give it a name you will recognize, and save.',
           'To keep several sections together, open the saved section under `Saved sections` and add more sections to it with `Add a section`. Then publish it.',
         ],
@@ -534,7 +550,7 @@ const allGuides: Guide[] = [
         items: [
           'Open the page and scroll to its sections.',
           'Click `Add a section` under the list and choose `Saved sections` on the left.',
-          'Pick one and click `Add a copy`. It goes at the bottom of the page; drag it where you want it.',
+          'Pick one and click `Add a copy`. It goes where you chose to add it; use `Move up` and `Move down` to adjust.',
         ],
       },
       {
@@ -577,7 +593,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Go to `Pages`, then `Saved sections`, and open the one you want to change.',
+          'Go to `Content`, then `Pages`, then `Saved sections`, and open the one you want to change.',
           'Edit it, then `Publish`.',
           'Every page that shows it updates when the website rebuilds, in a few minutes.',
         ],
@@ -617,7 +633,7 @@ const allGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the page and click the section.',
-          'Scroll to `Look` near the bottom and pick one. The little picture beside each shows the band.',
+          'Open the `Look` tab and pick one. The little picture beside each shows the band.',
           'Check it in the preview, then `Publish`.',
         ],
       },
@@ -650,7 +666,7 @@ const allGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Change the web address ending on the page and publish.',
-          'That is it. The Studio notices the address changed and files the redirect for you. You can see it under `Pages`, `Redirects (old links)`.',
+          'That is it. The Studio notices the address changed and files the redirect for you. You can see it under `Content`, `Pages`, then `Redirects`.',
           'For an address that never existed here (a link printed on an old flyer, say), add a redirect by hand: the old address in `From`, the page in `To`, then publish.',
         ],
       },
@@ -674,10 +690,10 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open the page and find the section holding the picture.',
-          'Click it, then `Replace`, and choose a new one.',
-          'Fill in `Description of the photo`. The website will not publish a photo without one. See below, it matters.',
-          'Publish.',
+          'Open the page and click the row of the section holding the picture. Its editor opens; choose the `Pictures` tab.',
+          'Click `Replace` under the picture, and choose a new one. Or click `Upload` and pick a file.',
+          'Fill in the description of the photo. The website will not publish a photo without one. See below, it matters.',
+          'Press `Publish`.',
         ],
       },
       { kind: 'h', text: 'What the description is for' },
@@ -691,6 +707,7 @@ const allGuides: Guide[] = [
         title: 'Do not shrink pictures before uploading.',
         text: 'Upload the biggest version you have. The site resizes every image itself and sends each visitor the size that suits their screen, so a large original gives a better result than one you shrank first.',
       },
+      { kind: 'seealso', items: ['Choosing and adding photos'] },
     ],
   },
 
@@ -781,15 +798,15 @@ const allGuides: Guide[] = [
     body: [
       {
         kind: 'path',
-        items: ['Pages', 'Home', 'Page layout'],
+        items: ['Content', 'Pages', 'Home'],
         link: { doc: 'homePage' },
       },
       {
         kind: 'steps',
         items: [
-          'Open `Home`, then the `Page layout` tab.',
-          'Drag a section to move it. Use the `...` menu on a section to remove it. `Add a section` under the list, or `Add a section here` between two sections, adds one from the library or one you saved earlier.',
-          'Publish.',
+          'Open `Content`, then `Pages`, choose `Home` in the `Built-in pages` menu under the title, then the `Page layout` tab.',
+          'Press `Move up` or `Move down` on a section’s row to move it. The `...` menu on the row has `Duplicate` and `Remove`. `Add a section` under the list, or `Add a section here` between two sections, adds one from the library or one you saved earlier.',
+          'Press `Publish`.',
         ],
       },
       { kind: 'h', text: 'The home page has a few special sections' },
@@ -985,7 +1002,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Content`, then `Forms`, and press the pencil to start a new one.',
+          'Open `Content`, then `Questions and notices`, choose `Forms` under the title, and press `New form`.',
           'Give it a `Form name`, like "VBS sign-up". This is the heading above the form.',
           'Pick `What kind of form is it?`. Choose prayer requests only for prayer requests.',
           'Under `Who receives it`, pick the person whose email the answers go to.',
@@ -1074,7 +1091,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'In `Content`, open `Popups` and press the pencil to start a new one.',
+          'In `Content`, open `Questions and notices`, choose `Popups` under the title, and press `New popup`.',
           'Type a short `Heading` and a `Message` of a sentence or two.',
           'Add a `Button` if there is a page with the details, like /plan-your-visit/. Add a `Picture` if you like.',
           'Set `Show until` to the day after the event. Set `Show from` if it should wait.',
@@ -1246,7 +1263,7 @@ const allGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          "From your phone, tap `Start this week's newsletter` in `Quick update`. At a desk, open `Newsletter` in the list on the left and press `+`, or duplicate last week's.",
+          "From your phone, tap `Start this week's newsletter` in `Quick update`. At a desk, open `Content`, then `Questions and notices`, choose `Newsletter` under the title and press `New issue`, or duplicate last week's.",
           'Write the subject line and a few opening words, then pick what goes in. Leave out anything you do not need this week.',
           'Press `Publish`. Only the published issue is ever sent, so publish again after any change.',
           'Press `Send a test to me` (under the arrow beside Publish). Read it in your own inbox, on your phone too.',
@@ -1284,7 +1301,7 @@ const allGuides: Guide[] = [
           'Fill in the event name and when it starts. Add how many places there are if there is a limit, and whether to keep a waiting list.',
           'Add any questions you need, like allergies or an age group. Ask only for what you will use.',
           'Publish the page. People who reply get a confirmation email with the details.',
-          'Click `RSVPs` in the top bar to see who is coming. `Download for a spreadsheet` gives the organizer a list that opens in Excel or Google Sheets.',
+          'Click `RSVPs` in the menu on the left to see who is coming. `Download for a spreadsheet` gives the organizer a list that opens in Excel or Google Sheets.',
         ],
       },
       {
@@ -1310,47 +1327,57 @@ guides.push(
     slug: 'studio-home',
     category: 'Start here',
     title: 'What Home in the Studio shows you',
-    icon: '⌂',
-    lead: 'Home opens first every time. Here is what each card is for, top to bottom.',
+    icon: 'home',
+    lead: 'Home opens first every time. Here is what each part is for, top to bottom.',
     diy: 'self',
     body: [
       {
         kind: 'p',
-        text: 'Home is a dashboard: it changes nothing by itself. Every card points somewhere, and the buttons take you straight there.',
+        text: 'Home is a dashboard: it changes nothing by itself. Every part points somewhere, and the buttons take you straight there.',
       },
-      { kind: 'h', text: 'The tiles at the top' },
+      { kind: 'h', text: 'The greeting and the four buttons' },
       {
         kind: 'p',
-        text: "Under the welcome banner are the jobs people do most, each one a tile: adding Sunday's sermon, changing the service times, adding a page, editing the menus. `Quick update` and `How do I...?` are here too.",
+        text: 'Home says hello and reminds you that nothing is public until you press Publish. Under it are four big buttons: `Add Sunday’s sermon`, `Quick update`, `Add a page or event` and `This Sunday`, which gets the coming Sunday ready like a checklist.',
       },
       { kind: 'shot', key: 'home-tiles' },
-      { kind: 'h', text: 'The Sunday checklist and "Is it live?"' },
+      { kind: 'h', text: 'Your website' },
       {
         kind: 'p',
-        text: 'The checklist is the week\'s jobs in order, with a button on each that goes straight to the place to do it. Done jobs are checked for you, and the list starts fresh every Monday. "Is it live?" sits beside it and shows where your last change has got to: saved, building, then on the website.',
+        text: 'A small picture of the home page, with **Live** or **Updating** beside it and how long ago the website last updated. After you publish it says Updating, then Live again within a few minutes. While the church is getting ready to launch, a bar underneath counts the jobs left, with a list of them you can open.',
       },
       { kind: 'shot', key: 'home-live' },
       { kind: 'h', text: 'Further down' },
       {
         kind: 'bullets',
         items: [
-          '**Coming up**: pages set to publish by themselves, soonest first, with the time in plain words. To schedule one, open it, fill in **Publish automatically at** under Publishing, and leave it as a draft. `Open` takes you to it.',
-          '**Fix-it list**: the things the Checkup found, by name, like a picture with no description or a page with no Google description. `Edit` opens the page at the right spot. `See the whole list` opens the Checkup.',
-          '**Visitors**: how many people visited in the last 7 days against the week before, a small chart of the last four weeks, the most-read pages and how people found the website. Hover a bar to see that day.',
-          '**Your pages**: every page you can change, in groups, one click each. Pages you build yourself are added to it automatically.',
-          '**Watch how it is done**: short videos of common jobs, when there are any. `Watch` plays one without leaving the Studio.',
+          '**Needs you**: one list for everything waiting on you, most urgent first. It mixes things the Checkup found, open requests, new messages, changes you saved but have not published, pages due for a refresh, and event sign-ups. Each row has a button that opens it at the right spot.',
+          '**Coming up**: pages and posts set to publish by themselves, soonest first. To schedule one, open it, fill in **Publish automatically at**, and leave it as a draft.',
+          '**Recent edits**: the last things anyone changed, newest first, each with its status. Click one to open it again.',
+          '**Visitors and Google**: visits this week against the week before, the most-read page, clicks from Google, and a link to the full Report.',
         ],
+      },
+      { kind: 'h', text: 'At the foot' },
+      {
+        kind: 'p',
+        text:
+          'Links to this guide and to email ' +
+          SITE.contactName +
+          ', `Show me around` and `How this screen works` to see the tours again, `What’s new` for the latest changes, and `See the staff view` to look at the simpler screen your helpers see.',
       },
       {
         kind: 'callout',
         tone: 'primary',
-        title: 'Visitors says "not set up yet"?',
+        title: 'Visitors says "not switched on yet"?',
         text:
           'The numbers come from Cloudflare, which counts visits without cookies. ' +
           SITE.contactName +
           ' switches it on once, and after that it fills in by itself.',
       },
-      { kind: 'seealso', items: ['The line under the top bar', 'Start here: how this all works'] },
+      {
+        kind: 'seealso',
+        items: ['The line under the top bar', 'Finding your way around the Studio'],
+      },
     ],
   },
   {
@@ -1363,7 +1390,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: 'Under the top bar there is a thin line that says how the website is doing. It reads the same thing as the **Is it live?** card on Home, so the two always agree.',
+        text: 'Under the top bar there is a thin line that says how the website is doing. It reads the same thing as the **Your website** card on Home, so the two always agree.',
       },
       {
         kind: 'bullets',
@@ -1402,7 +1429,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: 'When something is open for editing, click `Help for this page` at the top of it (it can also sit in the menu with three dots). A panel opens beside the boxes you are typing in.',
+        text: 'When something is open for editing, click `Help for this page` in the toolbar above the form, beside `Ready to publish` and `Before you publish`. A panel opens beside the boxes you are typing in.',
       },
       {
         kind: 'bullets',
@@ -1430,7 +1457,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: 'For something you changed in the last few minutes, use Undo at the top of the page, or `Discard changes` if you have not published yet.',
+        text: 'For something you moved to the Trash or took off the website a moment ago, press `Undo` in the message that appears. For a change you have not published yet, open the `...` menu and choose `Discard changes`. Anything in the Trash can be brought back later, as the guide on taking something off the website explains.',
       },
       {
         kind: 'p',
@@ -1455,7 +1482,13 @@ guides.push(
         title: 'Ask within two weeks.',
         text: 'The nightly copies are kept for fourteen days, so the sooner you ask, the more there is to choose from.',
       },
-      { kind: 'seealso', items: ['Start here: how this all works'] },
+      {
+        kind: 'seealso',
+        items: [
+          'Take something off the website, or bring it back',
+          'Start here: how this all works',
+        ],
+      },
     ],
   },
   {
@@ -1472,7 +1505,16 @@ guides.push(
           'Write it as usual, but do not press Publish.',
           'Find `Publish automatically at`. On a page or a sermon it is under the `Publishing` tab at the top; on a notice, a post or a download it is the last box.',
           'Pick the date and the time, in your own time.',
-          'Leave it. Within half an hour of that time it publishes itself, and the website updates a few minutes later.',
+          'Leave it as a draft. Within half an hour of that time it publishes itself, and the website updates a few minutes later.',
+        ],
+      },
+      { kind: 'h', text: 'Seeing what is scheduled' },
+      {
+        kind: 'bullets',
+        items: [
+          'In any list, the **Scheduled** tab and the **Scheduled** pill on a row (it says "Scheduled for" and the day and time) show what is waiting.',
+          'On Home, **Coming up** lists them soonest first.',
+          '`Calendar` in the menu shows them on their day.',
         ],
       },
       {
@@ -1481,7 +1523,7 @@ guides.push(
         title: 'Changed your mind?',
         text: 'Clear the box before the time comes and it stays a draft. Pressing Publish yourself also works; the time is then simply ignored.',
       },
-      { kind: 'seealso', items: ['The line under the top bar'] },
+      { kind: 'seealso', items: ['The line under the top bar', 'Find something in a list'] },
     ],
   },
   {
@@ -1494,7 +1536,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: 'Open the Studio on your phone, tap the menu at the top and choose `Quick update` (on Home it is also a button). Pick one:',
+        text: 'Open the Studio on your phone, tap the menu button at the top left and choose `Quick update` (on Home it is also a button). Pick one:',
       },
       { kind: 'shot', key: 'quick-update' },
       {
@@ -1516,35 +1558,46 @@ guides.push(
         kind: 'p',
         text: "The bulletin needs a file, so it has its own button on Home: `Put up this week's bulletin`.",
       },
-      { kind: 'seealso', items: ['The Sunday checklist', 'Your week on the website'] },
+      { kind: 'seealso', items: ['The Sunday routine', 'Your week on the website'] },
     ],
   },
   {
     slug: 'sunday-checklist',
     category: 'Start here',
-    title: 'The Sunday checklist',
+    title: 'The Sunday routine',
     icon: 'check',
-    lead: 'The weekly jobs on Home, and how they get checked.',
+    lead: 'Get the coming Sunday ready from one screen, then publish it all together.',
     diy: 'self',
     body: [
       {
         kind: 'p',
-        text: 'Home has a card called **Sunday checklist** with the jobs that keep the website current each week. Most of them check themselves when the website can see they are done:',
+        text: 'Click `This Sunday` on Home or in the menu. The top shows the coming Sunday’s date and its gatherings, and says so if that Sunday has different times. Below it is a row for each job, worked out from what is on the website. Nothing is ticked by hand.',
       },
       {
         kind: 'bullets',
         items: [
-          "**Sunday's sermon**: a sermon dated last Sunday is in the list.",
-          "**This week's bulletin**: a bulletin dated this week is under Downloads.",
-          '**Notices that have ended**: none is still switched on past its last day.',
-          '**Checkup is clear**: nothing in the Checkup says "Needs doing".',
+          '**Sermon**: done when a sermon dated that Sunday has a title and a passage.',
+          '**Bulletin**: done when a bulletin for that week has its PDF.',
+          '**Notices** and **Events**: shown when there is something that week. Check they say what you want.',
+          '**Times**: shown when that Sunday has an "A different Sunday" change.',
+          '**Live link**: done when the website knows where people can watch.',
         ],
       },
       {
         kind: 'p',
-        text: '**Checking the events** has a box you tick yourself, once the week ahead under Events looks right. Checks start fresh every Monday.',
+        text: 'Each row has a button that opens the thing, or starts a new one with the date already filled in. When several are drafts, `Publish everything for Sunday` publishes them together. A draft that still needs something shows what, with a link, and waits.',
       },
-      { kind: 'seealso', items: ['Quick update from your phone'] },
+      {
+        kind: 'p',
+        text: '`New sermon from the livestream` turns the channel’s newest video into a sermon draft, so you only add the passage.',
+      },
+      {
+        kind: 'callout',
+        tone: 'primary',
+        title: 'A good week, in order.',
+        text: 'Monday: sermon and bulletin. Midweek: notices and events. Thursday: the newsletter. Then glance at **Needs you** on Home.',
+      },
+      { kind: 'seealso', items: ['Quick update from your phone', 'Your week on the website'] },
     ],
   },
 );
@@ -1576,7 +1629,7 @@ guides.push(
         kind: 'steps',
         items: [
           'Open the page you are working on.',
-          'Open the menu next to `Publish` and choose `Share a preview`.',
+          'Open the `...` menu at the bottom of the page and choose `Share a preview`.',
           'Pick how long the link should work: 1, 3, 7 or 14 days.',
           'Click `Make the link`, then `Copy`, and paste it into an email or a message.',
         ],
@@ -1605,7 +1658,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: 'Click `Messages` in the top bar. Every form on the website lands here as well as in email, newest first. Click a name to read the message.',
+        text: 'Click `Messages` in the menu on the left. Every form on the website lands here as well as in email, newest first. Click a name to read the message.',
       },
       {
         kind: 'bullets',
@@ -1732,7 +1785,7 @@ guides.push(
       {
         kind: 'steps',
         items: [
-          'Open the page under **Pages**, **Custom pages**.',
+          'Open the page under **Content**, **Pages**.',
           'Click the `Search & sharing` tab.',
           'Turn on `Hide this page from Google and the menus`.',
           'Click `Publish`. Share the page address with the people who need it.',
@@ -1746,7 +1799,7 @@ guides.push(
       {
         kind: 'steps',
         items: [
-          'Go to **Pages**, **Private pages (password)** and click the `+` button.',
+          'Go to **Content**, **Pages**, choose **Private pages** under the title, and press `New private page`.',
           'Give it a title and click `Generate` beside the web address.',
           'Add sections the same way as any other page.',
           'Under **Only people with the password can see this**, type a password and click `Save password`. Write it down somewhere safe: nobody can look it up later.',
@@ -1883,7 +1936,7 @@ guides.push(
       { kind: 'h', text: 'The same list for the whole website' },
       {
         kind: 'p',
-        text: '`Checkup` in the bar at the top gives the list for every page at once, in three groups: **Needs doing**, **Worth a look** and **Good to know**. `Open it` jumps to the page that needs the fix, and `Check again` looks the website over once more. Nothing is changed there. It only points the way.',
+        text: '`Checkup` in the menu on the left gives the list for every page at once, in three groups: **Needs doing**, **Worth a look** and **Good to know**. `Open it` jumps to the page that needs the fix, and `Check again` looks the website over once more. Nothing is changed there. It only points the way.',
       },
       { kind: 'shot', key: 'checkup' },
       { kind: 'h', text: 'Then publish' },
@@ -1905,7 +1958,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: "The Report is the website administrator's tool, so it only shows in the bar at the top of the Studio for them, and only once the website is counting visits. If you do not see the Report, nothing is wrong.",
+        text: "The Report is the website administrator's tool, so it only shows in the menu on the left for them, and only once the website is counting visits. If you do not see the Report, nothing is wrong.",
       },
       { kind: 'h', text: 'Choosing a period' },
       {
@@ -1937,6 +1990,8 @@ guides.push(...phoneGuides(SITE.contactName));
 // The pastor's week (guides/weekly.ts, 2026-10-19), then every weekly job, wherever it
 // was written, filed under "Every week" so the Site Guide opens on them.
 guides.push(...weeklyGuides);
+// The redesigned Studio (guides/studioNow.ts, 2026-12-12).
+guides.push(...studioNowGuides);
 for (const g of guides) if (EVERY_WEEK.includes(g.slug)) g.category = WEEKLY_CATEGORY;
 
 /**

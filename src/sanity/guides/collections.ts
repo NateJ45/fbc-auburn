@@ -22,21 +22,21 @@ export const collectionGuides: Guide[] = [
     body: [
       {
         kind: 'path',
-        items: ['Content', 'Sermons', 'Start here'],
-        link: { pane: 'sermons;sermons-start' },
+        items: ['Content', 'Sermons'],
+        link: { pane: 'sermons;sermon' },
       },
       {
         kind: 'steps',
         items: [
-          "On `Home`, click `Add Sunday's sermon` (or open `Sermons`, then `Start here`, and click the same button).",
+          "On `Home`, click `Add Sunday's sermon`. Or open `Content`, then `Sermons`, and press `New sermon`, or use `New` at the top and choose `Sermon`.",
           'The **date** is already the Sunday just gone, and the **preacher** is already the pastor. Change either if it was different. For a visiting preacher, clear `Preacher` and type their name in `Visiting preacher`.',
           'Type the `Sermon title` and the `Bible passage`, like "John 3:1-21". The website works out the book and adds a link to read the passage.',
           'If it is part of a series, pick it in `Sermon series`.',
-          'Under `Video, audio and notes`, paste the **video link**. On YouTube, click `Share` and then `Copy`. On Facebook, open the video, click the three dots and `Copy link`.',
+          'Open the `Video, audio and notes` tab and paste the **video link**. On YouTube, click `Share` and then `Copy`. On Facebook, open the video, click the three dots and `Copy link`.',
           'If you have a recording, upload the MP3 in `Audio recording`, and the outline in `Notes or outline`. Both are optional.',
           'Type about how long it ran in `Length in minutes`, like 32. It shows in the list of sermons. Optional too.',
           'Back on `The sermon` tab, click `Generate` next to `Web address ending`.',
-          'Click `Publish`. The sermon is on the website a few minutes later.',
+          'Press the solid `Publish` button at the top right. The bar says **Updating the website**, then **Live on the website** a few minutes later. You can also set it to publish by itself with `Publish automatically at`.',
         ],
       },
       {
@@ -84,13 +84,13 @@ export const collectionGuides: Guide[] = [
     body: [
       {
         kind: 'path',
-        items: ['Content', 'Sermons', 'Sermon series'],
+        items: ['Content', 'Sermons', 'Series'],
         link: { pane: 'sermons;sermonSeries' },
       },
       {
         kind: 'steps',
         items: [
-          'Open `Sermons`, then `Sermon series`, then the `+` button.',
+          'Open `Content`, then `Sermons`, choose `Series` under the title, and press `New series`.',
           'Type the `Series title` and click `Generate` next to `Web address ending`.',
           'Add a **wide picture**, about 1600 by 900. Every sermon in the series without its own picture uses it.',
           'For a series through one book, pick it in `Book of the Bible`. Leave it empty for a topical series.',
@@ -127,7 +127,7 @@ export const collectionGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Sermons`, then `Sermons page and podcast`, then the `Podcast` tab.',
+          'Open `Content`, then `Sermons`, choose `Page and podcast settings` under the title, then the `Podcast` tab.',
           'Fill in the `Podcast name` and `Podcast description`, and add a **square** `Podcast picture`, 3000 by 3000 pixels if you can (1400 by 1400 at the least).',
           'Check the church email in `Site settings` is one someone reads: Spotify sends a code to it.',
           'Publish, and make sure at least one sermon has a recording.',
@@ -172,14 +172,14 @@ export const collectionGuides: Guide[] = [
     body: [
       {
         kind: 'path',
-        items: ['Content', 'People', 'Start here'],
-        link: { pane: 'people;people-start' },
+        items: ['Content', 'Staff and leaders'],
+        link: { pane: 'people;person' },
       },
       {
         kind: 'steps',
         items: [
-          'Open `People`, then `Start here`. The first time, click the button to add the usual groups (Staff, Deacons, Teachers, Missionaries, Volunteers).',
-          'Click `Add someone`. Type their `Name` and `Role`, like Pastor, Deacon or Sunday School teacher, and pick their `Group`.',
+          'Open `Content`, then `Staff and leaders`. The first time, add the usual groups (Staff, Deacons, Teachers, Missionaries, Volunteers) from `How this works`.',
+          'Press `Add a person`. Type their `Name` and `Role`, like Pastor, Deacon or Sunday School teacher, and pick their `Group`.',
           'Upload a `Photo`, then click it and drag the circle onto their face so it crops well.',
           'Add `A few sentences about them` if you like.',
           'Use `Position in their group` to put someone first (1 is first). Leave it empty to list by name.',
@@ -209,13 +209,13 @@ export const collectionGuides: Guide[] = [
     body: [
       {
         kind: 'path',
-        items: ['Content', 'Downloads', 'Start here'],
-        link: { pane: 'downloads;downloads-start' },
+        items: ['Content', 'Downloads'],
+        link: { pane: 'downloads;download' },
       },
       {
         kind: 'steps',
         items: [
-          "On `Home`, click `Put up this week's bulletin` (or open `Downloads`, then `Start here`, and click the same button).",
+          "On `Home`, tap `Quick update`, then `Put up this week's bulletin`. Or open `Content`, then `Downloads`, and press `Upload a bulletin`.",
           'Type a `Title`, like "Bulletin for October 18". `Kind` is already Bulletin, and the `Date` is already today: set it to the Sunday the bulletin is for.',
           'Upload the PDF in `File`.',
           'Publish.',
@@ -226,9 +226,9 @@ export const collectionGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Save the bulletin PDF to your phone first: from the email it came in, tap it and choose `Save to Files` (iPhone) or `Download` (Android).',
-          "Open the Studio, tap `Put up this week's bulletin` on `Home`, and type the title.",
+          "Open the Studio, tap `Quick update`, then `Put up this week's bulletin`, and type the title.",
           'Tap `Upload` under `File`, then `Browse` or `Files`, and pick the PDF.',
-          'Tap `Publish`.',
+          'Tap the solid `Publish` button at the top right.',
         ],
       },
       {

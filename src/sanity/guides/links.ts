@@ -28,7 +28,7 @@ export const linkGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Quick update` and press `Make a short link`. (It is also under `Pages`, then `Short links`.)',
+          'Open `Quick update` and press `Make a short link`. (It is also under `Content`, then `Pages`, then `Short links`.)',
           'Type the word under `Short address`, like `vbs` or `easter`. The full address people will type shows underneath.',
           'Under `Where does it go?`, pick `A page on this website` and choose the page, or pick `Another website` and paste its address.',
           'Leave `For now` picked unless the link will never change.',
@@ -66,7 +66,7 @@ export const linkGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the short link or the page you want people to reach. It must be published.',
-          'Open the menu next to `Publish` (the small arrow) and press `QR code`.',
+          'Open the `...` menu at the bottom of the page and press `QR code`.',
           'Press `Download SVG` for anything printed, or `Download PNG` for Word, Canva or a slide.',
           'Scan it with your own phone before printing a whole run.',
         ],

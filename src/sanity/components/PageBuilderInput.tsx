@@ -218,10 +218,15 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
 
   return (
     <SectionListContext.Provider value={context}>
-      <div style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'grid', gap: 12 }} data-tour="page-sections">
         {props.renderDefault(props)}
         {canAdd && (
-          <button type="button" className="slc-end" onClick={() => setSlot(sections.length)}>
+          <button
+            type="button"
+            className="slc-end"
+            data-tour="page-add-section"
+            onClick={() => setSlot(sections.length)}
+          >
             <AddIcon aria-hidden />
             {sections.length === 0 ? 'Add the first section' : 'Add a section'}
           </button>

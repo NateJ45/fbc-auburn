@@ -93,6 +93,7 @@ export function GroupTabs({ input }: { input: ObjectInputProps }) {
       <div
         ref={listRef}
         className="ase-tabs__list"
+        data-tour="section-tabs"
         role="tablist"
         aria-label="Parts of this form"
         aria-orientation="horizontal"

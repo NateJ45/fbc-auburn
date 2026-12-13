@@ -7,26 +7,37 @@
 // an em-dash, a date that is not a date). kit.config.ts passes these on as
 // `tours`, `welcome` and `whatsNew`.
 //
-// The words were written in Phase A (src/sanity/guides/tours.ts) and mapped onto
-// this shape on 2026-10-19. The Phase A stops marked "needsHook" now use the
-// kit's own hooks: home-this-week (the Sunday checklist), home-quick-actions
-// (the bulletin button is one of Home's four big buttons), quick:sermon and
-// quick-submit (Quick update), newsletter-send-everyone.
+// Rewritten 2026-12-12 for the redesigned Studio (the sidebar, the new Home, the
+// collection tables, the focus bar, the section editor, the live preview). Every
+// step's anchor must be drawn by a component TODAY: src/lib/studio-tour-anchors.test.ts
+// reads this file and fails when a step names an anchor no component renders. When a
+// screen is redesigned again, change its tour in the same piece of work.
 //
 // Each stop's `anchor` is what gets the spotlight:
-//   - a kit hook: 'home-banner', 'home-quick-actions', 'home-this-week',
-//     'home-is-it-live', 'home-fix-it', 'home-coming-up', 'home-recent',
-//     'home-pick-up', 'home-ask', 'home-visitors', 'home-pages', 'home-videos',
-//     'home-help', 'quick-list', 'quick-submit', 'guide-index', 'guide-videos',
+//   - Home: 'home-banner', 'home-quick-actions', 'home-this-week' (the This Sunday
+//     button), 'home-is-it-live' (the Your website card), 'home-fix-it' (Needs you),
+//     'home-coming-up', 'home-recent', 'home-visitors', 'home-help', 'home-ask';
+//   - the sidebar and top bar (src/sanity/shell/): 'shell-rail', 'shell-collapse',
+//     'shell-search', 'shell-new', 'shell-account', and one per tool,
+//     'tool-<tool name>' ('tool-structure' is Content, 'tool-site-guide');
+//   - a table (src/sanity/collections/): 'table-new', 'table-nav', 'table-tabs',
+//     'table-search', 'table-rows', 'table-tick';
+//   - the editor (src/sanity/editor/): 'editor-bar', 'editor-back', 'editor-status',
+//     'editor-publish', 'editor-header', 'editor-history';
+//   - a page's sections: 'page-sections', 'section-row', 'section-move',
+//     'page-add-section', 'section-tabs';
+//   - the live preview: 'preview-page', 'preview-size', 'preview-edit', 'preview-open',
+//     'preview-tabs', 'preview-outline', 'preview-add', 'preview-more';
+//   - the kit's own: 'quick-list', 'quick-submit', 'guide-index', 'guide-videos',
 //     'navbar-status', 'newsletter-send-everyone';
 //   - a Quick update tile: 'quick:<form id>' ('quick:post-photo');
 //   - a field of the open document: 'field:<path>';
-//   - Sanity's own UI: 'tool:<tool name>', 'tools', 'search', 'publish',
-//     'document-actions', 'document-menu', 'document-form', 'pane:list',
-//     'pane:document', 'new-document' (src/lib/studio-tour.ts SANITY_ANCHORS);
+//   - Sanity's own UI: 'publish' (the footer button), 'document-actions', 'document-menu',
+//     'document-form', 'pane:list', 'pane:document' (src/lib/studio-tour.ts SANITY_ANCHORS);
 //   - anything else: 'css:<selector>'.
-// No anchor (or one not on screen): the popover sits in the middle.
-// `goTo` opens a tool or a document first ({ tool: 'quick-update' }).
+// No anchor (or one not on screen, as the sidebar is on a phone): the popover sits
+// in the middle, so every body reads right with or without its cut-out.
+// `goTo` opens a tool, a list or a document first ({ tool: 'quick-update' }).
 // Full shapes: docs/agent/studio-kit.md, "Spotlight tours".
 //
 // Sample data only: never a real person's name, phone number or prayer need.
@@ -44,46 +55,47 @@ const ALL_TOURS: TourDef[] = [
     firstRun: true,
     steps: [
       {
-        anchor: 'tool:home',
+        anchor: 'home-banner',
+        goTo: { tool: 'home' },
         title: 'Home opens first',
         short: 'Home',
         meaning: 'home',
-        body: 'Each time you sign in, Home shows what to do this week and whether your last change is on the website yet.',
-      },
-      {
-        anchor: 'home-this-week',
-        title: 'Your Sunday checklist',
-        short: 'Checklist',
-        meaning: 'step',
-        body: 'The weekly jobs, ticking themselves as you do them: the sermon, the bulletin, a news post, old notices and the Checkup. It starts fresh every Monday.',
-      },
-      {
-        anchor: 'tool:quick-update',
-        title: 'Quick update, for your phone',
-        short: 'Quick update',
-        meaning: 'quickUpdate',
-        body: "Sunday's sermon, a notice, an event, a news post or a photo, each in a few taps. It goes on the website straight away.",
+        body: 'Each time you sign in, Home says hello and shows what needs you this week. Nothing is public until you press Publish.',
       },
       {
         anchor: 'home-quick-actions',
-        title: "This week's bulletin",
-        short: 'Bulletin',
-        meaning: 'download',
-        body: 'The bulletin has its own button here, because it needs a file. Upload the PDF and publish.',
+        title: 'Four big buttons',
+        short: 'Buttons',
+        meaning: 'step',
+        body: "Add Sunday's sermon, Quick update, Add a page or event, and This Sunday. Most weeks start with one of them.",
       },
       {
-        anchor: 'tool:structure',
-        title: 'Content is everything else',
-        short: 'Content',
+        anchor: 'shell-rail',
+        title: 'The menu',
+        short: 'Menu',
         meaning: 'content',
-        body: 'Every page, sermon, notice and setting, ready to edit. Nothing you change is public until you press Publish.',
+        body: 'Content, Calendar, Live preview, Messages and the rest are here. On a phone, tap the menu button at the top left to open the same list.',
       },
       {
-        anchor: 'tool:site-guide',
+        anchor: 'shell-search',
+        title: 'Search or jump to',
+        short: 'Search',
+        meaning: 'search',
+        body: 'Tap here, or press Ctrl K (Command K on a Mac), and type where you want to go: a page, a sermon, or "new sermon".',
+      },
+      {
+        anchor: 'shell-new',
+        title: 'New',
+        short: 'New',
+        meaning: 'pages',
+        body: 'Start a sermon, event, notice, page or news post from any screen.',
+      },
+      {
+        anchor: 'tool-site-guide',
         title: 'Help for every job',
         short: 'Help',
         meaning: 'guide',
-        body: 'Site Guide has step-by-step help with pictures, starting with "Every week". Stuck? Home has a card for asking Nathan.',
+        body: 'Site Guide has step-by-step help with pictures, starting with "Every week". Stuck? Home has an email link to Nathan.',
       },
     ],
   },
@@ -95,57 +107,327 @@ const ALL_TOURS: TourDef[] = [
     firstRun: true,
     steps: [
       {
-        anchor: 'tool:home',
+        anchor: 'home-banner',
+        goTo: { tool: 'home' },
         title: 'Home opens first',
         short: 'Home',
         meaning: 'home',
-        body: 'It shows what needs doing this week and whether the last change is on the website yet.',
+        body: 'It shows what needs doing this week and whether the last change is on the website.',
       },
       {
-        anchor: 'tool:quick-update',
+        anchor: 'tool-quick-update',
         title: 'Quick update',
         short: 'Quick update',
         meaning: 'quickUpdate',
         body: 'The small weekly jobs, made easy on a phone: a notice, an event, a news post, a photo.',
       },
       {
-        anchor: 'tool:messages',
+        anchor: 'tool-messages',
         title: 'Messages',
         short: 'Messages',
         meaning: 'message',
         body: 'What people send through the website forms. Mark each one when it has been answered, so nobody answers twice.',
       },
       {
-        anchor: 'tool:site-guide',
-        title: 'Help is one click away',
+        anchor: 'tool-site-guide',
+        title: 'Help is one tap away',
         short: 'Help',
         meaning: 'guide',
         body: 'Site Guide explains every job. Nothing is public until someone presses Publish, and the Trash keeps anything deleted.',
       },
     ],
   },
+  // Home's own "How this screen works".
   {
     id: 'home',
     title: 'How this screen works',
     tool: 'home',
     steps: [
       {
-        anchor: 'home-this-week',
-        title: 'This week',
+        anchor: 'home-banner',
+        goTo: { tool: 'home' },
+        title: 'Your greeting',
+        meaning: 'home',
+        body: 'Home is the first screen each time you sign in. It shows today and reminds you that nothing is public until you press Publish.',
+      },
+      {
+        anchor: 'home-quick-actions',
+        title: 'Four quick actions',
         meaning: 'step',
-        body: 'The jobs that come round every week. Each one checks itself when it is done.',
+        body: "Add Sunday's sermon, Quick update, Add a page or event, and This Sunday, which gets the coming Sunday ready.",
       },
       {
         anchor: 'home-is-it-live',
-        title: 'Is it live?',
+        title: 'Your website',
         meaning: 'publishing',
-        body: 'After you publish, this says when the website has caught up, usually within a few minutes.',
+        body: 'A small picture of the home page, with Live or Updating beside it. After you publish, it says Live again within a few minutes. The bar underneath counts what is left before launch.',
+      },
+      {
+        anchor: 'home-fix-it',
+        title: 'Needs you',
+        meaning: 'checkup',
+        body: 'One list for everything waiting on you: changes not published yet, new messages, open requests and things on the website that need a look. The most urgent is first.',
+      },
+      {
+        anchor: 'home-coming-up',
+        title: 'Coming up',
+        meaning: 'event',
+        body: 'Anything set to publish by itself, soonest first. Fill in "Publish automatically at" on a draft and it shows here.',
       },
       {
         anchor: 'home-recent',
         title: 'Recent edits',
         meaning: 'document',
         body: 'The last things anyone changed, newest first. Click one to open it again.',
+      },
+      {
+        anchor: 'home-help',
+        title: 'Help at the foot',
+        meaning: 'guide',
+        body: 'Site Guide, an email to Nathan, and "Show me around" to see these tours again. "What\'s new" lists the latest changes.',
+      },
+    ],
+  },
+  // The menu and the top bar.
+  {
+    id: 'getting-around',
+    title: 'Getting around',
+    role: 'editor',
+    steps: [
+      {
+        anchor: 'shell-rail',
+        goTo: { tool: 'home' },
+        title: 'The menu',
+        meaning: 'content',
+        body: 'Everything you can do is listed here, in three groups: Edit the website, Share with the church, and Keep it running. On a phone, the menu button at the top left opens it.',
+      },
+      {
+        anchor: 'tool-structure',
+        title: 'Content',
+        meaning: 'content',
+        body: 'Pages, Sermons, Events, News and notes, Questions and notices, Staff and leaders and Downloads. Each link opens a table of that kind of thing straight away.',
+      },
+      {
+        anchor: 'shell-collapse',
+        title: 'Make the menu smaller',
+        meaning: 'step',
+        body: 'This shrinks the menu to a strip of icons so your work has more room. Press it again to bring the words back.',
+      },
+      {
+        anchor: 'shell-search',
+        title: 'Search or jump to',
+        meaning: 'search',
+        body: 'Press Ctrl K (Command K on a Mac) from anywhere. Type a few letters to find a page or a sermon, or to start a new one.',
+      },
+      {
+        anchor: 'shell-new',
+        title: 'New',
+        meaning: 'pages',
+        body: 'A sermon, event, notice, page or news post. It opens a blank one ready for you to fill in.',
+      },
+      {
+        anchor: 'shell-account',
+        title: 'Your account',
+        meaning: 'person',
+        body: 'Site Guide, the keyboard shortcuts, a link to view the website, and Sign out.',
+      },
+    ],
+  },
+  // A list: Sermons stands for every table.
+  {
+    id: 'table',
+    title: 'Finding things in a list',
+    role: 'editor',
+    steps: [
+      {
+        anchor: 'table-new',
+        goTo: { pane: 'sermons;sermon' },
+        title: 'Start a new one',
+        meaning: 'pages',
+        body: 'This button starts a new sermon here. Every list has its own: New page, New event, New post.',
+      },
+      {
+        anchor: 'table-tabs',
+        title: 'All, Live, Drafts, Scheduled',
+        meaning: 'step',
+        body: 'Live is on the website. Drafts have never been published. Scheduled will publish by itself at the time you set. The number is how many are in each. Events use Coming up, Past and Drafts.',
+      },
+      {
+        anchor: 'table-search',
+        title: 'Find one by its title',
+        meaning: 'search',
+        body: 'Type a few letters. The list narrows as you type, and "Clear the search" brings everything back.',
+      },
+      {
+        anchor: 'table-rows',
+        title: 'Click a row to open it',
+        meaning: 'document',
+        body: 'Each row shows its title, whether it is Live, Changes, Draft or Scheduled, and when it was last updated. Click a column name to sort by it.',
+      },
+      {
+        anchor: 'table-tick',
+        title: 'Tick several at once',
+        meaning: 'publishing',
+        body: 'Tick the boxes and a bar appears at the bottom with Publish and Move to Trash. If you move something to the Trash by mistake, press Undo straight away.',
+      },
+      {
+        anchor: 'table-nav',
+        title: 'Related lists',
+        meaning: 'content',
+        body: 'The links under the title lead to the other lists in this part, like Series and the sermon page settings. "How this works" explains the area.',
+      },
+    ],
+  },
+  // Walk-throughs of the editor. They start from startTour('<id>') or a What's new
+  // "Show me", and open the document first (goTo), since the bar and Publish are only
+  // on screen with a document open.
+  {
+    id: 'sermon-editor',
+    title: "Adding Sunday's sermon",
+    steps: [
+      {
+        anchor: 'field:title',
+        goTo: { create: 'sermon' },
+        title: 'The title',
+        body: 'Type the sermon title. The date and the preacher are already filled in.',
+      },
+      {
+        anchor: 'field:date',
+        title: 'The date is filled in',
+        body: 'It starts as the Sunday just gone. Change it only if the sermon was on another day.',
+      },
+      {
+        anchor: 'field:passage',
+        title: 'The Bible passage',
+        body: 'Type it like "John 10:1-18". The website adds a link to read it.',
+      },
+      {
+        anchor: 'editor-publish',
+        title: 'Publish',
+        body: 'Publish is the solid button at the top right. If it is grey, the reason is beside it, like "Nothing new to publish".',
+      },
+      {
+        anchor: 'editor-status',
+        title: 'Then watch the status',
+        body: 'It says "Updating the website" for a few minutes, then "Live on the website". The video link is on the "Video, audio and notes" tab; add it before you publish.',
+      },
+    ],
+  },
+  {
+    id: 'editor',
+    title: 'The bar at the top of every editor',
+    role: 'editor',
+    steps: [
+      {
+        anchor: 'editor-back',
+        goTo: { create: 'sermon' },
+        title: 'The way back',
+        body: 'This takes you to the list you came from, like Sermons. Your typing is already saved as a draft.',
+      },
+      {
+        anchor: 'editor-status',
+        title: 'The status',
+        body: 'Draft means never published. Live means it is on the website. Changes means the website has an older copy. Scheduled means it will publish by itself.',
+      },
+      {
+        anchor: 'editor-publish',
+        title: 'Publish',
+        body: 'The one button that puts your words on the website. It stays grey until there is something new to publish.',
+      },
+      {
+        anchor: 'editor-header',
+        title: 'Who changed it, and when',
+        body: 'This line says when it was last saved and by whom.',
+      },
+      {
+        anchor: 'editor-history',
+        title: 'History',
+        body: 'Opens the earlier versions, so you can see what changed and go back to one.',
+      },
+      {
+        title: 'Ready to publish',
+        body: 'The toolbar above the form has "Ready to publish" with a count of what is left, like a missing picture description. "Show me" jumps to each one. "Before you publish" has a longer check.',
+      },
+      {
+        anchor: 'document-menu',
+        title: 'The "..." menu',
+        body: 'Duplicate, Discard changes, Unpublish and Move to Trash are here. After Move to Trash or Unpublish, a message with Undo stays for a few seconds.',
+      },
+    ],
+  },
+  {
+    id: 'page-builder',
+    title: 'Building a page with sections',
+    role: 'editor',
+    steps: [
+      {
+        anchor: 'page-sections',
+        goTo: { doc: 'homePage' },
+        title: 'A page is a stack of sections',
+        body: 'Each row is one section: a banner, a block of words, a photo, the service times. They show on the page in this order.',
+      },
+      {
+        anchor: 'section-row',
+        title: 'Click a row to change it',
+        body: 'A wide editor opens with tabs: Words, Pictures, Look and More. The "..." on the row has Duplicate and Remove.',
+      },
+      {
+        anchor: 'section-move',
+        title: 'Move up and Move down',
+        body: 'These buttons slide a section up or down one place. The row says "section 2 of 9" so you can see where it sits.',
+      },
+      {
+        anchor: 'page-add-section',
+        title: 'Add a section',
+        body: 'Opens a big window with a picture of every kind of section. Type "map" or "giving" to search, and press Enter to add the first result. Saved sections are in the list on the left.',
+      },
+      {
+        anchor: 'editor-publish',
+        title: 'Publish when it reads right',
+        body: 'Nothing changes on the website until you publish. "Ready to publish" at the top of the form lists anything still to do.',
+      },
+    ],
+  },
+  {
+    id: 'live-preview',
+    title: 'Editing while you look at the page',
+    role: 'editor',
+    steps: [
+      {
+        anchor: 'preview-page',
+        goTo: { tool: 'presentation' },
+        title: 'Pick the page',
+        body: 'Home, About, a sermon, any page. The real page shows beside the editor, with your unpublished changes in place.',
+      },
+      {
+        anchor: 'preview-size',
+        title: 'Desktop or Phone',
+        body: 'Phone shows the page the way it looks on a phone, which is how most visitors read it.',
+      },
+      {
+        anchor: 'preview-edit',
+        title: 'Edit mode',
+        body: 'On: click words or a picture on the page to change them. Off: the page works like the website, so you can follow links.',
+      },
+      {
+        anchor: 'preview-tabs',
+        title: 'This page, All pages',
+        body: 'This page lists the sections of the page you are looking at. All pages lists every page so you can switch.',
+      },
+      {
+        anchor: 'preview-outline',
+        title: 'Click a section to change it',
+        body: 'Click a card and the page scrolls to that section while its editor opens. Drag a card to move it, or use Move up and Move down in its "..." menu.',
+      },
+      {
+        anchor: 'preview-add',
+        title: 'Add a section here',
+        body: 'The "+ Add" between two sections opens the Add a section window and puts the new one in that spot.',
+      },
+      {
+        anchor: 'preview-open',
+        title: 'Open on the website',
+        body: 'Shows the live page in a new tab. It says "Not on the website yet" until the page is published.',
       },
     ],
   },
@@ -157,6 +439,7 @@ const ALL_TOURS: TourDef[] = [
     steps: [
       {
         anchor: 'quick-list',
+        goTo: { tool: 'quick-update' },
         title: 'Pick a job',
         meaning: 'post',
         body: 'Each button opens one short form, with nothing else on the screen.',
@@ -187,36 +470,6 @@ const ALL_TOURS: TourDef[] = [
       },
     ],
   },
-  // Walk-throughs of the full editor. They start from startTour('<id>') or a What's new
-  // "Show me", and open the document first (goTo), since Publish is only on screen with a
-  // document open.
-  {
-    id: 'sermon-editor',
-    title: 'Adding a sermon',
-    steps: [
-      {
-        anchor: 'field:date',
-        goTo: { create: 'sermon' },
-        title: 'The date is filled in',
-        body: 'It starts as the Sunday just gone. Change it only if the sermon was another day.',
-      },
-      {
-        anchor: 'field:passage',
-        title: 'The Bible passage',
-        body: 'Type it like "John 10:1-18". The website adds a link to read it.',
-      },
-      {
-        anchor: 'field:videoUrl',
-        title: 'The video link',
-        body: 'Copy it from YouTube or Facebook. "How to" beside the box shows where.',
-      },
-      {
-        anchor: 'publish',
-        title: 'Publish',
-        body: 'It is on the website, the home page and the podcast a few minutes later.',
-      },
-    ],
-  },
   {
     id: 'bulletin-editor',
     title: 'Putting up the bulletin',
@@ -233,7 +486,7 @@ const ALL_TOURS: TourDef[] = [
         body: 'Upload it here. Anything uploaded is public, so leave out private phone numbers and prayer requests.',
       },
       {
-        anchor: 'publish',
+        anchor: 'editor-publish',
         title: 'Publish',
         body: 'The address /bulletin/ always opens the newest one, so a QR code on the printed bulletin never needs changing.',
       },
@@ -256,7 +509,7 @@ const ALL_TOURS: TourDef[] = [
         body: "This week's sermon and the next two weeks of events fill themselves in when you send it.",
       },
       {
-        anchor: 'publish',
+        anchor: 'editor-publish',
         title: 'Publish, then send a test',
         body: 'Only the published issue is sent. Under the arrow beside Publish, press "Send a test to me" and read it on your phone.',
       },
@@ -274,13 +527,34 @@ export const WELCOME: WelcomeConfig = {
   title: 'Welcome to your church website',
   body: 'This is where you look after the website. You cannot break anything by looking around: nothing changes for visitors until you press Publish.',
   points: [
-    'Home shows what needs doing this week.',
-    'Quick update has the short jobs, made for a phone.',
+    'Home shows what needs you this week, and four big buttons for the common jobs.',
+    'The menu on the left has your sermons, events, pages and posts as lists you can search.',
     'The Site Guide explains every job, step by step.',
   ],
 };
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-12',
+    title: 'A new look for the Studio',
+    items: [
+      'Home is shorter: a greeting, four big buttons, your website with its Live or Updating label, and one list called Needs you.',
+      'The menu on the left opens lists of your pages, sermons, events and news posts straight away. Search them, filter them with All, Live, Drafts and Scheduled, and tick several to publish or move to Trash together. Move to Trash has an Undo.',
+      'Every editor has a bar at the top with a way back to the list, the status, and a solid Publish button. After you publish it says "Updating the website" and then "Live on the website".',
+      'Press Ctrl K (Command K on a Mac) to search or jump to anything, or start a new sermon, event, notice, page or post.',
+    ],
+    tour: 'getting-around',
+  },
+  {
+    date: '2026-12-12',
+    title: 'Building pages is easier',
+    items: [
+      'Add a section opens a big window with a picture of every kind of section. Type a word like "map" or "giving" to search, and press Enter to add the top result.',
+      'Each section has Move up and Move down buttons, and a "..." menu with Duplicate and Remove. Click a section to open a wide editor with the tabs Words, Pictures, Look and More.',
+      'Live preview has a This page outline: click a section to change it, drag to reorder, and use "+ Add" between sections. The bar above the page has Desktop and Phone, and Edit mode.',
+    ],
+    tour: 'page-builder',
+  },
   {
     date: '2026-10-19',
     title: 'New in Quick update',

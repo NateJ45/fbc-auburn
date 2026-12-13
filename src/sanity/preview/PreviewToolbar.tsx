@@ -250,6 +250,7 @@ export function ToolbarView(props: ToolbarViewProps) {
               <button
                 type="button"
                 className="apt-page"
+                data-tour="preview-page"
                 aria-label={`Page: ${pageName}. Choose another page`}
               >
                 <span className="apt-page__label">Page</span>
@@ -283,7 +284,7 @@ export function ToolbarView(props: ToolbarViewProps) {
         </div>
         <span className="apt-grow" />
         <div className="apt-group apt-group--end">
-          <span className="apt-seg" role="group" aria-label="Preview size">
+          <span className="apt-seg" role="group" aria-label="Preview size" data-tour="preview-size">
             <button
               type="button"
               className="apt-seg__btn"
@@ -307,6 +308,7 @@ export function ToolbarView(props: ToolbarViewProps) {
           </span>
           <label
             className="apt-edit"
+            data-tour="preview-edit"
             data-on={editOn}
             title={
               editOn
@@ -330,6 +332,7 @@ export function ToolbarView(props: ToolbarViewProps) {
           {!props.loaded ? null : liveHref ? (
             <a
               className="apt-open"
+              data-tour="preview-open"
               href={liveHref}
               target="_blank"
               rel="noopener noreferrer"
@@ -341,6 +344,7 @@ export function ToolbarView(props: ToolbarViewProps) {
           ) : (
             <span
               className="apt-open"
+              data-tour="preview-open"
               aria-disabled="true"
               title="This page is not on the website yet. Publish it first."
             >

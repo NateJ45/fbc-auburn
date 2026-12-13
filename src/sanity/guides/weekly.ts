@@ -44,7 +44,7 @@ export const weeklyGuides: Guide[] = [
     body: [
       {
         kind: 'p',
-        text: 'None of these takes more than a few minutes, and most can be done from your phone in `Quick update`. Home keeps count for you in the **Sunday checklist**.',
+        text: 'None of these takes more than a few minutes, and most can be done from your phone in `Quick update`. `This Sunday` keeps count for you.',
       },
       {
         kind: 'steps',
@@ -65,7 +65,7 @@ export const weeklyGuides: Guide[] = [
       },
       {
         kind: 'seealso',
-        items: ['Quick update from your phone', 'The Sunday checklist'],
+        items: ['Quick update from your phone', 'The Sunday routine'],
       },
     ],
   },
@@ -95,7 +95,7 @@ export const weeklyGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Content`, then `Notices`.',
+          'Open `Content`, then `Questions and notices`, which opens `Notices`.',
           'Click the notice. Change the `Message` or the `Hide after` day, or switch off `Switched on` to take it down now.',
           'Publish.',
         ],
@@ -175,7 +175,7 @@ export const weeklyGuides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open `Content`, then `News and notes`, and press `+`.',
+          'Open `Content`, then `News and notes`, and press `New post`.',
           'Write the `Title` and the post in `Body`. Headings, links and pictures go in with the bar above the text.',
           'The `Excerpt` is the one or two sentences on the post’s card and in Google.',
           'Click `Generate` next to `Web address ending`, then Publish.',

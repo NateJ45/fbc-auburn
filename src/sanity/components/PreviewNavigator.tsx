@@ -556,7 +556,12 @@ export function PreviewNavigator() {
         />
       )}
       <Box paddingX={3} paddingTop={3}>
-        <div className="apn-tabs" role="tablist" aria-label="What the side panel shows">
+        <div
+          className="apn-tabs"
+          role="tablist"
+          aria-label="What the side panel shows"
+          data-tour="preview-tabs"
+        >
           <button
             type="button"
             role="tab"

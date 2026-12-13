@@ -85,6 +85,7 @@ export function EditorHeader({ updatedAt }: { updatedAt: string | undefined }) {
   return (
     <div
       data-auburn-editor-header
+      data-tour="editor-header"
       style={{
         display: 'flex',
         flexWrap: 'wrap',
@@ -121,6 +122,7 @@ export function EditorHeader({ updatedAt }: { updatedAt: string | undefined }) {
       </p>
       <button
         type="button"
+        data-tour="editor-history"
         onClick={() => (historyOpen ? onHistoryClose() : onHistoryOpen())}
         disabled={!saved}
         aria-pressed={historyOpen}
