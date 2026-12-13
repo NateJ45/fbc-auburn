@@ -57,6 +57,7 @@ export const PANE_LABELS: Record<string, string> = {
   form: 'Forms',
   newsletter: 'Newsletter',
   events: 'Events',
+  event: 'Events',
   person: 'Staff and leaders',
   'people-table': 'Staff and leaders',
   personGroup: 'Groups',
@@ -72,6 +73,43 @@ export function deskGroups(pathname: string): string[] | null {
   if (!m) return null;
   const rest = decodeURIComponent(m[1] ?? '');
   return rest ? rest.split(';').filter(Boolean) : [];
+}
+
+/**
+ * Each document type's own table (or list), as the desk groups that open it. Used when a
+ * document is opened by intent, so it has no list before it in the address.
+ */
+export const TYPE_TABLES: Record<string, string[]> = {
+  page: ['pages', 'page'],
+  privatePage: ['pages', 'privatePage'],
+  sectionPreset: ['pages', 'sectionPreset'],
+  redirect: ['pages', 'redirect'],
+  shortLink: ['pages', 'shortLink'],
+  sermon: ['sermons', 'sermon'],
+  sermonSeries: ['sermons', 'sermonSeries'],
+  journalEntry: ['journal', 'journalEntry'],
+  journalCategory: ['journal', 'journalCategory'],
+  announcement: ['content', 'announcement'],
+  faqItem: ['content', 'faqItem'],
+  faqCategory: ['content', 'faqCategory'],
+  popup: ['content', 'popup'],
+  person: ['people', 'person'],
+  personGroup: ['people', 'personGroup'],
+  download: ['downloads', 'download'],
+  event: ['events'],
+};
+
+/** The groups of a document type's table, or null when the type has none of its own. */
+export function tableForType(type: string | null | undefined): string[] | null {
+  return (type && TYPE_TABLES[type]) || null;
+}
+
+/** "__edit__abc,type=sermon" -> { id: 'abc', type: 'sermon' }; null for any other group. */
+export function parseIntentGroup(group: string | undefined): { id: string; type: string } | null {
+  if (!group || !group.startsWith('__edit__')) return null;
+  const [head, ...settings] = group.split('|')[0].split(',');
+  const type = settings.find((p) => p.startsWith('type='))?.slice(5);
+  return type ? { id: head.replace(/^__edit__/, ''), type } : null;
 }
 
 /** The pane id a group starts with ("abc123,view=edit" -> "abc123"; siblings split by "|"). */
@@ -120,9 +158,20 @@ export interface BackLink {
  * list is 0, so the document's group is groups[paneIndex - 1]). Returns null when the
  * document is not in this address (a dialog, another tool).
  */
-export function backLinkFor(groups: string[], paneIndex: number): BackLink | null {
+export function backLinkFor(
+  groups: string[],
+  paneIndex: number,
+  documentType?: string | null,
+): BackLink | null {
   const at = paneIndex - 1;
   if (at < 0 || at >= groups.length) return null;
+  // A document opened by intent (a New button, the New menu, a guide link) arrives as the
+  // only group ("__edit__<id>,type=sermon"): the list it belongs to comes from its type.
+  const byIntent = at === 0 && groups[0].startsWith('__edit__');
+  const table = byIntent ? tableForType(parseIntentGroup(groups[0])?.type ?? documentType) : null;
+  if (table) {
+    return { label: PANE_LABELS[table[table.length - 1]] ?? 'Back', groups: table };
+  }
   const parent = at === 0 ? 'root' : groupId(groups[at - 1]);
   // A folder skipped on a wide screen is named by the folder (its own table carries the name).
   return { label: PANE_LABELS[parent] ?? 'Back', groups: groups.slice(0, at) };

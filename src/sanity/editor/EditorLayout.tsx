@@ -274,6 +274,7 @@ function StatusSummary({ input, layout }: { input: ObjectInputProps; layout: Typ
     draft: Boolean(draft),
     publishAt: pick(layout.publishAtField),
     endsAt: pick(layout.endsAtField),
+    archived: (draft ?? published)?.archived === true,
   });
   const when = formatWhen(
     (draft?._updatedAt as string | undefined) ?? (published?._updatedAt as string | undefined),

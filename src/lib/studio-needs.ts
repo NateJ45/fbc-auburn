@@ -19,6 +19,23 @@
 
 import type { DocState } from './studio-status';
 import type { StudioTarget } from './studio-kit';
+import { TRASH_TYPE } from './studio-trash.ts';
+
+/** Saved sections are building blocks, not pages: their unpublished drafts fold into one row (E7). */
+export const SAVED_SECTION_TYPE = 'sectionPreset';
+
+/** The desk pane the one folded row opens: Content > Pages > Saved sections. */
+export const SAVED_SECTIONS_PANE = 'pages;sectionPreset';
+
+/** The kinds of document Recent edits never lists: the Trash's own record is not an edit (E8). */
+export function isRecentWorthy(type: string): boolean {
+  return type !== TRASH_TYPE;
+}
+
+/** "14 saved sections are still drafts". */
+export function savedSectionsLine(n: number): string {
+  return n === 1 ? '1 saved section is still a draft' : `${n} saved sections are still drafts`;
+}
 
 /** The pill a row wears: a document's state, or one of the list's own. */
 export type NeedPillState = DocState | 'fix' | 'look' | 'new' | 'request' | 'signups';
@@ -169,9 +186,15 @@ export function mergeNeeds(src: NeedSources, now: number): NeedItem[] {
     });
   }
 
+  const savedSections: NeedDraft[] = [];
   for (const d of src.drafts ?? []) {
     // A draft set to publish by itself is on its way; Coming up shows it.
     if (d.publishAt && time(d.publishAt) > now) continue;
+    // Saved sections are not pages and are never "not on the website yet": one quiet row for all.
+    if (d.type === SAVED_SECTION_TYPE) {
+      savedSections.push(d);
+      continue;
+    }
     out.push({
       key: `draft:${d.id}`,
       kind: 'draft',
@@ -182,6 +205,21 @@ export function mergeNeeds(src: NeedSources, now: number): NeedItem[] {
       at: d.updatedAt,
       pill: d.published ? 'changes' : 'draft',
       target: { doc: d.id, type: d.type },
+      action: 'Open',
+    });
+  }
+
+  if (savedSections.length > 0) {
+    const newest = savedSections.reduce((a, b) => (time(b.updatedAt) > time(a.updatedAt) ? b : a));
+    out.push({
+      key: 'draft:saved-sections',
+      // The 'stale' tier: after everything that needs an answer, and not counted in "N things need you".
+      kind: 'stale',
+      title: savedSectionsLine(savedSections.length),
+      detail: 'They stay in your library until you publish or delete them.',
+      at: newest.updatedAt,
+      pill: 'draft',
+      target: { pane: SAVED_SECTIONS_PANE },
       action: 'Open',
     });
   }

@@ -62,3 +62,5 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
   the signed-in person, so the staff view's filtering carries over.
 - **Checking it** without signing in: the kit harness (`/kit-harness/studio/`). Its pretend sign-in cannot open
   Sanity's phone drawer (it asks for a real session, stock menu included), so the drawer is checked signed in.
+
+- **Narrow windows (2026-12-12, E13).** The wide-only lead (title, crumbs and the 220px search box) never draws below 900px, the bar and the shell clip sideways overflow, and the empty Popover box that holds Sanity's announcements card is hidden. The top-bar crumbs also read "Content / Sermons" for a document opened by intent. The document actions menu scrolls inside itself (`max-height`) so it cannot run off the top of a short window.

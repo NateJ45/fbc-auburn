@@ -1,6 +1,6 @@
 # Studio collection tables
 
-Added 2026-12-12. Sermons, News and notes (posts), Pages, Events and Notices open in the Studio as a full-width table (the way Webflow, Framer and HubSpot CMSs do) instead of Sanity's narrow list. Auburn-only; nothing here is PORTABLE. The People, Downloads and other lists keep their normal lists (People and Downloads still have the starter's "as a table" extra item).
+Added 2026-12-12. Sermons, News and notes (posts), Pages, Events and Notices open in the Studio as a full-width table (the way Webflow, Framer and HubSpot CMSs do) instead of Sanity's narrow list. Auburn-only; nothing here is PORTABLE. The People, Downloads and other lists keep their normal lists (UPDATE 2026-12-12: they, and every other list in Content, are tables too: see "The smaller lists" below).
 
 ## Files
 
@@ -59,3 +59,7 @@ The layout follows the pane's own width (`ResizeObserver`), not the screen's, be
 - Events has its own tabs, **Coming up**, **Past** and **Drafts**, and opens on Coming up sorted soonest first (Past switches to newest first). Coming up is the old list's rule, `eventStillOn()`: it starts ahead, ends ahead, or repeats with no last day (or a last day still ahead); Past is the rest. Drafts can also sit in Coming up, so those counts may overlap.
 - The Sermons "as a table" extra item from the starter's table pane is gone (this replaces it); `tables.config.ts` is untouched.
 - A failed read shows a calm "could not load" notice. An empty collection says "No sermons yet." with one line on what the list is for (`emptyLead` in `COLLECTIONS`) and a New button; an empty filtered tab (Past, Drafts, Live, Scheduled, Coming up) gets one calm line and no button (`emptyCopy()`).
+
+## The smaller lists (2026-12-12)
+
+Staff and leaders, Groups, Downloads, Bulletins (downloads with kind "bulletin"), Sermon series, Redirects, Short links, Questions, Question groups, Popups, Forms, Newsletter, Post categories, Saved sections and Private pages open as the same table (`LISTS` and `listDef()` in `src/lib/studio-collections.ts`; `collectionListItem()` in `structure.ts`, with `pagesNav()` and `contentNav()` for the header links). The folder column therefore hides beside them like it does beside the main tables. A def can carry a `filter` (Bulletins) and `privateIds` (Private pages: a new one gets a fresh id filed under `privatePage.`, as the old list's child resolver did). The table is `width:100%`, max 1500px: as a flex child with `margin:0 auto` it used to shrink to its content and read as a narrow strip on a wide screen. Bulk Move to Trash has an Undo toast (`untrashMany` in `bulkActions.ts`).

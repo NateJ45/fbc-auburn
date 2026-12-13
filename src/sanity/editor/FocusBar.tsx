@@ -37,6 +37,7 @@ import { KitScope } from '../kit/ui';
 import { StatusPill, docStatus } from '../ui/status';
 import { backLinkFor, deskGroups, deskPath } from '../../lib/studio-desk-nav';
 import { claimAutoFocus, studioPathname } from '../desk/focusState';
+import { publishHint } from '../../lib/studio-editor-polish';
 import { EDITOR_LAYOUTS } from './layout';
 
 const CSS = `
@@ -52,7 +53,9 @@ const CSS = `
 .fb-publish{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:112px;justify-content:center;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--ui-heading);color:var(--ui-paper);font:650 15.5px/1 var(--ui-body);cursor:pointer;box-shadow:0 1px 2px rgba(40,20,10,.18)}
 .fb-publish svg{font-size:22px}
 .fb-publish:hover:not(:disabled){background:color-mix(in srgb,var(--ui-heading) 86%,black)}
-.fb-publish:disabled{background:var(--ui-paper);color:var(--ui-muted);box-shadow:none;cursor:default}
+.fb-publish:disabled{background:#ece5de;color:#5f5249;border:1px solid #cfc3b8;box-shadow:none;cursor:not-allowed}
+.fb-hint{font-size:13.5px;line-height:1.3;color:var(--ui-muted,#5f5249)}
+@media (max-width:480px){.fb-hint{display:none}}
 .fb-publish[data-pending]{visibility:hidden}
 `;
 
@@ -164,7 +167,7 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
 
   // 2. The way back.
   const groups = deskGroups(path);
-  const back = wide && groups ? backLinkFor(groups, pane.index) : null;
+  const back = wide && groups ? backLinkFor(groups, pane.index, schemaType) : null;
   const backPath = back ? deskPath(basePath, back.groups) : '';
   // The real Studio is hash-routed (/studio/#/structure/...), like useStudioLink's links.
   const backHref =
@@ -184,9 +187,11 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
     draft: Boolean(draft),
     publishAt: pick(layout?.publishAtField),
     endsAt: pick(layout?.endsAtField),
+    archived: (draft ?? published)?.archived === true,
   });
 
   const name = title?.trim() || 'Untitled';
+  const hint = publish ? publishHint(publish.label, publish.disabled) : null;
   // A phone's pane header already has Sanity's back arrow and the title: there the bar is
   // just the status and Publish, and nothing at all when it would have neither.
   if (!back && publish === null && !saved) return <span ref={ref} hidden />;
@@ -222,6 +227,11 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
         ) : null}
         <div className="fb-go">
           {saved ? <StatusPill state={state} /> : null}
+          {hint ? (
+            <span className="fb-hint" role="status">
+              {hint}
+            </span>
+          ) : null}
           {publish !== null ? (
             <button
               type="button"
@@ -231,7 +241,8 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
               onClick={() => findFooterPublish(ref.current)?.click()}
               title={
                 publish?.disabled
-                  ? 'Nothing new to publish yet, or something needs fixing first (see the bottom of the page).'
+                  ? (publishHint(publish.label, true) ?? 'Publishing...') +
+                    '. If something needs fixing, see the bottom of the page.'
                   : 'Put these changes on the website'
               }
             >

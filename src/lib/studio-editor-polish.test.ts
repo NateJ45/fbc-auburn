@@ -7,6 +7,9 @@ import {
   editedLine,
   firstName,
   isNewerBuild,
+  publishHint,
+  publishMoment,
+  BUILD_STAMP_GAP_MS,
   planUndoTrash,
   planUndoUnpublish,
   relativeTime,
@@ -167,4 +170,31 @@ test('undo of an unpublish writes the published copy back and drops a draft it o
   const kept = planUndoUnpublish('abc', pub, true);
   assert.deepEqual(kept.remove, []);
   assert.throws(() => planUndoUnpublish('abc', null, true));
+});
+
+test('a build already running when the publish happened does not count (E12)', () => {
+  // The first publish's build is stamped late, a little after the second publish a minute later.
+  const second = NOW;
+  const firstBuildStamp = new Date(NOW + 4_000).toISOString();
+  assert.equal(isNewerBuild(firstBuildStamp, second), false);
+  assert.equal(isNewerBuild(new Date(NOW + BUILD_STAMP_GAP_MS - 1).toISOString(), second), false);
+  assert.equal(isNewerBuild(new Date(NOW + BUILD_STAMP_GAP_MS).toISOString(), second), true);
+  let s: WatchState = startWatch({ phase: 'idle' }, second, ago(30 * MIN));
+  s = applyPoll(s, firstBuildStamp, NOW + 4_000);
+  assert.equal(s.phase, 'updating');
+  s = applyPoll(s, new Date(NOW + 100_000).toISOString(), NOW + 105_000);
+  assert.equal(s.phase, 'live');
+});
+
+test('the publish moment is the server time when readable', () => {
+  assert.equal(publishMoment('2026-12-12T10:00:00Z', 5), Date.parse('2026-12-12T10:00:00Z'));
+  assert.equal(publishMoment('nonsense', 5), 5);
+  assert.equal(publishMoment(undefined, 5), 5);
+});
+
+test('the disabled Publish button says why', () => {
+  assert.equal(publishHint('Published', true), 'Nothing new to publish');
+  assert.equal(publishHint('Publish', true), 'Not ready to publish yet');
+  assert.equal(publishHint('Publishing...', true), null);
+  assert.equal(publishHint('Publish', false), null);
 });

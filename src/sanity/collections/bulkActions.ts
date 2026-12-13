@@ -16,7 +16,13 @@
 
 import { validateDocument, type SanityClient, type SanityDocument, type Workspace } from 'sanity';
 import { blockingError } from '../../lib/studio-bulk';
-import { REFERRERS_QUERY, buildTrashRecord } from '../../lib/studio-trash';
+import {
+  REFERRERS_QUERY,
+  TRASH_TYPE,
+  buildTrashRecord,
+  parseTrashPayload,
+  restoreDocs,
+} from '../../lib/studio-trash';
 
 type Doc = Record<string, any>;
 
@@ -88,6 +94,8 @@ export interface TrashManyResult {
   failed: number;
   /** The first error text, for the toast. */
   firstError?: string;
+  /** What each moved item was (the Trash record written for it), so Undo can put it back. */
+  items: { id: string; record: Doc }[];
 }
 
 /** Move each item to the Trash, one transaction apiece. `kind` is the trashTypes name. */
@@ -97,7 +105,7 @@ export async function trashMany(
   ids: string[],
   kind: string | undefined,
 ): Promise<TrashManyResult> {
-  const out: TrashManyResult = { moved: 0, blocked: 0, failed: 0 };
+  const out: TrashManyResult = { moved: 0, blocked: 0, failed: 0, items: [] };
   for (const id of ids) {
     try {
       const refs = await client
@@ -122,6 +130,46 @@ export async function trashMany(
         .delete(`drafts.${id}`)
         .commit();
       out.moved += 1;
+      out.items.push({ id, record });
+    } catch (err) {
+      out.failed += 1;
+      out.firstError ??= err instanceof Error ? err.message : String(err);
+    }
+  }
+  return out;
+}
+
+export interface UntrashManyResult {
+  restored: number;
+  failed: number;
+  firstError?: string;
+}
+
+/**
+ * Undo a bulk Move to Trash: write every moved item back exactly as the Trash's "Bring it back"
+ * does (restoreDocs of the record's own payload, `create` so nothing made since is overwritten),
+ * and remove the Trash record. One transaction per item, like the move.
+ */
+export async function untrashMany(
+  client: SanityClient,
+  items: { id: string; record: Doc }[],
+): Promise<UntrashManyResult> {
+  const out: UntrashManyResult = { restored: 0, failed: 0 };
+  for (const { id, record } of items) {
+    try {
+      const docs = restoreDocs(
+        parseTrashPayload(String(record.payload), String(record.originalId)),
+      );
+      // The Trash record was made without a fixed id, so find it by what it holds.
+      const records = await client.fetch<string[]>('*[_type == $type && originalId == $id]._id', {
+        type: TRASH_TYPE,
+        id,
+      });
+      let tx = client.transaction();
+      for (const d of docs) tx = tx.create(d as { _type: string });
+      for (const rid of Array.isArray(records) ? records : []) tx = tx.delete(rid);
+      await tx.commit();
+      out.restored += 1;
     } catch (err) {
       out.failed += 1;
       out.firstError ??= err instanceof Error ? err.message : String(err);

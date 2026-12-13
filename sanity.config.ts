@@ -60,11 +60,8 @@ import {
   withUndoTrash,
   withUndoUnpublish,
 } from './src/sanity/editor/actionWrappers';
-import {
-  archivePageAction,
-  duplicatePageAction,
-  PAGE_OPS_TYPES,
-} from './src/sanity/components/pageActions';
+import { archivePageActionWithPublish } from './src/sanity/editor/archiveAction';
+import { duplicatePageAction, PAGE_OPS_TYPES } from './src/sanity/components/pageActions';
 import { withSlugRedirect } from './src/sanity/components/slugRedirect';
 import { sectionEditor, withSectionEditor } from './src/sanity/sectionEditor';
 import { SaveSectionPresetAction } from './src/sanity/actions/saveSectionPreset';
@@ -196,6 +193,12 @@ export default defineConfig({
     structureTool({
       structure: deskStructure,
     }),
+    // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
+    // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
+    // Listed BEFORE the Presentation tool on purpose (2026-12-12, E1): an earlier plugin's form
+    // input is the outer one, so the focus bar draws first and Presentation's notice row ("Give
+    // this page a web address...") sits under it instead of above it.
+    auburnEditorLayout(),
     // Click-to-edit live preview against the Studio-only /preview/* routes
     // (never the real public pages: see src/sanity/resolve.ts and the site's
     // src/pages/preview/). previewMode only sets `enable`, because `disable` is
@@ -284,9 +287,6 @@ export default defineConfig({
     // "Ready to publish" checklist + "N to do" badge (2026-12-12, src/sanity/ready/,
     // docs/agent/studio-ready.md). Before the kit so it sits first, ahead of "Before you publish".
     readyToPublish(),
-    // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
-    // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
-    auburnEditorLayout(),
     // A page's sections as cards, with "+ Add a section here" between them (the Studio
     // editing plan, phase 1: src/sanity/components/sectionPicker/, docs/agent/studio-editing-plan.md).
     auburnSectionList(),
@@ -436,7 +436,7 @@ export default defineConfig({
       return [
         ...base,
         duplicatePageAction,
-        archivePageAction,
+        archivePageActionWithPublish,
         ...pageHelpers,
         shareDraftLinkAction,
         // "QR code" (2026-10-26): every short link and every document with a page of its

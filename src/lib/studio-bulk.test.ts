@@ -82,6 +82,10 @@ test('Move to Trash applies only to trashTypes', () => {
 test('words: counts, toast titles and the confirm sentence', () => {
   assert.equal(countNoun(1, 'sermons'), '1 sermon');
   assert.equal(countNoun(3, 'sermons'), '3 sermons');
+  assert.equal(countNoun(1, 'series'), '1 series');
+  assert.equal(countNoun(1, 'people'), '1 people');
+  assert.equal(countNoun(1, 'categories'), '1 category');
+  assert.equal(countNoun(2, 'short links'), '2 short links');
   assert.equal(doneText(3, 'sermons', 'published'), '3 sermons published');
   assert.equal(doneText(1, 'posts', 'moved to Trash'), '1 post moved to Trash');
   assert.match(trashConfirmText(2, 'notices'), /^Move 2 notices to Trash\?/);

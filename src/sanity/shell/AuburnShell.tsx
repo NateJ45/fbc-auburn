@@ -76,7 +76,12 @@ import { useStudioLink } from '../kit/shared';
 import { todayLine } from '../../lib/studio-home';
 import { deskTypeIcon } from './deskIcons';
 import { shortLabel } from '../../lib/church-facts';
-import { OVERVIEW_PANE, sidebarTarget } from '../../lib/studio-desk-nav';
+import {
+  OVERVIEW_PANE,
+  parseIntentGroup,
+  sidebarTarget,
+  tableForType,
+} from '../../lib/studio-desk-nav';
 import {
   useComingSunday,
   useContentCounts,
@@ -226,10 +231,16 @@ function useWhere() {
   const steps = /\/structure\/([^/]+)/.exec(decodeURIComponent(path))?.[1].split(';') ?? [];
   const last =
     steps.length > 1 ? steps[steps.length - 1].split(',')[0].replace(/^__edit__/, '') : '';
+  // A document opened by intent ("__edit__<id>,type=sermon": a New button, the New menu) is
+  // the only step: its list is its type's table, so the crumbs say "Sermons", not "Content".
+  const intent = parseIntentGroup(steps[0]);
+  const intentPane = intent ? tableForType(intent.type)?.[0] : undefined;
   return {
     tool: state?.tool,
-    pane: /\/structure\/([^/;,]+)/.exec(path)?.[1],
-    doc: last || undefined,
+    pane: intentPane ?? /\/structure\/([^/;,]+)/.exec(path)?.[1],
+    doc: last || intent?.id || undefined,
+    /** Opened by intent (a New button): no list before it in the address, so it may have no title yet. */
+    intent: Boolean(intentPane),
   };
 }
 
@@ -664,19 +675,21 @@ function BarLead() {
   const contentTitle = tools.find((t) => t.name === 'structure')?.title ?? 'Content';
   // Only when there is somewhere to go back to (a known list, or a document open).
   const inContent =
-    where.tool === 'structure' && Boolean(where.pane) && (Boolean(docTitle) || title !== 'Content');
+    where.tool === 'structure' &&
+    Boolean(where.pane) &&
+    (Boolean(docTitle) || where.intent || title !== 'Content');
   const content = linkTo({ tool: 'structure' });
   const list = where.pane ? linkTo({ pane: where.pane }) : null;
   return (
     <div className="ash-bar__lead">
       <div className="ash-bar__where">
-        <span className="ash-bar__title">{docTitle ?? title}</span>
+        <span className="ash-bar__title">{docTitle ?? (where.intent ? 'Untitled' : title)}</span>
         {inContent ? (
           <nav className="ash-crumbs" aria-label="Where you are">
             <a href={content.href} onClick={content.onClick}>
               {contentTitle}
             </a>
-            {docTitle && list && title !== 'Content' ? (
+            {(docTitle || where.intent) && list && title !== 'Content' ? (
               <>
                 <span className="ash-crumbs__sep" aria-hidden>
                   /

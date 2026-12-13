@@ -32,8 +32,7 @@ import { trashListItem } from './kit/trash';
 import { type BrandIcon } from './brandIcons';
 // List-row icons are line icons, matching the sidebar (Auburn's shell).
 import { deskBrandIcon as brandIcon, deskTypeIcon as typeIcon } from './shell/deskIcons';
-import { emptyAwareList } from './kit/emptyList';
-import { collectionListItem } from './collections/CollectionPane';
+import { collectionListItem, type CollectionNavConfig } from './collections/CollectionPane';
 import { ContentOverview } from './desk/ContentOverview';
 import { OVERVIEW_PANE } from '../lib/studio-desk-nav';
 import { STAFF_TYPE, WEEK_TYPE } from '../lib/studio-kit';
@@ -41,7 +40,6 @@ import { tableListItem } from './workflow';
 import { TABLES } from './tables.config';
 import { kitConfig } from './kit.config';
 import { TRASH_TYPE } from '../lib/studio-trash';
-import { privateDocId } from '../lib/private-pages';
 import { OWN_NEWSLETTER } from './ownNewsletter';
 
 const SINGLETON_TYPES = [
@@ -101,6 +99,42 @@ const HIDDEN_FROM_DEFAULT = new Set<string>([
   'previewShare',
   // processStep is placed explicitly under Content → Process Steps
 ]);
+
+/** The rest of Pages, drawn in each Pages table's header (the table named `current` is left out). */
+function pagesNav(current: string): CollectionNavConfig {
+  const all: CollectionNavConfig['sections'] = [
+    { label: 'Custom pages', pane: 'pages;page' },
+    {
+      label: 'Built-in pages',
+      menu: [
+        { label: 'Home', pane: 'pages;homePage' },
+        { label: 'About', pane: 'pages;aboutPage' },
+        { label: 'Contact', pane: 'pages;contactPage' },
+        { label: 'News and notes (the list page)', pane: 'pages;journalPage' },
+        { label: 'Page not found', pane: 'pages;notFoundPage' },
+        { label: 'Privacy policy', pane: 'pages;privacyPage' },
+      ],
+    },
+    { label: 'Private pages', pane: 'pages;privatePage' },
+    { label: 'Saved sections', pane: 'pages;sectionPreset' },
+    { label: 'Redirects', pane: 'pages;redirect' },
+    { label: 'Short links', pane: 'pages;shortLink' },
+  ];
+  return { current, sections: all.filter((x) => x.label !== current) };
+}
+
+/** The rest of "Questions, notices and forms", the same way. */
+function contentNav(current: string): CollectionNavConfig {
+  const all: CollectionNavConfig['sections'] = [
+    { label: 'Notices', pane: 'content;announcement' },
+    { label: 'Questions', pane: 'content;faqItem' },
+    { label: 'Question groups', pane: 'content;faqCategory' },
+    { label: 'Popups', pane: 'content;popup' },
+    { label: 'Forms', pane: 'content;form' },
+    ...(OWN_NEWSLETTER ? [{ label: 'Newsletter', pane: 'content;newsletter' }] : []),
+  ];
+  return { current, sections: all.filter((x) => x.label !== current) };
+}
 
 /**
  * Build a singleton list item pinned to one document id.
@@ -218,26 +252,7 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 icon: typeIcon('page'),
                 // The rest of Pages, in the table's header (wide screens hide this list beside
                 // the table; src/sanity/desk/focus.css.ts). Paths are the panes below.
-                nav: {
-                  current: 'Custom pages',
-                  sections: [
-                    {
-                      label: 'Built-in pages',
-                      menu: [
-                        { label: 'Home', pane: 'pages;homePage' },
-                        { label: 'About', pane: 'pages;aboutPage' },
-                        { label: 'Contact', pane: 'pages;contactPage' },
-                        { label: 'News and notes (the list page)', pane: 'pages;journalPage' },
-                        { label: 'Page not found', pane: 'pages;notFoundPage' },
-                        { label: 'Privacy policy', pane: 'pages;privacyPage' },
-                      ],
-                    },
-                    { label: 'Private pages', pane: 'pages;privatePage' },
-                    { label: 'Saved sections', pane: 'pages;sectionPreset' },
-                    { label: 'Redirects', pane: 'pages;redirect' },
-                    { label: 'Short links', pane: 'pages;shortLink' },
-                  ],
-                },
+                nav: pagesNav('Custom pages'),
               }),
 
               // Private pages (PORTS.md card 122): only people with the
@@ -248,18 +263,12 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               // privatePage.<that id>. Existing rows already carry the prefix.
               // The global "Create" menu and Duplicate are switched off for
               // this type in sanity.config.ts so nothing makes one elsewhere.
-              S.listItem()
-                .id('privatePage')
-                .title('Private pages (password)')
-                .icon(typeIcon('privatePage'))
-                .schemaType('privatePage')
-                .child(
-                  S.documentTypeList('privatePage')
-                    .title('Private pages')
-                    .child((id: string) =>
-                      S.document().schemaType('privatePage').documentId(privateDocId(id)),
-                    ),
-                ),
+              collectionListItem(S, {
+                id: 'privatePage',
+                type: 'privatePage',
+                icon: typeIcon('privatePage'),
+                nav: pagesNav('Private pages'),
+              }),
 
               S.divider(),
 
@@ -268,9 +277,12 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               // page from the Saved sections group in the Presentation
               // navigator. Ordered by name, because the name is the only way
               // you find one again.
-              S.documentTypeListItem('sectionPreset')
-                .title('Saved sections')
-                .icon(typeIcon('sectionPreset')),
+              collectionListItem(S, {
+                id: 'sectionPreset',
+                type: 'sectionPreset',
+                icon: typeIcon('sectionPreset'),
+                nav: pagesNav('Saved sections'),
+              }),
 
               S.divider(),
 
@@ -278,15 +290,21 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               // automatically when a page's web address changes on publish
               // (src/sanity/components/slugRedirect.tsx); the editor adds one by
               // hand for an address that never existed on this site.
-              S.documentTypeListItem('redirect')
-                .title('Redirects (old links)')
-                .icon(typeIcon('redirect')),
+              collectionListItem(S, {
+                id: 'redirect',
+                type: 'redirect',
+                icon: typeIcon('redirect'),
+                nav: pagesNav('Redirects'),
+              }),
 
               // Short links (2026-10-26): /vbs, /easter, for bulletins and QR
               // codes. Made here or from Quick update; src/lib/short-links.ts.
-              S.documentTypeListItem('shortLink')
-                .title('Short links (like /vbs)')
-                .icon(typeIcon('shortLink')),
+              collectionListItem(S, {
+                id: 'shortLink',
+                type: 'shortLink',
+                icon: typeIcon('shortLink'),
+                nav: pagesNav('Short links'),
+              }),
             ]),
         ),
 
@@ -303,21 +321,17 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
             .title('Questions, notices and forms')
             .items([
               // scaffold: faq
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'faqCategory',
                 type: 'faqCategory',
-                title: 'Question groups',
                 icon: typeIcon('faqCategory'),
-                explain:
-                  'Headings that gather the questions, like "Sunday mornings" or "Children".',
+                nav: contentNav('Question groups'),
               }),
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'faqItem',
                 type: 'faqItem',
-                title: 'Questions',
                 icon: typeIcon('faqItem'),
-                explain:
-                  'The questions visitors ask, with your answers. They show wherever a page has a "Questions (open and close)" section, such as Plan your visit.',
+                nav: contentNav('Questions'),
               }),
               // scaffold:end
 
@@ -332,40 +346,25 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 type: 'announcement',
                 title: 'Notices',
                 icon: typeIcon('announcement'),
-                nav: {
-                  current: 'Notices',
-                  sections: [
-                    { label: 'Questions', pane: 'content;faqItem' },
-                    { label: 'Question groups', pane: 'content;faqCategory' },
-                    { label: 'Popups', pane: 'content;popup' },
-                    { label: 'Forms', pane: 'content;form' },
-                    ...(OWN_NEWSLETTER
-                      ? [{ label: 'Newsletter', pane: 'content;newsletter' }]
-                      : []),
-                  ],
-                },
+                nav: contentNav('Notices'),
               }),
               // Popups (2026-10-26, schemaTypes/popup.ts): one at a time, with dates.
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'popup',
                 type: 'popup',
-                title: 'Popups',
                 icon: typeIcon('popup'), // 'notice', from brand.config.json studio.icons.types
-                explain:
-                  'A box with a short message and one button that appears over the page, like an invitation to Christmas Eve. Only one shows at a time, never straight away, and each visitor sees it once.',
+                nav: contentNav('Popups'),
               }),
 
               S.divider(),
 
               // The form builder (schemaTypes/form.ts): forms the church writes, shown on a
               // page with the Form section. Answers are emailed, never stored here.
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'form',
                 type: 'form',
-                title: 'Forms',
                 icon: typeIcon('form'),
-                explain:
-                  'Forms people fill in on the website, like a prayer request or a sign-up. Add one to a page with the Form section.',
+                nav: contentNav('Forms'),
               }),
 
               // The newsletter (card 127): issues written here, sent with the buttons beside
@@ -373,13 +372,11 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               // Left out while the website's own newsletter is off (ownNewsletter.ts).
               ...(OWN_NEWSLETTER
                 ? [
-                    emptyAwareList(S, context, {
+                    collectionListItem(S, {
                       id: 'newsletter',
                       type: 'newsletter',
-                      title: 'Newsletter',
                       icon: typeIcon('newsletter'),
-                      explain:
-                        'The email that goes to everyone who signed up on the website. Write an issue, publish it, send yourself a test, then send it.',
+                      nav: contentNav('Newsletter'),
                     }),
                   ]
                 : []),
@@ -426,13 +423,18 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                   help: { label: 'How this works', pane: 'sermons;sermons-start' },
                 },
               }),
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'sermonSeries',
                 type: 'sermonSeries',
-                title: 'Sermon series',
                 icon: typeIcon('sermonSeries'),
-                explain:
-                  'A run of sermons on one book or theme. Add a series, then pick it on each sermon in it.',
+                nav: {
+                  current: 'Series',
+                  sections: [
+                    { label: 'Sermons', pane: 'sermons;sermon' },
+                    { label: 'Page and podcast settings', pane: 'sermons;sermonsPage' },
+                  ],
+                  help: { label: 'How this works', pane: 'sermons;sermons-start' },
+                },
               }),
               S.divider(),
               singletonWithPreview(S, 'sermonsPage', 'Sermons page and podcast'),
@@ -451,35 +453,27 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 .title('Start here')
                 .icon(brandIcon('guide'))
                 .child(S.component(PeopleIntro).id('people-start-view').title('People')),
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'person',
                 type: 'person',
-                title: 'People',
                 icon: typeIcon('person'),
-                explain:
-                  'The pastor, staff, deacons and missionaries the website names, each with a photo and a line about them.',
-                createLabel: 'Add the first person',
-                list: (S) =>
-                  S.documentTypeList('person')
-                    .title('People')
-                    .defaultOrdering([
-                      { field: 'order', direction: 'asc' },
-                      { field: 'name', direction: 'asc' },
-                    ]),
+                nav: {
+                  current: 'Staff and leaders',
+                  sections: [{ label: 'Groups', pane: 'people;personGroup' }],
+                  help: { label: 'How this works', pane: 'people;people-start' },
+                },
               }),
               // The same list as a sortable table (card 117, tables.config.ts).
               ...TABLES.filter((c) => c.type === 'person').map((c) => tableListItem(S, c)),
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'personGroup',
                 type: 'personGroup',
-                title: 'Groups',
                 icon: typeIcon('personGroup'),
-                explain:
-                  'The headings people are listed under, like "Staff", "Deacons" or "Missionaries".',
-                list: (S) =>
-                  S.documentTypeList('personGroup')
-                    .title('Groups')
-                    .defaultOrdering([{ field: 'order', direction: 'asc' }]),
+                nav: {
+                  current: 'Groups',
+                  sections: [{ label: 'Staff and leaders', pane: 'people;person' }],
+                  help: { label: 'How this works', pane: 'people;people-start' },
+                },
               }),
             ]),
         ),
@@ -496,34 +490,28 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 .title('Start here')
                 .icon(brandIcon('guide'))
                 .child(S.component(DownloadsIntro).id('downloads-start-view').title('Downloads')),
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'download',
                 type: 'download',
-                title: 'All downloads',
                 icon: typeIcon('download'),
-                explain:
-                  'Files people can open from the website: the weekly bulletin, a newsletter, a form to print.',
-                createLabel: 'Upload the first one',
-                list: (S) =>
-                  S.documentTypeList('download')
-                    .title('All downloads, newest first')
-                    .defaultOrdering([{ field: 'date', direction: 'desc' }]),
+                nav: {
+                  current: 'All downloads',
+                  sections: [{ label: 'Bulletins', pane: 'downloads;bulletins' }],
+                  help: { label: 'How this works', pane: 'downloads;downloads-start' },
+                },
               }),
               // The same list as a sortable table (card 117, tables.config.ts).
               ...TABLES.filter((c) => c.type === 'download').map((c) => tableListItem(S, c)),
-              S.listItem()
-                .id('bulletins')
-                .title('Bulletins')
-                .icon(typeIcon('download'))
-                .child(
-                  S.documentList()
-                    .id('bulletins-list')
-                    .title('Bulletins, newest first')
-                    .schemaType('download')
-                    .filter('_type == "download" && category == "bulletin"')
-                    .defaultOrdering([{ field: 'date', direction: 'desc' }])
-                    .initialValueTemplates([S.initialValueTemplateItem('download')]),
-                ),
+              collectionListItem(S, {
+                id: 'bulletins',
+                type: 'bulletin',
+                icon: typeIcon('download'),
+                nav: {
+                  current: 'Bulletins',
+                  sections: [{ label: 'All downloads', pane: 'downloads;download' }],
+                  help: { label: 'How this works', pane: 'downloads;downloads-start' },
+                },
+              }),
             ]),
         ),
 
@@ -551,12 +539,14 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                   sections: [{ label: 'Categories', pane: 'journal;journalCategory' }],
                 },
               }),
-              emptyAwareList(S, context, {
+              collectionListItem(S, {
                 id: 'journalCategory',
                 type: 'journalCategory',
-                title: 'Categories',
                 icon: typeIcon('journalCategory'),
-                explain: 'Labels that sort the posts, like "Events" or "Missions".',
+                nav: {
+                  current: 'Categories',
+                  sections: [{ label: 'Posts', pane: 'journal;journalEntry' }],
+                },
               }),
             ]),
         ),

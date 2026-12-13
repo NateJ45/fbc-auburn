@@ -20,20 +20,26 @@ import { useRouter } from 'sanity/router';
 import { usePaneRouter, type StructureBuilder } from 'sanity/structure';
 import type { ComponentType } from 'react';
 import {
-  COLLECTIONS,
   collectionQuery,
+  defFor,
   rowsFromDocs,
   type CollectionRow,
   type CollectionType,
+  type ListType,
   type RawDoc,
 } from '../../lib/studio-collections';
 import { API_VERSION, PUBLISHED_EVENT } from '../kit/shared';
 import { KitToastBody } from '../kit/ui';
 import { kitConfig } from '../kit.config';
 import { canTrashType, countNoun, doneText, heldBackText } from '../../lib/studio-bulk';
-import { publishMany, trashMany, validateMany } from './bulkActions';
+import { publishMany, trashMany, untrashMany, validateMany } from './bulkActions';
+import { UndoBody } from '../editor/actionWrappers';
+import { UNDO_MS } from '../../lib/studio-editor-polish';
 import { CollectionTableView, type CollectionNav } from './CollectionTableView';
 import { useStudioLink } from '../kit/shared';
+import { deskGroups, deskPath } from '../../lib/studio-desk-nav';
+import { studioPathname } from '../desk/focusState';
+import { privateDocId } from '../../lib/private-pages';
 
 /**
  * The rest of a folder, drawn in the table's header instead of as a column (2026-12-12):
@@ -51,11 +57,12 @@ export interface CollectionNavConfig {
 
 const panes = new Map<string, () => ReactNode>();
 
-function paneFor(type: CollectionType, navConfig?: CollectionNavConfig): () => ReactNode {
-  const cacheKey = `${type}:${navConfig ? JSON.stringify(navConfig) : ''}`;
+function paneFor(key: CollectionType | ListType, navConfig?: CollectionNavConfig): () => ReactNode {
+  const cacheKey = `${key}:${navConfig ? JSON.stringify(navConfig) : ''}`;
   const cached = panes.get(cacheKey);
   if (cached) return cached;
-  const def = COLLECTIONS[type];
+  const def = defFor(key);
+  const type = def.type;
   const query = collectionQuery(def);
 
   function CollectionPane() {
@@ -66,6 +73,7 @@ function paneFor(type: CollectionType, navConfig?: CollectionNavConfig): () => R
     const [error, setError] = useState(false);
     const toast = useToast();
     const workspace = useWorkspace();
+    const { basePath } = workspace;
     const linkTo = useStudioLink();
     const wide = useMediaIndex() >= 3;
     const nav = useMemo<CollectionNav | undefined>(() => {
@@ -173,20 +181,40 @@ function paneFor(type: CollectionType, navConfig?: CollectionNavConfig): () => R
     const onTrash = useCallback(
       async (ids: string[]) => {
         const r = await trashMany(client, type, ids, kitConfig.trashTypes[type]);
+        const undoId = `auburn-undo-bulk-trash-${Date.now()}`;
         const left = r.blocked + r.failed;
         if (r.moved > 0) {
           toast.push({
+            id: undoId,
             status: left ? 'warning' : 'success',
             title: doneText(r.moved, def.noun, 'moved to Trash'),
             description: (
-              <KitToastBody>
-                {left
-                  ? `${countNoun(r.blocked, def.noun)} still used by something else stayed where ${r.blocked === 1 ? 'it was' : 'they were'}${r.failed ? `, and ${r.failed} could not be moved` : ''}. `
-                  : ''}
-                To bring things back, open "Trash (bring things back)" in Content.
-              </KitToastBody>
+              <UndoBody
+                text={`${
+                  left
+                    ? `${countNoun(r.blocked, def.noun)} still used by something else stayed where ${r.blocked === 1 ? 'it was' : 'they were'}${r.failed ? `, and ${r.failed} could not be moved` : ''}. `
+                    : ''
+                }Undo puts ${r.moved === 1 ? 'it back where it was' : 'them back where they were'}.`}
+                label="Undo"
+                onUndo={async () => {
+                  const back = await untrashMany(client, r.items);
+                  toast.push({
+                    id: undoId,
+                    status: back.failed ? 'warning' : 'success',
+                    title: back.restored
+                      ? `${countNoun(back.restored, def.noun)} back`
+                      : 'They could not be put back',
+                    description: back.failed
+                      ? `${back.failed} could not be put back. Open Trash (bring things back) in Content to get ${back.failed === 1 ? 'it' : 'them'}. (${back.firstError ?? ''})`
+                      : 'They are back where they were.',
+                    duration: 8000,
+                    closable: true,
+                  });
+                  await load();
+                }}
+              />
             ),
-            duration: 12000,
+            duration: Math.max(UNDO_MS, 12000),
             closable: true,
           });
         } else {
@@ -219,7 +247,15 @@ function paneFor(type: CollectionType, navConfig?: CollectionNavConfig): () => R
         openId={openId}
         nav={nav}
         bulk={{ canTrash, onPublish, onTrash }}
-        onNew={() => router.navigateIntent('create', { type })}
+        onNew={() => {
+          if (!def.privateIds) return router.navigateIntent('create', { type });
+          // A private page is made from this list, not the global Create: the new id goes in the
+          // address and the child resolver files it under privatePage. (privatePage-id-path).
+          const groups = deskGroups(studioPathname()) ?? [];
+          router.navigateUrl({
+            path: deskPath(basePath, [...groups.slice(0, groupIndex + 1), crypto.randomUUID()]),
+          });
+        }}
         renderLink={(row, children, className) => (
           <span className={className}>
             {/* On a wide screen the document opens in Sanity's focus mode (the whole canvas,
@@ -245,23 +281,27 @@ export function collectionListItem(
   S: StructureBuilder,
   o: {
     id: string;
-    type: CollectionType;
+    type: CollectionType | ListType;
     icon?: ComponentType;
     title?: string;
     nav?: CollectionNavConfig;
   },
 ) {
-  const def = COLLECTIONS[o.type];
+  const def = defFor(o.type);
   const item = S.listItem()
     .id(o.id)
     .title(o.title ?? def.title)
-    .schemaType(o.type)
+    .schemaType(def.type)
     .child(
       S.component(paneFor(o.type, o.nav))
         .id(`${o.id}-table`)
         .title(def.title)
         // No views set, so the site's defaultDocumentNode (the per-type tabs) still applies.
-        .child((childId: string) => S.document().schemaType(o.type).documentId(childId)),
+        .child((childId: string) =>
+          S.document()
+            .schemaType(def.type)
+            .documentId(def.privateIds ? privateDocId(childId) : childId),
+        ),
     );
   return o.icon ? item.icon(o.icon) : item;
 }

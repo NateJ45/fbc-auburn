@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {
   OVERVIEW_PANE,
   backLinkFor,
+  parseIntentGroup,
+  tableForType,
   breadcrumbText,
   deskGroups,
   deskPath,
@@ -95,6 +97,40 @@ describe('backLinkFor', () => {
     assert.equal(backLinkFor(['mystery', 'x'], 2)?.label, 'Back');
     assert.equal(backLinkFor(['sermons'], 0), null);
     assert.equal(backLinkFor(['sermons'], 4), null);
+  });
+});
+
+describe('a document opened by intent (E3)', () => {
+  it('goes back to its own table, named for the type', () => {
+    assert.deepEqual(backLinkFor(['__edit__abc,type=sermon'], 1), {
+      label: 'Sermons',
+      groups: ['sermons', 'sermon'],
+    });
+    assert.deepEqual(backLinkFor(['__edit__abc,type=page'], 1), {
+      label: 'Pages',
+      groups: ['pages', 'page'],
+    });
+    assert.deepEqual(backLinkFor(['__edit__abc,type=event'], 1), {
+      label: 'Events',
+      groups: ['events'],
+    });
+    assert.equal(backLinkFor(['__edit__abc,type=announcement'], 1)?.label, 'Notices');
+  });
+  it('falls back to the document type, then to Content', () => {
+    assert.equal(backLinkFor(['__edit__abc'], 1, 'sermon')?.label, 'Sermons');
+    assert.deepEqual(backLinkFor(['__edit__abc,type=mystery'], 1), {
+      label: 'Content',
+      groups: [],
+    });
+  });
+  it('reads the id and type', () => {
+    assert.deepEqual(parseIntentGroup('__edit__abc,type=sermon,view=edit'), {
+      id: 'abc',
+      type: 'sermon',
+    });
+    assert.equal(parseIntentGroup('abc,type=sermon'), null);
+    assert.deepEqual(tableForType('person'), ['people', 'person']);
+    assert.equal(tableForType('siteSettings'), null);
   });
 });
 
