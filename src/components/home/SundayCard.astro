@@ -114,7 +114,9 @@ const dayShort = (when: string) => (/^(Today|Tomorrow)$/.test(when) ? when : whe
           ))}
         </ul>
         <a class="hb-sunday__more" href="/events/">
-          {ahead.length > weekRows.length ? `${ahead.length - weekRows.length} more on the calendar` : 'The full calendar'}
+          {ahead.length > weekRows.length
+            ? `${ahead.length - weekRows.length} more on the calendar`
+            : 'The full calendar'}
         </a>
       </div>
     )}

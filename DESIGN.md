@@ -61,6 +61,17 @@ mark colours (`StoneRibbon.astro`, `src/scripts/ribbon.ts`) on a plain white pag
 bands or dividers, a photo hero on Home with the welcome set over it in white (2026-10-23), and photos (stock stand-ins until the photo
 session). Decision: `docs/design-directions/2026-10-17-fbc-auburn/README.md`.
 
+Update 2026-12-13, the full-screen Home hero (Nathan; reference: the Crestview media hub's public hero).
+The photo fills the first screen and the header lies over it with no ground (white words, a white-letter
+lockup `src/assets/logo-on-photo.svg`, Give as a white outline); past the hero the bar is the plain cream
+ground, never the frosted white. The welcome sits near the foot of the screen and the This Sunday card
+beside it carries the whole week ("The week ahead"), so Home's separate This week band is no longer drawn.
+From 961px the hero stays pinned while the next section, on the cream ground with rounded top corners,
+slides up over it, and the photo settles to 96% with rounded corners as you scroll (a CSS scroll
+timeline; no script, nothing under reduced motion). Phones keep the words at the foot of the first screen
+and the card below. Styles: `src/styles/home-hero-full.css`; it only switches on once the header script
+has measured the bar, so with no JavaScript Home draws as before.
+
 Update 2026-10-25, the restraint pass (site audit, graphic design and UX reviews). The motif, the red and
 Young Serif were each used at every opportunity, so none of them was special. Now:
 

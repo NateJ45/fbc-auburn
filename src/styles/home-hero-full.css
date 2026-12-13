@@ -139,10 +139,7 @@ html[data-hero-under] .site-header[data-home][data-over-hero] .site-nav > a,
 html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__note {
   color: #ffffff;
 }
-html[data-hero-under]
-  .site-header[data-home][data-over-hero]
-  .site-header__nav
-  > .bg-border-soft {
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__nav > .bg-border-soft {
   background: rgb(255 255 255 / 0.4);
 }
 html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__give {
@@ -375,7 +372,7 @@ html[data-hero-under] .hb-hero-wrap + script + section {
 @keyframes hb-settle {
   to {
     scale: 0.96;
-    border-radius: 28px;
+    border-radius: var(--flow-panel-radius);
   }
 }
 @keyframes hb-dim {

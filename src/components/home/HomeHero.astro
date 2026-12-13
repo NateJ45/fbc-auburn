@@ -105,94 +105,94 @@ const primaryClass = repeatsHeaderCta(
 {/* The wrapper gives the hero its hand-off room (2026-12-13, home-hero-full.css): the hero stays
     pinned while the next section rises over it, as on the Crestview media hub. */}
 <div class="hb-hero-wrap">
-<PhotoHero
-  headingId="hb-h1"
-  class="hb-hero--full"
-  photo={!!(photo || example || clip || phoneClip)}
-  frameHidden={!photo}
-  standIn={isStandIn(photo)}
-  data={{
-    'data-hero-video': clip?.url ?? phoneClip?.url,
-    'data-hero-video-type': clip?.type ?? phoneClip?.type,
-    'data-hero-video-phone': phoneClip?.url,
-    'data-hero-video-phone-type': phoneClip?.type,
-  }}
->
-  {example && (
-    <img
-      slot="media"
-      src={example}
-      srcset={exampleSrcset}
-      sizes="(max-width: 767px) 150vw, 100vw"
-      alt=""
-      width="2000"
-      height="1333"
-      loading="eager"
-      fetchpriority="high"
-      class="hb-photo__img"
-    />
-  )}
-  {photo && (
-    <SanityImage
-      slot="media"
-      source={photo as never}
-      width={2000}
-      sizes="100vw"
-      quality={65}
-      loading="eager"
-      fetchpriority="high"
-      class="hb-photo__img"
-    />
-  )}
-  {clip && (
-    <button
-      slot="controls"
-      type="button"
-      class="hb-video-toggle"
-      data-hero-video-toggle
-      aria-pressed="false"
-      hidden
-    >
-      <span class="hb-video-toggle__icon" aria-hidden="true"></span>
-      <span class="hb-video-toggle__label">Pause video</span>
-    </button>
-  )}
+  <PhotoHero
+    headingId="hb-h1"
+    class="hb-hero--full"
+    photo={!!(photo || example || clip || phoneClip)}
+    frameHidden={!photo}
+    standIn={isStandIn(photo)}
+    data={{
+      'data-hero-video': clip?.url ?? phoneClip?.url,
+      'data-hero-video-type': clip?.type ?? phoneClip?.type,
+      'data-hero-video-phone': phoneClip?.url,
+      'data-hero-video-phone-type': phoneClip?.type,
+    }}
+  >
+    {example && (
+      <img
+        slot="media"
+        src={example}
+        srcset={exampleSrcset}
+        sizes="(max-width: 767px) 150vw, 100vw"
+        alt=""
+        width="2000"
+        height="1333"
+        loading="eager"
+        fetchpriority="high"
+        class="hb-photo__img"
+      />
+    )}
+    {photo && (
+      <SanityImage
+        slot="media"
+        source={photo as never}
+        width={2000}
+        sizes="100vw"
+        quality={65}
+        loading="eager"
+        fetchpriority="high"
+        class="hb-photo__img"
+      />
+    )}
+    {clip && (
+      <button
+        slot="controls"
+        type="button"
+        class="hb-video-toggle"
+        data-hero-video-toggle
+        aria-pressed="false"
+        hidden
+      >
+        <span class="hb-video-toggle__icon" aria-hidden="true"></span>
+        <span class="hb-video-toggle__label">Pause video</span>
+      </button>
+    )}
 
-  {shot && (
-    <div slot="shot" class="hb-wrap hb-hero__shot">
-      <ShotRequest shot={shot} variant="tag" collapse />
-    </div>
-  )}
+    {shot && (
+      <div slot="shot" class="hb-wrap hb-hero__shot">
+        <ShotRequest shot={shot} variant="tag" collapse />
+      </div>
+    )}
 
-  {nameLine && (
-    <p class="hb-name">
-      {nameLine}
-      {town && <span class="hb-name__town">{town}</span>}
-    </p>
-  )}
-  <h1 class="hb-h1" id="hb-h1">
-    {block.welcome || 'Come as you are.'}
-  </h1>
-  {/* The times and the address are the This Sunday card's job; saying them here too was the
+    {nameLine && (
+      <p class="hb-name">
+        {nameLine}
+        {town && <span class="hb-name__town">{town}</span>}
+      </p>
+    )}
+    <h1 class="hb-h1" id="hb-h1">
+      {block.welcome || 'Come as you are.'}
+    </h1>
+    {/* The times and the address are the This Sunday card's job; saying them here too was the
           same fact twice on one screen (review, 2026-10-23). */}
-  {block.subhead && <p class="hb-intro">{block.subhead}</p>}
-  {(primary?.label || secondary?.label) && (
-    <div class="hb-actions">
-      {primary?.label && (
-        <a class:list={['btn-auburn', primaryClass]} href={primaryHref}>
-          {primary.label}
-        </a>
-      )}
-      {/* A space between the buttons so site search does not run their words together. */}{' '}
-      {secondary?.label && (
-        <a class="hb-ghost" href={ctaHref(secondary, '/sermons/')}>
-          {secondary.label}
-        </a>
-      )}
-    </div>
-  )}
-  <SundayCard slot="card" />
-</PhotoHero>
+    {block.subhead && <p class="hb-intro">{block.subhead}</p>}
+    {(primary?.label || secondary?.label) && (
+      <div class="hb-actions">
+        {primary?.label && (
+          <a class:list={['btn-auburn', primaryClass]} href={primaryHref}>
+            {primary.label}
+          </a>
+        )}
+        {/* A space between the buttons so site search does not run their words together. */}{' '}
+        {secondary?.label && (
+          <a class="hb-ghost" href={ctaHref(secondary, '/sermons/')}>
+            {secondary.label}
+          </a>
+        )}
+      </div>
+    )}
+    <SundayCard slot="card" />
+  </PhotoHero>
 </div>
 
 {/* The phone Sunday bar that used to follow the hero is SundayBar.astro since 2026-10-25, rendered
