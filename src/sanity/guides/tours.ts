@@ -186,7 +186,7 @@ const ALL_VIDEOS: VideoScript[] = [
     sample: {},
     shots: [
       {
-        action: 'Studio Home; pause on the greeting and the four buttons.',
+        action: 'Studio Home; pause on the greeting and the row of buttons.',
         caption: 'Home opens first',
       },
       {

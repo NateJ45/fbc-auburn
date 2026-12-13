@@ -1335,10 +1335,10 @@ guides.push(
         kind: 'p',
         text: 'Home is a dashboard: it changes nothing by itself. Every part points somewhere, and the buttons take you straight there.',
       },
-      { kind: 'h', text: 'The greeting and the four buttons' },
+      { kind: 'h', text: 'The greeting and the quick buttons' },
       {
         kind: 'p',
-        text: 'Home says hello and reminds you that nothing is public until you press Publish. Under it are four big buttons: `Add Sunday’s sermon`, `Quick update`, `Add a page or event` and `This Sunday`, which gets the coming Sunday ready like a checklist.',
+        text: 'Home says hello and reminds you that nothing is public until you press Publish. Under it is one row of buttons: `Add Sunday’s sermon`, `Quick update`, `New page`, `New event` and `This Sunday`, which gets the coming Sunday ready like a checklist.',
       },
       { kind: 'shot', key: 'home-tiles' },
       { kind: 'h', text: 'Your website' },

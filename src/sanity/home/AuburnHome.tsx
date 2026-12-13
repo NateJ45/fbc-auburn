@@ -9,13 +9,13 @@
 // stats strip below. auburnShell (src/sanity/shell/AuburnShell.tsx) swaps it in
 // for the kit's component on the 'home' tool, so the kit stays untouched.
 //
-//   Greeting       "Good evening, Nathan" and the date, no banner.
+//   Greeting band  "Good evening, Nathan", the date and the quick actions in
+//                  one compact row (Add Sunday's sermon, Quick update, Page,
+//                  Event, This Sunday), Auburn's stepping stones at the foot.
 //   Your website   a live thumbnail of the home page (a scaled iframe of /,
 //                  scripts off so no visit is counted), Live / Updating pill,
 //                  "Updated 6 minutes ago" (/build-info.json), View the website,
 //                  and the launch list as a bar with a disclosure.
-//   Quick actions  Add Sunday's sermon, Quick update, Add a page or event,
-//                  This Sunday. Everything else is in the sidebar and Ctrl K.
 //   Needs you      Checkup findings, open requests, new messages, unpublished
 //                  changes and sign-ups, merged and ordered by mergeNeeds()
 //                  (src/lib/studio-needs.ts, tested). Six, then "Show all".
@@ -25,8 +25,11 @@
 //   Stats strip    visits this week and Google clicks, one slim row.
 //
 // Every card reserves its height while it loads and shows one skeleton, so the
-// page never jumps. Only a card that needs attention gets a colour edge.
-// CSS: home.css.ts (container queries on .ahm, so the layout follows the pane).
+// page never jumps; an empty list shows the church's own illustrated icon and
+// one action (EmptyState). Only a card that needs attention gets a colour edge.
+// Statuses use the one pill system (src/sanity/ui/status.tsx).
+// CSS: home.css.ts on the shared surface system (src/sanity/ui/surface.ts);
+// container queries on .ahm, so the layout follows the pane.
 // Detail: docs/agent/studio-home-cards.md.
 // =============================================================================
 
@@ -42,13 +45,11 @@ import {
 } from 'react';
 import { useClient, useCurrentUser, useSchema, useWorkspace } from 'sanity';
 import type { SanityClient } from 'sanity';
-import { AddIcon } from '@sanity/icons/Add';
-import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
 import { BoltIcon } from '@sanity/icons/Bolt';
 import { CalendarIcon } from '@sanity/icons/Calendar';
-import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
 import { DocumentIcon } from '@sanity/icons/Document';
+import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import { MicrophoneIcon } from '@sanity/icons/Microphone';
 import { SunIcon } from '@sanity/icons/Sun';
@@ -89,7 +90,8 @@ import type { MessageListItem } from '../../lib/studio-messages';
 import { STALE_QUERY, staleItems, staleParams, type StaleInput } from '../../lib/studio-stale';
 import type { VisitorsReport } from '../../lib/studio-analytics';
 import type { SearchReport } from '../../lib/studio-google';
-import { NeedPill, StatusPill } from '../ui/status';
+import { NeedPill, StatusPill, TonePill, type PillTone } from '../ui/status';
+import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { studioApi, WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { loadRequests, REQUESTS_CHANGED } from '../requests/api';
 import { useRsvpOverview } from '../mail/rsvpData';
@@ -99,6 +101,13 @@ import { useQueue, type QueueState } from './useQueue';
 import { HOME_CSS } from './home.css';
 
 const SHOWN = 6;
+
+/**
+ * Join class names. Not a template literal: the Tailwind prettier plugin trims the leading
+ * space of a conditional class inside one (``a${x ? ' b' : ''}`` became `ab`), which broke
+ * the alert edge before 2026-12-13.
+ */
+const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 
 const has = (tools: { name: string }[], name: string) => tools.some((t) => t.name === name);
 
@@ -112,6 +121,7 @@ const siteHome = () => (typeof window === 'undefined' ? '/' : `${window.location
 
 function Card({
   title,
+  count,
   note,
   link,
   alert,
@@ -120,6 +130,8 @@ function Card({
   children,
 }: {
   title: string;
+  /** A number beside the title (tabular figures), brick when the card is on alert. */
+  count?: number;
   note?: ReactNode;
   link?: ReactNode;
   alert?: boolean;
@@ -129,35 +141,21 @@ function Card({
 }) {
   return (
     <section
-      className={`ahm-card${alert ? 'ahm-card--alert' : ''}${className ? ` ${className}` : ''}`}
+      className={cx('asu-card', alert && 'asu-card--alert', className)}
       data-tour={tour}
       aria-label={title}
     >
       <header className="ahm-card__head">
         <h2 className="ahm-card__title">
-          {alert ? (
-            <span className="ahm-card__alert" aria-hidden>
-              <WarningOutlineIcon />
-            </span>
-          ) : null}
+          {alert ? <WarningOutlineIcon aria-hidden style={{ color: 'currentColor' }} /> : null}
           {title}
+          {count ? <span className="ahm-card__count asu-num">{count}</span> : null}
         </h2>
         {note ? <span className="ahm-card__note">{note}</span> : null}
         {link ? <span className="ahm-card__link">{link}</span> : null}
       </header>
       {children}
     </section>
-  );
-}
-
-/** One skeleton per card: `lines` grey bars, the height the content will take. */
-function Skeleton({ lines = 3, label }: { lines?: number; label: string }) {
-  return (
-    <div className="ahm-skel" role="status" aria-label={label}>
-      {Array.from({ length: lines }, (_, i) => (
-        <span key={i} className="ahm-skel__line" />
-      ))}
-    </div>
   );
 }
 
@@ -196,18 +194,21 @@ function Greeting() {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <header className="ahm-greet" data-tour="home-banner">
-      <h1 className="ahm-greet__hello">
-        {greeting(now)}, {firstName(user?.name)}
-      </h1>
-      <p className="ahm-greet__date">
-        {todayLine(now)}
-        <span className="ahm-greet__sep" aria-hidden>
-          ·
-        </span>
-        <span className="ahm-greet__safe">Nothing is public until you press Publish.</span>
-      </p>
-    </header>
+    <section className="ahm-band" aria-label="Welcome">
+      <header className="ahm-greet" data-tour="home-banner">
+        <h1 className="ahm-greet__hello">
+          {greeting(now)}, {firstName(user?.name)}
+        </h1>
+        <p className="ahm-greet__date">
+          {todayLine(now)}
+          <span className="ahm-greet__sep" aria-hidden>
+            ·
+          </span>
+          <span className="ahm-greet__safe">Nothing is public until you press Publish.</span>
+        </p>
+      </header>
+      <QuickActions />
+    </section>
   );
 }
 
@@ -225,30 +226,34 @@ const SHOT_H = 900;
  * whole picture is just a link. A skeleton holds the space until the page has painted.
  */
 function SiteShot() {
-  const box = useRef<HTMLAnchorElement>(null);
+  const view = useRef<HTMLSpanElement>(null);
   const [scale, setScale] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  // 'wait' until the page has painted, 'shown' once it has, 'none' when it never does:
+  // then the card drops the frame rather than show an empty box.
+  const [state, setState] = useState<'wait' | 'shown' | 'none'>('wait');
   const frame = useRef<HTMLIFrameElement>(null);
   // Show the page once its HTML has been read, not after every picture and font (the
   // load event can wait seconds on a slow phone). Same origin, so the frame's document
-  // can be looked at; the load event and a short timeout are the fallbacks.
+  // can be looked at. The frame is lazy, so on a phone it loads only when scrolled near:
+  // until then the skeleton holds the space. A page that loads with an empty body is 'none'.
   useEffect(() => {
-    if (loaded || scale === 0) return;
-    const started = Date.now();
+    if (state !== 'wait' || scale === 0) return;
     const id = window.setInterval(() => {
-      let ready = false;
+      let painted = false;
       try {
         const doc = frame.current?.contentDocument;
-        ready = Boolean(doc && doc.readyState !== 'loading' && doc.body?.childElementCount);
+        // Painted once the header and the top of the page have been laid out (the parser
+        // can still be reading the rest, so readyState may say loading).
+        painted = Boolean(doc && doc.URL !== 'about:blank' && (doc.body?.scrollHeight ?? 0) > 600);
       } catch {
-        ready = true;
+        painted = true;
       }
-      if (ready || Date.now() - started > 8000) setLoaded(true);
+      if (painted) setState('shown');
     }, 200);
     return () => window.clearInterval(id);
-  }, [loaded, scale]);
+  }, [state, scale]);
   useLayoutEffect(() => {
-    const el = box.current;
+    const el = view.current;
     if (!el) return;
     const measure = () => setScale(el.clientWidth / SHOT_W);
     measure();
@@ -256,40 +261,61 @@ function SiteShot() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  if (state === 'none') return null;
+  const host = typeof window === 'undefined' ? '' : window.location.host;
   return (
     <a
-      ref={box}
       className="ahm-shot"
       href={siteHome()}
       target="_blank"
       rel="noopener"
       aria-label="Open the website in a new tab"
     >
-      {!loaded ? <span className="ahm-shot__skel" aria-hidden /> : null}
-      {scale > 0 ? (
-        <iframe
-          ref={frame}
-          title="The website's home page"
-          src="/"
-          tabIndex={-1}
-          aria-hidden
-          loading="lazy"
-          sandbox="allow-same-origin"
-          onLoad={() => setLoaded(true)}
-          className="ahm-shot__frame"
-          style={{
-            width: SHOT_W,
-            height: SHOT_H,
-            transform: `scale(${scale})`,
-            opacity: loaded ? 1 : 0,
-          }}
-        />
-      ) : null}
+      <span className="ahm-shot__bar" aria-hidden>
+        <EarthGlobeIcon />
+        {host}
+      </span>
+      <span ref={view} className="ahm-shot__view">
+        {state === 'wait' ? (
+          <span className="ahm-shot__skel" aria-hidden>
+            <span className="asu-skel__line" />
+            <span className="asu-skel__line" />
+            <span className="asu-skel__line" />
+            <span className="asu-skel__line" />
+          </span>
+        ) : null}
+        {scale > 0 ? (
+          <iframe
+            ref={frame}
+            title="The website's home page"
+            src="/"
+            tabIndex={-1}
+            aria-hidden
+            loading="lazy"
+            sandbox="allow-same-origin"
+            onLoad={() => {
+              try {
+                const h = frame.current?.contentDocument?.body?.scrollHeight ?? 0;
+                setState(h > 200 ? 'shown' : 'none');
+              } catch {
+                setState('shown');
+              }
+            }}
+            className="ahm-shot__frame"
+            style={{
+              width: SHOT_W,
+              height: SHOT_H,
+              transform: `scale(${scale})`,
+              opacity: state === 'shown' ? 1 : 0,
+            }}
+          />
+        ) : null}
+      </span>
     </a>
   );
 }
 
-type LivePill = { label: string; tone: 'live' | 'busy' | 'slow' | 'fail' } | null;
+type LivePill = { label: string; tone: PillTone; hint: string } | null;
 
 function SiteCard({ config }: { config: KitConfig }) {
   const { tools } = useWorkspace();
@@ -302,15 +328,15 @@ function SiteCard({ config }: { config: KitConfig }) {
   const problem = live ? deployProblem(live.deploy, config.helper.name) : null;
 
   const pill: LivePill = problem
-    ? { label: 'Update failed', tone: 'fail' }
+    ? { label: 'Update failed', tone: 'alert', hint: 'The last update did not go live' }
     : !status
       ? null
       : status.state === 'live'
-        ? { label: 'Live', tone: 'live' }
+        ? { label: 'Live', tone: 'ok', hint: 'The website shows your latest published changes' }
         : status.state === 'on-its-way'
-          ? { label: 'Updating', tone: 'busy' }
+          ? { label: 'Updating', tone: 'warn', hint: 'Your latest changes are on their way' }
           : status.state === 'slow'
-            ? { label: 'Taking a while', tone: 'slow' }
+            ? { label: 'Taking a while', tone: 'warn', hint: 'The update is slower than usual' }
             : null;
 
   return (
@@ -321,12 +347,9 @@ function SiteCard({ config }: { config: KitConfig }) {
       alert={Boolean(problem)}
       note={
         pill ? (
-          <span className={`ahm-live ahm-live--${pill.tone}`}>
-            <span className="ahm-live__dot" aria-hidden />
-            {pill.label}
-          </span>
+          <TonePill tone={pill.tone} label={pill.label} hint={pill.hint} />
         ) : (
-          <span className="ahm-live ahm-live--wait" aria-hidden />
+          <span className="ahm-pill-wait" aria-hidden />
         )
       }
     >
@@ -334,7 +357,7 @@ function SiteCard({ config }: { config: KitConfig }) {
       <div className="ahm-site__row">
         <p className="ahm-site__when">
           {!live ? (
-            <span className="ahm-skel__line ahm-skel__line--inline" aria-label="Checking" />
+            <span className="ahm-skel-inline" aria-label="Checking" />
           ) : live.builtAt ? (
             <>Updated {timeAgo(live.builtAt, now)}</>
           ) : (
@@ -381,7 +404,7 @@ function LaunchPart() {
     <div className="ahm-launch">
       <div className="ahm-launch__top">
         <span className="ahm-launch__label">Getting ready to launch</span>
-        <span className="ahm-launch__count">
+        <span className="ahm-launch__count asu-num">
           {state.kind === 'ok' ? `${progress.done} of ${progress.total} done` : ''}
         </span>
       </div>
@@ -429,50 +452,33 @@ function LaunchPart() {
 // Quick actions: the four jobs Jacob does most
 // -----------------------------------------------------------------------------
 
-function Tile({
+function Action({
   Icon,
-  title,
-  lead,
+  label,
   target,
+  main,
   tour,
-  children,
 }: {
-  /** A spotlight-tour hook (data-tour) for this tile. */
-  tour?: string;
   Icon: ComponentType;
-  title: string;
-  lead: string;
-  target?: StudioTarget;
-  children?: ReactNode;
+  label: string;
+  target: StudioTarget;
+  /** The one solid button in the row (the week's main job). */
+  main?: boolean;
+  /** A spotlight-tour hook (data-tour). */
+  tour?: string;
 }) {
   const linkTo = useStudioLink();
-  const body = (
-    <>
-      <span className="ahm-tile__icon" aria-hidden>
-        <Icon />
-      </span>
-      <span className="ahm-tile__words">
-        <span className="ahm-tile__title">{title}</span>
-        <span className="ahm-tile__lead">{lead}</span>
-      </span>
-    </>
-  );
-  if (target) {
-    const link = linkTo(target);
-    return (
-      <a className="ahm-tile" href={link.href} onClick={link.onClick} data-tour={tour}>
-        {body}
-        <span className="ahm-tile__go" aria-hidden>
-          <ArrowRightIcon />
-        </span>
-      </a>
-    );
-  }
+  const link = linkTo(target);
   return (
-    <div className="ahm-tile ahm-tile--split">
-      {body}
-      <span className="ahm-tile__pair">{children}</span>
-    </div>
+    <a
+      className={cx('ahm-act', main && 'ahm-act--main')}
+      href={link.href}
+      onClick={link.onClick}
+      data-tour={tour}
+    >
+      <Icon aria-hidden />
+      {label}
+    </a>
   );
 }
 
@@ -481,46 +487,30 @@ function QuickActions() {
   const schema = useSchema();
   const hasType = (t: string) => Boolean(schema.get(t));
   return (
-    <nav className="ahm-tiles" aria-label="Quick actions" data-tour="home-quick-actions">
+    <nav className="ahm-actions" aria-label="Quick actions" data-tour="home-quick-actions">
       {hasType('sermon') ? (
-        <Tile
+        <Action
           Icon={MicrophoneIcon}
-          title="Add Sunday's sermon"
-          lead="Title, passage and video. The date fills itself in."
+          label="Add Sunday's sermon"
           target={{ create: 'sermon' }}
+          main
         />
       ) : null}
       {has(tools, 'quick-update') ? (
-        <Tile
-          Icon={BoltIcon}
-          title="Quick update"
-          lead="A notice, a photo or a time, in a few taps."
-          target={{ tool: 'quick-update' }}
-        />
+        <Action Icon={BoltIcon} label="Quick update" target={{ tool: 'quick-update' }} />
       ) : null}
-      {hasType('page') || hasType('event') ? (
-        <Tile Icon={AddIcon} title="Add a page or event" lead="Start from a ready-made page.">
-          {hasType('page') ? (
-            <Go target={{ pane: 'pages;page' }} className="ahm-chip">
-              <DocumentIcon aria-hidden />
-              Page
-            </Go>
-          ) : null}
-          {hasType('event') ? (
-            <Go target={{ create: 'event' }} className="ahm-chip">
-              <CalendarIcon aria-hidden />
-              Event
-            </Go>
-          ) : null}
-        </Tile>
+      {hasType('page') ? (
+        <Action Icon={DocumentIcon} label="New page" target={{ pane: 'pages;page' }} />
+      ) : null}
+      {hasType('event') ? (
+        <Action Icon={CalendarIcon} label="New event" target={{ create: 'event' }} />
       ) : null}
       {has(tools, 'sunday') ? (
-        <Tile
+        <Action
           Icon={SunIcon}
-          title="This Sunday"
-          tour="home-this-week"
-          lead="Sermon, bulletin, notices and the live link."
+          label="This Sunday"
           target={{ tool: 'sunday' }}
+          tour="home-this-week"
         />
       ) : null}
     </nav>
@@ -712,28 +702,31 @@ function NeedsCard({
       tour="home-fix-it"
       className="ahm-needs"
       alert={ready && needsAttention(items)}
+      count={ready ? items.length : undefined}
       note={ready && summary ? summary : undefined}
     >
       {rsvpTool ? <RsvpSource onRows={setRsvps} /> : null}
       {staleOn ? <StaleSource onRows={setStale} /> : null}
       {!ready ? (
-        <Skeleton lines={5} label="Looking for anything that needs you" />
+        <Skeleton lines={5} rows label="Looking for anything that needs you" />
       ) : items.length === 0 ? (
-        <div className="ahm-clear">
-          <span className="ahm-clear__icon" aria-hidden>
-            <CheckmarkCircleIcon />
-          </span>
-          <div>
-            <p className="ahm-clear__title">Nothing needs you right now</p>
-            <p className="ahm-calm">
-              Every change is published and nothing on the website is broken.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon="checkup"
+          title="Nothing needs you right now"
+          action={
+            has(tools, 'structure') ? (
+              <Go target={{ tool: 'structure' }} className="ahm-btn ahm-btn--small">
+                Open Content
+              </Go>
+            ) : undefined
+          }
+        >
+          Every change is published and nothing on the website is broken.
+        </EmptyState>
       ) : (
         <>
           <ul
-            className="ahm-list"
+            className="ahm-list asu-fade"
             aria-label="Needs you, most urgent first"
             data-tour="home-pick-up"
           >
@@ -810,16 +803,15 @@ function ComingCard({ drafts }: { drafts: QueueState<DraftDoc[]> }) {
       link={has(tools, 'calendar') ? <Go target={{ tool: 'calendar' }}>Calendar</Go> : undefined}
     >
       {drafts.kind === 'loading' ? (
-        <Skeleton lines={2} label="Loading what is coming up" />
+        <Skeleton lines={2} rows label="Loading what is coming up" />
       ) : drafts.kind === 'failed' ? (
         <Calm>The list could not load just now.</Calm>
       ) : rows.length === 0 ? (
-        <Calm>
-          Nothing is set to publish by itself. Fill in &quot;Publish automatically at&quot; on a
-          draft and it shows here.
-        </Calm>
+        <EmptyState icon="publishing" title="Nothing scheduled">
+          Fill in &quot;Publish automatically at&quot; on a draft and it shows here.
+        </EmptyState>
       ) : (
-        <ul className="ahm-list" aria-label="Publishing by itself, soonest first">
+        <ul className="ahm-list asu-fade" aria-label="Publishing by itself, soonest first">
           {rows.map((r) => (
             <li key={r.id} className="ahm-row">
               <DateChip iso={r.publishAt} />
@@ -847,11 +839,21 @@ function RecentCard() {
   return (
     <Card title="Recent edits" tour="home-recent" className="ahm-recent">
       {recent === null ? (
-        <Skeleton lines={4} label="Loading recent edits" />
+        <Skeleton lines={4} rows label="Loading recent edits" />
       ) : recent.length === 0 ? (
-        <Calm>Nothing has been edited yet.</Calm>
+        <EmptyState
+          icon="page"
+          title="Nothing edited yet"
+          action={
+            <Go target={{ pane: 'pages;page' }} className="ahm-btn ahm-btn--small">
+              Open your pages
+            </Go>
+          }
+        >
+          The last five things anyone changed show here.
+        </EmptyState>
       ) : (
-        <ul className="ahm-list" aria-label="Recent edits, newest first">
+        <ul className="ahm-list asu-fade" aria-label="Recent edits, newest first">
           {recent.map((d) => {
             const Icon = deskTypeIcon(d.type) as ComponentType;
             return (
@@ -935,8 +937,8 @@ function Stat({
 }) {
   return (
     <div className="ahm-stat">
-      <span className="ahm-stat__label">{label}</span>
-      <span className="ahm-stat__value">{value}</span>
+      <span className="asu-eyebrow">{label}</span>
+      <span className="ahm-stat__value asu-num">{value}</span>
       <span className="ahm-stat__sub">
         {delta ? <span className={`ahm-delta ahm-delta--${delta.dir}`}>{delta.words}</span> : null}
         {sub ? <span>{sub}</span> : null}
@@ -958,16 +960,20 @@ function StatsStrip({ config }: { config: KitConfig }) {
   const top = visitors.kind === 'ok' ? visitors.report.pages[0] : undefined;
   const fmt = (n: number) => n.toLocaleString('en-US');
   return (
-    <section className="ahm-stats" aria-label="Visitors and Google" data-tour="home-visitors">
+    <section
+      className="asu-card ahm-stats"
+      aria-label="Visitors and Google"
+      data-tour="home-visitors"
+    >
       {loading ? (
         <Skeleton lines={1} label="Loading visitor numbers" />
       ) : visitors.kind === 'off' && search.kind === 'off' ? (
-        <p className="ahm-stats__off">
+        <p className="ahm-calm">
           Visitor numbers are not switched on yet. Once {config.helper.name} connects them, this
           shows visits this week and how people find the church on Google.
         </p>
       ) : (
-        <div className="ahm-stats__row">
+        <div className="ahm-stats__row asu-fade">
           {visitors.kind === 'ok' ? (
             <>
               <Stat
@@ -1071,7 +1077,6 @@ export function makeAuburnHome(config: KitConfig) {
         <div className="ahm">
           <div className="ahm__in">
             <Greeting />
-            <QuickActions />
             {content ? <WithDrafts config={config} /> : <Columns config={config} drafts={null} />}
             <Foot config={config} />
           </div>

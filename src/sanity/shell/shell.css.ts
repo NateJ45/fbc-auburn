@@ -7,10 +7,14 @@
 // font comes from brand/brand.config.json, never typed here:
 //
 //   rail ground   palette.theme --color-accent (the deep brick-brown)
-//   current item  palette.theme --color-primary (the brick), white words
-//   words         palette.dark --foreground, at full and 70% strength
-//   group titles  palette.dark --primary (the warm peach)
+//   current item  a quiet 11% lift and a peach marker (palette.dark --primary)
+//   words         palette.dark --foreground, at 70% strength (full when current)
+//   group titles  palette.dark --foreground at 52%, small capitals
+//   counts        palette.theme --color-primary (the brick) for an alert count
 //   the top bar   palette.light (paper, ink, muted, border)
+//
+// Shared tokens (spacing, hairline, motion) for every Studio surface live in
+// src/sanity/ui/surface.ts (2026-12-13 visual pass).
 //
 // The kit's "Website up to date" strip is drawn in the light paper and at a
 // readable size, so the bar and the strip read as one light band. Home has its
@@ -36,6 +40,8 @@ export const SHELL_CSS = `
   --ash-ink:${dark['--foreground']};
   --ash-muted:color-mix(in srgb, ${dark['--foreground']} 70%, transparent);
   --ash-label:${dark['--primary']};
+  --ash-title:color-mix(in srgb, ${dark['--foreground']} 52%, transparent);
+  --ash-selected:color-mix(in srgb, ${dark['--foreground']} 11%, transparent);
   --ash-hover:color-mix(in srgb, ${dark['--foreground']} 8%, transparent);
   --ash-current:${theme['--color-primary']};
   --ash-rule:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);
@@ -45,11 +51,11 @@ export const SHELL_CSS = `
 }
 .ash-brand{display:flex;align-items:center;gap:12px;padding:20px 18px 18px;text-decoration:none;color:inherit;border-bottom:1px solid var(--ash-rule)}
 .ash-brand:focus-visible{outline:2px solid var(--ash-label);outline-offset:-4px;border-radius:10px}
-.ash-brand__mark{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 2px color-mix(in srgb, ${dark['--primary']} 45%, transparent)}
-.ash-brand__mark img{width:34px;height:34px;display:block}
+.ash-brand__mark{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
+.ash-brand__mark img{width:31px;height:31px;display:block}
 .ash-brand__words{display:grid;gap:3px;min-width:0}
-.ash-brand__name{font-family:${DISPLAY};font-size:18px;line-height:1.15;color:var(--ash-ink)}
-.ash-brand__place{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-label)}
+.ash-brand__name{font-family:${DISPLAY};font-size:17px;line-height:1.15;color:var(--ash-ink)}
+.ash-brand__place{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-title)}
 
 .ash-rail__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
 .ash-rail__foot{flex:none;padding:10px 12px 16px;border-top:1px solid var(--ash-rule);display:grid;gap:12px}
@@ -64,15 +70,17 @@ export const SHELL_CSS = `
 .ash-nav--drawer .ash-sunday{margin:14px 8px 0}
 
 /* ---------- The list (rail and phone drawer) ---------- */
-.ash-nav{display:grid;gap:18px;font-family:${BODY}}
+.ash-nav{display:grid;gap:16px;font-family:${BODY}}
 .ash-group{display:grid;gap:2px}
-.ash-group__title{padding:0 12px 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ash-label)}
-.ash-item{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:9px;text-decoration:none;color:var(--ash-ink);font-size:15.5px;font-weight:500;line-height:1.25;transition:background-color .15s ease,color .15s ease}
+.ash-group__title{padding:0 12px 6px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-title)}
+.ash-item{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--ash-muted);font-size:14.5px;font-weight:500;line-height:1.25;transition:background-color .15s ease,color .15s ease}
+.ash-item:hover{color:var(--ash-ink)}
 .ash-item:hover{background:var(--ash-hover)}
 .ash-item:focus-visible{outline:2px solid var(--ash-label);outline-offset:-2px}
-.ash-item[aria-current="page"]{background:var(--ash-current);color:#fff;font-weight:600}
-.ash-item__icon{flex:none;width:22px;height:22px;display:grid;place-items:center;font-size:22px;opacity:.92}
-.ash-item__icon svg{width:22px;height:22px}
+/* The current screen: a quiet lift and a peach marker, not a solid block (2026-12-13 visual pass). */
+.ash-item[aria-current="page"]{background:var(--ash-selected);color:var(--ash-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--ash-label)}
+.ash-item__icon{flex:none;width:20px;height:20px;display:grid;place-items:center;font-size:20px;opacity:.9}
+.ash-item__icon svg{width:20px;height:20px}
 .ash-item__label{flex:1 1 auto;min-width:0}
 .ash-item__trail{flex:none;font-size:18px;opacity:.6;display:grid}
 /* Counts beside a label: alert (new messages) in the brick, quiet (drafts) in the rail's tint. */
@@ -154,6 +162,8 @@ export const SHELL_CSS = `
   --ash-ink:${dark['--foreground']};
   --ash-muted:color-mix(in srgb, ${dark['--foreground']} 70%, transparent);
   --ash-label:${dark['--primary']};
+  --ash-title:color-mix(in srgb, ${dark['--foreground']} 52%, transparent);
+  --ash-selected:color-mix(in srgb, ${dark['--foreground']} 11%, transparent);
   --ash-hover:color-mix(in srgb, ${dark['--foreground']} 8%, transparent);
   --ash-current:${theme['--color-primary']};
   --ash-rule:color-mix(in srgb, ${dark['--foreground']} 12%, transparent);

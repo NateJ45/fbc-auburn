@@ -53,7 +53,7 @@ export const studioNowGuides: Guide[] = [
       {
         kind: 'p',
         text:
-          'Home opens first. It has a greeting, four big buttons (`Add Sunday’s sermon`, `Quick update`, `Add a page or event` and `This Sunday`), a card called **Your website** that says `Live` or `Updating`, and a list called **Needs you** with everything waiting on you, most urgent first. Below those are **Coming up**, **Recent edits** and your visitor numbers. At the foot there is a link to email ' +
+          'Home opens first. It has a greeting, a row of buttons (`Add Sunday’s sermon`, `Quick update`, `New page`, `New event` and `This Sunday`), a card called **Your website** that says `Live` or `Updating`, and a list called **Needs you** with everything waiting on you, most urgent first. Below those are **Coming up**, **Recent edits** and your visitor numbers. At the foot there is a link to email ' +
           'Nathan, and `Show me around` to see the tours again.',
       },
       {
@@ -348,7 +348,7 @@ export const studioNowGuides: Guide[] = [
         items: [
           'Tap the menu button to open the same menu as on a computer.',
           'Tap `+` to start a sermon, event, notice, page or news post.',
-          'Home’s four big buttons work the same. `Quick update` has the small weekly jobs in one short form each.',
+          'Home’s quick buttons work the same. `Quick update` has the small weekly jobs in one short form each.',
           'Lists become cards, one per sermon or page, with the status on each. Tick the box on a card to work on several.',
           'In an editor, the title, the status pill and `Publish` stay at the top.',
         ],
