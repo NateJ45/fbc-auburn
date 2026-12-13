@@ -28,6 +28,8 @@ import {
 } from '../../lib/studio-launch';
 import { useQueue } from './useQueue';
 
+const SHOWN = 3;
+
 const fetchDocs = (client: SanityClient) => client.fetch<Record<string, unknown>[]>(LAUNCH_QUERY);
 
 export function LaunchCard() {
@@ -87,6 +89,7 @@ function LaunchCardBody() {
   const state = useQueue(useCallback(fetchDocs, []));
   const linkTo = useStudioLink();
   const [showDone, setShowDone] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const items = useMemo(() => (state.kind === 'ok' ? launchItems(state.data ?? []) : []), [state]);
   const progress = launchProgress(items);
@@ -122,9 +125,18 @@ function LaunchCardBody() {
       ) : (
         <Stack gap={4}>
           <Bar done={progress.done} total={progress.total} percent={progress.percent} />
-          <ArtRows label="Still to do before the website launches">
-            {open.map((i) => row(i, false))}
-          </ArtRows>
+          <div className="ui-launch">
+            <ArtRows label="Still to do before the website launches">
+              {(showAll ? open : open.slice(0, SHOWN)).map((i) => row(i, false))}
+            </ArtRows>
+          </div>
+          {open.length > SHOWN && (
+            <Flex>
+              <KitAction quiet onClick={() => setShowAll((v) => !v)}>
+                {showAll ? 'Show fewer' : `Show all ${open.length} open`}
+              </KitAction>
+            </Flex>
+          )}
           {done.length > 0 && (
             <Stack gap={3}>
               <Flex>
@@ -132,7 +144,11 @@ function LaunchCardBody() {
                   {showDone ? 'Hide done' : `Show done (${done.length})`}
                 </KitAction>
               </Flex>
-              {showDone && <ArtRows label="Already done">{done.map((i) => row(i, true))}</ArtRows>}
+              {showDone && (
+                <div className="ui-launch">
+                  <ArtRows label="Already done">{done.map((i) => row(i, true))}</ArtRows>
+                </div>
+              )}
             </Stack>
           )}
         </Stack>

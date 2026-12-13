@@ -219,4 +219,40 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
   .ashp__input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.ashp,.ashp__card{animation:none}}
+/* Studio Home, compact (2026-12-12): the status rail used to run twice as tall as the main column.
+   On a wide pane (1400px and up) the rail takes two columns and the dashboard may grow to 2240px and the main column stays single until 1800px; the rail is
+   then taller than the screen, so it stops being sticky. Selectors carry .ui-dash-wrap to win over the kit's. */
+@container (min-width:1400px){
+  .ui-dash-wrap .ui-dash{max-width:2240px;grid-template-columns:minmax(0,1fr) minmax(680px,760px)}
+  .ui-dash-wrap .ui-dash__rail{display:block;columns:2;column-gap:24px;position:static}
+  .ui-dash-wrap .ui-dash__rail>*{break-inside:avoid;margin-bottom:24px}
+  .ui-dash-wrap .ui-dash__main{grid-template-columns:minmax(0,1fr)}
+}
+@container (min-width:1800px){
+  .ui-dash-wrap .ui-dash{grid-template-columns:minmax(0,1fr) minmax(700px,820px)}
+  .ui-dash-wrap .ui-dash__main{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* "Getting the website ready": the open items as short rows, the button inline once the card is wide. */
+.ncs-ui .ui-launch{container-type:inline-size}
+.ncs-ui .ui-launch .ui-row__meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ncs-ui .ui-launch .ui-row__hit{padding-block:7px}
+.ncs-ui .ui-launch .ui-row__action{padding-bottom:8px}
+@container (min-width:520px){
+  .ncs-ui .ui-launch .ui-row--action{flex-wrap:nowrap;gap:12px}
+  .ncs-ui .ui-launch .ui-row--action .ui-row__action{flex-basis:auto;padding:0}
+}
+/* "At a glance": three summary lines; a line opens into a short list only when it has something. */
+.ncs-ui .ui-glance{list-style:none;margin:0;padding:0;display:grid}
+.ncs-ui .ui-glance__row{border-top:1px solid var(--ui-rule);padding:9px 0}
+.ncs-ui .ui-glance__row:first-child{border-top:0;padding-top:0}
+.ncs-ui .ui-glance__row:last-child{padding-bottom:0}
+.ncs-ui .ui-glance__line{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.ncs-ui .ui-glance__words{flex:1 1 150px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.ncs-ui .ui-glance__toggle{cursor:pointer;border-radius:8px}
+.ncs-ui .ui-glance__toggle:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ncs-ui .ui-glance__toggle:hover .ui-glance__label{text-decoration:underline;text-underline-offset:3px}
+.ncs-ui .ui-glance__label{font-weight:650;font-size:15.5px;color:var(--ui-ink)}
+.ncs-ui .ui-glance__count{font-size:14px;color:var(--ui-muted)}
+.ncs-ui .ui-glance__line>.ui-action{margin-left:auto}
+.ncs-ui .ui-glance__row .ui-rows{margin-top:6px}
 `;
