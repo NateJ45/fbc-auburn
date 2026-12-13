@@ -34,6 +34,8 @@ import { type BrandIcon } from './brandIcons';
 import { deskBrandIcon as brandIcon, deskTypeIcon as typeIcon } from './shell/deskIcons';
 import { emptyAwareList } from './kit/emptyList';
 import { collectionListItem } from './collections/CollectionPane';
+import { ContentOverview } from './desk/ContentOverview';
+import { OVERVIEW_PANE } from '../lib/studio-desk-nav';
 import { STAFF_TYPE, WEEK_TYPE } from '../lib/studio-kit';
 import { tableListItem } from './workflow';
 import { TABLES } from './tables.config';
@@ -152,7 +154,16 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
       // here. The studioGuide type stays registered because a document of it
       // still exists; it is simply not shown.
       //
-      // First instead: the church's own facts, read live (ChurchOverview.tsx).
+      // Content's front page (2026-12-12, src/sanity/desk/ContentOverview.tsx): every
+      // collection as a card with its count and a New button. On a wide screen bare Content
+      // moves here (src/sanity/desk/deskFocus.tsx); the id is load-bearing for that.
+      S.listItem()
+        .id(OVERVIEW_PANE)
+        .title('Overview')
+        .icon(brandIcon('content'))
+        .child(S.component(ContentOverview).id('overview-view').title('Content')),
+
+      // Then the church's own facts, read live (ChurchOverview.tsx).
       S.listItem()
         .id('church-at-a-glance')
         .title('Our church at a glance')
@@ -205,6 +216,28 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 type: 'page',
                 title: 'Custom pages (build your own)',
                 icon: typeIcon('page'),
+                // The rest of Pages, in the table's header (wide screens hide this list beside
+                // the table; src/sanity/desk/focus.css.ts). Paths are the panes below.
+                nav: {
+                  current: 'Custom pages',
+                  sections: [
+                    {
+                      label: 'Built-in pages',
+                      menu: [
+                        { label: 'Home', pane: 'pages;homePage' },
+                        { label: 'About', pane: 'pages;aboutPage' },
+                        { label: 'Contact', pane: 'pages;contactPage' },
+                        { label: 'News and notes (the list page)', pane: 'pages;journalPage' },
+                        { label: 'Page not found', pane: 'pages;notFoundPage' },
+                        { label: 'Privacy policy', pane: 'pages;privacyPage' },
+                      ],
+                    },
+                    { label: 'Private pages', pane: 'pages;privatePage' },
+                    { label: 'Saved sections', pane: 'pages;sectionPreset' },
+                    { label: 'Redirects', pane: 'pages;redirect' },
+                    { label: 'Short links', pane: 'pages;shortLink' },
+                  ],
+                },
               }),
 
               // Private pages (PORTS.md card 122): only people with the
@@ -299,6 +332,18 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 type: 'announcement',
                 title: 'Notices',
                 icon: typeIcon('announcement'),
+                nav: {
+                  current: 'Notices',
+                  sections: [
+                    { label: 'Questions', pane: 'content;faqItem' },
+                    { label: 'Question groups', pane: 'content;faqCategory' },
+                    { label: 'Popups', pane: 'content;popup' },
+                    { label: 'Forms', pane: 'content;form' },
+                    ...(OWN_NEWSLETTER
+                      ? [{ label: 'Newsletter', pane: 'content;newsletter' }]
+                      : []),
+                  ],
+                },
               }),
               // Popups (2026-10-26, schemaTypes/popup.ts): one at a time, with dates.
               emptyAwareList(S, context, {
@@ -368,7 +413,19 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 .icon(brandIcon('guide'))
                 .child(S.component(SermonsIntro).id('sermons-start-view').title('Sermons')),
               // The Sermons table: thumbnails, status, date, series (docs/agent/studio-collections.md).
-              collectionListItem(S, { id: 'sermon', type: 'sermon', icon: typeIcon('sermon') }),
+              collectionListItem(S, {
+                id: 'sermon',
+                type: 'sermon',
+                icon: typeIcon('sermon'),
+                nav: {
+                  current: 'Sermons',
+                  sections: [
+                    { label: 'Series', pane: 'sermons;sermonSeries' },
+                    { label: 'Page and podcast settings', pane: 'sermons;sermonsPage' },
+                  ],
+                  help: { label: 'How this works', pane: 'sermons;sermons-start' },
+                },
+              }),
               emptyAwareList(S, context, {
                 id: 'sermonSeries',
                 type: 'sermonSeries',
@@ -489,6 +546,10 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 type: 'journalEntry',
                 title: 'Posts',
                 icon: typeIcon('journalEntry'),
+                nav: {
+                  current: 'Posts',
+                  sections: [{ label: 'Categories', pane: 'journal;journalCategory' }],
+                },
               }),
               emptyAwareList(S, context, {
                 id: 'journalCategory',
