@@ -91,6 +91,7 @@ the RSVP form at `#signup`, and "See all events".
 
 ## Still to do
 
+- Six sample events (and six sample posts) are live until launch so the pages can be seen full: `scripts/content/sample-content.mjs`, ids starting `sample-`, removed with its `--remove` mode (`docs/PENDING.md` 1zz6).
 - Enter the church's first five events (contract scope), with a backup-then-write script under
   `scripts/content/`, once Pastor Jacob sends them (`docs/PENDING.md`).
 - Sign-up replies need the site's database and email wired (PENDING 1h); until then the form says
