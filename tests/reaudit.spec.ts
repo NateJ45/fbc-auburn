@@ -10,7 +10,7 @@ import { test, expect, type Page } from './fixtures';
 // 2. The phone Menu button is a real <button> once the script runs, and Space opens the dialog
 //    without scrolling the page (it used to scroll 710px); Enter opens it too. MobileNav.astro.
 // 3. /contact/?topic=prayer goes to /prayer/, and Contact offers no prayer topic.
-// 4. Home's This week never says a time twice ("6:00 and 6:00 pm").
+// 4. Home's week (the This Sunday card's list) never says a time twice ("6:00 and 6:00 pm").
 //
 // Chromium only (the default project). NOT PORTABLE: the routes and words are this site's.
 // =============================================================================
@@ -91,9 +91,10 @@ test.describe('prayer has one door', () => {
   });
 });
 
+// Since 2026-12-13 the week is in the hero's This Sunday card (The week ahead), not a band of its own.
 test('Home This week never says a time twice', async ({ page }) => {
   await page.goto('/', { waitUntil: 'load' });
-  const lines = await page.locator('.hb-rhythm li').allTextContents();
+  const lines = await page.locator('.hb-sunday__weeklist li').allTextContents();
   expect(lines.length).toBeGreaterThan(0);
   for (const line of lines) {
     expect(line).not.toMatch(/(\d{1,2}:\d{2}) and \1/);

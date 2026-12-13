@@ -10,7 +10,9 @@
 //   Icon cards                   -> HomeBand: "board" (Through the week, sky band) before Who we
 //                                   are and This week; "ways" (Other ways in, green) after them
 //   Image + text (the first)     -> HomeBelong: Who we are, the photo mosaic
-//   This week + Watch, adjacent  -> HomeWeekWatch: side by side (either alone is fine too)
+//   This week + Watch, adjacent  -> HomeWeekWatch: side by side (either alone is fine too); since
+//                                   2026-12-13 This week is skipped after the hero, whose card
+//                                   carries the week, so Watch stands alone
 //   anything else                -> SectionRenderer, so a section an editor adds still renders
 //
 // Every section label leads with the same marker: three gold steps from the mark.
@@ -101,12 +103,20 @@ for (let i = 0; i < blocks.length; i++) {
     seenBelong = true;
     seenMiddle = true;
     rows.push({ kind: 'belong', key, block: b as ProjectedImageTextSection });
+  } else if (b._type === 'thisWeekSection' && seenHero) {
+    // The full-screen hero's This Sunday card carries the week (2026-12-13, SundayCard.astro "The
+    // week ahead"), so the This week band under it would say it all twice. Skipped in code, not
+    // deleted in the Studio: the block stays, and drawing it again is this one branch. It still counts as the middle of the page, so the
+    // card band after it keeps its "ways" look.
+    seenMiddle = true;
+    continue;
   } else if (b._type === 'thisWeekSection' || b._type === 'watchSection') {
     const next = blocks[i + 1];
     const pairs =
       next &&
       !isHidden(next) &&
       next._type !== b._type &&
+      !(next._type === 'thisWeekSection' && seenHero) &&
       (next._type === 'thisWeekSection' || next._type === 'watchSection');
     const group = pairs ? [b, next] : [b];
     if (pairs) i++;
