@@ -271,7 +271,15 @@ What a WordPress block-editor handover gives a client, built on the page builder
    insert control still opens Sanity's grouped menu from it. The rows of the list are cards
    (`sectionPicker/SectionListItem.tsx`, an item component registered by the `auburnSectionList` plugin that only
    touches a list `PageBuilderInput` drew): the picture, the section's own heading, its kind and number, and its first
-   problem in words; Sanity's drag handle and "..." menu (duplicate, copy, remove) are its own, untouched. The whole
+   problem in words (a bare "Required" names its field: "Goal amount is missing"); Sanity's drag handle and "..." menu
+   (duplicate, remove) are its own, untouched. "Copy" is off there (`disableActions` has `copy`: no Paste sat beside it).
+   **Move up and Move down** are buttons beside each row (Sanity's row menu cannot be extended); they call the
+   array's own `onItemMove`, the same patch a drag makes, and are off on the first and last rows. The "section 3 of 9"
+   on a card is read from the list's live keys (`rowPosition`), never from the index Sanity last handed the row. In
+   the Add a section dialog, Enter in the search box adds the top result (a second Enter is no longer needed), and a
+   saved section shows its first section's picture with a "+N more" badge. The dialog is min(1120px, 94vw) by
+   min(86vh, 860px) on a computer (as wide as the editing area allows: the Studio's sidebar stays visible), a full
+   screen under 720px. The whole
    list shows (`collapseItemsAfter: false`). The pictures (`/section-thumbnails/<type>.webp`, 960 by 640, about 1 MB
    in all) are shot by `npm run thumbnails` (`scripts/shoot-section-thumbnails.mjs`, build first) from
    `/styleguide/sections/`, a fixed-data wall of every block rendered by the real `SectionRenderer`, with the example
@@ -313,12 +321,14 @@ Opening a section of a page gives a wide editor instead of a narrow dialog squee
 document changes and `npm run typegen` writes the same `sanity.types.ts`. Nothing new drives logic, so
 `NON_STEGA_FIELDS` (rule 8b) is unchanged.
 
-- **Wide.** `sectionArrayOptions.modal` is `{ type: 'dialog', width: 2 }` (Sanity's 960px container). Sanity draws the
-  dialog inside the document pane, so with the page list open it was no wider than that pane (about 620px at 1280);
-  `useWideDialog` in `SectionHeader.tsx` measures the whole editing area (the `PaneLayout`) and the stylesheet lifts
-  the dialog over it (fixed, `z-index` above the pane header and resize handles, below the Studio's top bar), with
-  the page dimmed behind. On a phone the dialog is full screen. Outside a pane layout (the Presentation panel)
-  nothing is lifted; there the right panel widens instead (next section, "The live preview").
+- **Wide and steady.** Sanity draws the dialog inside the document pane, so Sanity's own `modal.width` cannot make it
+  wider than that pane (about 570px on the live Studio). The stylesheet (`sectionEditor.css.ts`, part 4) therefore
+  ignores it: the dialog layer is fixed over the editing area (the whole window until `useWideDialog` measures the
+  `PaneLayout`, so it never depends on the script having run), and the card inside is always
+  `min(960px, 94vw)` by `min(86vh, 900px)`, whatever tab is open, so it cannot grow, shrink or move when the tab
+  changes. Sanity's own header stays, the section header and tab bar are sticky (`.ase-sticky`), and only the fields
+  scroll. At 600px wide and under it is full screen. In the live preview it does not cover the window: there the right panel widens and the editor fills that panel, so the page stays in view beside it (`src/sanity/preview/preview.css.ts`, part 5; next section, "The live preview").
+  `useWideDialog` lives in `useWideDialog.ts` and the Add a section dialog uses it too.
 - **The header** (`SectionHeader.tsx`): the section type's thumbnail (`sectionThumbnailUrl`), the section's own
   heading (`sectionDisplayName`), its plain type name (the bracketed hint dropped), "Section 3 of 9", previous and
   next arrows (Sanity's own `onPathOpen` on the sibling's path), and **See it on the page**: an edit intent with
@@ -343,6 +353,9 @@ document changes and `npm run typegen` writes the same `sanity.types.ts`. Nothin
   brand palette instead of radio text. Each writes exactly the value the radio wrote (strings, or numbers for
   columns); the test checks every listed field has an option list and none is a colour (rule 9). A field that
   already has its own input (`look` keeps `SectionLookInput`) is left alone.
+- **Visible field borders** (`sectionEditor.css.ts`, part 7): text boxes, text areas and drop-downs inside any form field
+  get a darker resting border (brand muted ink mixed 72% with the page; about 3.4 : 1 against the field's surroundings,
+  it was 1.1 : 1), only for the resting state, so Sanity's focus ring, red invalid border and disabled look are unchanged.
 - **Quieter fields** (`sectionEditor.css.ts`): in the section editor a field's "..." menu and comment button show on
   hover or focus only, and a photo field shows a compact preview with its description beside it on a wide screen.
 

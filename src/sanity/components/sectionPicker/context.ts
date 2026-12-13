@@ -24,6 +24,10 @@ export interface SectionListContextValue {
   problemsFor: (key: string) => ValidationMarker[];
   /** False when the list cannot be changed (read-only, or no permission). */
   canAdd: boolean;
+  /** The list's section keys in their order right now (a row's number is read from this, never cached). */
+  keys?: string[];
+  /** Moves a section through the array's own patch (the same call a drag makes). */
+  moveItem?: (event: { fromIndex: number; toIndex: number }) => void;
 }
 
 export const SectionListContext = createContext<SectionListContextValue | null>(null);

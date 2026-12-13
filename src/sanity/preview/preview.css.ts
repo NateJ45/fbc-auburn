@@ -162,6 +162,17 @@ ${PREVIEW}[data-auburn-viewport=mobile] iframe{
   body:has(${CONTENT} [data-section-editor]) ${CONTENT}{flex:0 0 clamp(560px, 52%, 780px) !important}
   body:has(${CONTENT} [data-section-editor]) ${NAVIGATOR}{display:none !important}
   body:has(${CONTENT} [data-section-editor]) ${NAVIGATOR} + div{display:none !important}
+  /* The wide section editor (sectionEditor.css.ts, part 4) is a fixed layer over the whole editing
+     area. Here it fills the widened right panel instead, so the page stays in view beside it. */
+  ${CONTENT}{position:relative}
+  ${CONTENT} [data-ui="Dialog"]:has([data-section-editor]){
+    position:absolute !important;top:0 !important;left:0 !important;right:0 !important;bottom:0 !important;
+    width:100% !important;height:100% !important;padding:0 !important;z-index:20 !important;background:transparent !important;
+  }
+  ${CONTENT} [data-ui="Dialog"]:has([data-section-editor]) [data-ui="DialogCard"]{
+    width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;
+    border-radius:0 !important;box-shadow:none !important;
+  }
 }
 `;
 

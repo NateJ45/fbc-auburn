@@ -771,3 +771,104 @@ export function sectionHeadline(value: unknown, max = 80): string {
   }
   return '';
 }
+
+// -----------------------------------------------------------------------------
+// Row position, move buttons, and a problem named by its field (2026-12-12)
+// -----------------------------------------------------------------------------
+
+export interface RowPosition {
+  /** Zero-based place in the list right now, or -1 when the key is not in it. */
+  index: number;
+  /** How many sections the list holds right now. */
+  count: number;
+}
+
+/**
+ * Where a row is, read from the list's live keys rather than the index Sanity
+ * last handed the row. After a remove or a drag a row can keep drawing with its
+ * old index for a moment ("section 4 of 3"), so the card asks the current list.
+ */
+export function rowPosition(
+  keys: ReadonlyArray<string | undefined>,
+  key: string,
+  fallbackIndex = 0,
+): RowPosition {
+  const index = keys.indexOf(key);
+  return { index: index < 0 ? fallbackIndex : index, count: keys.length };
+}
+
+export interface MoveState {
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+}
+
+/** The first row cannot go up and the last cannot go down. */
+export function moveState(index: number, count: number): MoveState {
+  return { canMoveUp: index > 0 && index < count, canMoveDown: index >= 0 && index < count - 1 };
+}
+
+/** What Sanity's array `onItemMove` takes, or null when the row cannot go that way. */
+export function moveEvent(
+  index: number,
+  count: number,
+  direction: 'up' | 'down',
+): { fromIndex: number; toIndex: number } | null {
+  const s = moveState(index, count);
+  if (direction === 'up') return s.canMoveUp ? { fromIndex: index, toIndex: index - 1 } : null;
+  return s.canMoveDown ? { fromIndex: index, toIndex: index + 1 } : null;
+}
+
+/** `goalAmount` or `goal_amount` as "Goal amount". */
+export function humanizeFieldName(name: string): string {
+  const words = name
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .trim()
+    .toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+}
+
+/** The slice of a Sanity schema type that field-title lookup reads. */
+export interface FieldTypeLike {
+  title?: string;
+  fields?: { name: string; type: FieldTypeLike }[];
+  of?: FieldTypeLike[];
+}
+
+/**
+ * The title of the field a validation path ends at, walking the section's
+ * schema from the path inside the section (`['goalAmount']`, or
+ * `['cards', { _key }, 'title']`). Falls back to the humanized last field name
+ * when the schema walk runs out; empty when the path names no field at all
+ * (a warning about the whole section).
+ */
+export function fieldTitleForPath(type: FieldTypeLike | undefined, path: unknown[]): string {
+  let current = type;
+  let title = '';
+  let lastName = '';
+  for (const seg of path) {
+    if (typeof seg === 'string') {
+      lastName = seg;
+      const field = current?.fields?.find((f) => f.name === seg);
+      current = field?.type;
+      title = field?.type?.title ?? '';
+    } else if (current?.of && current.of.length === 1) {
+      current = current.of[0];
+    } else if (current?.of) {
+      current = undefined;
+    }
+  }
+  if (!lastName) return '';
+  return title || humanizeFieldName(lastName);
+}
+
+/**
+ * A row's problem in words. Sanity's bare "Required" says nothing on a card
+ * that holds nine fields, so it becomes "Goal amount is missing"; every other
+ * message is already a sentence and passes through.
+ */
+export function problemMessage(message: string, fieldTitle: string): string {
+  const bare = message.trim().replace(/\.$/, '');
+  if (fieldTitle && /^required$/i.test(bare)) return `${fieldTitle} is missing`;
+  return message;
+}

@@ -8,6 +8,11 @@ import {
   SECTION_CATALOG,
   describeSection,
   insertTarget,
+  fieldTitleForPath,
+  moveEvent,
+  moveState,
+  problemMessage,
+  rowPosition,
   searchSections,
   sectionHeadline,
   slotLabel,
@@ -182,5 +187,45 @@ describe('sectionHeadline', () => {
   it('is empty for a section with no words yet', () => {
     assert.equal(sectionHeadline({ _type: 'spacerSection' }), '');
     assert.equal(sectionHeadline(null), '');
+  });
+});
+
+describe('row position, moves and problem words (2026-12-12)', () => {
+  it('reads the live list, not a stale index', () => {
+    assert.deepEqual(rowPosition(['a', 'b', 'c'], 'c', 3), { index: 2, count: 3 });
+    assert.deepEqual(rowPosition(['a', 'b'], 'zzz', 1), { index: 1, count: 2 });
+  });
+  it('disables up on the first row and down on the last', () => {
+    assert.deepEqual(moveState(0, 3), { canMoveUp: false, canMoveDown: true });
+    assert.deepEqual(moveState(2, 3), { canMoveUp: true, canMoveDown: false });
+    assert.deepEqual(moveState(0, 1), { canMoveUp: false, canMoveDown: false });
+  });
+  it('builds the move event Sanity takes', () => {
+    assert.deepEqual(moveEvent(1, 3, 'up'), { fromIndex: 1, toIndex: 0 });
+    assert.deepEqual(moveEvent(1, 3, 'down'), { fromIndex: 1, toIndex: 2 });
+    assert.equal(moveEvent(0, 3, 'up'), null);
+    assert.equal(moveEvent(2, 3, 'down'), null);
+  });
+  it('names a field from its schema, or from its name', () => {
+    const type = {
+      fields: [
+        { name: 'goalAmount', type: { title: 'Goal amount' } },
+        {
+          name: 'cards',
+          type: { of: [{ fields: [{ name: 'title', type: { title: 'Card title' } }] }] },
+        },
+        { name: 'raisedSoFar', type: {} },
+      ],
+    };
+    assert.equal(fieldTitleForPath(type, ['goalAmount']), 'Goal amount');
+    assert.equal(fieldTitleForPath(type, ['cards', { _key: 'x' }, 'title']), 'Card title');
+    assert.equal(fieldTitleForPath(type, ['raisedSoFar']), 'Raised so far');
+    assert.equal(fieldTitleForPath(type, []), '');
+  });
+  it('turns a bare Required into a sentence and leaves other messages alone', () => {
+    assert.equal(problemMessage('Required', 'Goal amount'), 'Goal amount is missing');
+    assert.equal(problemMessage('Required.', 'Heading'), 'Heading is missing');
+    assert.equal(problemMessage('Required', ''), 'Required');
+    assert.equal(problemMessage('Add a photo first', 'Photo'), 'Add a photo first');
   });
 });
