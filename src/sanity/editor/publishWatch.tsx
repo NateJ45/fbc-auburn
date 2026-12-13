@@ -31,6 +31,7 @@ import {
   shouldPoll,
   startWatch,
   watchCopy,
+  type WatchKind,
   type WatchState,
 } from '../../lib/studio-editor-polish';
 import { PUBLISHED_EVENT } from '../kit/shared';
@@ -55,6 +56,12 @@ let push: PushToast | null = null;
 let viewUrl: string | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let listening = false;
+/** The document the current watch is about, so a Trash or take-off can cancel it. */
+let watchedId: string | null = null;
+/** Publishes already reported (id -> published revision): one publish gets one note, once. */
+const reported = new Map<string, string>();
+/** A check is in flight: another trigger (timer, tab coming back) must not start a second. */
+let checking = false;
 
 /** The build time the website reports, or null when it cannot be read. */
 async function readBuiltAt(): Promise<string | null> {
@@ -114,8 +121,16 @@ function schedule() {
 
 async function check() {
   stopTimer();
+  if (state.phase !== 'updating' || checking) return;
+  checking = true;
+  let builtAt: string | null;
+  try {
+    builtAt = await readBuiltAt();
+  } finally {
+    checking = false;
+  }
+  // The watch may have been cancelled or replaced while the request was out.
   if (state.phase !== 'updating') return;
-  const builtAt = await readBuiltAt();
   const next = applyPoll(state, builtAt, Date.now());
   const changed = next.phase !== state.phase;
   state = next;
@@ -145,9 +160,16 @@ export function reportPublish(
   url: string | null,
   /** The published copy's own _updatedAt (server time), so a slow or fast computer clock cannot mislead the check. */
   publishedAt?: string | null,
+  /** Which document and revision this is, so the same publish is never announced twice. */
+  meta?: { id?: string; rev?: string | null; kind?: WatchKind },
 ) {
+  if (meta?.id && meta.rev) {
+    if (reported.get(meta.id) === meta.rev) return;
+    reported.set(meta.id, meta.rev);
+  }
+  watchedId = meta?.id ?? null;
   push = toastPush;
-  viewUrl = url; // the newest publish's page; null means no link
+  viewUrl = meta?.kind === 'remove' ? null : url; // the newest publish's page; null means no link
   if (!listening && typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', onVisibility);
     listening = true;
@@ -155,7 +177,7 @@ export function reportPublish(
   // Home and the navbar line re-check soon after a Publish (kit PUBLISHED_EVENT).
   window.dispatchEvent(new Event(PUBLISHED_EVENT));
   const now = publishMoment(publishedAt, Date.now());
-  state = startWatch(state, now);
+  state = startWatch(state, now, null, meta?.kind ?? 'publish');
   draw();
   // The build that is live right now: the new one must be later than it.
   void readBuiltAt().then((baseline) => {
@@ -163,6 +185,22 @@ export function reportPublish(
     state = { ...state, baseline: state.baseline ?? baseline };
     schedule();
   });
+}
+
+/**
+ * A document was moved to Trash or taken off the website: if the current note is about it,
+ * drop the note, so "Live on the website. View it" never appears for something that is gone.
+ */
+export function cancelPublishWatch(id: string) {
+  const pub = id.replace(/^drafts\./, '');
+  reported.delete(pub);
+  if (watchedId !== pub || state.phase === 'idle') return;
+  stopTimer();
+  state = { phase: 'idle' };
+  watchedId = null;
+  viewUrl = null;
+  // Replace the toast with an empty one that closes at once (Sanity UI has no close call).
+  push?.({ id: TOAST_ID, status: 'info', title: '', duration: 1, closable: true });
 }
 
 /** For tests and the harness: where things stand and when it gives up. */

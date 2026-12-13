@@ -28,6 +28,8 @@ export interface SectionListContextValue {
   keys?: string[];
   /** Moves a section through the array's own patch (the same call a drag makes). */
   moveItem?: (event: { fromIndex: number; toIndex: number }) => void;
+  /** Hides (sets `hidden`) or shows (unsets it) one section, through the array's own patch. */
+  setHidden?: (key: string, hidden: boolean) => void;
 }
 
 export const SectionListContext = createContext<SectionListContextValue | null>(null);

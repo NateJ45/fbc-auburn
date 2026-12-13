@@ -130,7 +130,7 @@ export const studioNowGuides: Guide[] = [
     category: 'Housekeeping',
     title: 'Take something off the website, or bring it back',
     icon: 'restore',
-    lead: 'The Trash, Unpublish, Archive and Undo, and what each one does.',
+    lead: 'Take off the website, hide a section, the Trash, Archive and Undo, and what each one does.',
     diy: 'self',
     body: [
       {
@@ -142,10 +142,16 @@ export const studioNowGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the page, sermon, post or notice.',
-          'Open the `...` menu at the bottom of the page and choose `Unpublish`.',
-          'A message says **Taken off the website** and **Your changes are kept as a draft.** Press `Undo` within a few seconds to put it straight back.',
+          'Open the `...` menu at the bottom of the page and choose `Take off the website`.',
+          'It asks first. Press `Yes, take it off`. Visitors stop seeing it, and your words stay as a draft.',
+          'A message says **Taken off** and offers `Undo`. Press it within a few seconds and it goes straight back, saying **Back on the website**.',
           'To bring it back later, open it and press `Publish`.',
         ],
+      },
+      { kind: 'h', text: 'Hide just one section of a page' },
+      {
+        kind: 'p',
+        text: 'Want a Christmas notice off the page in January but kept for next year? Open the section’s `...` menu, in the section list or in the Live preview outline, and choose `Hide from visitors`. The row is dimmed and tagged **Hidden**. Visitors see nothing of it, and the page closes up with no gap. Choose `Show to visitors` to bring it back, then publish.',
       },
       { kind: 'h', text: 'Delete it: the Trash' },
       {
@@ -210,7 +216,7 @@ export const studioNowGuides: Guide[] = [
         kind: 'bullets',
         items: [
           '`Move up` and `Move down` are the two arrow buttons on each row. The first row cannot go up and the last cannot go down.',
-          'The `...` on a row has `Duplicate`, which puts a copy right below, and `Remove`.',
+          'The `...` on a row has `Duplicate`, which puts a copy right below, `Hide from visitors` (it comes back with `Show to visitors`), and `Remove`.',
           'The row says "section 3 of 9" so you can tell where it sits.',
           'A row with a problem says what it is, like "Goal amount is missing". Fix it before you publish.',
         ],
@@ -269,7 +275,7 @@ export const studioNowGuides: Guide[] = [
         items: [
           'Click a card. The page scrolls to that section and its editor opens, wide, beside the page.',
           'Drag a card up or down to reorder, or open its `...` menu and choose `Move up` or `Move down`.',
-          'The same menu has `Change it`, `Duplicate`, `Add a section below` and `Remove`. Remove asks `Remove it` or `Keep it` first.',
+          'The same menu has `Change it`, `Duplicate`, `Add a section below`, `Hide from visitors` and `Remove`. Remove asks `Remove it` or `Keep it` first.',
           'Press `+ Add` between two cards to open the Add a section window and put the new one in that spot.',
           'When you are done, press `Publish` in the editor.',
         ],

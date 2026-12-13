@@ -274,9 +274,12 @@ const ALL_VIDEOS: VideoScript[] = [
     device: 'desk',
     sample: {},
     shots: [
-      { action: 'Open a sample notice; ... menu; Unpublish.', caption: 'Take it off the website' },
       {
-        action: 'Show the message "Taken off the website"; press Undo.',
+        action: 'Open a sample notice; ... menu; Take off the website; Yes, take it off.',
+        caption: 'Take it off the website',
+      },
+      {
+        action: 'Show the message "Taken off"; press Undo.',
         caption: 'Undo puts it straight back',
       },
       {

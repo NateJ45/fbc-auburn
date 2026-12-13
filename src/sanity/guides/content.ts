@@ -1512,7 +1512,7 @@ guides.push(
       {
         kind: 'bullets',
         items: [
-          'In any list, the **Scheduled** tab and the **Scheduled** pill on a row show what is waiting.',
+          'In any list, the **Scheduled** tab and the **Scheduled** pill on a row (it says "Scheduled for" and the day and time) show what is waiting.',
           'On Home, **Coming up** lists them soonest first.',
           '`Calendar` in the menu shows them on their day.',
         ],

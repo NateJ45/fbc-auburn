@@ -188,6 +188,8 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'textToGive',
     'lastMessage',
     'postedWhen',
+    // "Hide this section" (2026-12-12): the switch on every section type.
+    'hidden',
   ],
 };
 

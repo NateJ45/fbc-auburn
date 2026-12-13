@@ -37,8 +37,10 @@ import { sermonSchemas } from './sermons';
 import { peopleSchemas } from './people';
 import { download } from './downloads';
 import { event } from './event'; // scaffold: events
+// "Hide this section" (2026-12-12): one switch added to every section type, in one place.
+import { withHiddenField } from './_hiddenField';
 
-export const schemaTypes = [
+export const schemaTypes = withHiddenField([
   // Object types (embedded) first so they're defined before docs that reference them
   ctaBlock,
   // Shared menu link (header menu, footer columns, small print, header button)
@@ -99,4 +101,4 @@ export const schemaTypes = [
   redirect,
   // Short addresses like /vbs for bulletins and QR codes (2026-10-26).
   shortLink,
-];
+]);

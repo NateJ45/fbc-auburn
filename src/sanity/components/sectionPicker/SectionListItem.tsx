@@ -32,6 +32,9 @@ import { AddIcon } from '@sanity/icons/Add';
 import { ArrowDownIcon } from '@sanity/icons/ArrowDown';
 import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
 import { BlockElementIcon } from '@sanity/icons/BlockElement';
+import { EyeClosedIcon } from '@sanity/icons/EyeClosed';
+import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
+import { HIDDEN_TAG, hideActionLabel, isHidden } from '../../../lib/section-hidden';
 import {
   describeSection,
   moveEvent,
@@ -94,11 +97,13 @@ export function SectionRowCard(props: {
   icon?: ReactNode;
   /** Replaces the picture and the heading (a synced section's own preview). */
   title?: ReactNode;
+  /** Hidden from visitors: the row is muted and carries a "Hidden" tag. */
+  hidden?: boolean;
 }) {
-  const { type, name, headline, index, count, problems, icon, title } = props;
+  const { type, name, headline, index, count, problems, icon, title, hidden } = props;
   const first = problems.find((m) => m.level === 'error') ?? problems[0];
   return (
-    <div className="slc-row">
+    <div className="slc-row" data-hidden={hidden ? 'true' : undefined}>
       {!title && <SectionThumb type={type} icon={icon} className="slc-thumb" />}
       <div className="slc-text">
         {title ?? (
@@ -107,6 +112,7 @@ export function SectionRowCard(props: {
           </span>
         )}
         <span className="slc-meta">
+          {hidden && <span className="slc-tag">{HIDDEN_TAG}</span>}
           {name}, section {index + 1} of {count}
         </span>
         {first && (
@@ -155,6 +161,33 @@ export function MoveButtons({
   );
 }
 
+/**
+ * "Hide from visitors" / "Show to visitors" beside a row (2026-12-12). One button with the eye as
+ * its picture and the words as its name and tooltip. Exported for the dev bench too.
+ */
+export function HideButton({
+  hidden,
+  onToggle,
+}: {
+  hidden: boolean;
+  onToggle: (hide: boolean) => void;
+}) {
+  const label = hideActionLabel(hidden);
+  return (
+    <div className="slc-hide">
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={hidden}
+        title={label}
+        onClick={() => onToggle(!hidden)}
+      >
+        {hidden ? <EyeOpenIcon aria-hidden /> : <EyeClosedIcon aria-hidden />}
+      </button>
+    </div>
+  );
+}
+
 /** The "+ Add a section here" line above a row. Exported for the dev bench too. */
 export function AddHereLine({ index, onClick }: { index: number; onClick: () => void }) {
   return (
@@ -187,6 +220,7 @@ export function SectionListItem(props: ItemProps) {
     ? rowPosition(ctx.keys, value._key, props.index)
     : { index: props.index, count: ctx.count };
   const problems = ctx.problemsFor(value._key) as Problem[];
+  const hidden = isHidden(value);
   const move = (direction: 'up' | 'down') => {
     const event = moveEvent(index, count, direction);
     if (event) ctx.moveItem?.(event);
@@ -202,6 +236,7 @@ export function SectionListItem(props: ItemProps) {
         index={index}
         count={count}
         problems={problems}
+        hidden={hidden}
         icon={iconOf(previewProps.schemaType)}
         // A synced section's words live in the saved section: Sanity's own
         // preview already looks it up, so it draws the name and the icon.
@@ -226,6 +261,9 @@ export function SectionListItem(props: ItemProps) {
         </div>
         {ctx.canAdd && ctx.moveItem && count > 1 && (
           <MoveButtons index={index} count={count} onMove={move} />
+        )}
+        {ctx.canAdd && ctx.setHidden && (
+          <HideButton hidden={hidden} onToggle={(hide) => ctx.setHidden?.(value._key, hide)} />
         )}
       </div>
     </div>

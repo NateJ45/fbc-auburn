@@ -87,6 +87,9 @@ const CSS = `
 .apo-words{min-width:0;display:grid;gap:2px}
 .apo-name{font-size:13.5px;font-weight:600;line-height:1.25;color:${INK};overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .apo-name--empty{color:${MUTED};font-style:italic;font-weight:500}
+/* a section hidden from visitors (2026-12-12): muted, with a Hidden tag */
+.apo-row[data-hidden=true] .apo-thumb,.apo-row[data-hidden=true] .apo-name{opacity:.5}
+.apo-tag{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:${TINT};border:1px solid ${RULE};color:${INK};font-size:11.5px;font-weight:700;line-height:1.5}
 .apo-kind{font-size:12px;line-height:1.3;color:${MUTED};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .apo-more{flex:none}
 .apo-confirm{display:grid;gap:8px;padding:10px;border:1px solid ${BRICK};border-radius:10px;background:${PAPER};font-size:13px;line-height:1.4}

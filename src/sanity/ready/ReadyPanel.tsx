@@ -10,7 +10,7 @@
 // themselves are pure and tested in src/lib/studio-ready.ts. Nothing here blocks Publish or
 // writes anything.
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   defineDocumentInspector,
   useEditState,
@@ -130,3 +130,69 @@ export const readyBadge: DocumentBadgeComponent = (props) => {
     icon: CheckmarkCircleIcon,
   };
 };
+
+// -----------------------------------------------------------------------------
+// "Before you publish" agrees with the "N to do" badge (round 2, 2026-12-12)
+// -----------------------------------------------------------------------------
+// The badge counts the Ready to publish checklist (things like the Bible passage or the video
+// link); the kit's "Before you publish" panel runs a different set of checks and could say "Nothing
+// to look at" on the same page. The kit's panel is a PORTABLE file, so it is not edited: this wraps
+// its inspector (sanity.config.ts, document.inspectors) and, when the checklist still has open
+// items, puts a short note above it with one button to the checklist. The two now never disagree.
+
+function BeforePublishWithReady(Inner: (p: DocumentInspectorProps) => ReactNode) {
+  function Wrapped(props: DocumentInspectorProps) {
+    const pane = useDocumentPane();
+    const doc = (pane.value ?? null) as Doc | null;
+    const open = isReadyType(props.documentType)
+      ? openCount(readyItems(props.documentType, doc))
+      : 0;
+    return (
+      <Flex direction="column" height="fill" style={{ minHeight: 0 }}>
+        {open > 0 && hasStarted(doc) ? (
+          <Card
+            borderBottom
+            tone="caution"
+            paddingX={4}
+            paddingY={3}
+            style={{ flexShrink: 0 }}
+            data-auburn-ready-note=""
+          >
+            <Flex align="center" gap={3} wrap="wrap">
+              <Box flex={1} style={{ minWidth: 200 }}>
+                <Text size={1}>
+                  {open === 1 ? 'One thing is' : `${open} things are`} still open on the Ready to
+                  publish list. They are suggestions, and nothing stops you publishing.
+                </Text>
+              </Box>
+              <Button
+                text="Open the list"
+                mode="ghost"
+                tone="primary"
+                fontSize={1}
+                padding={2}
+                onClick={() => pane.openInspector(READY_PANEL_NAME)}
+              />
+            </Flex>
+          </Card>
+        ) : null}
+        <Box flex={1} style={{ minHeight: 0 }}>
+          <Inner {...props} />
+        </Box>
+      </Flex>
+    );
+  }
+  Wrapped.displayName = 'BeforePublishWithReady';
+  return Wrapped;
+}
+
+const wrapped = new WeakMap<object, unknown>();
+
+/** The kit's "Before you publish" inspector, with the Ready to publish note above it (one identity, so it never remounts). */
+export function withReadyNote<T extends { component: any }>(inspector: T): T {
+  const hit = wrapped.get(inspector);
+  if (hit) return hit as T;
+  const made = { ...inspector, component: BeforePublishWithReady(inspector.component) };
+  wrapped.set(inspector, made);
+  return made;
+}

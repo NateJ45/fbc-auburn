@@ -109,6 +109,9 @@ export function publishMoment(serverTime: string | null | undefined, now: number
   return Number.isNaN(t) ? now : t;
 }
 
+/** 'remove' is a document taken off the website (so the words are not "Published"). */
+export type WatchKind = 'publish' | 'remove';
+
 export type WatchState =
   | { phase: 'idle' }
   | {
@@ -118,18 +121,26 @@ export type WatchState =
       /** The build time seen when that publish happened, if it could be read. */
       baseline: string | null;
       failures: number;
+      kind?: 'remove';
     }
-  | { phase: 'live'; since: number }
-  | { phase: 'unsure'; since: number };
+  | { phase: 'live'; since: number; kind?: 'remove' }
+  | { phase: 'unsure'; since: number; kind?: 'remove' };
 
 /** A publish just happened. Several in a row share one status: the newest wins. */
 export function startWatch(
   prev: WatchState,
   now: number,
   baseline: string | null = null,
+  kind: WatchKind = 'publish',
 ): WatchState {
   const keep = prev.phase === 'updating' ? prev.baseline : null;
-  return { phase: 'updating', since: now, baseline: baseline ?? keep, failures: 0 };
+  return {
+    phase: 'updating',
+    since: now,
+    baseline: baseline ?? keep,
+    failures: 0,
+    ...(kind === 'remove' ? { kind } : {}),
+  };
 }
 
 /**
@@ -163,13 +174,15 @@ export function applyPoll(state: WatchState, builtAt: string | null, now: number
   if (builtAt === null) {
     const failures = state.failures + 1;
     return failures >= MAX_FAILURES
-      ? { phase: 'unsure', since: state.since }
+      ? { phase: 'unsure', since: state.since, ...(state.kind ? { kind: state.kind } : {}) }
       : { ...state, failures };
   }
   if (isNewerBuild(builtAt, state.since, state.baseline)) {
-    return { phase: 'live', since: state.since };
+    return { phase: 'live', since: state.since, ...(state.kind ? { kind: state.kind } : {}) };
   }
-  if (now - state.since >= GIVE_UP_MS) return { phase: 'unsure', since: state.since };
+  if (now - state.since >= GIVE_UP_MS) {
+    return { phase: 'unsure', since: state.since, ...(state.kind ? { kind: state.kind } : {}) };
+  }
   return { ...state, failures: 0 };
 }
 
@@ -183,6 +196,30 @@ export interface WatchCopy {
 
 /** The words for each phase. Null while idle. */
 export function watchCopy(state: WatchState): WatchCopy | null {
+  if (state.phase !== 'idle' && state.kind === 'remove') {
+    if (state.phase === 'updating') {
+      return {
+        status: 'info',
+        title: 'Taken off. Updating the website...',
+        body: `This usually takes about ${TYPICAL_MINUTES} minutes. This note changes when it is done.`,
+        link: false,
+      };
+    }
+    if (state.phase === 'live') {
+      return {
+        status: 'success',
+        title: 'Off the website',
+        body: 'Visitors no longer see it.',
+        link: false,
+      };
+    }
+    return {
+      status: 'info',
+      title: 'Taken off',
+      body: 'Usually gone from the website within a few minutes.',
+      link: false,
+    };
+  }
   switch (state.phase) {
     case 'updating':
       return {
@@ -277,16 +314,67 @@ export const UNDO_MS = 8000;
 // The top Publish button when it cannot be pressed (E2)
 // -----------------------------------------------------------------------------
 
+/** What the document looks like, so the hint can tell "nothing new" from "something is wrong". */
+export interface PublishHintContext {
+  /** A draft (unpublished changes) exists. */
+  hasDraft: boolean;
+  /** A published copy exists. */
+  published: boolean;
+  /** A validation error is blocking Publish. */
+  hasErrors: boolean;
+}
+
 /**
  * The short reason shown beside a Publish button that cannot be pressed, from the
- * words on Sanity's own footer button. "Published" means there is nothing new;
- * "Publishing..." needs no reason (the label says it); anything else is a wait or
- * something to fix first.
+ * words on Sanity's own footer button and (when known) what the document looks like.
+ * "Not ready to publish yet" is only for a real validation error: right after a
+ * Publish, or any time there is simply nothing new, it says so in calm words.
+ * "Publishing..." needs no reason (the label says it).
  */
-export function publishHint(label: string, disabled: boolean): string | null {
+export function publishHint(
+  label: string,
+  disabled: boolean,
+  ctx?: PublishHintContext,
+): string | null {
   if (!disabled) return null;
   const l = label.trim().toLowerCase();
   if (l.startsWith('publishing')) return null;
+  if (ctx) {
+    if (ctx.hasErrors) return 'Not ready to publish yet';
+    if (!ctx.hasDraft)
+      return ctx.published ? 'Up to date on the website' : 'Nothing new to publish';
+    // A draft with no error: Sanity is still checking it, or has not caught up with a Publish.
+    return 'Checking your changes';
+  }
   if (l === 'published') return 'Nothing new to publish';
   return 'Not ready to publish yet';
+}
+
+// -----------------------------------------------------------------------------
+// "Take off the website": the Auburn-only Unpublish (round 2, R1)
+// -----------------------------------------------------------------------------
+// Sanity's own Unpublish never shows while the Studio is on its "Drafts" view, the only view the
+// church uses, so this stands in for it. Pages keep Archive (which does the same job and can be
+// undone); a one-of-a-kind page (Home, About, settings) is never taken off.
+
+/** Can this document be taken off the website from its actions menu? */
+export function canTakeOff(
+  type: string,
+  hasPublished: boolean,
+  opts: { singletons: ReadonlySet<string>; pageTypes: ReadonlySet<string>; liveEdit?: boolean },
+): boolean {
+  if (!hasPublished || opts.liveEdit) return false;
+  if (!showsOnSite(type)) return false;
+  if (opts.singletons.has(type) || opts.pageTypes.has(type)) return false;
+  return true;
+}
+
+/** The Actions API call that removes the published copy and keeps the words as a draft. */
+export function takeOffRequest(id: string) {
+  const pub = publishedId(id);
+  return {
+    actionType: 'sanity.action.document.unpublish' as const,
+    draftId: `drafts.${pub}`,
+    publishedId: pub,
+  };
 }

@@ -51,7 +51,8 @@ import PodcastSection from '@/components/sections/PodcastSection.astro';
 import BulletinSection from '@/components/sections/BulletinSection.astro';
 import SectionDivider from '@/components/SectionDivider.astro';
 import BoardRule from '@/components/home/BoardRule.astro';
-import { classifySections } from '@/lib/sectionCadence';
+import { classifySections, type ClassifiedRow, type SectionBlock } from '@/lib/sectionCadence';
+import { inheritHidden, isHidden, withoutHidden } from '@/lib/section-hidden';
 import { expandSyncedSections } from '@/lib/authoring';
 import type { PageBuilderBlock } from '@/lib/pageBuilder.types';
 import { SECTION_DRAG_FLOW, sectionEditAttr, type EditDoc } from '@/lib/preview-edit-attr';
@@ -138,12 +139,35 @@ const blockSurface = (type: string, s: CadenceSurface | null): CadenceSurface =>
 // as its heading id, so /what-we-believe/#the-gospel lands on it; the rest keep the numbered id.
 // An empty "Why I stayed" block is dropped here, before the cadence, so it leaves no rule, no gap and
 // no step in the alternation; the editor's own preview keeps it so it can still be clicked.
-const rows = classifySections<PageBuilderBlock>(
-  (editDoc ? (x: PageBuilderBlock[]) => x : withoutEmptyStories)(
-    expandSyncedSections(sections as PageBuilderBlock[]),
-  ),
-  idPrefix,
-).map((row) => ({
+//
+// "Hide this section" (2026-12-12, src/lib/section-hidden.ts): a hidden section is dropped here, before
+// the cadence, so on the live site it leaves no band, no rule and no step in the alternation, and
+// nothing else below sees it. A hidden synced section hides what it shows. The editor's preview keeps
+// hidden sections, dimmed and labelled, in their place (classified alone so the visible ones keep
+// exactly the colours they have live).
+const expanded = expandSyncedSections(inheritHidden(sections as PageBuilderBlock[]));
+const classifyList = (list: PageBuilderBlock[], prefix: string) =>
+  classifySections<PageBuilderBlock>(
+    (editDoc ? (x: PageBuilderBlock[]) => x : withoutEmptyStories)(list),
+    prefix,
+  );
+type Row = ClassifiedRow<PageBuilderBlock & SectionBlock> & { hidden?: boolean };
+const visibleRows: Row[] = classifyList(withoutHidden(expanded), idPrefix);
+let classified: Row[] = visibleRows;
+if (editDoc && expanded.some(isHidden)) {
+  classified = [];
+  let next = 0;
+  expanded.forEach((b, n) => {
+    if (!b || typeof b !== 'object' || !('_type' in b)) return;
+    if (isHidden(b)) {
+      const [solo] = classifyList([b], `${idPrefix}-hidden${n}`);
+      if (solo) classified.push({ ...solo, hidden: true });
+    } else if (visibleRows[next]) {
+      classified.push(visibleRows[next++]);
+    }
+  });
+}
+const rows = classified.map((row) => ({
   ...row,
   headingId: anchorFor((row.block as { _key?: string })._key, row.headingId),
 }));
@@ -175,22 +199,25 @@ const givesAddress = (block: unknown): boolean => {
     .join(' ');
   return plain(text).toLowerCase().includes(mapStreet);
 };
-const quietTitle = (sections as PageBuilderBlock[]).some(
+const quietTitle = withoutHidden(sections as PageBuilderBlock[]).some(
   (b) =>
     b?._type === 'imageTextSection' &&
     ((b as { art?: string }).art === 'mark' || (b as { art?: string }).art === 'baptism'),
 );
 // A dated notice is a strip between bands, so it takes no rule of its own (church library).
 const UNRULED = new Set(['heroSection', 'spacerSection', 'noticeSection']);
-const ruled = rows.map(({ block }) => !UNRULED.has(block._type));
+// A hidden section (preview only) draws no rule: it sits dimmed, outside the page's rhythm.
+const ruled = rows.map(({ block, hidden }) => !hidden && !UNRULED.has(block._type));
 // The first Questions block on a page answers to #questions (2026-10-24): /faq/ forwards to
 // /plan-your-visit/#questions since the Questions page was merged into Plan your visit.
-const firstFaq = rows.findIndex(({ block }) => block._type === 'faqSection');
+const firstFaq = rows.findIndex(({ block, hidden }) => !hidden && block._type === 'faqSection');
 // The section whose first photo loads eagerly (leadImage above): the first one after the page
 // head, so a hero, a spacer or a notice band is skipped. -1 when leadImage is off.
 // The Service times block never draws a photo, so the lead passes it too.
 const LEAD_SKIP = new Set(['heroSection', 'spacerSection', 'noticeSection', 'serviceTimesSection']);
-const leadRow = leadImage ? rows.findIndex(({ block }) => !LEAD_SKIP.has(block._type)) : -1;
+const leadRow = leadImage
+  ? rows.findIndex(({ block, hidden }) => !hidden && !LEAD_SKIP.has(block._type))
+  : -1;
 // One red button per page body (audit 2026-10-25, GD-H2; DESIGN.md): the filled auburn button is
 // the page's single primary next step. The first block that draws a primary button keeps the red;
 // every later one draws it in solid navy. A closing band always draws a button (it has a fallback).
@@ -231,8 +258,9 @@ const drawsRed = (block: unknown, repeatsToo = false): boolean => {
     );
   return false;
 };
-const ownRow = rows.findIndex(({ block }) => drawsRed(block));
-const redRow = ownRow >= 0 ? ownRow : rows.findIndex(({ block }) => drawsRed(block, true));
+const ownRow = rows.findIndex(({ block, hidden }) => !hidden && drawsRed(block));
+const redRow =
+  ownRow >= 0 ? ownRow : rows.findIndex(({ block, hidden }) => !hidden && drawsRed(block, true));
 const primaryVariant = (i: number): 'primary' | 'navy' => (i === redRow ? 'primary' : 'navy');
 
 // A real element in preview, nothing at all on the live site. The wrapper must
@@ -240,8 +268,15 @@ const primaryVariant = (i: number): 'primary' | 'navy' => (i === redRow ? 'prima
 // contents element has none. A plain block-level div around a full-width
 // <section> changes no layout.
 const Wrap = editDoc ? 'div' : Fragment;
-const wrapAttrs = (key: string | undefined) =>
-  editDoc && key ? { 'data-sanity': sectionEditAttr(editDoc, key), ...SECTION_DRAG_FLOW } : {};
+// A hidden section in the preview also carries data-section-hidden, which PreviewLayout dims.
+const wrapAttrs = (key: string | undefined, hidden?: boolean) =>
+  editDoc && key
+    ? {
+        'data-sanity': sectionEditAttr(editDoc, key),
+        ...SECTION_DRAG_FLOW,
+        ...(hidden ? { 'data-section-hidden': 'true' } : {}),
+      }
+    : {};
 // A section that came out of a synced section is not in the page itself; its
 // in-canvas controls act on the synced block it came from, which is.
 const editKeyOf = (block: unknown) => {
@@ -251,14 +286,15 @@ const editKeyOf = (block: unknown) => {
 ---
 
 {withIndex && indexAfter === -1 && <OnThisPage entries={indexEntries} />}
-{rows.map(({ block: s, surface, look, headingId }, rowIndex) => (
+{rows.map(({ block: s, surface, look, headingId, hidden }, rowIndex) => (
   <>
     {withIndex && rowIndex === indexAfter + 1 && indexAfter >= 0 && (
       <OnThisPage entries={indexEntries} />
     )}
     {ruled[rowIndex] && <BoardRule />}
 
-    <Wrap {...wrapAttrs(editKeyOf(s))}>
+    <Wrap {...wrapAttrs(editKeyOf(s), hidden)}>
+      {hidden && <p class="section-hidden-label">Hidden from visitors</p>}
       {s._type === 'heroSection' ? (
         <Hero
           eyebrow={s.eyebrow}

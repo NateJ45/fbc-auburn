@@ -64,3 +64,9 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
   Sanity's phone drawer (it asks for a real session, stock menu included), so the drawer is checked signed in.
 
 - **Narrow windows (2026-12-12, E13).** The wide-only lead (title, crumbs and the 220px search box) never draws below 900px, the bar and the shell clip sideways overflow, and the empty Popover box that holds Sanity's announcements card is hidden. The top-bar crumbs also read "Content / Sermons" for a document opened by intent. The document actions menu scrolls inside itself (`max-height`) so it cannot run off the top of a short window.
+
+## Round 2 (2026-12-12): unknown addresses
+
+An address whose first pane is not one Content has (for example `#/structure/staff`) goes to the overview, on every screen size (`unknownPaneRedirect` in `studio-desk-nav.ts`, used by `desk/deskFocus.tsx`). Known panes are the folders and lists in `PANE_LABELS`, `FOLDER_HOMES`, a few top-level extras and any document type name (a type's own list or singleton document). A new top-level pane with a new id belongs in `PANE_LABELS` or `OTHER_ROOT_PANES`.
+
+The thin pane header strip on a table pane (it only repeated the name, under the top bar and above the table's own heading) is hidden on a wide screen by `desk/focus.css.ts` rule 6, unless it holds a button.

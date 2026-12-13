@@ -9,12 +9,13 @@
 //   withPublishStatus    after a Publish lands, "Published. Updating the
 //                        website..." and then "Live on the website"
 //                        (./publishWatch.tsx).
-//   withUndoUnpublish    after Unpublish, a toast with Undo (publish it again).
-//   withUndoTrash        after "Move to Trash", a toast with Undo (put it back).
+//   withUndoUnpublish    after Unpublish, a toast with Undo (publish it again). Sanity's own
+//                        Unpublish never shows in the Drafts view, so takeOffAction.tsx is the
+//                        Auburn action that does the job there.
+//   withoutShortcut     drops a keyboard shortcut (used for the permanent Delete).
 //
-// The kit's Move to Trash (src/sanity/kit/trash.tsx) is PORTABLE and has no hook
-// for this, so the wrapper hands it a different onComplete: the kit calls that
-// only after the move has been committed. Sanity's stock Publish and Unpublish
+// Move to Trash is no longer wrapped: the kit's own action pushes a second toast and leaves the
+// editor open on a deleted document, so trashAction.tsx replaces it. Sanity's stock Publish and Unpublish
 // are watched the way the kit's own publish note does it, by what the document
 // looks like afterwards, because their onComplete can come before the change has
 // landed. Undo uses `create`, never `createOrReplace`, so it can never overwrite
@@ -28,30 +29,28 @@ import {
   type DocumentActionProps,
   type SanityClient,
 } from 'sanity';
-import { useRouter } from 'sanity/router';
 import { Button } from '@sanity/ui';
 import { useToast } from '@sanity/ui/toast';
 import {
   UNDO_MS,
-  planUndoTrash,
   planUndoUnpublish,
   showsOnSite,
   type UndoPlan,
 } from '../../lib/studio-editor-polish';
-import { TRASH_TYPE, publishedId } from '../../lib/studio-trash';
+import { publishedId } from '../../lib/studio-trash';
 import { API_VERSION } from '../kit/shared';
 import { KitToastBody } from '../kit/ui';
 import { SITE_URL_FOR_PREVIEW } from '../urls';
 import { livePathFor } from './layout';
-import { reportPublish, type PushToast } from './publishWatch';
+import { cancelPublishWatch, reportPublish, type PushToast } from './publishWatch';
 
-type Doc = Record<string, any>;
+export type Doc = Record<string, any>;
 type Wrapper = (action: DocumentActionComponent) => DocumentActionComponent;
 
 const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 /** The public address of a document, or the home page for a type with no page of its own. */
-function addressFor(type: string, doc: Doc | null | undefined): string {
+export function addressFor(type: string, doc: Doc | null | undefined): string {
   return `${SITE_URL_FOR_PREVIEW}${livePathFor(type, doc ?? undefined) ?? '/'}`;
 }
 
@@ -103,14 +102,14 @@ export function UndoBody({
 }
 
 /** Run an undo plan in ONE transaction: nothing changes unless all of it does. */
-async function runPlan(client: SanityClient, plan: UndoPlan, removeIds: string[] = []) {
+export async function runPlan(client: SanityClient, plan: UndoPlan, removeIds: string[] = []) {
   let tx = client.transaction();
   for (const doc of plan.create) tx = tx.create(doc as { _type: string });
   for (const id of [...plan.remove, ...removeIds]) tx = tx.delete(id);
   await tx.commit();
 }
 
-function offerUndo(
+export function offerUndo(
   push: PushToast,
   id: string,
   title: string,
@@ -151,36 +150,48 @@ function offerUndo(
 // Publish: "Updating the website..." then "Live on the website"
 // -----------------------------------------------------------------------------
 
+/** How long after pressing Publish a landed publish still counts as ours. */
+const PUBLISH_WINDOW_MS = 2 * 60_000;
+
 export const withPublishStatus: Wrapper = memoWrapper((publishAction) => {
   const Wrapped: DocumentActionComponent = (props: DocumentActionProps) => {
     // Hooks first and unconditionally, as the kit's publish note does.
     const toast = useToast();
-    const armed = useRef<string | null>(null);
+    // Armed by pressing Publish on THIS document; stale after a couple of minutes, so a publish
+    // that never happened (a cancelled dialog) cannot announce a later one, and another
+    // document opened in the same pane never inherits it.
+    const armed = useRef<{ id: string; rev: string; at: number } | null>(null);
     const original = publishAction(props);
     const draftRev = props.draft?._rev ?? null;
     const publishedRev = props.published?._rev ?? null;
 
     useEffect(() => {
-      if (armed.current === null) return;
+      const a = armed.current;
+      if (a === null) return;
+      if (a.id !== publishedId(props.id) || Date.now() - a.at > PUBLISH_WINDOW_MS) {
+        armed.current = null;
+        return;
+      }
       // Landed: the draft has gone and the published copy has a new revision.
       // A failed publish leaves the draft, so it never shows the note.
-      if (!draftRev && publishedRev && publishedRev !== armed.current) {
+      if (!draftRev && publishedRev && publishedRev !== a.rev) {
         armed.current = null;
         if (showsOnSite(props.type)) {
           reportPublish(
             toast.push,
             addressFor(props.type, props.published),
             props.published?._updatedAt,
+            { id: a.id, rev: publishedRev },
           );
         }
       }
-    }, [draftRev, publishedRev, toast, props.type, props.published]);
+    }, [draftRev, publishedRev, toast, props.type, props.published, props.id]);
 
     if (!original) return original;
     return {
       ...original,
       onHandle: () => {
-        armed.current = publishedRev ?? '';
+        armed.current = { id: publishedId(props.id), rev: publishedRev ?? '', at: Date.now() };
         original.onHandle?.();
       },
     };
@@ -214,6 +225,7 @@ export const withUndoUnpublish: Wrapper = memoWrapper((unpublishAction) => {
       if (!a.published || Date.now() - a.at > UNPUBLISH_WINDOW_MS) return;
       const { published, hadDraft } = a;
       const pub = publishedId(props.id);
+      cancelPublishWatch(pub);
       offerUndo(
         toast.push,
         `auburn-undo-unpublish-${pub}`,
@@ -230,7 +242,12 @@ export const withUndoUnpublish: Wrapper = memoWrapper((unpublishAction) => {
             duration: 8000,
             closable: true,
           });
-          if (showsOnSite(props.type)) reportPublish(toast.push, addressFor(props.type, published));
+          if (showsOnSite(props.type)) {
+            reportPublish(toast.push, addressFor(props.type, published), undefined, {
+              id: pub,
+              rev: `undo-${Date.now()}`,
+            });
+          }
         },
         'It could not be put back',
       );
@@ -255,68 +272,17 @@ export const withUndoUnpublish: Wrapper = memoWrapper((unpublishAction) => {
 });
 
 // -----------------------------------------------------------------------------
-// Move to Trash: Undo = put it back
+// A shortcut taken away (the permanent Delete: one keystroke from a menu is too close)
 // -----------------------------------------------------------------------------
 
-export const withUndoTrash: Wrapper = memoWrapper((trashAction) => {
+export const withoutShortcut: Wrapper = memoWrapper((action) => {
   const Wrapped: DocumentActionComponent = (props: DocumentActionProps) => {
-    const client = useClient({ apiVersion: API_VERSION });
-    const toast = useToast();
-    const router = useRouter();
-    // What the document looked like before the move; the props go empty after it.
-    const last = useRef<{ published: Doc | null; draft: Doc | null }>({
-      published: null,
-      draft: null,
-    });
-    if (props.published || props.draft) {
-      last.current = {
-        published: (props.published as Doc | null) ?? null,
-        draft: (props.draft as Doc | null) ?? null,
-      };
-    }
-
-    return trashAction({
-      ...props,
-      onComplete: () => {
-        props.onComplete();
-        const { published, draft } = last.current;
-        if (!published && !draft) return;
-        const pub = publishedId(props.id);
-        const type = props.type;
-        offerUndo(
-          toast.push,
-          `auburn-undo-trash-${pub}`,
-          'Want it back?',
-          'Undo puts it back exactly where it was.',
-          'Undo',
-          async () => {
-            const plan = planUndoTrash(pub, published, draft);
-            // The Trash record was made without a fixed id, so find it by what it holds.
-            const records = await client.fetch<string[]>(
-              '*[_type == $type && originalId == $id]._id',
-              { type: TRASH_TYPE, id: pub },
-            );
-            await runPlan(client, plan, Array.isArray(records) ? records : []);
-            toast.push({
-              id: `auburn-undo-trash-${pub}`,
-              status: 'success',
-              title: 'It is back',
-              description: <KitToastBody>It is back where it was.</KitToastBody>,
-              duration: 8000,
-              closable: true,
-            });
-            router.navigateIntent('edit', { id: pub, type });
-            if (published && showsOnSite(type)) {
-              reportPublish(toast.push, addressFor(type, published));
-            }
-          },
-          'It could not be put back',
-        );
-      },
-    });
+    const original = action(props);
+    if (!original) return original;
+    return { ...original, shortcut: undefined };
   };
-  Wrapped.action = trashAction.action;
-  Wrapped.displayName = 'MoveToTrashWithUndo';
+  Wrapped.action = action.action;
+  Wrapped.displayName = `${action.displayName ?? 'Action'}WithoutShortcut`;
   return Wrapped;
 });
 

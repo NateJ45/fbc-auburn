@@ -187,11 +187,17 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
     draft: Boolean(draft),
     publishAt: pick(layout?.publishAtField),
     endsAt: pick(layout?.endsAtField),
-    archived: (draft ?? published)?.archived === true,
+    // The published copy decides whether it is off the website (R8).
+    archivedPublished: published?.archived === true,
+    archivedDraft: draft?.archived === true,
   });
+  const publishAt = pick(layout?.publishAtField) ?? null;
 
   const name = title?.trim() || 'Untitled';
-  const hint = publish ? publishHint(publish.label, publish.disabled) : null;
+  // Only a real validation error says "Not ready"; nothing new says so calmly (R2).
+  const hasErrors = (pane.validation ?? []).some((m) => m.level === 'error');
+  const hintCtx = { hasDraft: Boolean(draft), published: Boolean(published), hasErrors };
+  const hint = publish ? publishHint(publish.label, publish.disabled, hintCtx) : null;
   // A phone's pane header already has Sanity's back arrow and the title: there the bar is
   // just the status and Publish, and nothing at all when it would have neither.
   if (!back && publish === null && !saved) return <span ref={ref} hidden />;
@@ -234,7 +240,7 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
         <div className="fb-go">
           {saved ? (
             <span data-tour="editor-status" style={{ display: 'inline-flex' }}>
-              <StatusPill state={state} />
+              <StatusPill state={state} scheduledAt={publishAt} />
             </span>
           ) : null}
           {hint ? (
@@ -252,9 +258,11 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
               onClick={() => findFooterPublish(ref.current)?.click()}
               title={
                 publish?.disabled
-                  ? (publishHint(publish.label, true) ?? 'Publishing...') +
+                  ? (publishHint(publish.label, true, hintCtx) ?? 'Publishing...') +
                     '. If something needs fixing, see the bottom of the page.'
-                  : 'Put these changes on the website'
+                  : state === 'scheduled'
+                    ? 'Publish now. It is also set to go live by itself at the time shown.'
+                    : 'Put these changes on the website'
               }
             >
               <PublishIcon aria-hidden />

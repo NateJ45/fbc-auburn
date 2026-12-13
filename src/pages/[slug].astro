@@ -9,6 +9,7 @@
 // the set from reservedSlugs.ts is NOT visible to the runtime at path-generation
 // time due to Astro's static-build isolation. This is a known Astro gotcha
 // documented in CLAUDE.md.
+import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getPage, getAllPageSlugs, getSiteSettings } from '@/lib/queries';
@@ -86,8 +87,8 @@ const seoImage = (pageDoc as any).seoImage ?? undefined;
 const noindex = (pageDoc as any).hideFromSearch === true;
 // The generated share card's small line: the opening banner's eyebrow ("Through the week").
 const shareKicker: string | undefined =
-  ((pageDoc as any).pageBuilder ?? []).find((s: any) => s?._type === 'heroSection')?.eyebrow ||
-  undefined;
+  withoutHidden<any>((pageDoc as any).pageBuilder).find((s: any) => s?._type === 'heroSection')
+    ?.eyebrow || undefined;
 
 const schemas = [
   breadcrumbSchema([

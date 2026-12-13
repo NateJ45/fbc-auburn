@@ -8,6 +8,7 @@
 // post gets the big card) and the newsletter sign-up. When pageBuilder is empty (no Sanity
 // project or unmigrated), DEFAULT_JOURNAL_SECTIONS renders so the page is never blank.
 
+import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getJournalPage, getSiteSettings } from '@/lib/queries';
@@ -30,8 +31,9 @@ const description =
 const sections = page?.pageBuilder?.length ? page.pageBuilder : DEFAULT_JOURNAL_SECTIONS;
 // The share card's small line: the opening banner's eyebrow.
 const kicker =
-  (sections as { _type?: string; eyebrow?: string }[]).find((s) => s?._type === 'heroSection')
-    ?.eyebrow || 'From the church';
+  withoutHidden(sections as { _type?: string; eyebrow?: string }[]).find(
+    (s) => s?._type === 'heroSection',
+  )?.eyebrow || 'From the church';
 
 const schemas = [
   breadcrumbSchema([
