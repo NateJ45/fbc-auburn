@@ -52,6 +52,12 @@ import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { auburnEditorLayout } from './src/sanity/editor';
 import {
+  isMoveToTrash,
+  withPublishStatus,
+  withUndoTrash,
+  withUndoUnpublish,
+} from './src/sanity/editor/actionWrappers';
+import {
   archivePageAction,
   duplicatePageAction,
   PAGE_OPS_TYPES,
@@ -372,9 +378,18 @@ export default defineConfig({
       // new-address redirect first when the address changed. The wrapper is
       // memoized by the action it wraps, so this resolver may run on every
       // render without remounting the publish button.
-      base = base.map((action) =>
-        action.action === 'publish' ? withSlugRedirect(action) : action,
-      );
+      //
+      // Editor polish (2026-12-12, src/sanity/editor/actionWrappers.tsx): Publish
+      // then says "Updating the website..." and "Live on the website" (this
+      // replaces the kit's own publish note, switched off in kit.config.ts);
+      // Unpublish and the kit's Move to Trash offer an Undo toast. Each wrapper
+      // is memoized by the action it wraps, like the redirect one.
+      base = base.map((action) => {
+        if (action.action === 'publish') return withPublishStatus(withSlugRedirect(action));
+        if (action.action === 'unpublish') return withUndoUnpublish(action);
+        if (isMoveToTrash(action)) return withUndoTrash(action);
+        return action;
+      });
 
       // "Copy share link" sits in the publish menu of every document that has a
       // page of its own; the action returns null for the rest, so appending it

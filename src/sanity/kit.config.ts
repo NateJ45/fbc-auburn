@@ -824,7 +824,9 @@ export const kitConfig: KitConfig = {
     checkup: true,
     tour: true,
     trash: true,
-    publishNote: true,
+    // Off since 2026-12-12: src/sanity/editor/actionWrappers.tsx says it instead
+    // ("Updating the website..." then "Live"), and sends the same PUBLISHED_EVENT.
+    publishNote: false,
     // Card 115: Cloudflare Web Analytics through /api/studio/visitors/ (it
     // replaced the 2026-10-17 GA4 plan: cookieless, free, no service account).
     // The route says "not set up yet" until the Worker has CF_ANALYTICS_TOKEN,
