@@ -124,12 +124,19 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
 .ahm-launch__count{font-size:13px;color:${MUTED};min-width:80px;text-align:right}
 .ahm-bar{height:6px;border-radius:3px;background:${SOFT};overflow:hidden}
 .ahm-bar__fill{display:block;height:100%;border-radius:3px;background:${BRICK};transition:width .4s ${MOTION.ease}}
-.ahm-more summary{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:14px;font-weight:600;color:${BRICK};cursor:pointer;list-style:none}
-.ahm-more summary::-webkit-details-marker{display:none}
-.ahm-more summary svg{width:18px;height:18px;transition:transform ${FADE}}
-.ahm-more[open] summary svg{transform:rotate(180deg)}
-.ahm-more summary:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;border-radius:4px}
-.ahm-more .ahm-list{margin-top:${space(0.5)}}
+/* The setup checklist: a box, the job and why, one line of where it stands, then Do it. */
+.ahm-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ahm-list--check .ahm-row{align-items:flex-start;gap:${space(1.5)};padding:${space(1.25)} 0}
+.ahm-list--check .ahm-row:first-child{padding-top:${space(0.5)}}
+.ahm-check__box{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:6px;border:1.5px solid ${RULE};background:#fff;color:#fff}
+.ahm-check__box svg{width:18px;height:18px}
+.ahm-check--done .ahm-check__box{background:#1d5b34;border-color:#1d5b34}
+.ahm-check__title{font-size:14.5px;font-weight:650;color:${INKC}}
+.ahm-check--done .ahm-check__title{font-weight:600;color:${MUTED}}
+.ahm-check__why{font-size:13px;line-height:1.45;color:${INKC}}
+.ahm-check--done .ahm-check__why{display:none}
+.ahm-check .ahm-row__meta{display:block;-webkit-line-clamp:unset}
+.ahm-check__acts{flex:none;display:grid;justify-items:end;gap:${space(0.75)};font-size:13px}
 
 /* ---------- Stats strip ---------- */
 .ahm-stats{padding:${space(2)} ${space(3)}}
@@ -153,6 +160,8 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
   /* Phone: the quick actions as a two-up grid of thumb-sized buttons. */
   .ahm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
   .ahm-act{min-height:44px;white-space:normal;line-height:1.2;padding:${space(0.75)} ${space(1.25)}}
+  /* An odd last button (five actions make three rows of two) spans the row instead of sitting alone. */
+  .ahm-act:last-child:nth-child(odd){grid-column:1 / -1}
   .ahm-btn--small{min-height:40px}
   .asu-card{padding:${space(2)}}
   .ahm-stats{padding:${space(2)}}
@@ -163,6 +172,9 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
   .ahm-row--need .ahm-btn{grid-area:btn}
   .ahm-row__title{white-space:normal}
   .ahm-site__row .ahm-btn--solid{width:100%}
+  /* A checklist row: box and words on one line, Do it under them, full width. */
+  .ahm-list--check .ahm-row{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start}
+  .ahm-check__acts{grid-column:2;display:flex;justify-content:flex-start;align-items:center;gap:${space(2)}}
 }
 @container (max-width:359px){
   .ahm-actions{grid-template-columns:minmax(0,1fr)}

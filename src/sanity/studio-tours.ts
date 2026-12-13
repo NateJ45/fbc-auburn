@@ -160,7 +160,7 @@ const ALL_TOURS: TourDef[] = [
         anchor: 'home-is-it-live',
         title: 'Your website',
         meaning: 'publishing',
-        body: 'A small picture of the home page, with Live or Updating beside it. After you publish, it says Live again within a few minutes. The bar underneath counts what is left before launch.',
+        body: 'A small picture of the home page, with Live or Updating beside it. After you publish, it says Live again within a few minutes. Underneath is your setup checklist: the few things only you can give, each with a Do it button.',
       },
       {
         anchor: 'home-fix-it',
@@ -199,7 +199,7 @@ const ALL_TOURS: TourDef[] = [
         goTo: { tool: 'home' },
         title: 'The menu',
         meaning: 'content',
-        body: 'Everything you can do is listed here, in three groups: Edit the website, Share with the church, and Keep it running. On a phone, the menu button at the top left opens it.',
+        body: 'Everything you can do is listed here, in three groups: Edit the website, Share with the church, and Keep it running (which includes Church accounts, the list of services the website uses and who holds each login). On a phone, the menu button at the top left opens it.',
       },
       {
         anchor: 'tool-structure',
@@ -545,6 +545,15 @@ export const WELCOME: WelcomeConfig = {
 };
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-13',
+    title: 'Your setup checklist and Church accounts',
+    items: [
+      'Home has a checklist of what only you can give: your first five events, the giving funds, photos and releases, a bulletin, the Christmas Eve time and where pastor@ mail should go. Each item has a Do it button that opens the right screen, and ticks itself off when it is done.',
+      'Church accounts, under Keep it running, lists the services the website uses (Tithely, Facebook, TikTok, YouTube, Google, Cloudflare and more), whether each is connected, who holds the login and when anything renews.',
+      'On a phone, the five buttons at the top of Home now sit in tidy rows.',
+    ],
+  },
   {
     date: '2026-12-13',
     title: 'A cleaner Home',

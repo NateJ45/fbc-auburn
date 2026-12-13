@@ -1344,7 +1344,7 @@ guides.push(
       { kind: 'h', text: 'Your website' },
       {
         kind: 'p',
-        text: 'A small picture of the home page, with **Live** or **Updating** beside it and how long ago the website last updated. After you publish it says Updating, then Live again within a few minutes. While the church is getting ready to launch, a bar underneath counts the jobs left, with a list of them you can open.',
+        text: 'A small picture of the home page, with **Live** or **Updating** beside it and how long ago the website last updated. After you publish it says Updating, then Live again within a few minutes. Underneath is **Your setup checklist**: the few things only the pastor can give (the first five events, the giving funds, photos and releases, a bulletin, the Christmas Eve time and where pastor@ mail goes), with a bar that counts them, a `Do it` button on each that opens the right screen, and a `Mark done` link on the three that nothing on the website can show. It goes away when every item is done.',
       },
       { kind: 'shot', key: 'home-live' },
       { kind: 'h', text: 'Further down' },

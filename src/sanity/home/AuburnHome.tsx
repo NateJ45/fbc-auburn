@@ -47,7 +47,7 @@ import { useClient, useCurrentUser, useSchema, useWorkspace } from 'sanity';
 import type { SanityClient } from 'sanity';
 import { BoltIcon } from '@sanity/icons/Bolt';
 import { CalendarIcon } from '@sanity/icons/Calendar';
-import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
+import { CheckmarkIcon } from '@sanity/icons/Checkmark';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { LaunchIcon } from '@sanity/icons/Launch';
@@ -74,7 +74,7 @@ import {
   type StudioTarget,
 } from '../../lib/studio-kit';
 import { comingUp, fixItList, todayLine } from '../../lib/studio-home';
-import { LAUNCH_QUERY, launchItems, launchProgress } from '../../lib/studio-launch';
+import { LAUNCH_QUERY, launchItems, launchProgress, parseTicked } from '../../lib/studio-launch';
 import {
   mergeNeeds,
   needsAttention,
@@ -385,33 +385,55 @@ function SiteCard({ config }: { config: KitConfig }) {
       ) : status && status.state !== 'live' && status.state !== 'unknown' ? (
         <p className="ahm-calm">{status.message}</p>
       ) : null}
-      {has(tools, 'structure') ? <LaunchPart /> : null}
+      {has(tools, 'structure') ? <LaunchPart config={config} /> : null}
     </Card>
   );
 }
 
 const fetchLaunch = (client: SanityClient) => client.fetch<Record<string, unknown>[]>(LAUNCH_QUERY);
 
-/** "Getting ready to launch": a bar, then the open items behind a disclosure. Gone once done. */
-function LaunchPart() {
+/** Where the "tell us" ticks live: this browser only, never a document. */
+const TICKED_KEY = 'auburn-setup-ticked';
+
+/** The pastor's setup checklist: a bar, then every item with its Do it link. Gone once all are done. */
+function LaunchPart({ config }: { config: KitConfig }) {
   const state = useQueue(useCallback(fetchLaunch, []));
-  const items = useMemo(() => (state.kind === 'ok' ? launchItems(state.data ?? []) : []), [state]);
+  const [ticked, setTicked] = useState<string[]>(() =>
+    typeof window === 'undefined' ? [] : parseTicked(window.localStorage.getItem(TICKED_KEY)),
+  );
+  const tick = (id: string, on: boolean) => {
+    const next = on ? [...new Set([...ticked, id])] : ticked.filter((t) => t !== id);
+    setTicked(next);
+    try {
+      window.localStorage.setItem(TICKED_KEY, JSON.stringify(next));
+    } catch {
+      /* storage blocked: the tick lasts until the page closes */
+    }
+  };
+  const items = useMemo(
+    () => (state.kind === 'ok' ? launchItems(state.data ?? [], ticked) : []),
+    [state, ticked],
+  );
   const progress = launchProgress(items);
   if (state.kind === 'failed') return null;
   if (state.kind === 'ok' && progress.complete) return null;
-  const open = items.filter((i) => !i.done);
+  const ask = (subject: string) =>
+    config.helper.email
+      ? `mailto:${config.helper.email}?subject=${encodeURIComponent(subject)}`
+      : null;
   return (
-    <div className="ahm-launch">
+    <div className="ahm-launch" data-tour="home-setup">
       <div className="ahm-launch__top">
-        <span className="ahm-launch__label">Getting ready to launch</span>
+        <span className="ahm-launch__label">Your setup checklist</span>
         <span className="ahm-launch__count asu-num">
           {state.kind === 'ok' ? `${progress.done} of ${progress.total} done` : ''}
         </span>
       </div>
+      <p className="ahm-calm">What only you can give, so the website can be finished.</p>
       <div
         className="ahm-bar"
         role="progressbar"
-        aria-label="Website launch progress"
+        aria-label="Setup checklist progress"
         aria-valuemin={0}
         aria-valuemax={progress.total || 1}
         aria-valuenow={progress.done}
@@ -421,29 +443,60 @@ function LaunchPart() {
       >
         <span className="ahm-bar__fill" style={{ width: `${progress.percent}%` }} />
       </div>
-      {open.length > 0 ? (
-        <details className="ahm-more">
-          <summary>
-            <span>
-              {open.length === 1 ? 'See the one thing left' : `See the ${open.length} left`}
-            </span>
-            <ChevronDownIcon aria-hidden />
-          </summary>
-          <ul className="ahm-list ahm-list--tight">
-            {open.map((i) => (
-              <li key={i.id} className="ahm-row">
+      {state.kind !== 'ok' ? (
+        <Skeleton lines={3} rows label="Checking your setup" />
+      ) : (
+        <ul className="ahm-list ahm-list--check">
+          {items.map((i) => {
+            const mail = i.ask ? ask(i.ask) : null;
+            return (
+              <li key={i.id} className={cx('ahm-row ahm-check', i.done && 'ahm-check--done')}>
+                <span className="ahm-check__box" aria-hidden>
+                  {i.done ? <CheckmarkIcon /> : null}
+                </span>
                 <span className="ahm-row__words">
-                  <span className="ahm-row__title">{i.title}</span>
+                  <span className="ahm-check__title">
+                    {i.title}
+                    {i.done ? <span className="ahm-sr"> (done)</span> : null}
+                  </span>
+                  <span className="ahm-check__why">{i.why}</span>
                   <span className="ahm-row__meta">{i.detail}</span>
                 </span>
-                <Go target={i.target} className="ahm-btn ahm-btn--small">
-                  {i.action}
-                </Go>
+                {!i.done ? (
+                  <span className="ahm-check__acts">
+                    {i.target ? (
+                      <Go target={i.target} className="ahm-btn ahm-btn--small">
+                        Do it<span className="ahm-sr">: {i.title}</span>
+                      </Go>
+                    ) : mail ? (
+                      <a className="ahm-btn ahm-btn--small" href={mail}>
+                        Do it<span className="ahm-sr">: {i.title}</span>
+                      </a>
+                    ) : null}
+                    {i.tickId ? (
+                      <button
+                        type="button"
+                        className="ahm-link"
+                        onClick={() => tick(i.tickId as string, true)}
+                      >
+                        Mark done<span className="ahm-sr">: {i.title}</span>
+                      </button>
+                    ) : null}
+                  </span>
+                ) : i.tickId && ticked.includes(i.tickId) ? (
+                  <button
+                    type="button"
+                    className="ahm-link"
+                    onClick={() => tick(i.tickId as string, false)}
+                  >
+                    Undo<span className="ahm-sr">: {i.title}</span>
+                  </button>
+                ) : null}
               </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

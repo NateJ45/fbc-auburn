@@ -73,6 +73,7 @@ import { DoubleChevronRightIcon } from '@sanity/icons/DoubleChevronRight';
 import { SunIcon } from '@sanity/icons/Sun';
 import { TaskIcon } from '@sanity/icons/Task';
 import { useOpenRequestCount } from '../requests/count';
+import { PlugIcon } from '@sanity/icons/Plug';
 import { UsersIcon } from '@sanity/icons/Users';
 import { useStudioLink } from '../kit/shared';
 import { todayLine } from '../../lib/studio-home';
@@ -119,7 +120,7 @@ export const SHELL_GROUPS: ShellGroup[] = [
     tools: ['sunday', 'quick-update', 'structure', 'calendar', 'presentation', 'media'],
   },
   { title: 'Share with the church', tools: ['messages', 'rsvps'] },
-  { title: 'Keep it running', tools: ['requests', 'checkup', 'report', 'people'] },
+  { title: 'Keep it running', tools: ['requests', 'checkup', 'report', 'accounts', 'people'] },
 ];
 
 /** Pinned at the foot of the rail, under the groups. */
@@ -157,6 +158,7 @@ export const SHELL_ICONS: Record<string, ComponentType> = {
   checkup: ActivityIcon,
   report: BarChartIcon,
   people: UsersIcon,
+  accounts: PlugIcon,
   'site-guide': HelpCircleIcon,
   vision: CodeIcon,
 };
@@ -176,6 +178,7 @@ export const SHELL_HINTS: Record<string, string> = {
   checkup: 'Things on the website that need a look',
   report: 'How many people visited, and what they read',
   people: 'Who can sign in, and what each person can do',
+  accounts: 'The services the website uses, who holds each login, and renewals',
   'site-guide': 'How to do things, step by step',
 };
 

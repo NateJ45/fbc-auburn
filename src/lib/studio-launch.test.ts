@@ -1,42 +1,39 @@
 // Safe to edit by hand
-// The "Getting the website ready" rules (src/lib/studio-launch.ts).
+// The pastor's setup checklist rules (src/lib/studio-launch.ts).
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { hasPlaceholder, launchItems, launchProgress, SEO_PAGE_TYPES } from './studio-launch.ts';
+import {
+  FIRST_EVENTS,
+  hasPlaceholder,
+  launchItems,
+  launchProgress,
+  parseTicked,
+} from './studio-launch.ts';
 
 type Doc = Record<string, unknown>;
 
-/** A site where every item is done. */
+const events = (n: number): Doc[] =>
+  Array.from({ length: n }, (_, i) => ({ _id: `e${i}`, _type: 'event', title: `Event ${i}` }));
+
+/** Published documents where every derivable item is done. */
 function ready(): Doc[] {
   return [
-    {
-      _id: 'siteSettings',
-      _type: 'siteSettings',
-      churchAddress: { street: '1 Main St', city: 'Auburn', confirmed: true },
-      serviceTimes: [{ _key: 'a', label: 'Worship', confirmed: true }],
-      phone: '513-555-0100',
-      phoneConfirmed: true,
-      email: 'office@example.org',
-      emailConfirmed: true,
-      foundedYear: 1900,
-      foundedConfirmed: true,
-      youtubeChannelId: 'UC' + 'a'.repeat(22),
-      givingUrl: 'https://give.example.org/x',
-    },
+    ...events(FIRST_EVENTS),
     { _id: 'p1', _type: 'person', name: 'Jacob', photo: { asset: { _ref: 'image-x' } } },
-    { _id: 'homePage', _type: 'homePage', title: 'Home', seoDescription: 'Welcome.' },
-    { _id: 's1', _type: 'sermon', title: 'Grace' },
     { _id: 'd1', _type: 'download', title: 'Bulletin', category: 'bulletin' },
+    { _id: 'xmas', _type: 'page', title: 'Christmas', slug: { current: 'christmas' } },
   ];
 }
 
-const byId = (docs: Doc[], id: string) => launchItems(docs).find((i) => i.id === id)!;
+const ALL_TICKS = ['funds', 'releases', 'inbox'];
+const byId = (docs: Doc[], id: string, ticked: string[] = []) =>
+  launchItems(docs, ticked).find((i) => i.id === id)!;
 
 describe('launchItems', () => {
-  it('has 8 to 14 items and all are done on a finished site', () => {
-    const items = launchItems(ready());
-    assert.ok(items.length >= 8 && items.length <= 14);
+  it('has six items, all done on a finished site with everything ticked', () => {
+    const items = launchItems(ready(), ALL_TICKS);
+    assert.equal(items.length, 6);
     assert.deepEqual(
       items.filter((i) => !i.done).map((i) => i.id),
       [],
@@ -44,131 +41,91 @@ describe('launchItems', () => {
     assert.equal(launchProgress(items).complete, true);
   });
 
-  it('an empty dataset leaves every item open and the card showing', () => {
-    const items = launchItems([]);
-    // Nothing to flag (no notes, no pages) counts as done; everything else is open.
-    assert.deepEqual(
-      items.filter((i) => i.done).map((i) => i.id),
-      ['notes', 'google'],
-    );
-    assert.equal(launchProgress(items).complete, false);
+  it('events are done at exactly five published events, and say how many are in', () => {
+    assert.equal(byId(events(4), 'events').done, false);
+    assert.equal(byId(events(4), 'events').detail, '4 of 5 added.');
+    assert.equal(byId(events(5), 'events').done, true);
   });
 
-  it('a fact is open until its confirmed flag is true', () => {
-    const docs = ready();
-    const site = docs[0] as Doc;
-    site.phoneConfirmed = false;
-    site.churchAddress = { street: '1 Main St', city: 'Auburn' };
-    site.serviceTimes = [
-      { _key: 'a', confirmed: true },
-      { _key: 'b', confirmed: false },
+  it('cancelled and untitled events and drafts do not count', () => {
+    const docs: Doc[] = [
+      ...events(3),
+      { _id: 'c', _type: 'event', title: 'Called off', cancelled: true },
+      { _id: 'n', _type: 'event' },
+      { _id: 'drafts.z', _type: 'event', title: 'Draft' },
     ];
-    assert.equal(byId(docs, 'phone').done, false);
-    assert.equal(byId(docs, 'address').done, false);
-    const times = byId(docs, 'service-times');
-    assert.equal(times.done, false);
-    assert.match(times.detail, /1 service time still shows/);
+    assert.equal(byId(docs, 'events').detail, '3 of 5 added.');
   });
 
-  it('a confirmed flag on an empty value does not count', () => {
+  it('the tell-us items stay open until ticked, and ignore unknown ids', () => {
+    assert.equal(byId(ready(), 'funds').done, false);
+    assert.equal(byId(ready(), 'funds', ['funds']).done, true);
+    assert.equal(byId(ready(), 'inbox').done, false);
+    assert.equal(byId(ready(), 'inbox', ['bulletin']).done, false);
+  });
+
+  it('inbox opens an email, not a Studio screen', () => {
+    const inbox = byId([], 'inbox');
+    assert.ok(inbox.ask);
+    assert.equal(inbox.target, undefined);
+  });
+
+  it('photos need every leader photographed, then the releases ticked', () => {
     const docs = ready();
-    (docs[0] as Doc).email = '';
-    assert.equal(byId(docs, 'email').done, false);
+    assert.equal(byId(docs, 'photos').done, false);
+    assert.equal(byId(docs, 'photos').tickId, 'releases');
+    assert.equal(byId(docs, 'photos', ['releases']).done, true);
+    const bare = [...docs, { _id: 'p2', _type: 'person', name: 'Sam' }];
+    const item = byId(bare, 'photos', ['releases']);
+    assert.equal(item.done, false);
+    assert.equal(item.tickId, undefined);
+    assert.deepEqual(item.target, { doc: 'p2', type: 'person' });
+    assert.match(item.detail, /Sam/);
   });
 
-  it('points each fact at its field on Site settings', () => {
-    assert.deepEqual(byId(ready(), 'giving').target, { doc: 'siteSettings', field: 'givingUrl' });
+  it('bulletin is done once a bulletin download is published', () => {
+    assert.equal(byId([], 'bulletin').done, false);
+    assert.equal(byId(ready(), 'bulletin').done, true);
   });
 
-  it('finds bracketed notes anywhere, opens the first and counts them', () => {
-    const docs = ready();
-    docs.push({
-      _id: 'christmas',
-      _type: 'page',
-      title: 'Christmas',
-      seoDescription: 'x',
-      pageBuilder: [
-        { _type: 'x', body: [{ children: [{ text: 'Time: [Jacob: Christmas Eve time]' }] }] },
-      ],
-    });
-    const notes = byId(docs, 'notes');
-    assert.equal(notes.done, false);
-    assert.deepEqual(notes.target, { doc: 'christmas', type: 'page' });
-    assert.match(notes.detail, /Christmas/);
-    assert.ok(hasPlaceholder({ a: '[ placeholder : fill in]' }));
-    assert.equal(hasPlaceholder({ a: 'Plain words [see page 2]' }), false);
-  });
-
-  it('ignores drafts', () => {
-    const docs = ready();
-    docs.push({ _id: 'drafts.p2', _type: 'person', name: 'Draft person' });
-    assert.equal(byId(docs, 'photos').done, true);
-  });
-
-  it('lists leaders without a photo and opens the first', () => {
-    const docs = ready();
-    docs.push(
-      { _id: 'p2', _type: 'person', name: 'Ruth' },
-      { _id: 'p3', _type: 'person', name: 'Sam' },
+  it('Christmas Eve is open while the Christmas page holds a [Jacob: ...] note', () => {
+    const docs = ready().map((d) =>
+      d._id === 'xmas' ? { ...d, body: 'Christmas Eve at [Jacob: the time].' } : d,
     );
-    const photos = byId(docs, 'photos');
-    assert.equal(photos.done, false);
-    assert.match(photos.detail, /2 people still have no photo: Ruth and Sam/);
-    assert.deepEqual(photos.target, { doc: 'p2', type: 'person' });
+    const item = byId(docs, 'christmas');
+    assert.equal(item.done, false);
+    assert.deepEqual(item.target, { doc: 'xmas', type: 'page' });
+    assert.equal(byId(ready(), 'christmas').done, true);
   });
 
-  it('asks for a Google description on pages that show in search, and skips hidden ones', () => {
-    const docs = ready();
-    docs.push(
-      { _id: 'about', _type: 'aboutPage', title: 'About' },
-      { _id: 'quiet', _type: 'page', title: 'Quiet', hideFromSearch: true },
-    );
-    const g = byId(docs, 'google');
-    assert.equal(g.done, false);
-    assert.match(g.detail, /1 page has no Google description: About/);
-    assert.deepEqual(g.target, { doc: 'about', type: 'aboutPage', field: 'seoDescription' });
-    assert.ok(SEO_PAGE_TYPES.includes('homePage'));
-  });
-
-  it('checks the YouTube channel id shape and that the giving link is https', () => {
-    const docs = ready();
-    (docs[0] as Doc).youtubeChannelId = 'not-an-id';
-    (docs[0] as Doc).givingUrl = 'http://example.org';
-    assert.equal(byId(docs, 'youtube').done, false);
-    assert.equal(byId(docs, 'giving').done, false);
-  });
-
-  it('the example sermon does not count as a real one', () => {
-    const docs = ready().filter((d) => d._type !== 'sermon');
-    docs.push({
-      _id: 'sermon-placeholder',
-      _type: 'sermon',
-      title: 'Example',
-      summary: '[Jacob: upload a sermon]',
-    });
-    const s = byId(docs, 'sermon');
-    assert.equal(s.done, false);
-    assert.deepEqual(s.target, { create: 'sermon' });
-  });
-
-  it('only a bulletin counts as a bulletin', () => {
-    const docs = ready().filter((d) => d._type !== 'download');
-    docs.push({ _id: 'd2', _type: 'download', category: 'form' });
-    assert.equal(byId(docs, 'bulletin').done, false);
+  it('an empty dataset leaves the card showing', () => {
+    const items = launchItems([]);
+    assert.equal(launchProgress(items).complete, false);
+    assert.equal(items.find((i) => i.id === 'events')!.done, false);
   });
 });
 
 describe('launchProgress', () => {
   it('counts done items and rounds the percent', () => {
-    const items = launchItems(ready());
-    items[0].done = false;
-    const p = launchProgress(items);
-    assert.equal(p.done, items.length - 1);
-    assert.equal(p.total, items.length);
-    assert.equal(p.percent, Math.round(((items.length - 1) / items.length) * 100));
+    const p = launchProgress(launchItems(ready(), ['funds']));
+    assert.equal(p.total, 6);
+    assert.equal(p.done, 4);
+    assert.equal(p.percent, 67);
     assert.equal(p.complete, false);
   });
-  it('is not complete with no items', () => {
+  it('an empty list is not complete', () => {
     assert.equal(launchProgress([]).complete, false);
+  });
+});
+
+describe('parseTicked and hasPlaceholder', () => {
+  it('keeps only known ids and survives bad storage', () => {
+    assert.deepEqual(parseTicked('["funds","nope",3,"inbox"]'), ['funds', 'inbox']);
+    assert.deepEqual(parseTicked('{bad'), []);
+    assert.deepEqual(parseTicked(null), []);
+  });
+  it('finds the notes the site leaves for the pastor', () => {
+    assert.equal(hasPlaceholder({ a: '[Placeholder: x]' }), true);
+    assert.equal(hasPlaceholder({ a: 'fine' }), false);
   });
 });
