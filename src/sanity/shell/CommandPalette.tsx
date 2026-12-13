@@ -27,6 +27,7 @@ import { createPortal } from 'react-dom';
 import { useClient, useSchema, useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
 import { CogIcon } from '@sanity/icons/Cog';
+import { BoltIcon } from '@sanity/icons/Bolt';
 import { AddIcon } from '@sanity/icons/Add';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
@@ -47,6 +48,7 @@ import {
 } from '../../lib/studio-palette';
 import { deskTypeIcon } from './deskIcons';
 import { CONTENT_DOCS, NAME } from './shellData';
+import { openShortcuts } from './ShortcutsSheet';
 import { CONTENT_LINKS, SHELL_HIDDEN, SHELL_ICONS } from './AuburnShell';
 
 /** Fired by the top bar's search box to open the palette. */
@@ -59,6 +61,7 @@ type Action =
   | { kind: 'go'; target: StudioTarget }
   | { kind: 'site' }
   | { kind: 'tour' }
+  | { kind: 'shortcuts' }
   | { kind: 'sanity-search' };
 
 type Row = PaletteItem<Action> & { Icon: ComponentType };
@@ -228,6 +231,15 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         Icon: HelpCircleIcon,
       },
       {
+        id: 'do:shortcuts',
+        section: 'Do',
+        label: 'Keyboard shortcuts',
+        hint: 'Keys that save time',
+        keywords: 'keys hotkeys help',
+        action: { kind: 'shortcuts' },
+        Icon: BoltIcon,
+      },
+      {
         id: 'do:search',
         section: 'Do',
         label: 'Search all content\u2026',
@@ -315,6 +327,11 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
     if (a.kind === 'site') {
       window.open(`${window.location.origin}/`, '_blank', 'noopener');
       onClose();
+      return;
+    }
+    if (a.kind === 'shortcuts') {
+      onClose(false);
+      window.setTimeout(openShortcuts, 50);
       return;
     }
     if (a.kind === 'tour') {
