@@ -18,9 +18,8 @@ const emails = previewEmails({
   listName: LIST_NAME,
   timeZone: TIME_ZONE,
 });
-// The mark from this build, not the live site, so a preview shows what is here.
-const local = (html: string) =>
-  html.replaceAll(`${site.url}/apple-touch-icon.png`, '/apple-touch-icon.png');
+// The pictures from this build, not the live site, so a preview shows what is here.
+const local = (html: string) => html.replaceAll(`${site.url}/email/`, '/email/');
 ---
 
 <BaseLayout

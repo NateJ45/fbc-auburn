@@ -437,8 +437,31 @@ One sender for everything the site emails (`src/lib/mail-send.ts`), one database
 **How the emails look (2026-12-12).** See every one, with made-up people, at `/styleguide/emails/` (noindex, nothing is
 sent). The design is `src/lib/auburn-mail.ts`; `src/lib/mail-skin.ts` hands it to the shared mail files (PORTS.md card
 234), so change the look there, never in a `PORTABLE:` file. The footer of newsletter and RSVP email shows the address and
-Sunday's times from Church facts. The church mark is loaded from the live site (`/apple-touch-icon.png`), so when the
-domain changes, change `domain` in `brand/brand.config.json` with it.
+Sunday's times from Church facts. The pictures are loaded from the live site under `/email/`, so when the domain
+changes, change `domain` in `brand/brand.config.json` with it.
+
+**Polish pass (2026-12-13).** Same file, `src/lib/auburn-mail.ts` (never a `PORTABLE:` file):
+
+- **Header.** The reversed lockup (mark and the church's name) as a 2x PNG on the brown band, alt text the church's
+  name. `node scripts/build-email-assets.mjs` makes `public/email/email-lockup.png` from `brand/logo/`; run it again
+  if the logo or the band colour changes.
+- **Hero picture** (600px shown, 1200px file, alt text): the church's own sanctuary photo on the newsletter and the
+  "please confirm" email, the pencil drawing of the building on an RSVP confirmation. Notices to the church have none.
+  Only the church's own building and rooms: never stock, never children.
+- **Button.** A rounded table button, with a VML shape for Outlook on Windows.
+- **Dark mode.** One map (`DARK` in `auburn-mail.ts`) feeds `prefers-color-scheme` (Apple Mail, iOS Mail, Outlook for
+  Mac) and Outlook.com's `[data-ogsc]` / `[data-ogsb]`. Gmail inverts by itself, so the light colors are warm
+  off-whites and near-blacks, never pure white or black, and the white button words carry Gmail's blend fix.
+- **Calendar.** A signed-up RSVP email has "Add it to my calendar": a link to `/api/rsvp-calendar/?event=<name>`,
+  which answers with a .ics from the published RSVP block. Its UID comes from the block's own key, so opening it again
+  after a time change updates the same entry. The mail sender cannot attach files, so it is a link, not an attachment.
+- **Reply-To.** Form notices reply to the visitor; RSVP confirmations reply to `MAIL_REPLY_TO`, else `CONTACT_TO`.
+  The newsletter and "please confirm" email set none yet (replies go to the sending address, which nobody reads):
+  `mail-newsletter.ts` and `mail-subscribe.ts` are `PORTABLE:` files, so the fix is a starter change.
+
+**Sending (live 2026-12-13).** Resend, from `hello@mail.firstauburn.org` (verified domain `mail.firstauburn.org`).
+`RESEND_API_KEY`, `MAIL_SECRET`, `MAIL_FROM` and `MAIL_PROVIDER=resend` are Worker secrets; the key is in 1Password
+("Resend API key: First Baptist Auburn website").
 
 | Email                                      | Who gets it                                                                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------- |
