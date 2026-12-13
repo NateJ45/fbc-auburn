@@ -1,0 +1,233 @@
+/* Shared base for the 2026-12-13 inner-page mockups. Throwaway: tokens copied from DESIGN.md. */
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Young+Serif&display=swap');
+
+:root {
+  --brown: #33170e;
+  --brown-dark: #2b130b;
+  --brown-mid: #6b3a26;
+  --brown-light: #e3bfa6;
+  --auburn: #8e3519;
+  --auburn-dark: #702913;
+  --ground: #fbf6ef;
+  --ground-soft: #f1e8de;
+  --paper: #fffdf8;
+  --ink: #2b130b;
+  --muted: #6b5246;
+  --line: #e2d3c4;
+  --serif: 'Young Serif', Georgia, serif;
+  --sans: 'Familjen Grotesk', system-ui, sans-serif;
+  --wrap: min(1180px, 100% - 40px);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--sans);
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.08;
+  margin: 0;
+}
+p {
+  margin: 0 0 1em;
+}
+.wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+
+/* Mockup frame: a slim header like the live one, and a label strip saying which direction this is. */
+.mock-label {
+  background: var(--brown-dark);
+  color: var(--brown-light);
+  font-size: 0.8rem;
+  padding: 6px 20px;
+  letter-spacing: 0.02em;
+}
+.mock-label a {
+  color: #fff;
+  margin-left: 10px;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+}
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  gap: 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo img {
+  height: 34px;
+  width: auto;
+}
+.top nav {
+  display: flex;
+  gap: 22px;
+  font-size: 0.92rem;
+}
+.top nav a {
+  text-decoration: none;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font: 600 0.95rem var(--sans);
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.btn-red {
+  background: var(--auburn);
+  color: #fff;
+}
+.btn-red:hover {
+  background: var(--auburn-dark);
+}
+.btn-line {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+@media (max-width: 860px) {
+  .top nav {
+    display: none;
+  }
+}
+
+/* The brick marker used across the brand: three stepped bricks. */
+.bricks {
+  display: inline-block;
+  width: 26px;
+  height: 14px;
+  background:
+    linear-gradient(var(--auburn), var(--auburn)) 0 9px / 10px 5px no-repeat,
+    linear-gradient(var(--auburn), var(--auburn)) 8px 4px / 10px 5px no-repeat,
+    linear-gradient(var(--auburn), var(--auburn)) 16px 0 / 10px 5px no-repeat;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--auburn);
+  letter-spacing: 0.02em;
+}
+
+/* Running-bond brick strip, the house divider. */
+.wall {
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, var(--auburn) 0 40px, var(--ground) 40px 43px) 0 0 / 100% 10px
+      no-repeat,
+    repeating-linear-gradient(90deg, var(--auburn) 0 40px, var(--ground) 40px 43px) 21px 12px / 100%
+      10px no-repeat;
+  opacity: 0.9;
+}
+
+/* FLOW (Nathan, 2026-12-13): sections run into each other. One ground per page, no hard bands or rules.
+   Tone changes are long gradients; dark moments are floating panels; a faint brick trail runs behind the
+   whole page and crosses every section boundary. */
+.wall {
+  display: none;
+}
+main {
+  position: relative;
+  isolation: isolate;
+}
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+.trail path {
+  fill: none;
+  stroke: var(--auburn);
+  stroke-width: 12;
+  stroke-dasharray: 26 7;
+  opacity: 0.1;
+  vector-effect: non-scaling-stroke;
+}
+.glow-soft {
+  background: linear-gradient(
+    var(--ground) 0,
+    var(--ground-soft) 22%,
+    var(--ground-soft) 78%,
+    var(--ground) 100%
+  );
+}
+.float-dark {
+  background: var(--brown);
+  color: var(--brown-light);
+  border-radius: 28px;
+}
+.foot-fade {
+  height: 180px;
+  background: linear-gradient(var(--ground), var(--brown));
+}
+@media (max-width: 860px) {
+  .trail path {
+    stroke-width: 8;
+  }
+  .float-dark {
+    border-radius: 20px;
+  }
+  .foot-fade {
+    height: 110px;
+  }
+}
+
+.foot {
+  background: var(--brown);
+  color: var(--brown-light);
+  padding: 40px 0;
+  font-size: 0.9rem;
+}
+.foot strong {
+  color: #fff;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.2rem;
+  display: block;
+  margin-bottom: 6px;
+}
+.stand-in {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 6px;
+}

@@ -16,6 +16,17 @@ sequence).
 
 ## Queued work
 
+### 1zz6. Inner pages: one idea per page, and sections that flow (opened 2026-12-13)
+
+Twelve of the fourteen inner pages share one shape (cream hero with a small brick figure, a heading-left band,
+the brown link stack). `docs/design-directions/2026-12-13-inner-pages/` has the audit of today's pages, the
+brief, and two directions mocked on Prayer, Contact and Plan your visit: **A, Letters from the porch**
+(editorial, personal) and **B, A guide that answers back** (interactive). Both follow Nathan's flow rule: one
+ground per page, no hard bands or dividers, dark passages as floating panels, a faint brick trail behind the
+page. **Waiting on Nathan to pick A, B or a mix.** Then: the flow rule lands first on its own PR (section
+surfaces in `auburn.css` and `board.css`, DESIGN.md), then the three pages, then the rest in groups. Also fix
+the faint "Prefer email? / Or call / Or text" rows under the Contact form, which read as switched off.
+
 ### 1zu4. Serving rota: apply migrations 0008 and 0009, turn on reminders, check signed in (opened 2026-12-13)
 
 The Rota (`docs/agent/studio-rota.md`) needs `migrations/0008_rota.sql` and `0009_rota_services.sql` on the live database after the PRs merge and after 0007 (1zu3): `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (`OPERATIONS.md`, "Serving rota"; take the export first). Until 0009 is there the Rota reads as not set up and nothing else breaks. Reminders also need a mail sender and a `MAIL_SECRET`; until both are set the tool says "Reminders are off" and the rest works. The cron is now daily at 14:00 UTC, reminding 3 days ahead. Checked so far: unit tests on real SQLite with every migration (the 0008 to 0009 rebuild with rows and empty, services, jobs needing two, stale writes, volunteers, copy, reminders once only, paused and away skipped, changed hands re-arming, the answer page's expired, forged and moved links); the cron and the answer page on `wrangler dev` with local D1 and the local email sink (a Sunday and a Wednesday service, a rerun sending nothing, a decline, a moved spot); and the tool in the kit harness at 1440, 375 and 320 driven against the real route handler on SQLite, with no sideways overflow. Not yet seen: the live grid signed in, the first real cron run in the Cloudflare dashboard, a reminder in a real inbox, and the print window in a real browser's print box. Not built: offering one-off services from the Sanity events list.

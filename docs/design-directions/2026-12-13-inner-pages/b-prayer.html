@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B. A guide that answers back: Prayer</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  /* Device: one gentle question at a time, and a brick path beside it that shows who will read the request. */
+  .intro { padding: clamp(36px, 5vw, 72px) 0 20px; max-width: 760px; }
+  .intro h1 { font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4.2rem); margin: 16px 0 12px; }
+  .intro p { font-size: 1.15rem; color: var(--muted); max-width: 48ch; }
+  .stage { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(20px, 3vw, 40px); padding-bottom: clamp(48px, 6vw, 96px); align-items: start; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: clamp(22px, 4vw, 44px); min-height: 420px; display: flex; flex-direction: column; }
+  .meter { display: flex; gap: 6px; margin-bottom: 26px; }
+  .meter i { height: 10px; flex: 1; background: var(--ground-soft); border-radius: 2px; transition: background 0.3s; }
+  .meter i.on { background: var(--auburn); }
+  .q { display: none; flex: 1; flex-direction: column; }
+  .q.on { display: flex; animation: up 0.35s ease both; }
+  @keyframes up { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .q.on { animation: none; } }
+  .q small { color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+  .q h2 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem); margin: 8px 0 20px; }
+  .q textarea, .q input { font: 1.1rem var(--sans); border: 1.5px solid var(--line); border-radius: 10px; padding: 14px 16px; width: 100%; min-height: 52px; }
+  .q textarea { min-height: 170px; resize: vertical; }
+  .q textarea:focus, .q input:focus { outline: 2px solid var(--auburn); outline-offset: 1px; border-color: transparent; }
+  .choices { display: grid; gap: 12px; }
+  .choice { display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start; text-align: left; border: 1.5px solid var(--line); border-radius: 4px; padding: 16px 18px; background: var(--paper); cursor: pointer; font: inherit; color: inherit; }
+  .choice:hover { border-color: var(--brown-mid); }
+  .choice[aria-pressed='true'] { border-color: var(--auburn); background: #fff7f2; box-shadow: inset 4px 0 0 var(--auburn); }
+  .choice .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--brown-mid); margin-top: 3px; }
+  .choice[aria-pressed='true'] .dot { border: 7px solid var(--auburn); }
+  .choice b { display: block; font-weight: 600; }
+  .choice span { color: var(--muted); font-size: 0.95rem; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 26px; gap: 12px; }
+  .link { background: none; border: 0; font: 600 0.95rem var(--sans); color: var(--muted); cursor: pointer; padding: 10px 0; min-height: 44px; }
+  .done { text-align: center; align-items: center; justify-content: center; }
+  .done h2 { margin-top: 18px; }
+
+  /* The path panel: who will read this. Nodes light as the answers change. */
+  .path { background: var(--brown); color: var(--brown-light); border-radius: clamp(20px, 3vw, 28px); padding: clamp(22px, 3vw, 34px); position: sticky; top: 20px; }
+  .path h3 { color: #fff; font-size: 1.4rem; margin-bottom: 4px; }
+  .path > p { font-size: 0.92rem; margin-bottom: 22px; }
+  .node { display: grid; grid-template-columns: 44px 1fr; gap: 14px; position: relative; padding-bottom: 22px; transition: opacity 0.3s; }
+  .node:last-child { padding-bottom: 0; }
+  .node::before { content: ''; position: absolute; left: 19px; top: 44px; bottom: 0; width: 6px; background: repeating-linear-gradient(var(--auburn) 0 9px, transparent 9px 12px); }
+  .node:last-child::before { display: none; }
+  .node .b { width: 44px; height: 30px; border-radius: 3px; background: var(--auburn); margin-top: 4px; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 0.85rem; }
+  .node b { color: #fff; font-weight: 600; display: block; }
+  .node span { font-size: 0.92rem; }
+  .node.off { opacity: 0.32; }
+  .node.off .b { background: transparent; box-shadow: inset 0 0 0 2px var(--brown-light); }
+  .private { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(227, 191, 166, 0.25); font-size: 0.88rem; }
+
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: 1fr; }
+    .card { min-height: 380px; }
+    .path { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-label">Direction B, A guide that answers back: Prayer <a href="index.html">All mockups</a></div>
+<header class="top"><div class="wrap"><a class="logo" href="#"><img src="../../../src/assets/logo-light.svg" alt="First Baptist Church of Auburn" /></a><nav><a href="#">New here</a><a href="#">Get involved</a><a href="#">This week</a><a href="#">Reach us</a></nav><a class="btn btn-red" href="#">Plan your visit</a></div></header>
+
+<main class="wrap">
+  <svg class="trail" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M88 0 C 70 120, 12 180, 18 330 S 92 520, 80 660 S 10 820, 46 1000" /></svg>
+  <section class="intro">
+    <span class="eyebrow"><span class="bricks"></span>We will pray with you</span>
+    <h1>Tell us what to pray for.</h1>
+    <p>Three short questions. You can leave your name off, and you decide who gets to know.</p>
+  </section>
+
+  <section class="stage">
+    <form class="card" onsubmit="return false" aria-live="polite">
+      <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+
+      <div class="q on" data-step="0">
+        <small>Question 1 of 4</small>
+        <h2>What can we pray for?</h2>
+        <label hidden for="req">Your prayer request</label>
+        <textarea id="req" placeholder="As much or as little as you like."></textarea>
+        <div class="nav"><span></span><button type="button" class="btn btn-red" data-next>Next</button></div>
+      </div>
+
+      <div class="q" data-step="1">
+        <small>Question 2 of 4</small>
+        <h2>Who may know about it?</h2>
+        <div class="choices" data-group="share">
+          <button type="button" class="choice" aria-pressed="true" data-val="jacob"><span class="dot"></span><span><b>Only Pastor Jacob</b><span>It stays between you, him and God.</span></span></button>
+          <button type="button" class="choice" aria-pressed="false" data-val="family"><span class="dot"></span><span><b>Pastor Jacob and the church family</b><span>Shared on the church's WhatsApp prayer group.</span></span></button>
+        </div>
+        <div class="nav"><button type="button" class="link" data-back>Back</button><button type="button" class="btn btn-red" data-next>Next</button></div>
+      </div>
+
+      <div class="q" data-step="2">
+        <small>Question 3 of 4</small>
+        <h2>Would you like a call?</h2>
+        <div class="choices" data-group="call">
+          <button type="button" class="choice" aria-pressed="true" data-val="no"><span class="dot"></span><span><b>No, just pray</b><span>Nobody will contact you.</span></span></button>
+          <button type="button" class="choice" aria-pressed="false" data-val="yes"><span class="dot"></span><span><b>Yes, Pastor Jacob may call me</b><span>Add a number on the next step.</span></span></button>
+        </div>
+        <div class="nav"><button type="button" class="link" data-back>Back</button><button type="button" class="btn btn-red" data-next>Next</button></div>
+      </div>
+
+      <div class="q" data-step="3">
+        <small>Question 4 of 4</small>
+        <h2>Your name, if you want to give it</h2>
+        <input placeholder="First name is fine" autocomplete="given-name" />
+        <input id="phone" placeholder="Phone number for the call" autocomplete="tel" style="margin-top:12px;display:none" />
+        <div class="nav"><button type="button" class="link" data-back>Back</button><button type="button" class="btn btn-red" data-next>Send my request</button></div>
+      </div>
+
+      <div class="q done" data-step="4">
+        <span class="bricks" style="transform:scale(2.4)"></span>
+        <h2>Thank you. It is on its way.</h2>
+        <p style="color:var(--muted);max-width:36ch">Pastor Jacob will read it today and pray for you.</p>
+      </div>
+    </form>
+
+    <aside class="path" aria-label="Where your request goes">
+      <h3>Where your request goes</h3>
+      <p>This changes as you answer.</p>
+      <div class="node"><span class="b">1</span><div><b>You write it here</b><span>Nothing is saved on the website.</span></div></div>
+      <div class="node"><span class="b">2</span><div><b>Pastor Jacob reads it</b><span>By email, the same day.</span></div></div>
+      <div class="node off" id="n-family"><span class="b">3</span><div><b>The church family prays</b><span>Only if you choose to share it.</span></div></div>
+      <div class="node off" id="n-call"><span class="b">4</span><div><b>Jacob gives you a call</b><span>Only if you ask him to.</span></div></div>
+      <p class="private">Would you rather talk? Call (513) 863-3500.</p>
+    </aside>
+  </section>
+</main>
+<div class="foot-fade" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap"><strong>First Baptist Church of Auburn</strong>4241 Hamilton-Scipio Road, Hamilton, OH 45013</div></footer>
+<script>
+  // Step through the questions and light the path nodes from the answers.
+  const qs = [...document.querySelectorAll('.q')];
+  const bars = [...document.querySelectorAll('.meter i')];
+  let at = 0;
+  const show = (n) => { at = Math.max(0, Math.min(n, qs.length - 1)); qs.forEach((q, i) => q.classList.toggle('on', i === at)); bars.forEach((b, i) => b.classList.toggle('on', i <= at)); };
+  document.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => show(at + 1)));
+  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show(at - 1)));
+  document.querySelectorAll('[data-group]').forEach((g) => g.addEventListener('click', (e) => {
+    const c = e.target.closest('.choice'); if (!c) return;
+    g.querySelectorAll('.choice').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    if (g.dataset.group === 'share') document.getElementById('n-family').classList.toggle('off', c.dataset.val !== 'family');
+    if (g.dataset.group === 'call') { const yes = c.dataset.val === 'yes'; document.getElementById('n-call').classList.toggle('off', !yes); document.getElementById('phone').style.display = yes ? '' : 'none'; }
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B. A guide that answers back: Plan your visit</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  /* Device: a Sunday clock you step through. The hand moves, the picture and words change at each stop. */
+  .intro { padding: clamp(36px, 5vw, 72px) 0 28px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+  .intro h1 { font-size: clamp(2.4rem, 1.3rem + 3.8vw, 4.4rem); margin: 16px 0 10px; max-width: 14ch; }
+  .intro p { font-size: 1.12rem; color: var(--muted); max-width: 46ch; margin: 0; }
+
+  .sunday { background: var(--brown); color: var(--brown-light); border-radius: clamp(20px, 3vw, 28px); overflow: hidden; }
+  .rail { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid rgba(227, 191, 166, 0.2); }
+  .rail button { background: none; border: 0; color: inherit; font: 500 0.92rem var(--sans); padding: 16px 12px 14px; cursor: pointer; text-align: left; border-bottom: 4px solid transparent; min-height: 64px; }
+  .rail button b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.35rem; color: #fff; }
+  .rail button[aria-current='step'] { border-bottom-color: var(--auburn); background: rgba(255, 255, 255, 0.04); }
+  .rail button:hover { background: rgba(255, 255, 255, 0.06); }
+  .scene { display: grid; grid-template-columns: 6fr 5fr; min-height: 460px; }
+  .pic { position: relative; background: var(--brown-dark); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; transition: opacity 0.4s; }
+  .pic img.sketch { object-fit: contain; padding: 32px; filter: invert(0.9) sepia(0.4); mix-blend-mode: screen; }
+  .words { padding: clamp(24px, 4vw, 52px); display: flex; flex-direction: column; gap: 14px; }
+  .clockrow { display: flex; align-items: center; gap: 18px; }
+  .clock { width: 84px; height: 84px; flex: none; }
+  .clock .hand { transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); transform-origin: 50px 50px; }
+  @media (prefers-reduced-motion: reduce) { .clock .hand, .pic img { transition: none; } }
+  .when { font-family: var(--serif); font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); color: #fff; line-height: 1; }
+  .words h2 { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem); color: #fff; }
+  .words p { margin: 0; font-size: 1.08rem; max-width: 40ch; }
+  .steps { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
+  .steps .btn-line { color: #fff; }
+  .stand-in { color: #c99f84; padding: 0 20px 14px; margin: 0; }
+
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: clamp(40px, 5vw, 72px) 0; }
+  .fact { border-top: 8px solid var(--auburn); background: #fff; border-radius: 4px; padding: 20px 22px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .fact b { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; display: block; margin-bottom: 4px; }
+  .fact p { margin: 0; color: var(--muted); }
+  .rsvp { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding: 32px 0 clamp(48px, 6vw, 88px); }
+  .rsvp h2 { font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem); }
+  .rsvp p { margin: 6px 0 0; color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .intro { grid-template-columns: 1fr; }
+    .rail { grid-template-columns: repeat(5, minmax(84px, 1fr)); overflow-x: auto; }
+    .rail button { font-size: 0.8rem; padding: 12px 10px; }
+    .rail button b { font-size: 1.1rem; }
+    .scene { grid-template-columns: 1fr; }
+    .pic { aspect-ratio: 4 / 3; }
+    .clock { width: 64px; height: 64px; }
+    .facts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="mock-label">Direction B, A guide that answers back: Plan your visit <a href="index.html">All mockups</a></div>
+<header class="top"><div class="wrap"><a class="logo" href="#"><img src="../../../src/assets/logo-light.svg" alt="First Baptist Church of Auburn" /></a><nav><a href="#">New here</a><a href="#">Get involved</a><a href="#">This week</a><a href="#">Reach us</a></nav><a class="btn btn-red" href="#">Plan your visit</a></div></header>
+
+<main class="wrap">
+  <svg class="trail" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M88 0 C 70 120, 12 180, 18 330 S 92 520, 80 660 S 10 820, 46 1000" /></svg>
+  <section class="intro">
+    <div>
+      <span class="eyebrow"><span class="bricks"></span>Your first Sunday</span>
+      <h1>Step through Sunday morning.</h1>
+      <p>Tap through the morning before you come, so nothing is a surprise.</p>
+    </div>
+    <a class="btn btn-red" href="#rsvp">Tell us you're coming</a>
+  </section>
+
+  <section class="sunday" aria-label="A Sunday morning, step by step">
+    <div class="rail" role="tablist"></div>
+    <div class="scene">
+      <div class="pic"><img id="img" alt="" /></div>
+      <div class="words" aria-live="polite">
+        <div class="clockrow">
+          <svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#e3bfa6" stroke-width="3" /><g stroke="#e3bfa6" stroke-width="3"><line x1="50" y1="8" x2="50" y2="16" /><line x1="92" y1="50" x2="84" y2="50" /><line x1="50" y1="92" x2="50" y2="84" /><line x1="8" y1="50" x2="16" y2="50" /></g><line class="hand" id="hr" x1="50" y1="50" x2="50" y2="28" stroke="#fff" stroke-width="5" stroke-linecap="round" /><line class="hand" id="mn" x1="50" y1="50" x2="50" y2="16" stroke="#b5503a" stroke-width="3.5" stroke-linecap="round" /><circle cx="50" cy="50" r="4" fill="#fff" /></svg>
+          <span class="when" id="when"></span>
+        </div>
+        <h2 id="title"></h2>
+        <p id="body"></p>
+        <div class="steps"><button class="btn btn-line" id="prev">Back</button><button class="btn btn-red" id="next">Next</button></div>
+      </div>
+    </div>
+    <p class="stand-in">Photos are stand-ins until the church's own photo Sunday.</p>
+  </section>
+
+  <section class="facts">
+    <div class="fact"><b>Wear whatever you like</b><p>Come as you are.</p></div>
+    <div class="fact"><b>Kids are welcome</b><p>Sunday School is for all ages at 9:45.</p></div>
+    <div class="fact"><b>Easy to find</b><p>4241 Hamilton-Scipio Road, with a lot out front.</p></div>
+  </section>
+
+  <section class="rsvp" id="rsvp">
+    <div><h2>Tell us you're coming</h2><p>Not required. Someone will look out for you at the door.</p></div>
+    <a class="btn btn-red" href="#">Tell us you're coming</a>
+  </section>
+</main>
+<div class="foot-fade" aria-hidden="true"></div>
+<footer class="foot"><div class="wrap"><strong>First Baptist Church of Auburn</strong>4241 Hamilton-Scipio Road, Hamilton, OH 45013</div></footer>
+<script>
+  // The stops of a Sunday morning. h and m drive the clock hands.
+  const P = '../../../public/shot-examples/';
+  const stops = [
+    { h: 9, m: 35, label: 'Arrive', title: 'Park in the lot', body: 'Turn in from Hamilton-Scipio Road and park in the lot in front of the church.', img: '../../../src/assets/brand/building-sketch-lines.webp', sketch: true },
+    { h: 9, m: 40, label: 'The door', title: 'Someone meets you at the door', body: 'A greeter will say hello, show you where things are and answer any question.', img: P + 'front-door-800.webp' },
+    { h: 9, m: 45, label: 'Life Groups', title: 'Life Groups, if you would like', body: 'Sunday School for all ages. It is optional; come for worship only if you prefer.', img: P + 'bible-study-800.webp' },
+    { h: 11, m: 0, label: 'Worship', title: 'Worship', body: 'Singing, prayer and a sermon from the Bible, about an hour.', img: P + 'after-service-800.webp' },
+    { h: 12, m: 0, label: 'After', title: 'Stay and talk, or head home', body: 'Stay and get to know people, or head home. Either is fine.', img: P + 'church-family-800.webp' },
+  ];
+  const rail = document.querySelector('.rail');
+  stops.forEach((s, i) => rail.insertAdjacentHTML('beforeend', `<button role="tab" data-i="${i}"><b>${s.h > 12 ? s.h - 12 : s.h}:${String(s.m).padStart(2, '0')}</b>${s.label}</button>`));
+  let at = 0;
+  function go(i) {
+    at = (i + stops.length) % stops.length; const s = stops[at];
+    rail.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', j === at ? 'step' : 'false'));
+    const img = document.getElementById('img'); img.src = s.img; img.className = s.sketch ? 'sketch' : '';
+    document.getElementById('when').textContent = (s.h > 12 ? s.h - 12 : s.h) + ':' + String(s.m).padStart(2, '0');
+    document.getElementById('title').textContent = s.title; document.getElementById('body').textContent = s.body;
+    // Hands keep turning forward (cumulative degrees) so 12:00 does not spin backwards.
+    document.getElementById('mn').style.transform = `rotate(${(s.h * 60 + s.m) * 6}deg)`;
+    document.getElementById('hr').style.transform = `rotate(${(s.h % 12) * 30 + s.m * 0.5 + (s.h >= 12 ? 360 : 0)}deg)`;
+    document.getElementById('next').textContent = at === stops.length - 1 ? 'Start again' : 'Next';
+  }
+  rail.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  document.getElementById('next').onclick = () => go(at + 1);
+  document.getElementById('prev').onclick = () => go(at - 1);
+  go(0);
+</script>
+</body>
+</html>

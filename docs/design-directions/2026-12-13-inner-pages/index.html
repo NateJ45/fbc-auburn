@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Inner pages, two directions (2026-12-13)</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  body { padding: 40px 0 80px; }
+  h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); margin-bottom: 10px; }
+  .lede { color: var(--muted); max-width: 60ch; }
+  .dir { margin-top: 48px; }
+  .dir h2 { font-size: 1.8rem; }
+  .dir > p { color: var(--muted); max-width: 64ch; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+  .grid a { display: block; text-decoration: none; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 36px -28px rgba(43, 19, 11, 0.4); }
+  .grid img { width: 100%; height: 300px; object-fit: cover; object-position: top; }
+  .grid b { display: block; padding: 12px 16px; font-weight: 600; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Inner pages: one idea per page</h1>
+  <p class="lede">Two directions on the same three pages. Both follow the flow rule: one ground per page, no hard bands or divider lines, dark moments as floating panels, and a faint brick trail running behind the whole page. The audit of today's pages is in <a href="audit/index.html">audit</a>; the reasoning is in README.md.</p>
+
+  <section class="dir">
+    <h2>A. Letters from the porch</h2>
+    <p>Editorial and personal. Each page reads like something Pastor Jacob handed you: a prayer note with ruled lines, a portrait with three big doors, a Sunday morning told down a spine of bricks.</p>
+    <div class="grid">
+      <a href="a-prayer.html"><img src="shots/a-prayer-1280.jpg" alt="" /><b>Prayer</b></a>
+      <a href="a-contact.html"><img src="shots/a-contact-1280.jpg" alt="" /><b>Contact</b></a>
+      <a href="a-visit.html"><img src="shots/a-visit-1280.jpg" alt="" /><b>Plan your visit</b></a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <h2>B. A guide that answers back</h2>
+    <p>Interactive, like the studio's own contact page. Prayer asks one question at a time and shows who will read it; Contact starts with "What do you need?"; Plan your visit is a Sunday clock you step through.</p>
+    <div class="grid">
+      <a href="b-prayer.html"><img src="shots/b-prayer-1280.jpg" alt="" /><b>Prayer</b></a>
+      <a href="b-contact.html"><img src="shots/b-contact-1280.jpg" alt="" /><b>Contact</b></a>
+      <a href="b-visit.html"><img src="shots/b-visit-1280.jpg" alt="" /><b>Plan your visit</b></a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
