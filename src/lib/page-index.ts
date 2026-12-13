@@ -103,6 +103,23 @@ const NOT_INDEXED = new Set([
   'photoBreakSection',
 ]);
 
+/**
+ * The "Letters from the porch" blocks (2026-12-13): first on a page, they draw its h1 as the
+ * opening banner would, so their heading is not one of the page's sections there.
+ */
+export const PAGE_OPENERS = new Set([
+  'prayerNoteSection',
+  'contactPorchSection',
+  'sundaySpineSection',
+  'givingLedgerSection',
+  'watchCinemaSection',
+  'stonePathSection',
+]);
+
+/** True when this row is the page's head: the banner, or a porch block that comes first. */
+export const isPageHead = (type: string | undefined, index: number): boolean =>
+  type === 'heroSection' || (index === 0 && !!type && PAGE_OPENERS.has(type));
+
 /** Blocks whose typed body can hold H2s, drawn by the shared PortableText renderer. */
 const BODY_TYPES = new Set(['richTextSection', 'imageTextSection']);
 
@@ -197,9 +214,9 @@ export function sectionIds(
   }
   reserved.delete('');
   return sectionAnchors(
-    rows.map((row) => {
+    rows.map((row, n) => {
       const block = row.block as { _type: string; _key?: string; [key: string]: unknown };
-      const named = block._type !== 'heroSection' && !row.hidden;
+      const named = !isPageHead(block._type, n) && !row.hidden;
       return {
         key: named ? block._key : undefined,
         heading: named ? clean(block.heading) || clean(block.headline) || undefined : undefined,
@@ -219,10 +236,10 @@ export function pageIndex(rows: Row[]): IndexEntry[] {
     seen.add(id);
     out.push({ id, text, short: chipLabel(text, eyebrow) });
   };
-  for (const row of rows) {
+  for (const [n, row] of rows.entries()) {
     const block = row.block as { _type: string; [key: string]: unknown };
     const headingId = row.headingId;
-    if (NOT_INDEXED.has(block._type)) continue;
+    if (NOT_INDEXED.has(block._type) || isPageHead(block._type, n)) continue;
     const heading = clean(block.heading) || clean(block.headline);
     if (heading) push(headingId, heading, clean(block.eyebrow));
     if (block._type === 'iconCardsSection' && !heading && Array.isArray(block.cards)) {

@@ -74,7 +74,7 @@ import { ctaHref, type CtaTarget } from '@/lib/church-cta-href';
 import { repeatsHeaderCta } from '@/lib/cta-budget';
 import type { CadenceSurface } from '@/lib/surfaces';
 import OnThisPage from '@/components/OnThisPage.astro';
-import { pageIndex, sectionIds, showsIndex } from '@/lib/page-index';
+import { isPageHead, pageIndex, sectionIds, showsIndex } from '@/lib/page-index';
 
 interface Props {
   sections?: unknown[];
@@ -176,7 +176,7 @@ const rows = classified.map((row, n) => ({ ...row, headingId: namedIds[n] ?? row
 // after the opening banner, or before everything when the page does not open with one.
 const indexEntries = wantsIndex ? pageIndex(rows) : [];
 const withIndex = showsIndex(indexEntries);
-const indexAfter = rows[0]?.block._type === 'heroSection' ? 0 : -1;
+const indexAfter = isPageHead(rows[0]?.block._type, 0) ? 0 : -1;
 
 // FBC Auburn, board E on the inner pages (2026-10-17). Every section after the hero opens with a
 // rule of three stepping stones and a hairline (BoardRule), which replaced the gold-stone divider

@@ -155,6 +155,21 @@ describe('chipLabel', () => {
   });
 });
 
+describe('page openers', () => {
+  it('leaves out a porch block that opens the page, but not one further down', () => {
+    const rows = [
+      { block: { _type: 'watchCinemaSection', heading: 'Watch' }, headingId: 'p-0' },
+      { block: { _type: 'richTextSection', heading: 'Watching live' }, headingId: 'p-1' },
+      { block: { _type: 'sundaySpineSection', heading: 'Walk in with us' }, headingId: 'walk' },
+    ];
+    assert.deepEqual(
+      pageIndex(rows).map((e) => e.id),
+      ['p-1', 'walk'],
+    );
+    assert.deepEqual(sectionIds(rows, {}), ['p-0', 'watching-live', 'walk-in-with-us']);
+  });
+});
+
 describe('indexAllowed', () => {
   it('is on for Custom pages and off for the one-job pages and Ministries', () => {
     assert.equal(indexAllowed('plan-your-visit'), true);
