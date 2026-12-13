@@ -20,7 +20,7 @@
 // (the title comes from brand.config.json), and add your deployed origin to the project's CORS allow list
 // (`npx sanity cors add https://your-site.workers.dev --credentials`).
 
-import { defineConfig } from 'sanity';
+import { defineConfig, defineLocaleResourceBundle } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { presentationTool } from 'sanity/presentation';
 import { visionTool } from '@sanity/vision';
@@ -148,6 +148,18 @@ try {
 // (src/pages/studio/index.astro, card 118), so no runtime swap is needed.
 const wording = studioWording(brand.name, studioEdges);
 
+// Live preview on a phone shows one panel at a time, picked from a tab row Sanity labels
+// "Presentation / Navigator / Structure". Plain names for Auburn (2026-12-13, Nathan's call).
+const previewTabNames = defineLocaleResourceBundle({
+  locale: 'en-US',
+  namespace: 'presentation',
+  resources: {
+    'narrow-tabs.preview-tab.label': 'Page',
+    'narrow-tabs.navigator-tab.label': 'Nav',
+    'narrow-tabs.content-tab.label': 'Edit',
+  },
+});
+
 // Dev detection must FAIL CLOSED. An earlier version elsewhere in the family
 // also treated `process.env.NODE_ENV !== 'production'` as dev, but the
 // Astro/Vite client bundle injects `globalThis.process ??= {}`, so `process`
@@ -173,7 +185,7 @@ export default defineConfig({
   // The line under the name on the sign-in card (card 120).
   subtitle: wording.subtitle,
   // The site's words on Sanity's screens: signed-out notice, user menu.
-  i18n: { bundles: wording.bundles },
+  i18n: { bundles: [...wording.bundles, previewTabNames] },
   // The wordmark beside the icon. At the ROOT on purpose: the root's middleware
   // sits innermost, right around Sanity's bar (see StudioLook.tsx).
   // Wide screens: the light top bar beside the rail (src/sanity/shell/, 2026-12-12);
