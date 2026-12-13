@@ -149,7 +149,8 @@ for a `repository_dispatch` of type `sanity-publish`. A Sanity webhook sends it:
 
 1. An editor publishes in the Studio.
 2. Sanity POSTs to GitHub's dispatch endpoint.
-3. `deploy.yml` builds and deploys (about 3 to 4 minutes).
+3. `deploy.yml` builds and deploys (under two minutes; a publish run skips the code checks, and a
+   newer publish cancels an older build that has not reached the upload yet).
 4. The change is live.
 
 Without the webhook a publish waits for the next scheduled build (daily 10:00 UTC, and Sunday

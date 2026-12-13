@@ -35,7 +35,7 @@ The must-knows:
 ## Branch, CI and deploy
 
 - Work on a branch and open a PR; `main` is production. CI (`ci.yml`) runs on every push and PR, as parallel jobs (`static`, `site`, three Playwright shards `e2e`, and the required aggregators `build` and `test`; PORTS.md card 70): the static checks, one build, `check:links` and `npm test` (Playwright); `lighthouse.yml` runs `npx lhci autorun` separately. Parity is deliberately a local gate.
-- `deploy.yml` ships production on a push to `main` (docs-only paths, including `CLAUDE.md`, are ignored), on the Sanity publish webhook (`repository_dispatch`) and on manual dispatch. It will not deploy if the unit tests fail.
+- `deploy.yml` ships production on a push to `main` (docs-only paths, including `CLAUDE.md`, are ignored), on the Sanity publish webhook (`repository_dispatch`) and on manual dispatch. It will not deploy if the unit tests fail (a publish run skips them, since it changes no code). Two jobs: a cancellable `build`, then a short `deploy` that is never interrupted.
 - CI never reads live content (snapshot at `ci/sanity-snapshot.ndjson.gz`; a new build-time `createClient` read must spread `...snapshotClientOptions(process.env)`): `docs/agent/deployment.md`.
 - Content is statically built: a Sanity edit goes live only after a rebuild (rule 6).
 
