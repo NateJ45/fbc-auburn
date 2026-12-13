@@ -146,6 +146,7 @@ const allGuides: Guide[] = [
           '`Home` shows what needs you this week, and whether your last change is on the website.',
           '`Content` opens the lists: pages, sermons, events, news posts and the rest. `Our church at a glance` on its overview shows the service times, address and contact details the website uses.',
           '`Live preview` shows the real pages with your changes in place, with an outline of each page’s sections.',
+          '`Inbox`, under Share with the church, holds the messages, RSVPs and requests people send through the website.',
           '`Site Guide`, where you are now, has the step-by-step help. `Help for this page` brings the right part of it up beside whatever you are editing.',
         ],
       },

@@ -1,17 +1,28 @@
 {
   "base": "http://localhost:4321/kit-harness/studio",
-  "viewport": { "width": 1280, "height": 800 },
+  "viewport": {
+    "width": 1280,
+    "height": 960
+  },
   "shots": [
     {
       "key": "studio-tabs",
       "path": "/home",
       "waitFor": "[data-tour=\"shell-rail\"]",
-      "clip": { "x": 0, "y": 0, "width": 760, "height": 560 },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 960
+      },
       "measure": {
-        "Edit the website: Quick update, Content and Live preview live here.": "[data-tour=\"tool-structure\"]",
+        "Content: opens the lists of pages, sermons, events and the rest.": "[data-tour=\"tool-structure\"]",
+        "Inbox: messages, RSVPs and requests from the website, in one place.": "[data-tour=\"tool-inbox\"]",
         "Site Guide: step-by-step help, where you are reading now.": "[data-tour=\"tool-site-guide\"]",
         "Search or jump to: finds anything by name.": "[data-tour=\"shell-search\"]",
-        "New: starts a sermon, event, notice, page or news post.": "[data-tour=\"shell-new\"]"
+        "The bell: what needs you, in one list.": "[data-tour=\"shell-bell\"]",
+        "New: starts a sermon, event, notice, page or news post.": "[data-tour=\"shell-new\"]",
+        "Rota: who is serving at each service.": "[data-tour=\"tool-rota\"]"
       }
     },
     {
@@ -20,16 +31,18 @@
       "waitFor": "[data-tour=\"home-quick-actions\"]",
       "clip": "[data-tour=\"home-quick-actions\"]",
       "measure": {
-        "Four big buttons for the jobs you do most.": "[data-tour=\"home-quick-actions\"]"
+        "One row of buttons for the jobs you do most.": "[data-tour=\"home-quick-actions\"]"
       }
     },
     {
       "key": "home-live",
       "path": "/home",
       "waitFor": "[data-tour=\"home-is-it-live\"]",
-      "clip": "[data-tour=\"home-is-it-live\"]",
-      "measure": {
-        "Your website: Live, or Updating after you publish.": "[data-tour=\"home-is-it-live\"]"
+      "clip": {
+        "x": 280,
+        "y": 281,
+        "width": 500,
+        "height": 400
       }
     },
     {
@@ -37,18 +50,28 @@
       "path": "/quick-update",
       "waitFor": "[data-tour=\"quick-list\"]",
       "clip": "[data-tour=\"quick-list\"]",
-      "measure": { "Pick the job you want to do.": "[data-quick=\"notice\"]" }
+      "measure": {
+        "Pick the job you want to do.": "[data-quick=\"notice\"]"
+      }
     },
     {
       "key": "content-table",
       "path": "/structure/sermons;sermon",
       "waitFor": "[data-tour=\"table-rows\"]",
-      "clip": { "x": 260, "y": 60, "width": 1020, "height": 560 },
+      "clip": {
+        "x": 268,
+        "y": 84,
+        "width": 1012,
+        "height": 340
+      },
       "measure": {
         "New sermon: starts a new one.": "[data-tour=\"table-new\"]",
         "Tabs: All, Live, Drafts and Scheduled.": "[data-tour=\"table-tabs\"]",
         "Search by title.": "[data-tour=\"table-search\"]"
       }
     }
-  ]
+  ],
+  "cover": {
+    "selectors": ["astro-dev-toolbar", "[data-tour=\"shell-account\"]"]
+  }
 }
