@@ -547,6 +547,16 @@ export const WELCOME: WelcomeConfig = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-13',
+    title: 'A serving rota',
+    items: [
+      'Rota, under Share with the church, shows who is serving each Sunday: greeters, sound, slides, nursery, coffee and readers. Click a spot to ask someone, or Copy last week to fill a Sunday in one go.',
+      'Volunteers are your contacts. Add a new one from the rota and they get a contact card with the tag volunteer.',
+      'When email is switched on, everyone on the rota gets a reminder on the Thursday before, with a button to say yes and a link to say they can\'t make it. A "can\'t make it" shows in the Inbox and on the bell.',
+      'On a phone each Sunday is its own card.',
+    ],
+  },
+  {
+    date: '2026-12-13',
     title: 'One Inbox, and Contacts',
     items: [
       'Messages, prayer requests, RSVPs, forms and team requests now sit together in the Inbox, under Share with the church. Pick New, Mine, Done or All, or one kind.',

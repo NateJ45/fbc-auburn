@@ -165,9 +165,18 @@
   // "AI_HOURLY_LIMIT" (suggestions per person per hour, default 30). Without
   // the key the buttons do not appear. Steps: OPERATIONS.md, "Writing help".
 
-  // src/worker.ts is Astro's handler plus video byte ranges (PORTS.md card 222).
+  // src/worker.ts is Astro's handler plus video byte ranges (PORTS.md card 222). Auburn's own
+  // src/auburn-worker.ts wraps it (untouched) and adds the rota's scheduled handler.
 
-  "main": "./src/worker.ts",
+  "main": "./src/auburn-worker.ts",
+
+  // ── The serving rota's reminders (src/auburn-worker.ts, docs/agent/studio-rota.md) ──
+  // Thursday 14:00 UTC (9 or 10 am in Ohio): one email to each volunteer on the coming
+  // Sunday who has not had one (reminded_at). Needs the email backbone above and
+  // MAIL_SECRET; without them the run does nothing. Test locally, never on the live site:
+  //   npm run preview -- --test-scheduled, then GET
+  //   /cdn-cgi/handler/scheduled?cron=0+14+*+*+4&time=<Thursday in epoch milliseconds>
+  "triggers": { "crons": ["0 14 * * 4"] },
   "assets": {
     // These two reach the Worker first: the asset store ignores Range, and iPhones
     // expect a 206 for video. Keep in step with isVideoPath in src/lib/video-ranges.ts.

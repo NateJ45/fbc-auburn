@@ -41,6 +41,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                | `docs/agent/studio-requests.md`                          |
 | Inbox: messages, prayer requests, RSVPs, forms and team requests in one list (this site only)            | `docs/agent/studio-inbox.md`                             |
 | Contacts: one card per person, by email, stage, tags, timeline, remove (this site only, D1)              | `docs/agent/studio-contacts.md`                          |
+| Rota: who serves each Sunday, reminders by email, the answer page (this site only, D1)                   | `docs/agent/studio-rota.md`                              |
 | Church accounts: the services the website uses, who holds each login, renewals (this site only)          | `docs/agent/studio-accounts.md`                          |
 | Logo and icon uploads, build-time share cards, popups (site-only)                                        | `docs/agent/studio-brand.md`                             |
 | Studio plan (who edits, weekly jobs, which surface)                                                      | `docs/agent/studio-plan.md`                              |
@@ -92,6 +93,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                           | `docs/agent/studio-requests.md`                                      |
 | Inbox: messages, prayer requests, RSVPs, forms and team requests in one list (this site only)                       | `docs/agent/studio-inbox.md`                                         |
 | Contacts: one card per person, by email, stage, tags, timeline, remove (this site only, D1)                         | `docs/agent/studio-contacts.md`                                      |
+| Rota: who serves each Sunday, reminders by email, the answer page (this site only, D1)                              | `docs/agent/studio-rota.md`                                          |
 | Church accounts: the services the website uses, who holds each login, renewals (this site only)                     | `docs/agent/studio-accounts.md`                                      |
 | Logo and icon uploads, build-time share cards, popups (site-only)                                                   | `docs/agent/studio-brand.md`                                         |
 | Studio plan (who edits, weekly jobs, which surface)                                                                 | `docs/agent/studio-plan.md`                                          |
@@ -140,6 +142,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                           | `docs/agent/studio-requests.md`                                      |
 | Inbox: messages, prayer requests, RSVPs, forms and team requests in one list (this site only)                       | `docs/agent/studio-inbox.md`                                         |
 | Contacts: one card per person, by email, stage, tags, timeline, remove (this site only, D1)                         | `docs/agent/studio-contacts.md`                                      |
+| Rota: who serves each Sunday, reminders by email, the answer page (this site only, D1)                              | `docs/agent/studio-rota.md`                                          |
 | Church accounts: the services the website uses, who holds each login, renewals (this site only)                     | `docs/agent/studio-accounts.md`                                      |
 | Logo and icon uploads, build-time share cards, popups (site-only)                                                   | `docs/agent/studio-brand.md`                                         |
 | Studio plan (who edits, weekly jobs, which surface)                                                                 | `docs/agent/studio-plan.md`                                          |

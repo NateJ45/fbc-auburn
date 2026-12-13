@@ -83,6 +83,7 @@ import { ncsPeopleTool } from './src/sanity/people';
 import { auburnSundayBoard } from './src/sanity/sunday';
 import { ncsRequests } from './src/sanity/requests';
 import { auburnInbox } from './src/sanity/inbox';
+import { auburnRota } from './src/sanity/rota';
 import { brandIcons, typeIcon, withBrandPreviews } from './src/sanity/brandIcons';
 import { OWN_NEWSLETTER } from './src/sanity/ownNewsletter';
 
@@ -313,6 +314,9 @@ export default defineConfig({
     // requests plugins (it turns Messages, RSVPs and Requests into doorways into the Inbox) and
     // BEFORE the kit, so the kit's tool order and staff view place "inbox" and "contacts".
     auburnInbox(),
+    // "Rota": who serves each Sunday (src/sanity/rota/, 2026-12-13, docs/agent/studio-rota.md).
+    // Before the kit, so the kit's tool order and staff view place "rota".
+    auburnRota(),
     // "Calendar": one month of everything dated (src/sanity/calendar/, 2026-12-12). Before the kit.
     auburnCalendar(),
     // "Church accounts": who holds each service login the website leans on (src/sanity/accounts/, 2026-12-13). Before the kit.

@@ -29,7 +29,7 @@ Out of scope on purpose: giving history, a member directory, member logins, bulk
 ## The screen
 
 - Wide pane: the list (search on every word across name, email, phone and tags; stage chips with counts; tag chips) beside the open card. Phone: list, then the card with "Back to contacts". The line "Everyone you add to the Studio can see contacts and prayer requests." sits over the list (`ACCESS_LINE`); the People screen's lead says the same (`kitConfig.people.lead`).
-- The card: stage buttons, tag chips plus "Add a tag", name, phone, Following up (assignee), notes (Save details), "Email" (`mailto:`), and a **timeline** of messages, forms, RSVPs and newsletter joins and leaves, newest first. A message, form or RSVP row opens that item in the Inbox.
+- The card: stage buttons, tag chips plus "Add a tag", name, phone, Following up (assignee), notes (Save details), "Email" (`mailto:`), and a **timeline** of messages, forms, RSVPs and newsletter joins and leaves, and serving rota spots (role, Sunday and answer, since 2026-12-13), newest first. A rota row opens the Rota on that week; removing a person puts their rota spots back to "Needs someone" (`docs/agent/studio-rota.md`). A message, form or RSVP row opens that item in the Inbox.
 - **Remove this person** opens a dialog that names what goes (`removalWords`: "their contact card, 2 messages, 1 RSVP and their newsletter subscription") and that it cannot be undone. It deletes the contact, every linked row, their Inbox notes, their old message statuses and newsletter delivery rows. The log line carries counts only, never a name or an email. Prayer requests are never linked, so none are touched.
 
 ## Access

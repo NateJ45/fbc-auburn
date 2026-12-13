@@ -116,6 +116,8 @@ export const kitConfig: KitConfig = {
     // Everyone signed in sees the Inbox and Contacts, prayer requests included (Nathan, 2026-12-13).
     'inbox',
     'contacts',
+    // The serving rota (2026-12-13): everyone signed in can fill a Sunday.
+    'rota',
     // The old screens are doorways into the Inbox now (src/sanity/inbox/index.tsx); kept so links land.
     'messages',
     'requests',
@@ -131,6 +133,7 @@ export const kitConfig: KitConfig = {
     'presentation',
     'inbox',
     'contacts',
+    'rota',
     'messages',
     'requests',
     'rsvps',

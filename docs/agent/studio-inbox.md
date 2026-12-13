@@ -15,11 +15,15 @@ One screen for everything that needs a person: contact-form messages, form repli
 
 ## What it does
 
-- **Three panes on a wide pane** (900px and up, a container query on the tool, not the window): views and kinds on the left (New, Mine, Done, All; then Everything, Messages, Prayer requests, RSVPs, Forms, Team requests, each with its New count), the list in the middle, the open item on the right. **One column on a phone**: the views become chips over the list, and an open item replaces the list with a "Back to the list" button.
+- **Three panes on a wide pane** (900px and up, a container query on the tool, not the window): views and kinds on the left (New, Mine, Done, All; then Everything, Messages, Prayer requests, RSVPs, Forms, Team requests, Rota, each with its New count), the list in the middle, the open item on the right. **One column on a phone**: the views become chips over the list, and an open item replaces the list with a "Back to the list" button.
 - **Each item**: status (New, In progress, Done), **Assigned to** (the Studio's editors, from `src/lib/studio-assignees.ts`, the same members key as People; without it the list offers only "me"), a **private note**, **Reply by email** (a `mailto:` with "Re: subject" and their words quoted, built by `replyMailto`; the server never sends), **Contact card** (opens Contacts on that person) and, for a team request, **Open the page**.
 - **Keyboard**: `j` and `k` move down and up (opening the item), `e` marks the open item Done, `Escape` goes back and returns focus to the row. Never while typing in a box or with a dialog open.
 - **Reply by email** also moves a New item to In progress and a New contact to Contacted (`stageAfterReply`).
 - **RSVPs**: picking the RSVPs kind shows each event's count with a **Spreadsheet** link (the existing `/api/studio/rsvps/?event=...&format=csv`, fetched with the session token).
+
+## Rota (2026-12-13)
+
+A volunteer's "Can't make it" on the serving rota is one Inbox item of the kind **Rota** (source `rota`, key `rota:<slot id>`), for Sundays still to come only. It arrives as New (the answer clears its status), offers Reply by email and **Open the rota** on that week, and leaves the Inbox once someone else is put on the spot. Read from `rota_slots` by `readInbox`; `docs/agent/studio-rota.md`.
 
 ## Statuses, and staying in step with the older tables
 

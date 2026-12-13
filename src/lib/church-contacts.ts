@@ -386,7 +386,7 @@ export const displayName = (c: Pick<ContactItem, 'name' | 'email'>) =>
 // The timeline
 // ---------------------------------------------------------------------------
 
-export type TimelineKind = 'message' | 'form' | 'rsvp' | 'newsletter';
+export type TimelineKind = 'message' | 'form' | 'rsvp' | 'newsletter' | 'rota';
 
 export interface TimelineEntry {
   key: string;
@@ -396,6 +396,8 @@ export interface TimelineEntry {
   detail: string;
   /** The inbox item this opens, when there is one (message, form, RSVP). */
   inboxKey: string | null;
+  /** Rota rows: the Sunday, so a click can open the Rota on that week. */
+  rotaDate?: string;
 }
 
 export interface TimelineInput {
@@ -414,6 +416,14 @@ export interface TimelineInput {
     confirmed_at: string | null;
     unsubscribed_at: string | null;
   } | null;
+  /** Sundays on the serving rota (0008), when the rota is set up. */
+  rota?: {
+    id: number;
+    service_date: string;
+    status: string;
+    updated_at: string;
+    role_name: string;
+  }[];
 }
 
 const preview = (s: string, max = 140) => {
@@ -435,6 +445,23 @@ export function answersLine(json: string | null): string {
     return '';
   }
 }
+
+/** The rota's status words (church-rota.ts ROTA_STATUS_WORDS; kept here so this file imports nothing). */
+const ROTA_WORDS: Record<string, string> = {
+  open: 'Needs someone',
+  asked: 'Asked',
+  accepted: 'Confirmed',
+  declined: "Can't make it",
+};
+
+/** "Sunday, December 20" for a YYYY-MM-DD. */
+const sundayWords = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /** Everything linked to one person, newest first. */
 export function buildTimeline(input: TimelineInput): TimelineEntry[] {
@@ -490,6 +517,19 @@ export function buildTimeline(input: TimelineInput): TimelineEntry[] {
         inboxKey: null,
       });
     }
+  }
+  for (const r of input.rota ?? []) {
+    const status = ROTA_WORDS[r.status] ?? 'Asked';
+    out.push({
+      key: `rota-${r.id}`,
+      kind: 'rota',
+      // The Sunday itself, so upcoming Sundays sit at the top of the timeline.
+      at: `${r.service_date}T12:00:00.000Z`,
+      title: `Rota: ${preview(r.role_name, 40)}, ${sundayWords(r.service_date)}`,
+      detail: status,
+      inboxKey: r.status === 'declined' ? `rota-${r.id}` : null,
+      rotaDate: r.service_date,
+    });
   }
   return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : a.key.localeCompare(b.key)));
 }

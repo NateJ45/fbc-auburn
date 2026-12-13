@@ -7,6 +7,7 @@ import {
   renderAuburnDocument,
   renderNotice,
   renderRecipientConfirm,
+  renderRotaReminder,
 } from './auburn-mail.ts';
 import { buildFormNotification, type CleanFormSubmission } from './church-form.ts';
 import { buildNotification } from './contact-submission.ts';
@@ -247,7 +248,7 @@ describe('the preview wall', () => {
       listName: 'the newsletter',
       timeZone: 'America/New_York',
     });
-    assert.equal(list.length, 9);
+    assert.equal(list.length, 10);
     for (const e of list) {
       assert.ok(e.subject && e.text.length > 40, e.id);
       assert.ok(preheader(e.html).length > 5, `${e.id} has a preview line`);
@@ -466,5 +467,27 @@ describe('the RSVP calendar file', () => {
     assert.equal(pickRsvpEvent(rows, Date.parse('2026-01-01'))?.key, 'p:new');
     assert.equal(pickRsvpEvent(rows, Date.parse('2027-01-01'))?.key, 'p:new');
     assert.equal(pickRsvpEvent([], 0), null);
+  });
+});
+
+describe('the rota reminder (2026-12-13)', () => {
+  const mail = renderRotaReminder({
+    firstName: 'Martha',
+    role: 'Greeter <b>',
+    dateLabel: 'Sunday, December 20',
+    services: 'Worship at 11:00 am',
+    acceptUrl: 'https://example.org/api/rota/respond/?t=x&a=accept',
+    declineUrl: 'https://example.org/api/rota/respond/?t=x&a=decline',
+    replyTo: 'office@example.org',
+  });
+  it('says the role, the date and the times, with one brick button and a plain decline link', () => {
+    assert.match(mail.subject, /Serving this Sunday: Greeter <b>, Sunday, December 20/);
+    assert.match(mail.html, /Greeter &lt;b&gt;/);
+    assert.doesNotMatch(mail.html, /Greeter <b>/);
+    assert.match(mail.html, /Worship at 11:00 am/);
+    assert.equal((mail.html.match(/class="a-btn-t"/g) ?? []).length, 1);
+    assert.match(mail.html, /a=decline/);
+    assert.match(mail.text, /a=accept/);
+    assert.doesNotMatch(mail.html + mail.text + mail.subject, /—/);
   });
 });
