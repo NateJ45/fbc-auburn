@@ -389,13 +389,14 @@ only; one moving moment per page; the cross never rotates or tilts; reduced moti
   elsewhere. Used by the rail's icons and stones and the stone dividers; the icon cards and page icons can opt in with
   the same class.
 - **The rail** (`stepsRailSection`): the site's one step connector, a 2px dashed light-navy line (`--step-dash-y`, auburn.css), runs down the icon column from each icon to the next and fills whatever height the text takes (2026-10-25, audit GD-M4; it was a winding laid-brick path that read as a worm). Every step sits on the same white card (2026-11-09; only step 1 had one before). The path ends at the church mark as its last stop, at the icon column's size (72px, 48px on a phone), which builds itself in story order beside the closing line.
-- **The mark build** (`MarkBuild.astro`, 2026-10-24): once 45% of the brick print is on screen the wall is laid
-  one brick at a time, bottom course first and back and forth like a mason, each brick dropping with weight and
-  settling, about two and a half seconds in all (five until 2026-10-25), until the last course seals the top of the cross; then the mark gives one
-  slow swell. Each brick is the raster print clipped to that brick's outline (`mark-bricks.generated.ts`, from
-  `npm run gen:mark`, which splits `brand/logo/mark.svg`; re-run only if the mark changes), and the whole print is
-  shown underneath once it is laid, so the finished picture is exactly the logo. Timer, not scroll-scrubbed: it plays
-  once. Styles in `motion.css` (`.mark-lay`); the old `.mark-build` stone rules there match nothing. In a
+- **The mark build** (`MarkBuild.astro`, 2026-10-24; redrawn 2026-12-13): once 45% of the round brick wall is on screen
+  it is laid one brick at a time, bottom course first and back and forth like a mason, each brick dropping with weight
+  and settling, 30 ms a brick (50 bricks in 10 courses), until the last course lands; then the mark gives one slow
+  swell. Each brick is the raster mark clipped to that brick's outline and to the wall's circle (`mark-bricks.generated.ts`,
+  `MARK_BRICKS` and `MARK_WALL`, from `npm run gen:mark`, which reads the outlines straight from `scripts/lib/auburn-mark.mjs`;
+  re-run after `npm run logo`). The whole picture (mortar, ring, cream disc) shows when the last brick lands, so the finished
+  picture is exactly the logo. Timer, not scroll-scrubbed: it plays once. Styles in `motion.css` (`.mark-lay`). In a
+  text-and-picture band, pick
   text-and-picture band, pick
   "The church mark" under Picture (`imageTextSection.art = mark`); About uses it for "The story in our mark", where (a calm page) it shows finished; it is laid only on a full-motion page.
 - **Baptism** (`BaptismGraphic.astro`, `art = baptism`): the green ring turns about 14 degrees across the scroll

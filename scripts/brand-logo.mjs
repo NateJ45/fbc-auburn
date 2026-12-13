@@ -1,32 +1,31 @@
 // Safe to edit by hand
 //
-// Builds the First Baptist Church of Auburn logo set from its two traced masters, and copies the
-// site's files into place.
+// Builds the First Baptist Church of Auburn logo set and copies the site's files into place.
 //
-// The mark (picked 2026-10-23) is a linocut print: a brick wall with a cross cut out of it,
-// drawn by Gemini as a block print and traced as cut, with its leaning bricks, white scratches and
-// flecks, and the darker squeezed rim on each brick. The masters are artwork, not geometry:
-//   brand/logo/mark.svg              the full print (ink #8A3526, rim #5A1F15), 40 px and up
-//   brand/logo/mark-small.svg        the same outline with the flecks dropped, for 64 px and under
-//   brand/logo/source/cross-shape.svg  the exact shape of the cut cross (for the red alternate)
-//   brand/logo/source/gemini-linocut.png  the print the trace was made from
-// Edit the masters in Figma or by hand, never by reshaping them in code; then run npm run logo.
+// The mark (picked 2026-12-13) is drawn by code, not traced: a round wall of worn brick with a
+// flowing cross cut through it. scripts/lib/auburn-mark.mjs is the master; change it there, then
+// run `npm run logo`. The name is set one way everywhere: small caps "FIRST BAPTIST CHURCH OF"
+// over a large "Auburn", in Young Serif, with the mark on the left (or above, stacked).
 //
 // Outputs (deterministic; a file is rewritten only when its bytes change):
-//   brand/logo/mark-mono.svg, mark-small-mono.svg      one colour (ink)
-//   brand/logo/mark-reversed.svg, mark-small-reversed.svg  on a paper plate, for dark grounds
-//   brand/logo/favicon.svg                             small cut on an opaque plate, square
-//   brand/logo/lockup-horizontal.svg                   small cut + name (site header)
-//   brand/logo/lockup-horizontal-print.svg             full print + name (print, signs)
-//   brand/logo/lockup-horizontal-reversed.svg          on the dark ground
-//   brand/logo/lockup-stacked.svg                      full print above the name
-//   brand/logo/seal.svg, seal-small.svg                the print in a navy ring, words on the arc
-//   brand/logo/alternates/roadside-red/*               the cross filled in the roadside red
+//   brand/logo/mark.svg                     the full mark (grain and flecks), about 64 px and up
+//   brand/logo/mark-small.svg               the same bricks, flat, under about 64 px
+//   brand/logo/mark-mono.svg                one colour (ink): print, stamps, embroidery
+//   brand/logo/mark-reversed.svg            one colour (cream), for dark grounds
+//   brand/logo/mark-tiny.svg                a solid disc, the cross cut through its edge: 32 px and under
+//   brand/logo/favicon.svg                  the tiny mark on an opaque cream plate, square
+//   brand/logo/lockup-horizontal.svg        small mark + name (the site header)
+//   brand/logo/lockup-horizontal-print.svg  full mark + name (letterhead, signs, print)
+//   brand/logo/lockup-horizontal-mono.svg   one colour (ink)
+//   brand/logo/lockup-horizontal-reversed.svg  on the dark ground
+//   brand/logo/lockup-stacked.svg           full mark above the name
+//   brand/logo/lockup-stacked-reversed.svg  on the dark ground
 //   site copies: src/assets/logo-light.svg, src/assets/logo-dark.svg,
 //     src/assets/brand/fbc-auburn-icon-full-color.svg, src/assets/brand/fbc-auburn-icon-white.svg,
-//     src/assets/brand/mark-print.png (the hero's raster), public/favicon.svg,
-//     public/studio-banner/mark.svg
-// After it runs: npm run favicon, npm run og, npm run og:pages.
+//     src/assets/brand/mark-print.png (the large slots' raster), public/favicon.svg,
+//     public/studio-banner/mark.svg, public/studio-banner/mark-tiny.svg
+// After it runs: npm run gen:mark, npm run favicon -- --force-maskable, npm run og,
+// node scripts/build-email-assets.mjs (see brand/logo/README.md).
 //
 // The words are Young Serif (the site's display face) as outlines via fontkitten, so nothing here
 // needs a font installed.
@@ -36,50 +35,29 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { create as createFont } from 'fontkitten';
 import sharp from 'sharp';
+import { BRICK, CREAM, INK, SUBDARK, tinyMark, wallMark } from './lib/auburn-mark.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const logo = (f) => path.join(root, 'brand', 'logo', f);
-
-const INK = '#16263D';
-const NAVY = '#1F3A5F';
-const DARK_GROUND = '#0F2238';
-const CREAM = '#F4EFE7';
-const PAPER = '#FBF8F3';
-const SLATE = '#4A4F5E';
-const REVERSED_SUB = '#B6C0CF';
-// The plain red of the cross by the road (sampled from the church's photo, held to the signal red
-// used in the 2026-10-23 study).
-const ROADSIDE_RED = '#D9262E';
+// The dark ground the reversed lockups sit on (the Studio's bar and the ink footer).
+const DARK_GROUND = INK;
 const n2 = (v) => Number(v.toFixed(2));
 
-// ---- The masters ----------------------------------------------------------------------------
-const read = (f) => fs.readFileSync(logo(f), 'utf8');
-const viewBoxOf = (svg) =>
-  svg
-    .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
-    .slice(1)
-    .map(Number);
-const innerOf = (svg) =>
-  svg.replace(/^<svg[^>]*>(<title>.*?<\/title>)?/, '').replace(/<\/svg>\s*$/, '');
-const MASTER = { full: read('mark.svg'), small: read('mark-small.svg') };
-const [MW, MH] = viewBoxOf(MASTER.full);
-const CROSS_D = read('source/cross-shape.svg').match(/ d="([^"]+)"/)[1];
-const ink = { full: innerOf(MASTER.full), small: innerOf(MASTER.small) };
-const mono = (s) => s.replace(/fill="#[0-9A-Fa-f]{6}"/g, `fill="${INK}"`);
-const plate = `<rect width="${MW}" height="${MH}" rx="18" fill="${PAPER}"/>`;
-const red = `<path d="${CROSS_D}" fill="${ROADSIDE_RED}"/>`;
-const white = `<path d="${CROSS_D}" fill="#FFFFFF"/>`;
-
 const TITLE = 'First Baptist Church of Auburn';
-const doc = ([w, h], body, title = TITLE, x = 0, y = 0) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)}"><title>${title}</title>${body}</svg>\n`;
-const markDoc = (body) => doc([MW, MH], body);
-// The mark in a square view box, centred (the site's icon slots are square).
-const S = Math.max(MW, MH);
-const squareDoc = (body) => doc([S, S], body, TITLE, -(S - MW) / 2, -(S - MH) / 2);
-// The mark placed inside another drawing at height h.
-const place = (body, x, y, h) =>
-  `<svg x="${n2(x)}" y="${n2(y)}" width="${n2((h * MW) / MH)}" height="${n2(h)}" viewBox="0 0 ${MW} ${MH}">${body}</svg>`;
+const doc = ([w, h], body, title = TITLE) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n2(w)} ${n2(h)}"><title>${title}</title>${body}</svg>\n`;
+// Every mark is drawn in a 1000 x 1000 square.
+const markDoc = (body) => doc([1000, 1000], body);
+// A mark placed inside another drawing, d wide and tall.
+const place = (body, x, y, d) =>
+  `<svg x="${n2(x)}" y="${n2(y)}" width="${n2(d)}" height="${n2(d)}" viewBox="0 0 1000 1000">${body}</svg>`;
+
+const MARK = {
+  full: wallMark(),
+  small: wallMark({ detail: false }),
+  ink: wallMark({ mono: INK }),
+  cream: wallMark({ mono: CREAM }),
+  tiny: tinyMark({ disc: BRICK }),
+};
 
 // ---- Young Serif outlines -------------------------------------------------------------------
 const font = createFont(
@@ -88,6 +66,7 @@ const font = createFont(
   ),
 );
 const UPM = font.unitsPerEm;
+const CAP = font.capHeight / UPM;
 function glyphRun(text, size, tracking = 0) {
   const sc = size / UPM;
   let x = 0;
@@ -109,109 +88,102 @@ function textPath(text, size, tracking, x, y, fill) {
   return { svg, width: run.width };
 }
 
-// ---- Lockups --------------------------------------------------------------------------------
-const PLACE_LINE = 'AUBURN · HAMILTON, OH';
-// Horizontal: the mark 100 tall; the name's caps sit level with the top courses and the place
-// line on the lower ones.
-function horizontal(markBody, { reversed = false } = {}) {
-  const markH = 100,
-    markW = (markH * MW) / MH,
-    pad = 12,
-    gap = 22;
-  const tx = pad + markW + gap;
-  const l1 = textPath('First Baptist Church', 44, 0.004, tx, pad + 52, reversed ? '#FFFFFF' : INK);
-  // The place line (design audit L1, 2026-10-25): the one place line the site uses
-  // (src/lib/place-line.ts), and big enough to read. At 17.5 units it drew about 6px tall in the
-  // 44px header and 8px at 56px; at 26 units with 0.12em tracking it is about 9px and 12px.
-  const l2 = textPath(PLACE_LINE, 26, 0.12, tx + 2, pad + 90, reversed ? REVERSED_SUB : SLATE);
-  const w = tx + Math.max(l1.width, l2.width) + pad,
-    h = markH + 2 * pad;
-  const ground = reversed ? `<rect width="${n2(w)}" height="${h}" fill="${DARK_GROUND}"/>` : '';
+// ---- The name -------------------------------------------------------------------------------
+// "Auburn" leads: the small caps are tracked out and sized to sit exactly over it.
+const LEAD = 'FIRST BAPTIST CHURCH OF';
+const PLACE = 'Auburn';
+function words({ ink, sub }) {
+  const S = 190;
+  const w = glyphRun(PLACE, S).width;
+  const t1 = 0.14;
+  const s1 = (w - 12) / glyphRun(LEAD, 1, t1).width;
+  const y0 = s1 * CAP;
+  const y1 = y0 + 28 + S * CAP;
   return {
-    svg: doc([w, h], ground + place(markBody, pad, pad, markH) + l1.svg + l2.svg),
+    svg: textPath(LEAD, s1, t1, 6, y0, sub).svg + textPath(PLACE, S, 0, 0, y1, ink).svg,
+    w,
+    h: y1 + 4,
+  };
+}
+
+// ---- Lockups --------------------------------------------------------------------------------
+// Horizontal: the mark a little taller than the words, the words centred on it.
+// `ground` puts the lockup on a filled ground with room round it (the reversed versions).
+function horizontal(markBody, { ink = INK, sub = INK, ground = null } = {}) {
+  const t = words({ ink, sub });
+  const d = t.h * 1.22;
+  const gap = d * 0.2;
+  const pad = ground ? d * 0.14 : 0;
+  const tx = pad + d + gap;
+  const ty = pad + (d - t.h) / 2;
+  const w = tx + t.w + pad;
+  const h = d + 2 * pad;
+  const bg = ground
+    ? `<rect data-ground="" width="${n2(w)}" height="${n2(h)}" fill="${ground}"/>`
+    : '';
+  return {
+    svg: doc(
+      [w, h],
+      bg +
+        place(markBody, pad, pad, d) +
+        `<g transform="translate(${n2(tx)} ${n2(ty)})">${t.svg}</g>`,
+    ),
     // The words' box as x, y, width, height (the Studio navbar's svgView crop).
-    text: [tx - 4, pad - 2, w - tx + 4 - pad + 4, h - 2 * pad + 4],
+    text: [tx - 6, ty - 8, t.w + 12, t.h + 16],
+    size: [w, h],
   };
 }
 // Stacked: the mark above the name, centred.
-function stacked(markBody) {
-  const markH = 220,
-    markW = (markH * MW) / MH,
-    pad = 16;
-  const r1 = glyphRun('First Baptist Church', 44, 0.004).width;
-  const r2 = glyphRun(PLACE_LINE, 26, 0.12).width;
-  const w = Math.max(markW, r1, r2) + 2 * pad;
-  const l1 = textPath('First Baptist Church', 44, 0.004, (w - r1) / 2, pad + markH + 60, INK);
-  const l2 = textPath(PLACE_LINE, 26, 0.12, (w - r2) / 2, pad + markH + 98, SLATE);
+function stacked(markBody, { ink = INK, sub = INK, ground = null } = {}) {
+  const t = words({ ink, sub });
+  const d = Math.max(260, t.w * 0.62);
+  const pad = ground ? d * 0.14 : 0;
+  const w = Math.max(d, t.w) + 2 * pad;
+  const h = d + 44 + t.h + 2 * pad;
+  const bg = ground
+    ? `<rect data-ground="" width="${n2(w)}" height="${n2(h)}" fill="${ground}"/>`
+    : '';
   return doc(
-    [w, pad + markH + 96 + pad + 4],
-    place(markBody, (w - markW) / 2, pad, markH) + l1.svg + l2.svg,
+    [w, h],
+    bg +
+      place(markBody, (w - d) / 2, pad, d) +
+      `<g transform="translate(${n2((w - t.w) / 2)} ${n2(pad + d + 44)})">${t.svg}</g>`,
   );
 }
 
-// ---- The seal -------------------------------------------------------------------------------
-// 1000 x 1000: cream disc, navy rule at r 484, navy inner rule at r 330, navy disc r 318, and the
-// print on its paper plate in the middle. Words run round the ring in Young Serif caps, the top
-// clockwise and the bottom anticlockwise so both stay upright; a navy dot at 9 and 3 o'clock.
-function arcText(text, { size, tracking, r, top }) {
-  const run = glyphRun(text, size, tracking);
-  const capH = size * 0.71; // Young Serif's cap height, about 0.71 em
-  let s = '';
-  for (const g of run.glyphs) {
-    if (!g.d) continue;
-    const mid = g.x + g.adv / 2 - run.width / 2;
-    const rb = top ? r - capH / 2 : r + capH / 2;
-    const a = top ? -Math.PI / 2 + mid / rb : Math.PI / 2 - mid / rb;
-    const rot = ((top ? a + Math.PI / 2 : a - Math.PI / 2) * 180) / Math.PI;
-    s += `<path transform="translate(${n2(500 + rb * Math.cos(a))} ${n2(500 + rb * Math.sin(a))}) rotate(${n2(rot)}) translate(${n2(-g.adv / 2)} 0)" d="${g.d}" fill="${NAVY}"/>`;
-  }
-  return s;
-}
-function seal(markBody) {
-  const markH = 400,
-    markW = (markH * MW) / MH; // the plate's corners clear the disc
-  const body =
-    `<circle cx="500" cy="500" r="490" fill="${CREAM}"/>` +
-    `<circle cx="500" cy="500" r="484" fill="none" stroke="${NAVY}" stroke-width="7"/>` +
-    `<circle cx="500" cy="500" r="330" fill="none" stroke="${NAVY}" stroke-width="5"/>` +
-    `<circle cx="500" cy="500" r="318" fill="${NAVY}"/>` +
-    place(plate + markBody, 500 - markW / 2, 500 - markH / 2, markH) +
-    arcText('FIRST BAPTIST CHURCH', { size: 56, tracking: 0.12, r: 404, top: true }) +
-    arcText('AUBURN, OHIO', { size: 56, tracking: 0.2, r: 404, top: false }) +
-    `<circle cx="96" cy="500" r="10" fill="${NAVY}"/><circle cx="904" cy="500" r="10" fill="${NAVY}"/>`;
-  return doc([1000, 1000], body, 'First Baptist Church, Auburn, Ohio: seal');
-}
+// ---- The favicon ----------------------------------------------------------------------------
+// The tiny mark on an opaque cream plate (phones put their own ground behind a see-through icon),
+// with a little air so a rounded mask does not clip the disc.
+const favicon = markDoc(
+  `<rect width="1000" height="1000" fill="${CREAM}"/>` + place(MARK.tiny, 60, 60, 880),
+);
 
 // ---- Write ----------------------------------------------------------------------------------
-const lockupLight = horizontal(ink.small);
-const lockupDark = horizontal(plate + ink.small, { reversed: true });
+const reversed = { ink: CREAM, sub: SUBDARK, ground: DARK_GROUND };
+const lockupLight = horizontal(MARK.small);
+const lockupDark = horizontal(MARK.small, reversed);
 const files = {
-  'brand/logo/mark-mono.svg': markDoc(mono(ink.full)),
-  'brand/logo/mark-small-mono.svg': markDoc(mono(ink.small)),
-  'brand/logo/mark-reversed.svg': markDoc(plate + ink.full),
-  'brand/logo/mark-small-reversed.svg': markDoc(plate + ink.small),
-  'brand/logo/favicon.svg': squareDoc(plate + white + ink.small),
+  'brand/logo/mark.svg': markDoc(MARK.full),
+  'brand/logo/mark-small.svg': markDoc(MARK.small),
+  'brand/logo/mark-mono.svg': markDoc(MARK.ink),
+  'brand/logo/mark-reversed.svg': markDoc(MARK.cream),
+  'brand/logo/mark-tiny.svg': markDoc(MARK.tiny),
+  'brand/logo/favicon.svg': favicon,
   'brand/logo/lockup-horizontal.svg': lockupLight.svg,
-  'brand/logo/lockup-horizontal-print.svg': horizontal(ink.full).svg,
+  'brand/logo/lockup-horizontal-print.svg': horizontal(MARK.full).svg,
+  'brand/logo/lockup-horizontal-mono.svg': horizontal(MARK.ink).svg,
   'brand/logo/lockup-horizontal-reversed.svg': lockupDark.svg,
-  'brand/logo/lockup-stacked.svg': stacked(ink.full),
-  'brand/logo/seal.svg': seal(ink.full),
-  'brand/logo/seal-small.svg': seal(ink.small),
-  // The roadside-red alternate: the cut cross filled red, behind the ink so the hand-cut edge
-  // stays. Large uses only: red on brick loses the cross below about 48 px, so small uses keep
-  // the plain mark even if the church picks red.
-  'brand/logo/alternates/roadside-red/mark.svg': markDoc(red + ink.full),
-  'brand/logo/alternates/roadside-red/mark-reversed.svg': markDoc(plate + red + ink.full),
-  'brand/logo/alternates/roadside-red/lockup-horizontal-print.svg': horizontal(red + ink.full).svg,
-  'brand/logo/alternates/roadside-red/lockup-stacked.svg': stacked(red + ink.full),
-  'brand/logo/alternates/roadside-red/seal.svg': seal(red + ink.full),
+  'brand/logo/lockup-stacked.svg': stacked(MARK.full),
+  'brand/logo/lockup-stacked-reversed.svg': stacked(MARK.full, reversed),
   // Site copies.
   'src/assets/logo-light.svg': lockupLight.svg,
   'src/assets/logo-dark.svg': lockupDark.svg,
-  'src/assets/brand/fbc-auburn-icon-full-color.svg': squareDoc(white + ink.small),
-  'src/assets/brand/fbc-auburn-icon-white.svg': squareDoc(plate + ink.small),
-  'public/favicon.svg': squareDoc(plate + white + ink.small),
-  'public/studio-banner/mark.svg': squareDoc(white + ink.small),
+  'src/assets/brand/fbc-auburn-icon-full-color.svg': markDoc(MARK.small),
+  'src/assets/brand/fbc-auburn-icon-white.svg': markDoc(MARK.small),
+  'public/favicon.svg': favicon,
+  'public/studio-banner/mark.svg': markDoc(MARK.small),
+  // The Studio's side rail draws its mark at 31 px, so it takes the tiny one.
+  'public/studio-banner/mark-tiny.svg': markDoc(MARK.tiny),
 };
 let changed = 0;
 for (const [rel, body] of Object.entries(files)) {
@@ -221,10 +193,10 @@ for (const [rel, body] of Object.entries(files)) {
   fs.writeFileSync(p, body);
   changed++;
 }
-// The hero raster: the full print is about 900 KB as SVG, so the pages that show it large use a
-// PNG of it (Astro turns it into WebP at build). 720 px wide covers 250 css px at 2.5x.
+// The large slots' raster: the full mark is about 300 KB as SVG, so the pages that show it large
+// use a PNG of it (Astro turns it into WebP at build). 720 px wide covers 250 css px at 2.5x.
 const png = path.join(root, 'src/assets/brand/mark-print.png');
-const pngBuf = await sharp(Buffer.from(MASTER.full), { density: 200 })
+const pngBuf = await sharp(Buffer.from(files['brand/logo/mark.svg']), { density: 200 })
   .resize(720)
   .png({ compressionLevel: 9 })
   .toBuffer();
@@ -233,7 +205,10 @@ if (!fs.existsSync(png) || !fs.readFileSync(png).equals(pngBuf)) {
   changed++;
 }
 console.log(changed ? `[logo] ${changed} file(s) written` : '[logo] already up to date');
+console.log(
+  `[logo] lockup is ${lockupLight.size.map(n2).join(' x ')} (${n2(lockupLight.size[0] / lockupLight.size[1])} to 1)`,
+);
 // The Studio navbar crops the dark lockup to its words (src/sanity/studioEdges.config.ts).
 console.log(
-  `[logo] dark lockup words crop (studioEdges view): ${lockupDark.text.map(n2).join(',')}`,
+  `[logo] dark lockup words crop (studioEdges view): ${lockupDark.text.map(n2).join(',')}; dark lockup is ${lockupDark.size.map(n2).join(' x ')}`,
 );

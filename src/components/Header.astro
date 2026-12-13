@@ -305,7 +305,7 @@ function isGroupActive(items: { href: string }[]) {
         Lighthouse no longer sees a dark-variant in light-mode DOM (or
         vice-versa).
 
-        Dimensions and aspect ratio (100×106) match the source 378:400,
+        Dimensions and aspect ratio (251×60) match the lockup, about 4.19 to 1,
         so the browser reserves the right layout box before the file lands
         — no CLS.
       */}
@@ -325,7 +325,7 @@ function isGroupActive(items: { href: string }[]) {
         ) : (
           <img
             alt={brandName}
-            width={280}
+            width={251}
             height={60}
             class="site-header__logo h-12 w-auto"
             loading="eager"
@@ -362,7 +362,7 @@ function isGroupActive(items: { href: string }[]) {
             <img
               src={logoLightImg.src}
               alt={brandName}
-              width={280}
+              width={251}
               height={60}
               class="site-header__logo h-12 w-auto"
               decoding="async"

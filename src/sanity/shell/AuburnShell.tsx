@@ -199,17 +199,16 @@ export const SHELL_HINTS: Record<string, string> = {
 export const SHELL_HIDDEN = new Set(['schedules', 'messages', 'rsvps', 'requests']);
 
 /**
- * The lockup's two lines, from brand.config.json (never typed here): the name before
- * " of " ("First Baptist Church"), then the place after it and the town and state from
- * the address ("Auburn · Hamilton, Ohio").
+ * The lockup's two lines, from brand.config.json (never typed here), set as the logo sets
+ * them (brand/logo/): the name up to and including " of " in small caps ("First Baptist
+ * Church of"), then the place, large ("Auburn"). `name` is the whole name, for the tooltip.
  */
 const BRAND_LINES = (() => {
-  const [name, place] = brand.name.split(/ of (?=[^ ]+$)/);
-  const parts = (brand.contact?.address ?? '').split(',').map((x) => x.trim());
-  const town = parts.length >= 2 ? parts.slice(-2).join(', ') : '';
+  const [lead, place] = brand.name.split(/ of (?=[^ ]+$)/);
   return {
-    name: place ? name : brand.name,
-    place: [place, town].filter(Boolean).join(' · '),
+    name: brand.name,
+    lead: place ? `${lead} of` : '',
+    place: place || brand.name,
   };
 })();
 
@@ -619,11 +618,11 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
         title={collapsed ? `${BRAND_LINES.name}: Home` : undefined}
       >
         <span className="ash-brand__mark" aria-hidden>
-          <img src="/studio-banner/mark.svg" alt="" draggable={false} />
+          <img src="/studio-banner/mark-tiny.svg" alt="" draggable={false} />
         </span>
         <span className="ash-brand__words">
-          <span className="ash-brand__name">{BRAND_LINES.name}</span>
-          <span className="ash-brand__place">{BRAND_LINES.place}</span>
+          {BRAND_LINES.lead && <span className="ash-brand__lead">{BRAND_LINES.lead}</span>}
+          <span className="ash-brand__name">{BRAND_LINES.place}</span>
         </span>
       </a>
       <div className="ash-rail__scroll">
