@@ -395,6 +395,15 @@ export type PrivatePage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -1406,12 +1415,92 @@ export type SectionPreset = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & FaqSection)
     | ({
         _key: string;
       } & DynamicListSection)
   >;
   note?: string;
+};
+
+export type StonePathSection = {
+  _type: 'stonePathSection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  chooserLabel?: string;
+  stones?: Array<{
+    icon?:
+      | 'map-pin'
+      | 'clock'
+      | 'coffee'
+      | 'bible'
+      | 'praying-hands'
+      | 'blocks'
+      | 'music'
+      | 'giving-hand'
+      | 'crown'
+      | 'cross'
+      | 'dove'
+      | 'cracked-heart'
+      | 'broken-chain'
+      | 'cup-and-loaf'
+      | 'church'
+      | 'clouds-and-light'
+      | 'backpack'
+      | 'chalkboard'
+      | 'plate'
+      | 'handshake'
+      | 'open-door'
+      | 'toolbox'
+      | 'grocery-bag'
+      | 'play-screen';
+    title?: string;
+    body?: string;
+    linkLabel?: string;
+    linkHref?: string;
+    whereLabel?: string;
+    _type: 'pathStone';
+    _key: string;
+  }>;
+  endHeading?: string;
+  hidden?: boolean;
+};
+
+export type WatchCinemaSection = {
+  _type: 'watchCinemaSection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  fallback?: string;
+  hidden?: boolean;
+};
+
+export type GivingLedgerSection = {
+  _type: 'givingLedgerSection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  verse?: string;
+  verseRef?: string;
+  ledgerTitle?: string;
+  rows?: Array<{
+    title?: string;
+    note?: string;
+    _type: 'ledgerRow';
+    _key: string;
+  }>;
+  footnote?: string;
+  hidden?: boolean;
 };
 
 export type SundaySpineSection = {
@@ -3058,6 +3147,15 @@ export type PrivacyPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -3285,6 +3383,15 @@ export type PrivacyPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -3469,6 +3576,15 @@ export type Page = {
     | ({
         _key: string;
       } & SundaySpineSection)
+    | ({
+        _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -3838,6 +3954,15 @@ export type SermonsPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -4045,6 +4170,15 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & SundaySpineSection)
+    | ({
+        _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -4364,6 +4498,15 @@ export type JournalPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -4581,6 +4724,15 @@ export type JournalPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -4763,6 +4915,15 @@ export type ContactPage = {
     | ({
         _key: string;
       } & SundaySpineSection)
+    | ({
+        _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5010,6 +5171,15 @@ export type ContactPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -5232,6 +5402,15 @@ export type FaqPage = {
       } & SundaySpineSection)
     | ({
         _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -5414,6 +5593,15 @@ export type AboutPage = {
     | ({
         _key: string;
       } & SundaySpineSection)
+    | ({
+        _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5705,6 +5893,15 @@ export type HomePage = {
     | ({
         _key: string;
       } & SundaySpineSection)
+    | ({
+        _key: string;
+      } & GivingLedgerSection)
+    | ({
+        _key: string;
+      } & WatchCinemaSection)
+    | ({
+        _key: string;
+      } & StonePathSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -6038,6 +6235,9 @@ export type AllSanitySchemaTypes =
   | SectionPresetReference
   | SyncedSection
   | SectionPreset
+  | StonePathSection
+  | WatchCinemaSection
+  | GivingLedgerSection
   | SundaySpineSection
   | PersonReference
   | ContactPorchSection

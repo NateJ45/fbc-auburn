@@ -6,6 +6,7 @@
 
 import type { ProjectedCtaBlock, ProjectedImage } from './pageBuilder.types';
 import type { RawOccurrence } from './builder-blocks';
+import type { SermonDoc } from './sermons'; // scaffold: porch-pages
 
 export interface ProjectedEventDetailsSection {
   _type: 'eventDetailsSection';
@@ -159,6 +160,51 @@ export interface ProjectedSundaySpineSection {
     image?: ProjectedImage | null;
   }[];
 }
+
+/** Give: where a gift goes, as a ledger in words (group 2, 2026-12-13). */
+export interface ProjectedGivingLedgerSection {
+  _type: 'givingLedgerSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  verse?: string;
+  verseRef?: string;
+  ledgerTitle?: string;
+  rows?: { _key: string; title?: string | null; note?: string | null }[];
+  footnote?: string;
+}
+
+/** Watch: the cinema panel; the newest sermon comes projected like the Watch block's. */
+export interface ProjectedWatchCinemaSection {
+  _type: 'watchCinemaSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  fallback?: string;
+  latestSermon?: SermonDoc | null;
+}
+
+/** Next steps: a path of stones with a Where are you? chooser. */
+export interface ProjectedStonePathSection {
+  _type: 'stonePathSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  chooserLabel?: string;
+  stones?: {
+    _key: string;
+    icon?: string | null;
+    title?: string | null;
+    body?: string | null;
+    linkLabel?: string | null;
+    linkHref?: string | null;
+    whereLabel?: string | null;
+  }[];
+  endHeading?: string;
+}
 // scaffold:end
 
 export type BuilderPageBlock =
@@ -172,7 +218,10 @@ export type BuilderPageBlock =
   // scaffold: porch-pages
   | ProjectedPrayerNoteSection
   | ProjectedContactPorchSection
-  | ProjectedSundaySpineSection;
+  | ProjectedSundaySpineSection
+  | ProjectedGivingLedgerSection
+  | ProjectedWatchCinemaSection
+  | ProjectedStonePathSection;
 // scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -188,6 +237,9 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'prayerNoteSection',
   'contactPorchSection',
   'sundaySpineSection',
+  'givingLedgerSection',
+  'watchCinemaSection',
+  'stonePathSection',
   // scaffold:end
 ]);
 

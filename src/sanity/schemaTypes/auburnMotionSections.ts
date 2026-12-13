@@ -46,7 +46,7 @@ export type StoneIconName = (typeof STONE_ICONS)[number]['value'];
  * An address field: a site path starting with /, a full https:// URL, or a link
  * placeholder such as {giving} (2026-10-24).
  */
-const linkHrefField = (name: string, title: string, description: string) =>
+export const linkHrefField = (name: string, title: string, description: string) =>
   defineField({
     name,
     title,

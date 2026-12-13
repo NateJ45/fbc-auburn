@@ -36,6 +36,11 @@ import { BlockquoteIcon } from '@sanity/icons/Blockquote';
 import { HeartIcon } from '@sanity/icons/Heart';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { PRAYER_LIGHTS_OPTIONS, SPINE_SERVICE_OPTIONS } from '../../lib/porch';
+import { BookIcon } from '@sanity/icons/Book';
+import { PlayIcon } from '@sanity/icons/Play';
+import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
+import { stoneIconField } from './auburnSections';
+import { linkHrefField } from './auburnMotionSections';
 // scaffold:end
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
@@ -921,6 +926,242 @@ export const sundaySpineSection = defineType({
     }),
   },
 });
+
+// ── Letters from the porch, group 2 (2026-12-13): Give, Watch, Next steps ─────
+// Same family as the three above: each opens its page (h1 when first), draws its own ground (no
+// look, SELF_CONTAINED_TYPES), and keeps its logic in src/lib/porch.ts.
+
+// Give: where a gift goes, as a paper ledger. Words only: there are no amounts or percentages
+// anywhere in it, because the church has published no figures and none may be invented.
+const ledgerRow = defineArrayMember({
+  name: 'ledgerRow',
+  title: 'Ledger line',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Where it goes',
+      type: 'string',
+      description: 'A few words, like "Missions beyond Auburn".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'note',
+      title: 'A short line under it (optional)',
+      type: 'string',
+      description: 'Words only, never an amount or a percentage.',
+      validation: (R) => R.max(160),
+    }),
+  ],
+  preview: { select: { title: 'title', subtitle: 'note' } },
+});
+
+export const givingLedgerSection = defineType({
+  name: 'givingLedgerSection',
+  title: 'Give: where a gift goes',
+  type: 'object',
+  icon: BookIcon,
+  description:
+    'The heading, a few words and a verse beside a paper ledger of where a gift goes, written in words (no amounts). The lines ink in one by one.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Give".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 3,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'verse',
+      title: 'Bible verse (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'verseRef',
+      title: 'Where the verse is from',
+      type: 'string',
+      description: 'Like "2 Corinthians 9:7".',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'ledgerTitle',
+      title: 'Title on the ledger',
+      type: 'string',
+      initialValue: 'Where a gift goes',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'rows',
+      title: 'The ledger lines',
+      type: 'array',
+      of: [ledgerRow],
+      validation: (R) => R.min(2).max(7),
+    }),
+    defineField({
+      name: 'footnote',
+      title: 'A line at the foot of the ledger (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', rows: 'rows' },
+    prepare: ({ title, rows }) => ({
+      title: title || 'Give',
+      subtitle: `Where a gift goes, ${Array.isArray(rows) ? rows.length : 0} lines`,
+    }),
+  },
+});
+
+// Watch: a floating dark panel, like a small cinema. The live pill counts down to worship (its time
+// from Church facts) and the newest message plays big inside it (the Watch block's own feeds).
+export const watchCinemaSection = defineType({
+  name: 'watchCinemaSection',
+  title: 'Watch: the cinema panel',
+  type: 'object',
+  icon: PlayIcon,
+  description:
+    'A dark panel with the heading, a live pill that counts down to Sunday worship, the Watch live button and the latest message, big. The times and links come from Church facts.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Watch".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'fallback',
+      title: 'When there is no video yet',
+      type: 'string',
+      description: 'Shown in place of the message, like "Messages will appear here soon."',
+      validation: (R) => R.max(160),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Watch', subtitle: 'The cinema panel' }),
+  },
+});
+
+// Next steps: a path of stepping stones, one per step, with a "Where are you?" chooser above it.
+// A stone with a "where" line gets a chip; tapping the chip lights that stone.
+const pathStone = defineArrayMember({
+  name: 'pathStone',
+  title: 'Stone',
+  type: 'object',
+  fields: [
+    stoneIconField('Stone icon'),
+    defineField({
+      name: 'title',
+      title: 'The step',
+      type: 'string',
+      description: 'Like "Be baptized".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'body',
+      title: 'A few sentences',
+      type: 'text',
+      rows: 4,
+      validation: (R) => R.max(600),
+    }),
+    defineField({ name: 'linkLabel', title: 'Link text (optional)', type: 'string' }),
+    linkHrefField(
+      'linkHref',
+      'Link address (optional)',
+      'A page on this site, such as /contact/?topic=question, or a full https:// address.',
+    ),
+    defineField({
+      name: 'whereLabel',
+      title: 'Where someone is, for the chooser (optional)',
+      type: 'string',
+      description:
+        'Like "I have trusted Jesus". It becomes a button above the path that lights this stone. Left empty, this stone has no button.',
+      validation: (R) => R.max(60),
+    }),
+  ],
+  preview: {
+    select: { title: 'title', where: 'whereLabel' },
+    prepare: ({ title, where }) => ({
+      title: title || 'A stone',
+      subtitle: where ? `Chooser: ${where}` : 'No chooser button',
+    }),
+  },
+});
+
+export const stonePathSection = defineType({
+  name: 'stonePathSection',
+  title: 'Next steps: a path of stones',
+  type: 'object',
+  icon: ArrowRightIcon,
+  description:
+    'One stepping stone per step, down a path. Above it a "Where are you?" chooser: tapping an answer lights the stone that fits.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Next steps".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'chooserLabel',
+      title: 'The chooser’s question',
+      type: 'string',
+      initialValue: 'Where are you?',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'stones',
+      title: 'The stones',
+      type: 'array',
+      of: [pathStone],
+      validation: (R) => R.min(2).max(7),
+    }),
+    defineField({
+      name: 'endHeading',
+      title: 'A line at the end of the path (optional)',
+      type: 'string',
+      description: 'Like "You belong here."',
+      validation: (R) => R.max(60),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', stones: 'stones' },
+    prepare: ({ title, stones }) => ({
+      title: title || 'Next steps',
+      subtitle: `A path of ${Array.isArray(stones) ? stones.length : 0} stones`,
+    }),
+  },
+});
 // scaffold:end
 
 export const builderSectionSchemas = [
@@ -935,6 +1176,9 @@ export const builderSectionSchemas = [
   prayerNoteSection,
   contactPorchSection,
   sundaySpineSection,
+  givingLedgerSection,
+  watchCinemaSection,
+  stonePathSection,
   // scaffold:end
 ];
 
@@ -950,7 +1194,14 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
   {
     name: 'porch',
     title: 'Page openers',
-    of: ['prayerNoteSection', 'contactPorchSection', 'sundaySpineSection'],
+    of: [
+      'prayerNoteSection',
+      'contactPorchSection',
+      'sundaySpineSection',
+      'givingLedgerSection',
+      'watchCinemaSection',
+      'stonePathSection',
+    ],
   },
   // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },

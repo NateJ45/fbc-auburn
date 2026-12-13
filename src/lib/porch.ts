@@ -229,3 +229,115 @@ export function porchDoors(facts: DoorFacts, writeHref: string | null): PorchDoo
   }
   return doors;
 }
+
+// ── Giving ledger ───────────────────────────────────────────────────────────
+// Give in "Letters from the porch" (2026-12-13, group 2): where a gift goes, as ruled ledger lines.
+// Words only, never amounts: the church has published no figures, and none are invented here.
+
+export interface LedgerRowIn {
+  _key?: string | null;
+  title?: string | null;
+  note?: string | null;
+}
+
+export interface LedgerRow {
+  key: string;
+  title: string;
+  note: string;
+}
+
+/** The ledger's rows to draw. Rows without a title are skipped. */
+export function ledgerRows(rows: LedgerRowIn[] | null | undefined): LedgerRow[] {
+  return (rows ?? [])
+    .filter((r) => plain(r?.title))
+    .map((r, n) => ({ key: r._key || `row${n}`, title: plain(r.title), note: plain(r.note) }));
+}
+
+// ── Watch cinema ────────────────────────────────────────────────────────────
+// Watch (group 2): the live pill counts down to worship. `weekMinutes` is minutes since Sunday
+// 00:00 on the church's clock (live-service.ts weekMinutesIn); `start` is worship's start on
+// Sunday (worshipStart), so in week minutes it is the same number.
+
+/** Minutes in a week. */
+export const WEEK_MINUTES = 7 * 1440;
+
+/**
+ * Whole minutes from `weekMinutes` until the next worship start, wrapping the week (Sunday 11:30
+ * counts to next Sunday's 11:00). 0 at the very minute it starts. null with no Sunday gathering.
+ */
+export function minutesUntilWorship(weekMinutes: number, start: number | null): number | null {
+  if (start === null || !Number.isFinite(weekMinutes)) return null;
+  return (((start - Math.floor(weekMinutes)) % WEEK_MINUTES) + WEEK_MINUTES) % WEEK_MINUTES;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/**
+ * The live pill's words: "Live in 2 days, 4 hours", "Live in 3 hours, 20 minutes", "Live in 12
+ * minutes", or "Live now" (while live, or at 0). The two largest units only, and a zero second
+ * unit is left off ("Live in 1 day").
+ */
+export function liveCountdownLabel(minutes: number | null, live = false): string {
+  if (live || minutes === 0) return 'Live now';
+  if (minutes === null || minutes < 0) return 'Watch live';
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  if (days > 0) return `Live in ${plural(days, 'day')}${hours ? `, ${plural(hours, 'hour')}` : ''}`;
+  if (hours > 0)
+    return `Live in ${plural(hours, 'hour')}${mins ? `, ${plural(mins, 'minute')}` : ''}`;
+  return `Live in ${plural(mins, 'minute')}`;
+}
+
+// ── Stone path ──────────────────────────────────────────────────────────────
+// Next steps (group 2): one stone per step, and a "Where are you?" chip for each stone that has a
+// `whereLabel` ("I am still asking questions" lights Know Jesus).
+
+export interface PathStoneIn {
+  _key?: string | null;
+  icon?: string | null;
+  title?: string | null;
+  body?: string | null;
+  linkLabel?: string | null;
+  linkHref?: string | null;
+  whereLabel?: string | null;
+}
+
+export interface PathStone<T extends PathStoneIn = PathStoneIn> {
+  key: string;
+  stone: T;
+  /** The chip's words, or '' when this stone has no chip. */
+  where: string;
+  /** The link, only when it has both words and an address. */
+  link: { label: string; href: string } | null;
+}
+
+/** The stones to draw, and which get a chip. Stones without a title are skipped. */
+export function pathStones<T extends PathStoneIn>(stones: T[] | null | undefined): PathStone<T>[] {
+  return (stones ?? [])
+    .filter((s) => plain(s?.title))
+    .map((stone, n) => {
+      const label = plain(stone.linkLabel);
+      const href = plain(stone.linkHref);
+      return {
+        key: stone._key || `stone${n}`,
+        stone,
+        where: plain(stone.whereLabel),
+        link: label && href ? { label, href } : null,
+      };
+    });
+}
+
+/**
+ * The countdown tiles (days, hours, minutes), each as two digits: 3,005 minutes is
+ * { days: '02', hours: '02', minutes: '05' }. Days stop at 99 (a week is the most there can be).
+ */
+export function countdownParts(minutes: number): { days: string; hours: string; minutes: string } {
+  const m = Math.max(0, Math.floor(minutes));
+  const two = (n: number) => String(Math.min(n, 99)).padStart(2, '0');
+  return {
+    days: two(Math.floor(m / 1440)),
+    hours: two(Math.floor((m % 1440) / 60)),
+    minutes: two(m % 60),
+  };
+}

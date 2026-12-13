@@ -12,7 +12,10 @@
 
 .porch-prayer,
 .porch-contact,
-.porch-spine {
+.porch-spine,
+.porch-ledger,
+.porch-cinema,
+.porch-path {
   --porch-brown: #33170e;
   --porch-brown-mid: #6b3a26;
   --porch-sand: #e3bfa6;
@@ -1004,6 +1007,817 @@
   .ps-stop::before,
   .ps-dial,
   .ps-hand {
+    transition: none;
+  }
+}
+
+/* ══ Group 2 (2026-12-13): Give, Watch, Next steps ══════════════════════════════════════════════
+   Contrast pairs added here: brick #8E3519 on ground 7.4:1; on the brown panel cream #FBF6EF 15:1
+   (the cream button's brown words on it the same); the live dot is decoration. */
+
+/* ══ Giving ledger ═════════════════════════════════════════════════════════════════════════════ */
+.porch-ledger {
+  padding-block: clamp(24px, 5vw, 72px) var(--spacing-section-md, 72px);
+}
+.pl-in {
+  /* The stacking context for the card's second sheet (.pl-card::before, z-index -1): here, not on
+     the card, so the sheet sits behind the card's paper. A transform on the card would undo it. */
+  isolation: isolate;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 64rem) {
+  .pl-in {
+    grid-template-columns: 5fr 6fr;
+    gap: clamp(48px, 6vw, 96px);
+    align-items: center;
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.pl-title {
+  margin: 0 0 14px;
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.pl-lede {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+.pl-verse {
+  margin: 28px 0 0;
+  max-width: 40ch;
+  padding-left: 18px;
+  border-left: 3px solid var(--porch-brick);
+}
+.pl-verse p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+  line-height: 1.42;
+  color: var(--porch-brown-mid);
+}
+.pl-verse cite {
+  display: block;
+  margin-top: 10px;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--porch-brick);
+}
+
+/* The ledger: a paper sheet with a second sheet peeking out under it (cards are flat, so the
+   stack is drawn, not shadowed), a margin rule down its left, a title over a double rule. */
+.pl-card {
+  position: relative;
+  padding: 26px 18px 22px 34px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+}
+.pl-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 8px -6px -8px 6px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+  rotate: 1.2deg;
+}
+.pl-card::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e8b9a6;
+}
+@media (min-width: 48rem) {
+  .pl-card {
+    padding: clamp(28px, 4vw, 44px) clamp(24px, 4vw, 44px) clamp(24px, 3vw, 36px)
+      clamp(44px, 5vw, 60px);
+  }
+  .pl-card::after {
+    left: clamp(24px, 3vw, 32px);
+  }
+}
+.pl-card__title {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 3px double var(--porch-brown-mid);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+  line-height: 1.15;
+}
+.pl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-row {
+  display: grid;
+  gap: 2px;
+  padding: 14px 0 13px;
+  border-bottom: 1px solid var(--porch-line);
+}
+.pl-row__line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.pl-row__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+.pl-row__dots {
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 2px dotted #c9ae9b;
+  translate: 0 -4px;
+  transform-origin: left;
+}
+.pl-row__tick {
+  flex: none;
+  width: 20px;
+  height: 16px;
+  align-self: center;
+  fill: none;
+  stroke: var(--porch-brick);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+}
+.pl-row__note {
+  max-width: 46ch;
+  color: var(--porch-muted);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.pl-foot {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 3px double var(--porch-line);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--porch-brown-mid);
+}
+/* Ink-in: with script and the card still below the fold, each line waits unwritten, then writes in
+   after the one before: the words fade up, the leader runs out, the tick is drawn. */
+.porch-ledger.is-live .pl-row > *,
+.porch-ledger.is-live .pl-row__dots,
+.porch-ledger.is-live .pl-row__tick {
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s ease,
+    scale 0.5s ease,
+    stroke-dashoffset 0.35s ease;
+  transition-delay: calc(var(--i, 0) * 0.22s + 0.1s);
+}
+.porch-ledger.is-live .pl-row__dots,
+.porch-ledger.is-live .pl-row__tick {
+  transition-delay: calc(var(--i, 0) * 0.22s + 0.3s);
+}
+.porch-ledger.is-live:not(.is-inked) .pl-row__title,
+.porch-ledger.is-live:not(.is-inked) .pl-row__note {
+  opacity: 0;
+  translate: -6px 0;
+}
+.porch-ledger.is-live:not(.is-inked) .pl-row__dots {
+  scale: 0 1;
+}
+.porch-ledger.is-live:not(.is-inked) .pl-row__tick {
+  stroke-dashoffset: 24;
+}
+@media (prefers-reduced-motion: reduce) {
+  .porch-ledger .pl-row > *,
+  .porch-ledger .pl-row__dots,
+  .porch-ledger .pl-row__tick {
+    transition: none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ══ Watch cinema ══════════════════════════════════════════════════════════════════════════════ */
+.porch-cinema {
+  padding-block: clamp(16px, 3vw, 32px) var(--spacing-section-md, 72px);
+}
+/* The panel floats inside the content column on the page's one ground (the flow rule). */
+.pw-panel {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: 32px 18px 22px;
+  border-radius: var(--flow-panel-radius);
+  background: var(--porch-brown);
+  color: #fff;
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 48rem) {
+  .pw-panel {
+    width: calc(100% - 2 * var(--spacing-m, 20px));
+    padding: clamp(40px, 5vw, 64px) clamp(28px, 4vw, 56px) clamp(28px, 4vw, 48px);
+    gap: 36px;
+  }
+}
+@media (min-width: 64rem) {
+  .pw-panel {
+    width: calc(100% - 2 * var(--spacing-l, 32px));
+  }
+}
+.pw-head {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 64rem) {
+  .pw-head {
+    grid-template-columns: 7fr 5fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: end;
+  }
+}
+.pw-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  color: #fff;
+  text-wrap: balance;
+}
+.pw-lede {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--porch-sand);
+}
+.pw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 22px;
+}
+.pw-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgb(227 191 166 / 0.35);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.pw-live i {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: #d9a58a;
+}
+.pw-live.is-live {
+  border-color: #e9896f;
+}
+.pw-live.is-live i {
+  background: #ff6a4d;
+  box-shadow: 0 0 0 4px rgb(255 106 77 / 0.25);
+  animation: pw-beat 1.6s ease-in-out infinite;
+}
+@keyframes pw-beat {
+  50% {
+    box-shadow: 0 0 0 7px rgb(255 106 77 / 0.08);
+  }
+}
+.pw-go--cream {
+  background: #fbf6ef;
+  color: var(--porch-brown);
+}
+.pw-go--cream:hover {
+  background: #fff;
+}
+.pw-go:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: 3px;
+}
+.pw-fb {
+  margin: 16px 0 0;
+  color: var(--porch-sand);
+  font-size: 0.95rem;
+}
+.pw-fb a {
+  color: #fff;
+  text-underline-offset: 3px;
+}
+.pw-fb a:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* The screen: the replay or the sermon art, big, its caption in the panel's own colours. */
+.pw-screen {
+  --foreground: #fff;
+  --heading-solid: var(--porch-sand);
+  --ring: var(--porch-sand);
+}
+.pw-sermon {
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.pw-sermon__label {
+  margin-top: 14px;
+  font-weight: 600;
+  color: var(--porch-sand);
+}
+.pw-sermon__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+  line-height: 1.25;
+  color: #fff;
+}
+.pw-sermon:hover .pw-sermon__title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pw-sermon:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: 4px;
+  border-radius: var(--radius-card);
+}
+.pw-fallback {
+  margin: 0;
+  padding: var(--pad-panel);
+  border: 2px dashed rgb(227 191 166 / 0.4);
+  border-radius: var(--radius-card);
+  color: var(--porch-sand);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw-live.is-live i {
+    animation: none;
+  }
+}
+
+/* Mobbin (Webflow's livestream cards): the message's label as a small tag over its title. */
+.pw-sermon__label {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: var(--radius-tag);
+  background: rgb(227 191 166 / 0.16);
+  font-size: 0.875rem;
+}
+/* Details (The Art of Documentary): the countdown as dark tiles, two digits a unit, the button
+   below. Shown by script only; without it the "Next live" pill stands in. */
+.pw-count {
+  margin-top: 22px;
+}
+.pw-count .pw-live[hidden],
+.pw-tiles[hidden] {
+  display: none;
+}
+.pw-tiles__q {
+  margin: 0 0 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #d9a58a;
+}
+.pw-tiles__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+@media (min-width: 48rem) {
+  .pw-tiles__row {
+    gap: 20px;
+  }
+}
+.pw-unit {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.pw-unit__digits {
+  display: flex;
+  gap: 3px;
+}
+.pw-unit__digits b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 54px;
+  border-radius: var(--radius-card);
+  background: #1f0d07;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fbf6ef;
+}
+/* The fold across each tile, as on a flip clock. */
+.pw-unit__digits b::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgb(51 23 14 / 0.9);
+}
+@media (min-width: 48rem) {
+  .pw-unit__digits b {
+    width: 48px;
+    height: 62px;
+    font-size: 2.3rem;
+  }
+}
+.pw-unit small {
+  font-size: 0.8125rem;
+  color: var(--porch-sand);
+}
+/* Details (Native): the ledger read line by line. The line in hand is full ink under a thin brick
+   rule; the others sit back in a muted brown that still reads (5:1 on the paper). */
+.pl-row {
+  position: relative;
+}
+.pl-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--porch-brick);
+  transform-origin: left;
+  scale: 0 1;
+  opacity: 0;
+  transition:
+    scale 0.6s ease,
+    opacity 0.3s;
+}
+.porch-ledger.is-reading .pl-row .pl-row__title,
+.porch-ledger.is-reading .pl-row .pl-row__note {
+  color: #80695c;
+  transition: color 0.6s ease;
+}
+.porch-ledger.is-reading .pl-row .pl-row__dots,
+.porch-ledger.is-reading .pl-row .pl-row__tick {
+  opacity: 0.4;
+  transition: opacity 0.6s ease;
+}
+.porch-ledger.is-reading .pl-row.is-now::before {
+  scale: 1 1;
+  opacity: 1;
+}
+.porch-ledger.is-reading .pl-row.is-now .pl-row__title {
+  color: var(--porch-ink);
+}
+.porch-ledger.is-reading .pl-row.is-now .pl-row__note {
+  color: #5a3a2c;
+}
+.porch-ledger.is-reading .pl-row.is-now .pl-row__dots,
+.porch-ledger.is-reading .pl-row.is-now .pl-row__tick {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-row::before,
+  .porch-ledger.is-reading .pl-row * {
+    transition: none;
+  }
+}
+
+/* ══ Stone path ════════════════════════════════════════════════════════════════════════════════ */
+.porch-path {
+  padding-block: clamp(24px, 5vw, 72px) var(--spacing-section-md, 72px);
+}
+.pt-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+}
+@media (min-width: 64rem) {
+  .pt-in {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.pt-title {
+  margin: 0 0 14px;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.pt-lede {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+
+/* "Where are you?": the question, then one chip per stone that has an answer. */
+.pt-choose {
+  margin-top: 32px;
+}
+.pt-choose[hidden] {
+  display: none;
+}
+.pt-choose__q {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+.pt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pt-chip {
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 1.5px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--porch-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.pt-chip:hover {
+  border-color: var(--porch-brick);
+}
+.pt-chip[aria-pressed='true'] {
+  border-color: var(--porch-brown);
+  background: var(--porch-brown);
+  color: #fff;
+}
+.pt-chip:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 3px;
+}
+
+/* The path. Phone: the stone on the left, its number, title and words beside it, a trail of small
+   stones running down from each stone to the next. */
+.pt-path {
+  position: relative;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 36px;
+}
+.pt-stone {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-areas:
+    'mark lead'
+    'mark more';
+  column-gap: 18px;
+  align-items: start;
+}
+.pt-stone:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  top: 92px;
+  bottom: -32px;
+  width: 8px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(#e0b65f 0 10px, transparent 10px 18px);
+  opacity: 0.7;
+}
+.pt-mark {
+  grid-area: mark;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 76px;
+  transition: translate 0.4s ease;
+}
+.pt-icon {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: 72px;
+  transition:
+    scale 0.35s,
+    filter 0.35s,
+    opacity 0.35s;
+}
+.pt-step {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 76px;
+  height: auto;
+  translate: -50% 0;
+}
+.pt-lead {
+  grid-area: lead;
+  padding-top: 4px;
+}
+.pt-more {
+  grid-area: more;
+}
+.pt-n {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-tag);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--porch-muted);
+}
+.pt-here {
+  display: inline-block;
+  margin: 0 8px 8px 0;
+  padding: 2px 10px;
+  border-radius: var(--radius-tag);
+  background: var(--porch-brick);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.pt-here[hidden] {
+  display: none;
+}
+.pt-stone__title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+.pt-body {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--porch-muted);
+  line-height: 1.55;
+}
+.pt-stone__title,
+.pt-body {
+  transition: color 0.35s;
+}
+.pt-go {
+  display: inline-block;
+  margin-top: 12px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid currentColor;
+  color: var(--porch-brick);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pt-go:hover {
+  color: var(--porch-ink);
+}
+.pt-go:focus-visible {
+  outline: 3px solid var(--ring, #8e3519);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+/* A chip pressed (Details: Ruul): the step in hand stays sharp, its stone a little larger; the rest
+   sit back, their words in the muted brown that still reads, their stones paled. */
+.porch-path.is-choosing .pt-stone:not(.is-lit) .pt-stone__title,
+.porch-path.is-choosing .pt-stone:not(.is-lit) .pt-body {
+  color: #80695c;
+}
+.porch-path.is-choosing .pt-stone:not(.is-lit) .pt-icon {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+.porch-path.is-choosing .pt-stone:not(.is-lit) .pt-step {
+  opacity: 0.45;
+}
+.pt-stone.is-lit .pt-icon {
+  scale: 1.12;
+}
+.pt-stone.is-lit .pt-n {
+  border-color: var(--porch-brick);
+  color: var(--porch-brick);
+}
+.pt-end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 44px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+  line-height: 1.15;
+}
+.pt-end img {
+  flex: none;
+  width: 72px;
+  height: auto;
+}
+
+/* From 64rem: numbered two-column rows over hairlines (Details: Ruul). The stone track on the left
+   winds: every other stone steps 44px across, and the trail between them bends with it. */
+@media (min-width: 64rem) {
+  .pt-choose {
+    margin-top: 36px;
+  }
+  .pt-path {
+    margin-top: 48px;
+    gap: 0;
+  }
+  .pt-stone {
+    grid-template-columns: 180px minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: 'mark lead more';
+    column-gap: clamp(24px, 4vw, 56px);
+    padding-block: 36px;
+    border-top: 1px solid var(--porch-line);
+  }
+  .pt-stone:last-child {
+    border-bottom: 1px solid var(--porch-line);
+  }
+  .pt-mark {
+    width: 120px;
+  }
+  .pt-stone:nth-child(even) .pt-mark {
+    translate: 52px 0;
+  }
+  .pt-icon {
+    width: 92px;
+    height: 92px;
+  }
+  .pt-step {
+    top: 70px;
+    width: 120px;
+  }
+  /* The trail: from under this stone down to the next, leaning the way the next one steps. */
+  .pt-stone:not(:last-child)::before {
+    left: 56px;
+    top: 128px;
+    bottom: -40px;
+    width: 8px;
+    transform-origin: top;
+    rotate: -9deg;
+  }
+  .pt-stone:nth-child(even):not(:last-child)::before {
+    left: 108px;
+    rotate: 9deg;
+  }
+  .pt-lead {
+    padding-top: 10px;
+  }
+  .pt-stone__title {
+    font-size: clamp(1.6rem, 1.2rem + 0.8vw, 2rem);
+  }
+  .pt-more {
+    padding-top: 12px;
+  }
+  .pt-body {
+    font-size: 1.0625rem;
+  }
+  .pt-end {
+    margin-top: 48px;
+    padding-left: calc(180px + clamp(24px, 4vw, 56px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-mark,
+  .pt-icon,
+  .pt-chip,
+  .pt-stone__title,
+  .pt-body {
     transition: none;
   }
 }
