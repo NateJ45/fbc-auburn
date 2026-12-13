@@ -41,10 +41,10 @@ export interface StudioEdgesConfig extends StudioWordingInput {
 }
 
 export const studioEdges: StudioEdgesConfig = {
-  // The white lockup (src/assets/logo-dark.svg), cropped to its words "First
-  // Baptist Church / AUBURN, OHIO": the brick mark is the square icon beside it.
+  // The cream lockup (src/assets/logo-dark.svg), cropped to its words "FIRST
+  // BAPTIST CHURCH OF / Auburn": the brick mark is the square icon beside it.
   // npm run logo prints this crop when the lockup changes.
-  wordmark: { logo: 'dark', view: '132.42,10,474,104' },
+  wordmark: { logo: 'dark', view: '327.71,49.32,757.56,220.13' },
   // Under "First Baptist Church of Auburn" on the sign-in card.
   loginSubtitle: 'Sign in to update the church website',
   words: {

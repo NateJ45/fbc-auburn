@@ -22,7 +22,7 @@
         "Search or jump to: finds anything by name.": "[data-tour=\"shell-search\"]",
         "The bell: what needs you, in one list.": "[data-tour=\"shell-bell\"]",
         "New: starts a sermon, event, notice, page or news post.": "[data-tour=\"shell-new\"]",
-        "Rota: who is serving each Sunday.": "[data-tour=\"tool-rota\"]"
+        "Rota: who is serving at each service.": "[data-tour=\"tool-rota\"]"
       }
     },
     {

@@ -80,6 +80,17 @@ export function normalizeEmail(raw: unknown): string | null {
   return e;
 }
 
+/**
+ * Contacts are one row per email, and the column is required, so a volunteer added to the
+ * rota without an email (2026-12-13) gets a placeholder on the reserved .invalid domain
+ * (RFC 2606: it can never receive mail). Everything that shows or sends to an address
+ * checks this first and treats it as "no email".
+ */
+export const PLACEHOLDER_EMAIL_DOMAIN = 'no-email.invalid';
+export const isPlaceholderEmail = (email: string | null | undefined): boolean =>
+  typeof email === 'string' && email.toLowerCase().endsWith('.invalid');
+export const placeholderEmail = (nonce: string) => `volunteer-${nonce}@${PLACEHOLDER_EMAIL_DOMAIN}`;
+
 /** One line, trimmed, clipped. Empty becomes ''. */
 export function cleanText(raw: unknown, max: number): string {
   if (typeof raw !== 'string') return '';
@@ -416,13 +427,15 @@ export interface TimelineInput {
     confirmed_at: string | null;
     unsubscribed_at: string | null;
   } | null;
-  /** Sundays on the serving rota (0008), when the rota is set up. */
+  /** Dates on the serving rota (0008, services 0009), when the rota is set up. */
   rota?: {
     id: number;
     service_date: string;
     status: string;
     updated_at: string;
     role_name: string;
+    /** The service (0009), e.g. "Sunday worship". */
+    service_name?: string | null;
   }[];
 }
 
@@ -523,9 +536,9 @@ export function buildTimeline(input: TimelineInput): TimelineEntry[] {
     out.push({
       key: `rota-${r.id}`,
       kind: 'rota',
-      // The Sunday itself, so upcoming Sundays sit at the top of the timeline.
+      // The service date itself, so upcoming ones sit at the top of the timeline.
       at: `${r.service_date}T12:00:00.000Z`,
-      title: `Rota: ${preview(r.role_name, 40)}, ${sundayWords(r.service_date)}`,
+      title: `Rota: ${preview(r.role_name, 40)}, ${r.service_name ? `${preview(r.service_name, 60)}, ` : ''}${sundayWords(r.service_date)}`,
       detail: status,
       inboxKey: r.status === 'declined' ? `rota-${r.id}` : null,
       rotaDate: r.service_date,

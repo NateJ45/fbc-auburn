@@ -7,7 +7,8 @@
 // (src/lib/studio-rota.ts sendReminders). No sign-in: the signed, expiring link is
 // the proof (src/lib/church-rota.ts readRotaToken), and it only ever answers for
 // the one slot it names, and only while that slot is still the reader's (the
-// nonce changes when the slot is given to someone else).
+// nonce changes when the slot is given to someone else). A link for a spot that has
+// since gone to someone else says so kindly (410) instead of a bare "expired".
 //
 // GET shows the role, the date and two buttons, and changes nothing, so a mail
 // scanner that opens the link cannot answer for anyone. The buttons POST the same
@@ -24,7 +25,8 @@ import {
   isRespondAction,
   planRespond,
   readRotaToken,
-  sundayLabel,
+  dateLabel,
+  serviceAt,
   type RespondAction,
   type RotaSlotRow,
 } from './church-rota.ts';
@@ -89,10 +91,12 @@ interface SlotView extends Pick<
 > {
   role_name: string;
   person_name: string | null;
+  service_name: string;
+  service_time: string;
 }
 
 const details = (s: SlotView) =>
-  `<dl><dt>Your role</dt><dd>${esc(s.role_name)}</dd><dt>When</dt><dd>${esc(sundayLabel(s.service_date))}</dd></dl>`;
+  `<dl><dt>Your role</dt><dd>${esc(s.role_name)}</dd><dt>When</dt><dd>${esc(dateLabel(s.service_date))}<br>${esc(serviceAt(s.service_name, s.service_time))}</dd></dl>`;
 
 function buttons(token: string, preferred: RespondAction | null): string {
   const yes = `<form method="post"><input type="hidden" name="t" value="${esc(token)}"><input type="hidden" name="a" value="accept"><button class="${preferred === 'decline' ? 'no' : 'yes'}" type="submit">Yes, I'll be there</button></form>`;
@@ -101,7 +105,15 @@ function buttons(token: string, preferred: RespondAction | null): string {
 }
 
 const GONE =
-  '<p>This link no longer works. It may be past that Sunday, or the rota has changed since it was sent.</p><p class="quiet">If you are not sure whether you are serving, reply to the reminder email and the church will let you know.</p>';
+  '<p>This link no longer works. It may be past the date, or the rota has changed since it was sent.</p><p class="quiet">If you are not sure whether you are serving, reply to the reminder email and the church will let you know.</p>';
+
+const MOVED =
+  '<p>The rota has changed since this email went out, and this spot is no longer down to you. Thank you for being willing. There is nothing more you need to do.</p><p class="quiet">If you think that is a mistake, reply to the reminder email and the church will sort it out.</p>';
+
+const answer = (name: string, outcome: { kind: string }) =>
+  outcome.kind === 'moved'
+    ? page(name, 'This spot has been covered', MOVED, 410)
+    : page(name, 'This link has expired', GONE, 410);
 
 /** GET: the slot and two buttons. POST: the answer. */
 export async function handleRotaRespond(request: Request, deps: RespondDeps): Promise<Response> {
@@ -132,8 +144,10 @@ export async function handleRotaRespond(request: Request, deps: RespondDeps): Pr
       return page(name, 'Not switched on', '<p>The website cannot take rota answers yet.</p>', 503);
     const slot = await deps.db
       .prepare(
-        `SELECT s.id, s.service_date, s.contact_id, s.status, s.token_nonce, r.name AS role_name, c.name AS person_name
+        `SELECT s.id, s.service_date, s.contact_id, s.status, s.token_nonce, r.name AS role_name, c.name AS person_name,
+                v.name AS service_name, v.time AS service_time
          FROM rota_slots s JOIN rota_roles r ON r.id = s.role_id
+         JOIN rota_services v ON v.id = s.service_id
          LEFT JOIN contacts c ON c.id = s.contact_id WHERE s.id = ?`,
       )
       .bind(link.slotId)
@@ -142,8 +156,8 @@ export async function handleRotaRespond(request: Request, deps: RespondDeps): Pr
 
     if (request.method === 'GET') {
       // Shown, never changed: the same check as a POST would make, minus the write.
-      const check = planRespond(slot, link.nonce, 'accept');
-      if (check.kind === 'gone' || !slot) return page(name, 'This link has expired', GONE, 410);
+      const check = planRespond(slot, link, 'accept');
+      if (check.kind === 'gone' || check.kind === 'moved' || !slot) return answer(name, check);
       const now =
         slot.status === 'accepted'
           ? '<p class="quiet">You have already said yes. You can still change your answer.</p>'
@@ -153,7 +167,7 @@ export async function handleRotaRespond(request: Request, deps: RespondDeps): Pr
       return page(
         name,
         first ? `Thanks, ${first}` : 'Thanks for serving',
-        `<p>Can you still make it this Sunday?</p>${details(slot)}${now}${buttons(String(token), isRespondAction(action) ? action : null)}`,
+        `<p>Can you still make it?</p>${details(slot)}${now}${buttons(String(token), isRespondAction(action) ? action : null)}`,
       );
     }
 
@@ -164,8 +178,8 @@ export async function handleRotaRespond(request: Request, deps: RespondDeps): Pr
         '<p>Open the link from the email and press one of the two buttons.</p>',
         400,
       );
-    const outcome = planRespond(slot, link.nonce, action);
-    if (outcome.kind === 'gone' || !slot) return page(name, 'This link has expired', GONE, 410);
+    const outcome = planRespond(slot, link, action);
+    if (outcome.kind === 'gone' || outcome.kind === 'moved' || !slot) return answer(name, outcome);
     if (outcome.kind === 'changed') {
       const at = new Date(nowMs).toISOString();
       const r = await deps.db
@@ -174,20 +188,20 @@ export async function handleRotaRespond(request: Request, deps: RespondDeps): Pr
         )
         .bind(outcome.status, at, slot.id, link.nonce)
         .run();
-      if ((r.meta?.changes ?? 0) !== 1) return page(name, 'This link has expired', GONE, 410);
+      if ((r.meta?.changes ?? 0) !== 1) return answer(name, { kind: 'moved' });
       await clearInboxState(deps.db, slot.id);
     }
     const again = buttons(String(token), outcome.status === 'accepted' ? 'decline' : 'accept');
     return outcome.status === 'accepted'
       ? page(
           name,
-          'See you Sunday',
+          'See you there',
           `<p>Thank you${first ? `, ${esc(first)}` : ''}. You are down as serving.</p>${details(slot)}<p class="quiet">Plans change? You can still say you can't make it.</p>${again}`,
         )
       : page(
           name,
           'Thanks for letting us know',
-          `<p>We will find someone else for this Sunday. Thank you for telling us.</p>${details(slot)}<p class="quiet">Pressed it by mistake? You can still say yes.</p>${again}`,
+          `<p>We will find someone else. Thank you for telling us.</p>${details(slot)}<p class="quiet">Pressed it by mistake? You can still say yes.</p>${again}`,
         );
   } catch {
     return page(

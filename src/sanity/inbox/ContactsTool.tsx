@@ -27,6 +27,7 @@ import { TrashIcon } from '@sanity/icons/Trash';
 import {
   displayName,
   filterContacts,
+  isPlaceholderEmail,
   removalWords,
   STAGE_HINTS,
   STAGE_LABELS,
@@ -239,16 +240,19 @@ function ContactCard({
           {displayName(c)}
         </h2>
         <div className="aib-dhead__line">
-          <span>{c.email}</span>
+          {/* A rota volunteer added with no email has a placeholder address: say so. */}
+          <span>{isPlaceholderEmail(c.email) ? 'No email' : c.email}</span>
           {c.phone && <span>{c.phone}</span>}
         </div>
       </header>
 
-      <div className="aib-actions">
-        <a className="aib-btn aib-btn--solid" href={`mailto:${encodeURIComponent(c.email)}`}>
-          <EnvelopeIcon aria-hidden /> Email {c.name ? c.name.split(' ')[0] : 'them'}
-        </a>
-      </div>
+      {isPlaceholderEmail(c.email) ? null : (
+        <div className="aib-actions">
+          <a className="aib-btn aib-btn--solid" href={`mailto:${encodeURIComponent(c.email)}`}>
+            <EnvelopeIcon aria-hidden /> Email {c.name ? c.name.split(' ')[0] : 'them'}
+          </a>
+        </div>
+      )}
       {error && (
         <p className="aib-error" role="alert">
           {error}
@@ -624,7 +628,9 @@ export function ContactsTool() {
                     >
                       <span className="aib-row__from">{displayName(c)}</span>
                       <span className="aib-row__when">{whenWords(c.lastSeenAt)}</span>
-                      <span className="aib-row__title">{c.email}</span>
+                      <span className="aib-row__title">
+                        {isPlaceholderEmail(c.email) ? 'No email' : c.email}
+                      </span>
                       <span className="aib-row__meta">
                         <span className="aib-tag">{STAGE_LABELS[c.stage]}</span>
                         {c.tags.slice(0, 3).map((t) => (

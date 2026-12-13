@@ -16,9 +16,9 @@ sequence).
 
 ## Queued work
 
-### 1zu4. Serving rota: apply migration 0008, turn on reminders, check signed in (opened 2026-12-13)
+### 1zu4. Serving rota: apply migrations 0008 and 0009, turn on reminders, check signed in (opened 2026-12-13)
 
-The Rota (`docs/agent/studio-rota.md`) needs `migrations/0008_rota.sql` on the live database after the PR merges and after 0007 (1zu3): `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (`OPERATIONS.md`, "Serving rota"). Reminders also need a mail sender and a `MAIL_SECRET`; until both are set the tool says "Reminders are off" and the rest works. Checked so far: unit tests on real SQLite with every migration (assign, copy, volunteers, roles, reminders once only even when two runs race, the answer page's expired, forged and reassigned links), the cron and the answer page on `wrangler dev` with local D1 and the local email sink, and screenshots in the kit harness at 1440, 375 and 320 with the route stubbed. Not yet seen: the live grid signed in, the first real Thursday cron run in the Cloudflare dashboard, and a reminder in a real inbox.
+The Rota (`docs/agent/studio-rota.md`) needs `migrations/0008_rota.sql` and `0009_rota_services.sql` on the live database after the PRs merge and after 0007 (1zu3): `npx wrangler d1 migrations apply fbc-auburn-contact --remote` (`OPERATIONS.md`, "Serving rota"; take the export first). Until 0009 is there the Rota reads as not set up and nothing else breaks. Reminders also need a mail sender and a `MAIL_SECRET`; until both are set the tool says "Reminders are off" and the rest works. The cron is now daily at 14:00 UTC, reminding 3 days ahead. Checked so far: unit tests on real SQLite with every migration (the 0008 to 0009 rebuild with rows and empty, services, jobs needing two, stale writes, volunteers, copy, reminders once only, paused and away skipped, changed hands re-arming, the answer page's expired, forged and moved links); the cron and the answer page on `wrangler dev` with local D1 and the local email sink (a Sunday and a Wednesday service, a rerun sending nothing, a decline, a moved spot); and the tool in the kit harness at 1440, 375 and 320 driven against the real route handler on SQLite, with no sideways overflow. Not yet seen: the live grid signed in, the first real cron run in the Cloudflare dashboard, a reminder in a real inbox, and the print window in a real browser's print box. Not built: offering one-off services from the Sanity events list.
 
 ### 1zu3. Inbox and Contacts: apply migration 0007, backfill, check signed in (opened 2026-12-13)
 
@@ -30,7 +30,7 @@ The bell (`docs/agent/studio-shell.md`, "Notification bell") was checked in the 
 
 ### 1zu1. Site Guide pictures that need a signed-in capture (opened 2026-12-12)
 
-The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way. **Done 2026-12-13 (Home and rail visual pass):** `home-tiles`, `home-live`, `studio-tabs` and `content-table` were retaken from the kit harness with new alt text and marks (`quick-update` re-shot to hide the dev toolbar). **Still open, signed in only:** the four live-Studio pictures were taken before the Inbox, Contacts and Rota rail and the bell landed. `live-preview` shows the old rail (Messages and RSVPs under Share with the church) and a top bar without the bell; `edit-page` shows the old rail, the old Drafts/avatar top bar with no bell, and the Contact page editor; `publish-button` (a crop of the editor bar only) and `checkup` (the page body only) show no rail or top bar, so they are not stale unless the editor bar or Checkup page itself changed. A retake of `live-preview` and `edit-page` needs the full 1280-wide frame including the rail and the top bar.
+The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way. **Done 2026-12-13 (Home and rail visual pass):** `home-tiles`, `home-live`, `studio-tabs` and `content-table` were retaken from the kit harness with new alt text and marks (`quick-update` re-shot to hide the dev toolbar). **Also done 2026-12-13:** `edit-page` and `live-preview` were retaken signed in from the live Studio (new rail, bell and New, avatar hidden), with new marks. All stale pictures are now retaken; `publish-button` and `checkup` are crops of the editor bar and the Checkup page and show no rail or top bar. The capture tool still cannot sign in, so after the next Studio redesign the signed-in ones (`publish-button`, `edit-page`, `live-preview`, `checkup`) are retaken by hand.
 
 ### 1zt4. Auburn classic: the smaller follow-ups (opened 2026-12-02)
 
@@ -534,22 +534,21 @@ added. Two new Church facts: `phoneTakesTexts` ("Call or text") and `memberLogin
 - Plan your visit's last step does not link to Next steps yet; add it once Jacob has filled the page.
 - Youth uses the coffee cup until a youth stone icon is drawn.
 
-### 1x. Logo: the linocut print follow-ups (wired in 2026-10-23)
+### 1x. Logo: the round brick wall follow-ups (redrawn 2026-12-13)
 
-**Blocker: the church has not seen it yet.** The mark is the linocut print (2026-10-23, replacing
-the 2026-10-21 drawn brick cross): `brand/logo/mark.svg` and `mark-small.svg` are the traced
-masters, and `npm run logo` builds the lockups, seal, favicon, red alternates and site copies from
-them (`brand/logo/README.md`). The full print shows large (Home hero, arch page head, closing band,
-via `src/assets/brand/mark-print.png`), the small cut elsewhere, and the ink footer uses the small
-cut on its paper plate. Open:
+**Blocker: the church has not seen it yet.** The mark is a round brick wall with a cross cut
+through it, drawn by code (`scripts/lib/auburn-mark.mjs`; it replaced the 2026-10-23 linocut
+print). `npm run logo` builds the marks, lockups and site copies from it
+(`brand/logo/README.md`). The full mark shows large (Home hero, arch page head, closing band, via
+`src/assets/brand/mark-print.png`), the small mark in the header and share cards, the tiny mark in
+the favicon and the Studio side rail. Open:
 
-- Show the church the plain print and the roadside-red alternate
-  (`brand/logo/alternates/roadside-red/`); if they pick red, swap the large slots to it and keep the
-  white cross at small sizes.
+- Show the church the new mark and lockup, and fold in whatever they ask to change.
+- The share cards (`scripts/lib/og-card.mjs`) still use the navy ground from the earlier palette,
+  while the site is brick and brown; bring them onto the brick and brown ground.
 - `brand/illustration/church.svg` (the traced church drawing) is not used yet, and its door frames
   have two red slivers to clean up by hand.
-- Still on the old stone art: the animated `MarkBuild.astro` (`mark-layered.svg`, used by the Image
-  and text and Steps rail blocks) and `baptism-layered.svg`, which need a layered redraw.
+- `baptism-layered.svg` is still the old stone art and needs a layered redraw.
 - `npm run favicon` rewrites `site.webmanifest` and drops its maskable entry and short name:
   `git checkout` it after.
 

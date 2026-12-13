@@ -554,8 +554,8 @@ export interface RotaReminder {
   role: string;
   /** "Sunday, December 20". */
   dateLabel: string;
-  /** "Sunday School at 9:45 am and Worship at 11:00 am", or ''. */
-  services: string;
+  /** The service and its time, "Sunday worship at 11:00 am", or ''. */
+  service: string;
   acceptUrl: string;
   declineUrl: string;
   /** Where a reply goes, said in the foot when there is one. */
@@ -576,9 +576,8 @@ export function renderRotaReminder(r: RotaReminder): {
 } {
   const siteName = r.siteName || SITE_NAME;
   const hello = r.firstName ? `Hi ${r.firstName},` : 'Hello,';
-  const lead = `You are on the serving rota this Sunday. Thank you for helping.`;
+  const lead = `You are on the serving rota${r.service ? ` for ${r.service}` : ''} on ${r.dateLabel}. Thank you for helping.`;
   const what = `${r.role}, ${r.dateLabel}`;
-  const times = r.services ? `Services: ${r.services}.` : '';
   const ask = 'Please let us know you can still make it.';
   const cant = "Can't make it? Tell us, and we will find someone else.";
   const reply = r.replyTo
@@ -586,14 +585,14 @@ export function renderRotaReminder(r: RotaReminder): {
     : `Questions? Get in touch with the church.`;
   const declineHref = safeHref(r.declineUrl);
   const html = shell({
-    title: `You're serving this Sunday`,
+    title: `You're on the rota`,
     label: 'Serving rota',
     preheader: `${what}. Let us know you can make it.`,
     siteName,
     body: [
       para(hello),
       para(lead),
-      `<table ${TABLE} width="100%" style="table-layout:fixed;width:100%;margin:0 0 16px;"><tr><td class="a-line" style="padding:14px 0 12px;border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};"><p class="a-muted" style="margin:0 0 4px;${SMALL}">Your role</p><p class="a-ink" style="margin:0 0 10px;font-family:${SANS};font-size:19px;line-height:1.4;font-weight:700;color:${C.ink};${WRAP}">${esc(r.role)}</p><p class="a-muted" style="margin:0 0 4px;${SMALL}">When</p><p class="a-ink" style="margin:0;font-family:${SANS};font-size:17px;line-height:1.5;color:${C.ink};${WRAP}">${esc(r.dateLabel)}${r.services ? `<br>${esc(r.services)}` : ''}</p></td></tr></table>`,
+      `<table ${TABLE} width="100%" style="table-layout:fixed;width:100%;margin:0 0 16px;"><tr><td class="a-line" style="padding:14px 0 12px;border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};"><p class="a-muted" style="margin:0 0 4px;${SMALL}">Your role</p><p class="a-ink" style="margin:0 0 10px;font-family:${SANS};font-size:19px;line-height:1.4;font-weight:700;color:${C.ink};${WRAP}">${esc(r.role)}</p><p class="a-muted" style="margin:0 0 4px;${SMALL}">When</p><p class="a-ink" style="margin:0;font-family:${SANS};font-size:17px;line-height:1.5;color:${C.ink};${WRAP}">${esc(r.dateLabel)}${r.service ? `<br>${esc(r.service)}` : ''}</p></td></tr></table>`,
       para(ask),
       button("Yes, I'll be there", r.acceptUrl),
       declineHref
@@ -602,18 +601,17 @@ export function renderRotaReminder(r: RotaReminder): {
     ].join('\n'),
     foot: [
       footLine(esc(reply)),
-      footLine(`Sent by the ${esc(siteName)} website because you are on this Sunday's rota.`),
+      footLine(`Sent by the ${esc(siteName)} website because you are on the serving rota.`),
     ].join(''),
   });
   const text = joinText([
     hello,
     lead,
-    `Your role: ${r.role}\nWhen: ${r.dateLabel}`,
-    times,
+    `Your role: ${r.role}\nWhen: ${r.dateLabel}${r.service ? `, ${r.service}` : ''}`,
     ask,
     `Yes, I'll be there:\n${r.acceptUrl}`,
     `${cant}\n${r.declineUrl}`,
     reply,
   ]);
-  return { subject: oneLine(`Serving this Sunday: ${what}`), html, text };
+  return { subject: oneLine(`You're serving: ${what}`), html, text };
 }

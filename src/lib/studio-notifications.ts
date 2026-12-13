@@ -72,9 +72,11 @@ export interface RsvpInput {
 /** A "Can't make it" on the rota (/api/studio/rota/?declines=1). */
 export interface RotaDeclineInput {
   id: number;
-  /** The Sunday, YYYY-MM-DD. */
+  /** The service date, YYYY-MM-DD. */
   date: string;
   role: string;
+  /** The service ("Sunday worship"), since 0009. */
+  service?: string;
   name: string;
   /** When they answered, ISO. */
   at: string;
@@ -200,7 +202,7 @@ export function buildNotifications(input: NoteInputs): Notification[] {
       // The answer's time is in the id, so a second "Can't make it" for the same slot is news again.
       id: `rota:${r.id}:${r.at}`,
       kind: 'rota',
-      title: `${clip(r.name || 'A volunteer')} can't make it (${clip(r.role, 24)})`,
+      title: `${clip(r.name || 'A volunteer')} can't make it (${clip(r.role, 24)}${r.service ? `, ${clip(r.service, 28)}` : ''})`,
       at: r.at,
       tool: 'inbox',
       inboxKind: 'rota',

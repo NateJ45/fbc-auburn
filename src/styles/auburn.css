@@ -703,7 +703,7 @@ html .site-search-dialog {
   .site-header {
     /* The 56px lockup also gave way to the 44px button height. */
     --hdr-shrink: calc(2 * (var(--spacing-m) - 12px) + 12px);
-    --hdr-logo-scale: calc(40 / 56);
+    --hdr-logo-scale: calc(42 / 60);
   }
 }
 @media (max-width: 63.99rem) {
@@ -720,12 +720,12 @@ html .site-search-dialog {
     height: 34px;
   }
 }
-/* Phones: the lockup is wide (about 4.7 to 1), so it shrinks into the room left of the search button
+/* Phones: the lockup is wide (about 4.2 to 1), so it shrinks into the room left of the search button
    and the Menu pill instead of running under them. */
 @media (max-width: 29.99rem) {
   .site-header__logo,
   .site-header[data-scrolled] .site-header__logo {
-    height: clamp(24px, calc((100vw - 205px) / 4.67), 40px);
+    height: clamp(26px, calc((100vw - 205px) / 4.19), 44px);
     width: auto;
   }
 }
@@ -1136,7 +1136,7 @@ html:has(.auburn-menu[open]) {
 .auburn-menu__logo {
   display: block;
   width: auto;
-  height: clamp(28px, calc((100vw - 120px) / 4.95), 44px);
+  height: clamp(28px, calc((100vw - 120px) / 4.19), 48px);
   max-width: calc(100% - 64px);
 }
 .auburn-menu__close {
@@ -1770,6 +1770,36 @@ html.motion .sill.is-laid .sill-brick {
   color: #ffffff;
   text-wrap: balance;
 }
+/* The name as the logo's lockup (2026-12-13): small caps over the place, the mark beside both. */
+/* One fluid size at every width (the phone rules below shrink the plain one-line name only). */
+.sf-invite__brand .sf-invite__name--led {
+  font-size: clamp(32px, 3vw + 20px, 44px);
+  line-height: 1;
+}
+.sf-invite__lead {
+  display: block;
+  margin-bottom: 0.4em;
+  font-size: 0.31em;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #e3bfa6;
+}
+.sf-invite__brand:has(.sf-invite__name--led) .sf-invite__mark {
+  width: clamp(52px, 4vw + 36px, 68px);
+}
+/* Narrow phones (under 400px): the mark, the two-line name and the Give button do not fit one row
+   (48px over at 320px), so the button drops to its own line under the name. */
+@media (max-width: 24.99rem) {
+  .sf-invite__brand:has(.sf-invite__name--led) {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .sf-invite__brand:has(.sf-invite__name--led) .sf-invite__give {
+    margin-left: 0;
+  }
+}
 
 /* The directory (2026-10-25, the page endings): short columns side by side, each its label then
    its links one under another, the way a footer is read. It was one row per group with the links
@@ -1969,15 +1999,17 @@ html.motion .sill.is-laid .sill-brick {
     display: none;
   }
   .site-header__logo {
-    height: 40px;
+    height: 46px;
   }
 }
+/* 60px from 1280 (2026-12-13): the round-mark lockup is narrower than the old one (4.2 to 1), and
+   its small caps line needs the height to stay readable. */
 @media (min-width: 1280px) {
   .site-header .site-nav {
     gap: 1.5rem;
   }
   .site-header__logo {
-    height: 50px;
+    height: 60px;
   }
 }
 
