@@ -1040,6 +1040,8 @@ from 0 on Auburn's logos). Not adopted at all: the form builder's `site-form.ts`
 tables; moving them needs a dataset write). Revisit when the starter's copies grow the hooks Auburn
 needs (a first-screen option and a lay unit in `flow.ts`), and when a starter fix lands in one of them.
 
+`public/site.webmanifest` is Auburn's own (2026-12-13): `display: standalone` with `id`, `scope` and the paper `#FBF6EF`, so phones offer Install for the website. The starter's `generate-favicons.mjs` writes `display: browser` on purpose (sites are not apps) and `studio-app.ts`'s header still says so; never rerun `generate-favicons.mjs` here without restoring this file. `src/lib/site-manifest.test.ts` fails if it goes back.
+
 Church Trac (starter card 152) removed 2026-12-12: the church uses Tithely for giving and the site's own forms and events.
 
 ### Card 137 on Auburn: map the tours and record the clips (opened 2026-10-19)

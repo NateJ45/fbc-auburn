@@ -1,6 +1,11 @@
 {
+  "id": "/",
   "name": "First Baptist Church of Auburn",
   "short_name": "FBC Auburn",
+  "description": "Come as you are. Sunday worship, events, sermons and how to reach us.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -19,7 +24,6 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#1F3A5F",
-  "background_color": "#FBF8F3",
-  "display": "browser"
+  "theme_color": "#FBF6EF",
+  "background_color": "#FBF6EF"
 }
