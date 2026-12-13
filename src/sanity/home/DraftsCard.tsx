@@ -101,7 +101,7 @@ function DraftsCardBody() {
           {count > SHOWN && (
             <Flex>
               <KitAction quiet onClick={() => setAll((v) => !v)}>
-                {all ? 'Show fewer' : `${count - SHOWN} more`}
+                {all ? 'Show fewer' : `Show all ${count}`}
               </KitAction>
             </Flex>
           )}

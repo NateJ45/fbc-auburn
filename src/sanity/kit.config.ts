@@ -47,10 +47,8 @@ import { PAGE_BUILDER_TYPES } from './pageBuilderConfig';
 import { slugify } from '../lib/slugify';
 import { OWN_NEWSLETTER, OWN_NEWSLETTER_JOBS } from './ownNewsletter';
 import { boardConfig } from '../config/board';
-import { MessagesCard } from './home/MessagesCard';
-import { RsvpsCard } from './home/RsvpsCard';
+import { GlanceCard } from './home/GlanceCard';
 import { DraftsCard } from './home/DraftsCard';
-import { StaleCard } from './home/StaleCard';
 import { LaunchCard } from './home/LaunchCard';
 
 const PUBLISHED = '!(_id in path("drafts.**"))';
@@ -820,7 +818,7 @@ export const kitConfig: KitConfig = {
 
   // Auburn-only status cards in Home's rail (kit card 202); each hides itself for
   // people who lack the matching tool. Detail: docs/agent/studio-home-cards.md.
-  homeRail: [LaunchCard, MessagesCard, RsvpsCard, DraftsCard, StaleCard],
+  homeRail: [LaunchCard, GlanceCard, DraftsCard],
 
   features: {
     home: true,
