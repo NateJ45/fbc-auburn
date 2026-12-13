@@ -98,6 +98,9 @@ const chrome = resolveSiteSettings(siteSettings);
 const visible = getSectionVisibility(siteSettings?.sectionVisibility);
 
 const brandName = siteSettings?.title ?? site.name;
+// The name set as the logo sets it (brand/logo/, 2026-12-13): "First Baptist Church of" in small
+// caps over a large "Auburn". A name that does not end " of <place>" stays on one line.
+const brandParts = brandName.match(/^(.+ of) ([^ ]+)$/);
 // The footer mark: Site settings' square icon when one is uploaded (2026-10-26), else the brand
 // kit's white mark on its paper plate.
 const footerMarkSrc = chrome.icon
@@ -227,7 +230,7 @@ const hasCalendar =
   <div class="sf-top mx-auto max-w-content px-l">
     <div class="sf-invite">
       {/* The mark with the church's name beside it (2026-10-24): the mark alone did not say whose
-          footer this is. */}
+          footer this is. Since 2026-12-13 the name is set like the logo's lockup. */}
       <p class="sf-invite__brand">
         <img
           class="sf-invite__mark"
@@ -238,7 +241,13 @@ const hasCalendar =
           loading="lazy"
           decoding="async"
         />
-        <span class="sf-invite__name">{brandName}</span>
+        {brandParts ? (
+          <span class="sf-invite__name sf-invite__name--led">
+            <span class="sf-invite__lead">{brandParts[1]}</span> {brandParts[2]}
+          </span>
+        ) : (
+          <span class="sf-invite__name">{brandName}</span>
+        )}
         {/* Give, as a button (Nathan, 2026-10-25), at the end of the name row: the Give page, or
             online giving once it is set. A light outline: navy would vanish on the ink footer. */}
         <a href={footerGive} class="btn-auburn sf-invite__give">

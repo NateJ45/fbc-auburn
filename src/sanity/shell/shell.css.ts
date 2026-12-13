@@ -53,9 +53,9 @@ export const SHELL_CSS = `
 .ash-brand:focus-visible{outline:2px solid var(--ash-label);outline-offset:-4px;border-radius:10px}
 .ash-brand__mark{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
 .ash-brand__mark img{width:31px;height:31px;display:block}
-.ash-brand__words{display:grid;gap:3px;min-width:0}
-.ash-brand__name{font-family:${DISPLAY};font-size:17px;line-height:1.15;color:var(--ash-ink)}
-.ash-brand__place{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-title)}
+.ash-brand__words{display:grid;gap:4px;min-width:0}
+.ash-brand__name{font-family:${DISPLAY};font-size:25px;line-height:1;color:var(--ash-ink)}
+.ash-brand__lead{font-family:${DISPLAY};font-size:9.5px;line-height:1;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--ash-title)}
 
 .ash-rail__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
 .ash-rail__foot{flex:none;padding:10px 12px 16px;border-top:1px solid var(--ash-rule);display:grid;gap:12px}
