@@ -292,7 +292,9 @@ function Detail({
         </div>
       </header>
 
-      <p className={`aib-text${item.kind === 'prayer' ? 'aib-text--quiet' : ''}`}>{item.body}</p>
+      <p className={item.kind === 'prayer' ? 'aib-text aib-text--quiet' : 'aib-text'}>
+        {item.body}
+      </p>
 
       <div className="aib-actions">
         {mailto && (
