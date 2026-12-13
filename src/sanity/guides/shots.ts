@@ -148,7 +148,7 @@ export const GUIDE_SHOTS: Record<string, GuideShotData> = {
       { kind: 'ring', x: 55.3, y: 13.5, w: 10.1, h: 3.7 },
       { kind: 'stone', x: 67.5, y: 13.5, label: 'Edit mode on: click the page to edit it.' },
       { kind: 'ring', x: 46.7, y: 18.5, w: 26.6, h: 80.5 },
-      { kind: 'stone', x: 59, y: 62, label: 'The real page, with your draft in it.' },
+      { kind: 'stone', x: 52, y: 33, label: 'The real page, with your draft in it.' },
       { kind: 'ring', x: 73.6, y: 7.5, w: 26.4, h: 91 },
       { kind: 'stone', x: 94, y: 22, label: 'The editor. Type here and the page updates.' },
     ],
