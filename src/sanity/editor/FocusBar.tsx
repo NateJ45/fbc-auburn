@@ -259,7 +259,9 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
               title={
                 publish?.disabled
                   ? (publishHint(publish.label, true, hintCtx) ?? 'Publishing...') +
-                    '. If something needs fixing, see the bottom of the page.'
+                    (hasErrors && draft
+                      ? '. See what needs fixing at the bottom of the page.'
+                      : '.')
                   : state === 'scheduled'
                     ? 'Publish now. It is also set to go live by itself at the time shown.'
                     : 'Put these changes on the website'
