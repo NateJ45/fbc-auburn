@@ -1,6 +1,14 @@
-# Studio Home cards: Messages, RSVPs, Waiting to publish, Due for a refresh
+# Studio Home cards: Getting the website ready, Messages, RSVPs, Waiting to publish, Due for a refresh
 
 Auburn-only cards in the status rail on Studio Home (under "Is it live?", above the Fix-it list). They use the kit's `homeRail` hook (card 202) set in `src/sanity/kit.config.ts`, and live in `src/sanity/home/`. Nothing here is PORTABLE.
+
+## Getting the website ready (`LaunchCard.tsx`, rules in `src/lib/studio-launch.ts`)
+
+- First card in `homeRail`. A heading, a bar with "N of M done", the open items, and the done ones folded under "Show done (N)". Each row says in one plain sentence what is missing and has a button that opens the right document and field (`StudioTarget`, so a field opens its own part).
+- One read (`LAUNCH_QUERY`: every published content document, the Checkup's filter minus drafts), then pure rules, unit tests in `studio-launch.test.ts`. Nothing is stored: every item is derived from the data each time, so fixing the thing turns the item done by itself.
+- The 12 items (from docs/PENDING.md "Launch gate" and docs/agent/church-data.md): address, service times, phone, email and founding year each confirmed (the `confirmed` flags on Site settings; a value that is empty is open even if its flag is ticked); no `[Jacob: ...]` or `[Placeholder: ...]` text left in any document (`PLACEHOLDER_PATTERN`, opens the first one); every leader has a photo; every page that shows in search has a Google description (`seoDescription`; `hideFromSearch` pages are skipped); YouTube channel id set (UC plus 22 characters); online giving link set (https); a real sermon published (the example sermon, which carries a `[Jacob:` note, does not count); a bulletin published.
+- To add or drop an item, edit `launchItems()` and its test; keep the list between 8 and 14, and only things that gate launch.
+- The card hides itself once every item is done (launch done), and for people without the Content (`structure`) tool. A failed read shows one calm line.
 
 ## Messages (`MessagesCard.tsx`)
 
@@ -32,7 +40,7 @@ Auburn-only cards in the status rail on Studio Home (under "Is it live?", above 
 
 ## Refreshing
 
-Both cards read once when they appear, again when the browser tab regains focus, and a few seconds after a Publish (`PUBLISHED_EVENT`), through `useQueue.ts`. Both need the Content (`structure`) tool and render nothing without it.
+The cards read once when they appear, again when the browser tab regains focus, and a few seconds after a Publish (`PUBLISHED_EVENT`), through `useQueue.ts`. They need the Content (`structure`) tool (Messages and RSVPs their own tools) and render nothing without it.
 
 ## Who sees them
 

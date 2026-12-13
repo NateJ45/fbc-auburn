@@ -51,6 +51,7 @@ import { MessagesCard } from './home/MessagesCard';
 import { RsvpsCard } from './home/RsvpsCard';
 import { DraftsCard } from './home/DraftsCard';
 import { StaleCard } from './home/StaleCard';
+import { LaunchCard } from './home/LaunchCard';
 
 const PUBLISHED = '!(_id in path("drafts.**"))';
 
@@ -819,7 +820,7 @@ export const kitConfig: KitConfig = {
 
   // Auburn-only status cards in Home's rail (kit card 202); each hides itself for
   // people who lack the matching tool. Detail: docs/agent/studio-home-cards.md.
-  homeRail: [MessagesCard, RsvpsCard, DraftsCard, StaleCard],
+  homeRail: [LaunchCard, MessagesCard, RsvpsCard, DraftsCard, StaleCard],
 
   features: {
     home: true,
