@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DARK,
+  kindOf,
   oneLine,
   renderAuburnDocument,
   renderNotice,
@@ -8,9 +10,13 @@ import {
 } from './auburn-mail.ts';
 import { buildFormNotification, type CleanFormSubmission } from './church-form.ts';
 import { buildNotification } from './contact-submission.ts';
-import { whenWords } from './mail-rsvp.ts';
+import { rsvpConfirmationEmail, whenWords } from './mail-rsvp.ts';
+import { confirmationEmail as signupEmail } from './mail-subscribe.ts';
+import { pickRsvpEvent, rsvpIcs } from './rsvp-calendar.ts';
 import { brandFromConfig } from './mail-template.ts';
 
+/** The previews that lead with one of the church's own pictures. */
+const HERO_IDS = ['signup', 'issue', 'rsvp-going', 'rsvp-waitlist'];
 const BAD = `<script>alert(1)</script><img src=x onerror=alert(1)>"'&`;
 const SITE = 'First Baptist Church of Auburn';
 
@@ -21,11 +27,12 @@ const preheader = (html: string) =>
 /** Every picture in the email. */
 const images = (html: string) => html.match(/<img [^>]*>/g) ?? [];
 
-const onlyTheMark = (html: string) => {
+/** The header lockup, with the church's name as its alt text, and no other picture. */
+const onlyTheLockup = (html: string) => {
   const found = images(html);
-  assert.equal(found.length, 1, 'the church mark and nothing else');
-  assert.match(found[0], /apple-touch-icon\.png/);
-  assert.match(found[0], /alt="Church mark"/);
+  assert.equal(found.length, 1, 'the lockup and nothing else');
+  assert.match(found[0], /\/email\/email-lockup\.png/);
+  assert.match(found[0], /alt="First Baptist Church of Auburn"/);
 };
 
 const noRawHtml = (html: string) => {
@@ -56,7 +63,7 @@ describe('the contact form notice', () => {
     const n = buildNotification(clean, SITE);
     noRawHtml(n.html);
     assert.match(n.html, /First line<br>&lt;script&gt;/);
-    onlyTheMark(n.html);
+    onlyTheLockup(n.html);
   });
 
   it('keeps the message out of the subject and the preview line', () => {
@@ -182,7 +189,9 @@ describe('block emails', () => {
     assert.doesNotMatch(html, /javascript:/);
     assert.match(html, /href="https:\/\/example\.org\/u\?t=a&amp;b=1"/);
     assert.match(html, /1 Main St<br>Town, OH/);
-    onlyTheMark(html);
+    // It has an unsubscribe link, so it is a newsletter: the lockup, then the sanctuary.
+    assert.equal(images(html).length, 2);
+    assert.match(images(html)[0] ?? '', /email-lockup\.png/);
   });
 
   it('has a text twin with the address on its own lines', () => {
@@ -191,9 +200,9 @@ describe('block emails', () => {
     assert.match(text, /Unsubscribe: https:\/\/example\.org\/u/);
   });
 
-  it('is light only and built from tables', () => {
+  it('declares both color schemes and is built from tables', () => {
     const { html } = renderAuburnDocument(doc);
-    assert.match(html, /name="color-scheme" content="light"/);
+    assert.match(html, /name="color-scheme" content="light dark"/);
     assert.match(html, /role="presentation"/);
     assert.doesNotMatch(html, /box-shadow|display:\s*(flex|grid)/);
   });
@@ -242,7 +251,8 @@ describe('the preview wall', () => {
     for (const e of list) {
       assert.ok(e.subject && e.text.length > 40, e.id);
       assert.ok(preheader(e.html).length > 5, `${e.id} has a preview line`);
-      onlyTheMark(e.html);
+      assert.match(e.html, /email-lockup\.png/, `${e.id} has the lockup`);
+      assert.equal(images(e.html).length, HERO_IDS.includes(e.id) ? 2 : 1, `${e.id} pictures`);
       assert.doesNotMatch(e.html + e.text + e.subject, /—/, `${e.id} has no em dash`);
     }
   });
@@ -252,5 +262,209 @@ describe('event times', () => {
   it('reads in lowercase, the way the rest of the site writes them', () => {
     assert.match(whenWords('2026-10-10T19:00:00Z', 'America/New_York'), /3:00\spm$/);
     assert.match(whenWords('2026-10-10T13:45:00Z', 'America/New_York'), /9:45\sam$/);
+  });
+});
+
+describe('the email kit (2026-12-13)', () => {
+  const brand = brandFromConfig({}, SITE, 'https://example.org');
+  const base = {
+    brand,
+    preheader: 'x',
+    title: 'Hello',
+    blocks: [
+      { kind: 'paragraph' as const, text: 'Some words.' },
+      { kind: 'button' as const, label: 'Press me', url: 'https://example.org/go' },
+    ],
+    footer: {
+      address: '4241 Hamilton-Scipio Rd\nSundays: 10:00 am',
+      reason: 'You asked for this.',
+    },
+  };
+  const newsletter = () =>
+    renderAuburnDocument({
+      ...base,
+      footer: { ...base.footer, unsubscribeUrl: 'https://example.org/u' },
+    });
+
+  it('maps every colored class to a dark color, for the media query and Outlook.com', () => {
+    const { html } = newsletter();
+    assert.match(html, /@media \(prefers-color-scheme: dark\)/);
+    assert.match(html, /name="color-scheme" content="light dark"/);
+    for (const k of Object.keys(DARK)) {
+      assert.match(html, new RegExp(`\\.${k}\\{`), `${k} in the media query`);
+    }
+    assert.match(html, /\[data-ogsc\] \.a-ink\{color:/);
+    assert.match(html, /\[data-ogsb\] \.a-panel\{background-color:/);
+    // Every class the dark map names is used by the markup, and the reverse.
+    for (const k of [
+      'a-ground',
+      'a-panel',
+      'a-ink',
+      'a-head',
+      'a-link',
+      'a-rule',
+      'a-btn',
+      'a-btn-t',
+    ]) {
+      assert.match(html, new RegExp(`class="[^"]*\\b${k}\\b`), `${k} is worn`);
+    }
+  });
+
+  it('avoids pure white and pure black (Gmail inverts them badly)', () => {
+    const { html } = newsletter();
+    const body = html.replace(/<style>[\s\S]*?<\/style>/, '');
+    assert.doesNotMatch(body, /#fff(fff)?\b/i);
+    assert.doesNotMatch(body, /#000(000)?\b/i);
+  });
+
+  it('has a bulletproof button: a VML shape for Outlook, a table button for the rest', () => {
+    const { html } = newsletter();
+    assert.match(html, /<!--\[if mso\]><v:roundrect[^>]*href="https:\/\/example\.org\/go"/);
+    assert.match(html, /<w:anchorlock\/>/);
+    assert.match(
+      html,
+      /<!--\[if !mso\]><!-->[\s\S]*class="a-btn-t"[\s\S]*Press me[\s\S]*<!--<!\[endif\]-->/,
+    );
+    assert.match(html, /xmlns:v="urn:schemas-microsoft-com:vml"/);
+  });
+
+  it('puts the lockup in the header and the sanctuary on a newsletter, with sizes and alt text', () => {
+    const { html } = newsletter();
+    const found = images(html);
+    assert.equal(found.length, 2);
+    assert.match(
+      found[0],
+      /src="https:\/\/example\.org\/email\/email-lockup\.png"[^>]*width="300"[^>]*height="60"/,
+    );
+    assert.match(
+      found[1],
+      /src="https:\/\/example\.org\/email\/hero-sanctuary\.jpg"[^>]*width="600"[^>]*height="300"[^>]*alt="The front of the sanctuary/,
+    );
+  });
+
+  it('has no picture beyond the lockup on a plain notice to the church', () => {
+    const n = buildNotification(
+      { name: 'Ada', email: 'a@example.com', subject: 'Hi', message: 'm', turnstileToken: null },
+      SITE,
+    );
+    assert.equal(images(n.html).length, 1);
+  });
+
+  it('knows each email from the real builders', () => {
+    assert.equal(
+      kindOf(
+        newsletter().html
+          ? { ...base, footer: { ...base.footer, unsubscribeUrl: 'https://x.org/u' } }
+          : base,
+      ),
+      'newsletter',
+    );
+    const event = {
+      key: 'p:b',
+      name: 'Fall festival',
+      startsAt: '2026-10-10T19:00:00Z',
+      where: 'The lawn',
+      capacity: null,
+      waitlist: true,
+      closesAt: null,
+      maxParty: 4,
+      questions: [],
+      confirmationNote: '',
+    };
+    const reply = { name: 'Ruth Example', email: 'r@example.org', partySize: 2, answers: [] };
+    const o = {
+      brand,
+      address: 'a',
+      timeZone: 'America/New_York',
+      pageUrl: 'https://example.org/events/',
+    };
+    const going = rsvpConfirmationEmail(event, reply, 'going', o);
+    const wait = rsvpConfirmationEmail(event, reply, 'waitlist', o);
+    assert.match(going.html, /hero-building\.jpg/);
+    assert.match(
+      going.html,
+      /href="https:\/\/example\.org\/api\/rsvp-calendar\/\?event=Fall%20festival"/,
+    );
+    assert.match(going.text, /rsvp-calendar\/\?event=Fall%20festival/);
+    assert.match(wait.html, /hero-building\.jpg/);
+    assert.doesNotMatch(wait.html, /rsvp-calendar/);
+    const list = {
+      db: null,
+      mailer: null,
+      secret: null,
+      origin: 'https://example.org',
+      brand,
+      address: 'a',
+      listName: 'the list',
+    };
+    const signup = signupEmail(list, 'https://example.org/c?t=1', 'Ruth');
+    assert.match(signup.html, /hero-sanctuary\.jpg/);
+  });
+
+  it('writes the footer from the facts it is given, with a plain-text twin', () => {
+    const { html, text } = newsletter();
+    assert.match(
+      html,
+      /First Baptist Church of Auburn<br>4241 Hamilton-Scipio Rd<br>Sundays: 10:00 am/,
+    );
+    assert.match(html, /You asked for this\./);
+    assert.match(html, />Unsubscribe<\/a>, one click/);
+    assert.match(text, /4241 Hamilton-Scipio Rd\nSundays: 10:00 am/);
+    assert.match(text, /Unsubscribe: https:\/\/example\.org\/u/);
+    assert.match(text, /Press me:\nhttps:\/\/example\.org\/go/);
+  });
+});
+
+describe('the RSVP calendar file', () => {
+  const event = {
+    key: 'page-1:blk',
+    name: 'Fall festival',
+    startsAt: '2026-10-10T19:00:00Z',
+    where: 'The church lawn',
+    capacity: null,
+    waitlist: false,
+    closesAt: null,
+    maxParty: 4,
+    questions: [],
+    confirmationNote: '',
+  };
+
+  it('keeps one stable UID, so a second download updates the same entry', () => {
+    const a = rsvpIcs(event, new Date('2026-09-01T00:00:00Z'), 'https://firstauburn.org');
+    const b = rsvpIcs(
+      { ...event, startsAt: '2026-10-10T20:00:00Z' },
+      new Date('2026-09-05T00:00:00Z'),
+      'https://firstauburn.org',
+    );
+    const uid = (s: string | null) => /UID:(.+)\r\n/.exec(s ?? '')?.[1];
+    assert.equal(uid(a), 'rsvp-page-1-blk@firstauburn.org');
+    assert.equal(uid(a), uid(b));
+    assert.match(a ?? '', /SUMMARY:Fall festival/);
+    assert.match(a ?? '', /LOCATION:The church lawn/);
+    assert.match(a ?? '', /DTSTART:20261010T190000Z/);
+  });
+
+  it('gives nothing for an event with no start time', () => {
+    assert.equal(
+      rsvpIcs({ ...event, startsAt: null }, new Date(), 'https://firstauburn.org'),
+      null,
+    );
+  });
+
+  it('picks the next event of that name, else the latest', () => {
+    const block = (key: string, startsAt: string) => ({
+      _key: key,
+      eventName: 'Fall festival',
+      startsAt,
+    });
+    const rows = [
+      {
+        _id: 'p',
+        blocks: [block('old', '2025-10-10T19:00:00Z'), block('new', '2026-10-10T19:00:00Z')],
+      },
+    ];
+    assert.equal(pickRsvpEvent(rows, Date.parse('2026-01-01'))?.key, 'p:new');
+    assert.equal(pickRsvpEvent(rows, Date.parse('2027-01-01'))?.key, 'p:new');
+    assert.equal(pickRsvpEvent([], 0), null);
   });
 });
