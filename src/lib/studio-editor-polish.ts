@@ -1,0 +1,258 @@
+// Foundation, edit with care
+// =============================================================================
+// Editor polish: the pure rules (FBC Auburn, 2026-12-12)
+// =============================================================================
+// Four small things around saving and publishing in the Studio, kept free of
+// React and the Sanity client so bare-Node tests (studio-editor-polish.test.ts)
+// can check every rule:
+//
+//   1. "Edited 8 minutes ago by Jacob" in the editor header (relativeTime,
+//      editedLine, firstName).
+//   2. The "Updating the website" status after a Publish: which build counts as
+//      newer (isNewerBuild) and how the status moves (startWatch, applyPoll,
+//      watchCopy). The site is statically built, so a publish shows up only
+//      once a rebuild finishes; /build-info.json says when the live build ran.
+//   3. Undo after Move to Trash or Unpublish (planUndoTrash, planUndoUnpublish),
+//      built on the rules in studio-trash.ts. Restore uses `create`, never
+//      `createOrReplace`, so it can never overwrite something made since.
+//   4. Which document types are worth a status at all (showsOnSite).
+// Docs: docs/agent/studio-editor-polish.md.
+// =============================================================================
+
+import { STAFF_TYPE, WEEK_TYPE } from './studio-kit.ts';
+import { TRASH_TYPE, publishedId, snapshot } from './studio-trash.ts';
+
+type Doc = Record<string, any>;
+
+// -----------------------------------------------------------------------------
+// "Edited 8 minutes ago by Jacob"
+// -----------------------------------------------------------------------------
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** "just now", "8 minutes ago", "3 hours ago", "yesterday", "5 days ago", or a date. */
+export function relativeTime(iso: string | undefined | null, now: number): string | null {
+  if (!iso) return null;
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return null;
+  const diff = Math.max(0, now - then); // a clock a little behind never says "in the future"
+  if (diff < MINUTE) return 'just now';
+  if (diff < HOUR) {
+    const m = Math.floor(diff / MINUTE);
+    return m === 1 ? '1 minute ago' : `${m} minutes ago`;
+  }
+  if (diff < DAY) {
+    const h = Math.floor(diff / HOUR);
+    return h === 1 ? '1 hour ago' : `${h} hours ago`;
+  }
+  if (diff < 2 * DAY) return 'yesterday';
+  if (diff < 14 * DAY) return `${Math.floor(diff / DAY)} days ago`;
+  return `on ${new Date(then).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })}`;
+}
+
+/** The first word of a display name ("Jacob Smith" becomes "Jacob"). */
+export function firstName(displayName: string | undefined | null): string | null {
+  const first = displayName?.trim().split(/\s+/)[0];
+  return first || null;
+}
+
+/**
+ * The header line. `who` is a first name, "you", or null when it is not known,
+ * in which case the line is just the time.
+ */
+export function editedLine(
+  iso: string | undefined | null,
+  now: number,
+  who: string | null,
+): string | null {
+  const when = relativeTime(iso, now);
+  if (!when) return null;
+  const base = `Edited ${when}`;
+  return who ? `${base} by ${who}` : base;
+}
+
+// -----------------------------------------------------------------------------
+// "Published. Updating the website..."
+// -----------------------------------------------------------------------------
+
+/** How often the build time is checked, and when to give up. */
+export const POLL_MS = 20_000;
+export const GIVE_UP_MS = 12 * MINUTE;
+/** Failed checks in a row before the calm fallback wording is used. */
+export const MAX_FAILURES = 2;
+/**
+ * The typical time from Publish to live, in minutes: the deploy workflow runs
+ * about two minutes (ten recent runs, 111 to 134 seconds, one at 306), plus the
+ * moment the webhook takes to start it.
+ */
+export const TYPICAL_MINUTES = 2;
+
+export type WatchState =
+  | { phase: 'idle' }
+  | {
+      phase: 'updating';
+      /** When the latest publish happened (ms). */
+      since: number;
+      /** The build time seen when that publish happened, if it could be read. */
+      baseline: string | null;
+      failures: number;
+    }
+  | { phase: 'live'; since: number }
+  | { phase: 'unsure'; since: number };
+
+/** A publish just happened. Several in a row share one status: the newest wins. */
+export function startWatch(
+  prev: WatchState,
+  now: number,
+  baseline: string | null = null,
+): WatchState {
+  const keep = prev.phase === 'updating' ? prev.baseline : null;
+  return { phase: 'updating', since: now, baseline: baseline ?? keep, failures: 0 };
+}
+
+/**
+ * Is this build newer than the publish? It must be later than the publish time
+ * AND later than the build that was live when the publish happened. The second
+ * check is what keeps a Studio computer whose clock runs a little slow from
+ * calling the old build "new".
+ */
+export function isNewerBuild(
+  builtAt: string | null | undefined,
+  since: number,
+  baseline?: string | null,
+): boolean {
+  if (!builtAt) return false;
+  const built = new Date(builtAt).getTime();
+  if (Number.isNaN(built)) return false;
+  if (built <= since) return false;
+  if (baseline) {
+    const base = new Date(baseline).getTime();
+    if (!Number.isNaN(base) && built <= base) return false;
+  }
+  return true;
+}
+
+/**
+ * Fold one check of /build-info.json into the state. `builtAt` is null when it
+ * could not be read at all.
+ */
+export function applyPoll(state: WatchState, builtAt: string | null, now: number): WatchState {
+  if (state.phase !== 'updating') return state;
+  if (builtAt === null) {
+    const failures = state.failures + 1;
+    return failures >= MAX_FAILURES
+      ? { phase: 'unsure', since: state.since }
+      : { ...state, failures };
+  }
+  if (isNewerBuild(builtAt, state.since, state.baseline)) {
+    return { phase: 'live', since: state.since };
+  }
+  if (now - state.since >= GIVE_UP_MS) return { phase: 'unsure', since: state.since };
+  return { ...state, failures: 0 };
+}
+
+export interface WatchCopy {
+  status: 'info' | 'success';
+  title: string;
+  body: string;
+  /** True when the "View it" link belongs in the toast. */
+  link: boolean;
+}
+
+/** The words for each phase. Null while idle. */
+export function watchCopy(state: WatchState): WatchCopy | null {
+  switch (state.phase) {
+    case 'updating':
+      return {
+        status: 'info',
+        title: 'Published. Updating the website...',
+        body: `This usually takes about ${TYPICAL_MINUTES} minutes. This note changes when it is done.`,
+        link: false,
+      };
+    case 'live':
+      return {
+        status: 'success',
+        title: 'Live on the website',
+        body: 'Your change is on the website now.',
+        link: true,
+      };
+    case 'unsure':
+      return {
+        status: 'info',
+        title: 'Published',
+        body: 'Usually live within a few minutes.',
+        link: false,
+      };
+    default:
+      return null;
+  }
+}
+
+/** Polling pauses while the tab is hidden and picks up again when it is shown. */
+export function shouldPoll(state: WatchState, visible: boolean): boolean {
+  return state.phase === 'updating' && visible;
+}
+
+// Document types that never reach the website, so a publish needs no status.
+const NOT_ON_SITE = new Set<string>([TRASH_TYPE, WEEK_TYPE, STAFF_TYPE]);
+
+/** Does publishing this type change the website (every published type rebuilds it)? */
+export function showsOnSite(type: string): boolean {
+  return !NOT_ON_SITE.has(type);
+}
+
+// -----------------------------------------------------------------------------
+// Undo
+// -----------------------------------------------------------------------------
+
+export interface UndoPlan {
+  /** Documents to `create`, published first. */
+  create: Doc[];
+  /** Ids to delete in the same transaction. */
+  remove: string[];
+}
+
+/**
+ * Undo "Move to Trash": write the published copy and the unpublished changes
+ * back under their own ids. The Trash record(s) for it are removed by the
+ * caller, which looks their ids up (they are created without a fixed id).
+ */
+export function planUndoTrash(
+  id: string,
+  published: Doc | null | undefined,
+  draft: Doc | null | undefined,
+): UndoPlan {
+  const pub = publishedId(id);
+  if (!published && !draft) throw new Error('There is nothing to put back.');
+  const create: Doc[] = [];
+  if (published) create.push(snapshot(published, pub));
+  if (draft) create.push(snapshot(draft, `drafts.${pub}`));
+  return { create, remove: [] };
+}
+
+/**
+ * Undo "Unpublish": write the published copy back. Unpublish leaves a draft;
+ * when there was none before, that draft is only a copy, so it is removed so
+ * the document does not come back marked as having changes.
+ */
+export function planUndoUnpublish(
+  id: string,
+  published: Doc | null | undefined,
+  hadDraft: boolean,
+): UndoPlan {
+  const pub = publishedId(id);
+  if (!published) throw new Error('There is nothing to put back.');
+  return {
+    create: [snapshot(published, pub)],
+    remove: hadDraft ? [] : [`drafts.${pub}`],
+  };
+}
+
+/** How long the Undo toast stays up. */
+export const UNDO_MS = 8000;
