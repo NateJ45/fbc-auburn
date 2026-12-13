@@ -1789,6 +1789,17 @@ html.motion .sill.is-laid .sill-brick {
 .sf-invite__brand:has(.sf-invite__name--led) .sf-invite__mark {
   width: clamp(52px, 4vw + 36px, 68px);
 }
+/* Narrow phones (under 400px): the mark, the two-line name and the Give button do not fit one row
+   (48px over at 320px), so the button drops to its own line under the name. */
+@media (max-width: 24.99rem) {
+  .sf-invite__brand:has(.sf-invite__name--led) {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .sf-invite__brand:has(.sf-invite__name--led) .sf-invite__give {
+    margin-left: 0;
+  }
+}
 
 /* The directory (2026-10-25, the page endings): short columns side by side, each its label then
    its links one under another, the way a footer is read. It was one row per group with the links
