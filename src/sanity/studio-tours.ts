@@ -597,7 +597,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-12',
     title: 'A new look for the Studio',
     items: [
-      'Home is shorter: a greeting, four big buttons, your website with its Live or Updating label, and one list called Needs you.',
+      'Home is shorter: a greeting with one row of buttons, your website with its Live or Updating label, and one list called Needs you.',
       'The menu on the left opens lists of your pages, sermons, events and news posts straight away. Search them, filter them with All, Live, Drafts and Scheduled, and tick several to publish or move to Trash together. Move to Trash has an Undo.',
       'Every editor has a bar at the top with a way back to the list, the status, and a solid Publish button. After you publish it says "Updating the website" and then "Live on the website".',
       'Press Ctrl K (Command K on a Mac) to search or jump to anything, or start a new sermon, event, notice, page or post.',
