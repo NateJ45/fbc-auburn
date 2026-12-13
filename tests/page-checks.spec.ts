@@ -82,6 +82,10 @@ test('the copy-email button copies and says so', async ({ page, context, browser
   const host = page.locator('footer [data-copy-email]').first();
   test.skip((await host.count()) === 0, 'no email in Church facts on this build');
   const email = await host.getAttribute('data-copy-email');
+  // Scroll to the end first: since 2026-12-13 the footer's contents rise out from under the page as
+  // it comes up (section-flow.css, "The page lifts off the footer"), so a button scrolled only just
+  // into view is still tucked under the page's edge, hidden, and a click there lands on the page.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await host.locator('.copy-email__btn').click();
   await expect(host.locator('[data-copy-email-status]')).toHaveText('Email address copied');
   await expect(host.locator('.copy-email__check')).toBeVisible();
