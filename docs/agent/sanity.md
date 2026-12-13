@@ -379,7 +379,7 @@ switch in the More tab can, which is harmless).
   rule, no step in the alternating colours and no "On this page" entry, and "first" decisions (the red button, the lead
   photo, the first Questions block, the quiet title) ignore it. `HomeBoard` drops them before it plans Home's rows.
   A hidden synced section hides what it shows (`inheritHidden`). The hero eyebrow lookups on the builder pages skip
-  hidden sections, and a hidden RSVP section takes no sign-ups (`api/rsvp.ts`). The search index and share cards read
+  hidden sections. The search index and share cards read
   the built pages, so they follow for free. A page whose every section is hidden builds (an empty list).
 - **Live preview (`/preview/**`).** A hidden section still renders, in place, dimmed, under a small "Hidden from
   visitors" label (`data-section-hidden`, styled in `PreviewLayout.astro`). The visible sections keep exactly the
