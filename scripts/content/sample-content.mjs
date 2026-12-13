@@ -436,7 +436,7 @@ const posts = [
       POST_NOTE(),
     ],
   },
-].map((d) => ({ _type: 'journalEntry', ...d }));
+].map((d) => ({ _type: 'journalEntry', featured: false, ...d })); // false like the Studio's initialValue: an empty featured sorts first
 
 // --- Run ----------------------------------------------------------------------------------------
 
