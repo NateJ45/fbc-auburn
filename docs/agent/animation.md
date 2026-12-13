@@ -221,7 +221,14 @@ stillness on What we believe and Prayer. `flow.ts` sets `html[data-flow]` on eve
   font wait), so a page's main content (the Sermons video on a laptop) never looks missing on arrival.
   The sketch's draw-in on Plan your visit and the stone `.reveal`s keep their own scroll-scrubbed motion.
 
-To give another page the full layer, put `data-flow-full` on an element inside its `<main>`. CSS keys
+**Since 2026-12-13 every page gets the full layer** (Nathan asked for the inner pages to move like
+Home, reusing the same motion; What we believe and Prayer included). Two markers now decide the
+level: a `[data-flow-calm]` inside `<main>` makes a page **calm**; `[data-flow-full]` (Home, the 404) only adds the animated desktop first screen, so every other page still shows its first screen
+as it is (the LCP rule below). No page carries `data-flow-calm` today; add it to give a page back
+its stillness. The verse's one-line layout and the mark's hidden bricks key on
+`html:not(:has([data-flow-calm]))`, since they apply before the script runs.
+
+Before 2026-12-13: to give another page the full layer, put `data-flow-full` on an element inside its `<main>`. CSS keys
 the full-only rules on `html[data-flow='full']` (set by the script) or on `html:has([data-flow-full])`
 where it must apply before the script runs (the first-screen hold, the verse's one-line layout, the
 mark's hidden bricks). Reduced motion and `?still` still switch all of it off: no `html.motion`, no

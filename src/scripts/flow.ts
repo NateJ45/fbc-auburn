@@ -81,11 +81,13 @@ export function initFlow() {
 
   const disposers: (() => void)[] = [];
   const preview = location.pathname.startsWith('/preview');
-  // Full motion only where a page asks for it (data-flow-full: HomeBoard and the 404). The brick
-  // laying, the line-by-line headings, the photo zoom and drift and the footer verse slide stay
-  // there; everywhere else, What we believe and Prayer included, content just fades in. CSS keys
-  // the full-only rules on html[data-flow='full'] (flow.css, motion.css).
-  const full = !!main.querySelector('[data-flow-full]');
+  // Full motion on every page since 2026-12-13 (Nathan: the inner pages move like Home): the
+  // line-by-line headings, the photo zoom and drift and the footer verse slide. A page can still
+  // ask to be calm (content only fades) with data-flow-calm. data-flow-full now only marks the
+  // pages whose desktop first screen also animates in (HomeBoard and the 404). CSS keys the
+  // full-only rules on html[data-flow='full'] (flow.css, motion.css).
+  const full = !main.querySelector('[data-flow-calm]');
+  const animatedFirstScreen = full && !!main.querySelector('[data-flow-full]');
   html.dataset.flow = full ? 'full' : 'calm';
 
   // ---- 1. Pick the units -----------------------------------------------------------------
@@ -108,7 +110,8 @@ export function initFlow() {
   // LCP on a throttled phone). Only what is below the fold rises as it arrives there.
   // Calm pages do the same at every width (audit 2026-10-25): a page's main content must never
   // look missing on arrival (the Sermons video area sat empty on a laptop while it waited).
-  const firstScreenAsIs = !full || matchMedia('(max-width: 767px)').matches;
+  // Inner pages keep that rule too, so only Home and the 404 animate their first screen.
+  const firstScreenAsIs = !animatedFirstScreen || matchMedia('(max-width: 767px)').matches;
   const inFirstScreen = (el: Element) =>
     firstScreenAsIs && el.getBoundingClientRect().top < innerHeight;
   const candidates = main.querySelectorAll<HTMLElement>(`${LINE_UNITS}, ${UP_UNITS}`);

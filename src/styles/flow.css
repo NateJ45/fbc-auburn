@@ -13,10 +13,11 @@
    `transform` (a hover lift, a pressed button) is never fought.
 
    Two levels (audit 2026-10-25: gentle and quick). flow.ts sets html[data-flow] on every page:
-   'full' on Home and the 404 (a [data-flow-full] in main), where headings rise line by line,
-   photos settle and drift, the markers are laid brick by brick and the footer verse slides;
-   'calm' everywhere else, where a unit only fades in, 900ms and 14px (2026-12-12), and the first screen is never
-   held. The full timings were shortened too (fade-ups 1s to 600ms, lines 1.15s to 800ms). */
+   'full' on every page since 2026-12-13 (Nathan: the inner pages move like Home), where headings
+   rise line by line, photos settle and drift, the markers are laid brick by brick and the footer
+   verse slides; only Home and the 404 ([data-flow-full]) also animate their desktop first screen.
+   'calm' on a page whose main holds [data-flow-calm], where a unit only fades in, 900ms and 14px,
+   and the first screen is never held. The full timings were shortened too (fade-ups 1s to 600ms, lines 1.15s to 800ms). */
 
 :root {
   /* expo-out: fast start, long settle. The feel of the whole layer. */
@@ -509,8 +510,8 @@ html.motion .flow-magnetic:not(.btn-auburn) {
     padding-inline: 32px;
   }
   /* One line from the first paint (html.motion is set before it), so the footer's height never
-     changes when the script starts. Full-motion pages only; elsewhere the verse wraps and rests. */
-  html.motion:has([data-flow-full]) .sf-verse__line {
+     changes when the script starts. Every page but a data-flow-calm one, where the verse wraps and rests. */
+  html.motion:not(:has([data-flow-calm])) .sf-verse__line {
     width: max-content;
     white-space: nowrap;
     will-change: translate;
