@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   COLLECTIONS,
+  emptyCopy,
   collectionQuery,
   dayText,
   eventStillOn,
@@ -195,4 +196,19 @@ test('events table: tabs are Coming up, Past, Drafts; opens on Coming up, soones
     ['c'],
   );
   assert.ok(collectionQuery(ev).includes('repeats'));
+});
+
+test('empty copy: a bare list offers create, a filtered tab is calm with no button', () => {
+  const bare = emptyCopy(COLLECTIONS.sermon, 'all');
+  assert.equal(bare.title, 'No sermons yet.');
+  assert.equal(bare.lead, "Each Sunday's message lives here.");
+  assert.equal(bare.create, true);
+  for (const type of Object.keys(COLLECTIONS) as Array<keyof typeof COLLECTIONS>) {
+    assert.ok(COLLECTIONS[type].emptyLead.length > 10);
+    for (const tab of ['live', 'drafts', 'scheduled', 'coming', 'past'] as const) {
+      const c = emptyCopy(COLLECTIONS[type], tab);
+      assert.equal(c.create, false);
+      assert.ok(c.title && !c.title.includes('\u2014'));
+    }
+  }
 });

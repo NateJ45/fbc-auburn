@@ -14,6 +14,7 @@
 // =============================================================================
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useClient } from 'sanity';
+import { useToast } from '@sanity/ui/toast';
 import { useRouter } from 'sanity/router';
 import { usePaneRouter, type StructureBuilder } from 'sanity/structure';
 import type { ComponentType } from 'react';
@@ -25,7 +26,11 @@ import {
   type CollectionType,
   type RawDoc,
 } from '../../lib/studio-collections';
-import { API_VERSION } from '../kit/shared';
+import { API_VERSION, PUBLISHED_EVENT } from '../kit/shared';
+import { KitToastBody } from '../kit/ui';
+import { kitConfig } from '../kit.config';
+import { canTrashType, countNoun, doneText } from '../../lib/studio-bulk';
+import { publishMany, trashMany } from './bulkActions';
 import { CollectionTableView } from './CollectionTableView';
 
 const panes = new Map<CollectionType, () => ReactNode>();
@@ -42,6 +47,7 @@ function paneFor(type: CollectionType): () => ReactNode {
     const { ChildLink, routerPanesState, groupIndex } = usePaneRouter();
     const [rows, setRows] = useState<CollectionRow[] | null>(null);
     const [error, setError] = useState(false);
+    const toast = useToast();
 
     const load = useCallback(async () => {
       try {
@@ -78,6 +84,73 @@ function paneFor(type: CollectionType): () => ReactNode {
       };
     }, [client, load]);
 
+    const canTrash = canTrashType(type, kitConfig.trashTypes);
+    const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+    // Bulk Publish: one Actions API call for the whole selection, then a toast and a refresh.
+    const onPublish = useCallback(
+      async (ids: string[]) => {
+        try {
+          await publishMany(client, ids);
+          toast.push({
+            status: 'success',
+            title: doneText(ids.length, def.noun, 'published'),
+            description: <KitToastBody>They go on the website at the next update.</KitToastBody>,
+            duration: 8000,
+            closable: true,
+          });
+          window.dispatchEvent(new Event(PUBLISHED_EVENT));
+          await load();
+          return true;
+        } catch (err) {
+          toast.push({
+            status: 'error',
+            title: 'They could not be published',
+            description: `Nothing was changed. Please try again. (${errText(err)})`,
+            closable: true,
+          });
+          return false;
+        }
+      },
+      [client, toast, load],
+    );
+
+    // Bulk Move to Trash: one transaction per item, so a blocked one never holds back the rest.
+    const onTrash = useCallback(
+      async (ids: string[]) => {
+        const r = await trashMany(client, type, ids, kitConfig.trashTypes[type]);
+        const left = r.blocked + r.failed;
+        if (r.moved > 0) {
+          toast.push({
+            status: left ? 'warning' : 'success',
+            title: doneText(r.moved, def.noun, 'moved to Trash'),
+            description: (
+              <KitToastBody>
+                {left
+                  ? `${countNoun(r.blocked, def.noun)} still used by something else stayed where ${r.blocked === 1 ? 'it was' : 'they were'}${r.failed ? `, and ${r.failed} could not be moved` : ''}. `
+                  : ''}
+                To bring things back, open "Trash (bring things back)" in Content.
+              </KitToastBody>
+            ),
+            duration: 12000,
+            closable: true,
+          });
+        } else {
+          toast.push({
+            status: 'error',
+            title: 'Nothing was moved to Trash',
+            description: r.blocked
+              ? 'Something else on the website still uses these. Change that first, then try again.'
+              : `Nothing was changed. Please try again. (${r.firstError ?? ''})`,
+            closable: true,
+          });
+        }
+        await load();
+        return r.moved > 0;
+      },
+      [client, toast, load],
+    );
+
     // The document open to the right of this pane, by its published id.
     const openId = useMemo(() => {
       const next = routerPanesState[groupIndex + 1]?.[0]?.id;
@@ -90,6 +163,7 @@ function paneFor(type: CollectionType): () => ReactNode {
         rows={rows}
         error={error}
         openId={openId}
+        bulk={{ canTrash, onPublish, onTrash }}
         onNew={() => router.navigateIntent('create', { type })}
         renderLink={(row, children, className) => (
           <span className={className}>
