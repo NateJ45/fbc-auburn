@@ -143,6 +143,11 @@ html .site-footer__sill {
       animation-timeline: --foot;
       animation-range: entry 0% entry 100%;
     }
+    /* Keyboard focus shows at once (tests/reaudit.spec.ts): a part of the footer holding focus
+       drops the rise and is drawn whole. */
+    html .site-footer > *:focus-within {
+      animation: none;
+    }
   }
 }
 @keyframes foot-lift {

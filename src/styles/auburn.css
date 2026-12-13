@@ -2349,6 +2349,18 @@ html:has(.site-nav__group[open]) .site-footer {
 .site-nav:has(.site-nav__group[open]) .site-nav__group:not([open]) > summary {
   opacity: 0.55;
 }
+/* Keyboard focus shows at once (tests/reaudit.spec.ts): a focused label, row or card is never
+   drawn faded or mid-way through coming in. */
+.site-nav .site-nav__group > summary:focus-visible {
+  opacity: 1;
+}
+.site-nav__group[open] .nav-panel__links li:focus-within,
+.site-nav__group[open] .nav-panel__feat:focus-visible {
+  animation: none;
+}
+.nav-panel__links a:focus-visible {
+  opacity: 1 !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .site-nav__group[open] > .nav-panel .nav-panel__in,
   .site-nav__group[open] .nav-panel__links li,
