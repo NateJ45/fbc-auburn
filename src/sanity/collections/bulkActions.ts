@@ -14,10 +14,59 @@
 // at is skipped and counted; nothing is half-moved.
 // =============================================================================
 
-import type { SanityClient } from 'sanity';
+import { validateDocument, type SanityClient, type SanityDocument, type Workspace } from 'sanity';
+import { blockingError } from '../../lib/studio-bulk';
 import { REFERRERS_QUERY, buildTrashRecord } from '../../lib/studio-trash';
 
 type Doc = Record<string, any>;
+
+export interface ValidateManyResult {
+  /** Ids whose draft passes validation, ready to publish. */
+  ok: string[];
+  /** Ids held back, with the draft's title and the first error. */
+  held: { id: string; title: string; message: string }[];
+}
+
+/**
+ * Run Sanity's own validation (the same rules the editor's Publish button obeys) on each
+ * draft. A draft with an error is held back; warnings never block. If validation itself
+ * cannot run for an item, that item is held back too, so nothing broken slips through.
+ */
+export async function validateMany(
+  client: SanityClient,
+  workspace: Workspace,
+  ids: string[],
+): Promise<ValidateManyResult> {
+  const out: ValidateManyResult = { ok: [], held: [] };
+  if (ids.length === 0) return out;
+  const drafts = await client.fetch<Doc[]>(
+    '*[_id in $ids]',
+    { ids: ids.map((id) => `drafts.${id}`) },
+    { perspective: 'raw' },
+  );
+  for (const id of ids) {
+    const draft = drafts.find((d) => d._id === `drafts.${id}`);
+    const title = typeof draft?.title === 'string' ? draft.title : '';
+    if (!draft) {
+      out.held.push({ id, title, message: 'there is nothing new to publish' });
+      continue;
+    }
+    try {
+      const markers = await validateDocument({
+        document: draft as SanityDocument,
+        workspace,
+        getClient: workspace.getClient,
+        environment: 'studio',
+      });
+      const message = blockingError(markers);
+      if (message) out.held.push({ id, title, message });
+      else out.ok.push(id);
+    } catch {
+      out.held.push({ id, title, message: 'it could not be checked' });
+    }
+  }
+  return out;
+}
 
 /** Publish drafts. Resolves when Sanity has published all of them. */
 export async function publishMany(client: SanityClient, ids: string[]): Promise<void> {

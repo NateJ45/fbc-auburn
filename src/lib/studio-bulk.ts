@@ -114,3 +114,28 @@ export function trashConfirmText(n: number, plural: string): string {
 export function needsTrashConfirm(n: number): boolean {
   return n > 1;
 }
+
+// --- Checks before a bulk Publish -------------------------------------------------------------
+// Sanity's own Publish button refuses a document with validation errors. Bulk Publish runs the
+// same validation (src/sanity/collections/bulkActions.ts validateMany) and holds those back.
+
+/** The shape of a Sanity validation marker that these rules read. */
+export interface CheckMarker {
+  level: 'error' | 'warning' | 'info';
+  message: string;
+}
+
+/** The first error that blocks publishing, or null when there is none (warnings never block). */
+export function blockingError(markers: readonly CheckMarker[]): string | null {
+  const err = markers.find((m) => m.level === 'error');
+  return err ? err.message : null;
+}
+
+/** The toast line naming what was held back, e.g. `"Easter" needs fixing first: Required`. */
+export function heldBackText(held: readonly { title: string; message: string }[]): string {
+  if (held.length === 0) return '';
+  const first = held[0]!;
+  const name = first.title ? `"${first.title}"` : 'One of them';
+  const more = held.length > 1 ? ` (and ${held.length - 1} more)` : '';
+  return `${name}${more} needs fixing first: ${first.message}. Open it to see what is missing.`;
+}

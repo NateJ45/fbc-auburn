@@ -88,3 +88,33 @@ test('words: counts, toast titles and the confirm sentence', () => {
   assert.equal(needsTrashConfirm(1), false);
   assert.equal(needsTrashConfirm(2), true);
 });
+
+test('blockingError: errors block, warnings and info do not', async () => {
+  const { blockingError } = await import('./studio-bulk.ts');
+  assert.equal(blockingError([]), null);
+  assert.equal(blockingError([{ level: 'warning', message: 'Short title' }]), null);
+  assert.equal(
+    blockingError([
+      { level: 'info', message: 'Note' },
+      { level: 'error', message: 'Required' },
+      { level: 'error', message: 'Second' },
+    ]),
+    'Required',
+  );
+});
+
+test('heldBackText names the first item and counts the rest', async () => {
+  const { heldBackText } = await import('./studio-bulk.ts');
+  assert.equal(heldBackText([]), '');
+  assert.equal(
+    heldBackText([{ title: 'Easter', message: 'Required' }]),
+    '"Easter" needs fixing first: Required. Open it to see what is missing.',
+  );
+  assert.equal(
+    heldBackText([
+      { title: '', message: 'Required' },
+      { title: 'B', message: 'X' },
+    ]),
+    'One of them (and 1 more) needs fixing first: Required. Open it to see what is missing.',
+  );
+});

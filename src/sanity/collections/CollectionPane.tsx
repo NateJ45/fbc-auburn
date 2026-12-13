@@ -13,7 +13,7 @@
 // refreshes when the window is focused instead). A failed read says so in words.
 // =============================================================================
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useClient } from 'sanity';
+import { useClient, useWorkspace } from 'sanity';
 import { useToast } from '@sanity/ui/toast';
 import { useRouter } from 'sanity/router';
 import { usePaneRouter, type StructureBuilder } from 'sanity/structure';
@@ -29,8 +29,8 @@ import {
 import { API_VERSION, PUBLISHED_EVENT } from '../kit/shared';
 import { KitToastBody } from '../kit/ui';
 import { kitConfig } from '../kit.config';
-import { canTrashType, countNoun, doneText } from '../../lib/studio-bulk';
-import { publishMany, trashMany } from './bulkActions';
+import { canTrashType, countNoun, doneText, heldBackText } from '../../lib/studio-bulk';
+import { publishMany, trashMany, validateMany } from './bulkActions';
 import { CollectionTableView } from './CollectionTableView';
 
 const panes = new Map<CollectionType, () => ReactNode>();
@@ -48,6 +48,7 @@ function paneFor(type: CollectionType): () => ReactNode {
     const [rows, setRows] = useState<CollectionRow[] | null>(null);
     const [error, setError] = useState(false);
     const toast = useToast();
+    const workspace = useWorkspace();
 
     const load = useCallback(async () => {
       try {
@@ -87,21 +88,39 @@ function paneFor(type: CollectionType): () => ReactNode {
     const canTrash = canTrashType(type, kitConfig.trashTypes);
     const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-    // Bulk Publish: one Actions API call for the whole selection, then a toast and a refresh.
+    // Bulk Publish: run Sanity's own validation first (the same rules as the editor's Publish
+    // button), hold back anything with an error, publish the rest in one Actions API call.
     const onPublish = useCallback(
       async (ids: string[]) => {
         try {
-          await publishMany(client, ids);
-          toast.push({
-            status: 'success',
-            title: doneText(ids.length, def.noun, 'published'),
-            description: <KitToastBody>They go on the website at the next update.</KitToastBody>,
-            duration: 8000,
-            closable: true,
-          });
-          window.dispatchEvent(new Event(PUBLISHED_EVENT));
+          const { ok, held } = await validateMany(client, workspace, ids);
+          if (ok.length > 0) await publishMany(client, ok);
+          const heldLine = heldBackText(held);
+          if (ok.length > 0) {
+            toast.push({
+              status: held.length ? 'warning' : 'success',
+              title: doneText(ok.length, def.noun, 'published'),
+              description: (
+                <KitToastBody>
+                  {held.length ? `${heldLine} ` : ''}They go on the website at the next update.
+                </KitToastBody>
+              ),
+              duration: held.length ? 12000 : 8000,
+              closable: true,
+            });
+            window.dispatchEvent(new Event(PUBLISHED_EVENT));
+          } else {
+            toast.push({
+              status: 'warning',
+              title: 'Nothing was published',
+              description: <KitToastBody>{heldLine}</KitToastBody>,
+              duration: 12000,
+              closable: true,
+            });
+          }
           await load();
-          return true;
+          // Keep the held-back rows selected so they are easy to open and fix.
+          return held.length === 0;
         } catch (err) {
           toast.push({
             status: 'error',
@@ -112,7 +131,7 @@ function paneFor(type: CollectionType): () => ReactNode {
           return false;
         }
       },
-      [client, toast, load],
+      [client, workspace, toast, load],
     );
 
     // Bulk Move to Trash: one transaction per item, so a blocked one never holds back the rest.
