@@ -17,8 +17,11 @@ import { addSectionToPage, duplicatePage, setPageArchived, type PageOpsClient } 
 import { SECTION_HOST_TYPES } from '../pageBuilderConfig';
 import { sectionLabel } from '../../lib/page-checks';
 import { startNav, stepNav, toPreviewPath, type PendingNav } from '../../lib/preview-navigation';
+import { navigatorTab, type NavigatorTab } from '../../lib/preview-outline';
 import { SHARE_LINK_TTL_PHRASE, useShareDraftLink } from './shareDraftLink';
 import { LiveDraftBridge } from './LiveDraftBridge';
+import { PageOutline } from '../preview/PageOutline';
+import { usePreviewStyles } from '../preview/preview.css';
 
 // =============================================================================
 // PreviewNavigator - the Squarespace-style page list beside the live preview
@@ -52,7 +55,25 @@ import { LiveDraftBridge } from './LiveDraftBridge';
 //
 // The custom-page list LIVE-refreshes through client.listen, so a rename, a new
 // page, or a publish shows up without reopening the tool.
+//
+// "This page" (the Studio editing plan, phase 3, 2026-12-12): a two-way switch at
+// the top, "This page" and "All pages". This page is the open page's outline
+// (../preview/PageOutline.tsx: its sections as cards, click to open one, drag or
+// the row menu to move, copy or remove, "+" to add); All pages is the list below,
+// unchanged. The choice is remembered in localStorage. The toolbar's page switcher
+// (../preview/PreviewToolbar.tsx) sends its choice here (PREVIEW_GO_EVENT) so it
+// uses the same bounce-aware navigation as a click on a row.
 // =============================================================================
+
+/** The toolbar's page switcher asks the page list to go to a page (detail: PreviewGoDetail). */
+export const PREVIEW_GO_EVENT = 'auburn:preview-go';
+export interface PreviewGoDetail {
+  href: string;
+  type: string;
+  id: string;
+}
+
+const TAB_KEY = 'auburn.preview.navigatorTab';
 
 const APIV = '2026-05-01';
 
@@ -81,7 +102,7 @@ const livePathFor = (type: string) => {
 const GROUPS = ['Main pages', 'Custom pages', 'Archived'] as const;
 type Group = (typeof GROUPS)[number];
 
-interface NavRow {
+export interface NavRow {
   id: string;
   type: string;
   label: string;
@@ -136,7 +157,7 @@ function collapse<T extends { _id: string }>(
   return byId;
 }
 
-async function fetchRows(client: ReturnType<typeof useClient>): Promise<NavRow[]> {
+export async function fetchRows(client: ReturnType<typeof useClient>): Promise<NavRow[]> {
   // Raw perspective on purpose: we need BOTH twins for the status dots.
   const singletonTypes = MAIN_PAGES.map((p) => p.type);
   const [singletons, pages] = await Promise.all([
@@ -251,6 +272,7 @@ function StatusDot({ row }: { row: NavRow }) {
 }
 
 export function PreviewNavigator() {
+  usePreviewStyles();
   const client = useClient({ apiVersion: APIV });
   const navigate = usePresentationNavigate();
   const params = usePresentationParams();
@@ -350,6 +372,19 @@ export function PreviewNavigator() {
     const timer = setInterval(step, 400);
     return () => clearInterval(timer);
   }, [pending, current, navigate]);
+
+  // The toolbar's page switcher: take its choice and go there the same way a row
+  // click does (cancelling the event tells the toolbar it was handled).
+  useEffect(() => {
+    const onGo = (e: Event) => {
+      const detail = (e as CustomEvent<PreviewGoDetail>).detail;
+      if (!detail?.href) return;
+      e.preventDefault();
+      go(detail.href, detail.type, detail.id);
+    };
+    window.addEventListener(PREVIEW_GO_EVENT, onGo);
+    return () => window.removeEventListener(PREVIEW_GO_EVENT, onGo);
+  }, [go]);
 
   // "New page": create an empty DRAFT (so nothing half-made ever publishes
   // itself) and open it in the edit panel right here.
@@ -453,6 +488,24 @@ export function PreviewNavigator() {
   // none (a settings-shaped singleton, say). Undefined disables the button.
   const currentField = currentRow ? SECTION_HOST_TYPES[currentRow.type] : undefined;
 
+  // "This page" or "All pages" (see the header comment).
+  const [storedTab, setStoredTab] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem(TAB_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const tab = navigatorTab(storedTab, Boolean(currentField));
+  const chooseTab = useCallback((next: NavigatorTab) => {
+    setStoredTab(next);
+    try {
+      window.localStorage.setItem(TAB_KEY, next);
+    } catch {
+      // Private windows can refuse storage; the choice then lasts until a reload.
+    }
+  }, []);
+
   const addPreset = useCallback(
     async (preset: PresetRow) => {
       if (!currentRow || !currentField || !preset.section) return;
@@ -502,7 +555,64 @@ export function PreviewNavigator() {
           documentType={currentRow.type}
         />
       )}
-      <Box flex={1} padding={3} style={{ overflowY: 'auto' }}>
+      <Box paddingX={3} paddingTop={3}>
+        <div className="apn-tabs" role="tablist" aria-label="What the side panel shows">
+          <button
+            type="button"
+            role="tab"
+            className="apn-tab"
+            aria-selected={tab === 'page'}
+            onClick={() => chooseTab('page')}
+          >
+            This page
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="apn-tab"
+            aria-selected={tab === 'pages'}
+            onClick={() => chooseTab('pages')}
+          >
+            All pages
+          </button>
+        </div>
+      </Box>
+      <Box
+        flex={1}
+        padding={3}
+        style={{ overflowY: 'auto', display: tab === 'page' ? 'block' : 'none' }}
+        role="tabpanel"
+        aria-label="This page"
+      >
+        {tab === 'page' &&
+          (currentRow && currentField ? (
+            <PageOutline
+              key={currentRow.id}
+              docId={currentRow.id}
+              docType={currentRow.type}
+              field={currentField}
+              pageLabel={currentRow.label}
+            />
+          ) : (
+            <Stack gap={3}>
+              <p className="apo-note">
+                {rows === null
+                  ? 'Loading this page...'
+                  : currentRow
+                    ? `${currentRow.label} is not built from sections. Change it in the editor on the right, or click words on the page.`
+                    : 'This page is not built from sections. Change it in the editor on the right, or click words on the page.'}
+              </p>
+              <Button mode="ghost" text="See all pages" onClick={() => chooseTab('pages')} />
+            </Stack>
+          ))}
+      </Box>
+      <Box
+        flex={1}
+        padding={3}
+        style={{ overflowY: 'auto', display: tab === 'pages' ? 'block' : 'none' }}
+        role="tabpanel"
+        aria-label="All pages"
+      >
         <Stack gap={4}>
           {grouped === null ? (
             <Flex align="center" gap={2} padding={2}>
@@ -536,7 +646,11 @@ export function PreviewNavigator() {
                             // Archived rows stay readable but visibly set aside.
                             opacity: r.archived ? 0.6 : 1,
                           }}
-                          onClick={() => go(r.href, r.type, r.id)}
+                          onClick={() => {
+                            go(r.href, r.type, r.id);
+                            // A page built from sections opens on its outline.
+                            if (SECTION_HOST_TYPES[r.type]) chooseTab('page');
+                          }}
                         >
                           <Flex align="center" gap={2}>
                             <Text

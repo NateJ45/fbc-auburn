@@ -327,7 +327,7 @@ document changes and `npm run typegen` writes the same `sanity.types.ts`. Nothin
   `PaneLayout`, so it never depends on the script having run), and the card inside is always
   `min(960px, 94vw)` by `min(86vh, 900px)`, whatever tab is open, so it cannot grow, shrink or move when the tab
   changes. Sanity's own header stays, the section header and tab bar are sticky (`.ase-sticky`), and only the fields
-  scroll. At 600px wide and under it is full screen. Outside a pane layout (the Presentation panel) it covers the window.
+  scroll. At 600px wide and under it is full screen. In the live preview it does not cover the window: there the right panel widens and the editor fills that panel, so the page stays in view beside it (`src/sanity/preview/preview.css.ts`, part 5; next section, "The live preview").
   `useWideDialog` lives in `useWideDialog.ts` and the Add a section dialog uses it too.
 - **The header** (`SectionHeader.tsx`): the section type's thumbnail (`sectionThumbnailUrl`), the section's own
   heading (`sectionDisplayName`), its plain type name (the bracketed hint dropped), "Section 3 of 9", previous and
@@ -363,6 +363,56 @@ Checking it: the kit harness (`/kit-harness/studio/`) reads the dataset only fro
 3333; another port gets "Couldn't reach the Sanity servers"). Its pretend sign-in cannot open the Presentation tool
 (it crashes asking for a token), so "See it on the page" is checked by the address it lands on, and the scroll by
 signing in for real.
+
+## The live preview: page outline, toolbar, phone view (2026-12-12)
+
+Phase 3 of the Studio editing plan (`docs/agent/studio-editing-plan.md`). Studio side only: nothing here runs inside the
+preview frame, writes through the frame, or touches the refresh loop (`.claude/rules/preview-stack.md`). Files in
+`src/sanity/preview/`; the pure parts in `src/lib/preview-outline.ts` (tested in `preview-outline.test.ts`).
+
+- **This page / All pages.** The left panel (`PreviewNavigator.tsx`, Foundation) has a two-way switch at the top.
+  **This page** is `PageOutline.tsx`: the open page's sections as card rows (the phase 1 thumbnail, the section's own
+  heading, "Opening banner, 1 of 9"). Clicking a row sets Presentation's own `path` param through the tool's router
+  (`itemPath()`), so the right panel opens that section in the wide editor and the preview scrolls to it, the same as a
+  click on the section in the preview. Rows move by drag (HTML drag and drop, a drop line in the gap), by the handle and
+  the arrow keys, or by Move up / Move down in the row's "..." menu, which also has Change it, Duplicate, Add a section
+  below and Remove (with an inline "Remove it / Keep it" confirm). A "+ Add" in every gap and "Add a section" at the end
+  open phase 1's `AddSectionDialog` for that gap, fed from the page's own array schema (types, insert menu groups,
+  suggestions, saved sections). **All pages** is the old list, unchanged (status dots, share links, live links, New page,
+  Saved sections, Site settings). Clicking a page built from sections there switches to This page. The choice is kept
+  in `localStorage` (`auburn.preview.navigatorTab`); with none, a page with sections opens on This page.
+- **How the outline writes.** `useEditState` reads the page (draft over published) and every change is a patch on the
+  draft through `useDocumentOperation(id, type).patch`, the same operation the form's array input uses, so Sanity
+  makes the draft from the published copy when there is none and the form updates at once. The patches are keyed by
+  `_key`, never by index (`moveToSlot`, `moveBy`, `insertAtSlot`, `removeSection`, `duplicateSection`, which gives the
+  copy fresh keys at every depth with `freshKeys`). A new section gets its starting content from
+  `useResolveInitialValueForType`, as Sanity's own menu would. **No Hide:** sections have no hide field, and adding one
+  is a schema field change, so it is left out.
+- **The toolbar** (`PreviewToolbar.tsx`, Presentation's `unstable_header`): the side panel toggle, a **Page: Home**
+  switcher (a menu of main and custom pages; it sends `PREVIEW_GO_EVENT` so the page list's bounce-aware navigation
+  does the move, or calls Presentation's navigate when the list is hidden), **Desktop / Phone** (Sanity's
+  `setViewport`), **Edit mode** as a labelled switch (Sanity's `toggleOverlay`; the on/off state is read from
+  Presentation's machine, `context.visualEditingOverlaysEnabled`), Reload (exactly Sanity's own handler: `onRefresh`,
+  then a frame reload as the fallback) and **Open on the website** (the page's live address in a new tab, or "Not on
+  the website yet"). Sanity's address box and share-access menu are not offered (the switcher and each page's share
+  link cover them). On a narrow preview the controls move to a second line before any word is dropped (CSS container
+  queries); at phone size the page and Open words go.
+- **The phone view** is a real 390 by 844 phone (the iframe's own width, so the site's phone layout shows) in a simple
+  10px ink frame with round corners, centred on a soft wash, scrolling inside the frame. The toolbar marks the preview
+  panel with `data-auburn-viewport`; `preview.css.ts` section 4 overrides Sanity's 375 by 650 frame.
+- **The section editor opens wide here too.** While a section editor is open in the right panel
+  (`body:has(#presentation-narrow-panel-content [data-section-editor])`, 900px and up), that panel takes
+  `clamp(560px, 52%, 780px)` and the left panel folds away (hidden, not unmounted, so `LiveDraftBridge` keeps running).
+  At 1440 that is a 612px editor beside a 564px preview; at 1280, 560 beside 456. Closing the section puts both back.
+- **What was left out:** section tools inside the preview itself (move, duplicate, remove, add below on the section you
+  point at) and a hover label naming the section. The overlay mounts custom components only on a node the schema
+  resolves to a field (`src/components/preview/overlay/index.ts`, fact 4), so a section-wide toolbar needs a
+  preview-only element with a `data-sanity` per section type, and the hover label is drawn by `@sanity/visual-editing`
+  itself. Neither could be proved in a real browser without a signed-in Studio, so they did not ship; the outline does
+  the same jobs.
+- **Restyling Sanity's panels** relies on the ids Sanity gives them (`presentation-narrow-panel-preview`, `-content`,
+  `-navigator`, sanity 6.19). If a release renames them, the phone frame and the widening simply stop and the tool looks
+  as Sanity draws it.
 
 ## Event and holiday page blocks (2026-10-26)
 
