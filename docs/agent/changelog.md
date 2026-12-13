@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-12: the contrast check stops flickering._ CI on `main` went red and green on the same code: the contrast spec reported Home's white headline words (the hero, then the gospel band on the brick wall) at 1:1, which neither can be. Its photo pass used a full-page capture that sometimes returned the wrong pixels on a busy CI runner; a failing reading is now taken again up to twice and the best kept (a real problem fails every time), and the box follows the element if the layout moved. Nothing on the site changed. Starter card 235.
+
 _2026-12-12: the sidebar places the new tools, counts the Content lists and updates live._ This Sunday, Calendar and Requests sit in the sidebar groups; Requests shows how many are open; Pages, Sermons, News and notes, Staff and leaders and Downloads show how many are on the website and how many changes are waiting. The counts now update the moment anyone saves or publishes. A shared status pill (Live, Changes, Draft, Scheduled, Ended) is ready for every list and card (`src/sanity/ui/status.tsx`).
 
 _2026-12-12: Home shows launch progress._ A "Getting the website ready" card first in the rail: a progress bar ("N of M done") and 12 launch items derived from the data (confirmed facts, leftover bracket notes, leader photos, Google descriptions, YouTube and giving links, a real sermon, a bulletin), each with a button to the right field; it hides when all are done. Rules in `src/lib/studio-launch.ts`, card in `src/sanity/home/LaunchCard.tsx`, see `docs/agent/studio-home-cards.md`.
