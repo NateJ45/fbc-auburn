@@ -64,7 +64,8 @@ The old allow-list approach (listing every `_type` that should trigger a rebuild
 
 - Every publish triggers a full ~45 second build. Reasonable for a marketing site. If the editor batch-edits many records, save the publish click until the end to consolidate builds.
 - There's always a 1-3 minute delay between publish and live render. Acceptable for a marketing site; would NOT be for breaking news.
-- Deploy runs queue (one `deploy-production` group) rather than cancel each other, so a burst of publishes is safe.
+- `deploy.yml` is two jobs (2026-12-13). `build` is cancellable (`deploy-build` group): a newer run stops an older build at once, so a second publish does not wait out the first. `deploy` (`deploy-production` group) queues and is never cancelled mid-upload. A burst of publishes is safe, and the newest build wins.
+- A publish run (`repository_dispatch`) skips type generation and the unit tests, because it changes no code. Pushes, manual runs and the scheduled builds still run both. `node_modules` is cached on the lockfile, so `npm ci` only runs when a dependency changed.
 - If near-instant updates are ever needed, the alternative is Incremental Static Regeneration or runtime-fetching from Sanity for specific pages. Both are larger architecture changes; the webhook is the right answer for most marketing sites.
 
 ### Video files and iPhones (card 222)
