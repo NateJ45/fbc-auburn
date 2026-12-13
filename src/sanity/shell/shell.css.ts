@@ -314,6 +314,10 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
   .ashp__close{min-height:44px;min-width:44px}
   .ashp__title{font-size:12.5px}
   .auburn-shell__bar--phone #global-presence-menu{display:none!important}
+  /* The section editor fills a phone screen, but in Live preview it is drawn inside the panel's own
+     layer (z 1), under the bar's Sanity layer (z 100): the menu button, logo, Drafts and search sat
+     on top of its header and close button. While it is open the bar's layer stops stacking. */
+  body:has([data-section-editor]) .ash-bar__sanity > [data-ui="Layer"]{z-index:auto!important}
   .ash-new--round,.ash-avatar{width:40px;height:40px}
   .auburn-shell__bar--phone .ash-bar__end{gap:4px;padding-right:6px}
   body [data-ui="MenuItem"]{min-height:44px}

@@ -134,6 +134,15 @@ function withLargerText(theme: RootTheme, scale: number): RootTheme {
 
 const studioTheme = withLargerText(buildStudioTheme(STUDIO_FONTS), STUDIO_TEXT_SCALE);
 seedLightScheme();
+// Auburn's Studio is light only (2026-12-13). Its shell has no Appearance menu, so a browser that
+// once stored "dark" or "System" (a phone in dark mode) opened dark, with brand text on a dark
+// ground, and had no way back. Light is written before every mount, after the shared seed above.
+try {
+  if (typeof window !== 'undefined')
+    window.localStorage.setItem('sanityStudio:ui:colorScheme', 'light');
+} catch {
+  // Storage blocked: Sanity's own default (follow the device) applies.
+}
 
 // The Studio tab's title and icons come from the site's own /studio page
 // (src/pages/studio/index.astro, card 118), so no runtime swap is needed.
