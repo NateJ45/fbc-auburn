@@ -180,7 +180,7 @@ export const SHELL_HINTS: Record<string, string> = {
   media: 'Every photo and file you have uploaded',
   inbox: 'Messages, prayer requests, RSVPs, forms and team requests in one place',
   contacts: 'Everyone who has reached the church through the website, one card each',
-  rota: 'Who is serving each Sunday: greeters, sound, slides, nursery and more',
+  rota: 'Who is serving at each service: greeters, sound, slides, nursery and more',
   messages: 'What people sent through the website forms',
   rsvps: 'Who is coming to each event',
   checkup: 'Things on the website that need a look',
