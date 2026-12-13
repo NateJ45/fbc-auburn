@@ -145,3 +145,58 @@ export function heldBackText(held: readonly { title: string; message: string }[]
   const more = held.length > 1 ? ` (and ${held.length - 1} more)` : '';
   return `${name}${more} needs fixing first: ${first.message}. Open it to see what is missing.`;
 }
+
+// --- The "..." menu at the end of a row -------------------------------------------------------
+// One row's quick actions (2026-12-13). Which items show is decided here, so a test can check
+// every case; CollectionTableView.tsx draws them and CollectionPane.tsx does the work (Publish
+// and Move to Trash are the same handlers the bulk bar uses, called with one id).
+
+export type RowMenuAction = 'open' | 'view' | 'publish' | 'trash';
+
+export interface RowMenuItem {
+  action: RowMenuAction;
+  label: string;
+  /** A divider is drawn above this item. */
+  dividerBefore?: boolean;
+  /** Drawn in the critical (red) tone. */
+  critical?: boolean;
+}
+
+/** The states where a published copy is on the website right now. */
+const ON_THE_WEBSITE: ReadonlySet<CollectionRow['state']> = new Set([
+  'live',
+  'changes',
+  'archivedPending',
+]);
+
+/** Is this row on the website, with an address a visitor can open? */
+export function isViewable(row: Pick<CollectionRow, 'state' | 'address'>): boolean {
+  return Boolean(row.address) && ON_THE_WEBSITE.has(row.state);
+}
+
+/** "https://firstauburn.org" + "/sermons/easter/", whatever slashes either side has. */
+export function liveHref(siteUrl: string, address: string): string {
+  return `${siteUrl.replace(/\/+$/, '')}/${address.replace(/^\/+/, '')}`;
+}
+
+/**
+ * The items in a row's "..." menu, in order, each only when it applies:
+ * Open; View on the website (live and has an address, and the page knows the site's address);
+ * Publish (a draft or changes waiting, and the person may publish); then, under a divider,
+ * Move to Trash (this type may go to the Trash). Pages have no Trash here, the same as the bulk
+ * bar: they are archived from the open page.
+ */
+export function rowMenuItems(
+  row: Pick<CollectionRow, 'state' | 'address'>,
+  o: { canPublish: boolean; canTrash: boolean; canView: boolean },
+): RowMenuItem[] {
+  const items: RowMenuItem[] = [{ action: 'open', label: 'Open' }];
+  if (o.canView && isViewable(row)) items.push({ action: 'view', label: 'View on the website' });
+  if (o.canPublish && (row.state === 'draft' || row.state === 'changes')) {
+    items.push({ action: 'publish', label: 'Publish' });
+  }
+  if (o.canTrash) {
+    items.push({ action: 'trash', label: 'Move to Trash', dividerBefore: true, critical: true });
+  }
+  return items;
+}
