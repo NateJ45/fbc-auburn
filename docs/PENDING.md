@@ -920,6 +920,15 @@ Unit-tested, checked, built and Playwright-clean, and seen in the dev bench (`/k
 
 ### 1h. Switch the form builder on (opened 2026-10-18)
 
+**Resend live 2026-12-13.** Visitor mail now goes out through Resend from `hello@mail.firstauburn.org`
+(verified sending domain `mail.firstauburn.org`; the Resend account sits under the church's web address, which
+forwards through Cloudflare Email Routing; the API key is in 1Password as "Resend API key: First Baptist Auburn
+website"). `RESEND_API_KEY`, `MAIL_SECRET`, `MAIL_FROM` and `MAIL_PROVIDER` are Worker secrets, and a live
+sign-up confirmation was delivered. The email polish pass (lockup header, VML button, dark mode, the church's own
+building and sanctuary pictures, calendar link on an RSVP) shipped the same day: OPERATIONS.md, "Email". Still open:
+Reply-To on the newsletter and the "please confirm" email (the shared mail files set none; it needs a change in the
+starter, see OPERATIONS.md), and a look at each email in a real Gmail, Outlook and Apple Mail inbox.
+
 **Wired 2026-12-12.** The D1 database `fbc-auburn-contact` exists with all five migrations applied, Email
 Sending is enabled for the domain (in the dashboard: the command-line token lacks that permission), the three
 secrets are set, and `wrangler.jsonc` binds `CONTACT_DB` and `EMAIL`. Every form goes to the pastor's verified
