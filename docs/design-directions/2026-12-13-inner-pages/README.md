@@ -1,6 +1,6 @@
 # Inner pages: one idea per page (2026-12-13)
 
-Status: **waiting for Nathan to pick a direction.** Nothing here touches `src/`, the brand config or Sanity.
+Status: **decided 2026-12-13: A, with B's interactive moments.** Nothing here touches `src/`, the brand config or Sanity.
 
 ## The problem
 
@@ -98,4 +98,6 @@ colour field (rule 9); a floating dark panel uses the existing `look` option. Th
 
 ## Decision
 
-_Not yet made._ Carry forward: (to be written when Nathan picks).
+2026-12-13, Nathan: **A, Letters from the porch, as the base, with B's interactivity folded in** ("A probably makes most sense but I do like B's interactivity"). The A mockups now carry it: Prayer's "What happens to your request" steps follow the boxes ticked on the note (the church-family and call steps stay faint until chosen), and Plan your visit's spine lights each stop as it reaches the middle of the screen while a small clock follows you and turns to that stop's time. Contact stays A as drawn (live local time); B's "What do you need?" chooser is not used there because Pastoral care already has it.
+
+Carry forward: the flow rule first, on its own PR (section surfaces in `auburn.css` and `board.css`, the footer fade, the background brick trail back on inner pages, DESIGN.md). Then Prayer, Contact and Plan your visit as new page-builder blocks, then the other pages in groups, each with one A-style device and at most one interactive moment from B where it helps the visitor, never for its own sake.
