@@ -14,7 +14,7 @@
 // becomes "Show it in the preview", which focuses the section there.
 // =============================================================================
 
-import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useRef, useState, type MouseEvent } from 'react';
 import {
   useFormCallbacks,
   useFormValue,
@@ -36,6 +36,7 @@ import {
   sectionPosition,
 } from '../../lib/section-editor';
 import { SINGLETON_PREVIEW_PATHS } from '../resolve';
+import { useWideDialog } from './useWideDialog';
 import { sectionThumbnailUrl } from '../schemaTypes/sections';
 
 type KeyedSegment = { _key: string };
@@ -57,39 +58,6 @@ function Thumb({ type, Icon }: { type: string; Icon?: React.ComponentType }) {
       ) : null}
     </span>
   );
-}
-
-/**
- * Sanity draws a section's dialog inside the document pane, so with the page list
- * open beside it the dialog can be no wider than that pane (about 620px at 1280).
- * This lifts it out to cover the whole editing area (every pane, below the top
- * bar), so the wide editor really is wide. It measures that area and hands the
- * box to the stylesheet as custom properties on the dialog; if there is no pane
- * layout around it (the Presentation tool's panel), nothing changes.
- */
-function useWideDialog(ref: React.RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    const dialog = ref.current?.closest<HTMLElement>('[data-ui="Dialog"]');
-    const area = dialog?.closest<HTMLElement>('[data-ui="PaneLayout"]');
-    if (!dialog || !area) return;
-    const place = () => {
-      const r = area.getBoundingClientRect();
-      dialog.style.setProperty('--ase-top', `${Math.round(r.top)}px`);
-      dialog.style.setProperty('--ase-left', `${Math.round(r.left)}px`);
-      dialog.style.setProperty('--ase-width', `${Math.round(r.width)}px`);
-      dialog.style.setProperty('--ase-height', `${Math.round(r.height)}px`);
-      dialog.setAttribute('data-ase-wide', '');
-    };
-    place();
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    ro?.observe(area);
-    window.addEventListener('resize', place);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', place);
-      dialog.removeAttribute('data-ase-wide');
-    };
-  }, [ref]);
 }
 
 export function SectionHeader({ input }: { input: ObjectInputProps }) {

@@ -12,7 +12,12 @@
 //     dialog for that spot (the first row's line is the top of the page);
 //   - a card in place of the small preview: a picture of that kind of section,
 //     the section's own heading, its kind and number, and the first problem in
-//     words with a dot (amber for a warning, red for an error).
+//     words with a dot (amber for a warning, red for an error);
+//   - Move up and Move down buttons beside the row (2026-12-12), which reorder
+//     through the array's own onItemMove, the same patch a drag makes, so
+//     drag, duplicate and remove keep working. Up is off on the first row and
+//     down on the last. The number on the card is read from the list's live keys,
+//     so it is right at once after a remove or a move.
 //
 // HOW. Sanity's own row (drag handle, the "..." menu with duplicate, copy and
 // remove, the presence avatars, opening the editor on click) is kept by calling
@@ -24,9 +29,14 @@
 import { useContext, useState, type ReactNode } from 'react';
 import type { ItemProps, ObjectItemProps, RenderPreviewCallbackProps } from 'sanity';
 import { AddIcon } from '@sanity/icons/Add';
+import { ArrowDownIcon } from '@sanity/icons/ArrowDown';
+import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
 import { BlockElementIcon } from '@sanity/icons/BlockElement';
 import {
   describeSection,
+  moveEvent,
+  moveState,
+  rowPosition,
   sectionHeadline,
   sectionThumbnailPath,
 } from '../../../lib/section-picker';
@@ -110,6 +120,41 @@ export function SectionRowCard(props: {
   );
 }
 
+/** Move up and Move down, side by side or stacked, for one row. Exported for the dev bench too. */
+export function MoveButtons({
+  index,
+  count,
+  onMove,
+}: {
+  index: number;
+  count: number;
+  onMove: (direction: 'up' | 'down') => void;
+}) {
+  const { canMoveUp, canMoveDown } = moveState(index, count);
+  return (
+    <div className="slc-move" role="group" aria-label="Move this section">
+      <button
+        type="button"
+        disabled={!canMoveUp}
+        aria-label="Move up"
+        title={canMoveUp ? 'Move up' : 'This is the first section'}
+        onClick={() => onMove('up')}
+      >
+        <ArrowUpIcon aria-hidden />
+      </button>
+      <button
+        type="button"
+        disabled={!canMoveDown}
+        aria-label="Move down"
+        title={canMoveDown ? 'Move down' : 'This is the last section'}
+        onClick={() => onMove('down')}
+      >
+        <ArrowDownIcon aria-hidden />
+      </button>
+    </div>
+  );
+}
+
 /** The "+ Add a section here" line above a row. Exported for the dev bench too. */
 export function AddHereLine({ index, onClick }: { index: number; onClick: () => void }) {
   return (
@@ -137,8 +182,15 @@ export function SectionListItem(props: ItemProps) {
   }
   const item = props as ObjectItemProps;
   const value = item.value as { _key: string; _type?: string } & Record<string, unknown>;
-  const index = props.index;
+  // The row's place comes from the list as it is now; props.index can lag a remove or a move.
+  const { index, count } = ctx.keys
+    ? rowPosition(ctx.keys, value._key, props.index)
+    : { index: props.index, count: ctx.count };
   const problems = ctx.problemsFor(value._key) as Problem[];
+  const move = (direction: 'up' | 'down') => {
+    const event = moveEvent(index, count, direction);
+    if (event) ctx.moveItem?.(event);
+  };
 
   const renderPreview = (previewProps: RenderPreviewCallbackProps) => {
     const type = value._type ?? previewProps.schemaType.name;
@@ -148,7 +200,7 @@ export function SectionListItem(props: ItemProps) {
         name={describeSection(type, previewProps.schemaType.title).name}
         headline={sectionHeadline(value)}
         index={index}
-        count={ctx.count}
+        count={count}
         problems={problems}
         icon={iconOf(previewProps.schemaType)}
         // A synced section's words live in the saved section: Sanity's own
@@ -165,10 +217,17 @@ export function SectionListItem(props: ItemProps) {
   return (
     <div>
       {ctx.canAdd && <AddHereLine index={index} onClick={() => ctx.openAt(index)} />}
-      {props.renderDefault({
-        ...item,
-        inputProps: { ...item.inputProps, renderPreview },
-      } as ItemProps)}
+      <div className="slc-item">
+        <div className="slc-item__row">
+          {props.renderDefault({
+            ...item,
+            inputProps: { ...item.inputProps, renderPreview },
+          } as ItemProps)}
+        </div>
+        {ctx.canAdd && ctx.moveItem && count > 1 && (
+          <MoveButtons index={index} count={count} onMove={move} />
+        )}
+      </div>
     </div>
   );
 }

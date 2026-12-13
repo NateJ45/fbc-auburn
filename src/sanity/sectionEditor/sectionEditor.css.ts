@@ -11,9 +11,10 @@
 //   2. The tab bar (GroupTabs.tsx), and Sanity's own group chips hidden for the
 //      forms that draw the bar.
 //   3. Picture cards (PictureChoiceInput.tsx).
-//   4. The wide dialog: full screen on a phone.
+//   4. The wide dialog: one stable size, full screen on a phone.
 //   5. Quieter fields: the "..." and comment buttons show on hover or focus.
 //   6. Photo fields: a compact preview with the description beside it.
+//   7. Field boxes with a border you can see (3 : 1).
 // =============================================================================
 
 import brand from '../../../brand/brand.config.json';
@@ -36,11 +37,11 @@ const WARN_INK = L['--warning-foreground'];
 
 /** A Sanity dialog that holds the section editor. */
 const DIALOG = '[data-ui="Dialog"]:has([data-section-editor])';
-/** The same dialog once it has been measured and lifted out of its pane. */
-const WIDE = '[data-ui="Dialog"][data-ase-wide]';
 /** The small card beside a field's title that holds its "..." menu and comment button. */
 const ACTIONS_IN = '[data-ui="Card"]:has(> [data-ui="FieldActionsFlex"]) > *';
 const ACTIONS = `${DIALOG} ${ACTIONS_IN}`;
+/** A field box's border: the brand's muted ink mixed toward the page, 3 : 1 or better against it. */
+const FIELD_BORDER = `color-mix(in srgb, ${MUTED} 72%, ${PAPER})`;
 /** The page behind the dialog, dimmed with the brand's ink. */
 const BACKDROP = `color-mix(in srgb, ${L['--foreground']} 36%, transparent)`;
 
@@ -144,17 +145,38 @@ export const SECTION_EDITOR_CSS = `
 }
 
 /* ---------- 4. The wide dialog ----------
-   Lifted out of the document pane to cover the whole editing area (SectionHeader's
-   useWideDialog measures it), with the page dimmed behind. Above the pane's sticky
-   header (z 15201) and its resize handles (z 25001), still below the Studio's own top bar. Full screen on a phone. */
-${WIDE}{
-  position:fixed !important;top:var(--ase-top) !important;left:var(--ase-left) !important;
-  right:auto !important;bottom:auto !important;width:var(--ase-width) !important;height:var(--ase-height) !important;
+   One stable size, whatever tab is open: the layer covers the editing area (SectionHeader's
+   useWideDialog measures it; with no measurement it covers the whole window), the page dimmed
+   behind. The card in it is min(960px, 94vw) wide and min(86vh, 900px) tall, always, so it never
+   grows, shrinks or moves when the tab changes. Sanity's own header stays put, the section's
+   header and tab bar stay put (sticky), and only the fields scroll inside. Above the pane's
+   sticky header (z 15201) and its resize handles (z 25001).
+   Nothing here waits for the script: the layer's box defaults to the whole window.
+   Full screen at 600px wide and under. */
+${DIALOG}{
+  position:fixed !important;top:var(--ase-top,0px) !important;left:var(--ase-left,0px) !important;
+  right:auto !important;bottom:auto !important;
+  width:var(--ase-width,100vw) !important;height:var(--ase-height,100vh) !important;
   z-index:30000 !important;padding:20px !important;background:${BACKDROP};
+  align-items:center !important;justify-content:center !important;
 }
-${WIDE} [data-ui="DialogCard"]{height:100% !important;max-height:100% !important}
-@media (max-width:640px){
-  ${WIDE},${DIALOG}{padding:0 !important}
+${DIALOG} [data-ui="DialogCard"]{
+  width:min(960px,94vw) !important;max-width:100% !important;
+  height:min(86vh,900px) !important;min-height:0 !important;max-height:100% !important;
+}
+/* Sanity centres a short card inside the dialog; stretch it so the content area is always the full height. */
+${DIALOG} [data-ui="DialogCard"] > [data-ui="Card"]{flex:1 1 auto;width:100%;height:100%;min-height:0}
+${DIALOG} [data-ui="DialogCard"] > [data-ui="Card"] > [data-ui="Flex"]{flex:1 1 auto;width:100%;height:100%;min-height:0}
+${DIALOG} [data-ui="DialogContent"]{flex:1 1 0;min-height:0}
+/* The section's header and its tab bar stay in view while the fields scroll under them. */
+.ase-sticky{position:sticky;top:0;z-index:5;background:var(--card-bg-color,${CARD});margin:0 0 16px;padding:0 0 1px}
+.ase-sticky .ase-head{margin-bottom:12px}
+.ase-sticky .ase-tabs{margin-bottom:0}
+@media (max-width:600px){
+  ${DIALOG}{
+    top:0 !important;left:0 !important;width:100vw !important;height:100vh !important;
+    height:100dvh !important;padding:0 !important;
+  }
   ${DIALOG} [data-ui="DialogCard"]{
     width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;
     border-radius:0 !important;
@@ -180,4 +202,16 @@ ${DIALOG} [data-testid="image-input"] img[data-testid="hotspot-image-input"]{max
     display:grid !important;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start;
   }
 }
+/* ---------- 7. Field boxes you can see ----------
+   Sanity draws a text box, text area and drop-down with a 1px border in a pale tan (#e8e4dd, about
+   1.1 : 1 against the field's surroundings), which is hard to find on a phone. Inside any form field
+   the border is now a darker warm brown, 3 : 1 or better against the surroundings (WCAG 1.4.11
+   non-text contrast) and still one thin line. Only the resting border changes: the states Sanity
+   styles itself (focus ring, red invalid border, disabled) keep their own look, and the selectors
+   are as specific as Sanity's so they win without !important. */
+[data-testid^="field-"] input:not(:disabled):not(:invalid):not(:focus) + [data-ui="TextInput__presentation"][data-tone="default"],
+[data-testid^="field-"] textarea:not(:disabled):not(:invalid):not(:focus) + [data-ui="TextArea__presentation"][data-tone="default"]{
+  --input-box-shadow:inset 0 0 0 1px ${FIELD_BORDER};
+}
+[data-testid^="field-"] select[data-ui="Select"]:not(:disabled):not(:focus){box-shadow:inset 0 0 0 1px ${FIELD_BORDER}}
 `;
