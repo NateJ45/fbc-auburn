@@ -1,17 +1,21 @@
 // Safe to edit by hand
 // =============================================================================
-// RotaTool - the serving rota (FBC Auburn, 2026-12-13)
+// RotaTool - the serving rota (FBC Auburn, 2026-12-13; services, jobs and people)
 // =============================================================================
-// Who is serving each Sunday. Design references: the schedule grids of Deputy,
-// 7shifts and Square. A wide pane shows four Sundays across and the roles down,
-// each cell a person with a status dot; an open cell (nobody, or "Can't make it")
-// is dashed and brick-tinted. A narrow pane shows one card per Sunday.
+// Who is serving at each service. Design references: the schedule grids of Deputy,
+// 7shifts and Square. A wide pane shows the services in the visible four weeks
+// across (one column per date and service, in date order) and the jobs down; a job
+// that needs two people has two spots in its cell. An open spot (nobody, or "Can't
+// make it") is dashed and brick-tinted. A narrow pane shows one card per service.
+// The chip row picks All services or one.
 //
-// Click a cell: the assign popover (a bottom sheet on a phone) searches Contacts,
-// adds a new volunteer (a contact tagged "volunteer"), sets Asked / Confirmed /
-// Can't make it, or takes the person off. "Copy last week" fills a Sunday's open
-// cells from the Sunday before. The Reminders bar says whether Thursday's emails
-// go out and offers "Send reminders now" for the next Sunday.
+// Click a spot: the assign popover (a bottom sheet on a phone) suggests people who
+// can do that job and are free first, warns (never blocks) about away dates,
+// pauses, serving twice at one service, the monthly limit and missing emails, adds a
+// new volunteer, sets Asked / Confirmed / Can't make it, or takes the person off.
+// Every write carries the spot's updated_at; if someone else changed it first the
+// spot reloads with a short note. The panels (Services, Jobs, Volunteers, Copy
+// from, Print this month) are in RotaPanels.tsx.
 //
 // Data: /api/studio/rota/ (src/lib/studio-rota.ts); rules: src/lib/church-rota.ts.
 // docs/agent/studio-rota.md.
@@ -30,20 +34,33 @@ import { AddIcon } from '@sanity/icons/Add';
 import { BellIcon } from '@sanity/icons/Bell';
 import { ChevronLeftIcon } from '@sanity/icons/ChevronLeft';
 import { ChevronRightIcon } from '@sanity/icons/ChevronRight';
-import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
-import { ArrowDownIcon } from '@sanity/icons/ArrowDown';
 import { CloseIcon } from '@sanity/icons/Close';
 import { EditIcon } from '@sanity/icons/Edit';
+import { CalendarIcon } from '@sanity/icons/Calendar';
+import { UsersIcon } from '@sanity/icons/Users';
+import { DocumentIcon as PrintIcon } from '@sanity/icons/Document';
 import {
   buildGrid,
-  byDate,
+  byOccurrence,
+  dateLabel,
+  DEFAULT_SETTINGS,
+  DEFAULT_WEEKS,
   needsSomeone,
+  occurrences,
+  pickerRows,
   ROTA_STATUS_WORDS,
+  serviceAt,
   shortDate,
-  sundayLabel,
+  shortDay,
+  timeLabel,
+  warningWords,
   type GridCell,
+  type GridPosition,
+  type Occurrence,
   type RotaPerson,
   type RotaRole,
+  type RotaService,
+  type RotaSettings,
   type RotaSlot,
   type RotaStatus,
 } from '../../lib/church-rota';
@@ -52,75 +69,126 @@ import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { problemWords, takeRotaOpen } from '../inbox/api';
 import { loadRota, rotaAction, type RotaAnswer } from './api';
+import {
+  CopyDialog,
+  JobsDialog,
+  PrintDialog,
+  ServicesDialog,
+  VolunteersDialog,
+} from './RotaPanels';
 import { ROTA_CSS } from './rota.css';
 
-const WEEKS = 4;
-/** The pane width (px) at which the grid gives way to the per-Sunday list. */
+/** The pane width (px) at which the grid gives way to the per-service list. */
 const NARROW = 760;
 
-type Loaded =
-  | { kind: 'loading' }
-  | { kind: 'error'; message: string }
-  | {
-      kind: 'ready';
-      dates: string[];
-      nextSunday: string;
-      roles: RotaRole[];
-      slots: RotaSlot[];
-      people: RotaPerson[];
-      mailOn: boolean;
-    };
-
-interface Open {
-  date: string;
-  role: RotaRole;
-  cell: GridCell;
-  anchor: HTMLElement | null;
+export interface Ready {
+  today: string;
+  from: string;
+  to: string;
+  services: RotaService[];
+  roles: RotaRole[];
+  off: Set<string>;
+  slots: RotaSlot[];
+  people: RotaPerson[];
+  settings: RotaSettings;
+  mailOn: boolean;
 }
+
+type Loaded =
+  { kind: 'loading' } | { kind: 'error'; message: string } | ({ kind: 'ready' } & Ready);
+
+/** Which spot the popover is for (the cell itself is read fresh from the grid each render). */
+interface OpenSpot {
+  occKey: string;
+  roleId: number;
+  position: number;
+  anchor: HTMLElement | null;
+  note?: string;
+}
+
+export type Act = (body: Record<string, unknown>) => Promise<RotaAnswer & { status?: number }>;
 
 const dotClass = (s: RotaStatus) => `arota-dot arota-dot--${s}`;
 
 /** Joins class names (a template literal loses its spaces to the Tailwind prettier plugin). */
-const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
+export const cx = (...names: (string | false | null | undefined)[]) =>
+  names.filter(Boolean).join(' ');
+
+/** "Wednesday, December 16, Bible study at 6:00 pm". */
+const occWords = (o: Occurrence) =>
+  `${dateLabel(o.date)}, ${serviceAt(o.service.name, o.service.time)}`;
 
 // -----------------------------------------------------------------------------
-// One cell
+// One spot
 // -----------------------------------------------------------------------------
 
-function Cell({
+function Spot({
   cell,
-  role,
+  pos,
   expanded,
   onOpen,
 }: {
   cell: GridCell;
-  role: RotaRole;
+  pos: GridPosition;
   expanded: boolean;
   onOpen: (el: HTMLElement) => void;
 }) {
-  const open = cell.status === 'open';
+  const open = pos.status === 'open';
+  const many = cell.role.needed > 1 || pos.extra;
+  const which = many ? ` spot ${pos.position}` : '';
   const label = open
-    ? `${role.name}, ${sundayLabel(cell.date)}: needs someone. Choose a person.`
-    : `${role.name}, ${sundayLabel(cell.date)}: ${cell.person?.name}, ${ROTA_STATUS_WORDS[cell.status]}. Change.`;
+    ? `${cell.role.name}${which}, ${occWords(cell.occ)}: needs someone. Choose a person.`
+    : `${cell.role.name}${which}, ${occWords(cell.occ)}: ${pos.person?.name}, ${ROTA_STATUS_WORDS[pos.status]}. Change.`;
   return (
     <button
       type="button"
       className={cx(
         'arota-cell',
         open && 'arota-cell--open',
-        cell.status === 'declined' && 'arota-cell--declined',
+        pos.status === 'declined' && 'arota-cell--declined',
+        pos.extra && 'arota-cell--extra',
       )}
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={expanded}
       onClick={(e) => onOpen(e.currentTarget)}
     >
-      <span className={dotClass(cell.status)} aria-hidden />
-      <span className="arota-cell__name">{open ? 'Needs someone' : cell.person?.name}</span>
+      <span className={dotClass(pos.status)} aria-hidden />
+      <span className="arota-cell__name">{open ? 'Needs someone' : pos.person?.name}</span>
       <span className="arota-cell__status">
-        {open ? 'Choose a person' : ROTA_STATUS_WORDS[cell.status]}
+        {open ? 'Choose a person' : ROTA_STATUS_WORDS[pos.status]}
       </span>
     </button>
+  );
+}
+
+function CellSpots({
+  cell,
+  isOpen,
+  onOpen,
+}: {
+  cell: GridCell;
+  isOpen: (position: number) => boolean;
+  onOpen: (position: number, el: HTMLElement) => void;
+}) {
+  if (!cell.enabled && !cell.over) return <span className="arota-off">Not at this service</span>;
+  return (
+    <div className="arota-spots">
+      {cell.positions.map((p) => (
+        <Spot
+          key={p.position}
+          cell={cell}
+          pos={p}
+          expanded={isOpen(p.position)}
+          onOpen={(el) => onOpen(p.position, el)}
+        />
+      ))}
+      {cell.over ? (
+        <span className="arota-over">
+          More than needed{cell.enabled ? ` (needs ${cell.role.needed})` : ''}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -129,17 +197,21 @@ function Cell({
 // -----------------------------------------------------------------------------
 
 function AssignPopover({
-  open,
-  people,
+  spot,
+  cell,
+  pos,
+  ready,
   sheet,
   onClose,
   act,
 }: {
-  open: Open;
-  people: RotaPerson[];
+  spot: OpenSpot;
+  cell: GridCell;
+  pos: GridPosition;
+  ready: Ready;
   sheet: boolean;
   onClose: () => void;
-  act: (body: Record<string, unknown>) => Promise<RotaAnswer | null>;
+  act: Act;
 }) {
   const popRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -147,28 +219,33 @@ function AssignPopover({
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [place, setPlace] = useState<CSSProperties>({ visibility: 'hidden' });
-  const { cell, role, date } = open;
-  const person = cell.status === 'open' ? null : cell.person;
+  const { occ, role } = cell;
+  const person = pos.status === 'open' ? null : pos.person;
+  const many = role.needed > 1 || pos.extra;
 
-  // Beside the cell on a wide pane (below it, or above when there is no room).
+  // Beside the spot on a wide pane (below it, or above when there is no room).
   useLayoutEffect(() => {
     if (sheet) {
       setPlace({});
       return;
     }
     const pop = popRef.current;
-    const r = open.anchor?.getBoundingClientRect();
-    if (!pop || !r) return;
+    const r = spot.anchor?.isConnected ? spot.anchor.getBoundingClientRect() : null;
+    if (!pop || !r) {
+      setPlace({ left: 24, top: 24 });
+      return;
+    }
     const w = pop.offsetWidth;
     const h = pop.offsetHeight;
     const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
     const below = r.bottom + 6;
     const top = below + h > window.innerHeight - 12 ? Math.max(12, r.top - h - 6) : below;
     setPlace({ left, top });
-  }, [sheet, open.anchor, adding, query]);
+  }, [sheet, spot.anchor, adding, query, person?.id]);
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -200,38 +277,82 @@ function AssignPopover({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
 
-  const matches = useMemo(() => {
+  const rows = useMemo(() => {
+    const all = pickerRows(ready.people, {
+      date: occ.date,
+      serviceId: occ.service.id,
+      roleId: role.id,
+      slots: ready.slots,
+      monthlyLimit: ready.settings.monthlyLimit,
+      currentId: person?.id ?? null,
+    });
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return people
-      .filter((p) => p.id !== person?.id)
-      .filter((p) => words.every((w) => `${p.name} ${p.email}`.toLowerCase().includes(w)))
-      .slice(0, 8);
-  }, [people, query, person]);
+    return all
+      .filter((r) =>
+        words.every((w) => `${r.person.name} ${r.person.email}`.toLowerCase().includes(w)),
+      )
+      .slice(0, 12);
+  }, [ready, occ, role.id, person?.id, query]);
 
-  const run = async (body: Record<string, unknown>, close = true) => {
+  const where = {
+    date: occ.date,
+    serviceId: occ.service.id,
+    roleId: role.id,
+    position: pos.position,
+    expect: pos.slot?.updatedAt ?? null,
+  };
+
+  const run = async (body: Record<string, unknown>) => {
     setBusy(true);
     setMsg('');
-    const r = await act({ date, roleId: role.id, ...body });
+    const r = await act({ ...where, ...body });
     setBusy(false);
-    if (r?.ok) {
-      if (close) onClose();
+    if (r.ok) {
+      onClose();
       return r;
     }
-    setMsg(r?.error ?? 'That did not work. Try again in a minute.');
+    setMsg(r.error ?? 'That did not work. Try again in a minute.');
     return null;
   };
 
   const addVolunteer = async () => {
     setBusy(true);
     setMsg('');
-    const r = await act({ action: 'volunteer', name, email });
-    setBusy(false);
-    if (!r?.ok || !r.person) {
-      setMsg(r?.error ?? 'That did not work. Try again in a minute.');
+    const r = await act({ action: 'volunteer-add', name, email, phone });
+    if (!r.ok || !r.person) {
+      setBusy(false);
+      setMsg(r.error ?? 'That did not work. Try again in a minute.');
       return;
     }
+    // They can do the job they were added for.
+    await act({ action: 'volunteer-skills', contactId: r.person.id, roleIds: [role.id] });
+    setBusy(false);
     await run({ action: 'assign', contactId: r.person.id });
   };
+
+  const suggested = rows.filter((r) => r.suggested);
+  const others = rows.filter((r) => !r.suggested);
+  const pick = (r: (typeof rows)[number]) => (
+    <li key={r.person.id}>
+      <button
+        type="button"
+        className="arota-pick"
+        disabled={busy}
+        onClick={() => void run({ action: 'assign', contactId: r.person.id })}
+      >
+        <span className="arota-pick__name">{r.person.name}</span>
+        <span className="arota-pick__mail">{r.person.email || 'No email'}</span>
+        {r.canDo ? <span className="arota-pick__tag">Does this job</span> : null}
+        {r.warnings.length ? (
+          <span className="arota-pick__warn">
+            {r.warnings
+              .map((w) => warningWords(w, r.monthCount + 1, ready.settings.monthlyLimit))
+              .join('. ')}
+          </span>
+        ) : null}
+      </button>
+    </li>
+  );
 
   return (
     <>
@@ -241,13 +362,16 @@ function AssignPopover({
         className={cx('arota-pop', sheet && 'arota-pop--sheet')}
         role="dialog"
         aria-modal="true"
-        aria-label={`${role.name}, ${sundayLabel(date)}`}
+        aria-label={`${role.name}, ${occWords(occ)}`}
         style={place}
       >
         <div className="arota-pop__head">
           <div>
-            <p className="arota-pop__title">{role.name}</p>
-            <p className="arota-pop__sub">{sundayLabel(date)}</p>
+            <p className="arota-pop__title">
+              {role.name}
+              {many ? ` (spot ${pos.position} of ${Math.max(role.needed, pos.position)})` : ''}
+            </p>
+            <p className="arota-pop__sub">{occWords(occ)}</p>
           </div>
           <button
             type="button"
@@ -259,12 +383,24 @@ function AssignPopover({
           </button>
         </div>
 
+        {spot.note ? (
+          <p className="arota-msg" role="status">
+            {spot.note}
+          </p>
+        ) : null}
+        {pos.extra ? (
+          <p className="arota-hint">
+            More than needed: this job needs {cell.enabled ? role.needed : 'nobody'} here now. Take
+            someone off when you can, or keep them.
+          </p>
+        ) : null}
+
         {person ? (
           <div className="arota-pop__section">
             <span className="arota-pop__label">Serving</span>
             <div className="arota-who">
               <span className="arota-who__name">{person.name}</span>
-              <span className={dotClass(cell.status)} aria-hidden style={{ gridRow: 'auto' }} />
+              <span className={dotClass(pos.status)} aria-hidden style={{ gridRow: 'auto' }} />
             </div>
             <div className="arota-seg" role="group" aria-label="Their answer">
               {(['asked', 'accepted', 'declined'] as const).map((s) => (
@@ -272,7 +408,7 @@ function AssignPopover({
                   key={s}
                   type="button"
                   className="arota-btn"
-                  aria-pressed={cell.status === s}
+                  aria-pressed={pos.status === s}
                   disabled={busy}
                   onClick={() => void run({ action: 'status', status: s })}
                 >
@@ -286,50 +422,58 @@ function AssignPopover({
               disabled={busy}
               onClick={() => void run({ action: 'unassign' })}
             >
-              Take off the rota
+              Take off this spot
             </button>
           </div>
         ) : null}
 
-        <div className="arota-pop__section">
-          <label className="arota-pop__label" htmlFor="arota-find">
-            {person ? 'Ask someone else' : 'Choose a person'}
-          </label>
-          <input
-            id="arota-find"
-            ref={searchRef}
-            className="arota-input"
-            type="search"
-            placeholder="Search names or emails"
-            autoComplete="off"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {matches.length ? (
-            <ul className="arota-picks" aria-label="People">
-              {matches.map((p) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    className="arota-pick"
-                    disabled={busy}
-                    onClick={() => void run({ action: 'assign', contactId: p.id })}
-                  >
-                    <span className="arota-pick__name">{p.name}</span>
-                    <span className="arota-pick__mail">{p.email}</span>
-                    {p.volunteer ? <span className="arota-pick__tag">Volunteer</span> : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="arota-hint">
-              {people.length ? 'Nobody in Contacts matches that.' : 'Contacts is empty so far.'}
-            </p>
-          )}
-        </div>
+        {pos.extra ? null : (
+          <div className="arota-pop__section">
+            <label className="arota-pop__label" htmlFor="arota-find">
+              {person ? 'Ask someone else' : 'Choose a person'}
+            </label>
+            <input
+              id="arota-find"
+              ref={searchRef}
+              className="arota-input"
+              type="search"
+              placeholder="Search names or emails"
+              autoComplete="off"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {rows.length ? (
+              <>
+                {suggested.length ? (
+                  <>
+                    <span className="arota-picks__head">Can do this job and free</span>
+                    <ul className="arota-picks" aria-label="Suggested people">
+                      {suggested.map(pick)}
+                    </ul>
+                  </>
+                ) : null}
+                {others.length ? (
+                  <>
+                    <span className="arota-picks__head">
+                      {suggested.length ? 'Everyone else' : 'People'}
+                    </span>
+                    <ul className="arota-picks" aria-label="Everyone else">
+                      {others.map(pick)}
+                    </ul>
+                  </>
+                ) : null}
+              </>
+            ) : (
+              <p className="arota-hint">
+                {ready.people.length
+                  ? 'Nobody in Contacts matches that.'
+                  : 'Contacts is empty so far.'}
+              </p>
+            )}
+          </div>
+        )}
 
-        {adding ? (
+        {pos.extra ? null : adding ? (
           <form
             className="arota-new"
             onSubmit={(e) => {
@@ -345,24 +489,35 @@ function AssignPopover({
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoComplete="off"
+              required
             />
             <input
               className="arota-input"
-              aria-label="Their email"
-              placeholder="Their email"
+              aria-label="Their email (optional)"
+              placeholder="Their email (optional)"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="off"
-              required
             />
-            <p className="arota-hint">
-              They get a contact card tagged volunteer, and the reminder goes to this email.
+            <input
+              className="arota-input"
+              aria-label="Their phone (optional)"
+              placeholder="Their phone (optional)"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              autoComplete="off"
+            />
+            <p className={cx('arota-hint', !email.trim() && 'arota-hint--warn')}>
+              {email.trim()
+                ? 'They get a contact card tagged volunteer, and reminders go to this email.'
+                : 'No email means no reminders. You can add one later under Volunteers.'}
             </p>
             <button
               type="submit"
               className="arota-btn arota-btn--solid"
-              disabled={busy || !email.trim()}
+              disabled={busy || !name.trim()}
             >
               Add and ask them
             </button>
@@ -383,148 +538,43 @@ function AssignPopover({
 }
 
 // -----------------------------------------------------------------------------
-// Roles
-// -----------------------------------------------------------------------------
-
-function RolesDialog({
-  roles,
-  dialogRef,
-  act,
-}: {
-  roles: RotaRole[];
-  dialogRef: React.RefObject<HTMLDialogElement | null>;
-  act: (body: Record<string, unknown>) => Promise<RotaAnswer | null>;
-}) {
-  const [names, setNames] = useState<Record<number, string>>({});
-  const [fresh, setFresh] = useState('');
-  const [msg, setMsg] = useState('');
-  const sorted = [...roles].sort((a, b) => a.sort - b.sort || a.id - b.id);
-  const go = async (body: Record<string, unknown>) => {
-    setMsg('');
-    const r = await act(body);
-    if (!r?.ok) setMsg(r?.error ?? 'That did not work. Try again in a minute.');
-    return r;
-  };
-  return (
-    <dialog ref={dialogRef} className="arota-dialog" aria-labelledby="arota-roles-title">
-      <div className="arota-dialog__in">
-        <h2 id="arota-roles-title">Roles</h2>
-        <p className="arota-hint">
-          One person per role each Sunday. Need two greeters? Add "Greeter 2". Hiding a role keeps
-          who served in it.
-        </p>
-        <ul className="arota-roles">
-          {sorted.map((r, i) => (
-            <li key={r.id} data-hidden={!r.active}>
-              <input
-                className="arota-input"
-                aria-label={`Name of ${r.name}`}
-                value={names[r.id] ?? r.name}
-                onChange={(e) => setNames((n) => ({ ...n, [r.id]: e.target.value }))}
-                onBlur={() => {
-                  const v = (names[r.id] ?? r.name).trim();
-                  if (v && v !== r.name) void go({ action: 'role-rename', id: r.id, name: v });
-                }}
-              />
-              <span className="arota-roles__actions">
-                <button
-                  type="button"
-                  className="arota-btn arota-icon"
-                  aria-label={`Move ${r.name} up`}
-                  disabled={i === 0}
-                  onClick={() => void go({ action: 'role-move', id: r.id, delta: -1 })}
-                >
-                  <ArrowUpIcon aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className="arota-btn arota-icon"
-                  aria-label={`Move ${r.name} down`}
-                  disabled={i === sorted.length - 1}
-                  onClick={() => void go({ action: 'role-move', id: r.id, delta: 1 })}
-                >
-                  <ArrowDownIcon aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className="arota-btn"
-                  onClick={() => void go({ action: 'role-active', id: r.id, active: !r.active })}
-                >
-                  {r.active ? 'Hide' : 'Show'}
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <form
-          className="arota-addrole"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!fresh.trim()) return;
-            const r = await go({ action: 'role-add', name: fresh });
-            if (r?.ok) setFresh('');
-          }}
-        >
-          <input
-            className="arota-input"
-            aria-label="A new role"
-            placeholder="A new role, like Ushers"
-            value={fresh}
-            onChange={(e) => setFresh(e.target.value)}
-          />
-          <button type="submit" className="arota-btn">
-            <AddIcon aria-hidden /> Add
-          </button>
-        </form>
-        {msg ? (
-          <p className="arota-msg" role="alert">
-            {msg}
-          </p>
-        ) : null}
-        <div>
-          <button
-            type="button"
-            className="arota-btn arota-btn--solid"
-            onClick={() => dialogRef.current?.close()}
-          >
-            Done
-          </button>
-        </div>
-      </div>
-    </dialog>
-  );
-}
-
-// -----------------------------------------------------------------------------
 // The tool
 // -----------------------------------------------------------------------------
+
+type Panel = 'services' | 'jobs' | 'volunteers' | 'print' | { copy: Occurrence } | null;
 
 export function RotaTool() {
   const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
   const hostRef = useRef<HTMLDivElement>(null);
-  const rolesRef = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<Loaded>({ kind: 'loading' });
   const [from, setFrom] = useState<string | null>(() => takeRotaOpen());
-  const [open, setOpen] = useState<Open | null>(null);
+  const [filter, setFilter] = useState<number | 'all'>('all');
+  const [spot, setSpot] = useState<OpenSpot | null>(null);
+  const [panel, setPanel] = useState<Panel>(null);
   const [narrow, setNarrow] = useState(false);
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
+  const [remindKey, setRemindKey] = useState('');
 
   const load = useCallback(async () => {
     const start = from ?? new Date().toISOString().slice(0, 10);
-    const r = await loadRota(client, start, WEEKS);
+    const r = await loadRota(client, start, DEFAULT_WEEKS);
     const b = r.body;
-    if (!b.ok || !b.dates || !b.roles || !b.slots || !b.people) {
+    if (!b.ok || !b.services || !b.roles || !b.slots || !b.people || !b.from || !b.to) {
       setState({ kind: 'error', message: problemWords(r.status, b.error) });
       return;
     }
     setState({
       kind: 'ready',
-      dates: b.dates,
-      nextSunday: b.nextSunday ?? b.dates[0],
+      today: b.today ?? b.from,
+      from: b.from,
+      to: b.to,
+      services: b.services,
       roles: b.roles,
+      off: new Set(b.off ?? []),
       slots: b.slots,
       people: b.people,
+      settings: b.settings ?? DEFAULT_SETTINGS,
       mailOn: Boolean(b.mail?.on),
     });
   }, [client, from]);
@@ -543,66 +593,86 @@ export function RotaTool() {
   }, []);
 
   const ready = state.kind === 'ready' ? state : null;
-  const grid = useMemo(
-    () => (ready ? buildGrid(ready.dates, ready.roles, ready.slots, ready.people) : null),
+  const liveServices = useMemo(
+    () => (ready ? ready.services.filter((s) => s.active && !s.hidden) : []),
     [ready],
   );
-  /** Who served the Sunday before each column (for "Copy last week"). */
-  const hasBefore = useMemo(() => {
-    const out: Record<string, boolean> = {};
-    if (!ready) return out;
-    for (const d of ready.dates) {
-      const prev = addDays(d, -7);
-      out[d] = ready.slots.some(
-        (s) => s.date === prev && s.contactId && (s.status === 'asked' || s.status === 'accepted'),
-      );
-    }
-    return out;
+  const occs = useMemo(() => {
+    if (!ready) return [];
+    const all = occurrences(ready.services, ready.from, ready.to);
+    return filter === 'all' ? all : all.filter((o) => o.service.id === filter);
+  }, [ready, filter]);
+  const grid = useMemo(
+    () => (ready ? buildGrid(occs, ready.roles, ready.off, ready.slots, ready.people) : null),
+    [ready, occs],
+  );
+  /** Occurrences "Send reminders now" may pick: today to two weeks ahead. */
+  const remindable = useMemo(() => {
+    if (!ready) return [];
+    return occurrences(ready.services, ready.today, addDays(ready.today, 13));
   }, [ready]);
+  useEffect(() => {
+    if (remindable.length && !remindable.some((o) => o.key === remindKey))
+      setRemindKey(remindable[0].key);
+  }, [remindable, remindKey]);
 
-  const act = useCallback(
-    async (body: Record<string, unknown>): Promise<RotaAnswer | null> => {
+  const act: Act = useCallback(
+    async (body) => {
       const r = await rotaAction(client, body);
-      if (r.body.ok) await load();
-      return r.body.ok ? r.body : { ok: false, error: problemWords(r.status, r.body.error) };
+      if (r.body.ok || r.status === 409) await load();
+      return r.body.ok
+        ? { ...r.body, status: r.status }
+        : { ...r.body, ok: false, status: r.status, error: problemWords(r.status, r.body.error) };
     },
     [client, load],
   );
 
+  /** Writes from the popover: a stale write keeps it open on the reloaded spot, with a note. */
+  const spotAct: Act = useCallback(
+    async (body) => {
+      const r = await act(body);
+      if (r.conflict) {
+        setSpot((s) =>
+          s
+            ? {
+                ...s,
+                note: 'Someone else changed this spot a moment ago. It now shows what is saved.',
+              }
+            : s,
+        );
+        return { ...r, ok: false, error: '' };
+      }
+      return r;
+    },
+    [act],
+  );
+
   const closePop = useCallback(() => {
-    setOpen((o) => {
+    setSpot((o) => {
       const el = o?.anchor;
       if (el) window.setTimeout(() => el.isConnected && el.focus(), 0);
       return null;
     });
   }, []);
 
-  const copyInto = async (date: string) => {
-    setNote('');
-    const r = await act({ action: 'copy', from: addDays(date, -7), to: date });
-    if (r?.ok)
-      setNote(
-        r.copied
-          ? `Copied ${r.copied} ${r.copied === 1 ? 'person' : 'people'} into ${sundayLabel(date)}. Each one is marked Asked.`
-          : `Nothing to copy into ${sundayLabel(date)}: those roles are already filled.`,
-      );
-    else setNote(r?.error ?? 'That did not work.');
-  };
-
   const remindNow = async () => {
-    if (!ready) return;
+    const occ = remindable.find((o) => o.key === remindKey);
+    if (!occ) return;
     setSending(true);
     setNote('');
-    const r = await act({ action: 'remind', date: ready.nextSunday });
+    const r = await act({ action: 'remind', date: occ.date, serviceId: occ.service.id });
     setSending(false);
-    if (!r?.ok) {
-      setNote(r?.error ?? 'That did not work.');
+    if (!r.ok) {
+      setNote(r.error ?? 'That did not work.');
       return;
     }
     const sent = r.sent ?? 0;
+    const left = (r.paused ?? 0) + (r.away ?? 0);
     const parts = [
       sent ? `Sent ${sent} ${sent === 1 ? 'reminder' : 'reminders'}` : 'Nobody new to remind',
       r.already ? `${r.already} already had theirs` : '',
+      left ? `${left} paused or away, so left out` : '',
+      r.noEmail ? `${r.noEmail} with no email` : '',
       r.failed ? `${r.failed} did not go out, so try again later` : '',
     ].filter(Boolean);
     setNote(`${parts.join('. ')}.`);
@@ -610,15 +680,17 @@ export function RotaTool() {
 
   const shift = (weeks: number) => {
     if (!ready) return;
-    setOpen(null);
-    setFrom(addDays(ready.dates[0], weeks * 7));
+    setSpot(null);
+    setFrom(addDays(ready.from, weeks * 7));
   };
 
   const head = (
     <div className="arota-head">
       <div>
         <h1>Rota</h1>
-        <p>Who is serving each Sunday. Click a spot to ask someone, or to change who is on it.</p>
+        <p>
+          Who is serving at each service. Click a spot to ask someone, or to change who is on it.
+        </p>
       </div>
       {ready ? (
         <div className="arota-tools">
@@ -626,42 +698,76 @@ export function RotaTool() {
             <button
               type="button"
               className="arota-btn arota-icon"
-              aria-label="Earlier Sundays"
-              onClick={() => shift(-WEEKS)}
+              aria-label="Earlier weeks"
+              onClick={() => shift(-DEFAULT_WEEKS)}
             >
               <ChevronLeftIcon aria-hidden />
             </button>
             <span className="arota-weeks__label">
-              {shortDate(ready.dates[0])} to {shortDate(ready.dates[ready.dates.length - 1])}
+              {shortDate(ready.from)} to {shortDate(ready.to)}
             </span>
             <button
               type="button"
               className="arota-btn arota-icon"
-              aria-label="Later Sundays"
-              onClick={() => shift(WEEKS)}
+              aria-label="Later weeks"
+              onClick={() => shift(DEFAULT_WEEKS)}
             >
               <ChevronRightIcon aria-hidden />
             </button>
           </span>
-          {ready.dates[0] !== ready.nextSunday ? (
+          {ready.from !== ready.today ? (
             <button
               type="button"
               className="arota-btn"
               onClick={() => {
-                setOpen(null);
-                setFrom(ready.nextSunday);
+                setSpot(null);
+                setFrom(ready.today);
               }}
             >
-              Next Sunday
+              Today
             </button>
           ) : null}
-          <button type="button" className="arota-btn" onClick={() => rolesRef.current?.showModal()}>
-            <EditIcon aria-hidden /> Roles
+          <button type="button" className="arota-btn" onClick={() => setPanel('services')}>
+            <CalendarIcon aria-hidden /> Services
+          </button>
+          <button type="button" className="arota-btn" onClick={() => setPanel('jobs')}>
+            <EditIcon aria-hidden /> Jobs
+          </button>
+          <button type="button" className="arota-btn" onClick={() => setPanel('volunteers')}>
+            <UsersIcon aria-hidden /> Volunteers
+          </button>
+          <button type="button" className="arota-btn" onClick={() => setPanel('print')}>
+            <PrintIcon aria-hidden /> Print this month
           </button>
         </div>
       ) : null}
     </div>
   );
+
+  const chips =
+    ready && liveServices.length > 1 ? (
+      <div className="arota-chips" role="group" aria-label="Show services">
+        <button
+          type="button"
+          className="arota-chip"
+          aria-pressed={filter === 'all'}
+          onClick={() => setFilter('all')}
+        >
+          All services
+        </button>
+        {liveServices.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className="arota-chip"
+            aria-pressed={filter === s.id}
+            onClick={() => setFilter(s.id)}
+          >
+            {s.name}
+          </button>
+        ))}
+      </div>
+    ) : null;
 
   const bar = ready ? (
     <div className={cx('arota-bar', !ready.mailOn && 'arota-bar--off')}>
@@ -669,8 +775,9 @@ export function RotaTool() {
         <BellIcon aria-hidden />
         {ready.mailOn ? (
           <span>
-            Reminders go out Thursday before each Sunday, to everyone on the rota who has not had
-            one.
+            Reminders go out {ready.settings.remindDays}{' '}
+            {ready.settings.remindDays === 1 ? 'day' : 'days'} before each service, to everyone on
+            the rota who has not had one.
           </span>
         ) : (
           <span>
@@ -678,15 +785,29 @@ export function RotaTool() {
           </span>
         )}
       </span>
-      {ready.mailOn ? (
-        <button
-          type="button"
-          className="arota-btn"
-          disabled={sending}
-          onClick={() => void remindNow()}
-        >
-          {sending ? 'Sending...' : `Send reminders now for ${shortDate(ready.nextSunday)}`}
-        </button>
+      {ready.mailOn && remindable.length ? (
+        <span className="arota-bar__send">
+          <select
+            className="arota-input arota-select"
+            aria-label="Which service to remind now"
+            value={remindKey}
+            onChange={(e) => setRemindKey(e.target.value)}
+          >
+            {remindable.map((o) => (
+              <option key={o.key} value={o.key}>
+                {shortDay(o.date)} {shortDate(o.date)}, {o.service.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="arota-btn"
+            disabled={sending}
+            onClick={() => void remindNow()}
+          >
+            {sending ? 'Sending...' : 'Send reminders now'}
+          </button>
+        </span>
       ) : null}
       {note ? (
         <p className="arota-bar__result" role="status">
@@ -696,9 +817,31 @@ export function RotaTool() {
     </div>
   ) : null;
 
-  const isOpen = (date: string, roleId: number) => open?.date === date && open.role.id === roleId;
-  const onOpen = (cell: GridCell, role: RotaRole) => (el: HTMLElement) =>
-    setOpen({ date: cell.date, role, cell, anchor: el });
+  const isOpen = (occKey: string, roleId: number) => (position: number) =>
+    spot?.occKey === occKey && spot.roleId === roleId && spot.position === position;
+  const onOpen = (cell: GridCell) => (position: number, el: HTMLElement) =>
+    setSpot({ occKey: cell.occ.key, roleId: cell.role.id, position, anchor: el });
+
+  /** The open spot, read fresh from the grid (so a reload after a 409 shows what is saved). */
+  const openCell = useMemo(() => {
+    if (!spot || !grid) return null;
+    const i = grid.occurrences.findIndex((o) => o.key === spot.occKey);
+    const row = grid.rows.find((r) => r.role.id === spot.roleId);
+    const cell = i >= 0 && row ? row.cells[i] : null;
+    const pos = cell?.positions.find((p) => p.position === spot.position) ?? null;
+    return cell && pos ? { cell, pos } : null;
+  }, [spot, grid]);
+
+  const colHead = (o: Occurrence, open: number) => (
+    <span className="arota-col__meta">
+      {open ? <span className="arota-open">{open} to fill</span> : <span>All filled</span>}
+      {open && o.service.kind === 'weekly' ? (
+        <button type="button" className="arota-link" onClick={() => setPanel({ copy: o })}>
+          Copy from...
+        </button>
+      ) : null}
+    </span>
+  );
 
   let body;
   if (state.kind === 'loading') {
@@ -720,18 +863,39 @@ export function RotaTool() {
       <div className="asu-card" style={{ margin: '0 16px' }}>
         <EmptyState
           icon="people"
-          title="No roles yet"
+          title="No jobs yet"
           action={
             <button
               type="button"
               className="arota-btn arota-btn--solid"
-              onClick={() => rolesRef.current?.showModal()}
+              onClick={() => setPanel('jobs')}
             >
-              Add a role
+              Add a job
             </button>
           }
         >
-          Add the jobs people do on a Sunday, like Greeter or Sound.
+          Add the jobs people do at a service, like Greeter or Sound.
+        </EmptyState>
+      </div>
+    );
+  } else if (grid && ready && grid.occurrences.length === 0) {
+    body = (
+      <div className="asu-card" style={{ margin: '0 16px' }}>
+        <EmptyState
+          icon="people"
+          title="No services in these weeks"
+          action={
+            <button
+              type="button"
+              className="arota-btn arota-btn--solid"
+              onClick={() => setPanel('services')}
+            >
+              Open Services
+            </button>
+          }
+        >
+          Every service is paused, or none meets in these four weeks. Add or resume one under
+          Services.
         </EmptyState>
       </div>
     );
@@ -739,42 +903,23 @@ export function RotaTool() {
     body = (
       <>
         <div className="arota-gridwrap asu-fade">
-          <table className="arota-grid">
-            <caption
-              className="sr-only"
-              style={{
-                position: 'absolute',
-                width: 1,
-                height: 1,
-                overflow: 'hidden',
-                clip: 'rect(0 0 0 0)',
-              }}
-            >
-              The serving rota: roles down the side, Sundays across the top
+          <table className="arota-grid" style={{ minWidth: 150 + grid.occurrences.length * 176 }}>
+            <caption className="arota-sr">
+              The serving rota: jobs down the side, services across the top in date order
             </caption>
             <thead>
               <tr>
-                <th scope="col">Role</th>
-                {grid.dates.map((d) => (
-                  <th key={d} scope="col">
-                    <div className={cx('arota-col', d === ready.nextSunday && 'arota-col--next')}>
-                      <span className="arota-col__day">{shortDate(d)}</span>
-                      <span className="arota-col__meta">
-                        {grid.open[d] ? (
-                          <span className="arota-open">{grid.open[d]} to fill</span>
-                        ) : (
-                          <span>All filled</span>
-                        )}
-                        {grid.open[d] && hasBefore[d] ? (
-                          <button
-                            type="button"
-                            className="arota-link"
-                            onClick={() => void copyInto(d)}
-                          >
-                            Copy last week
-                          </button>
-                        ) : null}
+                <th scope="col">Job</th>
+                {grid.occurrences.map((o) => (
+                  <th key={o.key} scope="col">
+                    <div className={cx('arota-col', o.date === ready.today && 'arota-col--next')}>
+                      <span className="arota-col__day">
+                        {shortDay(o.date)} {shortDate(o.date)}
                       </span>
+                      <span className="arota-col__svc">
+                        {o.service.name}, {timeLabel(o.service.time)}
+                      </span>
+                      {colHead(o, grid.open[o.key])}
                     </div>
                   </th>
                 ))}
@@ -783,14 +928,18 @@ export function RotaTool() {
             <tbody>
               {grid.rows.map((row) => (
                 <tr key={row.role.id}>
-                  <th scope="row">{row.role.name}</th>
+                  <th scope="row">
+                    {row.role.name}
+                    {row.role.needed > 1 ? (
+                      <span className="arota-need">{row.role.needed} needed</span>
+                    ) : null}
+                  </th>
                   {row.cells.map((cell) => (
-                    <td key={cell.date}>
-                      <Cell
+                    <td key={cell.occ.key}>
+                      <CellSpots
                         cell={cell}
-                        role={row.role}
-                        expanded={isOpen(cell.date, row.role.id)}
-                        onOpen={onOpen(cell, row.role)}
+                        isOpen={isOpen(cell.occ.key, row.role.id)}
+                        onOpen={onOpen(cell)}
                       />
                     </td>
                   ))}
@@ -801,45 +950,34 @@ export function RotaTool() {
         </div>
 
         <div className="arota-days asu-fade">
-          {byDate(grid).map((day) => {
-            const toFill = day.cells.filter((c) => needsSomeone(c.status)).length;
+          {byOccurrence(grid).map((day) => {
+            const toFill = day.cells.reduce(
+              (n, c) => n + c.positions.filter((p) => !p.extra && needsSomeone(p.status)).length,
+              0,
+            );
             return (
               <section
-                key={day.date}
+                key={day.occ.key}
                 className="asu-card arota-day"
-                aria-label={sundayLabel(day.date)}
+                aria-label={occWords(day.occ)}
               >
                 <div className="arota-day__head">
                   <h2 className="arota-day__title">
-                    {sundayLabel(day.date)}
-                    {day.date === ready.nextSunday ? ' (next)' : ''}
+                    {dateLabel(day.occ.date)}
+                    <span className="arota-day__svc">
+                      {serviceAt(day.occ.service.name, day.occ.service.time)}
+                    </span>
                   </h2>
-                  <span className="arota-col__meta">
-                    {toFill ? (
-                      <span className="arota-open">{toFill} to fill</span>
-                    ) : (
-                      <span>All filled</span>
-                    )}
-                    {toFill && hasBefore[day.date] ? (
-                      <button
-                        type="button"
-                        className="arota-link"
-                        onClick={() => void copyInto(day.date)}
-                      >
-                        Copy last week
-                      </button>
-                    ) : null}
-                  </span>
+                  {colHead(day.occ, toFill)}
                 </div>
                 <ul className="arota-day__list">
                   {day.cells.map((c) => (
                     <li key={c.role.id}>
                       <span className="arota-day__role">{c.role.name}</span>
-                      <Cell
+                      <CellSpots
                         cell={c}
-                        role={c.role}
-                        expanded={isOpen(c.date, c.role.id)}
-                        onOpen={onOpen(c, c.role)}
+                        isOpen={isOpen(c.occ.key, c.role.id)}
+                        onOpen={onOpen(c)}
                       />
                     </li>
                   ))}
@@ -857,19 +995,51 @@ export function RotaTool() {
       <style>{ROTA_CSS}</style>
       <div className="arota">
         {head}
+        {chips}
         {bar}
         {body}
       </div>
-      {open && ready ? (
+      {spot && ready && openCell ? (
         <AssignPopover
-          open={open}
-          people={ready.people}
+          key={`${spot.occKey}|${spot.roleId}|${spot.position}`}
+          spot={spot}
+          cell={openCell.cell}
+          pos={openCell.pos}
+          ready={ready}
           sheet={narrow}
           onClose={closePop}
-          act={act}
+          act={spotAct}
         />
       ) : null}
-      {ready ? <RolesDialog roles={ready.roles} dialogRef={rolesRef} act={act} /> : null}
+      {ready && panel === 'services' ? (
+        <ServicesDialog ready={ready} act={act} onClose={() => setPanel(null)} />
+      ) : null}
+      {ready && panel === 'jobs' ? (
+        <JobsDialog ready={ready} act={act} onClose={() => setPanel(null)} />
+      ) : null}
+      {ready && panel === 'volunteers' ? (
+        <VolunteersDialog ready={ready} act={act} onClose={() => setPanel(null)} />
+      ) : null}
+      {ready && panel === 'print' ? (
+        <PrintDialog
+          ready={ready}
+          client={client}
+          serviceId={filter === 'all' ? null : filter}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {ready && panel && typeof panel === 'object' ? (
+        <CopyDialog
+          occ={panel.copy}
+          client={client}
+          act={act}
+          onDone={(words) => {
+            setNote(words);
+            setPanel(null);
+          }}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
     </div>
   );
 }

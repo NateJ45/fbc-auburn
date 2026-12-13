@@ -6,9 +6,11 @@
 // src/sanity/ui/surface.ts; status colours are status.tsx's five tones.
 //
 // Layout follows the pane, not the window (a container query on .arota-host):
-//   - 760px and up: the grid. Sundays across, roles down, the role names
-//     sticky on the left (Deputy, 7shifts and Square's schedule grids);
-//   - under 760px: one card per Sunday, a row per role (the phone list).
+//   - 760px and up: the grid. Services across in date order, jobs down, the job
+//     names sticky on the left (Deputy, 7shifts and Square's schedule grids); a job
+//     that needs two people has two spots stacked in its cell;
+//   - under 760px: one card per service, a row per job (the phone list).
+// The panels (Services, Jobs, Volunteers, Copy from, Print) are native dialogs.
 // The assign popover sits beside the cell on a wide pane and is a bottom sheet
 // on a narrow one. Nothing is wider than the pane at 320px.
 // =============================================================================
@@ -43,6 +45,9 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-head h1{margin:0;font-family:${FONT.display};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15}
 .arota-head p{margin:${space(0.5)} 0 0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:62ch}
 .arota-tools{display:flex;flex-wrap:wrap;gap:${space(1)};align-items:center}
+.arota select{font:inherit;color:inherit}
+.arota-dialog select,.arota-dialog input,.arota-dialog button{font:inherit;color:inherit}
+.arota-dialog *{box-sizing:border-box}
 .arota-btn{display:inline-flex;align-items:center;justify-content:center;gap:${space(0.75)};min-height:40px;padding:0 ${space(1.75)};border-radius:${RADIUS.sm};border:${HAIRLINE};background:${CARD};font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background ${FADE},border-color ${FADE}}
 .arota-btn:hover{border-color:color-mix(in srgb, ${BRICK} 40%, ${RULE})}
 .arota-btn--solid{background:${BRICK};border-color:${BRICK};color:#fff}
@@ -57,11 +62,21 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-weeks{display:inline-flex;align-items:center;gap:${space(0.5)}}
 .arota-weeks__label{font-size:14px;color:${MUTED};padding:0 ${space(0.5)};white-space:nowrap}
 
+.arota-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Service filter chips */
+.arota-chips{display:flex;flex-wrap:wrap;gap:${space(0.75)};margin:0 ${space(3)} ${space(1.5)};min-width:0}
+.arota-chip{min-height:36px;padding:0 ${space(1.5)};border-radius:${RADIUS.pill};border:${HAIRLINE};background:${CARD};font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arota-chip[aria-pressed="true"]{background:${BRICK};border-color:${BRICK};color:#fff}
+.arota-chip:focus-visible{outline:2px solid ${BRICK};outline-offset:2px}
+
 /* Reminders bar */
 .arota-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${space(1)} ${space(2)};margin:0 ${space(3)} ${space(2)};padding:${space(1.5)} ${space(2)};border-radius:${RADIUS.md};border:${HAIRLINE};background:${CARD}}
 .arota-bar__text{display:flex;align-items:center;gap:${space(1)};font-size:14px;line-height:1.45;min-width:0}
 .arota-bar__text svg{width:22px;height:22px;flex:none;color:${MUTED}}
 .arota-bar--off{background:color-mix(in srgb, ${SOFT} 55%, ${CARD})}
+.arota-bar__send{display:flex;flex-wrap:wrap;gap:${space(0.75)};align-items:center;min-width:0;max-width:100%}
+.arota-select,.arota-input.arota-select,.arota-setting .arota-input,.arota-bar__send .arota-input{width:auto;max-width:100%;min-width:0;padding-right:${space(0.5)}}
 .arota-bar__result{flex-basis:100%;margin:0;font-size:13.5px;color:${MUTED}}
 
 /* The grid (wide pane) */
@@ -73,13 +88,19 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-grid th[scope="row"]{position:sticky;left:0;z-index:1;width:150px;background:${CARD};font-weight:600;font-size:14.5px;border-right:${HAIRLINE};padding-left:${space(2)}}
 .arota-grid thead th:first-child{width:150px;position:sticky;left:0;z-index:2;border-right:${HAIRLINE}}
 .arota-col{display:grid;gap:2px}
+.arota-col__svc{font-size:12.5px;font-weight:600;line-height:1.3;color:${INKC};overflow-wrap:anywhere}
+.arota-need{display:block;font-size:12px;font-weight:500;color:${MUTED}}
 .arota-col__day{font-family:${FONT.display};font-weight:400;font-size:17px;line-height:1.2}
 .arota-col__meta{display:flex;flex-wrap:wrap;align-items:center;gap:${space(0.75)};font-size:12.5px;font-weight:500;color:${MUTED}}
 .arota-col--next .arota-col__day::after{content:"Next";margin-left:${space(0.75)};padding:1px 7px;border-radius:${RADIUS.pill};background:color-mix(in srgb, ${BRICK} 10%, ${CARD});color:${BRICK};font-family:${FONT.body};font-size:11.5px;font-weight:650;vertical-align:2px}
 .arota-open{color:${BRICK};font-weight:650}
 .arota-link{border:0;background:none;padding:0;font-size:12.5px;font-weight:600;color:${BRICK};text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 
-/* A cell */
+/* A cell: one or more spots */
+.arota-spots{display:grid;gap:4px}
+.arota-off{display:block;padding:${space(0.75)} ${space(1.25)};font-size:12.5px;color:${MUTED};font-style:italic}
+.arota-over{font-size:12px;font-weight:600;color:${INK.brickDark}}
+.arota-cell--extra{border-style:dotted;border-color:color-mix(in srgb, ${BRICK} 35%, ${RULE})}
 .arota-cell{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px ${space(1)};width:100%;min-height:52px;padding:${space(0.75)} ${space(1.25)};border-radius:${RADIUS.sm};border:1px solid transparent;background:transparent;text-align:left;cursor:pointer;transition:background ${FADE},border-color ${FADE}}
 .arota-cell:hover{background:color-mix(in srgb, ${SOFT} 70%, transparent);border-color:${RULE}}
 .arota-cell[aria-expanded="true"]{border-color:${BRICK};background:${CARD}}
@@ -98,7 +119,8 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-days{display:grid;gap:${space(2)};margin:0 ${space(2)}}
 .arota-day{padding:${space(2)};gap:${space(1)}}
 .arota-day__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:${space(0.5)} ${space(1)}}
-.arota-day__title{margin:0;font-family:${FONT.display};font-weight:400;font-size:19px;line-height:1.2}
+.arota-day__title{margin:0;font-family:${FONT.display};font-weight:400;font-size:19px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.arota-day__svc{display:block;font-family:${FONT.body};font-size:13.5px;font-weight:600;color:${MUTED};margin-top:2px}
 .arota-day__list{list-style:none;margin:0;padding:0;display:grid}
 .arota-day__list li{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:${space(1)};padding:${space(0.5)} 0;border-top:${HAIRLINE}}
 .arota-day__list li:first-child{border-top:0}
@@ -111,6 +133,7 @@ export const ROTA_CSS = `${SURFACE_CSS}
   .arota-gridwrap{display:none}
   .arota-head{padding:${space(2)} ${space(2)} ${space(1.5)}}
   .arota-bar{margin:0 ${space(2)} ${space(2)}}
+  .arota-chips{margin:0 ${space(2)} ${space(1.5)}}
 }
 @container (max-width: 380px){
   .arota-day__list li{grid-template-columns:minmax(0,1fr)}
@@ -140,22 +163,60 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-pick__name{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arota-pick__mail{grid-column:1;font-size:12.5px;color:${MUTED};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arota-pick__tag{grid-row:1 / span 2;grid-column:2;font-size:11.5px;font-weight:650;color:${MUTED}}
+.arota-pick__warn{grid-column:1 / -1;font-size:12px;line-height:1.35;color:${INK.brickDark};overflow-wrap:anywhere}
+.arota-picks__head{font-size:12px;font-weight:650;color:${MUTED};margin-top:${space(0.5)}}
+.arota-pick[disabled]{opacity:.6;cursor:default}
 .arota-new{display:grid;gap:${space(1)};padding-top:${space(1)};border-top:${HAIRLINE}}
 .arota-msg{margin:0;font-size:13.5px;color:${BRICK}}
 .arota-hint{margin:0;font-size:13px;line-height:1.45;color:${MUTED}}
+.arota-hint--warn{color:${INK.brickDark};font-weight:600}
 
-/* Roles dialog */
-.arota-dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:${HAIRLINE};border-radius:${RADIUS.md};background:${CARD};color:${INKC};font-family:${FONT.body}}
+/* Dialogs (Services, Jobs, Volunteers, Copy from, Print) */
+.arota-dialog.arota-dialog--wide{width:min(760px,calc(100vw - 24px))}
+.arota-dialog__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${space(1)}}
+.arota-cards{list-style:none;margin:0;padding:0;display:grid;gap:${space(1.5)}}
+.arota-card{display:grid;gap:${space(1.25)};padding:${space(1.75)};border:${HAIRLINE};border-radius:${RADIUS.md};background:${CARD};min-width:0}
+.arota-card--paused{background:color-mix(in srgb, ${SOFT} 55%, ${CARD})}
+.arota-card__head{display:grid;gap:2px}
+.arota-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:${space(1)};align-items:end}
+.arota-fields label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:${MUTED};min-width:0}
+.arota-fields .arota-input{color:${INKC};font-weight:400}
+.arota-checks{display:flex;flex-wrap:wrap;gap:${space(0.5)} ${space(1.5)};margin:0;padding:0;border:0;min-width:0}
+.arota-checks legend{width:100%;padding:0;margin-bottom:${space(0.5)};font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:${MUTED}}
+.arota-check{display:inline-flex;align-items:center;gap:${space(0.5)};min-height:32px;font-size:14px}
+.arota-check input{appearance:auto;-webkit-appearance:checkbox;position:static;opacity:1;flex:none;width:18px;height:18px;margin:0;accent-color:${BRICK}}
+.arota-row{display:flex;flex-wrap:wrap;gap:${space(1)};align-items:center}
+.arota-confirm{display:flex;flex-wrap:wrap;gap:${space(0.75)};align-items:center;padding:${space(1)};border-radius:${RADIUS.sm};background:color-mix(in srgb, ${BRICK} 7%, ${CARD});font-size:13.5px;line-height:1.45;min-width:0}
+.arota-confirm > span{flex-basis:100%}
+.arota-add{border-style:dashed}
+.arota-setting{display:flex;flex-wrap:wrap;align-items:center;gap:${space(0.75)};font-size:14px}
+.arota-vol summary{display:grid;gap:2px;cursor:pointer;list-style:none}
+.arota-vol summary::-webkit-details-marker{display:none}
+.arota-vol summary:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;border-radius:${RADIUS.sm}}
+.arota-vol[open] summary{padding-bottom:${space(1)};border-bottom:${HAIRLINE}}
+.arota-vol__name{font-weight:650;font-size:15px;overflow-wrap:anywhere}
+.arota-vol__meta{display:flex;flex-wrap:wrap;gap:${space(0.75)};align-items:center;font-size:13px;color:${MUTED};overflow-wrap:anywhere;min-width:0}
+.arota-badge{padding:1px 8px;border-radius:${RADIUS.pill};background:color-mix(in srgb, ${BRICK} 10%, ${CARD});color:${BRICK};font-size:12px;font-weight:650}
+.arota-badge--soft{background:${SOFT};color:${MUTED}}
+.arota-away{display:grid;gap:${space(0.75)}}
+.arota-away__list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.arota-away__list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:${space(1)};font-size:14px;overflow-wrap:anywhere}
+
+/* Jobs dialog */
+.arota-dialog{position:fixed;inset:0;margin:auto;height:fit-content;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:${HAIRLINE};border-radius:${RADIUS.md};background:${CARD};color:${INKC};font-family:${FONT.body}}
 .arota-dialog::backdrop{background:rgba(30,15,8,.35)}
 .arota-dialog__in{display:grid;gap:${space(2)};padding:${space(2.5)}}
 .arota-dialog h2{margin:0;font-family:${FONT.display};font-weight:400;font-size:22px}
 .arota-roles{list-style:none;margin:0;padding:0;display:grid;gap:${space(0.75)}}
 .arota-roles li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:${space(0.75)};align-items:center}
-.arota-roles__actions{display:flex;gap:${space(0.5)}}
+.arota-roles__actions{display:flex;flex-wrap:wrap;gap:${space(0.5)}}
+.arota-roles__actions .arota-select{min-height:40px}
 .arota-roles li[data-hidden="true"] .arota-input{color:${MUTED};text-decoration:line-through}
 .arota-addrole{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:${space(0.75)}}
-@media (max-width: 420px){
+@media (max-width: 520px){
   .arota-roles li{grid-template-columns:minmax(0,1fr)}
+  .arota-dialog__in{padding:${space(1.75)}}
+  .arota-fields{grid-template-columns:minmax(0,1fr)}
 }
 
 @media (prefers-reduced-motion:reduce){

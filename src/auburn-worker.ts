@@ -5,12 +5,13 @@
 // wrangler.jsonc names THIS file as "main". It hands every request to the shared,
 // PORTABLE src/worker.ts (Astro's handler plus video byte ranges, PORTS.md card
 // 222) untouched, and adds the one thing that file does not have: a `scheduled`
-// handler for the serving rota's Thursday reminders (src/lib/rota-server.ts,
+// handler for the serving rota's daily reminders (src/lib/rota-server.ts,
 // docs/agent/studio-rota.md). Kept as its own file so the shared one stays a
 // byte-identical copy of the starter's.
 //
-// The cron itself is in wrangler.jsonc ("triggers"), Thursday 14:00 UTC, which is
-// 9 or 10 in the morning in Ohio. The adapter carries it, like "main", into
+// The cron itself is in wrangler.jsonc ("triggers"), every day at 14:00 UTC, which
+// is 9 or 10 in the morning in Ohio; each run reminds people serving three days
+// later (the Rota's setting). The adapter carries it, like "main", into
 // dist/server/wrangler.json.
 // =============================================================================
 import worker from './worker';

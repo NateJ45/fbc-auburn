@@ -5,7 +5,7 @@
 // Adds the "Rota" tool (RotaTool), listed under "Share with the church" in the
 // rail (SHELL_GROUPS in src/sanity/shell/AuburnShell.tsx). Register in
 // sanity.config.ts BEFORE ncsStudioKit, so the kit's tool order and staff view
-// place "rota" (kit.config.ts). Needs migrations/0007 and 0008; without them the
+// place "rota" (kit.config.ts). Needs migrations/0007, 0008 and 0009; without them the
 // screen says it is not switched on. docs/agent/studio-rota.md.
 // =============================================================================
 import { definePlugin } from 'sanity';
