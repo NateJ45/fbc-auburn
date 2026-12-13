@@ -39,7 +39,7 @@ export const aboutPage = defineType({
       of: ABOUT_SECTION_TYPES,
       // Grouped + searchable insert menu, in the form AND in the preview canvas.
       options: sectionArrayOptions,
-      // The authoring kit (card 109): Insert a saved section, plus gentle warnings.
+      // The authoring kit (card 109): the Add a section dialog, plus gentle warnings.
       ...pageBuilderAuthoring,
     }),
 

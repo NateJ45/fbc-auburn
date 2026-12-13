@@ -518,7 +518,7 @@ describe('section thumbnails (the grid view of the + Add menu)', () => {
   for (const type of types) {
     it(`${type} is on the /styleguide/sections/ wall and has a thumbnail`, () => {
       assert.ok(wall.includes(`_type: '${type}'`), `add a ${type} fixture to the sections wall`);
-      const file = new URL(`../../public/section-thumbnails/${type}.jpg`, import.meta.url);
+      const file = new URL(`../../public/section-thumbnails/${type}.webp`, import.meta.url);
       assert.ok(existsSync(file), `run npm run thumbnails to shoot ${type}`);
     });
   }

@@ -51,6 +51,7 @@ import { auburnCalendar } from './src/sanity/calendar';
 import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { auburnEditorLayout } from './src/sanity/editor';
+import { auburnSectionList } from './src/sanity/components/sectionPicker';
 import { auburnDeskFocus } from './src/sanity/desk/deskFocus';
 import {
   isMoveToTrash,
@@ -280,6 +281,9 @@ export default defineConfig({
     // Two-column editor on wide panes for sermons, posts, events, notices and pages: the
     // writing left, setting cards right (src/sanity/editor/, docs/agent/studio-editor-layout.md).
     auburnEditorLayout(),
+    // A page's sections as cards, with "+ Add a section here" between them (the Studio
+    // editing plan, phase 1: src/sanity/components/sectionPicker/, docs/agent/studio-editing-plan.md).
+    auburnSectionList(),
     // Content without thin columns (src/sanity/desk/, docs/agent/studio-shell.md): bare Content
     // and a folder alone move on to the overview or the table, and the root and folder lists
     // hide beside a table on a wide screen.

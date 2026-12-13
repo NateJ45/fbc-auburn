@@ -8,7 +8,7 @@
 //
 //   defineField({ name: 'pageBuilder', type: 'array', ..., ...pageBuilderAuthoring })
 //
-//   - the input: Sanity's own list plus "Insert a saved section"
+//   - the input: Sanity's own list as cards, with the Add a section dialog
 //     (components/PageBuilderInput.tsx);
 //   - the guardrails: gentle WARNINGS for empty sections, leftover example
 //     text, synced sections with nothing picked, and the site's own rules from

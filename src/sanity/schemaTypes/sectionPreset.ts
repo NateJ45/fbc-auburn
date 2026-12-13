@@ -35,7 +35,7 @@
 // Creating one from scratch in this list works too.
 //
 // HOW ONE IS USED. Three ways, all from the authoring kit or before it:
-//   - "Insert a saved section" under any page's sections list
+//   - Saved sections in the Add a section dialog of any page's sections list
 //     (src/sanity/components/PageBuilderInput.tsx) adds a COPY or a SYNCED one;
 //   - the "Saved sections" group under the page list beside the live preview
 //     (src/sanity/components/PreviewNavigator.tsx) adds a copy to the page in view;
@@ -53,6 +53,7 @@ import { defineType, defineField } from 'sanity';
 import { BlockElementIcon } from '@sanity/icons/BlockElement';
 import { LIBRARY_SECTION_TYPES, sectionArrayOptions } from './sections';
 import { RICH_SECTION_TYPES } from './richSections';
+import { PageBuilderInput } from '../components/PageBuilderInput';
 
 export const sectionPreset = defineType({
   name: 'sectionPreset',
@@ -80,6 +81,9 @@ export const sectionPreset = defineType({
       type: 'array',
       of: [...LIBRARY_SECTION_TYPES, ...RICH_SECTION_TYPES],
       options: sectionArrayOptions,
+      // sectionArrayOptions turns Sanity's own "Add item" off, so this list adds sections
+      // the way a page does: the Add a section dialog (2026-12-12).
+      components: { input: PageBuilderInput },
       description:
         'What gets added to a page. Add more than one to make a pattern that always goes together. Pages that show this as a synced section change when you publish here; pages that got a copy keep their own.',
       validation: (R) => [
