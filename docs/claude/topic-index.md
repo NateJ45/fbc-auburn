@@ -35,7 +35,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                | `docs/agent/studio-kit.md`                               |
 | "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                         | `docs/agent/studio-ready.md`                             |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                              | `docs/agent/studio-shell.md`                             |
-| Home rail cards: launch, At a glance, drafts (this site only)                                            | `docs/agent/studio-home-cards.md`                        |
+| Studio Home (calm Home): Your website, Needs you, quick actions (this site only)                         | `docs/agent/studio-home-cards.md`                        |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch     | `docs/agent/analytics.md`                                |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret           | `docs/agent/studio-people.md`                            |
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                | `docs/agent/studio-requests.md`                          |
@@ -83,7 +83,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                                    | `docs/agent/studio-ready.md`                                         |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                                         | `docs/agent/studio-shell.md`                                         |
 | Two-column document editor: writing left, setting cards right (sermons, posts, events, notices, pages)              | `docs/agent/studio-editor-layout.md`                                 |
-| Home rail cards: launch, At a glance, Waiting to publish; wide layout (this site only)                              | `docs/agent/studio-home-cards.md`                                    |
+| Studio Home (calm Home): Your website, Needs you, layout, tour anchors (this site only)                             | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch                | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret                      | `docs/agent/studio-people.md`                                        |
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                           | `docs/agent/studio-requests.md`                                      |
@@ -128,7 +128,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                           | `docs/agent/studio-kit.md`                                           |
 | "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                                    | `docs/agent/studio-ready.md`                                         |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                                         | `docs/agent/studio-shell.md`                                         |
-| Home rail cards: Getting the website ready, Messages, RSVPs, Waiting to publish, Due for a refresh (this site only) | `docs/agent/studio-home-cards.md`                                    |
+| Studio Home: Your website, launch list, Needs you, Coming up, Recent edits, stats (this site only)                  | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch                | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret                      | `docs/agent/studio-people.md`                                        |
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                           | `docs/agent/studio-requests.md`                                      |

@@ -52,6 +52,7 @@ import { EVENT_ON_DAY_TEMPLATE } from './src/lib/studio-calendar';
 import { readyToPublish } from './src/sanity/ready';
 import { auburnEditorLayout } from './src/sanity/editor';
 import { auburnSectionList } from './src/sanity/components/sectionPicker';
+import { auburnDeskFocus } from './src/sanity/desk/deskFocus';
 import {
   isMoveToTrash,
   withPublishStatus,
@@ -64,6 +65,7 @@ import {
   PAGE_OPS_TYPES,
 } from './src/sanity/components/pageActions';
 import { withSlugRedirect } from './src/sanity/components/slugRedirect';
+import { sectionEditor, withSectionEditor } from './src/sanity/sectionEditor';
 import { SaveSectionPresetAction } from './src/sanity/actions/saveSectionPreset';
 import { CheckPageAction } from './src/sanity/actions/checkPage';
 import { UndoAction, RedoAction, undoRedoShortcuts } from './src/sanity/components/UndoRedo';
@@ -282,6 +284,13 @@ export default defineConfig({
     // A page's sections as cards, with "+ Add a section here" between them (the Studio
     // editing plan, phase 1: src/sanity/components/sectionPicker/, docs/agent/studio-editing-plan.md).
     auburnSectionList(),
+    // Content without thin columns (src/sanity/desk/, docs/agent/studio-shell.md): bare Content
+    // and a folder alone move on to the overview or the table, and the root and folder lists
+    // hide beside a table on a wide screen.
+    auburnDeskFocus(),
+    // The wide section editor (src/sanity/sectionEditor/, 2026-12-12): the header with "Section 3
+    // of 9", previous and next, "See it on the page", and the tab bar with problem counts.
+    sectionEditor(),
     ncsStudioKit(kitConfig),
     // People: invite a Helper or an Administrator (src/sanity/people/, 2026-10-26).
     // AFTER the kit: it adds the tool for administrators only, in either view.
@@ -293,13 +302,16 @@ export default defineConfig({
     // Auburn's frame (src/sanity/shell/AuburnShell.tsx, 2026-12-12): the brick rail of
     // grouped links on the left, Crestview's structure in Auburn's colours. Last, so its
     // tool menu sees the kit's final tool list and icons.
-    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS) }),
+    // `kit` swaps Home for Auburn's calm Home (src/sanity/home/AuburnHome.tsx).
+    auburnShell({ light: studioTheme, chrome: buildChromeTheme(STUDIO_FONTS), kit: kitConfig }),
   ],
 
   schema: {
     // Portable Text styles drawn in the site's fonts (StudioLook.tsx, card 116).
     // Every document type gets its icon and a picture in list rows (card 119).
-    types: withBrandPreviews(withEditorTypography(schemaTypes, STUDIO_FONTS)),
+    // The section editor (src/sanity/sectionEditor/): each section's Words / Pictures / Look /
+    // More tabs and picture cards, options only (no field changes).
+    types: withBrandPreviews(withSectionEditor(withEditorTypography(schemaTypes, STUDIO_FONTS))),
     // Page templates (the authoring kit, PORTS.md card 109): the starting
     // points offered when someone makes a Custom page. The list is the site's
     // own, in src/sanity/pageTemplates.ts, shown as "<group>: <title>" because

@@ -305,6 +305,52 @@ What a WordPress block-editor handover gives a client, built on the page builder
 The Site Guide has a guide for each: "Start a page from a template", "Reuse a section on other pages", "Keep a section
 the same on every page" (`src/sanity/guides/content.ts`).
 
+## The section editor (2026-12-12, phase 2 of the Studio editing plan)
+
+Opening a section of a page gives a wide editor instead of a narrow dialog squeezed into the document pane. Code:
+`src/sanity/sectionEditor/` (registered in `sanity.config.ts`), the pure rules in `src/lib/section-editor.ts`, gated by
+`src/lib/section-editor.test.ts`. Every part is presentation: no field is added, renamed or removed, so no stored
+document changes and `npm run typegen` writes the same `sanity.types.ts`. Nothing new drives logic, so
+`NON_STEGA_FIELDS` (rule 8b) is unchanged.
+
+- **Wide.** `sectionArrayOptions.modal` is `{ type: 'dialog', width: 2 }` (Sanity's 960px container). Sanity draws the
+  dialog inside the document pane, so with the page list open it was no wider than that pane (about 620px at 1280);
+  `useWideDialog` in `SectionHeader.tsx` measures the whole editing area (the `PaneLayout`) and the stylesheet lifts
+  the dialog over it (fixed, `z-index` above the pane header and resize handles, below the Studio's top bar), with
+  the page dimmed behind. On a phone the dialog is full screen. Outside a pane layout (the Presentation panel)
+  nothing is lifted.
+- **The header** (`SectionHeader.tsx`): the section type's thumbnail (`sectionThumbnailUrl`), the section's own
+  heading (`sectionDisplayName`), its plain type name (the bracketed hint dropped), "Section 3 of 9", previous and
+  next arrows (Sanity's own `onPathOpen` on the sibling's path), and **See it on the page**: an edit intent with
+  `mode=presentation`, the section's path and the page's preview path (`presentationIntentHref`,
+  `previewPathFor` with `SINGLETON_PREVIEW_PATHS`), so the Presentation tool opens at that page with the section
+  focused and its overlay scrolls to it. Shown only for a page or singleton's top-level sections; inside the
+  Presentation tool it becomes **Show it in the preview** (focuses the section there).
+- **Tabs: Words, Pictures, Look, More.** `withSectionEditor(types)` (a schema pass in `sanity.config.ts`) gives each
+  section type `groups` and each field its `group` from `FIELD_GROUPS` (by field name, buttons and the lists of cards
+  or steps count as Words) and `TYPE_FIELD_GROUPS` (the few per-type exceptions). A section whose fields all land in one
+  tab gets no tabs. It opens on Words, or on `TYPE_DEFAULT_GROUP` (a gallery or photo opens on Pictures). **A new
+  field on any section fails `section-editor.test.ts` until it is placed in a tab**; an unplaced field would show
+  under More, never vanish.
+- **The tab bar** (`GroupTabs.tsx`) replaces Sanity's group chips on every section editor AND on every document's own
+  form that has groups (the page form's Content / Menu placement / Google and sharing tabs, sermons, posts): one line
+  of words that scrolls sideways on a phone, "All fields" last, and a count on a tab with problems (red to fix, amber to
+  check, from `useValidationStatus`); choosing that tab jumps to the first problem. It calls Sanity's own
+  `onFieldGroupSelect`; Sanity's chips stay in the DOM, hidden by CSS for that form only.
+- **Picture cards** (`PictureChoiceInput.tsx`, drawings in `choicePictures.tsx`): the visual choices listed in
+  `PICTURE_CHOICE_FIELDS` (opening banner style and height, text width and alignment, image + text picture, side and
+  layout, spacer style, embed height, button row layout, every "How many across") show small wireframe cards in the
+  brand palette instead of radio text. Each writes exactly the value the radio wrote (strings, or numbers for
+  columns); the test checks every listed field has an option list and none is a colour (rule 9). A field that
+  already has its own input (`look` keeps `SectionLookInput`) is left alone.
+- **Quieter fields** (`sectionEditor.css.ts`): in the section editor a field's "..." menu and comment button show on
+  hover or focus only, and a photo field shows a compact preview with its description beside it on a wide screen.
+
+Checking it: the kit harness (`/kit-harness/studio/`) reads the dataset only from a CORS-allowed origin (port 4321 or
+3333; another port gets "Couldn't reach the Sanity servers"). Its pretend sign-in cannot open the Presentation tool
+(it crashes asking for a token), so "See it on the page" is checked by the address it lands on, and the scroll by
+signing in for real.
+
 ## Event and holiday page blocks (2026-10-26)
 
 So Pastor Jacob can build a Christmas Eve, Easter or VBS page himself, Squarespace-style. Schema:

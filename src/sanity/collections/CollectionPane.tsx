@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useClient, useWorkspace } from 'sanity';
 import { useToast } from '@sanity/ui/toast';
+import { useMediaIndex } from '@sanity/ui';
 import { useRouter } from 'sanity/router';
 import { usePaneRouter, type StructureBuilder } from 'sanity/structure';
 import type { ComponentType } from 'react';
@@ -31,12 +32,28 @@ import { KitToastBody } from '../kit/ui';
 import { kitConfig } from '../kit.config';
 import { canTrashType, countNoun, doneText, heldBackText } from '../../lib/studio-bulk';
 import { publishMany, trashMany, validateMany } from './bulkActions';
-import { CollectionTableView } from './CollectionTableView';
+import { CollectionTableView, type CollectionNav } from './CollectionTableView';
+import { useStudioLink } from '../kit/shared';
 
-const panes = new Map<CollectionType, () => ReactNode>();
+/**
+ * The rest of a folder, drawn in the table's header instead of as a column (2026-12-12):
+ * `current` names this table in the row, `sections` are the folder's other lists and
+ * documents (desk paths, e.g. 'sermons;sermonSeries'; a `menu` groups several under one
+ * button), and `help` is the folder's "Start here" page as a quiet "How this works" link.
+ */
+export interface CollectionNavConfig {
+  current: string;
+  sections: (
+    { label: string; pane: string } | { label: string; menu: { label: string; pane: string }[] }
+  )[];
+  help?: { label: string; pane: string };
+}
 
-function paneFor(type: CollectionType): () => ReactNode {
-  const cached = panes.get(type);
+const panes = new Map<string, () => ReactNode>();
+
+function paneFor(type: CollectionType, navConfig?: CollectionNavConfig): () => ReactNode {
+  const cacheKey = `${type}:${navConfig ? JSON.stringify(navConfig) : ''}`;
+  const cached = panes.get(cacheKey);
   if (cached) return cached;
   const def = COLLECTIONS[type];
   const query = collectionQuery(def);
@@ -49,6 +66,24 @@ function paneFor(type: CollectionType): () => ReactNode {
     const [error, setError] = useState(false);
     const toast = useToast();
     const workspace = useWorkspace();
+    const linkTo = useStudioLink();
+    const wide = useMediaIndex() >= 3;
+    const nav = useMemo<CollectionNav | undefined>(() => {
+      if (!navConfig) return undefined;
+      const link = (label: string, pane: string) => {
+        const l = linkTo({ pane });
+        return { label, href: l.href, onClick: l.onClick };
+      };
+      return {
+        current: navConfig.current,
+        sections: navConfig.sections.map((s) =>
+          'menu' in s
+            ? { label: s.label, menu: s.menu.map((m) => link(m.label, m.pane)) }
+            : link(s.label, s.pane),
+        ),
+        help: navConfig.help ? link(navConfig.help.label, navConfig.help.pane) : undefined,
+      };
+    }, [linkTo]);
 
     const load = useCallback(async () => {
       try {
@@ -182,18 +217,23 @@ function paneFor(type: CollectionType): () => ReactNode {
         rows={rows}
         error={error}
         openId={openId}
+        nav={nav}
         bulk={{ canTrash, onPublish, onTrash }}
         onNew={() => router.navigateIntent('create', { type })}
         renderLink={(row, children, className) => (
           <span className={className}>
-            <ChildLink childId={row.id}>{children}</ChildLink>
+            {/* On a wide screen the document opens in Sanity's focus mode (the whole canvas,
+                src/sanity/editor/FocusBar.tsx); on a phone it is one pane anyway. */}
+            <ChildLink childId={row.id} childParameters={wide ? { mode: 'focus' } : undefined}>
+              {children}
+            </ChildLink>
           </span>
         )}
       />
     );
   }
   CollectionPane.displayName = `CollectionPane(${type})`;
-  panes.set(type, CollectionPane);
+  panes.set(cacheKey, CollectionPane);
   return CollectionPane;
 }
 
@@ -203,7 +243,13 @@ function paneFor(type: CollectionType): () => ReactNode {
  */
 export function collectionListItem(
   S: StructureBuilder,
-  o: { id: string; type: CollectionType; icon?: ComponentType; title?: string },
+  o: {
+    id: string;
+    type: CollectionType;
+    icon?: ComponentType;
+    title?: string;
+    nav?: CollectionNavConfig;
+  },
 ) {
   const def = COLLECTIONS[o.type];
   const item = S.listItem()
@@ -211,7 +257,7 @@ export function collectionListItem(
     .title(o.title ?? def.title)
     .schemaType(o.type)
     .child(
-      S.component(paneFor(o.type))
+      S.component(paneFor(o.type, o.nav))
         .id(`${o.id}-table`)
         .title(def.title)
         // No views set, so the site's defaultDocumentNode (the per-type tabs) still applies.

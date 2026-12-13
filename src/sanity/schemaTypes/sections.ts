@@ -1038,6 +1038,10 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
 /**
  * The `options` block every pageBuilder array should carry.
  *
+ * `modal` (the section editor, 2026-12-12): a section opens in a wide dialog
+ * (about 960px; Sanity's container width 2) instead of a narrow one, full screen
+ * on a phone (src/sanity/sectionEditor/sectionEditor.css.ts). Presentation only.
+ *
  * The Studio editing plan, phase 1 (docs/agent/studio-editing-plan.md, 2026-12-12):
  *   - disableActions: Sanity's own "Add item" button and its "Add item before /
  *     after" row menu items are off. Sections are added from the Add a section
@@ -1051,6 +1055,7 @@ export const SECTION_INSERT_MENU: ArrayOptions['insertMenu'] = {
  */
 export const sectionArrayOptions: ArrayOptions = {
   insertMenu: SECTION_INSERT_MENU,
+  modal: { type: 'dialog', width: 2 },
   disableActions: ['add', 'addBefore', 'addAfter'],
   collapseItemsAfter: false,
 };

@@ -20,6 +20,8 @@ import { AddIcon } from '@sanity/icons/Add';
 import { SearchIcon } from '@sanity/icons/Search';
 import { ArrowDownIcon } from '@sanity/icons/ArrowDown';
 import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
+import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
+import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { EmptyState, KitAction, KitLoading, KitNotice, KitScope, useLookTokens } from '../kit/ui';
 import { StatusPill } from '../ui/status';
 import {
@@ -49,7 +51,27 @@ import {
   type TabKey,
 } from '../../lib/studio-collections';
 
+/** One link in the section row: a desk address, already turned into an href and a click. */
+export interface CollectionNavLink {
+  label: string;
+  href: string;
+  onClick: (e: { preventDefault: () => void; metaKey?: boolean; ctrlKey?: boolean }) => void;
+}
+
+/**
+ * The folder's other lists, drawn as a row under the title (2026-12-12): this table first
+ * (`current`), then the rest; a `menu` entry is one button that opens a short list.
+ */
+export interface CollectionNav {
+  current: string;
+  sections: (CollectionNavLink | { label: string; menu: CollectionNavLink[] })[];
+  /** "How this works": the folder's Start here page. */
+  help?: CollectionNavLink;
+}
+
 export interface CollectionTableViewProps {
+  /** The folder's other lists, in a row under the title. Leave it out for none. */
+  nav?: CollectionNav;
   def: CollectionDef;
   /** null while loading. */
   rows: CollectionRow[] | null;
@@ -127,6 +149,29 @@ const CSS = `
 .ct-title{margin:0;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(26px,2vw + 14px,36px);line-height:1.1;color:var(--ui-heading)}
 .ct-count{padding:2px 10px;border-radius:999px;background:var(--ui-paper);border:1px solid var(--ui-rule);font-size:14px;font-weight:650;color:var(--ui-muted)}
 .ct-head .ui-action{margin-left:auto}
+.ct-nav{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 16px;margin-top:-6px;border-bottom:1px solid var(--ui-rule)}
+.ct-nav-list{display:flex;flex-wrap:wrap;gap:0 2px;margin:0;padding:0;list-style:none;min-width:0}
+.ct-nav-link{box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ui-muted);font:650 15px/1.2 var(--ui-body);text-decoration:none;cursor:pointer;white-space:nowrap}
+.ct-nav-list li:first-child .ct-nav-link{padding-left:2px}
+.ct-nav-link:hover{color:var(--ui-ink);border-bottom-color:var(--ui-rule)}
+.ct-nav-link[aria-current=page]{color:var(--ui-heading);border-bottom-color:var(--ui-heading);cursor:default}
+.ct-nav-link:focus-visible,.ct-nav-help:focus-visible,.ct-nav-menu a:focus-visible{outline:3px solid var(--ui-focus);outline-offset:-3px;border-radius:6px}
+.ct-nav-btn svg{font-size:18px;transition:transform .15s ease}
+.ct-nav-btn[aria-expanded=true]{color:var(--ui-ink)}
+.ct-nav-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.ct-nav-menuwrap{position:relative}
+.ct-nav-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:230px;margin:0;padding:6px;list-style:none;border:1px solid var(--ui-rule);border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:0 10px 30px rgba(40,20,10,.16)}
+.ct-nav-menu a{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:6px;color:var(--ui-ink);font-size:15px;font-weight:600;text-decoration:none}
+.ct-nav-menu a:hover{background:var(--ui-paper);color:var(--ui-heading)}
+.ct-nav-help{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--ui-heading);font-size:14.5px;font-weight:650;text-decoration:none}
+.ct-nav-help:hover{text-decoration:underline}
+.ct-nav-help svg{font-size:20px}
+@media (prefers-reduced-motion:reduce){.ct-nav-btn svg{transition:none}}
+.ct[data-mode=cards] .ct-nav-link{padding:0 9px;font-size:14.5px}
+.ct-nav{position:relative}
+.ct[data-mode=cards] .ct-nav-menuwrap{position:static}
+.ct[data-mode=cards] .ct-nav-menu{left:0;right:0;min-width:0;top:auto;margin-top:4px}
+.ct[data-mode=cards] .ct-nav-help{margin-left:auto}
 .ct-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
 .ct-tabs{display:flex;gap:4px;flex-wrap:wrap}
 .ct-tab{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ui-muted);font:650 15px/1 var(--ui-body);cursor:pointer}
@@ -252,6 +297,96 @@ function TrashConfirm({
   );
 }
 
+/**
+ * The folder's other lists as a quiet row of links under the title ("Sermons · Series ·
+ * Page and podcast settings"), so they no longer need a column of their own. Underlined,
+ * not filled, so it never reads as the status tabs below it. A menu entry is a button that
+ * drops a short list (Esc or a click elsewhere closes it, focus goes back to the button).
+ */
+function SectionNav({ nav, label }: { nav: CollectionNav; label: string }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const menuId = useId();
+  useEffect(() => {
+    if (open === null) return;
+    const away = (e: Event) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpen(null);
+    };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
+  const closeMenu = (i: number) => {
+    setOpen(null);
+    navRef.current?.querySelector<HTMLButtonElement>(`[data-menu="${i}"]`)?.focus();
+  };
+  return (
+    <nav ref={navRef} className="ct-nav" aria-label={`More in ${label}`}>
+      <ul className="ct-nav-list">
+        <li>
+          <span className="ct-nav-link" aria-current="page">
+            {nav.current}
+          </span>
+        </li>
+        {nav.sections.map((s, i) =>
+          'menu' in s ? (
+            <li
+              key={s.label}
+              className="ct-nav-menuwrap"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && open === i) {
+                  e.stopPropagation();
+                  closeMenu(i);
+                }
+              }}
+            >
+              <button
+                type="button"
+                className="ct-nav-link ct-nav-btn"
+                data-menu={i}
+                aria-expanded={open === i}
+                aria-controls={`${menuId}-${i}`}
+                onClick={() => setOpen(open === i ? null : i)}
+              >
+                {s.label}
+                <ChevronDownIcon aria-hidden />
+              </button>
+              {open === i && (
+                <ul className="ct-nav-menu" id={`${menuId}-${i}`}>
+                  {s.menu.map((m) => (
+                    <li key={m.label}>
+                      <a
+                        href={m.href}
+                        onClick={(e) => {
+                          setOpen(null);
+                          m.onClick(e);
+                        }}
+                      >
+                        {m.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ) : (
+            <li key={s.label}>
+              <a className="ct-nav-link" href={s.href} onClick={s.onClick}>
+                {s.label}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+      {nav.help && (
+        <a className="ct-nav-help" href={nav.help.href} onClick={nav.help.onClick}>
+          <HelpCircleIcon aria-hidden />
+          {nav.help.label}
+        </a>
+      )}
+    </nav>
+  );
+}
+
 export function CollectionTableView({
   def,
   rows,
@@ -260,6 +395,7 @@ export function CollectionTableView({
   renderLink,
   onNew,
   bulk,
+  nav,
 }: CollectionTableViewProps) {
   const t = useLookTokens();
   const [wrap, mode] = useMode();
@@ -360,6 +496,9 @@ export function CollectionTableView({
       <div
         className="ct"
         data-mode={mode}
+        // The marker src/sanity/desk/focus.css.ts looks for: with a table open, the folder
+        // list beside it hides on a wide screen.
+        data-auburn-collection=""
         ref={wrap}
         onKeyDown={(e) => {
           // Esc clears the ticks (the confirm dialog handles its own Esc first).
@@ -381,6 +520,7 @@ export function CollectionTableView({
             {def.newLabel}
           </KitAction>
         </div>
+        {nav && <SectionNav nav={nav} label={def.title} />}
 
         {error && (
           <KitNotice tone="careful">
