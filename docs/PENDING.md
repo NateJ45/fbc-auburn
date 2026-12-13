@@ -33,7 +33,11 @@ Leadership, Events, Next steps, Pastoral care, Bulletin), each with its A-style 
 README's "What carries over" table. Known gaps on the three: the Contact portrait shows the Photo
 needed box until Pastor Jacob's photo is on his person card; the Sunday spine's door, coffee and kids
 stops carry no time of their own (the clock reads "Then" there); `walkSection` stays in the Studio
-but is no longer on any page.
+but is no longer on any page. Content applied and live 2026-12-13 (fbc-auburn#437, the three pages moved
+by the same changes `scripts/content/porch-pages.mjs` makes, written through the Sanity connector and
+published; backup of the three documents in `clients/_backups/fbc-auburn-porch-pages-2026-12-13/`). Still to
+do: refresh `ci/sanity-snapshot.ndjson.gz` so CI renders the new blocks on these pages, after the sample
+events and posts come out (the sample-content item below says why).
 
 ### 1zu4. Serving rota: apply migrations 0008 and 0009, turn on reminders, check signed in (opened 2026-12-13)
 
