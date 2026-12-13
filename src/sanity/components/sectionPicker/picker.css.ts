@@ -147,6 +147,16 @@ const CSS = `
 .slc-move button:disabled{opacity:.35;cursor:default}
 .slc-move svg{width:22px;height:22px}
 @media (min-width:720px){.slc-move{flex-direction:row;align-items:center}.slc-move button{width:36px;height:36px}}
+/* Hide from visitors beside a row, and the muted look of a hidden one (2026-12-12) */
+.slc-hide{flex:none;display:flex;align-items:center}
+.slc-hide button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid ${RULE};border-radius:10px;background:${CARD};color:${INK};cursor:pointer}
+.slc-hide button:hover{border-color:${BRICK};color:${BRICK}}
+.slc-hide button:focus-visible{outline:3px solid ${BRICK};outline-offset:2px}
+.slc-hide button[aria-pressed=true]{background:${TINT};border-color:${BRICK};color:${BRICK_DEEP}}
+.slc-hide svg{width:22px;height:22px}
+@media (min-width:720px){.slc-hide button{width:36px;height:36px}}
+.slc-row[data-hidden=true] .slc-thumb,.slc-row[data-hidden=true] .slc-title{opacity:.5}
+.slc-tag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:${TINT};border:1px solid ${RULE};color:${INK};font-size:12px;font-weight:700;line-height:1.5;vertical-align:1px}
 @media (hover:none){.slc-add button{opacity:1}}
 @media ${NARROW}{.slc-thumb{width:72px}.slc-row{gap:10px}}
 `;

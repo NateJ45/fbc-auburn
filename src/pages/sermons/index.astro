@@ -8,6 +8,7 @@
 // with its filters (SermonArchive.astro), the series (hidden until there is one), the podcast
 // (PodcastSection.astro), then anything the editor adds. The archive and the podcast render
 // nothing until the first sermon is published.
+import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getSiteSettings } from '@/lib/queries';
@@ -21,8 +22,9 @@ const [page, siteSettings] = await Promise.all([getSermonsPage(), getSiteSetting
 const sections = page?.pageBuilder?.length ? page.pageBuilder : DEFAULT_SERMONS_SECTIONS;
 // The share card's small line: the opening banner's eyebrow.
 const kicker =
-  (sections as { _type?: string; eyebrow?: string }[]).find((s) => s?._type === 'heroSection')
-    ?.eyebrow || 'Sunday by Sunday';
+  withoutHidden(sections as { _type?: string; eyebrow?: string }[]).find(
+    (s) => s?._type === 'heroSection',
+  )?.eyebrow || 'Sunday by Sunday';
 
 const title = page?.seoTitle || 'Sermons';
 const description =

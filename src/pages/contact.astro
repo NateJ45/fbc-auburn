@@ -6,6 +6,7 @@
 // stay on the document's "The form" tab. When pageBuilder is empty (no Sanity project or
 // unmigrated), DEFAULT_CONTACT_SECTIONS renders so the page is never blank.
 
+import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getContactPage, getSiteSettings } from '@/lib/queries';
@@ -21,8 +22,9 @@ const description = page?.seoDescription ?? 'Ask a question or tell us you are v
 const sections = page?.pageBuilder?.length ? page.pageBuilder : DEFAULT_CONTACT_SECTIONS;
 // The share card's small line: the opening banner's eyebrow.
 const kicker =
-  (sections as { _type?: string; eyebrow?: string }[]).find((s) => s?._type === 'heroSection')
-    ?.eyebrow || 'Get in touch';
+  withoutHidden(sections as { _type?: string; eyebrow?: string }[]).find(
+    (s) => s?._type === 'heroSection',
+  )?.eyebrow || 'Get in touch';
 
 const schemas = [
   breadcrumbSchema([

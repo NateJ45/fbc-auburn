@@ -17,6 +17,7 @@ import {
   outlineRows,
   removeSection,
   sectionCountLabel,
+  setSectionHidden,
   type OutlinePatch,
   type OutlineSection,
 } from './preview-outline.ts';
@@ -32,8 +33,24 @@ function apply(list: OutlineSection[], patches: OutlinePatch[] | null): OutlineS
   let out = [...list];
   const keyIn = (path: string) => /_key=="([^"]+)"/.exec(path)?.[1];
   for (const p of patches) {
-    if ('unset' in p) {
-      for (const path of p.unset) out = out.filter((s) => s._key !== keyIn(path));
+    if ('set' in p) {
+      // A field of one section: `pageBuilder[_key=="a"].hidden`.
+      for (const [path, value] of Object.entries(p.set)) {
+        const field = path.split('.').pop() as string;
+        out = out.map((s) => (s._key === keyIn(path) ? { ...s, [field]: value } : s));
+      }
+    } else if ('unset' in p) {
+      for (const path of p.unset) {
+        if (path.endsWith('.hidden')) {
+          out = out.map((s) => {
+            if (s._key !== keyIn(path)) return s;
+            const { hidden: _gone, ...rest } = s;
+            return rest;
+          });
+        } else {
+          out = out.filter((s) => s._key !== keyIn(path));
+        }
+      }
     } else if ('setIfMissing' in p) {
       // The list exists already in these tests.
     } else if ('before' in p.insert) {
@@ -197,5 +214,44 @@ describe('the open section and the panel', () => {
     assert.equal(navigatorTab('page', false), 'page');
     assert.equal(navigatorTab(null, true), 'page');
     assert.equal(navigatorTab('junk', false), 'pages');
+  });
+});
+
+describe('hide this section', () => {
+  it('hiding sets hidden on that one section and nothing else', () => {
+    const list = page('a', 'b', 'c');
+    const out = apply(list, setSectionHidden(F, 'b', true));
+    assert.deepEqual(keysOf(out), ['a', 'b', 'c']);
+    assert.equal(out[1].hidden, true);
+    assert.equal('hidden' in out[0], false);
+    assert.equal('hidden' in out[2], false);
+    assert.equal(out[1].heading, 'Heading b', 'everything in it is kept');
+  });
+  it('showing UNSETS the field, so no false is ever stored', () => {
+    const hidden = apply(page('a', 'b'), setSectionHidden(F, 'a', true));
+    const shown = apply(hidden, setSectionHidden(F, 'a', false));
+    assert.equal('hidden' in shown[0], false);
+    assert.deepEqual(setSectionHidden(F, 'a', false), [
+      { unset: ['pageBuilder[_key=="a"].hidden'] },
+    ]);
+    assert.deepEqual(setSectionHidden(F, 'a', true), [
+      { set: { 'pageBuilder[_key=="a"].hidden': true } },
+    ]);
+  });
+  it('a row is tagged hidden only when it is hidden', () => {
+    const list = [
+      ...page('a'),
+      { ...page('b')[0], hidden: true },
+      { ...page('c')[0], hidden: false },
+    ];
+    const rows = outlineRows(
+      list,
+      () => 'Words',
+      () => '',
+    );
+    assert.deepEqual(
+      rows.map((r) => r.hidden),
+      [undefined, true, undefined],
+    );
   });
 });

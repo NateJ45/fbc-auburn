@@ -87,6 +87,9 @@ const CSS = `
 .apo-words{min-width:0;display:grid;gap:2px}
 .apo-name{font-size:13.5px;font-weight:600;line-height:1.25;color:${INK};overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .apo-name--empty{color:${MUTED};font-style:italic;font-weight:500}
+/* a section hidden from visitors (2026-12-12): muted, with a Hidden tag */
+.apo-row[data-hidden=true] .apo-thumb,.apo-row[data-hidden=true] .apo-name{opacity:.5}
+.apo-tag{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:${TINT};border:1px solid ${RULE};color:${INK};font-size:11.5px;font-weight:700;line-height:1.5}
 .apo-kind{font-size:12px;line-height:1.3;color:${MUTED};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .apo-more{flex:none}
 .apo-confirm{display:grid;gap:8px;padding:10px;border:1px solid ${BRICK};border-radius:10px;background:${PAPER};font-size:13px;line-height:1.4}
@@ -102,7 +105,7 @@ const CSS = `
 .apo-end:focus-visible{outline:2px solid ${BRICK};outline-offset:2px}
 
 /* ---------- 3. The toolbar ---------- */
-.apt{container-type:inline-size;border-bottom:1px solid ${RULE};background:${PAPER};font-family:${BODY};color:${INK}}
+.apt{flex:1 1 0;min-width:0;width:100%;container-type:inline-size;border-bottom:1px solid ${RULE};background:${PAPER};font-family:${BODY};color:${INK}}
 .apt-bar{display:flex;align-items:center;gap:8px;min-height:52px;padding:7px 10px}
 .apt-group{display:flex;align-items:center;gap:6px;min-width:0}
 .apt-grow{flex:1 1 auto}
@@ -156,6 +159,9 @@ ${PREVIEW}[data-auburn-viewport=mobile] iframe{
   box-sizing:content-box !important;border:${BEZEL}px solid ${INK} !important;border-radius:40px !important;
   background:#fff !important;box-shadow:0 18px 50px rgba(${TINT_RGB},.22),0 0 0 1px ${RULE} !important;
 }
+
+/* The outline needs room for a thumbnail and two lines of words; Sanity sizes the panel by share of the window. */
+@media (min-width:1200px){${NAVIGATOR}{min-width:320px}}
 
 /* ---------- 5. The section editor, wide, beside the preview ---------- */
 @media (min-width:900px){

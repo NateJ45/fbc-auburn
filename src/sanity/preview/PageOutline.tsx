@@ -23,9 +23,10 @@
 // nothing here touches the preview's refresh loop. The patches themselves are
 // built and unit-tested in src/lib/preview-outline.ts.
 //
-// No "Hide": the sections have no hide field, and adding one is a schema field
-// change, which the plan rules out. Remove (with a confirm) and Duplicate cover
-// the jobs the in-canvas menu did.
+// Hide (2026-12-12): the row "..." menu has "Hide from visitors" / "Show to visitors", which
+// sets or unsets the section's own `hidden` field (src/lib/section-hidden.ts); a hidden section's
+// row is muted and carries a "Hidden" tag. Remove (with a confirm) and Duplicate cover the
+// other jobs the in-canvas menu did.
 // =============================================================================
 
 import {
@@ -56,6 +57,8 @@ import { ArrowUpIcon } from '@sanity/icons/ArrowUp';
 import { CopyIcon } from '@sanity/icons/Copy';
 import { DragHandleIcon } from '@sanity/icons/DragHandle';
 import { EditIcon } from '@sanity/icons/Edit';
+import { EyeClosedIcon } from '@sanity/icons/EyeClosed';
+import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
 import { EllipsisHorizontalIcon } from '@sanity/icons/EllipsisHorizontal';
 import { TrashIcon } from '@sanity/icons/Trash';
 import {
@@ -66,6 +69,7 @@ import {
   type Pattern,
   type PatternDoc,
 } from '../../lib/authoring';
+import { HIDDEN_TAG, hideActionLabel } from '../../lib/section-hidden';
 import {
   describeSection,
   sectionHeadline,
@@ -83,6 +87,7 @@ import {
   outlineRows,
   removeSection,
   sectionCountLabel,
+  setSectionHidden,
   type OutlinePatch,
   type OutlineRow,
   type OutlineSection,
@@ -114,6 +119,7 @@ export interface OutlineViewProps {
   onMoveBy: (key: string, delta: -1 | 1) => void;
   onDuplicate: (key: string) => void;
   onRemove: (key: string) => void;
+  onSetHidden: (key: string, hidden: boolean) => void;
   onAddAt: (slot: number) => void;
 }
 
@@ -247,6 +253,7 @@ export function OutlineView(props: OutlineViewProps) {
                 data-active={row.key === activeKey}
                 data-dragging={row.key === dragKey}
                 data-busy={row.key === busyKey}
+                data-hidden={row.hidden ? 'true' : undefined}
                 draggable={canEdit}
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = 'move';
@@ -281,6 +288,7 @@ export function OutlineView(props: OutlineViewProps) {
                       {row.headline || 'No heading yet'}
                     </span>
                     <span className="apo-kind">
+                      {row.hidden && <span className="apo-tag">{HIDDEN_TAG}</span>}
                       {row.name}, {row.index + 1} of {total}
                     </span>
                   </span>
@@ -294,7 +302,7 @@ export function OutlineView(props: OutlineViewProps) {
                         padding={2}
                         icon={EllipsisHorizontalIcon}
                         aria-label={`More for ${row.headline || row.name}`}
-                        title="Move, copy or remove"
+                        title="Move, copy, hide or remove"
                       />
                     }
                     menu={
@@ -322,6 +330,12 @@ export function OutlineView(props: OutlineViewProps) {
                           text="Duplicate"
                           disabled={!canEdit}
                           onClick={() => props.onDuplicate(row.key)}
+                        />
+                        <MenuItem
+                          icon={row.hidden ? EyeOpenIcon : EyeClosedIcon}
+                          text={hideActionLabel(row.hidden === true)}
+                          disabled={!canEdit}
+                          onClick={() => props.onSetHidden(row.key, row.hidden !== true)}
                         />
                         <MenuItem
                           icon={AddIcon}
@@ -509,6 +523,17 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
     [write, field, failed],
   );
 
+  const setHidden = useCallback(
+    (key: string, hidden: boolean) => {
+      try {
+        write(setSectionHidden(field, key, hidden));
+      } catch (err) {
+        failed(err);
+      }
+    },
+    [write, field, failed],
+  );
+
   // ---- the Add a section dialog (phase 1's, fed from the schema here) ----
   const types = useMemo<PickerType[]>(
     () =>
@@ -588,6 +613,7 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
         onMoveBy={shift}
         onDuplicate={duplicate}
         onRemove={remove}
+        onSetHidden={setHidden}
         onAddAt={setSlot}
       />
       {slot !== null && (
