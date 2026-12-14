@@ -4,13 +4,13 @@ Four things open in a window over the page instead of a new page, and a small la
 desktop mouse over anything that opens one. All of it is in the "Letters from the porch" look:
 cream paper, brown ink, one brick.
 
-| What                   | Opens from                                                                             | The window                                                                                                                     | Reference (Details)                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| A sermon (watch room)  | The sermon shelf (`SermonShelfBlock.astro`) and sermon lists (`SermonRow.astro`)       | A dark stage with the YouTube player or the audio file, the paper panel beside it (stacked on a phone) with a link to the page | Mario Roudil: the info panel slides in from the right while the video steps aside |
-| An event (quick panel) | The events list (`EventsBlock.astro`) and This week (`ThisWeekList.astro`)             | When, time, where, what it is, Sign up (the page's form or the outside link) and "See the full event page"; a sheet on a phone | OH Architecture: a drawer wiping in from the right edge, lines rising             |
-| A person (their story) | People cards (`PersonCard.astro`) and the Leadership faces (`LeaderLetterBlock.astro`) | The photo large (or initials), the role, the name, "Their story", email or place when shown                                    | dhk Architects: portrait left, biography right, fading in together                |
-| A photo                | Galleries and photo blocks (the starter's PORTABLE `Lightbox.astro`, not changed here) | The viewer, restyled to cream paper with brown controls and the count at the bottom right; a step reveals from its side        | Tengile MalaMala: a gallery whose photo sweeps in from the side it came from      |
-| The cursor label       | Anything with `data-cursor-label`, and every gallery photo                             | A small round brown label ("Play", "Open", "Read", "View", "Previous", "Next") trailing beside the pointer                     | Studio Namma: a follower that becomes a tilted badge over a link                  |
+| What                   | Opens from                                                                                                                         | The window                                                                                                                     | Reference (Details)                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| A sermon (watch room)  | The sermon shelf (`SermonShelfBlock.astro`) and sermon lists (`SermonRow.astro`)                                                   | A dark stage with the YouTube player or the audio file, the paper panel beside it (stacked on a phone) with a link to the page | Mario Roudil: the info panel slides in from the right while the video steps aside |
+| An event (quick panel) | The events list (`EventsBlock.astro`), the Events page noticeboard (`NoticeboardBlock.astro`) and This week (`ThisWeekList.astro`) | When, time, where, what it is, Sign up (the page's form or the outside link) and "See the full event page"; a sheet on a phone | OH Architecture: a drawer wiping in from the right edge, lines rising             |
+| A person (their story) | People cards (`PersonCard.astro`) and the Leadership faces (`LeaderLetterBlock.astro`)                                             | The photo large (or initials), the role, the name, "Their story", email or place when shown                                    | dhk Architects: portrait left, biography right, fading in together                |
+| A photo                | Galleries and photo blocks (the starter's PORTABLE `Lightbox.astro`, not changed here)                                             | The viewer, restyled to cream paper with brown controls and the count at the bottom right; a step reveals from its side        | Tengile MalaMala: a gallery whose photo sweeps in from the side it came from      |
+| The cursor label       | Anything with `data-cursor-label`, and every gallery photo                                                                         | A small round brown label ("Play", "Open", "Read", "View", "Previous", "Next") trailing beside the pointer                     | Studio Namma: a follower that becomes a tilted badge over a link                  |
 
 ## Files
 
@@ -47,6 +47,8 @@ Rules the runtime keeps for every window:
 - Reduced motion: no entrance or exit animation (every animation is inside
   `prefers-reduced-motion: no-preference`), and no cursor label.
 
+- A window that holds a form (the contact panel, 2026-12-14) is wired after the clone: `porch-modal.ts` fires `porch:modal-ready` and `church-form.ts` runs `wireForms` again (a form already wired is skipped).
+
 ## Who opens what
 
 - **Sermons:** only a sermon that `playsInPlace()` (`src/lib/sermons.ts`): a YouTube video or an
@@ -55,6 +57,7 @@ Rules the runtime keeps for every window:
   sign-up comes from the event's Sign-up setting: `signup` and `signupUrl` are now in
   `EVENTS_QUERY`, and `CalendarEvent.signup` is `{ kind: 'form', url: '/events/<slug>/#signup' }`
   or `{ kind: 'link', url }`.
+- **Contact panel** (`contactPanelSection`): a button, always a real link to `/contact/` first; its window is the quick panel's drawer (`data-kind="event"`) holding a church form (`ContactPanelForm.astro`).
 - **People:** a card opens only when the person has "Their story" or a photo
   (`personOpensModal`). Anyone else's card is exactly as before. On the Leadership faces a note
   (the short bio) still opens the panel too, as it did; the story is added under the note.

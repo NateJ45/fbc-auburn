@@ -192,3 +192,5 @@ function wireForms() {
 }
 
 document.addEventListener('astro:page-load', wireForms);
+// A form cloned into the porch modal (the contact panel, 2026-12-14) is wired as it opens.
+document.addEventListener('porch:modal-ready', wireForms);

@@ -1,0 +1,75 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Contact panel (contactPanelSection, 2026-12-14): a heading, a sentence and ONE button that slides
+// the church's contact form in from the right (up from the bottom on a phone), over the dimmed page,
+// so a visitor never leaves what they were reading. It reuses the porch modal system whole: the
+// button is a real link first (to the Contact page, so it works with no script), and with script
+// src/scripts/porch-modal.ts opens the shared native <dialog> filled from the <template> below,
+// which gives the focus trap, Escape, the close button, the dimmed surround, scroll lock, the
+// ?open=contact address and Back-closes for free. The panel is the quick panel's drawer
+// (.pm-event, src/styles/porch-modal.css) with the form inside.
+//
+// The form is one of the church's own `form` documents, posted to /api/form/ by the same script the
+// Form block uses (src/scripts/church-form.ts); no form logic is copied. With no form chosen the
+// block draws nothing at all (SectionRenderer drops it). One red button per page (the cadence's
+// primaryVariant). Borrowed from Details: Form&Fun Studio's contact panel; composition only.
+import '@/styles/porch.css';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import ContactPanelForm from '@/components/porch/ContactPanelForm.astro';
+import { plain } from '@/lib/church-facts';
+import { normalizeForm } from '@/lib/church-form';
+import { panelButtonLabel } from '@/lib/details-blocks';
+import type { ProjectedContactPanelSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedContactPanelSection;
+  headingId: string;
+  /** The one-red-button rule: navy when an earlier block has the red. */
+  primaryVariant?: 'primary' | 'navy';
+}
+const { block, headingId, primaryVariant = 'navy' } = Astro.props;
+const form = normalizeForm(block.form);
+const heading = plain(block.heading);
+const tplId = `${headingId}-panel`;
+const label = panelButtonLabel(block.buttonLabel);
+---
+
+{form && (
+  <section
+    class="porch-cpanel"
+    data-builder-block="contactPanelSection"
+    aria-labelledby={heading ? headingId : undefined}
+    aria-label={heading ? undefined : label}
+  >
+    <div class="cp-in">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      {heading && (
+        <h2 id={headingId} class="dx-title">
+          {heading}
+        </h2>
+      )}
+      {block.intro && <p class="dx-lede">{block.intro}</p>}
+      <a
+        class={`btn-auburn btn-auburn--${primaryVariant} cp-open`}
+        href="/contact/"
+        data-porch-open={tplId}
+        data-porch-hash="contact"
+      >
+        {label}
+      </a>
+    </div>
+    <ContactPanelForm
+      id={tplId}
+      form={form}
+      title={plain(block.panelTitle) || form.title}
+      intro={form.intro}
+    />
+    <PorchModals />
+  </section>
+)}

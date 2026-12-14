@@ -1,0 +1,58 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// The photo that opens wide (photoGrowSection, 2026-12-14): a small rounded photo between two short
+// lines ("We are neighbors." / "We are learners."). From 64rem, on a device with a mouse or trackpad
+// and no reduced-motion request, the photo grows from a narrow rounded window to the full width of
+// the page as it scrolls into view (CSS scroll-driven animation only, @supports animation-timeline:
+// view(), no script, no layout shift: a clip-path, never a size). Everywhere else (a phone, a
+// tablet, a browser without the feature, reduced motion) the photo simply sits there, calm: a
+// rounded picture inside the page's margins below 64rem, the full-width picture from 64rem.
+//
+// Borrowed, not copied, from Details: Scout Motors' "We are explorers" instant-photo card that
+// expands. The composition and the motion come from there; the lines and the photo are the church's
+// own. Never place it on the same screen as a hero that moves with the scroll.
+// It opts out of the flow layer (data-flow="off", like the photo break) so the page's own settle
+// and parallax never fight its scroll-driven opening.
+// No photo: the block draws nothing at all (SectionRenderer drops it before the cadence), never a
+// grey box. Styles: src/styles/porch.css ("Photo that opens wide").
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { plain } from '@/lib/church-facts';
+import type { ProjectedPhotoGrowSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedPhotoGrowSection;
+}
+const { block } = Astro.props;
+const photo = block.image?.asset ? block.image : null;
+const before = plain(block.before);
+const after = plain(block.after);
+---
+
+{photo && (
+  <section class="porch-grow" data-builder-block="photoGrowSection" data-flow="off">
+    {before && (
+      <div class="gw-in">
+        <p class="gw-line">{before}</p>
+      </div>
+    )}
+    <div class="gw-frame">
+      <SanityImage
+        source={photo}
+        width={2400}
+        height={1350}
+        sizes="100vw"
+        quality={70}
+        alt={photo.alt ?? ''}
+        loading="lazy"
+        class="gw-photo"
+      />
+    </div>
+    {after && (
+      <div class="gw-in">
+        <p class="gw-line gw-line--after">{after}</p>
+      </div>
+    )}
+  </section>
+)}

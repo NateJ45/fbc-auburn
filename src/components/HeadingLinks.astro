@@ -300,6 +300,32 @@
   }
   window.addEventListener('resize', ensure, { passive: true });
 
+  // Astro drops the island's ssr attribute when it hands the island to React, but React 19 hydrates
+  // concurrently, a few frames later. Adding the button in between is a node React did not draw:
+  // error #418 on Plan your visit and What we believe (2026-12-14). So wait until React has claimed
+  // the island's LAST element (its fiber key appears on the node): the render has then reached the
+  // end and its commit runs in the same task, so a timeout after that lands after the commit. Two
+  // seconds at most.
+  const pendingReact = new WeakSet<HTMLElement>();
+  function wireWhenReact(h: HTMLElement) {
+    if (h.dataset.hlinkReady !== undefined || pendingReact.has(h)) return;
+    pendingReact.add(h);
+    const start = performance.now();
+    const island = h.closest('astro-island');
+    const all = island?.getElementsByTagName('*');
+    const last = all && all.length ? (all[all.length - 1] as HTMLElement) : h;
+    const claimed = () => Object.keys(last).some((k) => k.startsWith('__reactFiber'));
+    const tick = () => {
+      if (!h.isConnected) return;
+      if (claimed() || performance.now() - start > 2000) {
+        window.setTimeout(() => wire(h), 0);
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   function init() {
     islandObserver?.disconnect();
     wired = [];
@@ -311,7 +337,7 @@
     }
     if (waiting.length) {
       islandObserver = new MutationObserver(() => {
-        for (const h of waiting) if (!h.closest('astro-island[ssr]')) wire(h);
+        for (const h of waiting) if (!h.closest('astro-island[ssr]')) wireWhenReact(h);
         if (waiting.every((h) => h.dataset.hlinkReady !== undefined)) islandObserver?.disconnect();
       });
       for (const island of new Set(waiting.map((h) => h.closest('astro-island')))) {

@@ -653,3 +653,42 @@ dialog.lightbox .lightbox__next {
     transform: none;
   }
 }
+
+/* ── The contact panel's form (2026-12-14) ─────────────────────────────────────────────────────
+   The panel is the quick panel's drawer (.pm-event, data-kind="event") with a church form inside;
+   the fields themselves are the house's (.cb-field, church-blocks.css) and the chips and the drawn
+   check are form-chips.css. Only the rhythm and the paper ground are set here. */
+.pm-form__form {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+.pm-form__form .cb-field label,
+.pm-form__form .cb-field legend {
+  font-size: var(--fs-small);
+  color: var(--porch-ink);
+}
+.pm-form__form .cb-field input[type='text'],
+.pm-form__form .cb-field input[type='email'],
+.pm-form__form .cb-field input[type='tel'],
+.pm-form__form .cb-field input[type='date'],
+.pm-form__form .cb-field textarea {
+  border-color: var(--porch-line);
+  background: var(--porch-ground);
+  color: var(--porch-ink);
+}
+.pm-form__form .btn-auburn {
+  justify-self: start;
+}
+.pm-form__off {
+  margin-top: var(--space-6);
+  padding: var(--pad-card);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+}
+.pm-form__off p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}

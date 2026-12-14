@@ -31,15 +31,16 @@ returns the event documents mapped to `CalendarEvent` (`src/lib/sanity-events.ts
 `toCalendarEvent`), and nothing else: there is no outside calendar feed. So repeats, skipped
 dates, runs of weeks and "today's has finished" all come from `church-calendar.ts`, unchanged.
 
-| Where                                    | What it does with an event                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Events page and the Upcoming events band | Date-led row; "More about it" links to its page; a click opens the quick panel (`docs/agent/modals.md`) |
-| Home's This week (`ThisWeekList.astro`)  | The title links to its page; a click opens the quick panel                                              |
-| `/events/<slug>/`                        | The page (below)                                                                                        |
-| `/events.ics`                            | The subscribable calendar (cancelled events left out)                                                   |
-| Subscribe buttons                        | Use `/events.ics` once any event exists (`subscribeFeedUrl`)                                            |
-| Newsletter "Coming up"                   | Read fresh at send time, each with a "More about it" link                                               |
-| JSON-LD (`calendarEventsJsonLd`)         | Each row's page as `url`                                                                                |
+| Where                                              | What it does with an event                                                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Events page and the Upcoming events band           | Date-led row; "More about it" links to its page; a click opens the quick panel (`docs/agent/modals.md`)                                     |
+| Events page noticeboard (`NoticeboardBlock.astro`) | A date column (weekday, big day, month), title, time, place; a List / Month control; a click opens the quick panel (`docs/agent/modals.md`) |
+| Home's This week (`ThisWeekList.astro`)            | The title links to its page; a click opens the quick panel                                                                                  |
+| `/events/<slug>/`                                  | The page (below)                                                                                                                            |
+| `/events.ics`                                      | The subscribable calendar (cancelled events left out)                                                                                       |
+| Subscribe buttons                                  | Use `/events.ics` once any event exists (`subscribeFeedUrl`)                                                                                |
+| Newsletter "Coming up"                             | Read fresh at send time, each with a "More about it" link                                                                                   |
+| JSON-LD (`calendarEventsJsonLd`)                   | Each row's page as `url`                                                                                                                    |
 
 - **Times.** A Sanity datetime is a UTC instant; `churchClock()` reads it on Hamilton's wall clock,
   so 7 pm stays 7 pm across the DST change. Calendar files write `TZID=America/New_York`.
@@ -49,6 +50,10 @@ dates, runs of weeks and "today's has finished" all come from `church-calendar.t
   `href`; "Ask about it" stays only as the fallback for a row without one.
 - **Sign-up** (2026-12-13). `EVENTS_QUERY` reads `signup` and `signupUrl`, and `CalendarEvent.signup`
   carries the page's form (`/events/<slug>/#signup`) or the outside link, for the quick panel.
+
+## The noticeboard's views (2026-12-14)
+
+The Events page's `noticeboardSection` leads each row with a date column (weekday, the day in display numerals, the month), then the title, time and place. Above the board a two-button control, **List** (default) and **Month** (`aria-pressed` buttons, both Tab and Enter or Space operable), is built in the browser. List is the week strip and the rows of the chosen week; Month is a seven-column grid of the month with the day pressed showing that day's rows beneath it (Calendly's month picker, Details: https://www.details.so/inspo/calendly-b1fafb). A day with nothing on is a disabled button, so the keyboard only stops on days with events; the month steps from today's month to the month six weeks ahead. The grid keeps seven columns at 320px (day number and a dot), so the control stays on phones. Without script the control and grid stay hidden and all six weeks of rows show. Logic: `monthGrid`, `shiftMonth`, `monthKeyOf` in `src/lib/porch.ts`; spec `tests/events-board.spec.ts`.
 
 ## The event page
 

@@ -208,6 +208,36 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'One sentence from the page set very large, inking in word by word as you scroll.',
     words: ['statement', 'mission', 'welcome', 'large', 'words', 'saying', 'quote'],
   },
+  photoGrowSection: {
+    name: 'Photo that opens wide',
+    useFor: 'A small photo between two big lines that grows to the full width as you scroll.',
+    words: ['photo', 'wide', 'grow', 'sanctuary', 'building', 'congregation', 'picture', 'full'],
+  },
+  travelTimeSection: {
+    name: 'Travel times',
+    useFor: 'Cards that say how many minutes the church is from nearby towns, with directions.',
+    words: ['directions', 'drive', 'minutes', 'distance', 'travel', 'map', 'near', 'find us'],
+  },
+  stackedCardsSection: {
+    name: 'Stacked cards',
+    useFor: 'Tall cards that stack up as you scroll, one idea each, like the ministries.',
+    words: ['ministries', 'cards', 'stack', 'list', 'groups', 'programs', 'scroll'],
+  },
+  pewNotesSection: {
+    name: 'Notes from the pew',
+    useFor: 'Short notes from members on quote cards with a tilted photo, one voice at a time.',
+    words: ['quotes', 'testimony', 'members', 'stories', 'notes', 'voices', 'people'],
+  },
+  circleGallerySection: {
+    name: 'Photo strip that curves',
+    useFor: 'A row of photos that tilts along a curve as you scroll; tap one to see it large.',
+    words: ['gallery', 'photos', 'life together', 'pictures', 'fellowship', 'album', 'strip'],
+  },
+  contactPanelSection: {
+    name: 'Contact panel',
+    useFor: 'A button that slides a contact form in from the side, so nobody leaves the page.',
+    words: ['contact', 'form', 'message', 'reach', 'slide', 'panel', 'write', 'get in touch'],
+  },
   // scaffold:end
   plannerSection: {
     name: 'Plan your Sunday',
@@ -684,6 +714,7 @@ export const PAGE_RULES: PageRule[] = [
       'walkSection',
       'sundaySpineSection', // scaffold: porch-pages
       'plannerSection',
+      'travelTimeSection', // scaffold: porch-pages
       'accordionSection',
       'contactCardSection',
     ],
@@ -721,6 +752,9 @@ export const PAGE_RULES: PageRule[] = [
       'yearsBandSection', // scaffold: porch-pages
       'gospelColumnSection', // scaffold: porch-pages
       'textShowcaseSection', // scaffold: porch-pages
+      'photoGrowSection', // scaffold: porch-pages
+      'pewNotesSection', // scaffold: porch-pages
+      'circleGallerySection', // scaffold: porch-pages
       'beliefsSection',
       'timelineSection',
       'peopleSection',
@@ -757,6 +791,7 @@ export const PAGE_RULES: PageRule[] = [
     why: 'For a ministry page',
     types: [
       'stageTabsSection', // scaffold: porch-pages
+      'stackedCardsSection', // scaffold: porch-pages
       'photoCardsSection',
       'scheduleSection',
       'tabsSection',

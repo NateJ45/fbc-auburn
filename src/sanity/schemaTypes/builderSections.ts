@@ -45,6 +45,20 @@ import { UsersIcon as LeadersIcon } from '@sanity/icons/Users';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { SHOWCASE_LONG, SHOWCASE_MAX } from '../../lib/showcase';
+import {
+  GALLERY_MAX,
+  GROW_LINE_MAX,
+  PANEL_BUTTON_DEFAULT,
+  PANEL_BUTTON_MAX,
+  STACK_MAX,
+  STACK_TEXT_MAX,
+  STACK_TITLE_MAX,
+  TRAVEL_MAX,
+  TRAVEL_MINUTES_MAX,
+  TRAVEL_MODES,
+  TRAVEL_PLACE_MAX,
+  travelUnit,
+} from '../../lib/details-blocks';
 // scaffold:end
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
@@ -2004,6 +2018,324 @@ export const textShowcaseSection = defineType({
   },
 });
 
+// ── Six blocks scouted from Details (2026-12-14), logic in src/lib/details-blocks.ts ──────────────
+// None has a colour field (rule 9) and every number, quote and photo is typed by the church; a block
+// with nothing it can draw draws nothing (withoutEmptyDetails in SectionRenderer).
+
+// A small photo between two lines that opens to the full width as the page scrolls.
+export const photoGrowSection = defineType({
+  name: 'photoGrowSection',
+  title: 'Photo that opens wide (between two lines)',
+  type: 'object',
+  icon: ExpandIcon,
+  description:
+    'A small rounded photo that grows to the full width of the page as visitors scroll. Put a short line above and below it, like "We are neighbors." and "We are learners." On a phone the photo simply sits in place. Use one on a page, with a wide photo of the sanctuary, the congregation or the building.',
+  fields: [
+    defineField({
+      name: 'before',
+      title: 'Line above the photo (optional)',
+      type: 'string',
+      description: 'A short line set large. Up to 80 characters.',
+      validation: (R) => R.max(GROW_LINE_MAX),
+    }),
+    imageWithAlt({
+      name: 'image',
+      title: 'Photo',
+      description:
+        'A wide photo, at least 2400px across. Without a photo this block shows nothing on the site.',
+      validation: (R: { required: () => unknown }) => R.required(),
+    }),
+    defineField({
+      name: 'after',
+      title: 'Line below the photo (optional)',
+      type: 'string',
+      description: 'A short line set large. Up to 80 characters.',
+      validation: (R) => R.max(GROW_LINE_MAX),
+    }),
+  ],
+  preview: {
+    select: { title: 'before', media: 'image' },
+    prepare: ({ title, media }) => ({
+      title: title || 'Photo that opens wide',
+      subtitle: 'Photo that opens wide',
+      media,
+    }),
+  },
+});
+
+// "From Hamilton: 12 min" cards, each a link to directions.
+export const travelTimeSection = defineType({
+  name: 'travelTimeSection',
+  title: 'Travel times (From Hamilton: 12 min)',
+  type: 'object',
+  icon: ClockIcon,
+  description:
+    'A row of cards, each with a number of minutes and a place people drive or walk from. Tapping a card opens directions to the church from that place. Add the minutes only after someone has checked them on a map; with none added this block shows nothing.',
+  fields: [
+    smallLineField(),
+    headingField(),
+    introField(),
+    defineField({
+      name: 'items',
+      title: 'Places',
+      type: 'array',
+      description: `Up to ${TRAVEL_MAX}. A card with no place or no minutes is left out.`,
+      validation: (R) => R.max(TRAVEL_MAX),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'travelStop',
+          title: 'Place',
+          fields: [
+            defineField({
+              name: 'place',
+              title: 'Where from',
+              type: 'string',
+              description:
+                'A town, a neighborhood or a landmark, like "Fairfield" or "downtown Hamilton". It is also the starting point of the directions, so type it the way a map would.',
+              validation: (R) => R.required().max(TRAVEL_PLACE_MAX),
+            }),
+            defineField({
+              name: 'minutes',
+              title: 'Minutes',
+              type: 'number',
+              description: 'Whole minutes, checked on a map for a Sunday morning.',
+              validation: (R) => R.required().integer().min(1).max(TRAVEL_MINUTES_MAX),
+            }),
+            defineField({
+              name: 'mode',
+              title: 'Driving or walking',
+              type: 'string',
+              initialValue: 'drive',
+              options: { list: TRAVEL_MODES, layout: 'radio' },
+            }),
+          ],
+          preview: {
+            select: { title: 'place', minutes: 'minutes', mode: 'mode' },
+            prepare: ({ title, minutes, mode }) => ({
+              title: title || 'Place',
+              subtitle: minutes ? `${minutes} ${travelUnit(mode)}` : 'No minutes yet',
+            }),
+          },
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Travel times', subtitle: 'Travel times' }),
+  },
+});
+
+// Ministry cards that stack as the page scrolls.
+export const stackedCardsSection = defineType({
+  name: 'stackedCardsSection',
+  title: 'Stacked cards (ministries, one on top of the next)',
+  type: 'object',
+  icon: ImagesIcon,
+  description:
+    'Tall cards that stack up as visitors scroll, each sliding over the one before it. A good fit for the ministries, one idea per card. On a phone they simply follow one another. Keep each card to a few lines so it fits on one screen.',
+  fields: [
+    smallLineField(),
+    headingField(),
+    introField(),
+    defineField({
+      name: 'cards',
+      title: 'Cards',
+      type: 'array',
+      description: `Up to ${STACK_MAX}. A card with no title is left out.`,
+      validation: (R) => R.max(STACK_MAX),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'stackCard',
+          title: 'Card',
+          fields: [
+            defineField({
+              name: 'title',
+              title: 'Title',
+              type: 'string',
+              validation: (R) => R.required().max(STACK_TITLE_MAX),
+            }),
+            defineField({
+              name: 'text',
+              title: 'A few lines (optional)',
+              type: 'text',
+              rows: 3,
+              description: `Up to ${STACK_TEXT_MAX} characters.`,
+              validation: (R) => R.max(STACK_TEXT_MAX),
+            }),
+            imageWithAlt({
+              name: 'image',
+              title: 'Photo (optional)',
+              description:
+                'A landscape photo. Photos of children or youth only with a parent’s yes.',
+            }),
+            defineField({
+              name: 'link',
+              title: 'Link (optional)',
+              type: 'ctaBlock',
+              description: 'Shown as a small text link on the card, not as a button.',
+            }),
+          ],
+          preview: {
+            select: { title: 'title', media: 'image' },
+            prepare: ({ title, media }) => ({ title: title || 'Card', media }),
+          },
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Stacked cards', subtitle: 'Stacked cards' }),
+  },
+});
+
+// Notes from the pew: a tilted photo over a quote card, one voice at a time.
+export const pewNotesSection = defineType({
+  name: 'pewNotesSection',
+  title: 'Notes from the pew (photo and quote cards)',
+  type: 'object',
+  icon: BlockquoteIcon,
+  description:
+    'Short notes from members, each a quote card with a first name and, if they are happy to, a slightly tilted photo laid over it. Visitors swipe or tap to the next one. Add a note only with the person’s yes; with nothing typed in, this block shows nothing on the site.',
+  fields: [
+    smallLineField(),
+    headingField(),
+    defineField({
+      name: 'items',
+      title: 'Notes',
+      type: 'array',
+      description: `Up to ${MEMBER_STORIES_MAX}. A note with no words or no first name is left out.`,
+      validation: (R) => R.max(MEMBER_STORIES_MAX),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'pewNote',
+          title: 'Note',
+          fields: [
+            defineField({
+              name: 'quote',
+              title: 'Their words',
+              type: 'text',
+              rows: 4,
+              description:
+                'A sentence or two, in their own words. Use only what they said or approved.',
+              validation: (R) => R.required().max(MEMBER_STORY_QUOTE_MAX),
+            }),
+            defineField({
+              name: 'name',
+              title: 'First name',
+              type: 'string',
+              description: 'First name only, unless they asked for more.',
+              validation: (R) => R.required().max(40),
+            }),
+            imageWithAlt({
+              name: 'photo',
+              title: 'Photo (optional)',
+              description: 'A portrait, natural light. Taller than wide works best.',
+            }),
+          ],
+          preview: {
+            select: { title: 'name', subtitle: 'quote', media: 'photo' },
+          },
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Notes from the pew', subtitle: 'Notes' }),
+  },
+});
+
+// A strip of photos that tilts along an arc as it scrolls; each opens in the photo viewer.
+export const circleGallerySection = defineType({
+  name: 'circleGallerySection',
+  title: 'Photo strip that curves (Life together)',
+  type: 'object',
+  icon: ImagesIcon,
+  description:
+    'A row of photos that tilts along a gentle curve as visitors scroll or swipe sideways. Tapping a photo opens it large. Good for fellowship meals, children, worship and service days. With no photos this block shows nothing on the site.',
+  fields: [
+    smallLineField(),
+    headingField(),
+    introField(),
+    defineField({
+      name: 'images',
+      title: 'Photos',
+      type: 'array',
+      description: `Up to ${GALLERY_MAX}; about 12 feels full. A mix of wide and tall is fine. Every photo needs a short description for people who cannot see it.`,
+      of: [imageWithAlt({ name: 'photo', title: 'Photo' })],
+      validation: (R) => R.max(GALLERY_MAX),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', media: 'images.0' },
+    prepare: ({ title, media }) => ({
+      title: title || 'Photo strip',
+      subtitle: 'Photo strip that curves',
+      media,
+    }),
+  },
+});
+
+// A button that slides a contact form in from the side (the porch modal system).
+export const contactPanelSection = defineType({
+  name: 'contactPanelSection',
+  title: 'Contact panel (a button that slides a form in)',
+  type: 'object',
+  icon: EnvelopeIcon,
+  description:
+    'A button that slides a contact form in from the side of the page (up from the bottom on a phone), so visitors never leave what they were reading. Without JavaScript the button simply goes to the Contact page. The form is one you made under Forms.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading above the button (optional)',
+      type: 'string',
+      validation: (R) => R.max(80),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'buttonLabel',
+      title: 'Button words',
+      type: 'string',
+      description: `Reads "${PANEL_BUTTON_DEFAULT}" if you leave it empty.`,
+      validation: (R) => R.max(PANEL_BUTTON_MAX),
+    }),
+    defineField({
+      name: 'panelTitle',
+      title: 'Title inside the panel (optional)',
+      type: 'string',
+      description: 'Reads the form’s own title if you leave it empty.',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'form',
+      title: 'The form',
+      type: 'reference',
+      to: [{ type: 'form' }],
+      description: 'The form that slides in. Without one this block shows nothing on the site.',
+      validation: (R) => R.required(),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', subtitle: 'buttonLabel' },
+    prepare: ({ title, subtitle }) => ({
+      title: title || 'Contact panel',
+      subtitle: subtitle || 'Contact panel',
+    }),
+  },
+});
+
 // scaffold:end
 
 export const builderSectionSchemas = [
@@ -2033,6 +2365,12 @@ export const builderSectionSchemas = [
   christmasCardsSection,
   wideningHeroSection,
   textShowcaseSection,
+  photoGrowSection,
+  travelTimeSection,
+  stackedCardsSection,
+  pewNotesSection,
+  circleGallerySection,
+  contactPanelSection,
   // scaffold:end
 ];
 
@@ -2069,7 +2407,12 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
     ],
   },
   // The big statement sits beside the Quote, under Voices and numbers.
-  { name: 'proof', title: 'Voices and numbers', of: ['textShowcaseSection'] },
+  { name: 'proof', title: 'Voices and numbers', of: ['textShowcaseSection', 'pewNotesSection'] },
+  // Six blocks from Details (2026-12-14): the wide photo, the travel times and the photo strip join
+  // Media and Your first visit; the stacked cards and the contact panel join Basics.
+  { name: 'basics', title: 'Basics', of: ['stackedCardsSection', 'contactPanelSection'] },
+  { name: 'visit', title: 'Your first visit', of: ['travelTimeSection'] },
+  { name: 'media', title: 'Media', of: ['photoGrowSection', 'circleGallerySection'] },
   // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },
   {

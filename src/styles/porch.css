@@ -27,7 +27,13 @@
 .porch-notes,
 .porch-xmas,
 .porch-widen,
-.porch-showcase {
+.porch-showcase,
+.porch-grow,
+.porch-travel,
+.porch-stack,
+.porch-pew,
+.porch-strip,
+.porch-cpanel {
   /* The porch palette. The brand colours come from auburn.css (--auburn-*, fixed in every band);
      ink, muted, hairline and tint are the house values (globals.css :root) typed here as fixed hex,
      like Home's --hb-muted, because a surface band re-points --foreground and --muted-foreground.
@@ -2609,26 +2615,47 @@
 .nb-row p {
   margin: 0;
 }
+/* The date column (2026-12-14): the weekday small, the day in display numerals, the month small,
+   stacked on a brick-edged tab's worth of space. On a phone the date sits left of the words. */
+.nb-row {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: start;
+}
 .nb-row__date {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-small, 0.9375rem);
-  font-weight: 600;
+  grid-row: span 2;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  line-height: var(--lh-heading);
   color: var(--porch-brick);
 }
-.nb-row__tab {
-  display: none;
+.nb-row__wd,
+.nb-row__mo {
+  font-size: var(--fs-tag);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.nb-row__time {
-  margin-left: var(--space-2);
+.nb-row__day {
+  font-family: var(--font-display);
   font-weight: 400;
-  color: var(--porch-muted);
+  font-size: var(--fs-numeral);
+  line-height: 1;
+  color: var(--porch-ink);
 }
 .nb-row__what {
+  display: grid;
+  gap: var(--space-1);
+}
+.nb-row__title {
   font-family: var(--font-display);
   font-size: var(--fs-title-sm);
   line-height: var(--lh-title);
+}
+.nb-row__time {
+  font-size: var(--fs-small);
+  color: var(--porch-muted);
 }
 .nb-row__link {
   color: inherit;
@@ -2641,11 +2668,12 @@
 }
 .nb-row__where {
   color: var(--porch-muted);
+  font-size: var(--fs-small);
 }
 @media (min-width: 48rem) {
   .nb-cols {
     display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 14rem);
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
     gap: var(--space-6);
     padding-bottom: var(--space-2);
     font-size: var(--fs-tag);
@@ -2653,16 +2681,15 @@
     color: var(--porch-muted);
   }
   .nb-row {
-    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 14rem);
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
     gap: var(--space-6);
-    align-items: baseline;
-  }
-  .nb-row__time {
-    display: block;
-    margin-left: 0;
+    align-items: center;
   }
   .nb-row__date {
-    align-items: flex-start;
+    grid-row: auto;
+  }
+  .nb-row__where {
+    font-size: var(--fs-body);
   }
 }
 /* A pinned day: its rows lift into paper cards with a date tab; the rest of the week sits back. */
@@ -2680,24 +2707,6 @@
 }
 .nb-row.is-pinned::before {
   display: none;
-}
-.nb-row.is-pinned .nb-row__tab {
-  display: grid;
-  justify-items: center;
-  min-width: 3rem;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-tag);
-  background: var(--porch-brick);
-  color: var(--porch-on-dark);
-  line-height: var(--lh-heading);
-}
-.nb-row__tab span {
-  font-size: var(--fs-tag);
-}
-.nb-row__tab b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-title-sm);
 }
 @keyframes nb-pin {
   from {
@@ -2720,6 +2729,162 @@
   color: var(--porch-muted);
 }
 .nb-none[hidden] {
+  display: none;
+}
+
+/* The List / Month control: two buttons that share one pill, the chosen one filled brown. */
+.nb-view[hidden],
+.nb-month[hidden] {
+  display: none;
+}
+.nb-view {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.nb-view__label {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--porch-muted);
+}
+.nb-view__group {
+  display: inline-flex;
+  padding: var(--space-1);
+  border: 1.5px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-on-dark);
+}
+.nb-view__btn {
+  min-width: 5rem;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--porch-ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.nb-view__btn:hover:not([aria-pressed='true']) {
+  background: var(--porch-soft);
+}
+.nb-view__btn[aria-pressed='true'] {
+  background: var(--porch-brown);
+  color: var(--porch-on-dark);
+}
+.nb-view__btn:focus-visible {
+  outline: 3px solid var(--ring, var(--porch-brick));
+  outline-offset: 2px;
+}
+/* The month grid: seven equal columns that shrink to fit 320px (the day number and a dot only). */
+.nb-month {
+  max-width: 44rem;
+  margin-bottom: var(--space-6);
+}
+.nb-grid__table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--space-1);
+}
+.nb-grid__table th {
+  padding: var(--space-1) 0;
+  font-size: var(--fs-tag);
+  font-weight: 600;
+  color: var(--porch-muted);
+  text-align: center;
+}
+.nb-grid__table td {
+  padding: 0;
+}
+.nb-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--porch-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.nb-cell b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-small);
+  line-height: 1;
+}
+.nb-cell i {
+  position: absolute;
+  bottom: 5px;
+  width: 14px;
+  height: 5px;
+  border-radius: 1px;
+  background: transparent;
+}
+.nb-cell.has-events {
+  border-color: var(--porch-line);
+  background: var(--porch-on-dark);
+}
+.nb-cell.has-events i {
+  background: var(--porch-brick);
+}
+.nb-cell:disabled {
+  color: var(--porch-muted);
+  cursor: default;
+}
+.nb-cell.is-today b {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--porch-brick);
+}
+.nb-cell:hover:not(:disabled) {
+  border-color: var(--porch-brick);
+}
+.nb-cell[aria-pressed='true'] {
+  border-color: var(--porch-brown);
+  background: var(--porch-brown);
+  color: var(--porch-on-dark);
+}
+.nb-cell[aria-pressed='true'] i {
+  background: var(--porch-sand);
+}
+.nb-cell:focus-visible {
+  outline: 3px solid var(--ring, var(--porch-brick));
+  outline-offset: 2px;
+}
+@media (min-width: 48rem) {
+  .nb-cell {
+    min-height: 64px;
+  }
+  .nb-cell b {
+    font-size: var(--fs-title-sm);
+  }
+}
+.nb-month__hint {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title-sm);
+}
+/* Month view: the day's events sit beneath the grid with no column heads. */
+.porch-board.is-month .nb-cols {
   display: none;
 }
 
@@ -3990,4 +4155,534 @@ a.st-link:focus-visible {
   .ts-w {
     opacity: 1 !important;
   }
+}
+
+/* ══ Six blocks scouted from Details (2026-12-14) ═════════════════════════════════════════════════
+   Photo that opens wide (.porch-grow), Travel times (.porch-travel), Stacked cards (.porch-stack),
+   Notes from the pew (.porch-pew), the photo strip that curves (.porch-strip) and the Contact panel
+   button (.porch-cpanel). Logic: src/lib/details-blocks.ts. Phone first; every size, gap and colour
+   is a house token (porch-scale.test.ts). Scroll-driven motion is gated three ways: the browser can
+   tie an animation to the scroll (@supports animation-timeline: view()), the device is a desktop
+   (min-width 64rem and not a coarse pointer, never "pointer: fine") and the visitor has not asked
+   for reduced motion. Anything else gets the calm, still version of the same block. */
+
+.dx-title {
+  margin: 0 0 var(--space-4);
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+  color: var(--porch-ink);
+}
+.dx-lede {
+  margin: 0;
+  max-width: 54ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
+.tt-in,
+.sc-in,
+.pn-in,
+.cg-in,
+.cp-in,
+.gw-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.tt-head,
+.sc-head,
+.pn-head,
+.cg-head {
+  margin-bottom: var(--gap-heading);
+}
+.tt-head .porch-eyebrow,
+.sc-head .porch-eyebrow,
+.pn-head .porch-eyebrow,
+.cg-head .porch-eyebrow,
+.cp-in .porch-eyebrow {
+  margin-bottom: var(--gap-heading);
+}
+.tt-head .dx-title,
+.sc-head .dx-title,
+.pn-head .dx-title,
+.cg-head .dx-title,
+.cp-in .dx-title {
+  margin-bottom: var(--space-4);
+}
+.tt-head > :last-child,
+.sc-head > :last-child,
+.pn-head > :last-child,
+.cg-head > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── Photo that opens wide ───────────────────────────────────────────────────────────────────── */
+.porch-grow {
+  padding-block: var(--spacing-section-md);
+  /* A full-width picture and a clip-path: never let the page scroll sideways. */
+  overflow-x: clip;
+}
+.gw-line {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-page-title);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--porch-ink);
+}
+.gw-frame {
+  margin: var(--space-8) var(--gutter);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--flow-panel-radius, 28px);
+  background: var(--porch-soft);
+}
+.gw-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (min-width: 48rem) {
+  .gw-line--after {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+}
+/* From 64rem the picture is the full width of the page, and still so without the motion. */
+@media (min-width: 64rem) {
+  .gw-frame {
+    margin-inline: 0;
+    border-radius: 0;
+    aspect-ratio: 21 / 9;
+    max-height: 80vh;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+    .gw-frame {
+      animation: gw-open linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 45%;
+    }
+    .gw-photo {
+      animation: gw-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 45%;
+    }
+  }
+}
+@keyframes gw-open {
+  from {
+    clip-path: inset(0 28% round var(--flow-panel-radius, 28px));
+  }
+  to {
+    clip-path: inset(0 0 round 0);
+  }
+}
+@keyframes gw-settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ── Travel times ────────────────────────────────────────────────────────────────────────────── */
+.porch-travel {
+  padding-block: var(--spacing-section-md);
+}
+.tt-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-grid);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  height: 100%;
+  min-height: 11rem;
+  padding: var(--pad-card);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+  color: var(--porch-ink);
+  text-decoration: none;
+}
+a.tt-card:hover {
+  border-color: var(--porch-ink);
+}
+a.tt-card:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 3px;
+}
+.tt-num {
+  font-family: var(--font-display);
+  /* off-scale: the minutes are the card's one display number */
+  font-size: clamp(3rem, 2.4rem + 3vw, 4.5rem);
+  line-height: 1;
+  color: var(--porch-brick);
+}
+.tt-unit {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--porch-muted);
+}
+.tt-place {
+  margin-top: var(--space-3);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 40rem) {
+  .tt-cards {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .tt-cards {
+    grid-template-columns: repeat(var(--tt-n, 4), minmax(0, 1fr));
+  }
+}
+
+/* ── Stacked cards ───────────────────────────────────────────────────────────────────────────── */
+.porch-stack {
+  padding-block: var(--spacing-section-md);
+}
+.sc-list {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+}
+.sc-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.sc-words {
+  padding: var(--pad-card);
+}
+.sc-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-title);
+}
+.sc-text {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
+.sc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-top: var(--space-3);
+  font-weight: 700;
+  color: var(--porch-brick);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.sc-link:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 3px;
+}
+@media (min-width: 48rem) {
+  .sc-card:not(.sc-card--plain) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+  .sc-card:not(.sc-card--plain):nth-child(even) .sc-pic {
+    order: 2;
+  }
+  .sc-words {
+    padding: var(--pad-panel);
+  }
+}
+/* From 64rem each card sticks below the header, a little lower than the one before it, so the next
+   slides up over the last. A card stays well under one screen tall, so nothing traps a thumb. */
+@media (min-width: 64rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+  .sc-list {
+    gap: var(--space-10);
+  }
+  .sc-card {
+    position: sticky;
+    top: calc(var(--header-clear) + var(--sc-i, 0) * var(--space-4));
+    min-height: 14rem;
+  }
+  .sc-img {
+    aspect-ratio: auto;
+    height: 100%;
+    max-height: 24rem;
+  }
+}
+
+/* ── Notes from the pew ──────────────────────────────────────────────────────────────────────── */
+.porch-pew {
+  padding-block: var(--spacing-section-md);
+}
+.pn-stage {
+  position: relative;
+}
+.pn-track {
+  display: flex;
+  gap: var(--gap-grid);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-block: var(--space-10) var(--space-4);
+}
+.pn-track:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 3px;
+}
+.pn-note {
+  flex: 0 0 100%;
+  display: grid;
+  align-items: start;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.pn-photo {
+  position: relative;
+  z-index: 1;
+  width: min(62%, 15rem);
+  margin: 0 0 calc(var(--space-10) * -1) var(--space-4);
+  padding: var(--space-2);
+  border: 1px solid var(--porch-line);
+  background: var(--porch-on-dark);
+  transform: rotate(-3deg);
+}
+.pn-note--odd .pn-photo {
+  transform: rotate(2.5deg);
+}
+.pn-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.pn-card {
+  padding: var(--pad-panel);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+}
+.pn-note--photo .pn-card {
+  padding-top: calc(var(--space-10) + var(--pad-panel));
+}
+.pn-quote {
+  margin: 0;
+}
+.pn-quote p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-snug);
+  text-wrap: pretty;
+}
+.pn-who {
+  margin-top: var(--space-4);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--porch-brick);
+}
+@media (min-width: 48rem) {
+  .pn-note--photo {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    align-items: center;
+  }
+  .pn-photo {
+    width: 100%;
+    margin: 0 calc(var(--space-12) * -1) 0 var(--space-4);
+  }
+  .pn-note--photo .pn-card {
+    padding: var(--pad-panel) var(--pad-panel) var(--pad-panel)
+      calc(var(--space-12) + var(--pad-panel));
+  }
+  .pn-quote p {
+    font-size: var(--fs-h3);
+  }
+}
+
+/* The two arrow buttons both sideways strips share (src/scripts/strip-nav.ts reveals them). */
+.strip-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.strip-nav[hidden] {
+  display: none;
+}
+.strip-nav__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-paper);
+  color: var(--porch-ink);
+  cursor: pointer;
+}
+.strip-nav__btn svg {
+  width: 20px;
+  height: 20px;
+}
+.strip-nav__btn:hover:not(:disabled) {
+  border-color: var(--porch-ink);
+}
+.strip-nav__btn:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+}
+.strip-nav__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── The photo strip that curves ─────────────────────────────────────────────────────────────── */
+.porch-strip {
+  padding-block: var(--spacing-section-md);
+  overflow-x: clip;
+}
+.cg-track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  padding-block: var(--space-12);
+  padding-inline-start: var(--gutter);
+}
+.cg-track:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: -3px;
+}
+.cg-list {
+  display: flex;
+  gap: var(--gap-grid);
+  margin: 0;
+  padding: 0;
+  padding-inline-end: var(--gutter);
+  list-style: none;
+}
+.cg-item {
+  flex: none;
+  height: clamp(15rem, 28vw, 24rem);
+  scroll-snap-align: center;
+}
+.cg-item--tall {
+  aspect-ratio: 4 / 5;
+}
+.cg-item--wide {
+  aspect-ratio: 4 / 3;
+}
+.cg-link {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.cg-link:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 3px;
+}
+.cg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cg-stage .strip-nav {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+/* Each photo tilts along an arc as it crosses the strip: level in the middle, leaning away at both
+   ends. Only where the browser ties an animation to a scroll position, on a desktop, and never with
+   reduced motion (those visitors get the plain wrapping grid below). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+    .cg-track {
+      padding-block: calc(var(--space-12) + var(--space-8));
+    }
+    .cg-item {
+      animation: cg-arc linear both;
+      animation-timeline: view(inline);
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes cg-arc {
+  0% {
+    transform: translateY(var(--space-12)) rotate(-9deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0);
+  }
+  100% {
+    transform: translateY(var(--space-12)) rotate(9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-track {
+    overflow: visible;
+    padding-inline: var(--gutter);
+  }
+  .cg-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline-end: 0;
+  }
+  .cg-item {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .cg-stage .strip-nav {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 48rem) {
+  .cg-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Contact panel (the button; the panel itself is src/styles/porch-modal.css) ────────────────── */
+.porch-cpanel {
+  padding-block: var(--spacing-section-md);
+}
+.cp-open {
+  margin-top: var(--space-6);
 }
