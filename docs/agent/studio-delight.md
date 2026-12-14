@@ -20,3 +20,7 @@ holds up a click, and is switched off entirely under prefers-reduced-motion.
   steps aside) and a `SlidingPill` inside it.
 - **Reading panes**: an Inbox item or contact card opening beside the list slides in a little; Back and Escape put
   focus back on its row. The rota's Sunday quick look is in `docs/agent/studio-rota.md`.
+- **Round 2** (2026-12-13): Home's setup checklist steps open in place and fold into a "Setup complete" chip when
+  all are done (`studio-home-cards.md`); the Inbox has time headings, Reply and Done on hover or keyboard focus, and a
+  five-second Undo toast after Mark done that writes nothing until it goes (`studio-inbox.md`); the bell has Unread and
+  All tabs on the sliding pill and the same time headings (`studio-shell.md`). Same tokens, same reduced-motion rule.

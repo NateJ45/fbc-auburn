@@ -21,6 +21,13 @@ One screen for everything that needs a person: contact-form messages, form repli
 - **Reply by email** also moves a New item to In progress and a New contact to Contacted (`stageAfterReply`).
 - **RSVPs**: picking the RSVPs kind shows each event's count with a **Spreadsheet** link (the existing `/api/studio/rsvps/?event=...&format=csv`, fetched with the session token).
 
+## Round 2 (2026-12-13): time headings, row actions, Undo
+
+- **Time headings**: the list sits under Today, Last 7 days, Earlier this month and Older (calendar days in church time, `groupByTime` in `src/lib/studio-time-groups.ts`, tested; the bell uses the same headings). The headings stick to the top of the list while it scrolls. `j` and `k` still walk the whole list in order.
+- **Row actions**: hovering a row, or tabbing from it, shows **Reply** (the same `mailto:` as the open item, and the same move to In progress) and **Done**, each with its words and a 44px target. A touch screen has no hover, so there the open item carries them as before. No new actions: only what the open item already offers.
+- **Undo**: Mark done (the row's Done, the open item's Mark done or Status Done, and `e`) takes the item out of the list at once and shows "Marked done: <title>" with **Undo** for five seconds (paused while the pointer or keyboard is on it). The write waits until the toast goes, so Undo puts back exactly what was there, reopening it if it was open, and focus returns to its row; nothing in `studio_requests` or `message_status` ever moved. Leaving the Inbox, hiding the tab or a second Mark done saves the waiting one at once. A failed save brings the item back and says so in the toast.
+- **Empty**: New and Mine with nothing in them say "Nothing waiting" with the plain line under it; no jokes, no confetti.
+
 ## Rota (2026-12-13)
 
 A volunteer's "Can't make it" on the serving rota is one Inbox item of the kind **Rota** (source `rota`, key `rota:<slot id>`), for Sundays still to come only. It arrives as New (the answer clears its status), offers Reply by email and **Open the rota** on that week, and leaves the Inbox once someone else is put on the spot. Read from `rota_slots` by `readInbox`; `docs/agent/studio-rota.md`.

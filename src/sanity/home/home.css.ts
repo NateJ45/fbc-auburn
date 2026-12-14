@@ -129,17 +129,28 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
 .ahm-bar__fill{display:block;height:100%;border-radius:3px;background:${BRICK};transition:width .4s ${MOTION.ease}}
 /* The setup checklist: a box, the job and why, one line of where it stands, then Do it. */
 .ahm-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.ahm-list--check .ahm-row{align-items:flex-start;gap:${space(1.5)};padding:${space(1.25)} 0}
-.ahm-list--check .ahm-row:first-child{padding-top:${space(0.5)}}
-.ahm-check__box{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:6px;border:1.5px solid ${RULE};background:#fff;color:#fff}
+.ahm-list--check{gap:0}
+.ahm-check{border-top:${HAIRLINE};min-width:0}
+.ahm-check:first-child{border-top:0}
+.ahm-check__head{display:flex;align-items:center;gap:${space(1.5)};width:100%;min-height:44px;padding:${space(0.75)} 0;border:0;background:transparent;font:inherit;color:${INKC};text-align:left;cursor:pointer}
+.ahm-check__head:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;border-radius:${RADIUS.sm}}
+.ahm-check__head:hover .ahm-check__title{text-decoration:underline;text-decoration-color:color-mix(in srgb, ${INKC} 30%, transparent);text-underline-offset:3px}
+.ahm-check__box{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:1.5px solid ${RULE};background:#fff;color:#fff}
 .ahm-check__box svg{width:18px;height:18px}
 .ahm-check--done .ahm-check__box{background:#1d5b34;border-color:#1d5b34}
-.ahm-check__title{font-size:14.5px;font-weight:650;color:${INKC}}
+.ahm-check__title{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:650;color:${INKC}}
 .ahm-check--done .ahm-check__title{font-weight:600;color:${MUTED}}
-.ahm-check__why{font-size:13px;line-height:1.45;color:${INKC}}
-.ahm-check--done .ahm-check__why{display:none}
+.ahm-check__chev{flex:none;width:20px;height:20px;color:${MUTED};transition:transform ${MOTION.base} ${MOTION.ease}}
+.ahm-check__head[aria-expanded="true"] .ahm-check__chev{transform:rotate(180deg)}
+.ahm-check__panel{display:grid;gap:${space(0.75)};padding:0 0 ${space(1.5)} calc(22px + ${space(1.5)})}
+.ahm-check__panel[hidden]{display:none}
+.ahm-check__panel:not([hidden]){animation:asu-fade ${MOTION.base} ${MOTION.ease} both}
+.ahm-check__why{font-size:13.5px;line-height:1.45;color:${INKC}}
 .ahm-check .ahm-row__meta{display:block;-webkit-line-clamp:unset}
-.ahm-check__acts{flex:none;display:grid;justify-items:end;gap:${space(0.75)};font-size:13px}
+.ahm-check__acts{display:flex;flex-wrap:wrap;align-items:center;gap:${space(1)} ${space(2)};margin-top:${space(0.5)};font-size:13.5px}
+.ahm-check__acts .ahm-link{min-height:44px}
+.ahm-launch--folded{display:flex;flex-wrap:wrap;align-items:center;gap:${space(1)} ${space(1.5)}}
+.ahm-launch--folded .ahm-link{min-height:44px}
 
 /* ---------- Stats strip ---------- */
 .ahm-stats{padding:${space(2)} ${space(3)}}
@@ -175,9 +186,6 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
   .ahm-row--need .ahm-btn{grid-area:btn}
   .ahm-row__title{white-space:normal}
   .ahm-site__row .ahm-btn--solid{width:100%}
-  /* A checklist row: box and words on one line, Do it under them, full width. */
-  .ahm-list--check .ahm-row{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start}
-  .ahm-check__acts{grid-column:2;display:flex;justify-content:flex-start;align-items:center;gap:${space(2)}}
 }
 @container (max-width:359px){
   .ahm-actions{grid-template-columns:minmax(0,1fr)}
@@ -195,6 +203,7 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
   .ahm-col--bc{display:contents}
 }
 @media (prefers-reduced-motion:reduce){
-  .ahm-act,.ahm-btn,.ahm-link,.ahm-shot,.ahm-shot__frame,.ahm-bar__fill,.ahm-more summary svg,a.ahm-row__hit{transition:none}
+  .ahm-check__panel:not([hidden]){animation:none}
+  .ahm-act,.ahm-btn,.ahm-link,.ahm-shot,.ahm-shot__frame,.ahm-bar__fill,.ahm-check__chev,.ahm-more summary svg,a.ahm-row__hit{transition:none}
 }
 `;
