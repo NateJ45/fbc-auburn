@@ -34,6 +34,14 @@ export const INBOX_CSS = `${SURFACE_CSS}
 .aib-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:${space(0.5)} ${space(2)};padding:${space(2.5)} ${space(3)} ${space(1.5)};border-bottom:${HAIRLINE};min-width:0}
 .aib-head h1{margin:0;font-family:${FONT.display};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15}
 .aib-head p{margin:0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:70ch}
+/* The ruled stat grid: three calm numbers under hairline-thin ink rules, one line of what to do next. */
+.aib-stats{flex-basis:100%;display:grid;gap:${space(1)};margin-top:${space(1)};max-width:620px}
+.aib-stats__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${space(3)};margin:0}
+.aib-stats__grid > div{display:grid;gap:${space(0.5)};padding-top:${space(1)};border-top:1px solid ${INKC};min-width:0}
+.aib-stats__grid dt{font-size:12.5px;line-height:1.3;color:${MUTED};text-wrap:balance}
+.aib-stats__grid dd{margin:0;font-family:${FONT.display};font-size:clamp(28px,2vw + 14px,38px);line-height:1.05;font-variant-numeric:tabular-nums}
+.aib-stats .aib-stats__next{margin:0;font-size:13.5px;color:${INKC}}
+@container (max-width: 420px){.aib-stats__grid{gap:${space(2)}}}
 .aib-body{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;min-width:0}
 .aib-pane{min-height:0;min-width:0;overflow-y:auto}
 
@@ -116,6 +124,8 @@ export const INBOX_CSS = `${SURFACE_CSS}
 .aib-saved{font-size:13px;color:${MUTED}}
 .aib-error{margin:0;padding:${space(1)} ${space(1.5)};border-radius:${RADIUS.sm};background:color-mix(in srgb, ${BRICK} 9%, #fff);color:${INKC};font-size:14px}
 .aib-keys{margin:0;font-size:12.5px;color:${MUTED}}
+.aib-key{white-space:nowrap}
+.aib-keys{text-wrap:balance}
 .aib-keys kbd{display:inline-block;min-width:20px;padding:0 5px;border:${HAIRLINE};border-bottom-width:2px;border-radius:4px;background:${CARD};font:inherit;font-size:12px;text-align:center}
 .aib-events{display:grid;gap:${space(0.75)};padding:${space(1.5)} ${space(2)};border-bottom:${HAIRLINE};font-size:13.5px}
 .aib-events ul{list-style:none;margin:0;padding:0;display:grid;gap:${space(0.5)}}

@@ -9,6 +9,7 @@ import {
   matchScore,
   moveActive,
   parseRecents,
+  plainWordRows,
   pushRecent,
   type PaletteItem,
 } from './studio-palette.ts';
@@ -118,5 +119,35 @@ describe('document search helpers', () => {
       dedupeDocs(rows, 2).map((r) => r._id),
       ['drafts.a', 'b'],
     );
+  });
+});
+
+describe('plain-words rows', () => {
+  const rows = plainWordRows(
+    {
+      tool: (n) => ['sunday', 'inbox', 'contacts', 'rota'].includes(n),
+      type: (t) => t === 'event',
+    },
+    '2026-12-20',
+  );
+  const find = (q: string) =>
+    arrangePalette(rows, q, []).flatMap((g) => g.items.map((i) => i.label));
+
+  it('only offers what this person has', () => {
+    assert.ok(find('add an event').includes('Add an event'));
+    assert.ok(!rows.some((r) => r.label === 'Add a sermon'));
+  });
+  it('is found by the words someone would type', () => {
+    assert.equal(find('update sunday')[0], 'Update this Sunday');
+    assert.ok(find('who is serving').includes("See this Sunday's rota"));
+    assert.ok(find('find person').includes('Find a person'));
+    assert.ok(find('open rota').includes('Open the rota'));
+  });
+  it('opens the rota on the coming Sunday', () => {
+    const r = rows.find((x) => x.id === 'plain:rota-sunday');
+    assert.deepEqual(r?.action, { kind: 'rota-on', date: '2026-12-20' });
+  });
+  it('has no em-dashes in what is shown', () => {
+    for (const r of rows) assert.ok(!`${r.label}${r.hint ?? ''}`.includes('\u2014'));
   });
 });

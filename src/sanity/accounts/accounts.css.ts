@@ -10,7 +10,15 @@
 
 import { FONT, HAIRLINE, INK, MOTION, RADIUS, SURFACE_CSS, space } from '../ui/surface';
 
-const { ink: INKC, muted: MUTED, rule: RULE, soft: SOFT, brick: BRICK, ground: CREAM } = INK;
+const {
+  ink: INKC,
+  muted: MUTED,
+  rule: RULE,
+  soft: SOFT,
+  brick: BRICK,
+  ground: CREAM,
+  card: CARD,
+} = INK;
 const FADE = `${MOTION.fast} ${MOTION.ease}`;
 
 export const ACCOUNTS_CSS = `${SURFACE_CSS}
@@ -45,6 +53,18 @@ export const ACCOUNTS_CSS = `${SURFACE_CSS}
 .aca-open:hover{border-color:color-mix(in srgb, ${BRICK} 55%, ${RULE});background:${CREAM}}
 .aca-open:focus-visible{outline:2px solid ${BRICK};outline-offset:2px}
 .aca-open svg{width:16px;height:16px;color:${BRICK}}
+/* Studio logins: avatar, words, a status pill, then Resend (or its confirmation line). */
+.aca-login{display:grid;grid-template-columns:44px minmax(0,1fr) 140px minmax(0,230px);align-items:center;gap:${space(2)};padding:${space(2)} ${space(3)};border-top:${HAIRLINE};min-width:0}
+.aca-login:first-child{border-top:0}
+.aca-login__avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb, ${BRICK} 10%, ${CARD});color:${BRICK};font-size:14px;font-weight:650}
+.aca-login__you{font-weight:500;color:${MUTED}}
+.aca-login__act,.aca-login__ask{display:grid;gap:${space(0.5)};justify-items:start;min-width:0;font-size:13px;line-height:1.45}
+.aca-login__btns{display:flex;flex-wrap:wrap;gap:${space(1)}}
+.aca-login__rest{color:${MUTED}}
+.aca-open[disabled]{opacity:.55;cursor:default}
+.aca-quiet{min-height:36px;padding:0 ${space(1)};border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:${MUTED};cursor:pointer}
+.aca-quiet:hover{color:${INKC}}
+.aca-quiet:focus-visible{outline:2px solid ${BRICK};outline-offset:2px}
 .aca-foot{margin:0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:70ch}
 .aca-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
@@ -57,6 +77,12 @@ export const ACCOUNTS_CSS = `${SURFACE_CSS}
   .aca-row__status{grid-area:status}
   .aca-row__meta{display:grid;grid-area:meta;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:${space(1)} ${space(2)}}
   .aca-open{grid-area:open;min-height:44px;width:100%}
+  .aca-login{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"avatar words" "avatar status" "act act";gap:${space(1)} ${space(1.5)};padding:${space(2)}}
+  .aca-login__avatar{grid-area:avatar;align-self:start}
+  .aca-login > .aca-row__words{grid-area:words}
+  .aca-login > .aca-row__status{grid-area:status}
+  .aca-login > .aca-login__act,.aca-login > .aca-login__ask{grid-area:act;justify-items:stretch}
+  .aca-login .aca-open,.aca-login .aca-quiet{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){.aca-open{transition:none}}
 `;

@@ -9,6 +9,8 @@
 // the GROQ patterns for the document search.
 // =============================================================================
 
+import type { StudioTarget } from './studio-kit.ts';
+
 export type PaletteSection = 'Recent' | 'Go to' | 'Create' | 'Do' | 'Documents';
 
 /** Sections in the order they are drawn. */
@@ -152,4 +154,88 @@ export function dedupeDocs<T extends { _id: string }>(rows: T[], max = 8): T[] {
     if (!have || r._id.startsWith('drafts.')) seen.set(id, r);
   }
   return [...seen.values()].slice(0, max);
+}
+
+// -----------------------------------------------------------------------------
+// Plain-words actions (2026-12-14)
+// -----------------------------------------------------------------------------
+// The palette's rows for the things a volunteer actually wants to do, written as the
+// sentence they would say ("Add an event", "Update this Sunday", "Open the rota"), found
+// by the words they would type ("new", "write", "who is serving"). Each shows only when the
+// person has that tool or that kind of document. Icons are chosen by the component from the id.
+// -----------------------------------------------------------------------------
+
+export type PlainAction =
+  | { kind: 'go'; target: StudioTarget }
+  /** Open the Rota on the weeks holding this date. */
+  | { kind: 'rota-on'; date: string };
+
+export interface PlainWordsHas {
+  tool: (name: string) => boolean;
+  type: (name: string) => boolean;
+}
+
+export function plainWordRows(
+  has: PlainWordsHas,
+  nextSundayDate: string,
+): PaletteItem<PlainAction>[] {
+  const rows: PaletteItem<PlainAction>[] = [];
+  const create = (type: string, label: string, keywords: string) => {
+    if (has.type(type))
+      rows.push({
+        id: `plain:create:${type}`,
+        section: 'Create',
+        label,
+        keywords: `new add write make ${keywords}`,
+        action: { kind: 'go', target: { create: type } },
+      });
+  };
+  create('event', 'Add an event', 'calendar date');
+  create('sermon', 'Add a sermon', 'message preaching');
+  create('announcement', 'Post a notice', 'announcement news');
+  create('page', 'Add a page', '');
+  create('journalEntry', 'Write a post', 'news note journal blog');
+  const go = (id: string, label: string, tool: string, hint: string, keywords: string) => {
+    if (has.tool(tool))
+      rows.push({
+        id: `plain:${id}`,
+        section: 'Do',
+        label,
+        hint,
+        keywords,
+        action: { kind: 'go', target: { tool } },
+      });
+  };
+  go(
+    'sunday',
+    'Update this Sunday',
+    'sunday',
+    'The checklist for the coming Sunday',
+    'bulletin sermon notices ready',
+  );
+  go(
+    'inbox',
+    'Open the inbox',
+    'inbox',
+    'Messages and requests waiting',
+    'messages replies check mail',
+  );
+  go(
+    'people',
+    'Find a person',
+    'contacts',
+    'Everyone who has been in touch',
+    'contact member visitor search name email',
+  );
+  go('rota', 'Open the rota', 'rota', 'Who is serving', 'volunteers schedule serving greeter');
+  if (has.tool('rota'))
+    rows.push({
+      id: 'plain:rota-sunday',
+      section: 'Do',
+      label: "See this Sunday's rota",
+      hint: 'Opens on the coming Sunday',
+      keywords: 'who is serving volunteers schedule',
+      action: { kind: 'rota-on', date: nextSundayDate },
+    });
+  return rows;
 }

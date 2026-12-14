@@ -43,9 +43,12 @@ import {
   docMatchPatterns,
   moveActive,
   parseRecents,
+  plainWordRows,
   pushRecent,
   type PaletteItem,
 } from '../../lib/studio-palette';
+import { nextSunday } from '../../lib/church-rota';
+import { openRotaWith, ROTA_TOOL } from '../inbox/api';
 import { deskTypeIcon } from './deskIcons';
 import { CONTENT_DOCS, NAME } from './shellData';
 import { openShortcuts } from './ShortcutsSheet';
@@ -59,6 +62,7 @@ const RECENT_KEY = 'auburn-studio-palette-recent';
 /** What running a row does. */
 type Action =
   | { kind: 'go'; target: StudioTarget }
+  | { kind: 'rota-on'; date: string }
   | { kind: 'site' }
   | { kind: 'tour' }
   | { kind: 'shortcuts' }
@@ -161,24 +165,6 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
           Icon: DocumentIcon,
         });
       }
-      const make: [string, string, string][] = [
-        ['sermon', 'New sermon', ''],
-        ['event', 'New event', ''],
-        ['announcement', 'New notice', 'announcement'],
-        ['page', 'New page', ''],
-        ['journalEntry', 'New post', 'news note journal'],
-      ];
-      for (const [type, label, keywords] of make) {
-        if (!schema.get(type)) continue;
-        rows.push({
-          id: `create:${type}`,
-          section: 'Create',
-          label,
-          keywords: `add write ${keywords}`,
-          action: { kind: 'go', target: { create: type } },
-          Icon: AddIcon,
-        });
-      }
       if (schema.get('siteSettings')) {
         rows.push({
           id: 'do:times',
@@ -194,15 +180,6 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         });
       }
     }
-    if (has('sunday')) {
-      rows.push({
-        id: 'do:sunday',
-        section: 'Do',
-        label: 'Open This Sunday',
-        action: { kind: 'go', target: { tool: 'sunday' } },
-        Icon: CalendarIcon,
-      });
-    }
     if (has('calendar')) {
       rows.push({
         id: 'do:calendar',
@@ -211,6 +188,20 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         action: { kind: 'go', target: { tool: 'calendar' } },
         Icon: CalendarIcon,
       });
+    }
+    // The plain-words rows: "Add an event", "Update this Sunday", "Open the rota" and friends.
+    for (const r of plainWordRows(
+      { tool: has, type: (t) => hasContent && Boolean(schema.get(t)) },
+      nextSunday(new Date()),
+    )) {
+      const tool = r.id.replace('plain:', '');
+      const Icon: ComponentType = r.id.startsWith('plain:create:')
+        ? AddIcon
+        : tool === 'sunday'
+          ? CalendarIcon
+          : (SHELL_ICONS[tool === 'people' ? 'contacts' : tool === 'rota-sunday' ? 'rota' : tool] ??
+            DocumentIcon);
+      rows.push({ ...r, Icon });
     }
     rows.push(
       {
@@ -342,6 +333,12 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         () => window.dispatchEvent(new CustomEvent(TOUR_OPEN_EVENT, { detail: {} })),
         50,
       );
+      return;
+    }
+    if (a.kind === 'rota-on') {
+      openRotaWith(a.date);
+      router.navigateUrl({ path: studioTargetPath(basePath, { tool: ROTA_TOOL }) });
+      onClose(false);
       return;
     }
     router.navigateUrl({ path: studioTargetPath(basePath, a.target) });

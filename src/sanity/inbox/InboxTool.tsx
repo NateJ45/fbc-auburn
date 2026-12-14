@@ -719,7 +719,15 @@ export function InboxTool() {
               className="aib-keys aib-views__title"
               style={{ textTransform: 'none', letterSpacing: 0 }}
             >
-              <kbd>j</kbd> <kbd>k</kbd> move, <kbd>e</kbd> done, <kbd>Esc</kbd> back
+              <span className="aib-key">
+                <kbd>j</kbd> <kbd>k</kbd> move
+              </span>{' '}
+              <span className="aib-key">
+                <kbd>e</kbd> done
+              </span>{' '}
+              <span className="aib-key">
+                <kbd>Esc</kbd> back
+              </span>
             </p>
           </nav>
 

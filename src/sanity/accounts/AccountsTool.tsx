@@ -15,7 +15,7 @@
 // configured status, and nothing is shown about the failure. No secrets are read or kept.
 // docs/agent/studio-accounts.md.
 // =============================================================================
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { useClient } from 'sanity';
 import { DatabaseIcon } from '@sanity/icons/Database';
 import { BarChartIcon } from '@sanity/icons/BarChart';
@@ -35,7 +35,18 @@ import {
   type AccountRow,
   type AccountSignals,
 } from '../../lib/studio-accounts';
+import {
+  cooldownLeft,
+  loginRows,
+  parseSent,
+  STATUS_WORDS,
+  waitWords,
+  type LoginRow,
+  type LoginStatus,
+} from '../../lib/studio-logins';
+import type { InviteRow, MemberRow } from '../../lib/studio-people';
 import { API_VERSION, useLiveData } from '../kit/shared';
+import { studioApi, WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { EmptyState } from '../ui/EmptyState';
 import { TonePill, type PillTone } from '../ui/status';
 import { ACCOUNTS_CSS } from './accounts.css';
@@ -108,6 +119,180 @@ function useAccountSignals(): AccountSignals {
     }
     return out;
   }, [settings, live]);
+}
+
+// -----------------------------------------------------------------------------
+// Studio logins: who can sign in, and who has an invitation still waiting
+// -----------------------------------------------------------------------------
+// Read from the People route (administrators only; for anyone else, or when the route is
+// not set up, the group simply is not drawn). Resend is that route's own "resend" action.
+// -----------------------------------------------------------------------------
+
+const PEOPLE_API = '/api/studio/people/';
+const SENT_KEY = 'auburn-invite-resent';
+const LOGIN_TONE: Record<LoginStatus, PillTone> = { active: 'ok', never: 'quiet', invited: 'warn' };
+
+interface PeopleRead {
+  configured?: boolean;
+  members?: MemberRow[];
+  invites?: InviteRow[];
+}
+
+const readSent = () => {
+  try {
+    return parseSent(window.localStorage.getItem(SENT_KEY));
+  } catch {
+    return {};
+  }
+};
+
+function useStudioLogins() {
+  const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
+  const [state, setState] = useState<
+    { kind: 'loading' } | { kind: 'off' } | { kind: 'ready'; rows: LoginRow[] }
+  >({ kind: 'loading' });
+  const load = useCallback(async () => {
+    const r = await studioApi<PeopleRead>(client, PEOPLE_API);
+    if (!r.body.ok || !r.body.configured) {
+      setState({ kind: 'off' });
+      return;
+    }
+    setState({ kind: 'ready', rows: loginRows(r.body.members ?? [], r.body.invites ?? []) });
+  }, [client]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  return { state, load, client };
+}
+
+const initials = (name: string) =>
+  name
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
+function LoginsGroup() {
+  const { state, load, client } = useStudioLogins();
+  const [asking, setAsking] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<{ key: string; text: string; bad?: boolean } | null>(null);
+  if (state.kind !== 'ready' || state.rows.length === 0) return null;
+
+  const resend = async (row: LoginRow) => {
+    setBusy(row.key);
+    setNote(null);
+    const r = await studioApi<{ message?: string }>(client, PEOPLE_API, {
+      method: 'POST',
+      body: { action: 'resend', id: row.inviteId },
+    });
+    setBusy(null);
+    setAsking(null);
+    if (r.body.ok) {
+      try {
+        const next = { ...readSent(), [row.email.toLowerCase()]: Date.now() };
+        window.localStorage.setItem(SENT_KEY, JSON.stringify(next));
+      } catch {
+        /* storage blocked: the rest period just is not remembered */
+      }
+      setNote({ key: row.email, text: `A new invitation is on its way to ${row.email}.` });
+      await load();
+    } else {
+      setNote({
+        key: row.email,
+        bad: true,
+        text: r.body.error ?? 'That did not work. Try again in a minute.',
+      });
+    }
+  };
+
+  const sent = readSent();
+  return (
+    <section className="aca-group" aria-label="Studio logins">
+      <h2 className="aca-group__title">
+        Studio logins
+        <span className="aca-group__count">{state.rows.length}</span>
+      </h2>
+      <div className="asu-card aca-card">
+        <ul className="aca-list">
+          {state.rows.map((row) => {
+            const wait = row.inviteId ? cooldownLeft(sent, row.email, Date.now()) : 0;
+            return (
+              <li key={row.key} className="aca-login" data-status={row.status}>
+                <span className="aca-login__avatar" aria-hidden>
+                  {initials(row.name)}
+                </span>
+                <span className="aca-row__words">
+                  <span className="aca-row__name">
+                    {row.name}
+                    {row.isYou ? <span className="aca-login__you"> (you)</span> : null}
+                  </span>
+                  <span className="aca-row__does">
+                    {row.roleWords}. {row.note}.
+                  </span>
+                  {note?.key === row.email ? (
+                    <span
+                      className={
+                        note.bad ? 'aca-row__note aca-row__note--attention' : 'aca-row__note'
+                      }
+                      role="status"
+                    >
+                      {note.text}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="aca-row__status">
+                  <TonePill tone={LOGIN_TONE[row.status]} label={STATUS_WORDS[row.status]} />
+                </span>
+                {row.inviteId ? (
+                  asking === row.key ? (
+                    <span className="aca-login__ask">
+                      <span>Send {row.email} a fresh invitation? The old link stops working.</span>
+                      <span className="aca-login__btns">
+                        <button
+                          type="button"
+                          className="aca-open"
+                          disabled={busy === row.key}
+                          onClick={() => void resend(row)}
+                        >
+                          {busy === row.key ? 'Sending...' : 'Yes, send it'}
+                        </button>
+                        <button type="button" className="aca-quiet" onClick={() => setAsking(null)}>
+                          Keep as is
+                        </button>
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="aca-login__act">
+                      <button
+                        type="button"
+                        className="aca-open"
+                        disabled={wait > 0}
+                        onClick={() => {
+                          setNote(null);
+                          setAsking(row.key);
+                        }}
+                      >
+                        Resend<span className="aca-sr"> the invitation to {row.email}</span>
+                      </button>
+                      {wait > 0 ? (
+                        <span className="aca-login__rest">
+                          Sent a moment ago. Try again in {waitWords(wait)}.
+                        </span>
+                      ) : null}
+                    </span>
+                  )
+                ) : (
+                  <span />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 function Row({ row }: { row: AccountRow }) {
@@ -209,6 +394,7 @@ export function AccountsTool() {
             <>
               <Group title="Connected" rows={groups.connected} />
               <Group title="Not set up yet" rows={groups.notSetUp} />
+              <LoginsGroup />
             </>
           )}
           <p className="aca-foot">

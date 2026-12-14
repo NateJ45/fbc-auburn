@@ -28,6 +28,10 @@ and `'accounts'` in `toolOrder` (`src/sanity/kit.config.ts`). It is NOT in `staf
 
 ## Live health (optional, silent)
 
+## Studio logins (2026-12-14)
+
+A last group under the services, **Studio logins**, for administrators: one row per person who can sign in (avatar initials, name, role, "Last seen Dec 3") with a status pill, **Active**, **Never signed in** or **Invite sent** (with "Invited Dec 10"), pending invitations first. A pending row has **Resend**: it asks first ("Send bo@example.com a fresh invitation? The old link stops working."), then calls the People route's own `resend` action (`POST /api/studio/people/`, PORTABLE, revoke then invite again; **no new server route**), and says "A new invitation is on its way to ...". The tool rests that address for 10 minutes after a send (`auburn-invite-resent` in localStorage; `RESEND_COOLDOWN_MS`), since the route itself has no rate limit (for the starter: add one there). The group is silent when the route is not set up or the person is not an administrator (it answers 403). Rules in `src/lib/studio-logins.ts` (tested); the data is the People route's `members` (with `lastSeenAt`) and `invites`. Rows show names and the invited email only to administrators, who already see them in People.
+
 `useAccountSignals` makes two quiet reads: Site settings (`givingUrl`, `youtubeChannelId`, `socialLinks[].platform`,
 through the editor's own Studio session) and the deploy route through `useLiveData` (`/api/studio/deploy-status/`).
 Tithely, Facebook, TikTok and YouTube turn Connected when their link is in Site settings; Cloudflare turns Needs
