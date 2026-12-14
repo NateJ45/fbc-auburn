@@ -365,38 +365,48 @@ html[data-hero-under] .hb-hero-wrap + script + section {
     padding-top: clamp(48px, 6vw, 88px);
   }
 
-  /* The settle: through the first 60% of a screen of scrolling the photo draws in to 96% with
-     rounded corners and darkens a little, as the page comes up. Scroll-driven, so it needs no
-     script; a browser without scroll timelines simply keeps the hero still. */
+  /* Going away (2026-12-13): while the page rises over the pinned hero (the first --hand of
+     scrolling, 40svh), the photo or clip zooms slowly (1 to 1.12), drifts up a little (slower than
+     the page) and darkens a touch; the words lift and fade sooner, over the first 60% of that.
+     Scroll-driven, so it needs no script and no hidden-until-JS media; a browser without scroll
+     timelines keeps the hero still. Only
+     transform (translate, scale), opacity and filter: brightness. The scaled media is clipped by
+     .hb-photo's own overflow, so nothing reaches past the viewport. The Pause button sits outside
+     .hb-photo and does not move. */
   @supports (animation-timeline: scroll()) {
-    html[data-hero-under] .hb-hero--full .hb-photo {
-      animation: hb-settle linear both;
+    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-photo {
+      animation: hb-away-dim linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 60svh;
+      animation-range: 0 var(--hand);
+    }
+    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-photo > :not(.hb-photo__shade) {
+      animation: hb-away-media linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--hand);
       transform-origin: 50% 40%;
+      will-change: transform;
     }
-    html[data-hero-under] .hb-hero--full::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      background: #2b130b;
-      opacity: 0;
-      pointer-events: none;
-      animation: hb-dim linear both;
+    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-hero__copy {
+      animation: hb-away-copy linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 60svh;
+      animation-range: 0 calc(var(--hand) * 0.6);
     }
   }
 }
-@keyframes hb-settle {
+@keyframes hb-away-media {
   to {
-    scale: 0.96;
-    border-radius: var(--flow-panel-radius);
+    scale: 1.12;
+    translate: 0 -4%;
   }
 }
-@keyframes hb-dim {
+@keyframes hb-away-dim {
   to {
-    opacity: 0.35;
+    filter: brightness(0.7);
+  }
+}
+@keyframes hb-away-copy {
+  to {
+    translate: 0 calc(-1 * var(--space-12));
+    opacity: 0;
   }
 }
