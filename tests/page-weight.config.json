@@ -21,6 +21,10 @@
     "/contact/": {
       "_why": "The form island loads React and the form libraries (283 KB decoded when measured, 2026-10-27).",
       "maxScriptKb": 360
+    },
+    "/plan-your-visit/": {
+      "_why": "The heaviest page: eight porch block types (widening hero, Sunday spine, map, RSVP and more) each bring their purged CSS inline. Measured 155.1 KB inline CSS on 2026-12-14 once the footer photo, wordmark and slow line landed (PR #470).",
+      "maxInlineCssKb": 170
     }
   },
   "jsonLd": {}
