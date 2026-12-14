@@ -365,9 +365,12 @@ html[data-hero-under] .hb-hero-wrap + script + section {
     padding-top: clamp(48px, 6vw, 88px);
   }
 
-  /* Going away (2026-12-13): while the page rises over the pinned hero (the first --hand of
-     scrolling, 40svh), the photo or clip zooms slowly (1 to 1.12), drifts up a little (slower than
-     the page) and darkens a touch; the words lift and fade sooner, over the first 60% of that.
+  /* Going away (2026-12-13, retuned 2026-12-14): the photo or clip zooms slowly (1 to 1.2), drifts
+     up a little (slower than the page) and darkens a touch over the hero's WHOLE exit: the pinned
+     --hand (40svh) and then the rest of the screen as it scrolls off, 100svh in all. It used to
+     stop at the end of the pin and sit frozen for the last stretch, which read as the motion
+     breaking. The words lift and fade over the first 60% of the pin, and the This Sunday card goes
+     the same way a beat later (10% to 80%), so nothing stays solid over the section rising in.
      Scroll-driven, so it needs no script and no hidden-until-JS media; a browser without scroll
      timelines keeps the hero still. Only
      transform (translate, scale), opacity and filter: brightness. The scaled media is clipped by
@@ -377,12 +380,12 @@ html[data-hero-under] .hb-hero-wrap + script + section {
     html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-photo {
       animation: hb-away-dim linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 var(--hand);
+      animation-range: 0 100svh;
     }
     html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-photo > :not(.hb-photo__shade) {
       animation: hb-away-media linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 var(--hand);
+      animation-range: 0 100svh;
       transform-origin: 50% 40%;
       will-change: transform;
     }
@@ -391,17 +394,26 @@ html[data-hero-under] .hb-hero-wrap + script + section {
       animation-timeline: scroll(root);
       animation-range: 0 calc(var(--hand) * 0.6);
     }
+    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-hero__card {
+      animation: hb-away-copy linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--hand) * 0.1) calc(var(--hand) * 0.8);
+    }
+    /* A card link holding focus keeps the card solid (flow.css does the same for the words). */
+    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-hero__card:focus-within {
+      animation: none;
+    }
   }
 }
 @keyframes hb-away-media {
   to {
-    scale: 1.12;
-    translate: 0 -4%;
+    scale: 1.2;
+    translate: 0 -8%;
   }
 }
 @keyframes hb-away-dim {
   to {
-    filter: brightness(0.7);
+    filter: brightness(0.6);
   }
 }
 @keyframes hb-away-copy {
