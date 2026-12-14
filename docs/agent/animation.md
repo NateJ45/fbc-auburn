@@ -425,6 +425,32 @@ its height by more than 1px; a paragraph already on screen is left alone; links,
 or measured. The flow layer skips `[data-text-reveal]` and anything holding one, so a verse never
 fades twice. Reduced motion, `?still`, print and no JS show every word at full ink.
 
+## The sideways band of years (2026-12-13)
+
+About's band of years (`yearsBandSection`, `YearsBandBlock.astro`; Details reference Red Dot,
+https://www.details.so/inspo/reddottours-e71a16, which pins a section with `position: sticky` and
+moves a strip of panels sideways with the scroll). Only the mechanism is borrowed, and here it is
+CSS, not GSAP and Lenis: the tall track (`[data-years-track]`, one window plus half a window a year)
+carries a view timeline `--yb`, inset by `--header-clear` at the top; the stage pins under the
+header (`top: var(--header-clear)`, one window tall, `overflow: clip`, an inline-size container);
+the strip (photo, then one panel a year) runs `yb-travel` over `contain 0%` to `contain 100%`,
+from `translateX(0)` to `translateX(calc(100cqw - 100%))`, so its last panel ends at the stage's
+edge just as the stage lets go. Nothing listens to the wheel, and the page scrolls exactly as before.
+
+- **Who gets it.** `@supports (animation-timeline: view())`, `(min-width: 64rem) and (pointer: fine)
+and (prefers-reduced-motion: no-preference)`, `html.motion` (so not with `?still`) and two or
+  more years (`data-sideways`). Everyone else gets the band as it was: from 64rem the column of years
+  lit one at a time (`is-band`, the script), below it and with reduced motion the plain list.
+- **Keyboard and screen readers.** The years stay one ordered list in reading order. With the band
+  sideways the script makes each year a tab stop and, on focus, scrolls the page to the point where
+  that year sits in the middle of the stage (the browser cannot: a transform inside `overflow: clip`
+  never scrolls).
+- **No sideways page scroll.** The strip is clipped by the stage; `tests/years-sideways.spec.ts`
+  checks 320, 375, 768, 1024, 1280 and 1440 at three points along the band.
+- **Plan your visit's "Walk in with us" stops were left vertical** on purpose: they walk down a gold
+  stepping-stone path, and the column is the path. Sideways would break the path and add a second
+  moving moment to a page that already has the widening photo.
+
 ## Row peek (2026-12-13)
 
 Studio375's awards list (Details, https://www.details.so/inspo/375-6cde99): with a mouse, a list row

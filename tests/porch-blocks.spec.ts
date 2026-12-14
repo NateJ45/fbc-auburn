@@ -17,11 +17,11 @@ const TYPES = [
   'bulletinFoldSection',
 ];
 
-async function openWall(page: Page): Promise<void> {
+async function openWall(page: Page, query = ''): Promise<void> {
   await page.route('**/cdn.sanity.io/**', (r) =>
     r.fulfill({ path: IMAGE, contentType: 'image/jpeg' }),
   );
-  await page.goto(WALL, { waitUntil: 'domcontentloaded' });
+  await page.goto(WALL + query, { waitUntil: 'domcontentloaded' });
   await settle(page);
 }
 
@@ -223,7 +223,9 @@ test.describe('porch page openers, group 4', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await openWall(page);
+    // ?still: on a desktop with a mouse the band runs sideways (tests/years-sideways.spec.ts); the
+    // lit column is what a computer gets without that (no scroll timelines, a touch screen, ?still).
+    await openWall(page, '?still');
     const band = block(page, 'yearsBandSection');
     await expect(band).toHaveClass(/is-band/);
     await expect(band.locator('.yb-span')).toContainText('1957');

@@ -55,19 +55,23 @@ html {
    from scrolling a focus target into the covered strip. The top values are the header's height
    at each breakpoint (73px under 768, 77px at 768, 86px at 1024, 99px from 1280) plus about
    12px; they are constants because the bar never grows past them. Bottom padding is added only
-   while the bar or chip is actually showing. */
-html {
-  scroll-padding-top: 5.75rem;
+   while the bar or chip is actually showing. The same clearance is the token --header-clear
+   (2026-12-13), which anything pinned under the header reads (About's sideways band of years). */
+:root {
+  --header-clear: 5.75rem;
 }
 @media (min-width: 64rem) {
-  html {
-    scroll-padding-top: 6.25rem;
+  :root {
+    --header-clear: 6.25rem;
   }
 }
 @media (min-width: 80rem) {
-  html {
-    scroll-padding-top: 7rem;
+  :root {
+    --header-clear: 7rem;
   }
+}
+html {
+  scroll-padding-top: var(--header-clear);
 }
 @media (max-width: 47.99rem) {
   /* The Sunday bar is 67px to 80px tall (a long service label wraps to two lines). */

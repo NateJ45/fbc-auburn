@@ -3131,6 +3131,100 @@ h2:is(
   }
 }
 
+/* The sideways band (2026-12-13; Details, Red Dot: https://www.details.so/inspo/reddottours-e71a16).
+   On a computer with a mouse, with motion allowed and a browser that has scroll timelines, the
+   stage pins under the header for the height of the track and its strip (the photo, then one panel
+   a year) travels sideways as the page scrolls down. Nothing listens to the wheel: the track's own
+   view timeline (--yb) drives a transform, so the page scrolls exactly as it always does and only
+   its progress through the track is turned into sideways travel. The strip is clipped by the stage
+   (overflow: clip, which never scrolls), so nothing on the page can scroll sideways. The years stay
+   one ordered list in the document, read in order; YearsBandBlock's script makes each panel a tab
+   stop and scrolls the page to the point where a focused panel sits in the middle. Phones, tablets,
+   touch screens, reduced motion, ?still, no JS and browsers without scroll timelines never match
+   this and keep the band above (the lit column from 64rem, the plain list below it). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html.motion .porch-years[data-sideways] .yb-track {
+      /* One window to pin in, then half a window of scrolling for each year. */
+      height: calc(100vh - var(--header-clear) + var(--yb-count) * 50vh);
+      view-timeline: --yb block;
+      view-timeline-inset: var(--header-clear) 0;
+    }
+    html.motion .porch-years[data-sideways] .yb-stage {
+      position: sticky;
+      top: var(--header-clear);
+      display: flex;
+      align-items: center;
+      height: calc(100vh - var(--header-clear));
+      overflow: clip;
+      container-type: inline-size;
+    }
+    html.motion .porch-years[data-sideways] .yb-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-block);
+      width: max-content;
+      padding-block: var(--space-6);
+      animation: yb-travel linear both;
+      animation-timeline: --yb;
+      animation-range: contain 0% contain 100%;
+      will-change: transform;
+    }
+    html.motion .porch-years[data-sideways] .yb-photo {
+      flex: none;
+      margin: 0;
+      height: calc(100vh - var(--header-clear) - 2 * var(--space-block));
+      aspect-ratio: 4 / 5;
+    }
+    html.motion .porch-years[data-sideways] .yb-photo__img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    html.motion .porch-years[data-sideways] .yb-band {
+      flex: none;
+    }
+    html.motion .porch-years[data-sideways] .yb-span {
+      margin-bottom: var(--space-block);
+    }
+    html.motion .porch-years[data-sideways] .yb-years {
+      display: flex;
+      gap: var(--space-block);
+    }
+    html.motion .porch-years[data-sideways] .yb-year {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 30vw;
+      padding: var(--space-6) 0 0;
+      border-top: 1px solid var(--porch-line);
+    }
+    html.motion .porch-years[data-sideways] .yb-year:focus-visible {
+      outline: 2px solid var(--porch-brick);
+      outline-offset: var(--space-2);
+    }
+    html.motion .porch-years[data-sideways] .yb-year__num {
+      font-size: var(--fs-page-title);
+      line-height: var(--leading-headline-tight);
+    }
+    html.motion .porch-years[data-sideways] .yb-year__title {
+      font-size: var(--fs-h3);
+    }
+    html.motion .porch-years[data-sideways] .yb-year__text {
+      font-size: var(--fs-body);
+      max-width: 40ch;
+    }
+  }
+}
+@keyframes yb-travel {
+  from {
+    transform: translateX(0);
+  }
+  /* The strip's own width less the stage's (100cqw): its last panel ends at the stage's edge. */
+  to {
+    transform: translateX(calc(100cqw - 100%));
+  }
+}
+
 /* ── What we believe: the reading column ──────────────────────────────────────────────────── */
 .gc-in {
   display: grid;

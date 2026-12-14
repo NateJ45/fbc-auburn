@@ -12,6 +12,13 @@
 //   - Details, Aventura Dental Arts: the pinned band with a photo, a list of years and a line for
 //     the lit year.
 //   - Mobbin, Büro: the first and last year set at the band's two ends, and ruled chapter rows.
+//   - Details, Red Dot (https://www.details.so/inspo/reddottours-e71a16): the sideways band. On a
+//     computer with a mouse (64rem and up, a fine pointer, motion allowed, a browser with scroll
+//     timelines) the stage pins and the photo and the years travel sideways as the page scrolls
+//     down. Pure CSS (a view timeline on the tall track, porch.css "the sideways band"); the wheel
+//     and the page's scroll are untouched, the vertical progress is only mapped to sideways travel.
+//     Every other visitor gets the band as it was: the column of years lit one at a time from
+//     64rem, the plain list below it, with reduced motion and without JavaScript.
 // Light only (rule 3); no scroll library (rule 5): the page's own scroll, read once a frame.
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
@@ -37,6 +44,7 @@ const photo = block.image?.asset ? block.image : null;
   class="porch-years"
   data-builder-block="yearsBandSection"
   data-years
+  data-sideways={marks.length > 1 ? '' : undefined}
   aria-labelledby={headingId}
   style={`--yb-count: ${Math.max(marks.length, 1)}`}
 >
@@ -56,45 +64,47 @@ const photo = block.image?.asset ? block.image : null;
 
     {marks.length > 0 ? (
       <div class="yb-track" data-years-track>
-        <div class="yb-stage">
-          {photo && (
-            <div class="yb-photo">
-              <SanityImage
-                source={photo}
-                width={900}
-                height={1000}
-                sizes="(min-width: 64rem) 28rem, 92vw"
-                alt={photo.alt ?? ''}
-                loading={opens ? 'eager' : 'lazy'}
-                fetchpriority={opens ? 'high' : undefined}
-                class="yb-photo__img"
-              />
-            </div>
-          )}
-          <div class="yb-band">
-            {span && (
-              <p class="yb-span" aria-label={`Our years, ${span}`}>
-                <span>{marks[0].year}</span>
-                <span class="yb-span__rule" aria-hidden="true" />
-                <span>{marks[marks.length - 1].year}</span>
-              </p>
+        <div class="yb-stage" data-years-stage>
+          <div class="yb-strip" data-years-strip>
+            {photo && (
+              <div class="yb-photo">
+                <SanityImage
+                  source={photo}
+                  width={900}
+                  height={1000}
+                  sizes="(min-width: 64rem) 28rem, 92vw"
+                  alt={photo.alt ?? ''}
+                  loading={opens ? 'eager' : 'lazy'}
+                  fetchpriority={opens ? 'high' : undefined}
+                  class="yb-photo__img"
+                />
+              </div>
             )}
-            <Sub class="sr-only" id={`${headingId}-years`}>
-              Our years
-            </Sub>
-            <div class="yb-rail">
-              <span class="yb-marker" data-years-marker aria-hidden="true" />
-              <ol class="yb-years" aria-labelledby={`${headingId}-years`}>
-                {marks.map((m, i) => (
-                  <li class:list={['yb-year', i === 0 && 'is-lit']} data-year>
-                    <span class="yb-year__num">{m.year}</span>
-                    <div class="yb-year__story">
-                      <Item class="yb-year__title">{m.title}</Item>
-                      {m.text && <p class="yb-year__text">{m.text}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ol>
+            <div class="yb-band">
+              {span && (
+                <p class="yb-span" aria-label={`Our years, ${span}`}>
+                  <span>{marks[0].year}</span>
+                  <span class="yb-span__rule" aria-hidden="true" />
+                  <span>{marks[marks.length - 1].year}</span>
+                </p>
+              )}
+              <Sub class="sr-only" id={`${headingId}-years`}>
+                Our years
+              </Sub>
+              <div class="yb-rail">
+                <span class="yb-marker" data-years-marker aria-hidden="true" />
+                <ol class="yb-years" aria-labelledby={`${headingId}-years`}>
+                  {marks.map((m, i) => (
+                    <li class:list={['yb-year', i === 0 && 'is-lit']} data-year>
+                      <span class="yb-year__num">{m.year}</span>
+                      <div class="yb-year__story">
+                        <Item class="yb-year__title">{m.title}</Item>
+                        {m.text && <p class="yb-year__text">{m.text}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </div>
         </div>
@@ -135,7 +145,33 @@ const photo = block.image?.asset ? block.image : null;
   // The band: from 64rem with more than one year, the stage pins and the page's scroll through the
   // track lights one year at a time. Under 64rem, and for anyone who asks for reduced motion (the
   // scrubbing is motion), nothing runs and the list reads top to bottom.
+  //
+  // The sideways band (2026-12-13): where the CSS one runs (the same test as porch.css, plus
+  // html.motion, which is off for reduced motion and ?still), this script does not light years. It
+  // makes each year a tab stop and, when one takes focus, scrolls the page to the point where that
+  // year is in the middle of the window, so a keyboard user can walk the band too. The browser
+  // cannot do it alone: the panels move with a transform inside overflow: clip, which never scrolls.
+  const SIDEWAYS =
+    '(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
   const stops: (() => void)[] = [];
+
+  /** The page position at which the sideways band shows this year in the middle of the stage. */
+  function sidewaysTop(root: HTMLElement, li: HTMLElement): number | null {
+    const track = root.querySelector<HTMLElement>('[data-years-track]');
+    const stage = root.querySelector<HTMLElement>('[data-years-stage]');
+    const strip = root.querySelector<HTMLElement>('[data-years-strip]');
+    if (!track || !stage || !strip) return null;
+    const room = stage.clientWidth;
+    const reach = strip.offsetWidth - room;
+    const travel = track.offsetHeight - stage.offsetHeight;
+    if (reach <= 0 || travel <= 0) return null;
+    // Both boxes carry the same transform, so the difference is the year's place in the strip.
+    const left = li.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    const want = Math.min(reach, Math.max(0, left - (room - li.offsetWidth) / 2));
+    const pin = parseFloat(getComputedStyle(stage).top) || 0;
+    const top = track.getBoundingClientRect().top + window.scrollY - pin;
+    return Math.round(top + (want / reach) * travel);
+  }
 
   function runYears() {
     for (const root of document.querySelectorAll<HTMLElement>('[data-years]')) {
@@ -148,6 +184,12 @@ const photo = block.image?.asset ? block.image : null;
       const wide = window.matchMedia(
         '(min-width: 64rem) and (prefers-reduced-motion: no-preference)',
       );
+      const side = window.matchMedia(SIDEWAYS);
+      const sideways = () =>
+        root.hasAttribute('data-sideways') &&
+        side.matches &&
+        document.documentElement.classList.contains('motion') &&
+        CSS.supports('animation-timeline', 'view()');
       let frame = 0;
       let lit = -1;
 
@@ -175,17 +217,39 @@ const photo = block.image?.asset ? block.image : null;
         if (!frame) frame = requestAnimationFrame(paint);
       };
       const apply = () => {
-        root.classList.toggle('is-band', wide.matches);
+        const across = sideways();
+        root.classList.toggle('is-band', wide.matches && !across);
+        root.classList.toggle('is-sideways', across);
         lit = -1;
-        if (!wide.matches) items.forEach((li) => li.removeAttribute('aria-current'));
+        if (!wide.matches || across) {
+          items.forEach((li) => {
+            li.removeAttribute('aria-current');
+            li.classList.toggle('is-lit', false);
+          });
+        }
+        items.forEach((li) => {
+          if (across) li.tabIndex = 0;
+          else li.removeAttribute('tabindex');
+        });
         paint();
       };
+      const focus = (e: FocusEvent) => {
+        if (!root.classList.contains('is-sideways')) return;
+        const li = (e.target as HTMLElement).closest<HTMLElement>('[data-year]');
+        if (!li) return;
+        const top = sidewaysTop(root, li);
+        if (top !== null) window.scrollTo({ top });
+      };
       wide.addEventListener('change', apply);
+      side.addEventListener('change', apply);
+      root.addEventListener('focusin', focus);
       window.addEventListener('scroll', ask, { passive: true });
       window.addEventListener('resize', ask);
       apply();
       stops.push(() => {
         wide.removeEventListener('change', apply);
+        side.removeEventListener('change', apply);
+        root.removeEventListener('focusin', focus);
         window.removeEventListener('scroll', ask);
         window.removeEventListener('resize', ask);
         if (frame) cancelAnimationFrame(frame);
