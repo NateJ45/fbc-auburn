@@ -4,11 +4,11 @@
 //   ┌─────────────────────────────────────── 4px accent stripe
 //   │   [logo]                  [nav]  │  [Give] [Plan your visit]
 //   └───────────────────────────────────────
-// On a wide screen each menu group opens a panel: the group's name and line, its links with a few
-// words each, and one featured Plan your visit card (content-led design, 2026-12-12; it replaced the
-// thin utility row, whose Watch live and phone moved into the panels). Since 2026-12-13 the panel
-// is a floating cream card under the bar (the photo card left, ruled links right) that slides down
-// while the page behind dims, not a full-width brown band (auburn.css, "Menu panels").
+// On a wide screen each menu group opens a panel of rows, each a link's name with its short line
+// (content-led design, 2026-12-12; it replaced the thin utility row, whose Watch live and phone
+// moved into the panels). Since 2026-12-13 (after the Details reference "Plasma") the panels act as
+// one small rounded cream card that sits under the open label and slides between labels
+// (auburn.css, "Menu panels"; the script further down).
 // On mobile the main row centers the logo with the hamburger pinned absolute to the right.
 //
 // siteSettings is optional. Defaults render cleanly so the header works
@@ -97,11 +97,6 @@ const logoSrcset = logo
 const menuLogoSrc = logo ? urlFor(logo).width(560).quality(80).auto('format').url() : undefined;
 // Home's small mark (below 1280px): Site settings' square icon when set, else the brand kit's.
 const icon = chrome.icon;
-// The photo on the menu panels' featured card (Site settings > Navigation), gable-topped by CSS.
-const menuPhoto = siteSettings?.menuPhoto?.asset ? siteSettings.menuPhoto : null;
-const menuPhotoSrc = menuPhoto
-  ? urlFor(menuPhoto).width(600).height(375).fit('crop').quality(75).auto('format').url()
-  : undefined;
 const markSrc = icon
   ? urlFor(icon).width(128).height(128).fit('crop').auto('format').url()
   : markAsset.src;
@@ -449,59 +444,42 @@ function isGroupActive(items: { href: string }[]) {
                 />
               </summary>
 
-              {/* The menu panel: a floating cream card under the bar (auburn.css, "Menu
-                  panels"). Server-rendered with everything in it (repo rule 4). */}
+              {/* The menu panel (2026-12-13, after the Details reference "Plasma"): one rounded cream
+                  card of rows, each the link's name with its short line under it. Server-rendered
+                  with every link in it (repo rule 4); with no script the <details> opens it under
+                  its own label. With the script, the panels act as one shared panel that slides
+                  between the labels (auburn.css, "Menu panels"; the script below). */}
               <div class="site-nav__menu nav-panel">
-                <div
-                  class:list={[
-                    'nav-panel__in mx-auto max-w-content px-l',
-                    !headerCta.show && 'nav-panel__in--plain',
-                  ]}
-                >
-                  <div class="nav-panel__lead">
-                    <p class="nav-panel__title">{item.label}</p>
-                    {item.intro && <p class="nav-panel__intro">{item.intro}</p>}
-                  </div>
-                  <ul class="nav-panel__links">
-                    {item.items.map((sub) => (
-                      <li>
-                        <a href={sub.href} aria-current={isActive(sub.href) ? 'page' : undefined}>
-                          <b>{sub.label}</b>
-                          {sub.menuLine && <span>{sub.menuLine}</span>}
-                        </a>
-                      </li>
-                    ))}
-                    {panelExtras(item.items).map((extra) => (
+                <ul class="nav-panel__in">
+                  {item.items.map((sub) => {
+                    const line = sub.menuLine || sub.pageLine;
+                    return (
                       <li>
                         <a
-                          href={extra.href}
-                          target={extra.external ? '_blank' : undefined}
-                          rel={extra.external ? 'noopener noreferrer' : undefined}
+                          class="nav-panel__row"
+                          href={sub.href}
+                          aria-current={isActive(sub.href) ? 'page' : undefined}
                         >
-                          <b>{extra.label}</b>
-                          {extra.line && <span>{extra.line}</span>}
+                          <b>{sub.label}</b>
+                          {line && <span>{line}</span>}
                         </a>
                       </li>
-                    ))}
-                  </ul>
-                  {headerCta.show && (
-                    <a href={headerCta.href} class="nav-panel__feat">
-                      {menuPhotoSrc && (
-                        <img
-                          src={menuPhotoSrc}
-                          width={600}
-                          height={375}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      )}
-                      <b>{headerCta.label}</b>
-                      {menuSunday && <span>{menuSunday.times}</span>}
-                      {menuSunday?.street && <span>{menuSunday.street}</span>}
-                    </a>
-                  )}
-                </div>
+                    );
+                  })}
+                  {panelExtras(item.items).map((extra) => (
+                    <li>
+                      <a
+                        class="nav-panel__row"
+                        href={extra.href}
+                        target={extra.external ? '_blank' : undefined}
+                        rel={extra.external ? 'noopener noreferrer' : undefined}
+                      >
+                        <b>{extra.label}</b>
+                        {extra.line && <span>{extra.line}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </details>
           ),
@@ -611,55 +589,106 @@ function isGroupActive(items: { href: string }[]) {
   }
 </style>
 
-{/* Progressive enhancement for the desktop dropdown nav. Everything still
-    works without this (native <details> toggles on click/Enter/Space, links
-    are real <a> tags). This adds: open-on-hover with a 300ms close delay (a click on a label
-    hover has opened keeps it open),
-    close-on-outside-click, close-on-Escape, and close-when-a-link-is-followed.
-    Re-binds on astro:page-load so it survives View Transitions navigations. */}
+{/* Progressive enhancement for the desktop dropdown nav (2026-12-13, after the Details reference
+    "Plasma"). Everything still works without this: native <details> toggles on click, Enter or
+    Space, and the links are real <a> tags. With it, the nav is marked data-enhanced and the panels
+    act as ONE shared panel: it sits centred on the open label, measured against the nav row; moving
+    to another label starts the new panel from the old one's left and height and slides it across
+    (300ms, CSS), so it reads as the same card. Hover opens (12px invisible bridge, 180ms close on
+    leaving), a click on a hover-opened label keeps it open, focus leaving the row or following a
+    link closes at once, the arrow keys walk the rows, and Escape closes and returns focus to the
+    label. One row is highlighted at a time: the first when a group opens, then whichever the
+    pointer or focus is on. Re-binds on astro:page-load so it survives View Transitions. */}
 <script>
-  // Query groups fresh each call — the nav DOM is replaced on every View
-  // Transitions navigation, so a captured list would go stale.
+  type Geometry = { left: number; height: number };
+
+  // Query fresh each call: the nav DOM is replaced on every View Transitions navigation.
   function currentGroups() {
     return Array.from(document.querySelectorAll<HTMLDetailsElement>('.site-nav__group'));
   }
+  const panelOf = (g: HTMLDetailsElement) => g.querySelector<HTMLElement>('.nav-panel');
+  const rowsOf = (g: HTMLDetailsElement) =>
+    Array.from(g.querySelectorAll<HTMLAnchorElement>('.nav-panel__row'));
 
   function closeAllGroups(except?: HTMLDetailsElement) {
     for (const g of currentGroups()) {
-      if (g !== except) g.open = false;
+      if (g !== except && g.open) g.open = false;
     }
+  }
+
+  // The highlight: one row at a time carries data-active (auburn.css draws the pale fill).
+  function setActive(group: HTMLDetailsElement, row: HTMLAnchorElement | undefined) {
+    for (const r of rowsOf(group)) r.toggleAttribute('data-active', r === row);
+  }
+
+  // Where the open panel sits now, so the next one can start from there.
+  function geometryOf(group: HTMLDetailsElement): Geometry | null {
+    const panel = panelOf(group);
+    if (!group.open || !panel || !panel.style.left) return null;
+    return { left: panel.offsetLeft, height: panel.offsetHeight };
+  }
+
+  // Centre the panel on its label (clamped inside the window), and size it to its rows. With a
+  // starting geometry it jumps there first, then CSS transitions left and height to the target.
+  function place(group: HTMLDetailsElement, from: Geometry | null) {
+    const nav = group.closest<HTMLElement>('.site-nav');
+    const panel = panelOf(group);
+    const summary = group.querySelector('summary');
+    if (!nav || !panel || !summary) return;
+    panel.style.transition = 'none';
+    panel.style.height = 'auto';
+    const navBox = nav.getBoundingClientRect();
+    const label = summary.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const edge = 16;
+    const viewport = document.documentElement.clientWidth;
+    let left = label.left + label.width / 2 - navBox.left - width / 2;
+    left = Math.min(left, viewport - edge - width - navBox.left);
+    left = Math.max(left, edge - navBox.left);
+    const height = panel.offsetHeight;
+    if (from) {
+      panel.style.left = `${from.left}px`;
+      panel.style.height = `${from.height}px`;
+      void panel.offsetWidth; // commit the starting point before the transition runs
+    }
+    panel.style.transition = '';
+    panel.style.left = `${Math.round(left)}px`;
+    panel.style.height = `${height}px`;
+  }
+
+  function openGroup(group: HTMLDetailsElement) {
+    const previous = currentGroups().find((g) => g.open && g !== group);
+    const from = previous ? geometryOf(previous) : null;
+    closeAllGroups(group);
+    group.open = true;
+    place(group, from);
+    setActive(group, rowsOf(group)[0]);
   }
 
   function initHeaderNav() {
     const groups = currentGroups();
     if (groups.length === 0) return;
-
-    const closeAll = closeAllGroups;
+    const nav = groups[0].closest<HTMLElement>('.site-nav');
+    if (!nav || nav.hasAttribute('data-enhanced')) return;
+    nav.setAttribute('data-enhanced', '');
 
     for (const group of groups) {
       const summary = group.querySelector('summary');
+      const rows = rowsOf(group);
       let closeTimer: number | undefined;
-
+      let openedByHover = false;
       const cancelClose = () => {
-        if (closeTimer) {
-          window.clearTimeout(closeTimer);
-          closeTimer = undefined;
-        }
+        window.clearTimeout(closeTimer);
+        closeTimer = undefined;
       };
 
-      // One model (UX audit H4, 2026-10-25): a mouse opens a group by hovering, and the menu stays
-      // open while the pointer is over the label or the panel. Clicking the label of a group that
-      // hover has just opened keeps it open (it used to toggle the <details> shut under the
-      // cursor); a second click closes it. Leaving starts a 300ms close, long enough for a
-      // diagonal path from the label to a link, cancelled the moment the pointer comes back.
-      // Touch and keyboard skip all of this: a tap or Enter toggles the native <details>.
-      let openedByHover = false;
+      // A mouse opens a group by hovering; leaving the label, the bridge and the panel starts a
+      // 180ms close, cancelled the moment the pointer comes back. Touch skips this: a tap toggles.
       group.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'touch') return;
         cancelClose();
         if (group.open) return;
-        closeAll(group);
-        group.open = true;
+        openGroup(group);
         openedByHover = true;
       });
       group.addEventListener('pointerleave', (e) => {
@@ -668,36 +697,78 @@ function isGroupActive(items: { href: string }[]) {
         closeTimer = window.setTimeout(() => {
           group.open = false;
           openedByHover = false;
-        }, 300);
+        }, 180);
       });
 
+      // Clicks, Enter and Space all come here (the keyboard fires click with detail 0). The script
+      // opens and closes the group itself, so a switch slides from the panel that was open.
       summary?.addEventListener('click', (e) => {
-        // A mouse click on a label hover has already opened: keep it open, once.
-        // (e.detail is 0 for Enter or Space, so the keyboard always toggles.)
+        e.preventDefault();
         if (group.open && openedByHover && e.detail > 0) {
-          e.preventDefault();
-          openedByHover = false;
+          openedByHover = false; // a click on a label hover has just opened keeps it open, once
           return;
         }
         openedByHover = false;
-        // <details> toggles AFTER this handler, so the post-toggle state is the
-        // inverse of the current one. If it's about to open, close the rest.
-        if (!group.open) closeAll(group);
+        if (group.open) group.open = false;
+        else openGroup(group);
       });
 
-      // Following a link inside the menu should close the group (so it isn't
-      // left open behind the next page during a View Transitions swap).
-      group.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
+      summary?.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        if (!group.open) openGroup(group);
+        const row = e.key === 'ArrowDown' ? rows[0] : rows[rows.length - 1];
+        row?.focus();
+      });
+
+      rows.forEach((row, i) => {
+        row.addEventListener('pointermove', () => setActive(group, row));
+        row.addEventListener('focus', () => setActive(group, row));
+        row.addEventListener('click', () => {
           group.open = false;
         });
+        row.addEventListener('keydown', (e) => {
+          const last = rows.length - 1;
+          const to =
+            e.key === 'ArrowDown'
+              ? i === last
+                ? 0
+                : i + 1
+              : e.key === 'ArrowUp'
+                ? i === 0
+                  ? last
+                  : i - 1
+                : e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? last
+                    : -1;
+          if (to < 0) return;
+          e.preventDefault();
+          rows[to].focus();
+        });
+      });
+
+      // However a group opens (find-in-page can open a <details> too), it gets placed.
+      group.addEventListener('toggle', () => {
+        if (group.open && !panelOf(group)?.style.left) place(group, null);
+        if (!group.open) {
+          const panel = panelOf(group);
+          if (panel) panel.style.left = '';
+        }
       });
     }
+
+    // Focus leaving the nav row (Tab past the last row, or anywhere else) closes at once.
+    nav.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && nav.contains(next)) return;
+      closeAllGroups();
+    });
   }
 
-  // Document-level listeners bind ONCE (guarded by a window flag), so they
-  // don't stack up across View Transitions navigations. They query the nav
-  // groups fresh each time they fire, so the swapped-in DOM is always covered.
+  // Document-level listeners bind ONCE (guarded by a window flag) and query the groups fresh, so
+  // the swapped-in DOM after a View Transitions navigation is always covered.
   const w = window as typeof window & { __headerNavBound?: boolean };
   if (!w.__headerNavBound) {
     w.__headerNavBound = true;
@@ -708,7 +779,7 @@ function isGroupActive(items: { href: string }[]) {
       if (!currentGroups().some((g) => g.contains(target))) closeAllGroups();
     });
 
-    // Escape closes the open group and returns focus to its summary.
+    // Escape closes the open group and returns focus to its label.
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       const openGroup = currentGroups().find((g) => g.open);
@@ -717,6 +788,16 @@ function isGroupActive(items: { href: string }[]) {
         openGroup.querySelector('summary')?.focus();
       }
     });
+
+    // A resize re-centres the open panel without sliding.
+    window.addEventListener(
+      'resize',
+      () => {
+        const open = currentGroups().find((g) => g.open);
+        if (open) place(open, null);
+      },
+      { passive: true },
+    );
   }
 
   initHeaderNav();
