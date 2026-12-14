@@ -200,6 +200,10 @@ export default defineConfig({
   // "Publish automatically at" field and publish-due.yml (card 111) instead.
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },
+  // Tasks is a paid feature too (the tick in the bar and the phone menu's "Tasks" row): on the free
+  // plan it only leads to an upgrade screen (2026-12-14). Comments are switched off below for the
+  // same reason.
+  tasks: { enabled: false },
 
   projectId:
     envVal('SANITY_STUDIO_PROJECT_ID', 'PUBLIC_SANITY_PROJECT_ID') || 'placeholder-project-id',
@@ -395,6 +399,8 @@ export default defineConfig({
     // rendered next to the publish status. Keep Sanity's built-in badges and
     // append ours.
     badges: (prev) => [...prev, ...documentBadges],
+    // Comments are a paid Sanity feature: on the free plan they show an upgrade prompt (2026-12-14).
+    comments: { enabled: false },
     newDocumentOptions: (prev, { creationContext }) => {
       // Custom pages are made from a page template; the bare stock one is
       // hidden because "Blank page" is the same thing with a clearer name.
