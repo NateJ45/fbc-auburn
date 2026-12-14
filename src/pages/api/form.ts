@@ -215,7 +215,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   );
   let fields: FormData | null = null;
   const reply = (out: Record<string, unknown>, status = 200): Response => {
-    if (!fields) return reply(out, status);
+    if (!fields) return json(out, status);
     const back = out.ok ? 'sentId' : out.unavailable ? 'offId' : 'retryId';
     return new Response(null, {
       status: 303,

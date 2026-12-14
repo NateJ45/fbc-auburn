@@ -86,3 +86,20 @@ describe('noScriptReturn', () => {
     assert.equal(noScriptReturn(null, api, null), '/');
   });
 });
+
+// The endpoint's reply helper answers the script's JSON post with json() and only redirects a
+// plain post. On 2026-12-13 a draft called reply() from inside reply(), which would have looped on
+// every normal (JavaScript) submission; the browser specs mock /api/form/, so only this read of
+// the source catches it.
+describe('/api/form/ reply helper', () => {
+  it('answers a JSON post with json(), never by calling itself', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const src = await readFile(new URL('../pages/api/form.ts', import.meta.url), 'utf8');
+    const body = src.slice(
+      src.indexOf('const reply = ('),
+      src.indexOf('let raw: RawFormSubmission'),
+    );
+    assert.match(body, /if \(!fields\) return json\(out, status\)/);
+    assert.doesNotMatch(body.slice(body.indexOf('=>')), /\breply\(/);
+  });
+});
