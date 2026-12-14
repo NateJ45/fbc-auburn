@@ -181,15 +181,16 @@ shows on the This Sunday card and in the footer under the address; empty hides i
 All of them fetch their own data (memoized, one Sanity read per build), take no required props,
 and draw only themselves: the section, heading and band around them belong to the page.
 
-| Component             | Where the mockups put it               | Draws                                                                                       |
-| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `ThisSunday.astro`    | Home hero, Watch band, Plan your visit | "This Sunday, October 25 · Sunday School for all ages 9:45 am · Worship 11:00 am"           |
-| `ThisWeekList.astro`  | Home "This week at Auburn"             | The next 7 days: one row per day and time, plus the church's events (linked to their pages) |
-| `LastSunday.astro`    | Watch band (Home, top of Sermons)      | Latest YouTube message: thumbnail, label, title; press to play. `slot="fallback"`           |
-| `SundayWeather.astro` | Plan your visit, under the address     | "Sunday: 62°, sunny." (browser fetch, Wednesday to Sunday noon, hidden on any failure)      |
-| `ServiceTimes.astro`  | Plan your visit "When" facts           | Each gathering: time (and day if not Sunday), label, note                                   |
-| `ChurchAddress.astro` | Footer, Contact, Plan your visit       | `<address>` lines plus "Get directions" (Google Maps search from the same fields)           |
-| `NotConfirmed.astro`  | Beside any provisional fact            | The tag                                                                                     |
+| Component             | Where the mockups put it                                                                    | Draws                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SundayChip.astro`    | Plan your visit (above the opening block; not Home, whose hero already carries This Sunday) | "Worship Sunday at 11:00 am" built in; refined in the browser on the church's clock to "Worship today at 11:00 am, starts in 2 h" and "Worship is on now" (+ Watch live) |
+| `ThisSunday.astro`    | Home hero, Watch band, Plan your visit                                                      | "This Sunday, October 25 · Sunday School for all ages 9:45 am · Worship 11:00 am"                                                                                        |
+| `ThisWeekList.astro`  | Home "This week at Auburn"                                                                  | The next 7 days: one row per day and time, plus the church's events (linked to their pages)                                                                              |
+| `LastSunday.astro`    | Watch band (Home, top of Sermons)                                                           | Latest YouTube message: thumbnail, label, title; press to play. `slot="fallback"`                                                                                        |
+| `SundayWeather.astro` | Plan your visit, under the address                                                          | "Sunday: 62°, sunny." (browser fetch, Wednesday to Sunday noon, hidden on any failure)                                                                                   |
+| `ServiceTimes.astro`  | Plan your visit "When" facts                                                                | Each gathering: time (and day if not Sunday), label, note                                                                                                                |
+| `ChurchAddress.astro` | Footer, Contact, Plan your visit                                                            | `<address>` lines plus "Get directions" (Google Maps search from the same fields)                                                                                        |
+| `NotConfirmed.astro`  | Beside any provisional fact                                                                 | The tag                                                                                                                                                                  |
 
 Example, a Watch band that falls back to Facebook until there is a YouTube channel:
 
