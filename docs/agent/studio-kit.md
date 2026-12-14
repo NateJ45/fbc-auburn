@@ -1146,27 +1146,6 @@ has no event for reads "Not tracked yet" there, which is the bench and not the s
 **The chart kit:** change it in the WordPress theme first, copy it here unedited, update the two hashes in
 `src/lib/studio-board.test.ts`, and copy it to the sites. Never run prettier on it (`.prettierignore`).
 
-## Small moments in our own tools (Auburn, 2026-12-13)
-
-`src/sanity/ui/delight.tsx` holds the motion for the tools we built (Home, Inbox, Contacts, the rota, the bell). It never
-touches Sanity's own forms, field lists, publish bar or navigation. Every moment is transform and opacity only, uses the
-`MOTION` steps in `src/sanity/ui/surface.ts` (150 to 400ms), takes colours from the Studio theme tokens (`INK`), never
-holds up a click, and is switched off entirely under prefers-reduced-motion.
-
-- **Home's greeting** rises in word by word once per browser tab session (`sessionStorage` key
-  `auburn-home-greeted`), the motion of the Details Vault resource text-reveal-01 (words mode) rebuilt in React and
-  CSS with no GSAP. Screen readers get the plain sentence. Under it sits the site's verse (Site settings, "Footer: the
-  verse") when one is typed; nothing shows when it is empty.
-- **Setup checklist**: a box that turns done while Home is open pops and its tick fades in.
-- **Counts** (Inbox views and kinds, Contacts stages, the bell's badge) roll to the new number with `RollingNumber`.
-  The old number is aria-hidden while it leaves and nothing is aria-live, so a count is read once, when reached.
-- **The bell** swings once and its badge pops when the unread count goes up, never for the first reading of a visit.
-- **Sliding pill**: the Inbox views and kinds, the Contacts stage and tag chips and the rota's service chips share one
-  highlight that slides to the pressed chip. A group opts in with `data-pill` (its chips' own pressed background
-  steps aside) and a `SlidingPill` inside it.
-- **Reading panes**: an Inbox item or contact card opening beside the list slides in a little; Back and Escape put
-  focus back on its row. The rota's Sunday quick look is in `docs/agent/studio-rota.md`.
-
 ## Rules that bite
 
 - Desk items that a link can reach need an **explicit `.id()`**. A singleton's id is its document id (`aboutPage`),
