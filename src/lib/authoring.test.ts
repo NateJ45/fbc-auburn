@@ -340,6 +340,33 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
     earlierHeading: 40,
   },
   orderLine: { title: 60, detail: 160 },
+  yearsBandSection: { eyebrow: 40, heading: 60, intro: 240, closing: 1200 },
+  yearMark: { year: 12, title: 60, text: 1200 },
+  gospelColumnSection: {
+    eyebrow: 40,
+    heading: 60,
+    intro: 240,
+    columnHeading: 60,
+    highlight: 160,
+    quote: 1200,
+    attribution: 60,
+  },
+  stageTabsSection: { eyebrow: 40, heading: 60, intro: 240 },
+  stageTab: { label: 30, line: 160 },
+  stageLink: { label: 60 },
+  sermonShelfSection: { eyebrow: 40, heading: 60, intro: 240, listHeading: 40, emptyText: 240 },
+  notesLedgerSection: { eyebrow: 40, heading: 60, intro: 240, olderHeading: 40, emptyText: 240 },
+  christmasCardsSection: {
+    eyebrow: 40,
+    heading: 60,
+    headingAccent: 30,
+    intro: 240,
+    servicesHeading: 60,
+    servicesIntro: 240,
+    emptyText: 240,
+  },
+  christmasService: { title: 60, note: 160 },
+  wideningHeroSection: { eyebrow: 40, heading: 40, intro: 280 },
   // scaffold:end
 };
 const COUNT: Record<string, [string, number, number]> = {
@@ -366,6 +393,10 @@ const COUNT: Record<string, [string, number, number]> = {
   careChooserSection: ['answers', 2, 8], // scaffold: porch-pages
   leaderLetterSection: ['people', 0, 16], // scaffold: porch-pages
   bulletinFoldSection: ['order', 0, 16], // scaffold: porch-pages
+  yearsBandSection: ['years', 0, 16], // scaffold: porch-pages
+  stageTabsSection: ['stages', 0, 7], // scaffold: porch-pages
+  stageTab: ['links', 0, 8], // scaffold: porch-pages
+  christmasCardsSection: ['services', 0, 8], // scaffold: porch-pages
 };
 const REQUIRED: Record<string, string[]> = {
   heroSection: ['headline'],

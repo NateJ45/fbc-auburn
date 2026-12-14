@@ -1486,6 +1486,492 @@ export const bulletinFoldSection = defineType({
   },
 });
 
+// ── Group 4 (2026-12-13): About, What we believe, Ministries, Sermons, News and notes, Christmas
+// and the Plan your visit hero. Each opens its page; the lists (sermons, notes, events) come from
+// their own documents, so these blocks hold only their words.
+
+// About: a photo, then the church's years as a band, the lit year's story beside it.
+const yearMark = defineArrayMember({
+  name: 'yearMark',
+  title: 'Year',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'year',
+      title: 'Year',
+      type: 'string',
+      description: 'Like "1959".',
+      validation: (R) => R.required().max(12),
+    }),
+    defineField({
+      name: 'title',
+      title: 'What happened, in a few words',
+      type: 'string',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'text',
+      title: 'The story (optional)',
+      type: 'text',
+      rows: 4,
+      validation: (R) => R.max(1200),
+    }),
+  ],
+  preview: {
+    select: { title: 'title', subtitle: 'year' },
+  },
+});
+
+export const yearsBandSection = defineType({
+  name: 'yearsBandSection',
+  title: 'About: the band of years',
+  type: 'object',
+  icon: ClockIcon,
+  description:
+    'Opens an about page: the title and a photo, then the church’s years in a band. On a computer the band stays put while each year lights in turn; on a phone the years read as a list.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "About us".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    imageWithAlt({ name: 'image', title: 'Photo (optional)' }),
+    defineField({
+      name: 'years',
+      title: 'The years',
+      type: 'array',
+      description: 'Oldest first. The band’s two ends are the first and last year here.',
+      of: [yearMark],
+      validation: (R) => R.max(16),
+    }),
+    defineField({
+      name: 'closing',
+      title: 'A closing paragraph under the years (optional)',
+      type: 'text',
+      rows: 4,
+      validation: (R) => R.max(1200),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', years: 'years' },
+    prepare: ({ title, years }) => ({
+      title: title || 'About us',
+      subtitle: `Band of years, ${Array.isArray(years) ? years.length : 0} years`,
+    }),
+  },
+});
+
+// What we believe: the reading column. The page's section index (rail and chips) is the marker
+// that follows the reader; this block only opens the column.
+export const gospelColumnSection = defineType({
+  name: 'gospelColumnSection',
+  title: 'What we believe: the reading column',
+  type: 'object',
+  icon: BookIcon,
+  description:
+    'Opens a page meant to be read: the title, then a short statement in a narrow column with the line that matters most set large. The page’s own section index follows the reader down.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "What we believe".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    stoneIconField(),
+    defineField({
+      name: 'columnHeading',
+      title: 'Heading over the statement (optional)',
+      type: 'string',
+      description: 'Like "The gospel, first".',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'highlight',
+      title: 'The line that matters most (optional)',
+      type: 'string',
+      description: 'Set large at the top of the column.',
+      validation: (R) => R.max(160),
+    }),
+    defineField({
+      name: 'quote',
+      title: 'The statement',
+      type: 'text',
+      rows: 6,
+      description: 'One line per thought; each new line starts a new line on the page.',
+      validation: (R) => R.max(1200),
+    }),
+    defineField({
+      name: 'attribution',
+      title: 'Who said it (optional)',
+      type: 'string',
+      description: 'Like "Pastor Jacob".',
+      validation: (R) => R.max(60),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', subtitle: 'columnHeading' },
+    prepare: ({ title, subtitle }) => ({
+      title: title || 'What we believe',
+      subtitle: subtitle ? `Reading column: ${subtitle}` : 'Reading column',
+    }),
+  },
+});
+
+// Ministries: pill tabs by age or stage, each opening a short panel of ministries below.
+const stageLink = defineArrayMember({
+  name: 'stageLink',
+  title: 'Ministry',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'label',
+      title: 'Name',
+      type: 'string',
+      validation: (R) => R.required().max(60),
+    }),
+    linkHrefField('href', 'Where it goes', 'Like "/ministries/#fyp-kids" or "/plan-your-visit/".'),
+  ],
+  preview: { select: { title: 'label', subtitle: 'href' } },
+});
+const stageTab = defineArrayMember({
+  name: 'stageTab',
+  title: 'Stage',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'label',
+      title: 'Tab name',
+      type: 'string',
+      description: 'Like "Kids and youth".',
+      validation: (R) => R.required().max(30),
+    }),
+    defineField({
+      name: 'line',
+      title: 'A line about it (optional)',
+      type: 'string',
+      validation: (R) => R.max(160),
+    }),
+    defineField({
+      name: 'links',
+      title: 'Its ministries',
+      type: 'array',
+      of: [stageLink],
+      validation: (R) => R.max(8),
+    }),
+  ],
+  preview: { select: { title: 'label', subtitle: 'line' } },
+});
+
+export const stageTabsSection = defineType({
+  name: 'stageTabsSection',
+  title: 'Ministries: tabs by age or stage',
+  type: 'object',
+  icon: LeadersIcon,
+  description:
+    'Opens a ministries page: the title, then a row of tabs ("New here", "Kids and youth"...) that each show their ministries below. Without tabs every stage shows.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Find your place".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    stoneIconField(),
+    defineField({
+      name: 'stages',
+      title: 'The tabs',
+      type: 'array',
+      of: [stageTab],
+      validation: (R) => R.max(7),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', stages: 'stages' },
+    prepare: ({ title, stages }) => ({
+      title: title || 'Find your place',
+      subtitle: `Tabs by stage, ${Array.isArray(stages) ? stages.length : 0} tabs`,
+    }),
+  },
+});
+
+// Sermons: the newest sermon large, then pills by series over a two-column list. The sermons come
+// from Sermons in the Studio.
+export const sermonShelfSection = defineType({
+  name: 'sermonShelfSection',
+  title: 'Sermons: the newest, then every sermon',
+  type: 'object',
+  icon: PlayIcon,
+  description:
+    'The newest sermon set large, then every other sermon in two columns with a pill for each series. The sermons come from Sermons in the Studio.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Every sermon".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'listHeading',
+      title: 'Heading over the list',
+      type: 'string',
+      initialValue: 'Earlier sermons',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'emptyText',
+      title: 'Before the first sermon is posted',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Every sermon', subtitle: 'Sermon shelf' }),
+  },
+});
+
+// News and notes: the newest note beside its photo, then ruled rows. The notes come from News and
+// notes in the Studio.
+export const notesLedgerSection = defineType({
+  name: 'notesLedgerSection',
+  title: 'News and notes: the newest, then ruled rows',
+  type: 'object',
+  icon: DocumentTextIcon,
+  description:
+    'Opens the News and notes page: the newest note beside its photo, then every other note as a ruled row with its date. The notes come from News and notes in the Studio.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "News and notes".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'olderHeading',
+      title: 'Heading over the rows',
+      type: 'string',
+      initialValue: 'Earlier notes',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'emptyText',
+      title: 'Before the first note is posted',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'showNewsletter',
+      title: 'Show the newsletter sign-up under the notes',
+      type: 'boolean',
+      description: 'Only when the newsletter is switched on in Site settings.',
+      initialValue: true,
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'News and notes', subtitle: 'Notes ledger' }),
+  },
+});
+
+// Christmas: a cream card per service with a handwritten date, photos on alternating sides. The
+// services come from Events where they exist; the typed ones fill the days Events does not cover.
+const christmasService = defineArrayMember({
+  name: 'christmasService',
+  title: 'Service',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Name',
+      type: 'string',
+      description: 'Like "Candlelight service".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'date',
+      title: 'Date',
+      type: 'date',
+      validation: (R) => R.required(),
+    }),
+    timeField('time', 'Time (optional)'),
+    defineField({
+      name: 'note',
+      title: 'A line about it (optional)',
+      type: 'string',
+      validation: (R) => R.max(160),
+    }),
+  ],
+  preview: { select: { title: 'title', subtitle: 'date' } },
+});
+
+export const christmasCardsSection = defineType({
+  name: 'christmasCardsSection',
+  title: 'Christmas: a card for each service',
+  type: 'object',
+  icon: CalendarIcon,
+  description:
+    'Opens a Christmas page: the title and a photo, then a cream card for each service with its date written by hand. Services in Events show on their own; add one here only if it is not in Events.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Christmas at Auburn".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'headingAccent',
+      title: 'A word in the heading to set in script (optional)',
+      type: 'string',
+      description: 'Must match a word in the heading exactly, like "Christmas".',
+      validation: (R) => R.max(30),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    imageWithAlt({ name: 'image', title: 'Photo (optional)' }),
+    defineField({ name: 'primaryCta', title: 'Main button (optional)', type: 'ctaBlock' }),
+    defineField({
+      name: 'servicesHeading',
+      title: 'Heading over the services',
+      type: 'string',
+      description: 'Like "Christmas week at Auburn".',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'servicesIntro',
+      title: 'A sentence under it (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'services',
+      title: 'Services not in Events (optional)',
+      type: 'array',
+      of: [christmasService],
+      validation: (R) => R.max(8),
+    }),
+    defineField({
+      name: 'images',
+      title: 'Photos for the cards (optional)',
+      type: 'array',
+      description: 'They take turns down the cards, left then right.',
+      of: [imageWithAlt({ name: 'photo', title: 'Photo' })],
+      validation: (R) => R.max(6),
+    }),
+    defineField({
+      name: 'emptyText',
+      title: 'When no service is on the calendar yet',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(240),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({ title: title || 'Christmas', subtitle: 'Christmas cards' }),
+  },
+});
+
+// Plan your visit: a large serif word over a warm photo that widens to the page's edges as it
+// scrolls up.
+export const wideningHeroSection = defineType({
+  name: 'wideningHeroSection',
+  title: 'Plan your visit: the widening photo',
+  type: 'object',
+  icon: ExpandIcon,
+  description:
+    'Opens a page with a large title over a warm photo that widens to the edges as the page scrolls. Keeps the two buttons and the Sunday times.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Short, like "Plan your visit". It is set very large.',
+      validation: (R) => R.required().max(40),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 3,
+      validation: (R) => R.max(280),
+    }),
+    imageWithAlt({ name: 'image', title: 'Photo' }),
+    defineField({ name: 'primaryCta', title: 'Main button (optional)', type: 'ctaBlock' }),
+    defineField({ name: 'secondaryCta', title: 'Second button (optional)', type: 'ctaBlock' }),
+    defineField({
+      name: 'showTimes',
+      title: 'Show the Sunday times under it',
+      type: 'boolean',
+      initialValue: true,
+    }),
+  ],
+  preview: {
+    select: { title: 'heading', media: 'image' },
+    prepare: ({ title, media }) => ({
+      title: title || 'Plan your visit',
+      subtitle: 'Widening photo',
+      media,
+    }),
+  },
+});
+
 // scaffold:end
 
 export const builderSectionSchemas = [
@@ -1507,6 +1993,13 @@ export const builderSectionSchemas = [
   careChooserSection,
   noticeboardSection,
   bulletinFoldSection,
+  yearsBandSection,
+  gospelColumnSection,
+  stageTabsSection,
+  sermonShelfSection,
+  notesLedgerSection,
+  christmasCardsSection,
+  wideningHeroSection,
   // scaffold:end
 ];
 
@@ -1533,6 +2026,13 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
       'careChooserSection',
       'noticeboardSection',
       'bulletinFoldSection',
+      'yearsBandSection',
+      'gospelColumnSection',
+      'stageTabsSection',
+      'sermonShelfSection',
+      'notesLedgerSection',
+      'christmasCardsSection',
+      'wideningHeroSection',
     ],
   },
   // scaffold:end

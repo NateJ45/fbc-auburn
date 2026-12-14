@@ -459,3 +459,163 @@ export function litLine(minutes: (number | null)[], weekMinutes: number): number
     if (t.m <= weekMinutes && (lit < 0 || t.m >= (minutes[lit] ?? 0))) lit = t.i;
   return lit;
 }
+
+// ── Group 4: About, What we believe, Ministries, Sermons, News and notes, Christmas, Plan your visit
+
+// About: the band of years. Entries without a year or a title are left out; the band's two ends
+// ("1957 to 1987") come from the first and last kept year, never typed.
+export interface YearMarkIn {
+  _key?: string;
+  year?: string | null;
+  title?: string | null;
+  text?: string | null;
+}
+export interface YearMark {
+  key: string;
+  year: string;
+  title: string;
+  text: string;
+}
+export function yearMarks(entries: YearMarkIn[] | null | undefined): YearMark[] {
+  return (entries ?? [])
+    .map((e, i) => ({
+      key: e._key || `y${i}`,
+      year: plain(e.year),
+      title: plain(e.title),
+      text: plain(e.text),
+    }))
+    .filter((e) => e.year && e.title);
+}
+/** "1957 to 1987" from the kept years; one year alone, or nothing. */
+export function yearSpan(marks: Pick<YearMark, 'year'>[]): string {
+  if (marks.length === 0) return '';
+  const first = marks[0].year;
+  const last = marks[marks.length - 1].year;
+  return first === last ? first : `${first} to ${last}`;
+}
+
+/**
+ * Which of a run of markers is lit: the last one whose top has passed `line` (all in viewport
+ * pixels), else the first. Used by the band of years and nothing else.
+ */
+export function litIndex(tops: number[], line: number): number {
+  let lit = 0;
+  tops.forEach((t, i) => {
+    if (t <= line) lit = i;
+  });
+  return tops.length ? lit : -1;
+}
+
+// Ministries: the pill tabs. Arrow keys move along the row and wrap; Home and End jump.
+export function nextTab(current: number, key: string, count: number): number {
+  if (count <= 0) return -1;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return (current + 1) % count;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return (current - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return current;
+}
+
+// Sermons: the series pills over the list, worked out from the sermons themselves (newest first),
+// one per series in use with how many sermons it has.
+export interface SeriesPill {
+  slug: string;
+  title: string;
+  count: number;
+}
+export function seriesPills(
+  sermons: { series?: { slug?: string | null; title?: string | null } | null }[],
+): SeriesPill[] {
+  const out = new Map<string, SeriesPill>();
+  for (const s of sermons) {
+    const slug = plain(s.series?.slug);
+    const title = plain(s.series?.title);
+    if (!slug || !title) continue;
+    const pill = out.get(slug) ?? { slug, title, count: 0 };
+    pill.count += 1;
+    out.set(slug, pill);
+  }
+  return [...out.values()];
+}
+
+// Christmas: one cream card per service. A service comes from Events when there is one (a
+// Christmas-looking title or summary in December); the typed services fill only the days Events
+// does not cover, and anything already past drops off.
+const CHRISTMAS_WORDS = /christmas|advent|candlelight|carol|nativity/i;
+export interface ChristmasOccurrence {
+  title: string;
+  description?: string;
+  date: IsoDay;
+  startMinutes: number | null;
+  href?: string;
+}
+export interface ChristmasTyped {
+  _key?: string;
+  title?: string | null;
+  date?: string | null;
+  time?: string | null;
+  note?: string | null;
+}
+export interface ChristmasService {
+  key: string;
+  title: string;
+  date: IsoDay;
+  minutes: number | null;
+  note: string;
+  href?: string;
+}
+/** The window the cards look in: from today to the end of this December. */
+export function christmasWindow(today: IsoDay): { from: IsoDay; to: IsoDay } {
+  return { from: today, to: `${today.slice(0, 4)}-12-31` };
+}
+export function christmasServices(
+  events: ChristmasOccurrence[],
+  typed: ChristmasTyped[] | null | undefined,
+  today: IsoDay,
+): ChristmasService[] {
+  const { to } = christmasWindow(today);
+  const inSeason = (d: IsoDay) => d >= today && d <= to && d.slice(5, 7) === '12';
+  const fromEvents: ChristmasService[] = events
+    .filter((e) => inSeason(e.date))
+    .filter((e) => CHRISTMAS_WORDS.test(`${e.title} ${e.description ?? ''}`))
+    .map((e, i) => ({
+      key: `e${i}-${e.date}`,
+      title: plain(e.title),
+      date: e.date,
+      minutes: e.startMinutes,
+      note: plain(e.description),
+      href: e.href,
+    }));
+  const covered = new Set(fromEvents.map((e) => e.date));
+  const fromTyped: ChristmasService[] = (typed ?? [])
+    .map((t, i) => ({
+      key: t._key || `t${i}`,
+      title: plain(t.title),
+      date: plain(t.date),
+      minutes: clockMinutes(t.time),
+      note: plain(t.note),
+    }))
+    .filter((t) => t.title && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && t.date >= today)
+    .filter((t) => !covered.has(t.date));
+  return [...fromEvents, ...fromTyped].sort(
+    (a, b) => a.date.localeCompare(b.date) || (a.minutes ?? -1) - (b.minutes ?? -1),
+  );
+}
+/** "December 24", the handwritten date on a card. */
+export function longDate(iso: IsoDay): string {
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return `${months[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+}

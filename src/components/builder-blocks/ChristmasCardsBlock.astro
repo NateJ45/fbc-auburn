@@ -1,0 +1,154 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Letters from the porch", group 4 (2026-12-13): Christmas, a card for each service. The page's
+// title (one word in script when asked) and a photo, then a cream card per service: the date
+// written by hand ("December 24"), the day and time, the service's name and a line about it, with
+// the card photos taking turns left and right. On a computer the cards stack as the page scrolls,
+// each settling a little lower than the last. A service comes from Events when there is one (a
+// Christmas-looking title or summary in December, porch.ts christmasServices); the services typed
+// here fill only the days Events does not cover, and anything already past drops off. No time is
+// ever made up: a service with no time shows its date alone.
+//
+// Borrowed, not copied:
+//   - Details, Gravelle du Parc: cream cards per service, a handwritten date, photos alternating.
+//   - Mobbin, VEED (events): the date set as a small tag on the card beside a half-width photo.
+//   - Mobbin, Eventbrite (event schedule): the day and time on their own short line.
+// Light only (rule 3). Reduced motion: the cards simply sit in a column.
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import CtaLink from '@/components/CtaLink.astro';
+import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
+import { churchClock, dayName, occurrences, timeLabel } from '@/lib/church-calendar';
+import { splitHeadingAccent } from '@/lib/heading-accent';
+import { christmasServices, christmasWindow, longDate } from '@/lib/porch';
+import type { ProjectedChristmasCardsSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedChristmasCardsSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+  /** The one-red-button rule: navy when an earlier block has the red. */
+  primaryVariant?: 'primary' | 'navy';
+}
+const { block, headingId, opens = false, primaryVariant = 'primary' } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const Sub = opens ? 'h2' : 'h3';
+const Item = opens ? 'h3' : 'h4';
+const today = churchClock(churchDataNow()).date;
+const { to } = christmasWindow(today);
+
+const events = await loadChurchEvents();
+const occ = events && to >= today ? occurrences(events, today, to) : [];
+const services = christmasServices(occ, block.services, today);
+const photos = (block.images ?? []).filter((p) => p?.asset);
+const split = splitHeadingAccent(block.heading, block.headingAccent);
+const hero = block.image?.asset ? block.image : null;
+const whenOf = (date: string, minutes: number | null) =>
+  minutes === null ? dayName(date) : `${dayName(date)}, ${timeLabel(minutes)}`;
+---
+
+<section class="porch-xmas" data-builder-block="christmasCardsSection" aria-labelledby={headingId}>
+  <div class="xc-in">
+    <div class:list={['xc-head', hero && 'xc-head--photo']}>
+      <div class="xc-head__words">
+        {block.eyebrow && (
+          <p class="porch-eyebrow">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        )}
+        <Heading id={headingId} class="xc-title">
+          {split.found ? (
+            <>
+              {split.before}
+              <span class="xc-script">{split.word}</span>
+              {split.after}
+            </>
+          ) : (
+            block.heading
+          )}
+        </Heading>
+        {block.intro && <p class="xc-lede">{block.intro}</p>}
+        {block.primaryCta && (
+          <div class="xc-actions">
+            <CtaLink cta={block.primaryCta} variant={primaryVariant} />
+          </div>
+        )}
+      </div>
+      {hero && (
+        <div class="xc-hero">
+          <SanityImage
+            source={hero}
+            width={1000}
+            height={760}
+            sizes="(min-width: 64rem) 34rem, 92vw"
+            alt={hero.alt ?? ''}
+            loading={opens ? 'eager' : 'lazy'}
+            fetchpriority={opens ? 'high' : undefined}
+            class="xc-hero__img"
+          />
+        </div>
+      )}
+    </div>
+
+    {(block.servicesHeading || services.length > 0 || block.emptyText) && (
+      <div class="xc-services">
+        {block.servicesHeading && (
+          <Sub id={`${headingId}-services`} class="xc-services__title">
+            {block.servicesHeading}
+          </Sub>
+        )}
+        {block.servicesIntro && <p class="xc-services__lede">{block.servicesIntro}</p>}
+        {services.length > 0 ? (
+          <ol
+            class="xc-cards"
+            aria-labelledby={block.servicesHeading ? `${headingId}-services` : undefined}
+            aria-label={block.servicesHeading ? undefined : 'Christmas services'}
+          >
+            {services.map((s, i) => {
+              const photo = photos.length ? photos[i % photos.length] : null;
+              return (
+                <li
+                  class:list={[
+                    'xc-card',
+                    photo && 'xc-card--photo',
+                    i % 2 === 1 && 'xc-card--flip',
+                  ]}
+                  style={`--xc-i: ${i}`}
+                >
+                  {photo && (
+                    <div class="xc-card__pic">
+                      <SanityImage
+                        source={photo}
+                        width={720}
+                        height={540}
+                        sizes="(min-width: 48rem) 22rem, 92vw"
+                        alt={photo.alt ?? ''}
+                        loading="lazy"
+                        class="xc-card__img"
+                      />
+                    </div>
+                  )}
+                  <div class="xc-card__words">
+                    <p class="xc-date">
+                      <time datetime={s.date}>{longDate(s.date)}</time>
+                    </p>
+                    <p class="xc-when">{whenOf(s.date, s.minutes)}</p>
+                    <Item class="xc-card__title">
+                      {s.href ? <a href={s.href}>{s.title}</a> : s.title}
+                    </Item>
+                    {s.note && <p class="xc-card__note">{s.note}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          block.emptyText && <p class="xc-empty">{block.emptyText}</p>
+        )}
+      </div>
+    )}
+  </div>
+</section>

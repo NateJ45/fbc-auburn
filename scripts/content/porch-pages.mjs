@@ -38,6 +38,22 @@
 //   - Bulletin: the opening banner and the bulletin section become the folded bulletin
 //     (bulletinFoldSection). No order of service lines yet: none have been given to us.
 //
+// Group 4 (2026-12-13) adds seven more, each in the page's own words:
+//   - About: the opening banner and "Our history" become the band of years (yearsBandSection): the
+//     banner's photo, the same seven years, and the history's closing paragraphs under them.
+//   - What we believe: the opening banner and "The gospel, first" become the reading column
+//     (gospelColumnSection), keyed wwb-open so #the-gospel still lands on it.
+//   - Ministries: the opening banner becomes tabs by stage (stageTabsSection), one tab per Find
+//     your place group, each ministry linking down to its card. Find your place stays.
+//   - Sermons: the opening banner and the watch band become the cinema panel (watchCinemaSection,
+//     Watch is archived), and "Every sermon" becomes the sermon shelf (sermonShelfSection).
+//   - News and notes: the opening banner and the posts become the notes ledger
+//     (notesLedgerSection), the newsletter switch kept.
+//   - Christmas: the opening banner and "Christmas week" become the Christmas cards
+//     (christmasCardsSection): the schedule's two services typed, the share cards' three photos on
+//     the cards. The candlelight time waits on Jacob, so it is left off.
+//   - Plan your visit: the opening banner becomes the widening photo (wideningHeroSection).
+//
 // Each page document is first written whole to <backup-folder>. Dry by default.
 //   node scripts/content/porch-pages.mjs <backup-folder>
 //   NCS_PRODUCTION_WRITE=yes node scripts/content/porch-pages.mjs <backup-folder> --apply
@@ -317,6 +333,203 @@ function swap(blocks, drop, next) {
   return rest;
 }
 
+// ── Group 4 ──────────────────────────────────────────────────────────────────────────────────
+
+/** The ids Find your place gives its cards (src/lib/gatherings.ts fypIds), first of a name wins. */
+const fypSlug = (t) =>
+  String(t ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'group';
+function stagesFrom(fyp) {
+  const seen = new Map();
+  const take = (base) => {
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}-${n}`;
+  };
+  const kept = (fyp?.groups ?? []).filter((g) => g.title && g.cards?.length);
+  return kept.map((g) => {
+    take(fypSlug(g.title));
+    return {
+      _key: `st-${g._key}`,
+      _type: 'stageTab',
+      label: g.title,
+      ...(g.line ? { line: g.line } : {}),
+      links: g.cards.map((c) => ({
+        _key: `sl-${c._key}`,
+        _type: 'stageLink',
+        label: c.title,
+        href: `/ministries/#${take(`fyp-${fypSlug(c.title)}`)}`,
+      })),
+    };
+  });
+}
+
+/** A typed Christmas service from a schedule item; a `[Jacob: ...]` ask never comes along. */
+const askFree = (s) =>
+  String(s ?? '')
+    .replace(/\[Jacob:[^\]]*\]\s*/g, '')
+    .trim();
+
+/** The group 4 page openers, by page id; each returns the new pageBuilder or null. */
+const GROUP4 = {
+  aboutPage(blocks) {
+    if (blocks.some((b) => b._type === 'yearsBandSection')) return null;
+    const hero = blocks.find((b) => b._key === 'about-hero' && b._type === 'heroSection');
+    const history = blocks.find((b) => b._key === 'about-history' && b._type === 'timelineSection');
+    if (!hero || !history) return null;
+    return swap(blocks, new Set(['about-hero', 'about-history']), {
+      _key: 'about-years',
+      _type: 'yearsBandSection',
+      eyebrow: hero.eyebrow,
+      heading: hero.headline,
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      ...(hero.backgroundImage ? { image: hero.backgroundImage } : {}),
+      years: (history.entries ?? []).map((e) => ({
+        _key: e._key,
+        _type: 'yearMark',
+        year: e.year,
+        title: e.title,
+        ...(e.text ? { text: e.text } : {}),
+      })),
+      ...(history.after ? { closing: history.after } : {}),
+    });
+  },
+  'page-what-we-believe'(blocks) {
+    if (blocks.some((b) => b._type === 'gospelColumnSection')) return null;
+    const hero = blocks.find((b) => b._key === 'wwb-hero' && b._type === 'heroSection');
+    const short = blocks.find((b) => b._key === 'wwb-short' && b._type === 'quoteSection');
+    if (!hero || !short) return null;
+    // Keyed wwb-open so its heading keeps the /what-we-believe/#the-gospel anchor (church-anchors).
+    return swap(blocks, new Set(['wwb-hero', 'wwb-short']), {
+      _key: 'wwb-open',
+      _type: 'gospelColumnSection',
+      eyebrow: hero.eyebrow,
+      heading: hero.headline,
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      ...(hero.icon ? { icon: hero.icon } : {}),
+      ...(short.heading ? { columnHeading: short.heading } : {}),
+      ...(short.highlight ? { highlight: short.highlight } : {}),
+      ...(short.quote ? { quote: short.quote } : {}),
+      ...(short.attribution ? { attribution: short.attribution } : {}),
+    });
+  },
+  'page-ministries'(blocks) {
+    if (blocks.some((b) => b._type === 'stageTabsSection')) return null;
+    const hero = blocks.find((b) => b._key === 'min-hero' && b._type === 'heroSection');
+    const fyp = blocks.find((b) => b._type === 'findYourPlaceSection');
+    if (!hero || !fyp) return null;
+    // Find your place stays below: each tab's ministries link down to their cards in it.
+    return swap(blocks, new Set(['min-hero']), {
+      _key: 'min-stages',
+      _type: 'stageTabsSection',
+      eyebrow: hero.eyebrow,
+      heading: hero.headline,
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      ...(hero.icon ? { icon: hero.icon } : {}),
+      stages: stagesFrom(fyp),
+    });
+  },
+  sermonsPage(blocks) {
+    if (blocks.some((b) => b._type === 'sermonShelfSection')) return null;
+    const hero = blocks.find((b) => b._key === 'sm-hero' && b._type === 'heroSection');
+    const watch = blocks.find((b) => b._key === 'sermons-watch' && b._type === 'watchSection');
+    const archive = blocks.find((b) => b._key === 'sm-archive');
+    if (!hero || !archive) return null;
+    // Watch is archived (/watch 301s here), so the page opens on the cinema panel in the hero's
+    // words, then the shelf takes the old archive's place.
+    const opened = swap(blocks, new Set(['sm-hero', 'sermons-watch']), {
+      _key: 'sm-cinema',
+      _type: 'watchCinemaSection',
+      eyebrow: hero.eyebrow,
+      heading: hero.headline,
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      ...(watch?.fallback ? { fallback: watch.fallback } : {}),
+    });
+    return swap(opened, new Set(['sm-archive']), {
+      _key: 'sm-shelf',
+      _type: 'sermonShelfSection',
+      heading: archive.heading ?? 'Every sermon',
+      listHeading: 'Earlier sermons',
+      emptyText: 'Sermons will be posted here after each Sunday.',
+    });
+  },
+  journalPage(blocks) {
+    if (blocks.some((b) => b._type === 'notesLedgerSection')) return null;
+    const hero = blocks.find((b) => b._key === 'jn-hero' && b._type === 'heroSection');
+    const posts = blocks.find((b) => b._key === 'jn-posts' && b._type === 'journalPostsSection');
+    if (!hero || !posts) return null;
+    return swap(blocks, new Set(['jn-hero', 'jn-posts']), {
+      _key: 'jn-ledger',
+      _type: 'notesLedgerSection',
+      eyebrow: hero.eyebrow,
+      heading: hero.headline,
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      olderHeading: 'Earlier notes',
+      emptyText: 'The first journal entries are on their way.',
+      showNewsletter: posts.showNewsletter !== false,
+    });
+  },
+  'e598cb8a-3b05-47a1-8f63-e453a25ea0ca'(blocks) {
+    if (blocks.some((b) => b._type === 'christmasCardsSection')) return null;
+    const hero = blocks.find((b) => b._key === 'khp1r6fp3h' && b._type === 'heroSection');
+    const week = blocks.find((b) => b._key === '4238c32d2621' && b._type === 'scheduleSection');
+    if (!hero || !week) return null;
+    const photos = blocks.find((b) => b._key === '9a659f80248e' && b._type === 'photoCardsSection');
+    // The schedule's two days, dated 2026. The candlelight time is still waiting on Jacob, so it
+    // comes without one (Events' own Christmas Eve service, when published, brings its time).
+    const DATES = { '47f328f55e4d': '2026-12-20', '17ba567ce7e3': '2026-12-24' };
+    const UNCONFIRMED = /\[Jacob:[^\]]*time/i;
+    const services = (week.days ?? []).flatMap((d) =>
+      DATES[d._key]
+        ? (d.items ?? []).map((it) => ({
+            _key: `xs-${it._key}`,
+            _type: 'christmasService',
+            title: it.title,
+            date: DATES[d._key],
+            ...(it.startTime && !UNCONFIRMED.test(it.note ?? '') ? { time: it.startTime } : {}),
+            ...(askFree(it.note) ? { note: askFree(it.note) } : {}),
+          }))
+        : [],
+    );
+    return swap(blocks, new Set(['khp1r6fp3h', '4238c32d2621']), {
+      _key: 'xmas-cards',
+      _type: 'christmasCardsSection',
+      eyebrow: hero.eyebrow,
+      heading: hero.headline,
+      ...(hero.headingAccent ? { headingAccent: hero.headingAccent } : {}),
+      ...(hero.subhead ? { intro: hero.subhead } : {}),
+      ...(hero.backgroundImage ? { image: hero.backgroundImage } : {}),
+      ...(hero.primaryCta ? { primaryCta: hero.primaryCta } : {}),
+      ...(week.heading ? { servicesHeading: week.heading } : {}),
+      ...(week.intro ? { servicesIntro: week.intro } : {}),
+      services,
+      images: (photos?.cards ?? [])
+        .filter((c) => c.image?.asset)
+        .map((c, i) => ({ ...c.image, _key: `xi-${i}` })),
+    });
+  },
+};
+
+/** Plan your visit's hero becomes the widening photo (group 4), in the hero's own words. */
+function wideningFrom(hero) {
+  return {
+    _key: 'pyv-widen',
+    _type: 'wideningHeroSection',
+    eyebrow: hero.eyebrow,
+    heading: hero.headline,
+    ...(hero.subhead ? { intro: hero.subhead } : {}),
+    ...(hero.backgroundImage ? { image: hero.backgroundImage } : {}),
+    ...(hero.primaryCta ? { primaryCta: hero.primaryCta } : {}),
+    ...(hero.secondaryCta ? { secondaryCta: hero.secondaryCta } : {}),
+    showTimes: hero.showTimes !== false,
+  };
+}
+
 /**
  * The new pageBuilder for one page document, or null when there is nothing to change. Pure: used
  * by the script below and by a local build against the CI snapshot.
@@ -348,10 +561,17 @@ export function porchPages(doc) {
     return blocks.map((b, i) => (i === at ? CONTACT_PORCH : b));
   }
   if (doc._id === 'page-plan-your-visit') {
-    if (blocks.some((b) => b._type === 'sundaySpineSection')) return null;
-    const at = blocks.findIndex((b) => b._key === 'pyv-walk' && b._type === 'walkSection');
-    if (at < 0) return null;
-    return blocks.map((b, i) => (i === at ? spineFrom(b) : b));
+    // Group 1 put the spine in; group 4 swaps the opening banner for the widening photo.
+    let next = blocks;
+    if (!next.some((b) => b._type === 'sundaySpineSection')) {
+      const at = next.findIndex((b) => b._key === 'pyv-walk' && b._type === 'walkSection');
+      if (at >= 0) next = next.map((b, i) => (i === at ? spineFrom(b) : b));
+    }
+    if (!next.some((b) => b._type === 'wideningHeroSection')) {
+      const hero = next.find((b) => b._key === 'pyv-hero' && b._type === 'heroSection');
+      if (hero) next = swap(next, new Set(['pyv-hero']), wideningFrom(hero));
+    }
+    return next === blocks ? null : next;
   }
   if (doc._id === 'page-give') {
     if (blocks.some((b) => b._type === 'givingLedgerSection')) return null;
@@ -421,6 +641,7 @@ export function porchPages(doc) {
       earlierHeading: old?.earlierHeading ?? 'Earlier bulletins',
     });
   }
+  if (GROUP4[doc._id]) return GROUP4[doc._id](blocks);
   return null;
 }
 
@@ -435,6 +656,12 @@ export const PORCH_IDS = [
   'page-pastoral-care',
   'page-events',
   'page-bulletin',
+  'aboutPage',
+  'page-what-we-believe',
+  'page-ministries',
+  'sermonsPage',
+  'journalPage',
+  'e598cb8a-3b05-47a1-8f63-e453a25ea0ca',
 ];
 
 async function main() {

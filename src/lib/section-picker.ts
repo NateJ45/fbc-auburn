@@ -167,6 +167,42 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'This week’s bulletin as a folded paper, with the order of service and its line lit.',
     words: ['bulletin', 'order of service', 'sunday', 'program', 'news', 'download'],
   },
+  yearsBandSection: {
+    name: 'About: the band of years',
+    useFor: 'A photo, then the church’s years in a band that lights one year at a time.',
+    words: ['about', 'history', 'story', 'years', 'timeline', 'founded'],
+  },
+  gospelColumnSection: {
+    name: 'What we believe: the reading column',
+    useFor: 'Opens a page meant to be read, with the line that matters most set large.',
+    words: ['beliefs', 'believe', 'faith', 'gospel', 'statement', 'doctrine'],
+  },
+  stageTabsSection: {
+    name: 'Ministries: tabs by age or stage',
+    useFor: 'A row of tabs, New here, Kids and youth and the rest, each showing its ministries.',
+    words: ['ministries', 'groups', 'kids', 'youth', 'adults', 'serve', 'tabs'],
+  },
+  sermonShelfSection: {
+    name: 'Sermons: the newest, then every sermon',
+    useFor: 'The newest sermon large, then the rest in two columns with a pill for each series.',
+    words: ['sermons', 'messages', 'series', 'preaching', 'archive', 'listen'],
+  },
+  notesLedgerSection: {
+    name: 'News and notes: the newest, then ruled rows',
+    useFor: 'The newest note beside its photo, then every other note as a dated row.',
+    words: ['news', 'notes', 'journal', 'blog', 'stories', 'posts'],
+  },
+  christmasCardsSection: {
+    name: 'Christmas: a card for each service',
+    useFor:
+      'A cream card for each Christmas service, its date written by hand, photos alternating.',
+    words: ['christmas', 'advent', 'candlelight', 'services', 'carols', 'december'],
+  },
+  wideningHeroSection: {
+    name: 'Plan your visit: the widening photo',
+    useFor: 'A large title over a warm photo that widens to the edges as the page scrolls.',
+    words: ['visit', 'first time', 'welcome', 'opening', 'photo', 'banner'],
+  },
   // scaffold:end
   plannerSection: {
     name: 'Plan your Sunday',
@@ -596,6 +632,13 @@ const ONCE = new Set([
   'careChooserSection',
   'noticeboardSection',
   'bulletinFoldSection',
+  'yearsBandSection',
+  'gospelColumnSection',
+  'stageTabsSection',
+  'sermonShelfSection',
+  'notesLedgerSection',
+  'christmasCardsSection',
+  'wideningHeroSection',
   // scaffold:end
   'sermonArchiveSection',
   'journalPostsSection',
@@ -656,6 +699,7 @@ export const PAGE_RULES: PageRule[] = [
     why: 'For an event page',
     types: [
       'noticeboardSection', // scaffold: porch-pages
+      'christmasCardsSection', // scaffold: porch-pages
       'eventDetailsSection',
       'scheduleSection',
       'countdownSection',
@@ -669,6 +713,8 @@ export const PAGE_RULES: PageRule[] = [
     why: 'For an about page',
     types: [
       'leaderLetterSection', // scaffold: porch-pages
+      'yearsBandSection', // scaffold: porch-pages
+      'gospelColumnSection', // scaffold: porch-pages
       'beliefsSection',
       'timelineSection',
       'peopleSection',
@@ -681,6 +727,7 @@ export const PAGE_RULES: PageRule[] = [
     why: 'For a sermons page',
     types: [
       'watchCinemaSection', // scaffold: porch-pages
+      'sermonShelfSection', // scaffold: porch-pages
       'latestSermonSection',
       'sermonSeriesSection',
       'livestreamSection',
@@ -703,6 +750,7 @@ export const PAGE_RULES: PageRule[] = [
     match: /kid|child|youth|student|teen|nursery|ministr|group|class|women|men|senior/,
     why: 'For a ministry page',
     types: [
+      'stageTabsSection', // scaffold: porch-pages
       'photoCardsSection',
       'scheduleSection',
       'tabsSection',
@@ -740,7 +788,12 @@ export const PAGE_RULES: PageRule[] = [
   {
     match: /news|journal|notes|blog/,
     why: 'For a news page',
-    types: ['journalPostsSection', 'newsletterSection', 'dynamicListSection'],
+    types: [
+      'notesLedgerSection', // scaffold: porch-pages
+      'journalPostsSection',
+      'newsletterSection',
+      'dynamicListSection',
+    ],
   },
 ];
 

@@ -26,6 +26,13 @@ import LeaderLetterBlock from './LeaderLetterBlock.astro';
 import CareChooserBlock from './CareChooserBlock.astro';
 import NoticeboardBlock from './NoticeboardBlock.astro';
 import BulletinFoldBlock from './BulletinFoldBlock.astro';
+import YearsBandBlock from './YearsBandBlock.astro';
+import GospelColumnBlock from './GospelColumnBlock.astro';
+import StageTabsBlock from './StageTabsBlock.astro';
+import SermonShelfBlock from './SermonShelfBlock.astro';
+import NotesLedgerBlock from './NotesLedgerBlock.astro';
+import ChristmasCardsBlock from './ChristmasCardsBlock.astro';
+import WideningHeroBlock from './WideningHeroBlock.astro';
 // scaffold:end
 
 interface Props {
@@ -105,4 +112,35 @@ b._type === 'noticeboardSection' ? (
 ) : // scaffold-branch: porch-pages
 b._type === 'bulletinFoldSection' ? (
   <BulletinFoldBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'yearsBandSection' ? (
+  <YearsBandBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'gospelColumnSection' ? (
+  <GospelColumnBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'stageTabsSection' ? (
+  <StageTabsBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'sermonShelfSection' ? (
+  <SermonShelfBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'notesLedgerSection' ? (
+  <NotesLedgerBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'christmasCardsSection' ? (
+  <ChristmasCardsBlock
+    block={b}
+    headingId={headingId}
+    opens={opens}
+    primaryVariant={primaryVariant}
+  />
+) : // scaffold-branch: porch-pages
+b._type === 'wideningHeroSection' ? (
+  <WideningHeroBlock
+    block={b}
+    headingId={headingId}
+    opens={opens}
+    primaryVariant={primaryVariant}
+  />
 ) : null}

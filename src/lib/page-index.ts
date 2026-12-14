@@ -118,6 +118,13 @@ export const PAGE_OPENERS = new Set([
   'careChooserSection',
   'noticeboardSection',
   'bulletinFoldSection',
+  'yearsBandSection',
+  'gospelColumnSection',
+  'stageTabsSection',
+  'sermonShelfSection',
+  'notesLedgerSection',
+  'christmasCardsSection',
+  'wideningHeroSection',
 ]);
 
 /** True when this row is the page's head: the banner, or a porch block that comes first. */

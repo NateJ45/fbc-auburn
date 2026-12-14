@@ -1,0 +1,210 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Letters from the porch", group 4 (2026-12-13): Sermons, the newest then every sermon. The newest
+// sermon set large (its picture, the series and date on one small line, the title, the passage and
+// who preached), then the rest in two columns with a pill for each series in use above them
+// (porch.ts, seriesPills) and the count beside the list's heading. A pill hides the rows of other
+// series, keeps the choice in the address (?series=gospel-of-mark) so it can be shared, and a
+// polite live region says how many show. Without JavaScript the pills stay hidden and every sermon
+// shows. The sermons come from Sermons in the Studio; this block holds only its words. A sermon
+// whose title is only a `[Jacob: ...]` ask is the pre-launch example and does not count, so before
+// the first real sermon the block shows its waiting line instead.
+//
+// Borrowed, not copied:
+//   - Details, Zypsy: the latest featured large, then pill filters over a two-column list.
+//   - Mobbin, Windsurf (blog): the tag and date on one small line above the title.
+//   - Mobbin, Trawelt: the count set small and raised beside the list's heading.
+// Light only (rule 3).
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { getAllSermons } from '@/lib/collection-queries';
+import {
+  lengthLabel,
+  longDate,
+  preacherName,
+  sermonHref,
+  shortDate,
+  sortSermons,
+  type SermonDoc,
+} from '@/lib/sermons';
+import { seriesPills } from '@/lib/porch';
+import type { ProjectedSermonShelfSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedSermonShelfSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const Sub = opens ? 'h2' : 'h3';
+const Item = opens ? 'h3' : 'h4';
+
+const isExample = (s: SermonDoc) => /^\s*\[Jacob:/i.test(String(s.title));
+let list = sortSermons((await getAllSermons()).filter((s) => s.title && s.slug && !isExample(s)));
+// The styleguide wall borrows the local example sermons (tests/fixtures/collections.json) when the
+// dataset has too few to show the list. Never on a page.
+if (list.length < 2 && Astro.url.pathname.startsWith('/styleguide/')) {
+  const fx = (await import('../../../tests/fixtures/collections.json')).default as unknown as {
+    sermons: SermonDoc[];
+  };
+  list = sortSermons(fx.sermons.filter((s) => s.title && s.slug));
+}
+const [newest, ...rest] = list;
+const pills = seriesPills(rest);
+const pictureOf = (s: SermonDoc) =>
+  (s.image?.asset ? s.image : (s.series?.art as { asset?: unknown } | null)) ?? null;
+const newestPicture = newest ? pictureOf(newest) : null;
+const metaOf = (s: SermonDoc) =>
+  [s.passage, preacherName(s), lengthLabel(s.minutes)].filter(Boolean).join(' · ');
+---
+
+<section
+  class="porch-shelf"
+  data-builder-block="sermonShelfSection"
+  data-shelf
+  aria-labelledby={headingId}
+>
+  <div class="ss-in">
+    <header class="ss-head">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="ss-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="ss-lede">{block.intro}</p>}
+    </header>
+
+    {newest ? (
+      <>
+        <article class="ss-feature">
+          <a class="ss-feature__link" href={sermonHref(newest.slug)}>
+            <div class:list={['ss-feature__pic', !newestPicture && 'is-blank']}>
+              {newestPicture ? (
+                <SanityImage
+                  source={newestPicture as never}
+                  width={960}
+                  height={600}
+                  sizes="(min-width: 64rem) 34rem, 92vw"
+                  alt=""
+                  loading={opens ? 'eager' : 'lazy'}
+                  class="ss-feature__img"
+                />
+              ) : (
+                <span class="ss-feature__play" aria-hidden="true" />
+              )}
+            </div>
+            <div class="ss-feature__words">
+              <p class="ss-tagline">
+                <span class="ss-tag">Newest</span>
+                {newest.series?.title && <span>{newest.series.title}</span>}
+                {newest.date && <time datetime={newest.date}>{longDate(newest.date)}</time>}
+              </p>
+              <Sub class="ss-feature__title">{newest.title}</Sub>
+              {metaOf(newest) && <p class="ss-meta">{metaOf(newest)}</p>}
+              {newest.summary && <p class="ss-feature__summary">{newest.summary}</p>}
+              <span class="ss-feature__go">Watch or listen</span>
+            </div>
+          </a>
+        </article>
+
+        {rest.length > 0 && (
+          <div class="ss-list">
+            <div class="ss-list__head">
+              <Sub id={`${headingId}-list`} class="ss-list__title">
+                {block.listHeading || 'Earlier sermons'}
+                <sup class="ss-count" data-shelf-count>
+                  {rest.length}
+                </sup>
+              </Sub>
+              {pills.length > 1 && (
+                <div
+                  class="ss-pills"
+                  role="group"
+                  aria-label="Show a series"
+                  data-shelf-pills
+                  hidden
+                >
+                  <button type="button" class="ss-pill" aria-pressed="true" data-shelf-pill="">
+                    All
+                  </button>
+                  {pills.map((p) => (
+                    <button
+                      type="button"
+                      class="ss-pill"
+                      aria-pressed="false"
+                      data-shelf-pill={p.slug}
+                    >
+                      {p.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <p class="sr-only" aria-live="polite" data-shelf-status />
+            <ul class="ss-rows" aria-labelledby={`${headingId}-list`}>
+              {rest.map((s) => (
+                <li class="ss-row" data-shelf-row data-series={s.series?.slug ?? ''}>
+                  <a class="ss-row__link" href={sermonHref(s.slug)}>
+                    <span class="ss-row__date">{shortDate(s.date)}</span>
+                    <Item class="ss-row__title">{s.title}</Item>
+                    {metaOf(s) && <span class="ss-row__meta">{metaOf(s)}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </>
+    ) : (
+      block.emptyText && <p class="ss-empty">{block.emptyText}</p>
+    )}
+  </div>
+</section>
+
+<script>
+  // The series pills. The rows are all in the HTML; this only hides the ones of other series.
+  function runShelves() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-shelf]')) {
+      const group = root.querySelector<HTMLElement>('[data-shelf-pills]');
+      if (!group || root.dataset.shelfReady) continue;
+      root.dataset.shelfReady = '1';
+      const pills = [...group.querySelectorAll<HTMLButtonElement>('[data-shelf-pill]')];
+      const rows = [...root.querySelectorAll<HTMLElement>('[data-shelf-row]')];
+      const count = root.querySelector<HTMLElement>('[data-shelf-count]');
+      const status = root.querySelector<HTMLElement>('[data-shelf-status]');
+      group.hidden = false;
+
+      const show = (slug: string, announce: boolean) => {
+        let n = 0;
+        for (const r of rows) {
+          const on = !slug || r.dataset.series === slug;
+          r.hidden = !on;
+          if (on) n += 1;
+        }
+        pills.forEach((p) =>
+          p.setAttribute('aria-pressed', p.dataset.shelfPill === slug ? 'true' : 'false'),
+        );
+        if (count) count.textContent = String(n);
+        if (announce && status) status.textContent = `${n} ${n === 1 ? 'sermon' : 'sermons'}`;
+        const url = new URL(window.location.href);
+        if (slug) url.searchParams.set('series', slug);
+        else url.searchParams.delete('series');
+        if (announce) history.replaceState(history.state, '', url);
+      };
+      pills.forEach((p) =>
+        p.addEventListener('click', () => show(p.dataset.shelfPill ?? '', true)),
+      );
+      const wanted = new URL(window.location.href).searchParams.get('series') ?? '';
+      show(pills.some((p) => p.dataset.shelfPill === wanted) ? wanted : '', false);
+    }
+  }
+
+  document.addEventListener('astro:page-load', runShelves);
+</script>

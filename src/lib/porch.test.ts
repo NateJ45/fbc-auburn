@@ -24,6 +24,13 @@ import {
   spineStops,
   spineTime,
   weekStartOf,
+  christmasServices,
+  litIndex,
+  longDate,
+  nextTab,
+  seriesPills,
+  yearMarks,
+  yearSpan,
   type SpineService,
 } from './porch.ts';
 
@@ -330,5 +337,75 @@ describe('Group 3: the bulletin line happening now', () => {
     assert.equal(litLine(order, 661), 1);
     assert.equal(litLine(order, 700), 4);
     assert.equal(litLine(order, 690 + 74), 4);
+  });
+});
+
+describe('group 4 page openers', () => {
+  it('keeps years with a year and a title, and spans the first to the last', () => {
+    const marks = yearMarks([
+      { _key: 'a', year: '1957', title: 'A burden on one heart', text: 'x' },
+      { _key: 'b', year: '', title: 'No year' },
+      { _key: 'c', year: '1987', title: 'Ten acres' },
+    ]);
+    assert.deepEqual(
+      marks.map((m) => m.year),
+      ['1957', '1987'],
+    );
+    assert.equal(yearSpan(marks), '1957 to 1987');
+    assert.equal(yearSpan(marks.slice(0, 1)), '1957');
+    assert.equal(yearSpan([]), '');
+  });
+
+  it('lights the last marker past the line, else the first', () => {
+    assert.equal(litIndex([100, 300, 500], 50), 0);
+    assert.equal(litIndex([100, 300, 500], 320), 1);
+    assert.equal(litIndex([100, 300, 500], 900), 2);
+    assert.equal(litIndex([], 10), -1);
+  });
+
+  it('moves the pill tabs with the arrow keys, wrapping, and Home and End', () => {
+    assert.equal(nextTab(0, 'ArrowRight', 3), 1);
+    assert.equal(nextTab(2, 'ArrowRight', 3), 0);
+    assert.equal(nextTab(0, 'ArrowLeft', 3), 2);
+    assert.equal(nextTab(1, 'Home', 3), 0);
+    assert.equal(nextTab(1, 'End', 3), 2);
+    assert.equal(nextTab(1, 'a', 3), 1);
+  });
+
+  it('counts each series once, in the order the sermons come', () => {
+    const pills = seriesPills([
+      { series: { slug: 'mark', title: 'Mark' } },
+      { series: null },
+      { series: { slug: 'ruth', title: 'Ruth' } },
+      { series: { slug: 'mark', title: 'Mark' } },
+    ]);
+    assert.deepEqual(pills, [
+      { slug: 'mark', title: 'Mark', count: 2 },
+      { slug: 'ruth', title: 'Ruth', count: 1 },
+    ]);
+  });
+
+  it('takes Christmas services from Events first and fills the other days from the typed ones', () => {
+    const list = christmasServices(
+      [
+        { title: 'Christmas Eve candlelight service', date: '2026-12-24', startMinutes: 1080 },
+        { title: 'Ladies Bible study', date: '2026-12-08', startMinutes: 1110 },
+        { title: 'Carols', date: '2027-01-02', startMinutes: 600 },
+      ],
+      [
+        { _key: 's', title: 'Christmas Sunday worship', date: '2026-12-20', time: '11:00' },
+        { _key: 'e', title: 'Candlelight service', date: '2026-12-24', time: '18:00' },
+        { _key: 'old', title: 'Long gone', date: '2026-12-01', time: '10:00' },
+      ],
+      '2026-12-13',
+    );
+    assert.deepEqual(
+      list.map((s) => [s.title, s.date, s.minutes]),
+      [
+        ['Christmas Sunday worship', '2026-12-20', 660],
+        ['Christmas Eve candlelight service', '2026-12-24', 1080],
+      ],
+    );
+    assert.equal(longDate('2026-12-24'), 'December 24');
   });
 });

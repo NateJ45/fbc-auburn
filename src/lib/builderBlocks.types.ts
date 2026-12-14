@@ -265,6 +265,108 @@ export interface ProjectedBulletinFoldSection {
   postedWhen?: string;
   earlierHeading?: string;
 }
+
+/** Group 4, About: the band of years. */
+export interface ProjectedYearsBandSection {
+  _type: 'yearsBandSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  image?: ProjectedImage | null;
+  years?: { _key: string; year?: string | null; title?: string | null; text?: string | null }[];
+  closing?: string;
+}
+
+/** Group 4, What we believe: the reading column. */
+export interface ProjectedGospelColumnSection {
+  _type: 'gospelColumnSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  icon?: string;
+  columnHeading?: string;
+  highlight?: string;
+  quote?: string;
+  attribution?: string;
+}
+
+/** Group 4, Ministries: pill tabs by age or stage. */
+export interface ProjectedStageTabsSection {
+  _type: 'stageTabsSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  icon?: string;
+  stages?: {
+    _key: string;
+    label?: string | null;
+    line?: string | null;
+    links?: { _key: string; label?: string | null; href?: string | null }[] | null;
+  }[];
+}
+
+/** Group 4, Sermons: the newest sermon, then every sermon; the sermons are documents. */
+export interface ProjectedSermonShelfSection {
+  _type: 'sermonShelfSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  listHeading?: string;
+  emptyText?: string;
+}
+
+/** Group 4, News and notes: the newest note, then ruled rows; the notes are documents. */
+export interface ProjectedNotesLedgerSection {
+  _type: 'notesLedgerSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  olderHeading?: string;
+  emptyText?: string;
+  showNewsletter?: boolean;
+}
+
+/** Group 4, Christmas: a card per service; Events first, the typed services fill the gaps. */
+export interface ProjectedChristmasCardsSection {
+  _type: 'christmasCardsSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  headingAccent?: string;
+  intro?: string;
+  image?: ProjectedImage | null;
+  primaryCta?: ProjectedCtaBlock | null;
+  servicesHeading?: string;
+  servicesIntro?: string;
+  services?: {
+    _key: string;
+    title?: string | null;
+    date?: string | null;
+    time?: string | null;
+    note?: string | null;
+  }[];
+  images?: (ProjectedImage & { _key?: string })[] | null;
+  emptyText?: string;
+}
+
+/** Group 4, Plan your visit: the large word over a widening photo. */
+export interface ProjectedWideningHeroSection {
+  _type: 'wideningHeroSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  image?: ProjectedImage | null;
+  primaryCta?: ProjectedCtaBlock | null;
+  secondaryCta?: ProjectedCtaBlock | null;
+  showTimes?: boolean;
+}
+
 // scaffold:end
 
 export type BuilderPageBlock =
@@ -285,7 +387,14 @@ export type BuilderPageBlock =
   | ProjectedLeaderLetterSection
   | ProjectedCareChooserSection
   | ProjectedNoticeboardSection
-  | ProjectedBulletinFoldSection;
+  | ProjectedBulletinFoldSection
+  | ProjectedYearsBandSection
+  | ProjectedGospelColumnSection
+  | ProjectedStageTabsSection
+  | ProjectedSermonShelfSection
+  | ProjectedNotesLedgerSection
+  | ProjectedChristmasCardsSection
+  | ProjectedWideningHeroSection;
 // scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -308,6 +417,13 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'careChooserSection',
   'noticeboardSection',
   'bulletinFoldSection',
+  'yearsBandSection',
+  'gospelColumnSection',
+  'stageTabsSection',
+  'sermonShelfSection',
+  'notesLedgerSection',
+  'christmasCardsSection',
+  'wideningHeroSection',
   // scaffold:end
 ]);
 
