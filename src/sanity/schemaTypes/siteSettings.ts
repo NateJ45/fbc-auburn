@@ -104,7 +104,8 @@ export const siteSettings = defineType({
               name: 'intro',
               title: 'Line under the heading',
               type: 'string',
-              description: 'One short line at the left of the open menu on a computer. Optional.',
+              description:
+                'Not shown at the moment: the menu on a computer is just the links since December 2026. Kept so the line is not lost. Optional.',
               validation: (Rule) => Rule.max(80).warning('Keep it to one short line.'),
             }),
             defineField({
@@ -208,7 +209,7 @@ export const siteSettings = defineType({
       type: 'image',
       group: 'navigation',
       description:
-        'The picture on the Plan your visit card inside the header menu on a computer. A wide photo of the building or the people works best.',
+        'Not shown at the moment: the menu on a computer has no Plan your visit card since December 2026. Kept so the photo is not lost.',
       options: { hotspot: true },
     }),
     defineField({

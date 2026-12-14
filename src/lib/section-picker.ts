@@ -203,6 +203,11 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'A large title over a warm photo that widens to the edges as the page scrolls.',
     words: ['visit', 'first time', 'welcome', 'opening', 'photo', 'banner'],
   },
+  textShowcaseSection: {
+    name: 'Big statement',
+    useFor: 'One sentence from the page set very large, inking in word by word as you scroll.',
+    words: ['statement', 'mission', 'welcome', 'large', 'words', 'saying', 'quote'],
+  },
   // scaffold:end
   plannerSection: {
     name: 'Plan your Sunday',
@@ -715,6 +720,7 @@ export const PAGE_RULES: PageRule[] = [
       'leaderLetterSection', // scaffold: porch-pages
       'yearsBandSection', // scaffold: porch-pages
       'gospelColumnSection', // scaffold: porch-pages
+      'textShowcaseSection', // scaffold: porch-pages
       'beliefsSection',
       'timelineSection',
       'peopleSection',

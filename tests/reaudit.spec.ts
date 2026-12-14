@@ -84,8 +84,12 @@ test.describe('prayer has one door', () => {
 
   test('Contact offers no prayer topic', async ({ page }) => {
     await page.goto('/contact/', { waitUntil: 'load' });
-    await page.locator('main select').first().waitFor();
-    const options = await page.locator('main select option').allTextContents();
+    // A choose-one question is radio chips since 2026-12-13; the chips' values are its options.
+    const chips = page.locator('main fieldset.chip-field input[type="radio"]');
+    await chips.first().waitFor({ state: 'attached' });
+    const options = await chips.evaluateAll((els) =>
+      els.map((el) => (el as HTMLInputElement).value),
+    );
     expect(options.length).toBeGreaterThan(0);
     expect(options.filter((o) => /pray/i.test(o))).toEqual([]);
   });

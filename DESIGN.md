@@ -244,6 +244,8 @@ line height or hex colour in the porch styles.
   stay 32 to 40px tall, a choice made to keep the footer short (they meet the 24px floor of WCAG
   2.5.8 with space between), and the desktop menu's 24px summaries are for a mouse.
 
+- **The Sunday chip** (2026-12-13, `SundayChip.astro`; Details reference: Interfere's status pill). A flat 40px pill (hairline, `--muted` ground, `--radius-pill`, `--fs-small`) with an 8px dot, in the content column above Plan your visit's opening block: one chip, no second CTA, so the page's CTA budget is unchanged. Dot: ink-muted while worship is days away, brick on Sunday, brick with a growing ring (not under reduced motion) while worship is on now. Home is left alone: its hero already carries the This Sunday card.
+
 ## Footer
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the
@@ -275,10 +277,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
 - **Numbered rows** for the beliefs (open in place, one at a time on a phone) and for a list whose
   items start with a bold phrase inside a Text block.
 - **Heading column:** long text with a heading sets the heading beside it from 64rem.
-- **Menu panels:** each desktop menu group opens a floating cream card under the bar (since
-  2026-12-13; it was a full-width brown sheet): the featured Plan your visit photo card on the left,
-  the links as ruled rows on the right. It slides down out of the bar, the page behind dims and the
-  other menu labels step back; hovering a row draws a line under it and slides an arrow in.
+- **Menu panels:** each desktop menu group opens one small rounded cream card under its label
+  (2026-12-13, after the Details reference "Plasma"; before that a floating mega-menu with a Plan
+  your visit photo card, and before that a full-width brown sheet). Each row is the link's name in
+  the brown ink with its short line under it in the muted brown; the row under the pointer or focus
+  gets a pale fill, the first one when the group opens. The panels act as one: moving to another
+  label slides the card across (left and height, 300ms) and the rows fade up (180ms). No dimming, no
+  faded labels, no exit animation. Arrow keys walk the rows, Escape returns to the label.
 - **The footer fold (2026-12-13):** the page is a sheet lying on the brown footer. As the footer
   comes up, the page's bottom draws in at the sides and its corners round over the brown, and the
   footer's contents rise and brighten into place (a CSS scroll timeline, `section-flow.css`). It
@@ -363,6 +368,23 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     from the edges with rounded corners; as the page scrolls the photo widens to the edges (CSS tied to
     the scroll, none with reduced motion). The sentence, both buttons and the Sunday times sit under it.
     The rest of the inner pages follow in groups (the README's "What carries over" table).
+  - **Chip-first forms (2026-12-13):** on the church forms (Form block, Prayer note) and the Contact
+    form, a question with set answers is a row of pills, not a dropdown: "choose one" radios, "tick
+    any" and yes/no boxes with a small square that fills. A pill is cream with a muted-ink edge; the
+    chosen one fills brick red with white words. Every pill is a real input laid over its whole pill
+    (44px tall), so it posts like the dropdown did and works without script. Sent, the form gives way
+    to a brick ring and tick that draw in (0.4s, eased out, the tick after the ring) over the form's
+    own thank-you line; still with reduced motion (`src/styles/form-chips.css`).
+  - **The 404 (2026-12-13):** "4, the round mark, 4" set very large in Young Serif sand, the mark
+    standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
+    soft spring. Then "Off the path", the plain title, the short line, the site search and three
+    ruled rows (Plan your visit, Sermons, Home) with a quiet "Get in touch" under them.
+  - **Big statement** (any page, 2026-12-13; About and Plan your visit first): one of the church's own
+    lines set very large in Young Serif on the page's ground, in a wide column with a brick (or a small
+    line) in a narrow one beside it from 64rem; stacked on a phone. A size down over 100 characters. As
+    the page scrolls the words ink in from a soft brown, line after line in an overlapping sweep
+    (opacity only, never below half, so the line reads at every moment). Still and full ink with
+    reduced motion, without script and in print. Borrowed from Details' MONOLOG statement.
 - **Section nav (2026-12-13):** a long inner page (three or more sections) carries its sections
   twice over: from 1024px the slim rail in the left gutter (ticks that open into a card on hover or
   focus, the current one longer and brick red); under 1024px a sticky row of pill chips under the

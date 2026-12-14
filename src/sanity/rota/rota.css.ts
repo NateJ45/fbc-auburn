@@ -69,6 +69,9 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-chip{min-height:36px;padding:0 ${space(1.5)};border-radius:${RADIUS.pill};border:${HAIRLINE};background:${CARD};font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arota-chip[aria-pressed="true"]{background:${BRICK};border-color:${BRICK};color:#fff}
 .arota-chip:focus-visible{outline:2px solid ${BRICK};outline-offset:2px}
+/* The sliding pill (ui/delight.tsx) draws the chosen service's highlight. */
+.arota-chips{position:relative}
+.arota-chips[data-pill] .arota-chip[aria-pressed="true"]{background:${CARD};border-color:${RULE};color:${INKC}}
 
 /* Reminders bar */
 .arota-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${space(1)} ${space(2)};margin:0 ${space(3)} ${space(2)};padding:${space(1.5)} ${space(2)};border-radius:${RADIUS.md};border:${HAIRLINE};background:${CARD}}
@@ -91,6 +94,10 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-col__svc{font-size:12.5px;font-weight:600;line-height:1.3;color:${INKC};overflow-wrap:anywhere}
 .arota-need{display:block;font-size:12px;font-weight:500;color:${MUTED}}
 .arota-col__day{font-family:${FONT.display};font-weight:400;font-size:17px;line-height:1.2}
+/* The date opens the Sunday quick look (RotaDay.tsx). */
+.arota-daybtn{justify-self:start;margin:0;padding:0;border:0;background:none;color:${INKC};text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color ${FADE}}
+.arota-daybtn:hover{text-decoration-color:${BRICK}}
+.arota-daybtn:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;border-radius:${RADIUS.sm}}
 .arota-col__meta{display:flex;flex-wrap:wrap;align-items:center;gap:${space(0.75)};font-size:12.5px;font-weight:500;color:${MUTED}}
 .arota-col--next .arota-col__day::after{content:"Next";margin-left:${space(0.75)};padding:1px 7px;border-radius:${RADIUS.pill};background:color-mix(in srgb, ${BRICK} 10%, ${CARD});color:${BRICK};font-family:${FONT.body};font-size:11.5px;font-weight:650;vertical-align:2px}
 .arota-open{color:${BRICK};font-weight:650}
@@ -205,6 +212,13 @@ export const ROTA_CSS = `${SURFACE_CSS}
 /* Jobs dialog */
 .arota-dialog{position:fixed;inset:0;margin:auto;height:fit-content;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:${HAIRLINE};border-radius:${RADIUS.md};background:${CARD};color:${INKC};font-family:${FONT.body}}
 .arota-dialog::backdrop{background:rgba(30,15,8,.35)}
+/* The Sunday quick look: a sheet on the right that slides in. */
+.arota-dialog.arota-dialog--side{inset:0 0 0 auto;margin:0;height:100%;max-height:none;width:min(520px,100vw);border-radius:${RADIUS.md} 0 0 ${RADIUS.md};border-right:0;overflow-y:auto;animation:arota-side ${MOTION.slide} ${MOTION.easeOut} both}
+@keyframes arota-side{from{transform:translateX(${space(3)});opacity:0}to{transform:none;opacity:1}}
+.arota-look{list-style:none;margin:0;padding:0;display:grid;gap:${space(1.5)}}
+.arota-look__row{display:grid;gap:${space(0.5)};padding-bottom:${space(1.5)};border-bottom:${HAIRLINE}}
+.arota-look__role{font-size:13.5px;font-weight:650;color:${INKC}}
+.arota-look__acts{display:flex;flex-wrap:wrap;gap:${space(1)}}
 .arota-dialog__in{display:grid;gap:${space(2)};padding:${space(2.5)}}
 .arota-dialog h2{margin:0;font-family:${FONT.display};font-weight:400;font-size:22px}
 .arota-roles{list-style:none;margin:0;padding:0;display:grid;gap:${space(0.75)}}
@@ -220,7 +234,8 @@ export const ROTA_CSS = `${SURFACE_CSS}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .arota-pop{animation:none}
+  .arota-pop,.arota-dialog--side{animation:none}
+  .arota-daybtn{transition:none}
   .arota-btn,.arota-cell{transition:none}
 }
 `;

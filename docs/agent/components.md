@@ -35,7 +35,7 @@ The core component set, by role. All in `src/components/` unless noted.
 
 **Page chrome:**
 
-- `Header.astro` -- one row on every width; from 1024px each menu group opens a full-width panel (`.nav-panel` in `auburn.css`). Sticky-with-hide-on-scroll-down behavior wired via `.site-header`. The utility row of 2026-12-02 went on 2026-12-12: Watch live and the confirmed phone are rows in the menu panels. On mobile the availability shows a compact pill.
+- `Header.astro` -- one row on every width; from 1024px each menu group opens a small card of rows under its label, and the cards slide between labels as one shared panel (`.nav-panel` in `auburn.css`, script in `Header.astro`; `tests/header-menu.spec.ts`). Sticky-with-hide-on-scroll-down behavior wired via `.site-header`. The utility row of 2026-12-02 went on 2026-12-12: Watch live and the confirmed phone are rows in the menu panels. On mobile the availability shows a compact pill.
 - `Footer.astro` -- a responsive link grid, brand logo, auto-year copyright, and "Site by..." credit on a thin bottom bar.
 - `MobileNav.tsx` -- shadcn Sheet drawer (`client:idle`; the closed Sheet server-renders its trigger, so the hamburger is in the server HTML). Primary CTA, tagline, nav links, email + phone + socials + theme toggle, logo at bottom.
 - `BaseLayout.astro` -- anti-FOUC theme bootstrap, View Transitions, the native-scroll press listener, scroll-reveal observer, sticky-header scroll listener.

@@ -40,6 +40,9 @@ export const HOME_CSS = `${SURFACE_CSS}
 .ahm-greet__hello{margin:0;font-family:${DISPLAY};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15;color:${INKC}}
 .ahm-greet__date{margin:0;font-size:14px;color:${MUTED};display:flex;flex-wrap:wrap;gap:${space(0.5)} ${space(1)}}
 .ahm-greet__sep{color:${RULE}}
+.ahm-greet__verse{margin:${space(0.5)} 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:${space(0.5)} ${space(1)};max-width:62ch;font-size:14px;line-height:1.5;color:${INKC}}
+.ahm-greet__verse-text{font-family:${DISPLAY};font-style:italic}
+.ahm-greet__verse-ref{font-size:12.5px;font-weight:600;color:${MUTED}}
 
 .ahm-actions{position:relative;display:flex;flex-wrap:wrap;gap:${space(1)}}
 .ahm-act{display:inline-flex;align-items:center;gap:${space(1)};min-height:36px;padding:0 ${space(1.5)} 0 ${space(1.25)};border-radius:${RADIUS.sm};border:${HAIRLINE};background:#fff;color:${INKC};font:inherit;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color ${FADE},background-color ${FADE},color ${FADE}}

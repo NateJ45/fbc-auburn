@@ -12,6 +12,7 @@
 import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
+import SundayChip from '@/components/church/SundayChip.astro';
 import { indexAllowed } from '@/lib/page-index';
 import { getPage, getAllPageSlugs, getSiteSettings } from '@/lib/queries';
 import { breadcrumbSchema } from '@/lib/schemas';
@@ -108,6 +109,11 @@ const schemas = [
   {seoImage}
   ogCard={{ kicker: shareKicker }}
 >
+  {slug === 'plan-your-visit' && (
+    <div class="sunday-chip-row">
+      <SundayChip />
+    </div>
+  )}
   <SectionRenderer
     sections={(pageDoc as any).pageBuilder}
     idPrefix="page"
@@ -115,3 +121,13 @@ const schemas = [
     pageIndex={indexAllowed(slug)}
   />
 </BaseLayout>
+
+<style>
+  /* The status chip sits in the content column, a little under the header and above the page's own
+     opening block (Plan your visit only): tokens from auburn.css, nothing raw. */
+  .sunday-chip-row {
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding: var(--space-4) var(--gutter) 0;
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+// Safe to edit by hand
+// The thank-you a church form gives way to once it has sent (2026-12-13): a ring and a tick that
+// draw themselves in, over the form's own success line (the form document's `successMessage`, never
+// new words). Used by the Form block and the Prayer note. Shown by src/scripts/church-form.ts after
+// a sent post, or by :target when /api/form/ sends a no-JavaScript visitor back to #<id>. Styles and
+// the drawing timing: src/styles/form-chips.css. role="status" announces it; it takes focus.
+import '@/styles/form-chips.css';
+
+interface Props {
+  id: string;
+  message: string;
+  class?: string;
+}
+const { id, message, class: className } = Astro.props;
+---
+
+<div id={id} class:list={['form-sent', className]} role="status" tabindex="-1" data-cb-done hidden>
+  <svg class="form-sent__check" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <circle
+      class="form-sent__ring"
+      cx="24"
+      cy="24"
+      r="21"
+      pathLength="1"
+      transform="rotate(-90 24 24)"
+    ></circle>
+    <path class="form-sent__tick" d="M15 24.5l6.5 6.5L33.5 18" pathLength="1"></path>
+  </svg>
+  <p class="form-sent__line">{message}</p>
+</div>

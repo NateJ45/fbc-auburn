@@ -114,11 +114,12 @@ test.describe('The missing page', () => {
   }) => {
     await page.goto('/no-such-page-here/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/could not find/i);
-    for (const name of ['Plan your visit', 'Sermons', 'Events']) {
+    // Plan your visit, Sermons and Home since the 2026-12-13 rebuild (Home is the Studio's main button).
+    for (const name of ['Plan your visit', 'Sermons', 'home']) {
       await expect(
         page
           .getByRole('list', { name: 'Pages people often look for' })
-          .getByRole('link', { name: new RegExp(name) }),
+          .getByRole('link', { name: new RegExp(name, 'i') }),
       ).toBeVisible();
     }
   });

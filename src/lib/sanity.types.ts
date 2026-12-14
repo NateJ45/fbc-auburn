@@ -437,6 +437,9 @@ export type PrivatePage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -1490,12 +1493,22 @@ export type SectionPreset = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & FaqSection)
     | ({
         _key: string;
       } & DynamicListSection)
   >;
   note?: string;
+};
+
+export type TextShowcaseSection = {
+  _type: 'textShowcaseSection';
+  eyebrow?: string;
+  statement?: string;
+  hidden?: boolean;
 };
 
 export type WideningHeroSection = {
@@ -3650,6 +3663,9 @@ export type PrivacyPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -3919,6 +3935,9 @@ export type PrivacyPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -4145,6 +4164,9 @@ export type Page = {
     | ({
         _key: string;
       } & WideningHeroSection)
+    | ({
+        _key: string;
+      } & TextShowcaseSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -4570,6 +4592,9 @@ export type SermonsPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -4819,6 +4844,9 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & WideningHeroSection)
+    | ({
+        _key: string;
+      } & TextShowcaseSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5180,6 +5208,9 @@ export type JournalPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -5439,6 +5470,9 @@ export type JournalPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -5663,6 +5697,9 @@ export type ContactPage = {
     | ({
         _key: string;
       } & WideningHeroSection)
+    | ({
+        _key: string;
+      } & TextShowcaseSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5952,6 +5989,9 @@ export type ContactPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6216,6 +6256,9 @@ export type FaqPage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6440,6 +6483,9 @@ export type AboutPage = {
     | ({
         _key: string;
       } & WideningHeroSection)
+    | ({
+        _key: string;
+      } & TextShowcaseSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -6775,6 +6821,9 @@ export type HomePage = {
       } & WideningHeroSection)
     | ({
         _key: string;
+      } & TextShowcaseSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -7106,6 +7155,7 @@ export type AllSanitySchemaTypes =
   | SectionPresetReference
   | SyncedSection
   | SectionPreset
+  | TextShowcaseSection
   | WideningHeroSection
   | ChristmasCardsSection
   | NotesLedgerSection

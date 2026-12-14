@@ -421,32 +421,46 @@ html.motion .flow-magnetic:not(.btn-auburn) {
   transition: translate 450ms var(--flow-ease-soft);
 }
 
-/* ---- Page to page: the old page fades out into a soft blur, the new one comes in from it ----
-   (2026-11-21, the inner-page rhythm pass; the effect of a "fade page transition" from the
-   Details vault, rebuilt on Astro's own view transitions: no Swup, the ClientRouter in
-   BaseLayout stays as it is, so astro:page-load still re-inits every script.) Only <main>
-   moves: the header and footer stay pinned (globals.css). Off with reduced motion: Astro skips
-   view transitions then, and the media query below makes sure. It replaced the lift-and-rise of
-   2026-10-24 (120ms out, 260ms in). Timing kept near that audit's (UX-L7: a tap must never feel
-   missed): 180ms out, 320ms in, not the reference's 0.5s each way, which felt slow on a phone. */
+/* ---- Page to page: the old page fades and blurs out while the new one sharpens in over it ----
+   Details vault "Fade Page Transition 2" (page-transition-02), at Nathan's request 2026-12-13,
+   rebuilt on Astro's own view transitions: the ClientRouter in BaseLayout keeps owning fetching,
+   history and astro:page-load, so no second navigator (the vault's own guidance for a site with a
+   router). Only <main> (named main-content in globals.css) moves; the header and footer stay
+   pinned. Both layers run together for 1s on the vault's curve, the new page above the old,
+   blended normally (not the browser's additive cross-fade), and the group does not morph its
+   size or position between pages. It replaced the 2026-11-21 version (180ms out, 320ms in, 7px),
+   itself a shortened take on the same vault effect. Off with reduced motion. */
+:root {
+  --vt-duration: 1s;
+  --vt-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
 @keyframes flow-vt-out {
   to {
     opacity: 0;
-    filter: blur(7px);
+    filter: blur(5px);
   }
 }
 @keyframes flow-vt-in {
   from {
     opacity: 0;
-    filter: blur(7px);
+    filter: blur(5px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(main-content) {
+    animation: none;
+  }
+  ::view-transition-old(main-content),
+  ::view-transition-new(main-content) {
+    mix-blend-mode: normal;
+  }
   ::view-transition-old(main-content) {
-    animation: flow-vt-out 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    z-index: 1;
+    animation: flow-vt-out var(--vt-duration) var(--vt-ease) both;
   }
   ::view-transition-new(main-content) {
-    animation: flow-vt-in 320ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    z-index: 2;
+    animation: flow-vt-in var(--vt-duration) var(--vt-ease) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -544,4 +558,186 @@ html.motion .hb-hero .hb-hero__copy:focus-within {
 }
 html.motion .mark-lay:focus-within .mark-lay__whole {
   opacity: 1 !important;
+}
+
+/* ==== Section motion pass (2026-12-13) ======================================================
+   Nathan asked for the pages to be more interesting to go through; the picks came from the
+   Details categories Section transition and Scroll animations, rebuilt on native scrolling
+   (rule 5): CSS view timelines, no library. docs/agent/animation.md, "Section motion pass". Every
+   rule needs html.motion, so reduced motion, ?still, print and no-JS show the settled page. */
+
+/* ---- Panels rise over the last (Details: Fame Real Estate, a panel scaling open as it arrives) --
+   The dark bands that float as rounded panels on the board pages (section-flow.css, part 3: the
+   Feature and Brick looks) come up from a little below and a little smaller, settling as their
+   top reaches about the middle of the screen. Tied to the scroll, so it never plays on its own.
+   Transform only (translate and scale), which changes nothing in the layout; never wider than
+   the panel, so nothing can scroll sideways. A calm page ([data-flow-calm]) keeps them still. */
+@keyframes flow-panel-rise {
+  from {
+    translate: 0 var(--space-14);
+    scale: 0.94;
+  }
+}
+@supports (animation-timeline: view()) {
+  html.motion:not(:has([data-flow-calm]))
+    main:is(:has(.board-head), :has(> .hb))
+    section:is(.surface-feature, .surface-brick) {
+    transform-origin: 50% 0;
+    animation: flow-panel-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 85%;
+  }
+}
+
+/* ---- The page lifts off a photo break in steps (Details: PrimeAsia Leather's stepped bands) ----
+   As a Photo break rises into view, three courses of the page's cream lie over the top of its
+   photo and lift away one after another, left first, so the photo arrives behind a stepped edge
+   instead of a straight one. They come from the top and are gone by entry 80%, so they never
+   reach the caption at the bottom of the frame (an earlier draft rose from the bottom as the
+   band left and covered the caption while it was still being read). Each course is a scaleY on
+   its own span (PhotoBreakBlock.astro, .pbreak__steps), resting at 0: without the animation the
+   photo is whole. */
+.pbreak__steps {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+.pbreak__steps > span {
+  flex: 1 1 0;
+  background: var(--background);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+@keyframes pbreak-step {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  html.motion .pbreak__steps > span {
+    animation: pbreak-step linear both;
+    animation-timeline: --pbreak;
+  }
+  html.motion .pbreak__steps > span:nth-child(1) {
+    animation-range: entry 0% entry 60%;
+  }
+  html.motion .pbreak__steps > span:nth-child(2) {
+    animation-range: entry 10% entry 70%;
+  }
+  html.motion .pbreak__steps > span:nth-child(3) {
+    animation-range: entry 20% entry 80%;
+  }
+}
+
+/* ---- A verse inks in word by word (Details Vault text-reveal-02, "Fade In Text Reveal", scrub;
+   the same reading pace as Andrea Diego Studio's statement) ----------------------------------
+   text-reveal.ts cuts the verse into word spans and gives each its slice of the verse's crossing
+   (--tr-a to --tr-b). From a faint 0.15 to full ink, opacity only. The word's resting value is
+   full ink, so with the animation off the verse is simply there. */
+@keyframes tr-ink {
+  from {
+    opacity: 0.15;
+  }
+}
+@supports (animation-timeline: view()) {
+  html.motion .tr-verse {
+    view-timeline: --tr-verse block;
+  }
+  html.motion .tr-verse .tr-w {
+    animation: tr-ink linear both;
+    animation-timeline: --tr-verse;
+    animation-range: cover var(--tr-a, 12%) cover var(--tr-b, 52%);
+  }
+}
+/* Browsers without scroll timelines: the same ink, played once on a timer as the verse arrives. */
+@supports not (animation-timeline: view()) {
+  html.motion .tr-verse .tr-w {
+    animation: tr-ink 400ms ease-out var(--tr-d, 0ms) both paused;
+  }
+  html.motion .tr-verse.tr-go .tr-w {
+    animation-play-state: running;
+  }
+}
+
+/* ---- A gospel line rises word by word (Details Vault text-reveal-01, "Slide Up Text Reveal") ---
+   Each word is its own mask (an inline-block clipped a little below the baseline, so descenders
+   are never cut); the word inside rises from 110% below, 1s expo-out, 30ms apart. The mask is a
+   clip-path, not overflow with padding, so nothing in the layout moves; it comes off once the line
+   has landed (.tr-done). */
+@keyframes tr-rise {
+  from {
+    translate: 0 110%;
+  }
+}
+html.motion .tr-gospel .tr-w {
+  display: inline-block;
+}
+html.motion .tr-gospel:not(.tr-done) .tr-w {
+  clip-path: inset(-0.4em -0.2em -0.22em -0.2em);
+}
+html.motion .tr-gospel .tr-w__in {
+  display: inline-block;
+}
+html.motion .tr-gospel:not(.tr-done) .tr-w__in {
+  animation: tr-rise 1s var(--flow-ease) var(--tr-d, 0ms) both paused;
+}
+html.motion .tr-gospel.tr-go .tr-w__in {
+  animation-play-state: running;
+}
+
+/* ---- Row peek (2026-12-13) ----------------------------------------------------------------
+   src/scripts/row-peek.ts. A small photo card beside a mouse pointer over list rows that carry
+   data-peek (earlier notes, the sermon list). Motion reference: Studio375's awards list
+   (Details). Fixed, outside <main>, aria-hidden and pointer-events none, so it shifts nothing
+   and is never in the way; it only exists under html.motion with a fine pointer. */
+.row-peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  /* Two steps of the spacing scale: 160px wide, a 4:5 card. */
+  width: calc(var(--space-20) * 2);
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--flow-ease-soft);
+  will-change: transform;
+}
+.row-peek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-inner);
+  /* Opaque even for a see-through picture, so rows never show through the card. */
+  background: var(--background);
+  box-shadow: var(--shadow-button);
+  scale: 0.9;
+  rotate: -2deg;
+  transition:
+    scale 420ms var(--flow-ease),
+    rotate 420ms var(--flow-ease);
+}
+.row-peek.is-on {
+  opacity: 1;
+}
+.row-peek.is-on img {
+  scale: 1;
+  rotate: 0deg;
+}
+/* Rows that open a modal get a smaller, quieter card, so it does not fight their pointer label. */
+.row-peek.is-subtle {
+  width: var(--space-24);
+}
+.row-peek.is-subtle.is-on {
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .row-peek {
+    display: none;
+  }
 }

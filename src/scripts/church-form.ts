@@ -7,6 +7,11 @@
 //
 // form[data-auto-anonymous] (the Prayer note): the name and email lines are optional; with both left
 // empty the request is sent without a name, as if "Send this without my name" were ticked.
+//
+// Without JavaScript (2026-12-13) the same form posts itself to /api/form/ and the browser checks the
+// required answers; with it, this script turns the browser's own check off (noValidate) and words
+// the problems itself, under each question. A "choose one" question is radio chips now
+// (ChoiceChips.astro), so a missing answer says "Please choose one."
 import { track } from '@/lib/track';
 
 type Answer = string | boolean | string[];
@@ -21,6 +26,9 @@ function wireForms() {
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-cb-form]')) {
     if (form.dataset.cbWired) continue;
     form.dataset.cbWired = '1';
+    // The markup leaves the browser's own check on for a page without JavaScript; here the script
+    // checks instead, so every problem shows at once in the form's own words.
+    form.noValidate = true;
     const wrap = form.closest<HTMLElement>('[data-cb-form-wrap]');
     const done = wrap?.querySelector<HTMLElement>('[data-cb-done]') ?? null;
     const unavailable = wrap?.querySelector<HTMLElement>('[data-cb-unavailable]') ?? null;
@@ -121,6 +129,7 @@ function wireForms() {
           local[key] = 'That date does not look right.';
         else if (el.type === 'date') local[key] = 'Please pick a date.';
         else if (el.type === 'checkbox') local[key] = 'Please check this box to go on.';
+        else if (el.type === 'radio') local[key] = 'Please choose one.';
         else if (el.validity.typeMismatch && el.type === 'email')
           local[key] = 'That email address does not look right.';
         else if (key === 'name') local[key] = 'Please tell us your name.';

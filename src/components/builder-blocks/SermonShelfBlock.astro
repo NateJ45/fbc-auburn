@@ -21,6 +21,7 @@
 // Light only (rule 3).
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
+import { urlFor } from '@/lib/sanity';
 import { getAllSermons } from '@/lib/collection-queries';
 import {
   lengthLabel,
@@ -76,6 +77,11 @@ const watchAttrs = (s: SermonDoc) =>
       }
     : {};
 const watchable = list.filter(playsInPlace);
+// The row peek (src/scripts/row-peek.ts): the sermon's picture, shown beside a mouse pointer.
+const peekOf = (s: SermonDoc) => {
+  const p = pictureOf(s);
+  return p?.asset ? urlFor(p).width(320).height(400).fit('crop').auto('format').url() : undefined;
+};
 const metaOf = (s: SermonDoc) =>
   [s.passage, preacherName(s), lengthLabel(s.minutes)].filter(Boolean).join(' · ');
 ---
@@ -169,7 +175,12 @@ const metaOf = (s: SermonDoc) =>
             <p class="sr-only" aria-live="polite" data-shelf-status />
             <ul class="ss-rows" aria-labelledby={`${headingId}-list`}>
               {rest.map((s) => (
-                <li class="ss-row" data-shelf-row data-series={s.series?.slug ?? ''}>
+                <li
+                  class="ss-row"
+                  data-shelf-row
+                  data-series={s.series?.slug ?? ''}
+                  data-peek={peekOf(s)}
+                >
                   <a class="ss-row__link" href={sermonHref(s.slug)} {...watchAttrs(s)}>
                     <span class="ss-row__date">{shortDate(s.date)}</span>
                     <Item class="ss-row__title">{s.title}</Item>

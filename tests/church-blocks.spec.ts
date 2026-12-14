@@ -117,7 +117,10 @@ test.describe('church section library', () => {
     await expect(form.getByText('Please tell us your name.')).toBeVisible();
     await form.getByLabel('Your name').fill('Test visitor');
     await form.getByLabel('Your email').fill('test@example.org');
-    await form.getByLabel('Which would you like to help with?').selectOption('Kitchen');
+    await form
+      .getByRole('group', { name: 'Which would you like to help with?' })
+      .getByRole('radio', { name: 'Kitchen' })
+      .check();
     await form.getByRole('button', { name: 'Sign me up' }).click();
     await expect(form.locator('[data-cb-done]')).toBeVisible();
   });
@@ -144,7 +147,10 @@ test.describe('church section library', () => {
     await date.fill('2099-01-04');
     await form.getByLabel('Your name').fill('Test visitor');
     await form.getByLabel('Your email').fill('test@example.org');
-    await form.getByLabel('Which would you like to help with?').selectOption('Kitchen');
+    await form
+      .getByRole('group', { name: 'Which would you like to help with?' })
+      .getByRole('radio', { name: 'Kitchen' })
+      .check();
     await form.getByRole('button', { name: 'Sign me up' }).click();
     await expect(form.locator('[data-cb-done]')).toBeVisible();
     expect(seen.body?.answers?.[4]).toEqual(['Second Sunday', 'Fourth Sunday']);

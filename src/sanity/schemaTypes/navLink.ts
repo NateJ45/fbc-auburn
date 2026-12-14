@@ -41,7 +41,7 @@ export const navLink = defineType({
       title: 'Short line in the header menu',
       type: 'string',
       description:
-        'A few words under this link when its dropdown is open on a computer. Optional; other menus ignore it.',
+        "A few words under this link when its dropdown is open on a computer. Optional; left empty, the menu uses the first sentence of the page's opening line. Other menus ignore it.",
       validation: (Rule) => Rule.max(70).warning('Keep it to a few words.'),
     }),
     defineField({

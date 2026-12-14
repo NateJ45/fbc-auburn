@@ -15,6 +15,11 @@
 // With JavaScript off the form posts to /api/contact/ (method="post"), never a GET, so nothing
 // typed ends up in the address bar or the logs; contact.astro shows a <noscript> notice.
 //
+// Chip-first (2026-12-13): an editor-written "choose one" question ("What is this about?") is a row
+// of radio chips instead of a dropdown, and a yes/no box a toggle chip; real inputs, posted as before
+// (src/styles/form-chips.css, the Details "FANCY" chips). Once sent, the thank-you opens with a drawn
+// check (the Details "Ando" confirmation; still with reduced motion).
+//
 // Form scope (in order):
 //   1. Name (required)
 //   2. Email + Phone (email required, phone optional)
@@ -543,8 +548,19 @@ export default function ContactForm({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-md border border-primary bg-muted p-l"
+        className="form-sent rounded-md border border-primary bg-muted p-l"
       >
+        <svg className="form-sent__check" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle
+            className="form-sent__ring"
+            cx="24"
+            cy="24"
+            r="21"
+            pathLength={1}
+            transform="rotate(-90 24 24)"
+          />
+          <path className="form-sent__tick" d="M15 24.5l6.5 6.5L33.5 18" pathLength={1} />
+        </svg>
         <h3 className="font-display text-h3 text-foreground">Thanks, your note's on its way.</h3>
         <p className="mt-s text-foreground/80">
           We read everything personally and get back within a couple of business days. If your
@@ -954,7 +970,7 @@ export default function ContactForm({
         if (f.kind === 'checkbox') {
           return (
             <div key={id}>
-              <div className="flex items-start gap-s">
+              <label className="chip">
                 <input
                   id={id}
                   name={name}
@@ -963,15 +979,52 @@ export default function ContactForm({
                   checked={value === true}
                   onChange={(e) => set(e.target.checked)}
                   {...a11y}
-                  className="mt-1 h-5 w-5"
+                  className="chip__input"
                 />
-                <label htmlFor={id} className="text-sm text-foreground">
+                <span className="chip__face">
+                  <span className="chip__box" aria-hidden="true" />
                   {f.label}
                   {f.required && <RequiredCue />}
-                </label>
-              </div>
+                </span>
+              </label>
               {errorLine}
             </div>
+          );
+        }
+
+        // A "choose one" question: radio chips under its legend, not a dropdown. The group carries
+        // the error; each chip is a real radio named like the dropdown was, so the post is the same.
+        if (f.kind === 'select') {
+          return (
+            <fieldset
+              key={id}
+              className="chip-field"
+              aria-describedby={error ? errId(name) : undefined}
+            >
+              <legend className="text-sm font-semibold text-foreground">
+                {f.label}
+                {cue}
+              </legend>
+              <div className="chip-set">
+                {f.options.map((opt, j) => (
+                  <label key={opt} className="chip">
+                    <input
+                      id={j === 0 ? id : undefined}
+                      name={name}
+                      type="radio"
+                      value={opt}
+                      data-custom-question
+                      checked={value === opt}
+                      onChange={() => set(opt)}
+                      required={f.required}
+                      className="chip__input"
+                    />
+                    <span className="chip__face">{opt}</span>
+                  </label>
+                ))}
+              </div>
+              {errorLine}
+            </fieldset>
           );
         }
 
@@ -993,23 +1046,6 @@ export default function ContactForm({
                 {...a11y}
                 className={cls}
               />
-            ) : f.kind === 'select' ? (
-              <select
-                id={id}
-                name={name}
-                data-custom-question
-                value={(value as string) || ''}
-                onChange={(e) => set(e.target.value)}
-                {...a11y}
-                className={cls}
-              >
-                <option value="">Select an option</option>
-                {f.options.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
             ) : (
               <input
                 id={id}

@@ -1,0 +1,124 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// The big statement (textShowcaseSection, 2026-12-13): one of the church's own lines set very large
+// in Young Serif on the page's ground, for About, Plan your visit or any page that wants a pause
+// between longer sections. An optional small line with its brick sits in a narrow column on the
+// left from 64rem, the statement in the wide column beside it; on a phone they stack.
+//
+// Borrowed, not copied, from Details: MONOLOG (bymonolog.com, "Text Showcase"), whose founder
+// statement sits in an offset right-hand column and brightens character by character as the page
+// scrolls, line after line in an overlapping sweep. The composition and the motion come from there;
+// the words, the type and the colours are the church's own (src/lib/showcase.ts has the timeline).
+//
+// Every word is in the HTML. Screen readers read the statement once, from the visually hidden copy;
+// the drawn words beside it are aria-hidden. Without script, or with reduced motion, the words are
+// simply full ink. With script, each word's opacity follows the scroll from SHOWCASE_FLOOR (0.5,
+// still 3.3:1 on the ground) to 1: opacity only, so nothing moves and nothing shifts the layout.
+// Styles: src/styles/porch.css ("Big statement").
+import '@/styles/porch.css';
+import { showcaseSize, showcaseWords } from '@/lib/showcase';
+import type { ProjectedTextShowcaseSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedTextShowcaseSection;
+}
+const { block } = Astro.props;
+const words = showcaseWords(block.statement);
+const size = showcaseSize(block.statement);
+---
+
+{words.length > 0 && (
+  <section class="porch-showcase" data-builder-block="textShowcaseSection" data-showcase>
+    <div class="ts-in">
+      <div class="ts-side">
+        {block.eyebrow ? (
+          <p class="porch-eyebrow">
+            <span class="porch-brick" aria-hidden="true" />
+            {block.eyebrow}
+          </p>
+        ) : (
+          <span class="porch-brick ts-brick" aria-hidden="true" />
+        )}
+      </div>
+      <p class:list={['ts-line', `ts-line--${size}`]}>
+        <span class="sr-only">{block.statement}</span>
+        <span aria-hidden="true">
+          {words.map((w, i) => (
+            <>
+              <span class="ts-w">{w}</span>
+              {i < words.length - 1 ? ' ' : ''}
+            </>
+          ))}
+        </span>
+      </p>
+    </div>
+  </section>
+)}
+
+<script>
+  import { showcaseInk, showcaseProgress, showcaseTimeline } from '@/lib/showcase';
+
+  function runShowcases() {
+    // Reduced motion: the words stay full ink, as they are in the HTML.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const root of document.querySelectorAll<HTMLElement>('[data-showcase]')) {
+      if (root.dataset.showcaseReady) continue;
+      const line = root.querySelector<HTMLElement>('.ts-line');
+      const words = [...root.querySelectorAll<HTMLElement>('.ts-w')];
+      if (!line || !words.length || !('IntersectionObserver' in window)) continue;
+      root.dataset.showcaseReady = '1';
+
+      let starts: number[] = [];
+      let total = 0;
+      // Group the words by the line they were laid out on, as the reference groups its characters.
+      const measure = () => {
+        ({ starts, total } = showcaseTimeline(words.map((w) => Math.round(w.offsetTop))));
+      };
+      let frame = 0;
+      const paint = () => {
+        frame = 0;
+        const r = line.getBoundingClientRect();
+        const p = showcaseProgress(r.top, r.height, window.innerHeight);
+        words.forEach((w, i) => {
+          w.style.opacity = String(showcaseInk(p, starts[i], total));
+        });
+      };
+      const queue = () => {
+        if (!frame) frame = requestAnimationFrame(paint);
+      };
+
+      measure();
+      paint();
+
+      // Listen to the scroll only while the statement is on screen.
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) {
+          window.addEventListener('scroll', queue, { passive: true });
+          queue();
+        } else {
+          window.removeEventListener('scroll', queue);
+          queue();
+        }
+      });
+      io.observe(root);
+      // A new width wraps the words differently: regroup the lines.
+      const ro = new ResizeObserver(() => {
+        measure();
+        queue();
+      });
+      ro.observe(line);
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          io.disconnect();
+          ro.disconnect();
+          window.removeEventListener('scroll', queue);
+        },
+        { once: true },
+      );
+    }
+  }
+  // Every page load, the first and each one the view-transition router swaps in.
+  document.addEventListener('astro:page-load', runShowcases);
+</script>
