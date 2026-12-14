@@ -3731,6 +3731,9 @@ a.st-link:focus-visible {
 /* ── Plan your visit: the widening photo ──────────────────────────────────────────────────── */
 .porch-widen {
   padding-block: clamp(12px, 2vw, 24px) var(--spacing-section-md, 72px);
+  /* The Sunday times band bleeds right with calc(50% - 50vw), and 100vw counts the scrollbar:
+     clip it here so the page never scrolls sideways (the old banner clipped it too). */
+  overflow-x: clip;
 }
 .wh-frame {
   position: relative;
