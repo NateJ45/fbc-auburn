@@ -27,7 +27,7 @@ The must-knows:
 - `npm run typegen`: regenerate Sanity types. Run after ANY schema change, before `npm run build`. `npm run build:full` chains both.
 - `npm run build`: `astro build` plus the post-build scripts (CSS purge, brand icons, share cards, CSP, search index). Does NOT chain typegen. Full chain in `docs/claude/build-and-scripts.md`.
 - `npm run check` (`astro check && npm run lint`) is the fast gate; `npm run check:full` is typegen, build and unit tests (`test:unit` includes the scripts tests).
-- `npm run test:unit` (node --test, `src/lib/*.test.ts`, then `npm run test:scripts`; five are GATES: `theme-tokens`, `layout-variants`, `section-fields`, `site-layout`, `corner-shadow-scale`). `npm test` is the Playwright suite. Also `npm run format:check` and `npm run check:links`.
+- `npm run test:unit` (node --test, `src/lib/*.test.ts`, then `npm run test:scripts`; six are GATES: `theme-tokens`, `layout-variants`, `section-fields`, `site-layout`, `corner-shadow-scale`, `porch-scale`). `npm test` is the Playwright suite. Also `npm run format:check` and `npm run check:links`.
 - `npm run preview`: `wrangler dev` on the last build; the only way to exercise SSR routes locally.
 - Everything else (parity, references, apply-brand, seed, scaffold, audits, thumbnails, og, sync-check, free-dist): `docs/claude/build-and-scripts.md`.
 - Stop every `npm run dev` or `npm run preview` you start before the session ends (note its PID, then `taskkill /PID <pid> /T /F`), and reuse one already on the port rather than starting another. Leftover servers outlive the session and pile up (2026-12-03: 15 in one repo held about 9 GB of RAM).

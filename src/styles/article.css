@@ -44,8 +44,8 @@
   margin-top: 0.25rem;
   max-width: 20ch;
   /* A collection title runs long: max 64px (audit 2026-10-25, GD-M1). */
-  font-size: clamp(2.25rem, 1.6rem + 2.5vw, 4rem);
-  line-height: 1.06;
+  font-size: var(--fs-page-title); /* the one page-title size (2026-12-13 system pass) */
+  line-height: var(--leading-headline-tight);
   letter-spacing: -0.01em;
   color: var(--heading-solid);
   text-wrap: balance;
@@ -138,7 +138,7 @@
   display: none;
 }
 .art-share .art-share__btn {
-  min-height: 40px;
+  min-height: 44px; /* the tap-target floor (2026-12-13 system pass; it was 40px) */
   padding: 0.45rem 0.8rem;
   font-size: var(--fs-tag);
 }
@@ -248,8 +248,8 @@
 }
 .art-card__title {
   margin-top: 0.35rem;
-  font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
-  line-height: 1.2;
+  font-size: var(--fs-title); /* a card title (2026-12-13 system pass; it was 21 to 26px) */
+  line-height: var(--lh-title);
   color: var(--heading-solid);
   text-wrap: balance;
 }

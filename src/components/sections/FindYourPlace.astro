@@ -528,9 +528,11 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     opacity: 1;
     transform: none;
   }
-  /* The quiet tint: large text, so 3:1 against the page is the bar; this is about 3.4:1. */
+  /* The quiet tint: large text, so 3:1 is the bar. It was #7F8DA3, a slate left from the old
+     palette, 2.77:1 on the cream index (axe, 2026-12-13 system pass); now the house muted brown,
+     6.2:1 on #F1E8DE. */
   .fyp {
-    --fyp-quiet: #7f8da3;
+    --fyp-quiet: #6b5246;
   }
 
   @media (min-width: 64rem) {
@@ -884,8 +886,8 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     .fyp-card__when,
     .fyp-card__body {
       margin-top: 0.15rem;
-      font-size: 0.98rem;
-      line-height: 1.4;
+      font-size: var(--fs-small);
+      line-height: var(--lh-snug);
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;

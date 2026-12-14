@@ -47,12 +47,12 @@
 
 /* ---- The gutter: one value for the page head, the rules and every section's container ------- */
 main:is(:has(.board-head), :has(> .hb)) {
-  --board-gutter: var(--spacing-l);
+  --board-gutter: var(--gutter);
   background: var(--background);
 }
 @media (max-width: 960px) {
   main:is(:has(.board-head), :has(> .hb)) {
-    --board-gutter: 20px;
+    --board-gutter: var(--gutter);
   }
 }
 main:is(:has(.board-head), :has(> .hb)) :where(.max-w-content.px-m, .max-w-content.px-l) {
@@ -91,12 +91,10 @@ main:is(:has(.board-head), :has(> .hb)) :where(.max-w-content.px-m, .max-w-conte
 .board-head .stone-heading,
 .board-head__title {
   margin: 0;
-  /* 56px from 375px up as before; below that it follows the width (15vw, 48px at 320px), so a
-     long one-word title like "Leadership" no longer pokes past the edge (visitor audit, 2026-10-18). */
-  /* Max 88px (audit 2026-10-25, GD-M1; it reached 107px at 1280 and 128px wider): 52px on a phone,
-     following the width below 375px so "Leadership" never pokes past the edge. */
-  font-size: clamp(min(52px, 14vw), 2rem + 4vw, 88px);
-  line-height: 0.95;
+  /* The page title (2026-12-13 system pass): the same 38 to 67px as every porch title; it was 52
+     to 88px here and 36 to 58px on a detail page. */
+  font-size: var(--fs-page-title);
+  line-height: var(--leading-headline-tight);
   letter-spacing: -0.02em;
   /* A word longer than the column (a placeholder sermon title, "[Placeholder:") breaks instead of
      pushing the page sideways (phone polish, 2026-10-24: 385px of scroll at 375). */
@@ -366,12 +364,12 @@ main:is(:has(.board-head), :has(> .hb)) > svg.bgpath {
   }
 }
 
-/* A collection item's head (a sermon, BoardPageHead `detail`): its title runs long, so it is capped
-   at 64px (audit 2026-10-25, GD-M1). */
+/* A collection item's head (a sermon, BoardPageHead `detail`): the one page-title size since the
+   2026-12-13 system pass (it was capped at 64px, audit 2026-10-25, GD-M1). */
 .board-head--detail .board-head__title,
 .board-head--detail .stone-heading {
-  font-size: clamp(2.25rem, 1.6rem + 2.5vw, 4rem);
-  line-height: 1.06;
+  font-size: var(--fs-page-title);
+  line-height: var(--leading-headline-tight);
 }
 
 /* Named section anchors (site audit, 2026-10-25; src/lib/church-anchors.ts): a link such as

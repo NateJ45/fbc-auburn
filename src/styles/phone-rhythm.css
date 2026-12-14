@@ -9,14 +9,22 @@
 
 @media (max-width: 960px) {
   :root {
-    --phone-gutter: 20px; /* words to the screen edge */
+    --phone-gutter: var(--gutter); /* words to the screen edge (20px here, auburn.css) */
     --phone-section: 3.5rem; /* above and below every section */
     --phone-statement: 4.5rem; /* the quote and statement bands */
     --phone-hero: 3.5rem; /* above and below a page's opening words */
   }
 
   /* ---- One gutter --------------------------------------------------------------------------- */
-  main:not(#_) :is(.max-w-content[class*='px-'], .board-head__inner, .planner__in, .hb-wrap) {
+  main:not(#_)
+    :is(
+      .max-w-content[class*='px-'],
+      .max-w-prose[class*='px-'],
+      .max-w-3xl[class*='px-'],
+      .board-head__inner,
+      .planner__in,
+      .hb-wrap
+    ) {
     padding-inline: var(--phone-gutter);
   }
   main:not(#_) .pbreak__words {

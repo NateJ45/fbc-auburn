@@ -131,6 +131,16 @@ html:has([data-sticky-chip][data-chip-visible]) {
   --lh-body: 1.6;
   --lh-title: 1.2;
   --lh-heading: 1.1;
+  --lh-snug: 1.4; /* a serif verse, a two-line label, a short list in small text */
+  /* The page title (2026-12-13 system pass): every page's H1 but Home's masthead, 38 to 67px.
+     It was five sizes: the porch titles, the event pages' board head (36 to 58), the email and
+     search pages' text-h1 (40 to 77), the privacy stone heading (52 to 83) and Home's. */
+  --fs-page-title: clamp(
+    min(2.35rem, 11vw),
+    1.3rem + 3.6vw,
+    4.2rem
+  ); /* 35px at 320, so a long word fits */
+  --text-h1: var(--fs-page-title);
 
   /* Corners. Controls (buttons, fields, tabs) share the button's 10px; anything that holds content
      (a card, a panel, a photo, a player) is 20px; small inline tags are 4px; pills are round. */
@@ -151,6 +161,36 @@ html:has([data-sticky-chip][data-chip-visible]) {
   --gap-open-row: clamp(2rem, 4vw, 3rem);
   --gap-open-col: clamp(1.5rem, 3vw, 2.5rem);
   --gap-heading: clamp(1rem, 0.8rem + 0.6vw, 1.5rem); /* a section heading to its content */
+
+  /* The page gutter (2026-12-13 system pass): words to the window edge, one value everywhere.
+     20px up to 960px, then --spacing-l (32 to 48px). The board's --board-gutter, Home's --hb-gutter
+     and the phone rhythm's --phone-gutter all read it; the porch blocks used 16px on a phone. */
+  --gutter: var(--spacing-l);
+
+  /* The 4px grid (2026-12-13 system pass): the fixed steps for every gap, margin and padding that
+     is not one of the fluid tokens above. --space-N is N x 4px. src/lib/porch-scale.test.ts fails on
+     a raw length in porch.css; snap to the nearest step (a tie goes to the multiple of 8). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  /* Between two parts of one section (a heading row and its grid, the stack and its aside). */
+  --space-block: clamp(2rem, 1rem + 4vw, 4.5rem);
+  /* Section rhythm: a block that opens a page starts --section-open below the header (a panel
+     that opens it, --section-open-panel, since the panel carries its own padding) and every
+     section ends --spacing-section-md above the next. */
+  --section-open: clamp(1.5rem, 5vw, 4.5rem);
+  --section-open-panel: clamp(1rem, 3vw, 2rem);
 
   /* Shadows (2026-10-24): three, where there were ten recipes. Soft and navy-tinted, never grey.
      Lift and overlay were named on 2026-11-09, when src/lib/corner-shadow-scale.test.ts started
@@ -188,6 +228,18 @@ html:has([data-sticky-chip][data-chip-visible]) {
     var(--step-dash-color) 0 10px,
     transparent 10px 18px
   );
+}
+@media (max-width: 960px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+/* Every content column takes the gutter, on every page (2026-12-13 system pass). board.css did this
+   only on pages with a board head or Home's board, so on a page a porch block opens (Prayer,
+   Contact, Give, Sermons and the rest) the house sections under it sat at px-m, 24px at 1280,
+   beside the porch block's 48. `:not(#_)` only lifts it over the px-m utility. */
+main:not(#_) :is(.max-w-content.px-m, .max-w-content.px-l) {
+  padding-inline: var(--gutter);
 }
 /* Dark values. The site is light only (no toggle, the system setting is ignored), so no visitor
    sees these; they stay because the shared dark test suites (a11y-dark, contrast) still force
@@ -525,19 +577,46 @@ main [data-slot='accordion-trigger']:focus-visible {
 /* A 44px tap area for the small standalone links (2026-10-24, measured with
    scripts/measure-tap-targets.mjs at 390px): the header logo (40px tall), Get directions, and the
    sermon and newsletter list links (22 to 34px). The same invisible hit area as globals.css's
-   .hit-44 (PORTS.md card 82), so nothing visible moves. */
+   .hit-44 (PORTS.md card 82), so nothing visible moves. The 2026-12-13 system pass added the copy
+   email button (28px), the This Sunday calendar link, the contact-board phone numbers, the News
+   and notes rows, the porch blocks' standalone links, the prayer fallback contacts and the bulletin
+   toggle (22 to 42px). */
 .site-header__logo-link,
 .church-address__map,
 .c-link,
 .c-latest__title,
-.c-row__title a {
+.c-row__title a,
+.copy-email__btn,
+.hb-sunday__more,
+.cb-board dd a,
+.nl-row__title a,
+.cc-link,
+.ll-face__open,
+.pt-go,
+.bf-toggle,
+.rail__more summary,
+.rail__link,
+.pp-off .cb-link,
+.cc-night__number {
   position: relative;
 }
 .site-header__logo-link::after,
 .church-address__map::after,
 .c-link::after,
 .c-latest__title::after,
-.c-row__title a::after {
+.c-row__title a::after,
+.copy-email__btn::after,
+.hb-sunday__more::after,
+.cb-board dd a::after,
+.nl-row__title a::after,
+.cc-link::after,
+.ll-face__open::after,
+.pt-go::after,
+.bf-toggle::after,
+.rail__more summary::after,
+.rail__link::after,
+.pp-off .cb-link::after,
+.cc-night__number::after {
   content: '';
   position: absolute;
   top: 50%;

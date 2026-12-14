@@ -16,6 +16,15 @@ sequence).
 
 ## Queued work
 
+### 1zz7. System pass follow-ups: 320px overflow from two same-day features (opened 2026-12-13)
+
+The system pass (DESIGN.md, "The system") left two sideways scrolls at 320px that were there before it
+and come from other work: the copy-link heading icon (`.hlink`, `HeadingLinks.astro`) hangs up to
+22px past the edge on a few event, journal, Ministries and Pastoral care headings until its script
+measures and wraps it (seen in a load-time sweep, not in the Playwright reflow test), and the About
+page's on-this-page bar (`.otp-bar__list`) is 13px too wide. Fix each in its own feature. Also:
+`visual.yml` diffs /styleguide, so its baselines may need the update job after the pass merges.
+
 ### 1zz6. Inner pages: one idea per page, and sections that flow (opened 2026-12-13)
 
 Twelve of the fourteen inner pages share one shape (cream hero with a small brick figure, a heading-left band,
