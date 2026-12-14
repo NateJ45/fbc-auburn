@@ -8,6 +8,9 @@
 // one link: "More about it" to the event's own page (src/pages/events/[slug].astro, 2026-12-12),
 // or "Ask about it", the contact form with the name filled in, for a row with no page. Hairlines
 // between. Empty state: a warm panel, not a bare line (see below).
+// The quick panel (2026-12-13): a row with its own page opens a panel over the page with the time,
+// place, what it is, the sign-up and the way to the full page (src/components/porch/EventPanel.astro,
+// docs/agent/modals.md; a sheet on phones). Without script the link goes to the event's page.
 import ChurchBand from './ChurchBand.astro';
 import SubscribeButtons from './SubscribeButtons.astro';
 import { getChurchFacts } from '@/lib/church-data';
@@ -26,16 +29,25 @@ import CtaLink from '@/components/CtaLink.astro';
 import { calendarEventsJsonLd } from '@/lib/structured-data';
 import { site } from '@/data/site';
 import type { ProjectedEventsSection } from '@/lib/churchBlocks.types';
+import type { CalendarEvent } from '@/lib/church-calendar';
+import EventPanel from '@/components/porch/EventPanel.astro';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import { modalHash } from '@/lib/porch-modal';
 
 interface Props {
   block: ProjectedEventsSection;
   surface?: 'background' | 'muted';
   headingId: string;
   now?: Date;
+  /** Fixed events instead of the church's (the styleguide's modal fixture). */
+  events?: CalendarEvent[] | null;
 }
 const { block, surface, headingId, now = churchDataNow() } = Astro.props;
 const facts = await getChurchFacts();
-const events = await loadChurchEvents();
+const events = Astro.props.events !== undefined ? Astro.props.events : await loadChurchEvents();
+// Each event page's sign-up, for the quick panel.
+const signupOf = new Map((events ?? []).map((e) => [e.href, e.signup ?? null]));
+const panelId = (i: number) => `pm-event-${headingId}-${i}`;
 const count = Math.min(12, Math.max(1, block.count ?? 5));
 const all = events ? nextEvents(whatsOn(events, now), 200) : [];
 const rows = matchesKeywords(all, keywordsOf(block.keywords)).slice(0, count);
@@ -70,7 +82,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
   >
     {rows.length > 0 ? (
       <ul class="cb-events" role="list">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <li class="cb-event">
             <span class="cb-event__date" aria-hidden="true">
               <span class="cb-event__month">{monthShort(r.date)}</span>
@@ -78,7 +90,14 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
             </span>
             <div class="cb-event__text">
               <Title class="cb-event__title">
-                <a class="cb-event__link" href={r.href ?? askHref(r.title)}>
+                <a
+                  class="cb-event__link"
+                  href={r.href ?? askHref(r.title)}
+                  data-porch-open={r.href ? panelId(i) : undefined}
+                  data-porch-hash={r.href ? modalHash('event', `${r.href}-${r.date}`) : undefined}
+                  data-cursor-label={r.href ? 'Open' : undefined}
+                  aria-haspopup={r.href ? 'dialog' : undefined}
+                >
                   {r.title}
                   {!r.href && <span class="sr-only">: ask about it</span>}
                 </a>
@@ -91,6 +110,18 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 {r.href ? 'More about it' : 'Ask about it'} <span class="cb-event__arrow">→</span>
               </p>
             </div>
+            {r.href && (
+              <EventPanel
+                id={panelId(i)}
+                title={r.title}
+                when={whenLine(r)}
+                time={timeRange(r.startMinutes, r.durationMinutes)}
+                where={r.location}
+                description={r.description}
+                href={r.href}
+                signup={signupOf.get(r.href)}
+              />
+            )}
           </li>
         ))}
       </ul>
@@ -110,6 +141,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
         </div>
       </div>
     )}
+    {rows.some((r) => r.href) && <PorchModals />}
     {block.showSubscribe !== false && <SubscribeButtons />}
     {eventsLd && <script is:inline type="application/ld+json" set:html={eventsLd} />}
   </ChurchBand>

@@ -1,0 +1,158 @@
+---
+// Safe to edit by hand
+//
+// THE MODALS FIXTURE (2026-12-13): every porch modal on one page with fixed data, so
+// tests/porch-modals.spec.ts can drive them without sermons, events or stories in the Studio, and
+// so their look can be checked at any width: the sermon shelf and a sermon list (the watch room),
+// the events list and This week (the quick panel), people cards and the Leadership faces (their
+// story) and a gallery (the photo viewer). noindex, filtered from the sitemap (astro.config.mjs
+// matches '/styleguide'), and 'styleguide' is a reserved slug. Docs: docs/agent/modals.md.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+// The church blocks' styles, which a page normally gets through ChurchBlock.astro.
+import '@/styles/church-blocks.css';
+import SermonShelfBlock from '@/components/builder-blocks/SermonShelfBlock.astro';
+import LeaderLetterBlock from '@/components/builder-blocks/LeaderLetterBlock.astro';
+import SermonRow from '@/components/collections/SermonRow.astro';
+import PeopleSection from '@/components/sections/PeopleSection.astro';
+import EventsBlock from '@/components/church-blocks/EventsBlock.astro';
+import ThisWeekList from '@/components/church/ThisWeekList.astro';
+import GalleryGrid from '@/components/sections/GalleryGrid.astro';
+import { toCalendarEvents, type SanityEventDoc } from '@/lib/sanity-events';
+import { sortSermons, type PersonDoc, type SermonDoc } from '@/lib/sermons';
+import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
+import type { ProjectedEventsSection } from '@/lib/churchBlocks.types';
+import { site } from '@/data/site';
+import collections from '../../../tests/fixtures/collections.json';
+
+// A fixed moment, so the week and the events never drift.
+const NOW = new Date('2026-12-14T15:00:00Z');
+
+const image = (alt: string, n: number) => ({
+  _type: 'image' as const,
+  alt,
+  asset: {
+    _type: 'reference' as const,
+    _ref: `image-0123456789abcdef0123456789abcdef0123456${n}-1600x900-jpg`,
+  },
+});
+const para = (text: string) => ({ _type: 'block', style: 'normal', children: [{ text }] });
+
+const sermons = sortSermons(
+  (collections as unknown as { sermons: SermonDoc[] }).sermons.filter((s) => s.title && s.slug),
+).slice(0, 5);
+
+const eventDocs: SanityEventDoc[] = [
+  {
+    _id: 'fx-supper',
+    title: 'Christmas supper',
+    slug: 'christmas-supper',
+    start: '2026-12-16T23:00:00Z',
+    end: '2026-12-17T01:00:00Z',
+    location: 'Fellowship Hall',
+    summary:
+      'Ham, sides from every kitchen in the church, and carols after. Bring a dish to share.',
+    signup: 'link',
+    signupUrl: 'https://example.com/supper',
+  },
+  {
+    _id: 'fx-workday',
+    title: 'Church workday',
+    slug: 'church-workday',
+    start: '2026-12-19T14:00:00Z',
+    end: '2026-12-19T17:00:00Z',
+    location: 'Church building',
+    summary: 'Gloves and rakes provided. Lunch at noon.',
+    signup: 'form',
+  },
+];
+const events = toCalendarEvents(eventDocs);
+const eventsBlock: ProjectedEventsSection = {
+  _type: 'eventsSection',
+  _key: 'fx-events',
+  heading: 'Coming up',
+  count: 4,
+  showSubscribe: false,
+} as ProjectedEventsSection;
+
+const people: PersonDoc[] = [
+  {
+    _id: 'fx-story-1',
+    name: 'Daniel Reed',
+    role: 'Pastor',
+    photo: image('Daniel Reed', 1),
+    bio: 'Pastor since 2019.',
+    story: [
+      para('Daniel grew up two streets from the church and came back after twenty years away.'),
+      para(
+        'He and his wife have three children, a garden that never behaves and a dog called Ruth.',
+      ),
+    ],
+    email: 'pastor@example.com',
+  },
+  {
+    _id: 'fx-story-2',
+    name: 'Mary Jones',
+    role: 'Deacon',
+    story: [
+      para('Mary has taught the four year olds on Sunday mornings for longer than she says.'),
+    ],
+  },
+  { _id: 'fx-plain', name: 'Sam Carter', role: 'Deacon', bio: 'Ask Sam about the parking lot.' },
+];
+
+const leader = {
+  _type: 'leaderLetterSection',
+  _key: 'fx-leader',
+  heading: 'Leadership',
+  person: { name: 'Daniel Reed', role: 'Pastor' },
+  letter: 'A short letter for the fixture.',
+  peopleHeading: 'Meet the people who serve',
+  people: [
+    { ...people[0], _id: 'fx-face-1' },
+    { _id: 'fx-face-2', name: 'Ruth Allen', role: 'Pianist', bio: 'Plays for the hymns.' },
+    { _id: 'fx-face-3', name: 'Tim Wisecup', role: 'Deacon' },
+  ],
+} as unknown as ProjectedLeaderLetterSection;
+
+const photos = [1, 2, 3, 4].map((n) => image(`Fixture photo ${n}`, n));
+---
+
+<BaseLayout
+  title={`Modals | ${site.name}`}
+  description="Every pop-up window with fixed words, for checking. Not for visitors."
+  noindex
+>
+  <h1 class="sr-only">Modals fixture</h1>
+  <SermonShelfBlock
+    block={
+      {
+        _type: 'sermonShelfSection',
+        _key: 'fx-shelf',
+        eyebrow: 'Sunday by Sunday',
+        heading: 'Every sermon',
+        listHeading: 'Earlier sermons',
+      } as never
+    }
+    headingId="fx-shelf"
+  />
+  <section class="mx-auto max-w-content px-m py-section-md" aria-labelledby="fx-list">
+    <h2 id="fx-list" class="font-display text-h2">
+      A sermon list
+    </h2>
+    <ul class="c-rows" role="list" data-fx-sermon-list>
+      {sermons.map((s) => (
+        <SermonRow sermon={s} />
+      ))}
+    </ul>
+  </section>
+  <EventsBlock block={eventsBlock} headingId="fx-events" now={NOW} events={events} />
+  <section class="mx-auto max-w-content px-m py-section-md" aria-labelledby="fx-week">
+    <h2 id="fx-week" class="font-display text-h2">
+      This week
+    </h2>
+    <ThisWeekList now={NOW} events={events} />
+  </section>
+  <PeopleSection heading="Our people" mode="hand" items={people} headingId="fx-people" />
+  <LeaderLetterBlock block={leader} headingId="fx-leader" />
+  <GalleryGrid heading="Photos" images={photos} columns={2} headingId="fx-gallery" />
+</BaseLayout>

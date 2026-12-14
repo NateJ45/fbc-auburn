@@ -6,6 +6,9 @@
 import SanityImage from '@/components/SanityImage.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import LightboxLink from '@/components/LightboxLink.astro';
+// The porch look, the Back button and the step reveal for the photo viewer (2026-12-13,
+// docs/agent/modals.md); the viewer itself is the starter's PORTABLE Lightbox, unchanged.
+import PorchModals from '@/components/porch/PorchModals.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { columnsClass } from '@/lib/layout-variants';
 import { surfaceClass, type CadenceSurface } from '@/lib/surfaces';
@@ -76,5 +79,6 @@ const colClass = columnsClass('gallerySection', columns);
       </div>
     </div>
     <Lightbox />
+    <PorchModals />
   </section>
 )}

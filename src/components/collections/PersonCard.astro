@@ -9,12 +9,18 @@
 // src/lib/collection-arms.ts). Docs: docs/agent/shapes.md ("People").
 // The photo carries data-flow-portrait (2026-11-09): it opens in brick courses as it scrolls in (the
 // flow layer's portrait unit, docs/agent/animation.md). The blank tile is not a person, so it does not.
+// Their story (2026-12-13): a person with "Their story" or a photo gets a button over the whole card
+// that opens their story window (src/components/porch/PersonStory.astro, docs/agent/modals.md). It is
+// hidden until the script runs, since it does nothing without it; anyone else's card is unchanged.
 import '@/styles/shapes.css';
 import '@/styles/shapes-auburn.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { initialsOf } from '@/lib/people';
 import type { PersonDoc } from '@/lib/sermons';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import PersonStory from '@/components/porch/PersonStory.astro';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import { modalHash, personOpensModal, storyParagraphs } from '@/lib/porch-modal';
 
 interface Props {
   person: PersonDoc;
@@ -23,9 +29,12 @@ interface Props {
 }
 const { person: p, showBio = true, as: Name = 'h3' } = Astro.props;
 const photo = (p.photo as SanityImageObject | null)?.asset ? (p.photo as SanityImageObject) : null;
+const opens = personOpensModal(p);
+const hasStory = storyParagraphs(p.story).length > 0;
+const storyId = `pm-person-${p._id}`;
 ---
 
-<li class="c-person" data-person-card>
+<li class:list={['c-person', opens && 'c-person--opens']} data-person-card>
   {photo ? (
     <div class="c-photo shape-step" data-flow-portrait>
       <SanityImage
@@ -52,5 +61,25 @@ const photo = (p.photo as SanityImageObject | null)?.asset ? (p.photo as SanityI
         {p.email}
       </a>
     </p>
+  )}
+  {opens && (
+    <>
+      <button
+        type="button"
+        class:list={['c-person__open', !hasStory && 'c-person__open--quiet']}
+        data-porch-open={storyId}
+        data-porch-hash={modalHash('person', p._id)}
+        data-cursor-label={hasStory ? 'Read' : 'View'}
+        aria-haspopup="dialog"
+        hidden
+      >
+        {/* A photo alone needs no words on the card: the whole card opens it. */}
+        <span class:list={[!hasStory && 'sr-only']}>
+          {hasStory ? `Read ${p.name}’s story` : `See ${p.name}’s photo larger`}
+        </span>
+      </button>
+      <PersonStory person={p} id={storyId} />
+      <PorchModals />
+    </>
   )}
 </li>

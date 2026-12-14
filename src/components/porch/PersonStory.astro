@@ -1,0 +1,71 @@
+---
+// Safe to edit by hand
+// One person's story window (2026-12-13), in a <template> that stays inert until their card is
+// pressed; src/scripts/porch-modal.ts clones it into the shared dialog. The photo large (or their
+// initials on the paper tint), the name, the role, "Their story" (People in the Studio, plain
+// paragraphs) and the email or the place they serve when the Studio shows them. Render it only for
+// a person that personOpensModal() (src/lib/porch-modal.ts): a story or a photo. A card without
+// either stays as it is.
+// Borrowed, not copied (Details: dhk Architects, the team overlay with the portrait on the left and
+// the biography on the right, fading in together; on a phone a column with the words scrolling
+// under a close button that stays put). Styles: src/styles/porch-modal.css (.pm-person).
+import SanityImage from '@/components/SanityImage.astro';
+import { initialsOf } from '@/lib/people';
+import { storyParagraphs } from '@/lib/porch-modal';
+import type { PersonDoc } from '@/lib/sermons';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+
+interface Props {
+  person: PersonDoc;
+  /** The template's id; the opener's data-porch-open names it. */
+  id: string;
+}
+const { person: p, id } = Astro.props;
+const photo = (p.photo as SanityImageObject | null)?.asset ? (p.photo as SanityImageObject) : null;
+const story = storyParagraphs(p.story as never);
+const words = story.length > 0 ? story : p.bio ? [p.bio] : [];
+const titleId = `${id}-title`;
+---
+
+<template id={id}>
+  <div class="pm-person" data-kind="person">
+    <div class="pm-person__pic">
+      {photo ? (
+        <SanityImage
+          source={photo}
+          width={720}
+          height={900}
+          sizes="(min-width: 48rem) 22rem, 80vw"
+          alt={photo.alt || (p.name ?? '')}
+          loading="lazy"
+          class="pm-person__img"
+        />
+      ) : (
+        <span class="pm-person__initials" aria-hidden="true">
+          {initialsOf(p.name)}
+        </span>
+      )}
+    </div>
+    <div class="pm-person__words">
+      {p.role && <p class="pm-eyebrow">{p.role}</p>}
+      <h2 class="pm-title" id={titleId} data-porch-title>
+        {p.name}
+      </h2>
+      {words.length > 0 && (
+        <div class="pm-story">
+          {words.map((w) => (
+            <p>{w}</p>
+          ))}
+        </div>
+      )}
+      {p.location && <p class="pm-meta">Serving in {p.location}</p>}
+      {p.email && (
+        <p class="pm-meta">
+          <a class="pm-go" href={`mailto:${p.email}`}>
+            {p.email}
+          </a>
+        </p>
+      )}
+    </div>
+  </div>
+</template>

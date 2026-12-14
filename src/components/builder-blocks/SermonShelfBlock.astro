@@ -15,6 +15,9 @@
 //   - Details, Zypsy: the latest featured large, then pill filters over a two-column list.
 //   - Mobbin, Windsurf (blog): the tag and date on one small line above the title.
 //   - Mobbin, Trawelt: the count set small and raised beside the list's heading.
+// The watch room (2026-12-13): a sermon with a YouTube video or an audio file plays in a window over
+// the page (src/components/porch/SermonWatch.astro, docs/agent/modals.md) and closing it leaves the
+// visitor where they were. The link stays the sermon's page, which is where it goes without script.
 // Light only (rule 3).
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
@@ -25,10 +28,14 @@ import {
   preacherName,
   sermonHref,
   shortDate,
+  playsInPlace,
   sortSermons,
   type SermonDoc,
 } from '@/lib/sermons';
 import { seriesPills } from '@/lib/porch';
+import SermonWatch from '@/components/porch/SermonWatch.astro';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import { modalHash } from '@/lib/porch-modal';
 import type { ProjectedSermonShelfSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -57,6 +64,18 @@ const pills = seriesPills(rest);
 const pictureOf = (s: SermonDoc) =>
   (s.image?.asset ? s.image : (s.series?.art as { asset?: unknown } | null)) ?? null;
 const newestPicture = newest ? pictureOf(newest) : null;
+// The watch room's opener attributes for a sermon that can play here, else none.
+const watchId = (s: SermonDoc) => `pm-watch-${headingId}-${s.slug}`;
+const watchAttrs = (s: SermonDoc) =>
+  playsInPlace(s)
+    ? {
+        'data-porch-open': watchId(s),
+        'data-porch-hash': modalHash('watch', s.slug ?? s._id),
+        'data-cursor-label': 'Play',
+        'aria-haspopup': 'dialog' as const,
+      }
+    : {};
+const watchable = list.filter(playsInPlace);
 const metaOf = (s: SermonDoc) =>
   [s.passage, preacherName(s), lengthLabel(s.minutes)].filter(Boolean).join(' · ');
 ---
@@ -84,7 +103,7 @@ const metaOf = (s: SermonDoc) =>
     {newest ? (
       <>
         <article class="ss-feature">
-          <a class="ss-feature__link" href={sermonHref(newest.slug)}>
+          <a class="ss-feature__link" href={sermonHref(newest.slug)} {...watchAttrs(newest)}>
             <div class:list={['ss-feature__pic', !newestPicture && 'is-blank']}>
               {newestPicture ? (
                 <SanityImage
@@ -151,7 +170,7 @@ const metaOf = (s: SermonDoc) =>
             <ul class="ss-rows" aria-labelledby={`${headingId}-list`}>
               {rest.map((s) => (
                 <li class="ss-row" data-shelf-row data-series={s.series?.slug ?? ''}>
-                  <a class="ss-row__link" href={sermonHref(s.slug)}>
+                  <a class="ss-row__link" href={sermonHref(s.slug)} {...watchAttrs(s)}>
                     <span class="ss-row__date">{shortDate(s.date)}</span>
                     <Item class="ss-row__title">{s.title}</Item>
                     {metaOf(s) && <span class="ss-row__meta">{metaOf(s)}</span>}
@@ -166,6 +185,10 @@ const metaOf = (s: SermonDoc) =>
       block.emptyText && <p class="ss-empty">{block.emptyText}</p>
     )}
   </div>
+  {watchable.map((s) => (
+    <SermonWatch sermon={s} id={watchId(s)} />
+  ))}
+  {watchable.length > 0 && <PorchModals />}
 </section>
 
 <script>

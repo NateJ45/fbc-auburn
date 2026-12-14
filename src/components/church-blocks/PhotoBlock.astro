@@ -7,6 +7,9 @@ import ChurchBand from './ChurchBand.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import LightboxLink from '@/components/LightboxLink.astro';
+// The porch look, the Back button and the step reveal for the photo viewer (2026-12-13,
+// docs/agent/modals.md); the viewer itself is the starter's PORTABLE Lightbox, unchanged.
+import PorchModals from '@/components/porch/PorchModals.astro';
 import type { ProjectedPhotoSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -38,5 +41,6 @@ const { block, surface, headingId } = Astro.props;
       {block.caption && <figcaption>{block.caption}</figcaption>}
     </figure>
     <Lightbox />
+    <PorchModals />
   </ChurchBand>
 )}

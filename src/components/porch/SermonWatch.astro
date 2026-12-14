@@ -1,0 +1,80 @@
+---
+// Safe to edit by hand
+// The watch room's contents for one sermon (2026-12-13), in a <template> that stays inert until the
+// sermon's link is pressed; src/scripts/porch-modal.ts clones it into the shared dialog. The player
+// (the privacy-enhanced YouTube player, or the audio file) is only created then, and is thrown away
+// when the dialog closes, so a sermon stops when its window does.
+// Borrowed, not copied (Details: Mario Roudil, the fullscreen video whose info panel slides in from
+// the right while the video steps aside): here a dark stage for the player, and the porch paper
+// panel beside it with the series, date, title, passage, preacher, summary and the link to the
+// sermon's own page. Stacked on a phone. Styles: src/styles/porch-modal.css (.pm-watch).
+// Render it only for a sermon that playsInPlace() (src/lib/sermons.ts).
+import {
+  lengthLabel,
+  longDate,
+  preacherName,
+  sermonHref,
+  sermonVideo,
+  type SermonDoc,
+} from '@/lib/sermons';
+
+interface Props {
+  sermon: SermonDoc;
+  /** The template's id; the opener's data-porch-open names it. */
+  id: string;
+}
+const { sermon: s, id } = Astro.props;
+const video = sermonVideo(s.videoUrl);
+const youtube = video?.kind === 'youtube' ? video : null;
+const audio = s.audio?.url ? s.audio : null;
+const meta = [s.passage, preacherName(s), lengthLabel(s.minutes)].filter(Boolean).join(' · ');
+const titleId = `${id}-title`;
+---
+
+<template id={id}>
+  <div class="pm-watch" data-kind="watch">
+    <div class:list={['pm-watch__stage', !youtube && 'is-audio']}>
+      {youtube ? (
+        <div class="pm-watch__frame">
+          <iframe
+            src={youtube.embedUrl}
+            title={`Sermon video: ${s.title ?? ''}`}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      ) : (
+        <div class="pm-watch__listen">
+          <span class="pm-watch__mark" aria-hidden="true" />
+          <p class="pm-watch__listen-title">{s.title}</p>
+        </div>
+      )}
+    </div>
+    <div class="pm-watch__info">
+      <p class="pm-eyebrow">
+        <span class="pm-brick" aria-hidden="true"></span>
+        {[s.series?.title, longDate(s.date)].filter(Boolean).join(' · ') || 'Sermon'}
+      </p>
+      <h2 class="pm-title" id={titleId} data-porch-title>
+        {s.title}
+      </h2>
+      {meta && <p class="pm-meta">{meta}</p>}
+      {audio && (
+        <audio
+          class="pm-watch__audio"
+          controls
+          preload="none"
+          aria-label={`Listen: ${s.title ?? ''}`}
+        >
+          <source src={audio.url ?? undefined} type={audio.mimeType ?? 'audio/mpeg'} />
+        </audio>
+      )}
+      {s.summary && <p class="pm-text">{s.summary}</p>}
+      <a class="pm-go" href={sermonHref(s.slug)}>
+        Notes and the full sermon page
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</template>

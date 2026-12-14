@@ -12,11 +12,19 @@
 //
 // Layout: the mockup's three columns (when, what, time) from 640px up; on a
 // phone each row stacks, so nothing is squeezed at 320px.
+//
+// The quick panel (2026-12-13): an event's link opens a panel over the page with the time, place,
+// what it is, the sign-up and the way to the full page (src/components/porch/EventPanel.astro,
+// docs/agent/modals.md; a sheet on phones). Without script the link goes to the event's page.
 
 import NotConfirmed from './NotConfirmed.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { thisWeek } from '@/lib/church-facts';
 import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
+import type { CalendarEvent } from '@/lib/church-calendar';
+import EventPanel from '@/components/porch/EventPanel.astro';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import { modalHash } from '@/lib/porch-modal';
 
 interface Props {
   /** The build moment; tests pass a fixed one. */
@@ -24,11 +32,15 @@ interface Props {
   /** Most rows to show. */
   limit?: number;
   class?: string;
+  /** Fixed events instead of the church's (the styleguide's modal fixture). */
+  events?: CalendarEvent[] | null;
 }
-
 const { now = churchDataNow(), limit = 8, class: className = '' } = Astro.props;
 const facts = await getChurchFacts();
-const events = await loadChurchEvents();
+const events = Astro.props.events !== undefined ? Astro.props.events : await loadChurchEvents();
+// The event behind a row's link, for the quick panel's words and sign-up.
+const eventOf = new Map((events ?? []).filter((e) => e.href).map((e) => [e.href, e]));
+const panelId = (key: string) => `pm-week-${key.replace(/[^a-zA-Z0-9_-]+/g, '-')}`;
 const rows = thisWeek(facts, events, now).slice(0, limit);
 const allEventsHref = events?.length ? '/events/' : null;
 ---
@@ -46,7 +58,16 @@ const allEventsHref = events?.length ? '/events/' : null;
         {r.cancelled ? (
           <s>{r.what}</s>
         ) : r.href ? (
-          <a href={r.href} class="week-list__link">
+          <a
+            href={r.href}
+            class="week-list__link"
+            data-porch-open={eventOf.has(r.href) ? panelId(r.key) : undefined}
+            data-porch-hash={
+              eventOf.has(r.href) ? modalHash('event', `${r.href}-${r.date}`) : undefined
+            }
+            data-cursor-label={eventOf.has(r.href) ? 'Open' : undefined}
+            aria-haspopup={eventOf.has(r.href) ? 'dialog' : undefined}
+          >
             {r.what}
           </a>
         ) : (
@@ -60,6 +81,18 @@ const allEventsHref = events?.length ? '/events/' : null;
         {r.where && <span class="week-list__where">, {r.where}</span>}
         <NotConfirmed confirmed={r.confirmed} />
       </span>
+      {!r.cancelled && r.href && eventOf.has(r.href) && (
+        <EventPanel
+          id={panelId(r.key)}
+          title={r.what}
+          when={`${r.when}, ${r.dateLabel}`}
+          time={r.time}
+          where={r.where}
+          description={eventOf.get(r.href)?.description}
+          href={r.href}
+          signup={eventOf.get(r.href)?.signup}
+        />
+      )}
     </li>
   ))}
   {allEventsHref && (
@@ -75,6 +108,7 @@ const allEventsHref = events?.length ? '/events/' : null;
   )}
 </ul>
 
+{rows.some((r) => r.href && eventOf.has(r.href)) && <PorchModals />}
 <style>
   .week-list {
     list-style: none;

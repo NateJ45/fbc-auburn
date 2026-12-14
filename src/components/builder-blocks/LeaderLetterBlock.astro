@@ -16,12 +16,18 @@
 // (Mobbin: Intercom's "Read the full bio" links).
 // When this block opens the page it draws the page's h1; "Meet the people" is then h2 and each
 // name h3. Logic: src/lib/porch.ts. Styles: src/styles/porch.css.
+// Their story (2026-12-13): a face also opens when the person has "Their story" (People in the
+// Studio) or a photo, and the panel then carries the story under the note. The panel takes part in
+// the porch modals' Back button and scroll lock (data-porch-history, src/scripts/porch-modal.ts;
+// docs/agent/modals.md), and its button shows the "Read" cursor label on a desktop mouse.
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { firstNameOf, initialsOf, letterParagraphs } from '@/lib/porch';
 import { withTrailingSlash } from '@/lib/href';
 import type { PersonDoc } from '@/lib/sermons';
 import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import { modalHash, personOpensModal, storyParagraphs } from '@/lib/porch-modal';
 
 interface Props {
   block: ProjectedLeaderLetterSection;
@@ -47,6 +53,15 @@ const ask =
     ? { label: block.askLabel.trim(), href: block.askHref.trim() }
     : null;
 const idOf = (i: number) => `${headingId}-p${i}`;
+// A face opens when there is more to read or see than the grid shows: a note, a story or a photo.
+const storyOf = (p: PersonDoc) => storyParagraphs(p.story);
+const opensFor = (p: PersonDoc) => Boolean(p.bio) || personOpensModal(p);
+const openLabel = (p: PersonDoc) => {
+  const who = firstNameOf(p.name) || p.name;
+  if (storyOf(p).length) return `Read ${who}’s story`;
+  if (p.bio) return `Read ${who}’s note`;
+  return `See ${who}’s photo`;
+};
 ---
 
 <section
@@ -161,22 +176,27 @@ const idOf = (i: number) => `${headingId}-p${i}`;
                 </span>
                 <NameHeading class="ll-face__name">{p.name}</NameHeading>
                 {p.role && <p class="ll-face__role">{p.role}</p>}
-                {p.bio && (
+                {opensFor(p) && (
                   <button
                     type="button"
                     class="ll-face__open"
                     data-letter-open={idOf(i)}
+                    data-porch-key={modalHash('person', p._id)}
+                    data-cursor-label={storyOf(p).length || p.bio ? 'Read' : 'View'}
                     aria-haspopup="dialog"
                     hidden
                   >
                     <span class="ll-face__hit" aria-hidden="true" />
-                    Read {firstNameOf(p.name) || p.name}’s note
+                    {openLabel(p)}
                   </button>
                 )}
               </div>
-              {p.bio && (
+              {opensFor(p) && (
                 <div class="ll-note" id={idOf(i)} data-letter-note>
-                  <p>{p.bio}</p>
+                  {p.bio && <p>{p.bio}</p>}
+                  {storyOf(p).map((para) => (
+                    <p>{para}</p>
+                  ))}
                 </div>
               )}
             </li>
@@ -186,8 +206,13 @@ const idOf = (i: number) => `${headingId}-p${i}`;
     )}
   </div>
 
-  {people.some((p) => p.bio) && (
-    <dialog class="ll-panel" data-letter-panel aria-labelledby={`${headingId}-panel-name`}>
+  {people.some(opensFor) && (
+    <dialog
+      class="ll-panel"
+      data-letter-panel
+      data-porch-history="person"
+      aria-labelledby={`${headingId}-panel-name`}
+    >
       <div class="ll-panel__in">
         <button type="button" class="ll-panel__close" data-letter-close>
           <span aria-hidden="true">×</span>
@@ -200,6 +225,7 @@ const idOf = (i: number) => `${headingId}-p${i}`;
       </div>
     </dialog>
   )}
+  {people.some(opensFor) && <PorchModals />}
 </section>
 
 <script>
@@ -231,6 +257,8 @@ const idOf = (i: number) => `${headingId}-p${i}`;
           role.textContent = face.querySelector('.ll-face__role')?.textContent ?? '';
           body.replaceChildren(...[...note.childNodes].map((n) => n.cloneNode(true)));
           opener = btn;
+          // The ?open= value Back closes (src/scripts/porch-modal.ts watches this dialog).
+          panel.dataset.porchHistory = btn.dataset.porchKey || 'person';
           root.classList.add('is-reading');
           panel.showModal();
           panel.querySelector<HTMLElement>('[data-letter-close]')?.focus();

@@ -4317,6 +4317,20 @@ export type Person = {
     _type: 'image';
   };
   bio?: string;
+  story?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: 'span';
+      _key: string;
+    }>;
+    style?: 'normal';
+    listItem?: never;
+    markDefs?: null;
+    level?: number;
+    _type: 'block';
+    _key: string;
+  }>;
   email?: string;
   showEmail?: boolean;
   location?: string;

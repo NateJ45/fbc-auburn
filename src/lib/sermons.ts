@@ -184,6 +184,16 @@ export function sermonVideo(url?: string | null): SermonVideo | null {
   return { kind: isFacebookVideo(raw) ? 'facebook' : 'other', watchUrl: raw };
 }
 
+/**
+ * Can this sermon play in the watch room on the page it is listed on (2026-12-13,
+ * src/components/porch/SermonWatch.astro)? A YouTube video or an audio file. A Facebook or other
+ * link cannot be embedded, so that sermon's link goes to its own page as before.
+ */
+export const playsInPlace = (s: {
+  videoUrl?: string | null;
+  audio?: { url?: string | null } | null;
+}): boolean => sermonVideo(s.videoUrl)?.kind === 'youtube' || Boolean(s.audio?.url);
+
 // ── Dates ────────────────────────────────────────────────────────────────────
 
 const CHURCH_DAY = new Intl.DateTimeFormat('en-CA', {
@@ -424,6 +434,8 @@ export interface PersonDoc {
   group?: { _id?: string; title?: string | null; order?: number | null } | null;
   photo?: { asset?: unknown } | null;
   bio?: string | null;
+  /** "Their story": plain paragraphs (2026-12-13). A card with a story or a photo opens it. */
+  story?: { _type?: string; children?: { text?: string | null }[] | null }[] | null;
   /** Projected only when "Show email" is ticked. */
   email?: string | null;
   /** Projected only when "Keep location private" is NOT ticked. */
