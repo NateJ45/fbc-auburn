@@ -435,6 +435,29 @@ export function boardWeekLabel(offset: number, start: IsoDay): string {
   return `Week of ${months[Number(start.slice(5, 7)) - 1]} ${Number(start.slice(8, 10))}`;
 }
 
+// Events: the noticeboard's month view (2026-12-14). A month is a 'YYYY-MM' key; its grid is whole
+// Sunday-to-Saturday weeks, the days outside the month null.
+
+/** The month key ('2026-12') holding an ISO day. */
+export const monthKeyOf = (day: IsoDay): string => day.slice(0, 7);
+
+/** The month key `n` months after `key` (n may be negative). */
+export function shiftMonth(key: string, n: number): string {
+  const [y, m] = key.split('-').map(Number);
+  const total = y * 12 + (m - 1) + n;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+
+/** The month as weeks of seven cells: an ISO day, or null before the 1st and after the last day. */
+export function monthGrid(key: string): (IsoDay | null)[][] {
+  const first = `${key}-01`;
+  const next = `${shiftMonth(key, 1)}-01`;
+  const days: (IsoDay | null)[] = Array.from({ length: weekday(first) }, () => null);
+  for (let d = first; d < next; d = addDays(d, 1)) days.push(d);
+  while (days.length % 7) days.push(null);
+  return Array.from({ length: days.length / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+}
+
 // Bulletin: today's line in the order of service. Lines tied to a gathering take its time from
 // Church facts, the rest the time typed on them (spineStops does both); untimed lines belong to the
 // timed line above them.
