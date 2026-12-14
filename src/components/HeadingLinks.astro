@@ -319,6 +319,10 @@
       }
     }
     land();
+    // The flow layer splits headings into line spans once the fonts are in (or after 600ms), which
+    // can move a hanging icon past the screen's edge after fit() measured it (2026-12-13: two
+    // headings at 320px on Pastoral care and Sermons). Measure again once that has happened.
+    void Promise.resolve(document.fonts?.ready).then(() => window.setTimeout(ensure, 700));
   }
 
   document.addEventListener('astro:page-load', init);
