@@ -49,6 +49,8 @@ export interface RawNavLink {
   /** internalPage->archived. An archived page is not built, so a menu link to
    *  it would be a 404 in the middle of the navigation. */
   pageArchived?: boolean | null;
+  /** internalPage->pageBuilder[0].subhead: the header menu's fallback line when no menuLine is typed. */
+  pageLine?: unknown;
 }
 
 /** A link that survived resolution: both halves present. */
@@ -57,6 +59,16 @@ export interface ResolvedNavLink {
   href: string;
   /** The short line under the link in the header menu panel, when one is written. */
   menuLine?: string;
+  /** No menuLine typed: the picked page's first-section subhead, cut to its first sentence. */
+  pageLine?: string;
+}
+
+/** The first sentence of a page's opening subhead, for the header menu (one line, never typed). */
+export function firstSentence(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(/\s+/g, ' ').trim();
+  const cut = text.match(/^.+?[.!?](?=\s|$)/);
+  return (cut ? cut[0] : text).replace(/[.!]$/, '');
 }
 
 /**
@@ -110,7 +122,10 @@ export function resolveNavLinks(links?: (RawNavLink | null)[] | null): ResolvedN
     const href = navHref(link);
     if (!label || !href) continue;
     const menuLine = link?.menuLine?.trim();
-    out.push(menuLine ? { label, href, menuLine } : { label, href });
+    const pageLine = menuLine ? '' : firstSentence(link?.pageLine);
+    out.push(
+      menuLine ? { label, href, menuLine } : pageLine ? { label, href, pageLine } : { label, href },
+    );
   }
   return out;
 }

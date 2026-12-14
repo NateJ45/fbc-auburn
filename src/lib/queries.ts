@@ -327,7 +327,8 @@ export function sectionsProjection(field = 'pageBuilder'): string {
 const NAV_LINK_FIELDS = `_key, _type, label, menuLine, linkType, href, externalUrl,
     "slug": internalPage->slug.current,
     "docType": internalPage->_type,
-    "pageArchived": internalPage->archived`;
+    "pageArchived": internalPage->archived,
+    "pageLine": internalPage->pageBuilder[0].subhead`;
 export const NAV_LINK_PROJECTION = `{ ${NAV_LINK_FIELDS} }`;
 
 // Module-level memoized promise. The first call triggers the actual Sanity
