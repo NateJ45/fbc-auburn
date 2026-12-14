@@ -66,6 +66,7 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'content',
     'description',
     'quote',
+    'statement', // scaffold: porch-pages
     'highlight',
     'after',
     'afterText',

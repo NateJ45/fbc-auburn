@@ -447,3 +447,71 @@ CREATE TABLE IF NOT EXISTS form_submissions (
 CREATE INDEX IF NOT EXISTS form_submissions_received_at
   ON form_submissions (received_at DESC);
 `.trim();
+
+// ---- A post without JavaScript (2026-12-13) ------------------------------------------------------
+// The church forms (FormBlock.astro, PrayerNoteBlock.astro) are real <form method="post"> elements,
+// and their chips are real radio and checkbox inputs, so with JavaScript off the browser posts the
+// fields as they stand (application/x-www-form-urlencoded). /api/form/ turns them into the same
+// RawFormSubmission the script would have sent, then answers with a redirect back to the page at
+// the thank-you, the "please get in touch directly" note or the try-again line.
+
+/** Read access to posted fields: a FormData or URLSearchParams. */
+export interface PostedFields {
+  get(name: string): unknown;
+  getAll(name: string): unknown[];
+}
+
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/**
+ * The script's submission, rebuilt from a plain form post and the form's own questions: a list of
+ * the ticked chips for "tick any", true or false for a yes/no box, the words for anything else.
+ * No `renderedAt` (the timing check needs the script). With the form allowing it, a post with no
+ * name and no email is a request sent without a name, as the Prayer note promises.
+ */
+export function rawFromFields(form: ChurchForm, fields: PostedFields): RawFormSubmission {
+  const name = text(fields.get('name'));
+  const email = text(fields.get('email'));
+  const answers = form.questions.map((q, i) => {
+    const key = `q${i}`;
+    if (q.kind === 'multi') return fields.getAll(key).map(text).filter(Boolean);
+    if (q.kind === 'checkbox') return fields.get(key) !== null;
+    return text(fields.get(key));
+  });
+  const anonymous =
+    form.allowAnonymous && (fields.get('anonymous') !== null || (!name.trim() && !email.trim()));
+  const token = text(fields.get('cf-turnstile-response'));
+  return {
+    formId: form.id,
+    name,
+    email,
+    anonymous,
+    answers,
+    company: text(fields.get('company')),
+    turnstileToken: token || null,
+  };
+}
+
+/**
+ * Where a no-JavaScript post goes back to: the page it came from (same site only, else Home) at
+ * #<fragment>. The fragment is one of the ids the form posted (its thank-you, note or retry line),
+ * kept to letters, digits, `-` and `_` so nothing else can ride along.
+ */
+export function noScriptReturn(
+  referer: string | null,
+  requestUrl: string,
+  fragment: unknown,
+): string {
+  const here = new URL(requestUrl);
+  let path = '/';
+  if (referer) {
+    try {
+      const from = new URL(referer, here);
+      if (from.origin === here.origin) path = `${from.pathname}${from.search}`;
+    } catch {
+      // A malformed Referer: back to Home.
+    }
+  }
+  const id = typeof fragment === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(fragment) ? fragment : '';
+  return id ? `${path}#${id}` : path;
+}

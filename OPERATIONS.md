@@ -946,6 +946,16 @@ that apply", 2 to 12 boxes). Both are read and checked on the server by `src/lib
 and gives a date in words, and D1's `answers` JSON carries `kind` and `values` beside the words. No
 file uploads, on purpose. The shared type stays the starter's PORTABLE copy.
 
+Chips and no-JavaScript posts (2026-12-13): on the page a "choose one" question is radio chips and a
+yes/no or "tick any" question checkbox chips (`ChoiceChips.astro`), real inputs with the same names
+and values as before, so nothing on the server changed for the script's JSON post. With JavaScript
+off the form now sends too: the browser checks the required answers, posts the fields to
+`/api/form/`, `rawFromFields` (`src/lib/church-form.ts`) turns them into the same submission and
+the same checks run, and the answer is a 303 back to the page at the thank-you (`#…-sent`), the
+"please email or call us" note (`#…-off`, forms not switched on) or the try-again line
+(`#…-retry`, a failed check, including Turnstile, which needs the script). The timing check needs
+the script and is skipped for a plain post; the honeypot still applies.
+
 **Switching forms on (Nathan, once; needs the church's domain on Cloudflare).** Workers Paid is
 NOT needed while every form goes to the church's own addresses: Cloudflare sends to a verified
 destination address free on any plan, outside the monthly quota (pricing page, checked 2026-12-12).

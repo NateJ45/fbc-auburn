@@ -1,0 +1,37 @@
+---
+// Safe to edit by hand
+// A church form question with set answers, drawn as tappable chips (2026-12-13; the Details "FANCY"
+// contact chips). `radio` is a "choose one" question (it was a dropdown), `checkbox` a "tick any
+// that apply". Each chip is a real input covering its pill, so the post, the keyboard, screen
+// readers and a page without JavaScript work as they did with the dropdown or the tick boxes: the
+// fieldset's legend is the question, each input's name is the chip's words. Styles:
+// src/styles/form-chips.css. Used by FormBlock.astro and PrayerNoteBlock.astro.
+import '@/styles/form-chips.css';
+
+interface Props {
+  /** The field's name: `q<index>`, as the dropdown or the tick boxes had it. */
+  name: string;
+  options: string[];
+  type: 'radio' | 'checkbox';
+  required?: boolean;
+}
+const { name, options, type, required = false } = Astro.props;
+---
+
+<div class="chip-set">
+  {options.map((o) => (
+    <label class="chip">
+      <input
+        class="chip__input"
+        type={type}
+        name={name}
+        value={o}
+        required={type === 'radio' && required}
+      />
+      <span class="chip__face">
+        {type === 'checkbox' && <span class="chip__box" aria-hidden="true" />}
+        {o}
+      </span>
+    </label>
+  ))}
+</div>

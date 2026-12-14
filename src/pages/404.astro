@@ -1,16 +1,23 @@
 ---
 // Safe to edit by hand
-// Custom 404 (FBC Auburn mockups): the brick path breaks off after two steps, "Off the path" stays as
-// the small line above the title, and the title says plainly that the page was not found (audit
-// 2026-10-25). Then the site search (a plain form to /search/, so it works without JavaScript), the
-// three pages people most often want, and two buttons back.
+// Custom 404, in "Letters from the porch" (2026-12-13; it was the broken brick path). A big "4, the
+// church's mark, 4" across the top: the round mark stands in for the zero (the site's own artwork,
+// src/assets/brand/fbc-auburn-icon-full-color.svg; no new drawing). On a computer the mark answers
+// the pointer: the zero is split into four invisible quarters, and resting on one tips and nudges
+// the mark that way on a soft spring, then it settles back (the Details "Kiel Foods" 404, whose
+// produce collage takes one of four arrangements by quadrant; here one mark, CSS only). With
+// reduced motion, or on a touch screen, it simply sits still.
 //
-// The words and buttons can be set in the Studio (Not Found Page); these are the fallbacks.
-// The starter's photo column is gone: the broken path is the picture.
+// Under it: "Off the path" as the small line, the title saying plainly the page was not found
+// (audit 2026-10-25), the short line, the site search (a plain form to /search/, so it works without
+// JavaScript), then Plan your visit, Sermons and Home as three ruled rows, and "Get in touch" as a
+// quiet line. The words and buttons can be set in the Studio (Not Found Page); these are the
+// fallbacks. Every length and colour is a token (src/styles/auburn.css).
 import { withTrailingSlash } from '@/lib/href';
 import { site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getNotFoundPage, getSiteSettings } from '@/lib/queries';
+import mark from '@/assets/brand/fbc-auburn-icon-full-color.svg';
 
 const [notFoundPage, siteSettings] = await Promise.all([getNotFoundPage(), getSiteSettings()]);
 
@@ -25,16 +32,6 @@ const headline =
   studioHeadline && studioHeadline !== 'Off the path'
     ? studioHeadline
     : 'We could not find that page';
-// The three likely next pages (UX-L8). Hand-written, so they end in a slash (rule 19).
-const likely = [
-  {
-    href: '/plan-your-visit/',
-    label: 'Plan your visit',
-    note: 'Times, parking and your first Sunday',
-  },
-  { href: '/sermons/', label: 'Sermons', note: 'Watch or listen to a recent message' },
-  { href: '/events/', label: 'Events', note: 'What is on this week' },
-];
 const body =
   notFoundPage?.body ??
   "This page has wandered off, or the link was mistyped. Let's get you back on the path.";
@@ -43,214 +40,297 @@ const primaryLabel = notFoundPage?.primaryCtaLabel ?? 'Back to the home page';
 const primaryHref = withTrailingSlash(notFoundPage?.primaryCtaHref) ?? '/';
 const secondaryLabel = notFoundPage?.secondaryCtaLabel ?? 'Get in touch';
 const secondaryHref = withTrailingSlash(notFoundPage?.secondaryCtaHref) ?? '/contact/';
+
+// The three ways back (UX-L8): Plan your visit, Sermons and Home (the Studio's main button, Home
+// unless changed there). Hand-written, so they end in a slash (rule 17).
+const ways = [
+  {
+    href: '/plan-your-visit/',
+    label: 'Plan your visit',
+    note: 'Times, parking and your first Sunday',
+  },
+  { href: '/sermons/', label: 'Sermons', note: 'Watch or listen to a recent message' },
+  { href: primaryHref, label: primaryLabel, note: '' },
+];
 ---
 
 <BaseLayout title={seoTitle} description={seoDescription} siteSettings={siteSettings} noindex>
-  <section
-    class="lost mx-auto max-w-content px-m py-section-lg text-center"
-    data-flow-full
-    data-page-not-found
-    aria-labelledby="not-found-heading"
-  >
-    <div class="lost__path" aria-hidden="true">
-      <span class="lost__brick lost__brick--1"></span>
-      <span class="lost__brick lost__brick--2"></span>
-      <span class="lost__gone lost__gone--3"></span>
-      <span class="lost__gone lost__gone--4"></span>
+  <section class="lost" data-flow-full data-page-not-found aria-labelledby="not-found-heading">
+    <div class="lost__art" aria-hidden="true" data-lost-art>
+      <span class="lost__digit">4</span>
+      <span class="lost__zero">
+        <img class="lost__mark" src={mark.src} alt="" width="320" height="320" decoding="async" />
+        <span class="lost__q lost__q--1"></span>
+        <span class="lost__q lost__q--2"></span>
+        <span class="lost__q lost__q--3"></span>
+        <span class="lost__q lost__q--4"></span>
+      </span>
+      <span class="lost__digit">4</span>
     </div>
-    <p class="arch-hero__eyebrow lost__eyebrow">Off the path</p>
-    <h1 id="not-found-heading" class="lost__h1 stone-heading stone-solid">
-      {headline}
-    </h1>
-    <p class="mx-auto mt-m max-w-xl text-lg leading-relaxed text-muted-foreground">{body}</p>
-    {site.search.enabled && (
-      <form class="lost__search mt-l" role="search" action="/search/" method="get">
-        <label for="lost-search" class="lost__search-label">
-          Search the site
-        </label>
-        <div class="lost__search-row">
-          <input
-            id="lost-search"
-            class="lost__search-input"
-            type="search"
-            name="q"
-            autocomplete="off"
-            enterkeyhint="search"
-            placeholder={site.search.placeholder}
-          />
-          <button type="submit" class="btn-auburn btn-auburn--secondary press-tactile">
-            Search
-          </button>
-        </div>
-      </form>
-    )}
-    <ul class="lost__likely mt-l" role="list" aria-label="Pages people often look for">
-      {likely.map((l) => (
-        <li>
-          <a href={l.href} class="lost__likely-link">
-            <span class="lost__likely-label">{l.label}</span>
-            <span class="lost__likely-note">{l.note}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <div class="lost__ctas mt-l flex flex-wrap justify-center gap-s">
-      <a href={primaryHref} class="btn-auburn btn-auburn--primary press-tactile">
-        {primaryLabel}
-      </a>
-      <a href={secondaryHref} class="btn-auburn btn-auburn--secondary press-tactile">
-        {secondaryLabel}
-      </a>
+
+    <div class="lost__words">
+      <p class="lost__eyebrow">
+        <span class="lost__brick" aria-hidden="true"></span>
+        Off the path
+      </p>
+      <h1 id="not-found-heading" class="lost__h1">
+        {headline}
+      </h1>
+      <p class="lost__body">{body}</p>
+
+      {site.search.enabled && (
+        <form class="lost__search" role="search" action="/search/" method="get">
+          <label for="lost-search" class="lost__search-label">
+            Search the site
+          </label>
+          <div class="lost__search-row">
+            <input
+              id="lost-search"
+              class="lost__search-input"
+              type="search"
+              name="q"
+              autocomplete="off"
+              enterkeyhint="search"
+              placeholder={site.search.placeholder}
+            />
+            <button type="submit" class="btn-auburn btn-auburn--secondary press-tactile">
+              Search
+            </button>
+          </div>
+        </form>
+      )}
+
+      <ul class="lost__ways" role="list" aria-label="Pages people often look for">
+        {ways.map((w) => (
+          <li>
+            <a href={w.href} class="lost__way">
+              <span class="lost__way-label">{w.label}</span>
+              {w.note && <span class="lost__way-note">{w.note}</span>}
+              <span class="lost__way-arrow" aria-hidden="true">
+                &rarr;
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p class="lost__else">
+        <a href={secondaryHref} class="lost__else-link">
+          {secondaryLabel}
+        </a>
+      </p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .lost__path {
+  .lost {
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding: var(--section-open) var(--gutter) var(--spacing-section-md);
+    color: var(--foreground);
+  }
+
+  /* ---- 4, the mark, 4 ---------------------------------------------------------------------- */
+  .lost__art {
     display: flex;
+    align-items: center;
     justify-content: center;
-    align-items: flex-end;
-    gap: 16px;
-    margin-bottom: 2.5rem;
+    gap: 0.06em;
+    font-family: var(--font-display);
+    /* At most 28vw, so 4, the mark and 4 fit a 320px phone with its gutters. */
+    font-size: min(calc(var(--fs-page-title) * 2.6), 28vw);
+    line-height: 1;
+    color: var(--auburn-sky);
+    user-select: none;
   }
-  /* Four steps of the brick path, stepping up to the right like the section marker: two laid
-     (auburn bricks with the inset bottom band every brick on the site carries), two missing
-     (dashed outlines where the next bricks should be). Brick brand, 2026-10-23. */
-  .lost__brick,
-  .lost__gone {
-    width: 56px;
-    height: 24px;
-    border-radius: 3px; /* off-scale: a brick corner, not a tag */
+  .lost__digit {
+    display: block;
   }
-  /* Printed like every brick (2026-10-23): a darker rim, heavier along the bottom, and the linocut
-     flecks from npm run gen:stones. */
-  .lost__brick {
-    border-radius: 2px;
-    background-image: url('../assets/textures/print-flecks.svg');
-    background-size: 64px 44px;
-    box-shadow:
-      inset 0 0 0 2px rgb(0 0 0 / 0.2),
-      inset 0 -3px 0 rgb(0 0 0 / 0.16);
+  .lost__zero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    width: 0.82em;
+    aspect-ratio: 1;
   }
-  .lost__brick--1 {
-    background-color: #8e3519;
+  .lost__mark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
-  .lost__brick--2 {
-    background-color: #b5503a;
-    transform: translateY(-10px);
+  .lost__q {
+    position: relative;
+    z-index: 1;
   }
-  .lost__gone {
-    border: 2px dashed var(--border);
+  /* Kiel's four quarters: resting on one tips the mark toward it. Pointer screens only. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .lost__mark {
+      /* The spring: 0.7s with a little overshoot (Kiel: duration 0.7, bounce 0.2). */
+      transition:
+        rotate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+        translate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+        scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lost__zero:has(.lost__q--1:hover) .lost__mark {
+      rotate: -12deg;
+      translate: -0.04em -0.04em;
+    }
+    .lost__zero:has(.lost__q--2:hover) .lost__mark {
+      rotate: 12deg;
+      translate: 0.04em -0.04em;
+    }
+    .lost__zero:has(.lost__q--3:hover) .lost__mark {
+      rotate: -6deg;
+      scale: 1.08;
+      translate: -0.03em 0.03em;
+    }
+    .lost__zero:has(.lost__q--4:hover) .lost__mark {
+      rotate: 6deg;
+      scale: 1.08;
+      translate: 0.03em 0.03em;
+    }
   }
-  .lost__gone--3 {
-    transform: translateY(-20px);
-  }
-  .lost__gone--4 {
-    transform: translateY(-30px);
-  }
-  .lost :global(.lost__h1) {
-    font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem);
-    line-height: 1.08;
-    text-wrap: balance;
+
+  /* ---- The words ------------------------------------------------------------------------------ */
+  .lost__words {
+    max-width: 40rem;
+    margin: var(--space-block) auto 0;
   }
   .lost__eyebrow {
-    margin-bottom: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--gap-heading);
+    font-size: var(--fs-tag);
+    line-height: var(--lh-snug);
+    font-weight: 600;
+    color: var(--auburn-red);
   }
+  .lost__brick {
+    width: 27px; /* the house brick marker */
+    height: 10px;
+    border-radius: 2px;
+    background: var(--auburn-red);
+  }
+  .lost__h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-page-title);
+    line-height: 1.05;
+    text-wrap: balance;
+    color: var(--heading-solid, var(--foreground));
+  }
+  .lost__body {
+    margin: var(--space-4) 0 0;
+    max-width: 50ch;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-body);
+    color: var(--muted-foreground);
+  }
+
   .lost__search {
-    max-width: 34rem;
-    margin-inline: auto;
-    text-align: left;
+    margin-top: var(--space-8);
   }
   .lost__search-label {
     display: block;
-    margin-bottom: 0.4rem;
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-action);
     font-weight: 600;
-    color: var(--heading-solid);
   }
   .lost__search-row {
     display: flex;
-    gap: 0.6rem;
+    gap: var(--space-2);
   }
   .lost__search-input {
     flex: 1;
     min-width: 0;
-    min-height: 48px;
-    padding: 0 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card, 14px);
-    background: #fff;
+    min-height: var(--space-12);
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--muted-foreground);
+    border-radius: var(--radius-control);
+    background: var(--card, var(--background));
     color: var(--foreground);
-    font-size: 1rem;
+    font-size: var(--fs-body);
   }
   .lost__search-input:focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
-  .lost__likely {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    max-width: 52rem;
-    margin-inline: auto;
+
+  /* The three ways back: ruled rows like a letter's lines, the title in Young Serif. */
+  .lost__ways {
+    margin: var(--space-8) 0 0;
     padding: 0;
     list-style: none;
-    text-align: left;
+    border-top: 1px solid var(--border);
   }
-  .lost__likely-link {
+  .lost__way {
     display: grid;
-    gap: 0.2rem;
-    height: 100%;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card, 14px);
-    background: #fff;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    min-height: var(--space-14);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
     color: inherit;
     text-decoration: none;
-    transition: border-color 200ms ease;
   }
-  .lost__likely-link:hover {
-    border-color: var(--heading-solid);
-  }
-  .lost__likely-link:focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: 3px;
-  }
-  .lost__likely-label {
+  .lost__way-label {
+    grid-column: 1;
     font-family: var(--font-display);
-    font-size: var(--fs-title-sm, 1.3rem);
-    color: var(--heading-solid);
+    font-size: var(--fs-title-sm);
+    line-height: var(--lh-title);
+    color: var(--auburn-red);
   }
-  .lost__likely-note {
+  .lost__way-note {
+    grid-column: 1;
     font-size: var(--fs-small);
+    line-height: var(--lh-snug);
     color: var(--muted-foreground);
   }
-  /* Phones (phone polish, 2026-10-24): on the 20px gutter and left-aligned like every other page,
-     the path stepping off from the left, both buttons full width, 12px apart. */
-  @media (max-width: 767px) {
-    .lost {
-      padding-inline: 20px;
-      text-align: left;
+  .lost__way-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: var(--fs-title-sm);
+    color: var(--auburn-red);
+  }
+  .lost__way:hover .lost__way-label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lost__way:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lost__way-arrow {
+      transition: translate 200ms ease;
     }
-    .lost__path {
-      justify-content: flex-start;
+    .lost__way:hover .lost__way-arrow {
+      translate: var(--space-1) 0;
     }
-    .lost > p {
-      margin-inline: 0;
-    }
-    .lost__ctas {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-    }
-    .lost__ctas .btn-auburn {
-      width: 100%;
-    }
-    .lost__search {
-      margin-inline: 0;
-    }
-    .lost__likely {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.6rem;
-    }
+  }
+
+  .lost__else {
+    margin: var(--space-4) 0 0;
+    font-size: var(--fs-action);
+  }
+  .lost__else-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: calc(var(--space-10) + var(--space-1)); /* the 44px target */
+    color: var(--auburn-red);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lost__else-link:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
   }
 </style>

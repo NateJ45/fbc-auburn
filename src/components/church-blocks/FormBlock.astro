@@ -12,7 +12,16 @@
 //
 // Spam: a hidden honeypot box and a timing check (shared with the Contact form), and Cloudflare
 // Turnstile when PUBLIC_TURNSTILE_SITE_KEY is set at build and TURNSTILE_SECRET in the Worker.
+//
+// Chip-first (2026-12-13): a "choose one" question is a row of radio chips, a "tick any that apply"
+// a row of checkbox chips, and a yes/no box (and "Send this without my name") a single toggle chip;
+// all real inputs (ChoiceChips.astro, src/styles/form-chips.css). Once sent, the form gives way to a
+// drawn check over its own success line (FormSent.astro). Without JavaScript the form still sends:
+// the browser checks the required answers itself, posts to /api/form/, and the server sends the
+// visitor back to #<the thank-you> (or the "email us instead" note, or the try-again line).
 import ChurchBand from './ChurchBand.astro';
+import ChoiceChips from '@/components/church/ChoiceChips.astro';
+import FormSent from '@/components/church/FormSent.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
 import { normalizeForm } from '@/lib/church-form';
@@ -90,7 +99,6 @@ const who = form?.recipientName || 'the church office';
         class="cb-form"
         action="/api/form/"
         method="post"
-        novalidate
         data-cb-form
         data-form-id={form.id}
         data-track-form={form.title}
@@ -102,10 +110,21 @@ const who = form?.recipientName || 'the church office';
             <input type="text" name="company" tabindex="-1" autocomplete="off" />
           </label>
         </div>
+        {/* For a post without JavaScript: which form, and where to send the visitor back to. */}
+        <input type="hidden" name="formId" value={form.id} />
+        <input type="hidden" name="sentId" value={fid('sent')} />
+        <input type="hidden" name="offId" value={fid('off')} />
+        <input type="hidden" name="retryId" value={fid('retry')} />
+        <p class="cb-error" id={fid('retry')} data-cb-retry hidden>
+          Sorry, that did not send. Please try again.
+        </p>
         {form.askForContact && form.allowAnonymous && (
-          <label class="cb-check">
-            <input type="checkbox" name="anonymous" data-cb-anonymous />
-            Send this without my name (we will not be able to reply)
+          <label class="chip">
+            <input class="chip__input" type="checkbox" name="anonymous" data-cb-anonymous />
+            <span class="chip__face">
+              <span class="chip__box" aria-hidden="true" />
+              Send this without my name (we will not be able to reply)
+            </span>
           </label>
         )}
         {form.askForContact && (
@@ -146,7 +165,7 @@ const who = form?.recipientName || 'the church office';
           if (q.kind === 'multi') {
             return (
               <fieldset
-                class="cb-field cb-ticks"
+                class="cb-field cb-ticks chip-field"
                 data-q={i}
                 data-q-multi
                 data-required={q.required ? '' : undefined}
@@ -156,12 +175,7 @@ const who = form?.recipientName || 'the church office';
                 <p class="cb-ticks__hint" id={`${id}-hint`}>
                   Tick any that apply.
                 </p>
-                {q.options.map((o) => (
-                  <label class="cb-check">
-                    <input type="checkbox" name={`q${i}`} value={o} />
-                    {o}
-                  </label>
-                ))}
+                <ChoiceChips name={`q${i}`} options={q.options} type="checkbox" />
                 <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
               </fieldset>
             );
@@ -184,16 +198,35 @@ const who = form?.recipientName || 'the church office';
               </div>
             );
           }
+          // A "choose one" question (2026-12-13): radio chips under the question, not a dropdown.
+          if (q.kind === 'select') {
+            return (
+              <fieldset class="cb-field chip-field" data-q={i} aria-describedby={err}>
+                <legend>{label}</legend>
+                <ChoiceChips
+                  name={`q${i}`}
+                  options={q.options}
+                  type="radio"
+                  required={q.required}
+                />
+                <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+              </fieldset>
+            );
+          }
           return q.kind === 'checkbox' ? (
             <div class="cb-field" data-q={i}>
-              <label class="cb-check">
+              <label class="chip">
                 <input
+                  class="chip__input"
                   type="checkbox"
                   name={`q${i}`}
                   required={q.required}
                   aria-describedby={err}
                 />
-                {q.label}
+                <span class="chip__face">
+                  <span class="chip__box" aria-hidden="true" />
+                  {q.label}
+                </span>
               </label>
               <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
             </div>
@@ -209,13 +242,6 @@ const who = form?.recipientName || 'the church office';
                   required={q.required}
                   aria-describedby={err}
                 />
-              ) : q.kind === 'select' ? (
-                <select id={id} name={`q${i}`} required={q.required} aria-describedby={err}>
-                  <option value="">Choose one</option>
-                  {q.options.map((o) => (
-                    <option value={o}>{o}</option>
-                  ))}
-                </select>
               ) : (
                 <input
                   id={id}
@@ -237,10 +263,8 @@ const who = form?.recipientName || 'the church office';
           {form.submitLabel}
         </button>
       </form>
-      <p class="cb-form-done" role="status" tabindex="-1" data-cb-done hidden>
-        {form.successMessage}
-      </p>
-      <div class="cb-form-note" data-cb-unavailable hidden style="max-width: 40rem">
+      <FormSent id={fid('sent')} class="cb-form-done" message={form.successMessage} />
+      <div class="cb-form-note" id={fid('off')} data-cb-unavailable hidden style="max-width: 40rem">
         <p>
           This form is not switched on yet, so please get in touch directly
           {email || phone || pastorPhone ? ':' : '.'}
@@ -279,15 +303,6 @@ const who = form?.recipientName || 'the church office';
           </p>
         )}
       </div>
-      <noscript>
-        <p class="cb-form-note" style="max-width: 40rem">
-          This form needs JavaScript to send. You can also{' '}
-          <a class="cb-link" href="/contact/">
-            contact us
-          </a>{' '}
-          directly.
-        </p>
-      </noscript>
     </div>
   </ChurchBand>
 )}

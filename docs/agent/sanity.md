@@ -486,6 +486,14 @@ wall checks `tests/builder-blocks.spec.ts`.
   `data-cl-ready`). It draws its own band, so it has no look and is in `SELF_CONTAINED_TYPES`. Colours live in
   `src/lib/candlelight.ts`; `candlelight.test.ts` measures both states to AA and pins the `--cl-*` hexes in
   `builder-blocks.css` to them. In the "Christmas Eve candlelight" saved section between the schedule and the verse.
+- **Big statement (one line set large)**, `textShowcaseSection` (2026-12-13), under Voices and numbers
+  (capability `porch-pages`). An optional small line (40 characters) and a required statement (200 at
+  most; over 100 it is set a size down, worked out at build, rule 13). No colour field, no dropdowns.
+  Drawn by `TextShowcaseBlock.astro` (styles in `porch.css`, logic and tests in `src/lib/showcase.ts`):
+  the words are split at build, a screen reader gets the line once from a visually hidden copy, and a
+  small script sets each word's opacity from the scroll (0.5 to 1). Its line is a `<p>`, so it is in
+  `NOT_INDEXED` (`page-index.ts`) and `SELF_CONTAINED_TYPES`. Use the page's own words only;
+  `scripts/content/text-showcase.mjs` places About's and Plan your visit's (dry by default).
 - **Photo break (a wide photo with a line)**, `photoBreakSection` (2026-11-21), under Media. A required
   photo (with its description), an optional short line (80 characters at most) and an optional link
   (`ctaBlock`, drawn as a small white text link, never a button, so it takes no part in the one-red-button

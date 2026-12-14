@@ -367,6 +367,14 @@ export interface ProjectedWideningHeroSection {
   showTimes?: boolean;
 }
 
+/** The big statement (2026-12-13): one of the church's own lines set large (src/lib/showcase.ts). */
+export interface ProjectedTextShowcaseSection {
+  _type: 'textShowcaseSection';
+  _key: string;
+  eyebrow?: string;
+  statement?: string;
+}
+
 // scaffold:end
 
 export type BuilderPageBlock =
@@ -394,7 +402,8 @@ export type BuilderPageBlock =
   | ProjectedSermonShelfSection
   | ProjectedNotesLedgerSection
   | ProjectedChristmasCardsSection
-  | ProjectedWideningHeroSection;
+  | ProjectedWideningHeroSection
+  | ProjectedTextShowcaseSection;
 // scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -424,6 +433,7 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'notesLedgerSection',
   'christmasCardsSection',
   'wideningHeroSection',
+  'textShowcaseSection',
   // scaffold:end
 ]);
 

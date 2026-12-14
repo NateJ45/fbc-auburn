@@ -9,7 +9,8 @@
 // photo widens from an inset rounded frame (side margin = the page gutter, the card radius) to
 // full bleed, and the picture drifts a little inside it. CSS scroll-driven animation only, inside
 // @supports (animation-timeline: view()) and prefers-reduced-motion: no-preference; everywhere
-// else the band is the settled full-bleed state. No script.
+// else the band is the settled full-bleed state. No script. As it rises into view the page's cream
+// lifts off its top in three steps (.pbreak__steps, flow.css; Details: PrimeAsia Leather).
 //
 // No photo: before launch the slot names the shot (ShotRequest, src/data/shot-list.ts
 // photoBreakShot); after launch the block draws nothing at all, never a grey box.
@@ -81,6 +82,12 @@ const external = newTab && /^https?:/i.test(href);
           </div>
         </>
       )}
+      {/* The page ground lifting off the photo in three steps as it arrives (flow.css). */}
+      <div class="pbreak__steps" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
     </div>
   </section>
 )}
