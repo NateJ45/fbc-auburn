@@ -1,0 +1,212 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// The contact panel's content (2026-12-14), in a <template> that stays inert until the button is
+// pressed; src/scripts/porch-modal.ts clones it into the shared dialog and then announces
+// `porch:modal-ready`, which src/scripts/church-form.ts hears to wire the cloned form (the page's own
+// forms are wired on page load). It is the quick panel's drawer (.pm-event) with a form inside.
+//
+// The form is a church `form` document, drawn from its own questions with the same markup hooks the
+// Form block and the Prayer note use (data-cb-form, data-q, data-error-for, data-cb-done,
+// data-cb-unavailable), so /api/form/ checks and stores it exactly as it does there. Questions are
+// drawn compactly: short answers on a line, long ones in a box, "choose one" and "tick any" as chips.
+// Styles: src/styles/porch-modal.css (.pm-form).
+import ChoiceChips from '@/components/church/ChoiceChips.astro';
+import FormSent from '@/components/church/FormSent.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import type { ChurchForm } from '@/lib/church-form';
+
+interface Props {
+  /** The template's id; the opener's data-porch-open names it. */
+  id: string;
+  form: ChurchForm;
+  title: string;
+  intro?: string;
+}
+const { id, form, title, intro } = Astro.props;
+const facts = await getChurchFacts();
+const { email, phone } = facts;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+const fid = (s: string) => `${id}-${s}`;
+const anonymousOk = Boolean(form.askForContact && form.allowAnonymous);
+---
+
+<template id={id}>
+  <div class="pm-event pm-form" data-kind="event">
+    <p class="pm-eyebrow pm-rise">
+      <span class="pm-brick" aria-hidden="true"></span>
+      Get in touch
+    </p>
+    <h2 class="pm-title pm-rise" id={fid('title')} data-porch-title>
+      {title}
+    </h2>
+    {intro && <p class="pm-text pm-rise">{intro}</p>}
+    <div class="pm-rise" data-cb-form-wrap>
+      <form
+        class="pm-form__form"
+        action="/api/form/"
+        method="post"
+        data-cb-form
+        data-auto-anonymous={anonymousOk ? '' : undefined}
+        data-form-id={form.id}
+        data-track-form={form.title}
+        data-success={form.successMessage}
+        aria-label={form.title}
+      >
+        <div class="cb-hp" aria-hidden="true">
+          <label>
+            Company (leave this empty)
+            <input type="text" name="company" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <input type="hidden" name="formId" value={form.id} />
+        {form.questions.map((q, i) => {
+          const qid = fid(`q${i}`);
+          const err = `${qid}-error`;
+          const label = q.required || /optional/i.test(q.label) ? q.label : `${q.label} (optional)`;
+          if (q.kind === 'textarea') {
+            return (
+              <div class="cb-field pm-form__field" data-q={i}>
+                <label for={qid}>{label}</label>
+                <textarea
+                  id={qid}
+                  name={`q${i}`}
+                  rows={5}
+                  maxlength={2000}
+                  required={q.required}
+                  aria-describedby={err}
+                />
+                <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+              </div>
+            );
+          }
+          if (q.kind === 'checkbox') {
+            return (
+              <div class="cb-field pm-form__field" data-q={i}>
+                <label class="chip">
+                  <input
+                    class="chip__input"
+                    type="checkbox"
+                    name={`q${i}`}
+                    required={q.required}
+                    aria-describedby={err}
+                  />
+                  <span class="chip__face">
+                    <span class="chip__box" aria-hidden="true" />
+                    {q.label}
+                  </span>
+                </label>
+                <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+              </div>
+            );
+          }
+          if (q.kind === 'multi' || q.kind === 'select') {
+            return (
+              <fieldset
+                class="cb-field pm-form__field chip-field"
+                data-q={i}
+                data-q-multi={q.kind === 'multi' ? '' : undefined}
+                data-required={q.kind === 'multi' && q.required ? '' : undefined}
+                aria-describedby={err}
+              >
+                <legend>{label}</legend>
+                <ChoiceChips
+                  name={`q${i}`}
+                  options={q.options}
+                  type={q.kind === 'multi' ? 'checkbox' : 'radio'}
+                  required={q.kind === 'select' && q.required}
+                />
+                <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+              </fieldset>
+            );
+          }
+          return (
+            <div class="cb-field pm-form__field" data-q={i}>
+              <label for={qid}>{label}</label>
+              <input
+                id={qid}
+                name={`q${i}`}
+                type={
+                  q.kind === 'email'
+                    ? 'email'
+                    : q.kind === 'phone'
+                      ? 'tel'
+                      : q.kind === 'date'
+                        ? 'date'
+                        : 'text'
+                }
+                autocomplete={q.kind === 'email' ? 'email' : q.kind === 'phone' ? 'tel' : 'off'}
+                maxlength={2000}
+                required={q.required}
+                aria-describedby={err}
+              />
+              <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+            </div>
+          );
+        })}
+        {form.askForContact && (
+          <>
+            <div class="cb-field pm-form__field" data-cb-contact>
+              <label for={fid('name')}>{anonymousOk ? 'Your name (optional)' : 'Your name'}</label>
+              <input
+                id={fid('name')}
+                type="text"
+                name="name"
+                autocomplete="name"
+                required={!anonymousOk}
+                aria-describedby={fid('name-error')}
+              />
+              <p class="cb-error" id={fid('name-error')} data-error-for="name" hidden />
+            </div>
+            <div class="cb-field pm-form__field" data-cb-contact>
+              <label for={fid('email')}>
+                {anonymousOk ? 'Your email (optional)' : 'Your email'}
+              </label>
+              <input
+                id={fid('email')}
+                type="email"
+                name="email"
+                autocomplete="email"
+                required={!anonymousOk}
+                aria-describedby={fid('email-error')}
+              />
+              <p class="cb-error" id={fid('email-error')} data-error-for="email" hidden />
+            </div>
+          </>
+        )}
+        {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} />}
+        <p class="cb-error" role="alert" data-form-error hidden />
+        <button type="submit" class="btn-auburn btn-auburn--primary press-tactile">
+          {form.submitLabel}
+        </button>
+      </form>
+      <FormSent id={fid('sent')} class="pm-form__done" message={form.successMessage} />
+      <div class="pm-form__off" data-cb-unavailable hidden>
+        <p>
+          This form is not switched on yet, so please get in touch directly
+          {email || phone ? ':' : '.'}
+        </p>
+        {email && (
+          <p>
+            Email{' '}
+            <a class="pm-go" href={email.href}>
+              {email.display}
+            </a>
+          </p>
+        )}
+        {phone && (
+          <p>
+            {phone.sms ? 'Call or text' : 'Call'}{' '}
+            <a class="pm-go" href={phone.tel}>
+              {phone.display}
+            </a>
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  import '@/scripts/church-form';
+</script>

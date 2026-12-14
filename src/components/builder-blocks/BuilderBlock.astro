@@ -34,6 +34,12 @@ import NotesLedgerBlock from './NotesLedgerBlock.astro';
 import ChristmasCardsBlock from './ChristmasCardsBlock.astro';
 import WideningHeroBlock from './WideningHeroBlock.astro';
 import TextShowcaseBlock from './TextShowcaseBlock.astro';
+import PhotoGrowBlock from './PhotoGrowBlock.astro';
+import TravelTimeBlock from './TravelTimeBlock.astro';
+import StackedCardsBlock from './StackedCardsBlock.astro';
+import PewNotesBlock from './PewNotesBlock.astro';
+import CircleGalleryBlock from './CircleGalleryBlock.astro';
+import ContactPanelBlock from './ContactPanelBlock.astro';
 // scaffold:end
 
 interface Props {
@@ -147,4 +153,22 @@ b._type === 'wideningHeroSection' ? (
 ) : // scaffold-branch: porch-pages
 b._type === 'textShowcaseSection' ? (
   <TextShowcaseBlock block={b} />
+) : // scaffold-branch: porch-pages
+b._type === 'photoGrowSection' ? (
+  <PhotoGrowBlock block={b} />
+) : // scaffold-branch: porch-pages
+b._type === 'travelTimeSection' ? (
+  <TravelTimeBlock block={b} headingId={headingId} />
+) : // scaffold-branch: porch-pages
+b._type === 'stackedCardsSection' ? (
+  <StackedCardsBlock block={b} headingId={headingId} />
+) : // scaffold-branch: porch-pages
+b._type === 'pewNotesSection' ? (
+  <PewNotesBlock block={b} headingId={headingId} />
+) : // scaffold-branch: porch-pages
+b._type === 'circleGallerySection' ? (
+  <CircleGalleryBlock block={b} headingId={headingId} />
+) : // scaffold-branch: porch-pages
+b._type === 'contactPanelSection' ? (
+  <ContactPanelBlock block={b} headingId={headingId} primaryVariant={primaryVariant} />
 ) : null}
