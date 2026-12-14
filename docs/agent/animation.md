@@ -437,8 +437,8 @@ the strip (photo, then one panel a year) runs `yb-travel` over `contain 0%` to `
 from `translateX(0)` to `translateX(calc(100cqw - 100%))`, so its last panel ends at the stage's
 edge just as the stage lets go. Nothing listens to the wheel, and the page scrolls exactly as before.
 
-- **Who gets it.** `@supports (animation-timeline: view())`, `(min-width: 64rem) and (pointer: fine)
-and (prefers-reduced-motion: no-preference)`, `html.motion` (so not with `?still`) and two or
+- **Who gets it.** `@supports (animation-timeline: view())`, `(min-width: 64rem) and (not (pointer: coarse))
+and (prefers-reduced-motion: no-preference)` (not `pointer: fine`: a remote-desktop Chrome reports `pointer: none` and never saw the band), `html.motion` (so not with `?still`) and two or
   more years (`data-sideways`). Everyone else gets the band as it was: from 64rem the column of years
   lit one at a time (`is-band`, the script), below it and with reduced motion the plain list.
 - **Keyboard and screen readers.** The years stay one ordered list in reading order. With the band

@@ -13,7 +13,7 @@
 //     the lit year.
 //   - Mobbin, Büro: the first and last year set at the band's two ends, and ruled chapter rows.
 //   - Details, Red Dot (https://www.details.so/inspo/reddottours-e71a16): the sideways band. On a
-//     computer with a mouse (64rem and up, a fine pointer, motion allowed, a browser with scroll
+//     computer (64rem and up, not a touch-first pointer, motion allowed, a browser with scroll
 //     timelines) the stage pins and the photo and the years travel sideways as the page scrolls
 //     down. Pure CSS (a view timeline on the tall track, porch.css "the sideways band"); the wheel
 //     and the page's scroll are untouched, the vertical progress is only mapped to sideways travel.
@@ -151,8 +151,10 @@ const photo = block.image?.asset ? block.image : null;
   // makes each year a tab stop and, when one takes focus, scrolls the page to the point where that
   // year is in the middle of the window, so a keyboard user can walk the band too. The browser
   // cannot do it alone: the panels move with a transform inside overflow: clip, which never scrolls.
+  // Not (pointer: fine): a remote-desktop or no-mouse Chrome reports pointer: none and missed the
+  // band entirely (2026-12-14). Excluding coarse keeps phones and tablets out.
   const SIDEWAYS =
-    '(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+    '(min-width: 64rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference)';
   const stops: (() => void)[] = [];
 
   /** The page position at which the sideways band shows this year in the middle of the stage. */
