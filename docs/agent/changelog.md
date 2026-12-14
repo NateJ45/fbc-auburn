@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-14: the footer's slow line plays again on Play._ Nathan: after Pause then Play it stayed still until a click elsewhere. The band paused on `:hover` and `:focus-within` of the whole band, which the Pause button sits inside, so the button kept it paused. The hover pause is now on the words only (`.sf-marquee__window`) and the focus pause is gone; the button is the keyboard control (`footer-play.css`).
+
 _2026-12-14: the big "Auburn" in the footer is gone._ Nathan asked for it out. The cropped, aria-hidden place name under the small print (`.sf-wordmark`) is removed from `Footer.astro` and `footer-play.css`; the building photo, the slow line and the liquid arrow stay.
 
 _2026-12-14: Events opens on the first busy week._ An empty "This week" made every day read "nothing on", Sunday included, with Christmas Eve one click away. The board now starts on the first week with an event and says so (`NoticeboardBlock.astro`, `data-board-quiet`).
