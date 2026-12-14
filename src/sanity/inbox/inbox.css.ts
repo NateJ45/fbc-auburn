@@ -27,7 +27,7 @@ const {
 const FADE = `${MOTION.fast} ${MOTION.ease}`;
 
 export const INBOX_CSS = `${SURFACE_CSS}
-.aib-host{height:100%;container-type:inline-size;background:${CREAM}}
+.aib-host{position:relative;height:100%;container-type:inline-size;background:${CREAM}}
 .aib{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);font-family:${FONT.body};color:${INKC};min-width:0}
 .aib *{box-sizing:border-box}
 .aib button,.aib input,.aib select,.aib textarea{font:inherit;color:inherit}
@@ -60,6 +60,30 @@ export const INBOX_CSS = `${SURFACE_CSS}
 .aib-row__preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 140px}
 .aib-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 ${space(1)};border-radius:${RADIUS.pill};background:${SOFT};font-size:12px;color:${INKC};white-space:nowrap}
 .aib-empty{padding:${space(4)} ${space(2)}}
+
+/* Time headings over the list (Today, Last 7 days, Earlier this month, Older) */
+.aib-group{position:sticky;top:0;z-index:3;margin:0;padding:${space(1.5)} ${space(2)} ${space(0.75)};background:${CREAM};border-bottom:${HAIRLINE};font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:${MUTED}}
+
+/* A row's quick actions (Reply, Done): shown on hover and when the keyboard reaches them */
+.aib-rowwrap{position:relative}
+.aib-rowacts{position:absolute;right:${space(1.5)};top:50%;display:flex;gap:${space(0.5)};padding:${space(0.5)};border-radius:${RADIUS.sm};background:${CARD};border:${HAIRLINE};opacity:0;pointer-events:none;transform:translateY(-50%);transition:opacity ${FADE}}
+.aib-rowwrap:hover .aib-rowacts,.aib-rowacts:focus-within{opacity:1;pointer-events:auto}
+.aib-rowact{display:inline-flex;align-items:center;gap:${space(0.5)};min-height:44px;padding:0 ${space(1.5)};border:0;border-radius:${RADIUS.sm};background:transparent;font-size:14px;font-weight:600;color:${INKC};text-decoration:none;cursor:pointer;transition:background ${FADE}}
+.aib-rowact:hover{background:${SOFT}}
+.aib-rowact:focus-visible{outline:2px solid ${BRICK};outline-offset:-2px}
+.aib-rowact svg{width:20px;height:20px}
+/* A touch screen has no hover: the open item carries the same actions. */
+@media (hover:none){.aib-rowwrap:hover .aib-rowacts{opacity:0;pointer-events:none}.aib-rowwrap .aib-rowacts:focus-within{opacity:1;pointer-events:auto}}
+
+/* The undo toast, low in the middle of the tool */
+.aib-toastzone{position:absolute;left:0;right:0;bottom:${space(3)};z-index:20;display:flex;justify-content:center;padding:0 ${space(2)};pointer-events:none}
+.aib-toast{display:flex;align-items:center;gap:${space(2)};max-width:min(560px,100%);min-width:0;padding:${space(0.5)} ${space(0.5)} ${space(0.5)} ${space(2)};border-radius:${RADIUS.md};background:${INKC};color:#fff;font-family:${FONT.body};font-size:14.5px;box-shadow:0 12px 32px rgba(40,25,15,.2);pointer-events:auto;animation:aib-toast ${MOTION.slide} ${MOTION.easeOut} both}
+.aib-toast__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:${space(1.25)} 0}
+.aib-toast__text strong{font-weight:600}
+.aib-toast__undo{flex:none;min-height:44px;padding:0 ${space(2)};border:0;border-radius:${RADIUS.sm};background:transparent;color:#fff;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.aib-toast__undo:hover{background:rgba(255,255,255,.12)}
+.aib-toast__undo:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@keyframes aib-toast{from{opacity:0;transform:translateY(${space(1)})}to{opacity:1;transform:none}}
 
 /* The detail */
 .aib-detail{display:none;padding:${space(2)} ${space(2)} ${space(5)};min-width:0}
@@ -150,5 +174,5 @@ export const INBOX_CSS = `${SURFACE_CSS}
   .aib-field--wide{grid-column:1 / -1}
   .aib-head{padding:${space(3)} ${space(4)} ${space(2)}}
 }
-@media (prefers-reduced-motion:reduce){.aib *{transition:none !important}.aib-detail__in{animation:none}}
+@media (prefers-reduced-motion:reduce){.aib *{transition:none !important}.aib-detail__in,.aib-toast{animation:none}}
 `;

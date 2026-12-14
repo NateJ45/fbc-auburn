@@ -2,9 +2,11 @@
 // =============================================================================
 // The notification bell in the top bar (FBC Auburn, 2026-12-13)
 // =============================================================================
-// A bell with an unread count, opening a short list grouped Today / Earlier: one line per
-// item (icon, title, how long ago), and a click goes to the screen that explains it. The
-// pattern is Linear's and Plain's inbox popover, kept quiet.
+// A bell with an unread count, opening a short list with Unread and All tabs (the sliding
+// pill), grouped Today / Last 7 days / Earlier this month / Older (src/lib/studio-time-groups.ts):
+// one line per item (icon, title, how long ago), and a click goes to the screen that explains
+// it. "Mark all read" sits in the header. The pattern is Linear's and Plain's inbox popover and
+// the Contra and Microsoft Loop panels, kept quiet.
 //
 // What it lists (the rules, sorting and unread logic are src/lib/studio-notifications.ts,
 // unit tested): the website's last update (going live, live, failed), new form messages,
@@ -48,7 +50,6 @@ import {
   badgeText,
   bellLabel,
   buildNotifications,
-  groupByDay,
   isUnread,
   markAllRead,
   markRead,
@@ -72,7 +73,8 @@ import { loadRequests, REQUESTS_CHANGED } from '../requests/api';
 import { openInboxWith } from '../inbox/api';
 import { RSVPS_API } from '../mail/rsvpData';
 import { EmptyState } from '../ui/EmptyState';
-import { DELIGHT_CSS, MOMENTS, ms, play, RollingNumber, useRise } from '../ui/delight';
+import { DELIGHT_CSS, MOMENTS, ms, play, RollingNumber, SlidingPill, useRise } from '../ui/delight';
+import { groupByTime } from '../../lib/studio-time-groups';
 import { FONT, HAIRLINE, INK, MOTION, RADIUS, space, SURFACE_CSS } from '../ui/surface';
 import { studioApi, WORKFLOW_API_VERSION } from '../workflow/studioApi';
 
@@ -296,6 +298,8 @@ export function NotificationBell() {
   const [seen, setSeen] = useState<SeenState>(() => parseSeen(readStore(SEEN_KEY), Date.now()));
   const [firstSeen, setFirstSeen] = useState<Record<string, string>>(readFirstSeen);
   const [place, setPlace] = useState<CSSProperties>({});
+  const [tab, setTab] = useState<'unread' | 'all'>('all');
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   // Keep "now" fresh whenever new facts arrive, so times and Today/Earlier are right.
   useEffect(() => setNow(Date.now()), [sources]);
@@ -340,7 +344,11 @@ export function NotificationBell() {
     play(buttonRef.current?.querySelector('svg'), MOMENTS.nudge, ms(MOTION.reveal), MOTION.ease);
     play(buttonRef.current?.querySelector('.asb-badge'), MOMENTS.pop, ms(MOTION.glide));
   }, [rises]);
-  const groups = groupByDay(notes, now);
+  const shown = useMemo(
+    () => (tab === 'unread' ? notes.filter((n) => isUnread(n, seen)) : notes),
+    [tab, notes, seen],
+  );
+  const groups = groupByTime(shown, (n) => n.at, now);
 
   const close = useCallback((returnFocus = true) => {
     setOpen(false);
@@ -361,6 +369,8 @@ export function NotificationBell() {
     if (open) return close();
     placePanel();
     setNow(Date.now());
+    // Opens on Unread when something is waiting, otherwise on All.
+    setTab(unread > 0 ? 'unread' : 'all');
     setOpen(true);
   };
 
@@ -419,7 +429,7 @@ export function NotificationBell() {
 
   const section = (title: string, list: Notification[]) =>
     list.length === 0 ? null : (
-      <section aria-label={title}>
+      <section key={title} aria-label={title}>
         <h3 className="asb-group">{title}</h3>
         <ul className="asb-list">{list.map(row)}</ul>
       </section>
@@ -478,16 +488,41 @@ export function NotificationBell() {
                     <CloseIcon aria-hidden />
                   </button>
                 </header>
+                <div className="asb-tabs" role="group" aria-label="Show" ref={tabsRef} data-pill="">
+                  <SlidingPill host={tabsRef} watch={tab} />
+                  <button
+                    type="button"
+                    className="asb-tab"
+                    aria-pressed={tab === 'unread'}
+                    onClick={() => setTab('unread')}
+                  >
+                    Unread
+                    {unread > 0 ? (
+                      <span className="asb-tab__count asu-num">
+                        <RollingNumber value={unread} />
+                      </span>
+                    ) : null}
+                  </button>
+                  <button
+                    type="button"
+                    className="asb-tab"
+                    aria-pressed={tab === 'all'}
+                    onClick={() => setTab('all')}
+                  >
+                    All
+                  </button>
+                </div>
                 <div className="asb-body">
                   {notes.length === 0 ? (
                     <EmptyState icon="overview" title="You are all caught up">
                       News about your website, messages and renewals will show up here.
                     </EmptyState>
+                  ) : shown.length === 0 ? (
+                    <EmptyState icon="overview" title="All clear">
+                      Nothing unread. Everything you have seen is under All.
+                    </EmptyState>
                   ) : (
-                    <>
-                      {section('Today', groups.today)}
-                      {section('Earlier', groups.earlier)}
-                    </>
+                    groups.map((g) => section(g.label, g.items))
                   )}
                 </div>
               </div>
@@ -518,6 +553,12 @@ const BELL_CSS = `
 .asb-link:focus-visible,.asb-x:focus-visible,.asb-row:focus-visible{outline:2px solid ${INK.brick};outline-offset:-2px}
 .asb-x{display:none;flex:none;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:${INK.muted};cursor:pointer}
 .asb-x svg{width:22px;height:22px}
+.asb-tabs{position:relative;display:flex;gap:${space(0.5)};padding:${space(1)} ${space(2)};border-bottom:${HAIRLINE}}
+.asb-tab{display:inline-flex;align-items:center;gap:${space(0.75)};min-height:44px;padding:0 ${space(2)};border:1px solid transparent;border-radius:${RADIUS.pill};background:transparent;color:${INK.muted};font:600 14px ${FONT.body};cursor:pointer;transition:color ${MOTION.fast} ${MOTION.ease}}
+.asb-tab:hover{color:${INK.ink}}
+.asb-tab[aria-pressed="true"]{color:${INK.ink}}
+.asb-tab:focus-visible{outline:2px solid ${INK.brick};outline-offset:2px}
+.asb-tab__count{min-width:20px;padding:0 6px;border-radius:${RADIUS.pill};background:${INK.brick};color:#fff;font-size:12px;line-height:20px;text-align:center}
 .asb-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:${space(0.5)} 0 ${space(1)}}
 .asb-group{margin:0;padding:${space(1.5)} ${space(2)} ${space(0.5)};font:700 11.5px ${FONT.body};letter-spacing:.08em;text-transform:uppercase;color:${INK.muted}}
 .asb-list{list-style:none;margin:0;padding:0}
@@ -546,5 +587,5 @@ const BELL_CSS = `
 /* 320px: bell, +, avatar and Sanity's menu, Drafts and search do not all fit. The round + steps aside
    (New sermon, event and the rest are on Home and in the command palette), so the menu button stays. */
 @media (max-width:340px){.auburn-shell__bar--phone .ash-new--round{display:none}}
-@media (prefers-reduced-motion:reduce){.asb-panel{animation:none}.asb-btn{transition:none}.asb-row{transition:none}}
+@media (prefers-reduced-motion:reduce){.asb-panel{animation:none}.asb-btn{transition:none}.asb-row{transition:none}.asb-tab{transition:none}}
 `;

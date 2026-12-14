@@ -27,6 +27,7 @@ import { UserIcon } from '@sanity/icons/User';
 import { ClipboardIcon } from '@sanity/icons/Clipboard';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { DownloadIcon } from '@sanity/icons/Download';
+import { CheckmarkIcon } from '@sanity/icons/Checkmark';
 import {
   afterRemoval,
   filterInbox,
@@ -62,6 +63,7 @@ import {
   takeInboxOpen,
 } from './api';
 import { INBOX_CSS } from './inbox.css';
+import { groupByTime } from '../../lib/studio-time-groups';
 import { DELIGHT_CSS, RollingNumber, SlidingPill } from '../ui/delight';
 
 const STATUS_TONE: Record<InboxStatus, PillTone> = {
@@ -99,6 +101,17 @@ const typing = (t: EventTarget | null) => {
   );
 };
 
+/** How long Undo is offered after Mark done. */
+const UNDO_MS = 5000;
+const CHURCH_TZ = 'America/New_York';
+
+/** A Mark done waiting for its toast to go: the item as it was before. */
+interface Pending {
+  prev: InboxItem;
+  /** It was the open item, so Undo opens it again. */
+  wasOpen: boolean;
+}
+
 type Loaded =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
@@ -135,25 +148,38 @@ function useInbox() {
   return { state, load, replace, client };
 }
 
+/** Class names joined without a template literal (the Tailwind prettier plugin trims a
+ * conditional class's leading space inside one, which had joined aib-row and aib-row--new). */
+const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
+
 function Row({
   item,
   current,
   onOpen,
+  onDone,
+  onReplied,
 }: {
   item: InboxItem;
   current: boolean;
   onOpen: (key: string) => void;
+  onDone: (item: InboxItem) => void;
+  onReplied: (item: InboxItem) => void;
 }) {
+  const mailto = replyMailto(item);
+  const canDone = item.status !== 'done';
   return (
-    <li>
+    <li className="aib-rowwrap">
       <button
         type="button"
-        className={`aib-row${item.status === 'new' ? 'aib-row--new' : ''}`}
+        className={cx('aib-row', item.status === 'new' && 'aib-row--new')}
         aria-current={current ? 'true' : undefined}
         data-key={item.key}
         onClick={() => onOpen(item.key)}
       >
-        <span className="aib-row__from">{item.from}</span>
+        <span className="aib-row__from">
+          {item.from}
+          {item.status === 'new' ? <span className="adl-sr"> (new)</span> : null}
+        </span>
         <span className="aib-row__when">{whenWords(item.receivedAt)}</span>
         <span className="aib-row__title">{item.title}</span>
         <span className="aib-row__meta">
@@ -164,6 +190,24 @@ function Row({
           <span className="aib-row__preview">{item.preview}</span>
         </span>
       </button>
+      {/* The row's own quick actions: the same ones the open item offers, shown on hover and
+          when a keyboard reaches them (Tab from the row). Each has its words, not just an icon. */}
+      {canDone || mailto ? (
+        <span className="aib-rowacts">
+          {mailto ? (
+            <a className="aib-rowact" href={mailto} onClick={() => onReplied(item)}>
+              <EnvelopeIcon aria-hidden />
+              Reply<span className="adl-sr"> by email to {item.from}</span>
+            </a>
+          ) : null}
+          {canDone ? (
+            <button type="button" className="aib-rowact" onClick={() => onDone(item)}>
+              <CheckmarkIcon aria-hidden />
+              Done<span className="adl-sr">: mark {item.title} done</span>
+            </button>
+          ) : null}
+        </span>
+      ) : null}
     </li>
   );
 }
@@ -223,12 +267,15 @@ function Detail({
   me,
   people,
   onChanged,
+  onDone,
   onBack,
 }: {
   item: InboxItem;
   me: Person;
   people: Person[];
   onChanged: (item: InboxItem) => void;
+  /** Mark done with the undo toast (the write waits until the toast has gone). */
+  onDone: (item: InboxItem) => void;
   onBack: () => void;
 }) {
   const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
@@ -332,11 +379,7 @@ function Detail({
           </button>
         ) : null}
         {item.status !== 'done' && (
-          <button
-            type="button"
-            className="aib-btn"
-            onClick={() => void send({ key: item.key, status: 'done' })}
-          >
+          <button type="button" className="aib-btn" onClick={() => onDone(item)}>
             Mark done
           </button>
         )}
@@ -364,7 +407,13 @@ function Detail({
                 key={s}
                 type="button"
                 aria-pressed={item.status === s}
-                onClick={() => item.status !== s && void send({ key: item.key, status: s })}
+                onClick={() =>
+                  item.status === s
+                    ? undefined
+                    : s === 'done'
+                      ? onDone(item)
+                      : void send({ key: item.key, status: s })
+                }
               >
                 {STATUS_WORDS[s]}
               </button>
@@ -422,8 +471,9 @@ export function InboxTool() {
   const [view, setView] = useState<InboxView>('new');
   const [kind, setKind] = useState<InboxKind | 'all'>('all');
   const [open, setOpen] = useState<string | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   // Arriving from the old Messages, RSVPs or Requests address, the bell or a contact card.
   useEffect(() => {
@@ -471,8 +521,107 @@ export function InboxTool() {
     );
   }, [open]);
 
-  // Keyboard: j/k, e, Escape.
   const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
+
+  // Mark done with Undo. The item leaves the list at once and a toast offers Undo for five
+  // seconds; the write waits until then, so Undo puts back exactly what was there (nothing
+  // was saved, so the Requests table, the message status and the counts never moved).
+  // Leaving the Inbox or hiding the tab saves at once.
+  const [undo, setUndo] = useState<Pending | null>(null);
+  const pendingRef = useRef<Pending | null>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+  const [toastNote, setToastNote] = useState('');
+
+  const commit = useCallback(() => {
+    const p = pendingRef.current;
+    window.clearTimeout(timerRef.current);
+    if (!p) return;
+    pendingRef.current = null;
+    setUndo(null);
+    void changeItem(client, { key: p.prev.key, status: 'done' }).then((r) => {
+      if (r.body.ok && r.body.item) replace(r.body.item);
+      else {
+        // The save failed: the item comes back as it was, and the toast says so.
+        replace(p.prev);
+        setToastNote(
+          `Could not mark ${p.prev.title} done. ${problemWords(r.status, r.body.error)}`,
+        );
+      }
+    });
+  }, [client, replace]);
+
+  const startTimer = useCallback(() => {
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(commit, UNDO_MS);
+  }, [commit]);
+
+  const markDone = useCallback(
+    (item: InboxItem) => {
+      if (item.status === 'done') return;
+      commit(); // one toast at a time: an earlier one saves now
+      const p: Pending = { prev: item, wasOpen: item.key === open };
+      pendingRef.current = p;
+      setUndo(p);
+      setToastNote('');
+      const done: InboxItem = { ...item, status: 'done' };
+      if (item.key === open && !filterInbox([done], { view, kind, meId }).length)
+        setOpen(afterRemoval(list, item.key));
+      replace(done);
+      startTimer();
+    },
+    [commit, open, view, kind, meId, list, replace, startTimer],
+  );
+
+  const undoDone = useCallback(() => {
+    const p = pendingRef.current;
+    window.clearTimeout(timerRef.current);
+    if (!p) return;
+    pendingRef.current = null;
+    setUndo(null);
+    replace(p.prev);
+    if (p.wasOpen) setOpen(p.prev.key);
+    // Focus goes back to the row it came from, so a keyboard user is where they were.
+    window.setTimeout(
+      () => listRef.current?.querySelector<HTMLElement>(`[data-key="${p.prev.key}"]`)?.focus(),
+      0,
+    );
+  }, [replace]);
+
+  // Leaving the Inbox or hiding the tab saves what is waiting.
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && commit();
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', commit);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', commit);
+      commit();
+    };
+  }, [commit]);
+
+  // A failed-save note clears itself.
+  useEffect(() => {
+    if (!toastNote) return;
+    const t = window.setTimeout(() => setToastNote(''), UNDO_MS * 2);
+    return () => window.clearTimeout(t);
+  }, [toastNote]);
+
+  const replied = useCallback(
+    (item: InboxItem) =>
+      void changeItem(client, { key: item.key, replied: true }).then((r) => {
+        if (r.body.ok && r.body.item) onChanged(r.body.item);
+      }),
+    [client, onChanged],
+  );
+
+  // The headings (Today, Last 7 days...) in church time; now moves on when the list does.
+  useEffect(() => setNow(Date.now()), [state]);
+  const sections = useMemo(
+    () => groupByTime(list, (i) => i.receivedAt, now, CHURCH_TZ),
+    [list, now],
+  );
+
+  // Keyboard: j/k, e, Escape.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
@@ -487,16 +636,14 @@ export function InboxTool() {
         }
       } else if (e.key === 'e' && current && current.status !== 'done') {
         e.preventDefault();
-        void changeItem(client, { key: current.key, status: 'done' }).then((r) => {
-          if (r.body.ok && r.body.item) onChanged(r.body.item);
-        });
+        markDone(current);
       } else if (e.key === 'Escape' && open) {
         closeItem();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [list, open, current, client, onChanged, closeItem]);
+  }, [list, open, current, markDone, closeItem]);
 
   const pickView = (v: InboxView) => {
     setView(v);
@@ -591,8 +738,11 @@ export function InboxTool() {
               </div>
             )}
             {ready && list.length === 0 && (
-              <div className="aib-empty">
-                <EmptyState icon="message" title={view === 'new' ? 'Nothing new' : 'Nothing here'}>
+              <div className="aib-empty asu-fade">
+                <EmptyState
+                  icon="message"
+                  title={view === 'new' || view === 'mine' ? 'Nothing waiting' : 'Nothing here'}
+                >
                   {view === 'new'
                     ? 'Everything has been seen. New messages from the website land here.'
                     : view === 'mine'
@@ -602,11 +752,27 @@ export function InboxTool() {
               </div>
             )}
             {ready && list.length > 0 && (
-              <ul className="aib-list" ref={listRef}>
-                {list.map((i) => (
-                  <Row key={i.key} item={i} current={i.key === open} onOpen={setOpen} />
+              <div ref={listRef}>
+                {sections.map((sec) => (
+                  <section key={sec.group} aria-labelledby={`aib-g-${sec.group}`}>
+                    <h2 className="aib-group" id={`aib-g-${sec.group}`}>
+                      {sec.label}
+                    </h2>
+                    <ul className="aib-list">
+                      {sec.items.map((i) => (
+                        <Row
+                          key={i.key}
+                          item={i}
+                          current={i.key === open}
+                          onOpen={setOpen}
+                          onDone={markDone}
+                          onReplied={replied}
+                        />
+                      ))}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
 
@@ -618,6 +784,7 @@ export function InboxTool() {
                 me={ready.me}
                 people={ready.people}
                 onChanged={onChanged}
+                onDone={markDone}
                 onBack={closeItem}
               />
             ) : (
@@ -629,6 +796,31 @@ export function InboxTool() {
             )}
           </section>
         </div>
+      </div>
+      {/* The undo toast. Polite, so a screen reader hears it after what it is saying; the
+          timer pauses while the pointer or the keyboard is on it. */}
+      <div className="aib-toastzone" role="status" aria-live="polite">
+        {undo ? (
+          <div
+            key={undo.prev.key}
+            className="aib-toast"
+            onMouseEnter={() => window.clearTimeout(timerRef.current)}
+            onMouseLeave={startTimer}
+            onFocus={() => window.clearTimeout(timerRef.current)}
+            onBlur={startTimer}
+          >
+            <span className="aib-toast__text">
+              Marked done: <strong>{undo.prev.title}</strong>
+            </span>
+            <button type="button" className="aib-toast__undo" onClick={undoDone}>
+              Undo
+            </button>
+          </div>
+        ) : toastNote ? (
+          <div className="aib-toast">
+            <span className="aib-toast__text">{toastNote}</span>
+          </div>
+        ) : null}
       </div>
     </div>
   );
