@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-14: Events opens on the first busy week._ An empty "This week" made every day read "nothing on", Sunday included, with Christmas Eve one click away. The board now starts on the first week with an event and says so (`NoticeboardBlock.astro`, `data-board-quiet`).
+
 _2026-12-14: Events page date column, List / Month control and quick panel._ After Details round 2, idea 12 (Populous list band, SAFDS numbered rows, Calendly month picker): each row on the noticeboard now leads with weekday, big day number and month, then title, time and place; a List / Month control (List by default, keyboard operable, hidden without script) swaps the week strip for a month grid whose pressed day shows its events beneath (seven columns at 320px, so it stays on phones); a row with its own page opens the quick event panel like Home's Coming up, and Back closes it. Docs: `docs/agent/events.md`, `docs/agent/modals.md`. Spec: `tests/events-board.spec.ts`.
 
 _2026-12-14: no appearance choice in the Studio's phone menu._ Sanity's own phone drawer listed System, Dark and Light, but the Studio is light only (`sanity.config.ts` writes light before every mount), so picking Dark did nothing. The list and its rule are hidden in `src/sanity/shell/shell.css.ts`, found by Sanity's button label "Use dark appearance"; if Sanity renames it the list just shows again. The desktop bar never had one.
