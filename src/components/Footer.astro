@@ -15,6 +15,9 @@
 //      tall stacked block) so the footer stays roughly half its old height.
 //   4. Five-column link grid: Studio / Work / Free tools / Latest projects /
 //      Get in touch (email, phone, location, socials).
+//   (2026-12-14) The closing Sunday band also carries the building photo (Menu photo, from 48rem),
+//   a slow tagline line (.sf-marquee) sits above the bottom bar, and an aria-hidden cropped place
+//   name closes the page: see src/styles/footer-play.css and docs/agent/animation.md.
 //   5. Thin bottom bar: auto-year copyright, privacy link, optional "Site
 //      by..." credit, all on one line.
 //
@@ -74,6 +77,7 @@ interface Props {
         socialLinks?: { platform?: string; url?: string; label?: string }[] | null;
         serviceAreas?: string[];
         tagline?: string;
+        menuPhoto?: { asset?: { _ref?: string; _id?: string } | null; alt?: string | null } | null;
         footerCredit?: string;
         footerCreditUrl?: string;
         footerInvite?: string;
@@ -191,6 +195,30 @@ const midweek = namedTimes(
 );
 const hasCalendar =
   sundayIcs({ ...footerFacts, title: site.name }, churchDataNow(), site.url) !== null;
+
+// The building (Details ideas 5, 13 and 9, 2026-12-14). The photo is Site settings' own "Menu photo"
+// (the red brick church with its porch; it was the old menu card's picture and has been unused
+// since December 2026), so nothing is uploaded or typed here: no photo set, no photo drawn.
+// A tall 4:5 crop of the square; phones skip it (the footer stays short).
+const photoRef = siteSettings?.menuPhoto?.asset?._ref ?? siteSettings?.menuPhoto?.asset?._id;
+const footerPhoto = photoRef
+  ? {
+      src: urlFor(siteSettings?.menuPhoto).width(360).height(450).fit('crop').auto('format').url(),
+      src2x: urlFor(siteSettings?.menuPhoto)
+        .width(720)
+        .height(900)
+        .fit('crop')
+        .auto('format')
+        .url(),
+      alt:
+        siteSettings?.menuPhoto?.alt?.trim() || 'The red brick church with its white front porch',
+    }
+  : null;
+// The big cropped wordmark: the place name from the same brand name as the logo ("Auburn"), drawn
+// as decoration (the real name is in the brand row and the small print), so it is aria-hidden.
+const wordmark = brandParts?.[2] ?? brandName.split(' ').pop() ?? '';
+// The slow line (idea 13): only Site settings' own tagline, never invented copy. None, no line.
+const marqueeText = siteSettings?.tagline?.trim() || '';
 ---
 
 <footer class="site-footer bg-muted text-foreground">
@@ -617,41 +645,84 @@ const hasCalendar =
       two would clash (axe landmark-unique). */}
   {sunday && (
     <div class="sf-close" role="group" aria-labelledby="sf-close-title">
-      <div class="mx-auto max-w-content px-l">
-        <p class="sf-close__when" id="sf-close-title">
-          {sunday.isToday ? 'Today' : 'This Sunday'},{' '}
-          <time datetime={sunday.date}>{sunday.dateLabel.replace(/^Sunday, /, '')}</time>
-          {footerAddress && ` at ${footerAddress.street}`}
-          <NotConfirmed confirmed={sunday.confirmed} label="Times to confirm" />
-        </p>
-        <dl class="sf-close__times">
-          {sunday.services.map((s) => (
-            <div>
-              <dt>{s.timeLabel.replace(/ am$/, '')}</dt>
-              <dd>{s.label}</dd>
-            </div>
-          ))}
-        </dl>
-        {/* A different Sunday (2026-10-26): the times above are that date's. */}
-        <SundayChange sunday={sunday} size="compact" />
-        {midweek && <p class="sf-close__week">{midweek}</p>}
-        {footerAddress && (
-          <>
-            {footerAddress.findUs && <p class="sf-close__findus">{footerAddress.findUs}</p>}
-            <p class="sf-close__links">
-              <a href={footerAddress.mapsUrl} rel="noopener" target="_blank">
-                Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
-              </a>
-              {phone?.confirmed && <a href={phone.tel}>{phone.display}</a>}
-              {hasCalendar && (
-                <a href="/sunday.ics" download>
-                  Add to my calendar
-                </a>
-              )}
-            </p>
-          </>
+      <div class="sf-close__wrap mx-auto max-w-content px-l">
+        {footerPhoto && (
+          <figure class="sf-photo">
+            <img
+              src={footerPhoto.src}
+              srcset={`${footerPhoto.src} 360w, ${footerPhoto.src2x} 720w`}
+              sizes="(min-width: 64rem) 20rem, 16rem"
+              width={360}
+              height={450}
+              alt={footerPhoto.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
         )}
+        <div class="sf-close__body">
+          <p class="sf-close__when" id="sf-close-title">
+            {sunday.isToday ? 'Today' : 'This Sunday'},{' '}
+            <time datetime={sunday.date}>{sunday.dateLabel.replace(/^Sunday, /, '')}</time>
+            {footerAddress && ` at ${footerAddress.street}`}
+            <NotConfirmed confirmed={sunday.confirmed} label="Times to confirm" />
+          </p>
+          <dl class="sf-close__times">
+            {sunday.services.map((s) => (
+              <div>
+                <dt>{s.timeLabel.replace(/ am$/, '')}</dt>
+                <dd>{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+          {/* A different Sunday (2026-10-26): the times above are that date's. */}
+          <SundayChange sunday={sunday} size="compact" />
+          {midweek && <p class="sf-close__week">{midweek}</p>}
+          {footerAddress && (
+            <>
+              {footerAddress.findUs && <p class="sf-close__findus">{footerAddress.findUs}</p>}
+              <p class="sf-close__links">
+                <a href={footerAddress.mapsUrl} rel="noopener" target="_blank">
+                  Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
+                </a>
+                {phone?.confirmed && <a href={phone.tel}>{phone.display}</a>}
+                {hasCalendar && (
+                  <a href="/sunday.ics" download>
+                    Add to my calendar
+                  </a>
+                )}
+              </p>
+            </>
+          )}
+        </div>
       </div>
+    </div>
+  )}
+
+  {/* A slow line (Details idea 13, Made With GSAP): the tagline from Site settings drifts along a
+      band. One copy is read by screen readers; the repeats are aria-hidden. It pauses on hover and
+      while anything inside has focus, has its own Pause button (WCAG 2.2.2), and under reduced
+      motion it stops and shows the line once. Styles: src/styles/footer-play.css. */}
+  {marqueeText && (
+    <div class="sf-marquee" data-sf-marquee>
+      <div class="sf-marquee__window">
+        <div class="sf-marquee__track" aria-hidden="true">
+          {Array.from({ length: 12 }).map(() => (
+            <span class="sf-marquee__item">
+              {marqueeText}
+              <span class="sf-marquee__dot" />
+            </span>
+          ))}
+        </div>
+        <p class="sf-marquee__still">{marqueeText}</p>
+      </div>
+      <button type="button" class="sf-marquee__pause" aria-pressed="false">
+        <span data-on>Pause</span>
+        <span data-off hidden>
+          Play
+        </span>
+        <span class="sr-only"> the moving line</span>
+      </button>
     </div>
   )}
 
@@ -700,7 +771,31 @@ const hasCalendar =
       </p>
     </div>
   </div>
+  {wordmark && (
+    <div class="sf-wordmark" aria-hidden="true">
+      <span class="sf-wordmark__word" data-word={wordmark}></span>
+    </div>
+  )}
 </footer>
 
 {/* The phone Sunday bar: Home and Plan your visit (SundayBar.astro). */}
 <SundayBar path={here} />
+
+<script>
+  // The marquee's Pause button: one attribute the CSS reads (Play restores the drift).
+  function wireMarquee() {
+    document.querySelectorAll<HTMLElement>('[data-sf-marquee]').forEach((band) => {
+      const btn = band.querySelector<HTMLButtonElement>('.sf-marquee__pause');
+      if (!btn || btn.dataset.wired) return;
+      btn.dataset.wired = '1';
+      btn.addEventListener('click', () => {
+        const paused = band.toggleAttribute('data-paused');
+        btn.setAttribute('aria-pressed', String(paused));
+        btn.querySelector('[data-on]')?.toggleAttribute('hidden', paused);
+        btn.querySelector('[data-off]')?.toggleAttribute('hidden', !paused);
+      });
+    });
+  }
+  wireMarquee();
+  document.addEventListener('astro:page-load', wireMarquee);
+</script>
