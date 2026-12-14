@@ -214,9 +214,6 @@ const footerPhoto = photoRef
         siteSettings?.menuPhoto?.alt?.trim() || 'The red brick church with its white front porch',
     }
   : null;
-// The big cropped wordmark: the place name from the same brand name as the logo ("Auburn"), drawn
-// as decoration (the real name is in the brand row and the small print), so it is aria-hidden.
-const wordmark = brandParts?.[2] ?? brandName.split(' ').pop() ?? '';
 // The slow line (idea 13): only Site settings' own tagline, never invented copy. None, no line.
 const marqueeText = siteSettings?.tagline?.trim() || '';
 ---
@@ -771,11 +768,6 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
       </p>
     </div>
   </div>
-  {wordmark && (
-    <div class="sf-wordmark" aria-hidden="true">
-      <span class="sf-wordmark__word" data-word={wordmark}></span>
-    </div>
-  )}
 </footer>
 
 {/* The phone Sunday bar: Home and Plan your visit (SundayBar.astro). */}

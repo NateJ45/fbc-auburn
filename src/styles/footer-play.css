@@ -1,14 +1,12 @@
 /* Safe to edit by hand.
    The footer's three small pleasures and the button flourish (Details ideas 5, 9 and 13, 2026-12-14).
    Imported by auburn.css. Spacing and type come from the tokens in auburn.css (--space-N, --gutter,
-   --fs-*); the one off-scale value is the wordmark's size, a share of its own width (cqw), noted
-   where it is used. Light only (rule 3): the footer's own ink ground is set in auburn.css. */
+   --fs-*). Light only (rule 3): the footer's own ink ground is set in auburn.css. */
 
-/* ---- 5. The building and the big place name ---------------------------------------------------
+/* ---- 5. The building ---------------------------------------------------------------------------
    The photo (Site settings > Menu photo) sits beside the closing Sunday times from tablet up;
-   phones skip it so the footer stays short. The wordmark is decoration: aria-hidden, drawn from a
-   data attribute so it is not text a screen reader or axe has to weigh, cropped by its own box at
-   the foot of the page, and sized as a share of its container so "Auburn" fits at every width. */
+   phones skip it so the footer stays short. (The big cropped "Auburn" wordmark that sat under the
+   small print was removed on 2026-12-14 at Nathan's request.) */
 .sf-photo {
   display: none;
   margin: 0;
@@ -40,38 +38,6 @@
     grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
     gap: var(--space-12);
   }
-}
-
-.sf-wordmark {
-  display: none;
-  container-type: inline-size;
-  overflow: hidden;
-  padding-inline: var(--gutter);
-  pointer-events: none;
-  user-select: none;
-}
-@media (min-width: 48rem) {
-  .sf-wordmark {
-    display: block;
-    padding-top: var(--space-8);
-  }
-}
-.sf-wordmark__word {
-  display: block;
-  max-width: var(--container-content);
-  margin-inline: auto;
-  /* off-scale: a fit-to-width size, 25% of the box, so the word spans the content column. */
-  font-size: 25cqw;
-  font-family: var(--font-display);
-  line-height: 0.8;
-  /* The foot is cropped: only the top 0.56em of the line box shows. */
-  height: 0.56em;
-  overflow: hidden;
-  white-space: nowrap;
-  color: color-mix(in srgb, var(--foreground) 13%, transparent);
-}
-.sf-wordmark__word::before {
-  content: attr(data-word);
 }
 
 /* ---- 13. The slow line ------------------------------------------------------------------------
@@ -184,7 +150,6 @@
 }
 @media print {
   .sf-marquee,
-  .sf-wordmark,
   .sf-photo {
     display: none !important;
   }
