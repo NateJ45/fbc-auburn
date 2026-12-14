@@ -50,6 +50,8 @@ export interface CalendarEvent {
   zone: string;
   /** The event's own page on this site (/events/<slug>/, src/lib/sanity-events.ts). */
   href?: string;
+  /** How to sign up, when the Studio asks for sign-ups: the event page's form, or a link elsewhere. */
+  signup?: { kind: 'form' | 'link'; url: string };
 }
 
 export interface Occurrence {

@@ -68,6 +68,7 @@ export const PERSON_FIELDS = `{
   "group": group->{ _id, title, order },
   photo${IMG},
   bio,
+  "story": story[_type == "block"]{ _type, "children": children[]{ text } },
   "email": select(showEmail == true => email),
   "location": select(keepLocationPrivate == false => location),
   order

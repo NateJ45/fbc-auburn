@@ -1,0 +1,655 @@
+/* Safe to edit by hand
+   =============================================================================
+   The porch modals (2026-12-13): the watch room (a sermon), the quick panel (an event), a
+   person's story, the photo viewer's porch dress, and the cursor label. Imported by
+   src/components/porch/PorchModals.astro, so only a page with an opener carries it. The runtime is
+   src/scripts/porch-modal.ts; docs/agent/modals.md.
+
+   Light only (rule 3): cream paper, brown ink, one brick. Sizes come from the house scale and the
+   porch palette; src/lib/porch-scale.test.ts reads this file like porch.css, so a raw font size,
+   spacing or hex colour outside the palette below fails it.
+
+   Motion (all inside prefers-reduced-motion: no-preference, so reduced motion gets none):
+     - watch room: the paper panel slides in from the right while the stage settles
+       (Details: Mario Roudil, ease cubic-bezier(.6,0,.1,1));
+     - quick panel: the drawer wipes in from the right edge, its lines rising one after another; a
+       sheet rising from the bottom on a phone (Details: OH Architecture, ease (.7,0,.22,1));
+     - person: the window and its words fade up together (Details: dhk Architects, power3.out);
+     - photo: a step reveals the new photo from the side it came from (Details: Tengile MalaMala,
+       power4.inOut);
+     - cursor label: trails the pointer (Details: Studio Namma), never replacing the cursor.
+   ============================================================================= */
+
+.porch-modal,
+dialog.lightbox,
+.porch-cursor {
+  /* The porch palette, as porch.css names it (src/styles/porch.css, top). */
+  --porch-brown: var(--auburn-deep);
+  --porch-brick: var(--auburn-red);
+  --porch-sand: var(--auburn-sky);
+  --porch-ink: #2b130b;
+  --porch-muted: #6b5246;
+  --porch-line: #e4d6c8;
+  --porch-soft: #f1e8de;
+  --porch-ground: #fbf6ef;
+  --porch-paper: #fffdf8;
+  --porch-night: #1f0d07;
+  --porch-on-dark: #fff;
+  --pm-scrim: rgb(31 13 7 / 0.55);
+  --pm-ease-slide: cubic-bezier(0.6, 0, 0.1, 1);
+  --pm-ease-wipe: cubic-bezier(0.7, 0, 0.22, 1);
+  --pm-ease-fade: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --pm-ease-step: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ── Scroll lock ───────────────────────────────────────────────────────────────
+   The page behind stops scrolling; the scrollbar's room is kept (porch-gutter, set only when the
+   page has a scrollbar), so nothing behind the modal moves sideways. */
+html.porch-locked {
+  overflow: hidden !important;
+}
+html.porch-gutter {
+  scrollbar-gutter: stable;
+}
+
+/* ── The shared dialog ─────────────────────────────────────────────────────── */
+.porch-modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--porch-ink);
+  overflow: hidden;
+}
+.porch-modal::backdrop {
+  background: var(--pm-scrim);
+}
+.porch-modal__body {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.porch-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-paper);
+  color: var(--porch-ink);
+  cursor: pointer;
+}
+.porch-modal__close svg {
+  width: 20px;
+  height: 20px;
+}
+.porch-modal__close:hover {
+  border-color: var(--porch-ink);
+}
+.porch-modal__close:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+}
+
+/* The words every window shares. */
+.pm-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--porch-muted);
+}
+.pm-brick {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  background: var(--porch-brick);
+}
+.pm-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  color: var(--porch-ink);
+  overflow-wrap: anywhere;
+}
+.pm-meta {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--porch-muted);
+}
+.pm-text {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.pm-go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-top: var(--space-4);
+  font-weight: 700;
+  color: var(--porch-brick);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.pm-go:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+}
+
+/* ── The watch room (a sermon) ─────────────────────────────────────────────── */
+.porch-modal[data-kind='watch'] .porch-modal__body {
+  background: var(--porch-night);
+}
+/* The watch room is a dark room edge to edge, the scrollbar's kept room included. */
+.porch-modal[data-kind='watch']::backdrop {
+  background: var(--porch-night);
+}
+.pm-watch {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  min-height: 100%;
+  padding-top: var(--space-16);
+}
+.pm-watch__stage {
+  display: grid;
+  place-items: center;
+  padding: 0 var(--space-3) var(--space-4);
+}
+.pm-watch__frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--porch-night);
+}
+.pm-watch__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pm-watch__listen {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-10) var(--space-4);
+  text-align: center;
+  color: var(--porch-sand);
+}
+.pm-watch__mark {
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--porch-sand);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(var(--porch-sand), var(--porch-sand)) center / 3px 26px no-repeat;
+}
+.pm-watch__listen-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  overflow-wrap: anywhere;
+}
+.pm-watch__info {
+  padding: var(--pad-panel) var(--gutter) var(--space-10);
+  background: var(--porch-paper);
+}
+.pm-watch__audio {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-4);
+}
+@media (min-width: 64rem) {
+  .pm-watch {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-content: stretch;
+    padding-top: 0;
+    height: 100%;
+  }
+  .pm-watch__stage {
+    padding: var(--space-16) var(--space-8);
+  }
+  .pm-watch__info {
+    overflow-y: auto;
+    padding: var(--space-20) var(--space-8) var(--space-8);
+  }
+}
+
+/* ── The quick panel (an event) ────────────────────────────────────────────── */
+.porch-modal[data-kind='event'] .porch-modal__body {
+  justify-items: end;
+  align-items: end;
+}
+.pm-event {
+  width: 100%;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: var(--space-16) var(--gutter) var(--space-8);
+  background: var(--porch-paper);
+  border-top: 1px solid var(--porch-line);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: var(--shadow-overlay);
+}
+@media (min-width: 40rem) {
+  .porch-modal[data-kind='event'] .porch-modal__body {
+    align-items: stretch;
+  }
+  .pm-event {
+    width: min(32rem, 100%);
+    max-height: none;
+    height: 100%;
+    padding: var(--space-20) var(--space-8) var(--space-8);
+    border-top: 0;
+    border-left: 1px solid var(--porch-line);
+    border-radius: 0;
+  }
+}
+.pm-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--porch-line);
+}
+.pm-facts__row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.pm-facts dt {
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--porch-muted);
+}
+.pm-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+  margin-top: var(--space-5);
+}
+.pm-actions .pm-go {
+  margin-top: 0;
+}
+.pm-signup {
+  min-height: 44px;
+}
+
+/* ── A person's story ─────────────────────────────────────────────────────── */
+.porch-modal[data-kind='person'] .porch-modal__body {
+  place-items: center;
+  padding: var(--space-3);
+}
+.pm-person {
+  display: grid;
+  width: min(56rem, 100%);
+  max-height: calc(100dvh - 2 * var(--space-3));
+  overflow-y: auto;
+  background: var(--porch-paper);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-overlay);
+}
+.pm-person__pic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--porch-soft);
+}
+.pm-person__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 33%;
+}
+.pm-person__initials {
+  font-family: var(--font-display);
+  font-size: var(--fs-numeral);
+  line-height: 1;
+  color: var(--porch-brick);
+}
+.pm-person__words {
+  padding: var(--pad-panel) var(--gutter) var(--space-8);
+}
+.pm-story {
+  margin-top: var(--space-4);
+}
+.pm-story p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+@media (min-width: 48rem) {
+  .porch-modal[data-kind='person'] .porch-modal__body {
+    padding: var(--space-8);
+  }
+  .pm-person {
+    grid-template-columns: 2fr 3fr;
+    max-height: calc(100dvh - 2 * var(--space-8));
+    overflow: hidden;
+  }
+  .pm-person__pic {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+  .pm-person__words {
+    overflow-y: auto;
+    padding: var(--space-16) var(--space-8) var(--space-8);
+  }
+}
+
+/* A person card that opens a story: a button over the whole card (src/components/collections/
+   PersonCard.astro); the email link sits above it so it stays its own link. */
+.c-person--opens {
+  position: relative;
+}
+.c-person__open {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--auburn-red);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.c-person__open--quiet {
+  min-height: 0;
+  height: 0;
+}
+.c-person__open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.c-person__open:focus-visible {
+  outline: none;
+}
+.c-person__open:focus-visible::after {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.c-person--opens .c-link {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── The photo viewer in porch dress (the PORTABLE Lightbox, restyled here) ────
+   Cream paper with wide margins round the photo, brown controls, the count set small at the
+   bottom right (Tengile MalaMala). !important on the room's colour beats the viewer's own dark
+   fade, which is a Web Animation. */
+dialog.lightbox {
+  background: var(--porch-ground) !important;
+  color: var(--porch-ink);
+}
+dialog.lightbox::backdrop {
+  background: var(--pm-scrim);
+}
+dialog.lightbox .lightbox__figure {
+  padding: var(--space-16) var(--space-3) var(--space-12);
+}
+dialog.lightbox .lightbox__caption {
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--porch-ink);
+}
+dialog.lightbox .lightbox__count {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--porch-muted);
+}
+dialog.lightbox .lightbox__btn {
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-paper);
+  color: var(--porch-ink);
+}
+dialog.lightbox .lightbox__btn:hover {
+  border-color: var(--porch-ink);
+  background: var(--porch-paper);
+}
+dialog.lightbox .lightbox__btn:focus-visible {
+  outline: 3px solid var(--porch-brick);
+}
+dialog.lightbox .lightbox__prev,
+dialog.lightbox .lightbox__next {
+  top: auto;
+  bottom: var(--space-3);
+  transform: none;
+}
+dialog.lightbox .lightbox__prev {
+  left: var(--space-3);
+}
+dialog.lightbox .lightbox__next {
+  left: calc(var(--space-3) + 52px);
+  right: auto;
+}
+@media (min-width: 48rem) {
+  dialog.lightbox .lightbox__figure {
+    padding: var(--space-16) var(--space-20) var(--space-12);
+  }
+  dialog.lightbox .lightbox__prev,
+  dialog.lightbox .lightbox__next {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  dialog.lightbox .lightbox__prev {
+    left: var(--space-5);
+  }
+  dialog.lightbox .lightbox__next {
+    left: auto;
+    right: var(--space-5);
+  }
+}
+/* A desktop mouse: each half of the photo steps back or on (src/scripts/porch-modal.ts). */
+@media (hover: hover) and (pointer: fine) {
+  dialog.lightbox .lightbox__img {
+    cursor: pointer;
+  }
+}
+
+/* ── The cursor label ─────────────────────────────────────────────────────── */
+.porch-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.porch-cursor__text {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  /* Brick, so it shows on the cream ground and on the brown panels alike. */
+  background: var(--porch-brick);
+  color: var(--porch-on-dark);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-7deg) scale(0.6);
+  transition: transform 150ms ease;
+}
+.porch-cursor.is-on {
+  opacity: 1;
+}
+.porch-cursor.is-on .porch-cursor__text {
+  transform: rotate(-7deg) scale(1);
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .porch-cursor {
+    transition: opacity 150ms ease;
+  }
+  .porch-modal[open]::backdrop {
+    animation: pm-fade 600ms var(--pm-ease-fade) both;
+  }
+  .porch-modal.is-closing::backdrop {
+    animation: pm-fade 260ms ease-in reverse both;
+  }
+
+  /* Watch room: the paper panel slides in from the right; the stage settles in. */
+  .porch-modal[data-kind='watch'][open] .porch-modal__body {
+    animation: pm-fade 500ms var(--pm-ease-fade) both;
+  }
+  .porch-modal[data-kind='watch'][open] .pm-watch__info {
+    animation: pm-from-right 900ms var(--pm-ease-slide) both;
+  }
+  .porch-modal[data-kind='watch'][open] .pm-watch__stage {
+    animation: pm-settle 900ms var(--pm-ease-slide) both;
+  }
+
+  /* Quick panel: the drawer wipes in from the right edge, the lines rise one after another. */
+  .porch-modal[data-kind='event'][open] .pm-event {
+    animation: pm-wipe-up 700ms var(--pm-ease-wipe) both;
+  }
+  .porch-modal[data-kind='event'][open] .pm-rise {
+    animation: pm-rise 800ms var(--pm-ease-wipe) both;
+  }
+  .porch-modal[data-kind='event'][open] .pm-rise:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .porch-modal[data-kind='event'][open] .pm-rise:nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .porch-modal[data-kind='event'][open] .pm-rise:nth-child(4) {
+    animation-delay: 135ms;
+  }
+  .porch-modal[data-kind='event'][open] .pm-rise:nth-child(5) {
+    animation-delay: 180ms;
+  }
+  @media (min-width: 40rem) {
+    .porch-modal[data-kind='event'][open] .pm-event {
+      animation-name: pm-wipe-left;
+    }
+  }
+
+  /* Person: the window and its words fade up together. */
+  .porch-modal[data-kind='person'][open] .pm-person {
+    animation: pm-fade-up 420ms var(--pm-ease-fade) both;
+  }
+
+  /* Closing: everything goes the way it came, quickly. */
+  .porch-modal.is-closing .porch-modal__body > * {
+    animation: pm-fade 260ms ease-in reverse both;
+  }
+
+  /* Photo viewer: the new photo is revealed from the side it came from. */
+  dialog.lightbox .lightbox__img.is-step-next {
+    animation: pm-step-next 800ms var(--pm-ease-step) both;
+  }
+  dialog.lightbox .lightbox__img.is-step-prev {
+    animation: pm-step-prev 800ms var(--pm-ease-step) both;
+  }
+}
+@keyframes pm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pm-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes pm-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes pm-wipe-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pm-wipe-left {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75em);
+  }
+}
+@keyframes pm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pm-step-next {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: scale(1.12);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes pm-step-prev {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.12);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}

@@ -3,9 +3,16 @@
 // One sermon in a list: the date as a display numeral (like This week's dates on Home), the title
 // linking to the sermon's page, then the passage, the preacher, the series and the length, and small tags for
 // what it has (video, audio, notes). The data- attributes are what the /sermons/ filters read.
+// The watch room (2026-12-13): a sermon with a YouTube video or an audio file plays in a window over
+// the list (src/components/porch/SermonWatch.astro, docs/agent/modals.md); the title link stays the
+// sermon's page, which is where it goes without script or with a modified click.
+import SermonWatch from '@/components/porch/SermonWatch.astro';
+import PorchModals from '@/components/porch/PorchModals.astro';
+import { modalHash } from '@/lib/porch-modal';
 import {
   bookOf,
   lengthLabel,
+  playsInPlace,
   preacherName,
   sermonHref,
   serviceTitle,
@@ -26,6 +33,8 @@ const my = date
   ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
   : '';
 const who = preacherName(s);
+const plays = playsInPlace(s);
+const watchId = `pm-watch-row-${s.slug ?? s._id}`;
 const service = s.service && s.service !== 'sunday-morning' ? serviceTitle(s.service) : '';
 const meta = [
   s.passage,
@@ -49,7 +58,15 @@ const meta = [
   </time>
   <div>
     <Title class="c-row__title">
-      <a href={sermonHref(s.slug)}>{s.title}</a>
+      <a
+        href={sermonHref(s.slug)}
+        data-porch-open={plays ? watchId : undefined}
+        data-porch-hash={plays ? modalHash('watch', s.slug ?? s._id) : undefined}
+        data-cursor-label={plays ? 'Play' : undefined}
+        aria-haspopup={plays ? 'dialog' : undefined}
+      >
+        {s.title}
+      </a>
     </Title>
     {meta.length > 0 && <p class="c-meta">{meta.join(' · ')}</p>}
     {(s.videoUrl || s.audio?.url || s.notes?.url) && (
@@ -91,4 +108,10 @@ const meta = [
       </ul>
     )}
   </div>
+  {plays && (
+    <>
+      <SermonWatch sermon={s} id={watchId} />
+      <PorchModals />
+    </>
+  )}
 </li>

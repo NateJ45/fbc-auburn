@@ -41,6 +41,9 @@ export interface SanityEventDoc {
   location?: string | null;
   summary?: string | null;
   cancelled?: boolean | null;
+  /** How people sign up (2026-12-13, the event panel in src/components/porch/EventPanel.astro). */
+  signup?: 'none' | 'form' | 'link' | null;
+  signupUrl?: string | null;
   repeats?: string | null;
   weekdays?: string[] | null;
   every?: number | null;
@@ -51,7 +54,7 @@ export interface SanityEventDoc {
 /** Every published event with a title and a start (drafts never reach the build). */
 export const EVENTS_QUERY = `*[_type == "event" && defined(title) && defined(start) && !(_id in path("drafts.**"))]{
   _id, title, "slug": slug.current, start, end, allDay, days, location, summary, cancelled,
-  repeats, weekdays, every, endsOn, skipDates
+  signup, signupUrl, repeats, weekdays, every, endsOn, skipDates
 }`;
 
 const DAY_CODES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -101,6 +104,13 @@ export function toCalendarEvent(doc: SanityEventDoc): CalendarEvent | null {
     if (Number.isFinite(mins) && mins > 0) duration = mins;
   }
   const href = eventHref(doc.slug);
+  // A sign-up the event panel can offer: the form on the event's page, or the outside link.
+  const signup =
+    doc.signup === 'form' && href
+      ? { kind: 'form' as const, url: `${href}#signup` }
+      : doc.signup === 'link' && doc.signupUrl
+        ? { kind: 'link' as const, url: doc.signupUrl }
+        : null;
   return {
     uid: `event-${doc._id}`,
     title: doc.title.trim(),
@@ -116,6 +126,7 @@ export function toCalendarEvent(doc: SanityEventDoc): CalendarEvent | null {
     cancelled: !!doc.cancelled,
     zone: 'UTC',
     ...(href ? { href } : {}),
+    ...(signup ? { signup } : {}),
   };
 }
 

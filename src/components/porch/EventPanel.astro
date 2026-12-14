@@ -1,0 +1,78 @@
+---
+// Safe to edit by hand
+// The quick panel for one event (2026-12-13), in a <template> that stays inert until the event's
+// link is pressed; src/scripts/porch-modal.ts clones it into the shared dialog. When, time, place,
+// what it is, the sign-up (the form on the event's page, or the church's outside link) and the way
+// to the full event page, which stays the link's own address without script.
+// Borrowed, not copied (Details: OH Architecture, the drawer that wipes in from the right edge
+// while the page behind dims, its heading lines rising one after another): here the porch paper
+// drawer, and on a phone a sheet that rises from the bottom. Styles: src/styles/porch-modal.css
+// (.pm-event). Callers: src/components/church-blocks/EventsBlock.astro and
+// src/components/church/ThisWeekList.astro.
+
+interface Props {
+  /** The template's id; the opener's data-porch-open names it. */
+  id: string;
+  title: string;
+  /** "Tuesday, December 15". */
+  when: string;
+  /** "6:00 to 7:30 pm", or "All day". */
+  time?: string;
+  where?: string;
+  description?: string;
+  /** The event's own page. */
+  href: string;
+  signup?: { kind: 'form' | 'link'; url: string } | null;
+}
+const { id, title, when, time, where, description, href, signup } = Astro.props;
+const titleId = `${id}-title`;
+const external = signup?.kind === 'link';
+---
+
+<template id={id}>
+  <div class="pm-event" data-kind="event">
+    <p class="pm-eyebrow pm-rise">
+      <span class="pm-brick" aria-hidden="true"></span>
+      On the calendar
+    </p>
+    <h2 class="pm-title pm-rise" id={titleId} data-porch-title>
+      {title}
+    </h2>
+    <dl class="pm-facts pm-rise">
+      <div class="pm-facts__row">
+        <dt>When</dt>
+        <dd>{when}</dd>
+      </div>
+      {time && (
+        <div class="pm-facts__row">
+          <dt>Time</dt>
+          <dd>{time}</dd>
+        </div>
+      )}
+      {where && (
+        <div class="pm-facts__row">
+          <dt>Where</dt>
+          <dd>{where}</dd>
+        </div>
+      )}
+    </dl>
+    {description && <p class="pm-text pm-rise">{description}</p>}
+    <div class="pm-actions pm-rise">
+      {signup && (
+        <a
+          class="btn-auburn btn-auburn--primary pm-signup"
+          href={signup.url}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+        >
+          Sign up
+          {external && <span class="sr-only"> (opens in a new tab)</span>}
+        </a>
+      )}
+      <a class="pm-go" href={href}>
+        See the full event page
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</template>

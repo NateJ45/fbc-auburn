@@ -89,6 +89,24 @@ export const person = defineType({
       rows: 4,
       validation: (R) => R.max(600).warning('Shorter reads better on a card.'),
     }),
+    // 2026-12-13: the longer story behind a card. Plain paragraphs only (no headings, lists,
+    // links or bold), so it reads like a letter. A card opens its story in a pop-up window
+    // (src/scripts/porch-modal.ts) when this is filled in or there is a photo; docs/agent/modals.md.
+    defineField({
+      name: 'story',
+      title: 'Their story (optional)',
+      type: 'array',
+      description:
+        'A longer story about this person: how they came to the church, their family, what they love about serving. Write it in ordinary paragraphs. Visitors see it when they tap the person’s card. Leave it empty and the card stays as it is.',
+      of: [
+        {
+          type: 'block',
+          styles: [{ title: 'Paragraph', value: 'normal' }],
+          lists: [],
+          marks: { decorators: [], annotations: [] },
+        },
+      ],
+    }),
     defineField({
       name: 'email',
       title: 'Email (optional)',

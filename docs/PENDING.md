@@ -91,6 +91,15 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zz8. Porch modals: they show once there is content to open (opened 2026-12-13)
+
+The watch room, the event panel and the story window are built and tested on `/styleguide/modals/`
+(`docs/agent/modals.md`), but the live site has nothing for most of them yet: the one sermon has no
+video or audio, there are no events, and nobody has "Their story" or a photo. Each lights up on its
+own as the church adds them in the Studio: a YouTube link or an audio file on a sermon, an event
+with its own page, a person's photo or story (People > the person > Their story). Nothing to build.
+Close this when one of each is live and checked on a phone.
+
 ### 1zz6. Sample events and posts: out before launch (opened 2026-12-13)
 
 **Blocker: Pastor Jacob's own events and posts, or launch, whichever comes first.** Six sample events

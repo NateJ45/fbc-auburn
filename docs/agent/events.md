@@ -31,15 +31,15 @@ returns the event documents mapped to `CalendarEvent` (`src/lib/sanity-events.ts
 `toCalendarEvent`), and nothing else: there is no outside calendar feed. So repeats, skipped
 dates, runs of weeks and "today's has finished" all come from `church-calendar.ts`, unchanged.
 
-| Where                                    | What it does with an event                                   |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| Events page and the Upcoming events band | Date-led row; "More about it" links to its page              |
-| Home's This week (`ThisWeekList.astro`)  | The title links to its page                                  |
-| `/events/<slug>/`                        | The page (below)                                             |
-| `/events.ics`                            | The subscribable calendar (cancelled events left out)        |
-| Subscribe buttons                        | Use `/events.ics` once any event exists (`subscribeFeedUrl`) |
-| Newsletter "Coming up"                   | Read fresh at send time, each with a "More about it" link    |
-| JSON-LD (`calendarEventsJsonLd`)         | Each row's page as `url`                                     |
+| Where                                    | What it does with an event                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Events page and the Upcoming events band | Date-led row; "More about it" links to its page; a click opens the quick panel (`docs/agent/modals.md`) |
+| Home's This week (`ThisWeekList.astro`)  | The title links to its page; a click opens the quick panel                                              |
+| `/events/<slug>/`                        | The page (below)                                                                                        |
+| `/events.ics`                            | The subscribable calendar (cancelled events left out)                                                   |
+| Subscribe buttons                        | Use `/events.ics` once any event exists (`subscribeFeedUrl`)                                            |
+| Newsletter "Coming up"                   | Read fresh at send time, each with a "More about it" link                                               |
+| JSON-LD (`calendarEventsJsonLd`)         | Each row's page as `url`                                                                                |
 
 - **Times.** A Sanity datetime is a UTC instant; `churchClock()` reads it on Hamilton's wall clock,
   so 7 pm stays 7 pm across the DST change. Calendar files write `TZID=America/New_York`.
@@ -47,6 +47,8 @@ dates, runs of weeks and "today's has finished" all come from `church-calendar.t
   (the warm "Nothing on the calendar" panel, Home's band stepping aside) behaves as before.
 - **Href.** `CalendarEvent`, `Occurrence`, `WeeklyItem`, `DatedItem` and `WeekRow` carry an optional
   `href`; "Ask about it" stays only as the fallback for a row without one.
+- **Sign-up** (2026-12-13). `EVENTS_QUERY` reads `signup` and `signupUrl`, and `CalendarEvent.signup`
+  carries the page's form (`/events/<slug>/#signup`) or the outside link, for the quick panel.
 
 ## The event page
 

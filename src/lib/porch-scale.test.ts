@@ -36,6 +36,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 function sources(): { file: string; css: string }[] {
   const out = [
     { file: 'src/styles/porch.css', css: readFileSync(join(root, 'src/styles/porch.css'), 'utf8') },
+    // The porch modals (2026-12-13) wear the same scale.
+    {
+      file: 'src/styles/porch-modal.css',
+      css: readFileSync(join(root, 'src/styles/porch-modal.css'), 'utf8'),
+    },
   ];
   const dir = join(root, 'src/components/builder-blocks');
   for (const name of readdirSync(dir)) {

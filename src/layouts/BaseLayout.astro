@@ -369,6 +369,23 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
         pages only: never /studio or /preview. Runs directly on the page. */}
     {siteCode?.headCode && <Fragment set:html={siteCode.headCode} />}
 
+    {/* The porch modals' Back button (2026-12-13, docs/agent/modals.md). A modal writes a history
+        entry; a Back off it must reach src/scripts/porch-modal.ts and NOT the page router, which
+        would fetch and swap the whole page. This classic script runs during parsing, so its
+        listener is registered before the router's module script, stops the step for the router
+        and hands it on as "porch:popstate". Once per window (the guard survives page swaps). */}
+    <script is:inline>
+      if (!window.__porchPop) {
+        window.__porchPop = true;
+        addEventListener('popstate', function (e) {
+          var arriving = Boolean(history.state && history.state.porchModal);
+          if (!arriving && !window.__porchOnEntry) return;
+          e.stopImmediatePropagation();
+          window.__porchOnEntry = arriving;
+          dispatchEvent(new Event('porch:popstate'));
+        });
+      }
+    </script>
     <ClientRouter />
     {/* Home's full-screen hero sets its words at the foot of the screen, so a hero painted while its
         HTML is still arriving would jump as the rest streams in (layout shift). Chrome holds the first

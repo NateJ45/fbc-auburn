@@ -1,0 +1,12 @@
+---
+// Safe to edit by hand
+// The porch modals' script and styles (2026-12-13). Any component that renders a modal opener (a
+// sermon, an event, a person, a photo) renders this once; Astro bundles the script and the CSS one
+// time per page however many components ask. The runtime: src/scripts/porch-modal.ts. The look:
+// src/styles/porch-modal.css. Docs: docs/agent/modals.md.
+import '@/styles/porch-modal.css';
+---
+
+<script>
+  import '@/scripts/porch-modal';
+</script>
