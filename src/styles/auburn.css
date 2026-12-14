@@ -8,7 +8,7 @@
 /* The sermon archive, people list and downloads shelf (2026-10-18). */
 @import './collections.css';
 @import './font-fallbacks.css';
-/* The footer's photo, wordmark and slow line, and the buttons' liquid arrow (2026-12-14). */
+/* The footer's photo and slow line, and the buttons' liquid arrow (2026-12-14). */
 @import './footer-play.css';
 
 /* The two text fonts' Latin faces, from src/assets/fonts. Vite hashes their names, so they are cached

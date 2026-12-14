@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-14: the big "Auburn" in the footer is gone._ Nathan asked for it out. The cropped, aria-hidden place name under the small print (`.sf-wordmark`) is removed from `Footer.astro` and `footer-play.css`; the building photo, the slow line and the liquid arrow stay.
+
 _2026-12-14: Events opens on the first busy week._ An empty "This week" made every day read "nothing on", Sunday included, with Christmas Eve one click away. The board now starts on the first week with an event and says so (`NoticeboardBlock.astro`, `data-board-quiet`).
 
 _2026-12-14: Sanity paid features hidden in the Studio._ Tasks and Comments are switched off in `sanity.config.ts` (on the free plan both only lead to an upgrade screen), joining Releases and Scheduled Drafts. Sanity has no setting for its upgrade prompt, so `src/sanity/shell/shell.css.ts` hides it: the unlabelled bolt button in Sanity's bar on wide screens, the "Upgrade from free" row of the phone menu drawer (the row just before "Manage who can edit") and the trial dialog. "Manage who can edit" and "Invite" stay: they are free and are how an administrator adds editors.
