@@ -44,6 +44,7 @@ import { linkHrefField } from './auburnMotionSections';
 import { UsersIcon as LeadersIcon } from '@sanity/icons/Users';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
+import { SHOWCASE_LONG, SHOWCASE_MAX } from '../../lib/showcase';
 // scaffold:end
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
@@ -1972,6 +1973,37 @@ export const wideningHeroSection = defineType({
   },
 });
 
+// The big statement (2026-12-13): one of the church's own lines set large on the page's ground,
+// inking in word by word as the reader scrolls (src/lib/showcase.ts). Any page, any place; not a
+// page opener. No colour field (rule 9) and no dropdowns: the size steps down for a long line on
+// its own (rule 13). Draws its own ground, so it sits outside the cadence (SELF_CONTAINED_TYPES).
+export const textShowcaseSection = defineType({
+  name: 'textShowcaseSection',
+  title: 'Big statement (one line set large)',
+  type: 'object',
+  icon: BlockquoteIcon,
+  description:
+    'One sentence from the page set very large, like the church’s mission. The words ink in as visitors scroll past. Use one or two on a page, between longer sections.',
+  fields: [
+    smallLineField(),
+    defineField({
+      name: 'statement',
+      title: 'The statement',
+      type: 'text',
+      rows: 3,
+      description: `A sentence or two in the church’s own words, up to ${SHOWCASE_MAX} characters. Over ${SHOWCASE_LONG} it is set a size smaller.`,
+      validation: (R) => R.required().max(SHOWCASE_MAX),
+    }),
+  ],
+  preview: {
+    select: { title: 'statement' },
+    prepare: ({ title }) => ({
+      title: title || 'Big statement',
+      subtitle: 'Big statement',
+    }),
+  },
+});
+
 // scaffold:end
 
 export const builderSectionSchemas = [
@@ -2000,6 +2032,7 @@ export const builderSectionSchemas = [
   notesLedgerSection,
   christmasCardsSection,
   wideningHeroSection,
+  textShowcaseSection,
   // scaffold:end
 ];
 
@@ -2035,6 +2068,8 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
       'wideningHeroSection',
     ],
   },
+  // The big statement sits beside the Quote, under Voices and numbers.
+  { name: 'proof', title: 'Voices and numbers', of: ['textShowcaseSection'] },
   // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },
   {

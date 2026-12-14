@@ -52,11 +52,25 @@ export const space = (n: number) => `${n * 8}px`;
 
 export const RADIUS = { sm: '8px', md: '12px', pill: '999px' } as const;
 
-/** Fades are 150 to 200ms; anything longer reads as slow in a tool. */
+/**
+ * Fades are 150 to 200ms; anything longer reads as slow in a tool. The small moments in
+ * ui/delight.tsx (a count rolling, the sliding pill, Home's greeting) use the longer
+ * steps, never past 400ms, and never block a click.
+ */
 export const MOTION = {
   fast: '150ms',
   base: '180ms',
+  /** A panel or card sliding in beside the list. */
+  slide: '220ms',
+  /** A count rolling to its new number. */
+  roll: '260ms',
+  /** The sliding pill moving between chips; a name settling in. */
+  glide: '300ms',
+  /** One word of Home's greeting rising (the most any moment takes). */
+  reveal: '400ms',
   ease: 'cubic-bezier(.2,.7,.2,1)',
+  /** A strong ease out, close to GSAP's expo.out (text-reveal-01). */
+  easeOut: 'cubic-bezier(.16,1,.3,1)',
 } as const;
 
 /** The one hairline every card, row and bar uses. */

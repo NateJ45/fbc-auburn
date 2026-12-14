@@ -16,6 +16,14 @@ sequence).
 
 ## Queued work
 
+### 1zz8. Apply the big statement to About and Plan your visit (opened 2026-12-13)
+
+The Big statement block (`textShowcaseSection`) is built and on the styleguide wall. After the PR
+merges and deploys, Nathan runs `scripts/content/text-showcase.mjs` under the write protocol (backup
+folder, dry run, then `NCS_PRODUCTION_WRITE=yes ... --apply`). It adds `about-statement` before
+`about-cta` and `pyv-statement` before `pyv-rsvp`, in the pages' own words. Close this when both
+pages show the statement live.
+
 ### 1zz7. System pass follow-ups: 320px overflow from two same-day features (opened 2026-12-13)
 
 The system pass (DESIGN.md, "The system") left two sideways scrolls at 320px that were there before it

@@ -72,6 +72,7 @@ import { loadRequests, REQUESTS_CHANGED } from '../requests/api';
 import { openInboxWith } from '../inbox/api';
 import { RSVPS_API } from '../mail/rsvpData';
 import { EmptyState } from '../ui/EmptyState';
+import { DELIGHT_CSS, MOMENTS, ms, play, RollingNumber, useRise } from '../ui/delight';
 import { FONT, HAIRLINE, INK, MOTION, RADIUS, space, SURFACE_CSS } from '../ui/surface';
 import { studioApi, WORKFLOW_API_VERSION } from '../workflow/studioApi';
 
@@ -329,6 +330,16 @@ export function NotificationBell() {
   }, []);
 
   const unread = unreadCount(notes, seen);
+
+  // A gentle nudge when the count goes up (never for the first reading of the visit):
+  // the bell swings once and the badge pops. The number itself rolls to the new count.
+  // Nothing is announced: the bell's label already says the count when someone reaches it.
+  const rises = useRise(unread, sources.complete);
+  useEffect(() => {
+    if (!rises) return;
+    play(buttonRef.current?.querySelector('svg'), MOMENTS.nudge, ms(MOTION.reveal), MOTION.ease);
+    play(buttonRef.current?.querySelector('.asb-badge'), MOMENTS.pop, ms(MOTION.glide));
+  }, [rises]);
   const groups = groupByDay(notes, now);
 
   const close = useCallback((returnFocus = true) => {
@@ -416,7 +427,7 @@ export function NotificationBell() {
 
   return (
     <>
-      <style>{BELL_CSS}</style>
+      <style>{BELL_CSS + DELIGHT_CSS}</style>
       <button
         ref={buttonRef}
         type="button"
@@ -431,7 +442,7 @@ export function NotificationBell() {
         <BellIcon aria-hidden />
         {unread > 0 ? (
           <span className="asb-badge" aria-hidden>
-            {badgeText(unread)}
+            <RollingNumber value={unread} format={badgeText} />
           </span>
         ) : null}
       </button>
@@ -496,7 +507,7 @@ const BELL_CSS = `
 .asb-btn{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:10px;background:transparent;color:${INK.ink};cursor:pointer;transition:background ${MOTION.fast} ${MOTION.ease}}
 .asb-btn:hover,.asb-btn[aria-expanded="true"]{background:${INK.soft}}
 .asb-btn:focus-visible{outline:2px solid ${INK.brick};outline-offset:2px}
-.asb-btn svg{width:24px;height:24px}
+.asb-btn svg{width:24px;height:24px;transform-origin:50% 12%}
 .asb-badge{position:absolute;top:2px;right:1px;min-width:17px;height:17px;padding:0 4px;border-radius:${RADIUS.pill};background:${INK.brick};color:#fff;font:700 11px/17px ${FONT.body};text-align:center;box-sizing:border-box;box-shadow:0 0 0 2px ${INK.ground}}
 .asb-layer{position:fixed;inset:0;z-index:1000000}
 .asb-panel{position:fixed;display:flex;flex-direction:column;width:380px;max-width:calc(100vw - 16px);max-height:min(560px,calc(100vh - 80px));background:${INK.card};color:${INK.ink};border:${HAIRLINE};border-radius:${RADIUS.md};box-shadow:0 12px 32px rgba(40,25,15,.16),0 2px 6px rgba(40,25,15,.08);font-family:${FONT.body};overflow:hidden;animation:asb-in ${MOTION.fast} ${MOTION.ease}}

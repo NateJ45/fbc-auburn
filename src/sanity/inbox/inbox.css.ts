@@ -117,6 +117,14 @@ export const INBOX_CSS = `${SURFACE_CSS}
 .aib-dialog h2{margin:0;font-family:${FONT.display};font-weight:400;font-size:22px}
 .aib-dialog p{margin:0;font-size:15px;line-height:1.55}
 
+/* The sliding pill (ui/delight.tsx) draws the pressed chip's tint and edge, so the chip's
+   own pressed background steps aside where a group carries data-pill. */
+.aib-views,.aib-chips{position:relative}
+.aib-views[data-pill] .aib-view[aria-pressed="true"],.aib-chips[data-pill] .aib-chip[aria-pressed="true"]{background:${CARD};border-color:${RULE}}
+/* An item or card opening beside the list slides in a little. */
+.aib-detail__in{animation:aib-in ${MOTION.slide} ${MOTION.easeOut} both}
+@keyframes aib-in{from{opacity:0;transform:translateX(${space(1.25)})}to{opacity:1;transform:none}}
+
 /* Narrow: one column. The detail replaces the list when something is open. */
 .aib[data-open] .aib-listpane{display:none}
 .aib[data-open] .aib-detail{display:block}
@@ -130,7 +138,9 @@ export const INBOX_CSS = `${SURFACE_CSS}
   .aib-views__group{display:grid;gap:${space(0.5)};margin-bottom:${space(1.5)}}
   .aib-views__title{display:block;margin:0 0 ${space(0.25)} ${space(1)};font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:${MUTED}}
   .aib-view{border-radius:${RADIUS.sm};border-color:transparent;background:transparent}
+  .aib-view{border-radius:${RADIUS.pill}}
   .aib-view[aria-pressed="true"]{background:${CARD};border-color:${RULE}}
+  .aib-views[data-pill] .aib-view[aria-pressed="true"]{background:transparent;border-color:transparent}
   .aib-listpane{border-right:${HAIRLINE}}
   .aib[data-open] .aib-listpane,.aib[data-open] .aib-views{display:block}
   .aib[data-open] .aib-views{display:grid}
@@ -140,5 +150,5 @@ export const INBOX_CSS = `${SURFACE_CSS}
   .aib-field--wide{grid-column:1 / -1}
   .aib-head{padding:${space(3)} ${space(4)} ${space(2)}}
 }
-@media (prefers-reduced-motion:reduce){.aib *{transition:none !important}}
+@media (prefers-reduced-motion:reduce){.aib *{transition:none !important}.aib-detail__in{animation:none}}
 `;
