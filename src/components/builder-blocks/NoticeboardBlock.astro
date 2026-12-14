@@ -210,6 +210,9 @@ const whereOf = (location: string) => plain(location) || 'At the church';
             </li>
           ))}
         </ul>
+        <p class="nb-none" data-board-quiet hidden>
+          Nothing is pinned up for this week, so here is the next week with something on.
+        </p>
         <p class="nb-none" data-board-none hidden>
           Nothing is pinned up for this week yet.
         </p>
@@ -250,10 +253,13 @@ const whereOf = (location: string) => plain(location) || 'At the church';
       const today = churchClock(new Date()).date;
       const rows = [...root.querySelectorAll<HTMLElement>('[data-board-row]')];
       const none = root.querySelector<HTMLElement>('[data-board-none]');
+      const quiet = root.querySelector<HTMLElement>('[data-board-quiet]');
       const label = root.querySelector<HTMLElement>('[data-board-label]');
       const prev = root.querySelector<HTMLButtonElement>('[data-board-prev]');
       const next = root.querySelector<HTMLButtonElement>('[data-board-next]');
       let offset = 0;
+      // Hoisted below the helpers it needs; assigned once rows and the clock are known.
+      let firstBusy = 0;
       let pinned: string | null = null;
       // The month view: the month held, and the day pressed (its events show beneath the grid).
       const monthEl = root.querySelector<HTMLElement>('[data-board-month]');
@@ -270,6 +276,12 @@ const whereOf = (location: string) => plain(location) || 'At the church';
       let month = firstMonth;
       let selected: string | null = null;
       const countOn = (d: string) => rows.filter((r) => r.dataset.date === d).length;
+      {
+        const busy = Array.from({ length: weeks }, (_, i) => i).find((i) =>
+          boardWeek(today, i).some((d) => d >= today && countOn(d) > 0),
+        );
+        firstBusy = busy ?? 0;
+      }
       const countText = (n: number) =>
         n === 0 ? 'nothing on' : n === 1 ? '1 event' : `${n} events`;
 
@@ -290,6 +302,7 @@ const whereOf = (location: string) => plain(location) || 'At the church';
         if (monthEl) monthEl.hidden = !monthly;
         for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.view === view));
         if (none) none.hidden = monthly || shown > 0;
+        if (quiet) quiet.hidden = monthly || firstBusy === 0 || offset !== firstBusy;
         if (label) label.textContent = boardWeekLabel(offset, week[0]);
         if (prev) prev.disabled = offset <= 0;
         if (next) next.disabled = offset >= weeks - 1;
@@ -434,6 +447,9 @@ const whereOf = (location: string) => plain(location) || 'At the church';
 
       prev?.addEventListener('click', () => move(-1));
       next?.addEventListener('click', () => move(1));
+      // Open on the first week with something on (2026-12-14): an empty "This week" made every day
+      // read "nothing on", Sunday included, while Christmas Eve sat one click away.
+      offset = firstBusy;
       buildDays();
       paint();
     }
