@@ -1554,6 +1554,99 @@ const SECTIONS: Record<string, unknown>[] = [
     statement:
       'Together we seek to know Christ, make Him known, and glorify God in all that we do.',
   },
+  // Six blocks scouted from Details (2026-12-14). Every minute, quote, name and line below is SAMPLE
+  // text for the thumbnail; the church types the real ones (a block with none draws nothing).
+  {
+    _type: 'photoGrowSection',
+    _key: 'bb-photo-grow',
+    before: 'Sample line above the photo.',
+    image: image('The sanctuary, seen from the back pew'),
+    after: 'Sample line below the photo.',
+  },
+  {
+    _type: 'travelTimeSection',
+    _key: 'bb-travel-time',
+    eyebrow: 'Finding us',
+    heading: 'How far are we?',
+    intro: 'Sample minutes only. The church fills in the real ones after checking a map.',
+    items: [
+      { _key: 't1', _type: 'travelStop', place: 'Sample town A', minutes: 10, mode: 'drive' },
+      { _key: 't2', _type: 'travelStop', place: 'Sample town B', minutes: 20, mode: 'drive' },
+      { _key: 't3', _type: 'travelStop', place: 'Sample town C', minutes: 30, mode: 'drive' },
+      { _key: 't4', _type: 'travelStop', place: 'Sample street', minutes: 8, mode: 'walk' },
+    ],
+  },
+  {
+    _type: 'stackedCardsSection',
+    _key: 'bb-stacked-cards',
+    eyebrow: 'Ministries',
+    heading: 'Sample ministries, stacked',
+    intro: 'Sample words. Each card slides over the one before it as you scroll.',
+    cards: [
+      {
+        _key: 'c1',
+        _type: 'stackCard',
+        title: 'Sample ministry one',
+        text: 'Sample text: a few lines about who it is for and when it meets.',
+        image: image('Sample photo one'),
+        link: cta('Learn more'),
+      },
+      {
+        _key: 'c2',
+        _type: 'stackCard',
+        title: 'Sample ministry two',
+        text: 'Sample text: a few lines about who it is for and when it meets.',
+        image: image('Sample photo two'),
+      },
+      {
+        _key: 'c3',
+        _type: 'stackCard',
+        title: 'Sample ministry three',
+        text: 'Sample text with no photo.',
+      },
+    ],
+  },
+  {
+    _type: 'pewNotesSection',
+    _key: 'bb-pew-notes',
+    eyebrow: 'From the pews',
+    heading: 'Notes from the pew',
+    items: [
+      {
+        _key: 'n1',
+        _type: 'pewNote',
+        quote: 'Sample quote only. Real notes come from members, with their yes.',
+        name: 'Sample',
+        photo: image('Sample portrait'),
+      },
+      {
+        _key: 'n2',
+        _type: 'pewNote',
+        quote: 'A second sample quote, with no photo.',
+        name: 'Sample two',
+      },
+    ],
+  },
+  {
+    _type: 'circleGallerySection',
+    _key: 'bb-circle-gallery',
+    eyebrow: 'Life together',
+    heading: 'Sample photo strip',
+    intro: 'Sample words. Swipe or scroll sideways; tap a photo to see it large.',
+    images: Array.from({ length: 8 }, (_, i) => ({
+      ...image(`Sample photo ${i + 1}`),
+      _key: `g${i}`,
+    })),
+  },
+  {
+    _type: 'contactPanelSection',
+    _key: 'bb-contact-panel',
+    eyebrow: 'Questions?',
+    heading: 'We would love to hear from you',
+    intro: 'Sample words. The button slides the form in without leaving the page.',
+    buttonLabel: 'Get in touch',
+    form: FIXTURE_FORMS['fixture-signup'],
+  },
   // scaffold:end
 ];
 
@@ -1644,6 +1737,18 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
   // names the shot; after launch it draws nothing), and Image + text in the panel layout, photo
   // on the right.
   { _type: 'photoBreakSection', _key: 'bb-photo-break-empty', line: 'A line with no photo' },
+  // The six Details blocks with nothing they can draw (2026-12-14): each draws nothing at all.
+  { _type: 'photoGrowSection', _key: 'bb-photo-grow-empty', before: 'A line with no photo' },
+  {
+    _type: 'travelTimeSection',
+    _key: 'bb-travel-time-empty',
+    heading: 'No minutes yet',
+    items: [],
+  },
+  { _type: 'stackedCardsSection', _key: 'bb-stacked-cards-empty', heading: 'No cards yet' },
+  { _type: 'pewNotesSection', _key: 'bb-pew-notes-empty', heading: 'No notes yet', items: [] },
+  { _type: 'circleGallerySection', _key: 'bb-circle-gallery-empty', heading: 'No photos yet' },
+  { _type: 'contactPanelSection', _key: 'bb-contact-panel-empty', heading: 'No form chosen' },
   // Why I stayed with no stories yet, and with one that has no name: it draws nothing at all.
   { _type: 'memberStoriesSection', _key: 'bb-member-stories-empty', items: [] },
   {

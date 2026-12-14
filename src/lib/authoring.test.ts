@@ -367,6 +367,15 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   },
   christmasService: { title: 60, note: 160 },
   textShowcaseSection: { eyebrow: 40, statement: 200 },
+  photoGrowSection: { before: 80, after: 80 },
+  travelTimeSection: { eyebrow: 40 },
+  travelStop: { place: 40 },
+  stackedCardsSection: { eyebrow: 40 },
+  stackCard: { title: 60, text: 280 },
+  pewNotesSection: { eyebrow: 40 },
+  pewNote: { quote: 280, name: 40 },
+  circleGallerySection: { eyebrow: 40 },
+  contactPanelSection: { eyebrow: 40, heading: 80, intro: 200, buttonLabel: 30, panelTitle: 60 },
   wideningHeroSection: { eyebrow: 40, heading: 40, intro: 280 },
   // scaffold:end
 };

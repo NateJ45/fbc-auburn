@@ -1,0 +1,125 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// The photo strip that curves (circleGallerySection, 2026-12-14), for "Life together": a row of the
+// church's photos in a plain sideways scroll-snap strip (swipe, trackpad, arrow keys, or the two
+// arrow buttons the script reveals, src/scripts/strip-nav.ts). From 64rem, with a mouse or
+// trackpad, no reduced-motion request and a browser that can tie an animation to a scroll position
+// (@supports animation-timeline: view()), each photo tilts and rides a gentle arc as it crosses the
+// strip, level in the middle and leaning away at both ends. CSS only, no script for the effect.
+// A phone or tablet gets the calm strip, and reduced motion gets a plain wrapping grid.
+//
+// It opts out of the flow layer (data-flow="off"): a sideways strip is not a thing that fades in.
+// Each photo is a real link to the large picture and opens in the existing photo viewer
+// (Lightbox.astro, one group per strip). Up to 16 photos, lazy loaded. A photo needs a picture and
+// its description; with none the block draws nothing. Borrowed from Details: the circular scroll
+// gallery (vault); composition and motion only. Styles: src/styles/porch.css ("Photo strip").
+import '@/styles/porch.css';
+import Lightbox from '@/components/Lightbox.astro';
+import LightboxLink from '@/components/LightboxLink.astro';
+import SanityImage from '@/components/SanityImage.astro';
+import { plain } from '@/lib/church-facts';
+import { drawablePhotos } from '@/lib/details-blocks';
+import type { ProjectedCircleGallerySection } from '@/lib/builderBlocks.types';
+import type { ProjectedImage } from '@/lib/pageBuilder.types';
+
+interface Props {
+  block: ProjectedCircleGallerySection;
+  headingId: string;
+}
+const { block, headingId } = Astro.props;
+const photos = drawablePhotos<ProjectedImage>(block.images);
+const heading = plain(block.heading);
+---
+
+{photos.length > 0 && (
+  <section
+    class="porch-strip"
+    data-builder-block="circleGallerySection"
+    data-strip
+    data-lightbox-group
+    data-flow="off"
+    aria-labelledby={heading ? headingId : undefined}
+    aria-label={heading ? undefined : 'Photos'}
+  >
+    <div class="cg-in">
+      {(block.eyebrow || heading || block.intro) && (
+        <div class="cg-head">
+          {block.eyebrow && (
+            <p class="porch-eyebrow">
+              <span class="porch-brick" aria-hidden="true" />
+              {block.eyebrow}
+            </p>
+          )}
+          {heading && (
+            <h2 id={headingId} class="dx-title">
+              {heading}
+            </h2>
+          )}
+          {block.intro && <p class="dx-lede">{block.intro}</p>}
+        </div>
+      )}
+    </div>
+    <div class="cg-stage">
+      <div
+        class="cg-track"
+        data-strip-track
+        tabindex="0"
+        role="region"
+        aria-label="Photos, swipe or use the arrow keys"
+      >
+        <ul class="cg-list" role="list">
+          {photos.map((p, i) => (
+            <li class:list={['cg-item', i % 3 === 1 ? 'cg-item--wide' : 'cg-item--tall']}>
+              <LightboxLink source={p} class="cg-link">
+                <SanityImage
+                  source={p}
+                  width={900}
+                  height={i % 3 === 1 ? 675 : 1125}
+                  sizes="(min-width: 64rem) 22rem, 70vw"
+                  quality={70}
+                  alt={p.alt ?? ''}
+                  loading="lazy"
+                  class="cg-img"
+                />
+              </LightboxLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {photos.length > 1 && (
+        <div class="strip-nav" data-strip-nav hidden>
+          <button type="button" class="strip-nav__btn" data-strip-prev aria-label="Earlier photos">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M15 5l-7 7 7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button type="button" class="strip-nav__btn" data-strip-next aria-label="More photos">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M9 5l7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+    <Lightbox />
+  </section>
+)}
+
+<script>
+  import '@/scripts/strip-nav';
+</script>

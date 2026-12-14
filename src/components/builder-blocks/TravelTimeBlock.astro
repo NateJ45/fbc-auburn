@@ -1,0 +1,82 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Travel times (travelTimeSection, 2026-12-14): a row of cards, each a big number of minutes with
+// "min drive" or "min walk" and a starting place ("From Fairfield"). Two across on a phone, up to
+// four across from 64rem. Each card links to the map's own directions from that place to the
+// church (directionsUrl, src/lib/details-blocks.ts), worked out from the typed place and the
+// church's address in Church facts, never typed (rule 13). With no church address the cards are
+// plain text.
+//
+// Nothing is made up: the minutes are the church's to type and to check on a map. A card with no
+// place or no minutes is left out, and with none left the block draws nothing at all. Borrowed from
+// Details: the AIR travel-time cards (composition only).
+// Styles: src/styles/porch.css ("Travel times").
+import '@/styles/porch.css';
+import { getChurchFacts } from '@/lib/church-data';
+import { plain } from '@/lib/church-facts';
+import { directionsUrl, drawableStops, travelUnit } from '@/lib/details-blocks';
+import type { ProjectedTravelTimeSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedTravelTimeSection;
+  headingId: string;
+}
+const { block, headingId } = Astro.props;
+const stops = drawableStops<NonNullable<ProjectedTravelTimeSection['items']>[number]>(block.items);
+const facts = await getChurchFacts();
+const to = facts.address?.oneLine ?? '';
+const heading = plain(block.heading);
+---
+
+{stops.length > 0 && (
+  <section
+    class="porch-travel"
+    data-builder-block="travelTimeSection"
+    aria-labelledby={heading ? headingId : undefined}
+    aria-label={heading ? undefined : 'Travel times'}
+  >
+    <div class="tt-in">
+      {(block.eyebrow || heading || block.intro) && (
+        <div class="tt-head">
+          {block.eyebrow && (
+            <p class="porch-eyebrow">
+              <span class="porch-brick" aria-hidden="true" />
+              {block.eyebrow}
+            </p>
+          )}
+          {heading && (
+            <h2 id={headingId} class="dx-title">
+              {heading}
+            </h2>
+          )}
+          {block.intro && <p class="dx-lede">{block.intro}</p>}
+        </div>
+      )}
+      <ul class="tt-cards" role="list" style={`--tt-n: ${Math.min(stops.length, 4)}`}>
+        {stops.map((s) => {
+          const href = directionsUrl(plain(s.place), to, s.mode);
+          const inner = (
+            <>
+              <span class="tt-num">{s.minutes}</span>
+              <span class="tt-unit">{travelUnit(s.mode)}</span>
+              <span class="tt-place">From {plain(s.place)}</span>
+            </>
+          );
+          return (
+            <li>
+              {href ? (
+                <a class="tt-card" href={href} target="_blank" rel="noopener noreferrer">
+                  {inner}
+                  <span class="sr-only"> (directions, opens in a new tab)</span>
+                </a>
+              ) : (
+                <div class="tt-card tt-card--plain">{inner}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}

@@ -494,6 +494,33 @@ wall checks `tests/builder-blocks.spec.ts`.
   small script sets each word's opacity from the scroll (0.5 to 1). Its line is a `<p>`, so it is in
   `NOT_INDEXED` (`page-index.ts`) and `SELF_CONTAINED_TYPES`. Use the page's own words only;
   `scripts/content/text-showcase.mjs` places About's and Plan your visit's (dry by default).
+- **Six blocks from Details (2026-12-14)**, all capability `porch-pages`, no colour field, logic and tests in
+  `src/lib/details-blocks.ts` (the church types every minute, quote, name and photo; a block with nothing it can
+  draw draws nothing and SectionRenderer drops it before the cadence, `withoutEmptyDetails`). Styles in
+  `porch.css` (tokens only). All sit in `SELF_CONTAINED_TYPES`. Scroll-driven motion is gated on
+  `@supports (animation-timeline: view())`, `(min-width: 64rem) and (not (pointer: coarse))` and
+  `prefers-reduced-motion: no-preference`; phones get the calm version. Tests: `tests/details-blocks.spec.ts`.
+  - **Photo that opens wide**, `photoGrowSection`, under Media: a photo (with its description) between two
+    optional lines (80 characters each). From 64rem the picture grows from a narrow rounded window to the full
+    width as it scrolls (clip-path, no layout shift); elsewhere it just sits there. Not in the page index.
+  - **Travel times (From Hamilton: 12 min)**, `travelTimeSection`, under Your first visit: up to 6 `travelStop`
+    (place, whole minutes 1 to 240, drive or walk). Each card links to the map's directions from that place to the
+    church's address in Church facts (`directionsUrl`, rule 13). The minutes are the church's to check on a map.
+    `mode` is already in `NON_STEGA_FIELDS`.
+  - **Stacked cards**, `stackedCardsSection`, under Basics: up to 8 `stackCard` (title, up to 280 characters,
+    optional photo and link). From 64rem each card is `position: sticky` a step lower than the last, so the next
+    slides over it; each is kept under one screen.
+  - **Notes from the pew**, `pewNotesSection`, under Voices and numbers: up to 6 `pewNote` (quote, first name,
+    optional portrait), the same rules as Why I stayed (`drawableStories`). A tilted photo overlaps a quote card;
+    a scroll-snap strip with two arrow buttons (`src/scripts/strip-nav.ts`), nothing moves by itself.
+  - **Photo strip that curves (Life together)**, `circleGallerySection`, under Media: up to 16 photos in a sideways
+    scroll-snap strip that opens each in the photo viewer; on a desktop with scroll-driven animation each photo rides
+    an arc (`cg-arc`, `view(inline)`); reduced motion gets a wrapping grid.
+  - **Contact panel**, `contactPanelSection`, under Basics: a button that slides one of the church's `form`
+    documents in from the right (a sheet from the bottom on a phone) through the porch modal system
+    (`ContactPanelForm.astro` in a `<template>`, the `.pm-event` drawer, `docs/agent/modals.md`). With no script the
+    button is a link to `/contact/`. `porch-modal.ts` fires `porch:modal-ready` so `church-form.ts` wires the cloned
+    form; the post is the Form block's own (`/api/form/`). No form chosen: nothing is drawn.
 - **Photo break (a wide photo with a line)**, `photoBreakSection` (2026-11-21), under Media. A required
   photo (with its description), an optional short line (80 characters at most) and an optional link
   (`ctaBlock`, drawn as a small white text link, never a button, so it takes no part in the one-red-button

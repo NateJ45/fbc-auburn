@@ -5,6 +5,7 @@
 // the projection reshapes those fields.
 
 import type { ProjectedCtaBlock, ProjectedImage } from './pageBuilder.types';
+import type { ProjectedFormSection } from './churchBlocks.types'; // scaffold: porch-pages
 import type { RawOccurrence } from './builder-blocks';
 import type { PersonDoc, SermonDoc } from './sermons'; // scaffold: porch-pages
 
@@ -375,6 +376,67 @@ export interface ProjectedTextShowcaseSection {
   statement?: string;
 }
 
+/** Six blocks scouted from Details (2026-12-14); the logic is src/lib/details-blocks.ts. */
+export interface ProjectedPhotoGrowSection {
+  _type: 'photoGrowSection';
+  _key: string;
+  before?: string;
+  image?: ProjectedImage | null;
+  after?: string;
+}
+export interface ProjectedTravelTimeSection {
+  _type: 'travelTimeSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  items?: { _key: string; place?: string | null; minutes?: number | null; mode?: string | null }[];
+}
+export interface ProjectedStackedCardsSection {
+  _type: 'stackedCardsSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  cards?: {
+    _key: string;
+    title?: string | null;
+    text?: string | null;
+    image?: ProjectedImage | null;
+    link?: ProjectedCtaBlock | null;
+  }[];
+}
+export interface ProjectedPewNotesSection {
+  _type: 'pewNotesSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  items?: {
+    _key: string;
+    quote?: string | null;
+    name?: string | null;
+    photo?: ProjectedImage | null;
+  }[];
+}
+export interface ProjectedCircleGallerySection {
+  _type: 'circleGallerySection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  images?: ProjectedImage[];
+}
+export interface ProjectedContactPanelSection {
+  _type: 'contactPanelSection';
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  buttonLabel?: string;
+  panelTitle?: string;
+  form?: ProjectedFormSection['form'] | null;
+}
+
 // scaffold:end
 
 export type BuilderPageBlock =
@@ -403,7 +465,13 @@ export type BuilderPageBlock =
   | ProjectedNotesLedgerSection
   | ProjectedChristmasCardsSection
   | ProjectedWideningHeroSection
-  | ProjectedTextShowcaseSection;
+  | ProjectedTextShowcaseSection
+  | ProjectedPhotoGrowSection
+  | ProjectedTravelTimeSection
+  | ProjectedStackedCardsSection
+  | ProjectedPewNotesSection
+  | ProjectedCircleGallerySection
+  | ProjectedContactPanelSection;
 // scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -434,6 +502,12 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'christmasCardsSection',
   'wideningHeroSection',
   'textShowcaseSection',
+  'photoGrowSection',
+  'travelTimeSection',
+  'stackedCardsSection',
+  'pewNotesSection',
+  'circleGallerySection',
+  'contactPanelSection',
   // scaffold:end
 ]);
 

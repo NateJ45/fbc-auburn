@@ -1,0 +1,154 @@
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// =============================================================================
+// details-blocks - the pure logic behind six page blocks scouted from Details (2026-12-14)
+// =============================================================================
+//   photoGrowSection     a small photo between two lines that opens to the full width
+//   travelTimeSection    "From Hamilton: 12 min" cards, each a link to directions
+//   stackedCardsSection  ministry cards that stack as the page scrolls
+//   pewNotesSection      a tilted photo over a quote card, one voice at a time
+//   circleGallerySection a strip of photos that tilts along an arc as it scrolls
+//   contactPanelSection  a button that slides a contact form in from the side
+//
+// Nothing here makes up a fact. Every minute, quote, name and photo is typed by the church; a row
+// missing what it needs is left out, and a block with nothing to draw draws nothing at all
+// (withoutEmptyDetails, used by SectionRenderer before the cadence runs, so it leaves no rule and
+// no gap). The drive times in particular are the church's to confirm.
+// =============================================================================
+
+import { plain } from './church-facts.ts';
+import { drawableStories } from './member-stories.ts';
+
+export const GROW_LINE_MAX = 80;
+export const TRAVEL_MAX = 6;
+export const TRAVEL_PLACE_MAX = 40;
+export const TRAVEL_MINUTES_MAX = 240;
+export const STACK_MAX = 8;
+export const STACK_TITLE_MAX = 60;
+export const STACK_TEXT_MAX = 280;
+export const GALLERY_MAX = 16;
+export const PANEL_BUTTON_MAX = 30;
+export const PANEL_BUTTON_DEFAULT = 'Get in touch';
+
+export type TravelMode = 'drive' | 'walk';
+export const TRAVEL_MODES: { title: string; value: TravelMode }[] = [
+  { title: 'By car (min drive)', value: 'drive' },
+  { title: 'On foot (min walk)', value: 'walk' },
+];
+
+interface RawImage {
+  asset?: unknown;
+  alt?: string | null;
+}
+const hasPhoto = (i: RawImage | null | undefined): boolean => Boolean(i && i.asset);
+
+// ── Travel times ────────────────────────────────────────────────────────────
+
+export interface RawTravelStop {
+  _key?: string;
+  place?: string | null;
+  minutes?: number | null;
+  mode?: string | null;
+}
+
+/** The words after the number: "min drive" or "min walk". An unset or unknown mode is a drive. */
+export function travelUnit(mode?: string | null): string {
+  return mode === 'walk' ? 'min walk' : 'min drive';
+}
+
+/** The stops that can be drawn: a place and a whole number of minutes from 1 to 240. At most six. */
+export function drawableStops<T extends RawTravelStop>(items: unknown): T[] {
+  if (!Array.isArray(items)) return [];
+  return (items as T[])
+    .filter((s) => {
+      if (!s || plain(s.place) === '') return false;
+      const m = s.minutes;
+      return typeof m === 'number' && Number.isFinite(m) && m >= 1 && m <= TRAVEL_MINUTES_MAX;
+    })
+    .slice(0, TRAVEL_MAX);
+}
+
+/**
+ * Where a card goes: the map's own directions page from the visitor's starting place to the church,
+ * worked out here from the typed place and the church's address (rule 13), never typed. With no
+ * church address there is no link, and the card is plain text.
+ */
+export function directionsUrl(
+  place: string,
+  churchAddress: string,
+  mode?: string | null,
+): string | null {
+  const from = plain(place);
+  const to = plain(churchAddress);
+  if (!from || !to) return null;
+  const q = new URLSearchParams({
+    api: '1',
+    origin: from,
+    destination: to,
+    travelmode: mode === 'walk' ? 'walking' : 'driving',
+  });
+  return `https://www.google.com/maps/dir/?${q}`;
+}
+
+// ── Notes from the pew ──────────────────────────────────────────────────────
+
+/** The notes that can be drawn: words and a first name, as "Why I stayed" (member-stories.ts). */
+export const drawableNotes = drawableStories;
+
+// ── Stacked cards ───────────────────────────────────────────────────────────
+
+export interface RawStackCard {
+  _key?: string;
+  title?: string | null;
+  text?: string | null;
+  image?: RawImage | null;
+}
+
+/** The cards that can be drawn: a title. At most eight. */
+export function drawableCards<T extends RawStackCard>(items: unknown): T[] {
+  if (!Array.isArray(items)) return [];
+  return (items as T[]).filter((c) => c && plain(c.title) !== '').slice(0, STACK_MAX);
+}
+
+// ── The circular gallery ────────────────────────────────────────────────────
+
+/** The photos that can be drawn: each has a picture. At most sixteen. */
+export function drawablePhotos<T extends RawImage>(items: unknown): T[] {
+  if (!Array.isArray(items)) return [];
+  return (items as T[]).filter(hasPhoto).slice(0, GALLERY_MAX);
+}
+
+// ── The slide-over contact panel ────────────────────────────────────────────
+
+/** The opener's words: the typed label, or "Get in touch". */
+export function panelButtonLabel(label?: string | null): string {
+  return plain(label) || PANEL_BUTTON_DEFAULT;
+}
+
+// ── Empty blocks draw nothing, so the page's rhythm skips them ───────────────
+
+/** True when the block has nothing it can draw. Blocks of other kinds are never empty here. */
+export function drawsNothing(block: { _type?: string; [k: string]: unknown } | null): boolean {
+  if (!block) return false;
+  switch (block._type) {
+    case 'photoGrowSection':
+      return !hasPhoto(block.image as RawImage | null);
+    case 'travelTimeSection':
+      return drawableStops(block.items).length === 0;
+    case 'stackedCardsSection':
+      return drawableCards(block.cards).length === 0;
+    case 'pewNotesSection':
+      return drawableNotes(block.items).length === 0;
+    case 'circleGallerySection':
+      return drawablePhotos(block.images).length === 0;
+    case 'contactPanelSection':
+      return !block.form;
+    default:
+      return false;
+  }
+}
+
+/** Drop every empty block of these six kinds, leaving the rest as they were. */
+export function withoutEmptyDetails<T extends { _type?: string }>(sections: T[]): T[] {
+  return sections.filter((s) => !drawsNothing(s as { _type?: string }));
+}

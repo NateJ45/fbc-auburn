@@ -190,6 +190,9 @@ function open(link: HTMLElement) {
   const panel = content.firstElementChild as HTMLElement | null;
   d.dataset.kind = panel?.dataset.kind ?? '';
   body.replaceChildren(content);
+  // A form in the panel (the contact panel, 2026-12-14) is wired by src/scripts/church-form.ts, which
+  // runs on page load and so has not met this clone yet.
+  document.dispatchEvent(new Event('porch:modal-ready'));
   const title = body.querySelector<HTMLElement>('[data-porch-title]');
   if (title?.id) d.setAttribute('aria-labelledby', title.id);
   else d.removeAttribute('aria-labelledby');

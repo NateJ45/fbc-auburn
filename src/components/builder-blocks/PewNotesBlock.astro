@@ -1,0 +1,131 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Notes from the pew (pewNotesSection, 2026-12-14): short notes from members. Each is a cream quote
+// card with a first name, and, if the person is happy to, a slightly tilted portrait laid over its
+// corner like a snapshot tucked into a letter. One voice fills the width at a time; visitors swipe
+// (a plain scroll-snap strip, so touch, trackpad and the keyboard's arrow keys all work) or tap the
+// two arrow buttons that the script reveals (src/scripts/strip-nav.ts). Nothing moves by itself,
+// so there is nothing to pause. With no script the strip still scrolls.
+//
+// It opts out of the flow layer (data-flow="off") for the same reason as the photo strip.
+// The notes are real or absent: a note with no words or no first name is left out, and with none
+// left the block draws nothing at all, exactly like "Why I stayed" (src/lib/member-stories.ts, whose
+// drawableStories it reuses). Nothing here is invented. Add a note only with the person's yes, and
+// not the same voices as the leader stories. Borrowed from Details: Thanks (tilted image and quote
+// cards) and RIPE (oversized serif quotes); composition only.
+// Styles: src/styles/porch.css ("Notes from the pew").
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { plain } from '@/lib/church-facts';
+import { drawableNotes } from '@/lib/details-blocks';
+import type { ProjectedPewNotesSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedPewNotesSection;
+  headingId: string;
+}
+const { block, headingId } = Astro.props;
+const notes = drawableNotes<NonNullable<ProjectedPewNotesSection['items']>[number]>(block.items);
+const heading = plain(block.heading);
+---
+
+{notes.length > 0 && (
+  <section
+    class="porch-pew"
+    data-builder-block="pewNotesSection"
+    data-strip
+    data-flow="off"
+    aria-labelledby={heading ? headingId : undefined}
+    aria-label={heading ? undefined : 'Notes from the pew'}
+  >
+    <div class="pn-in">
+      {(block.eyebrow || heading) && (
+        <div class="pn-head">
+          {block.eyebrow && (
+            <p class="porch-eyebrow">
+              <span class="porch-brick" aria-hidden="true" />
+              {block.eyebrow}
+            </p>
+          )}
+          {heading && (
+            <h2 id={headingId} class="dx-title">
+              {heading}
+            </h2>
+          )}
+        </div>
+      )}
+      <div class="pn-stage">
+        <div
+          class="pn-track"
+          data-strip-track
+          tabindex="0"
+          role="region"
+          aria-label="Notes, swipe or use the arrow keys"
+        >
+          {notes.map((n, i) => {
+            const photo = n.photo?.asset ? n.photo : null;
+            return (
+              <figure
+                class:list={['pn-note', photo && 'pn-note--photo', i % 2 === 1 && 'pn-note--odd']}
+              >
+                {photo && (
+                  <div class="pn-photo">
+                    <SanityImage
+                      source={photo}
+                      width={640}
+                      height={800}
+                      sizes="(min-width: 64rem) 18rem, 60vw"
+                      quality={75}
+                      alt={photo.alt || plain(n.name)}
+                      loading="lazy"
+                      class="pn-img"
+                    />
+                  </div>
+                )}
+                <div class="pn-card">
+                  <blockquote class="pn-quote">
+                    <p>{plain(n.quote)}</p>
+                  </blockquote>
+                  <figcaption class="pn-who">{plain(n.name)}</figcaption>
+                </div>
+              </figure>
+            );
+          })}
+        </div>
+        {notes.length > 1 && (
+          <div class="strip-nav" data-strip-nav hidden>
+            <button type="button" class="strip-nav__btn" data-strip-prev aria-label="Previous note">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M15 5l-7 7 7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <button type="button" class="strip-nav__btn" data-strip-next aria-label="Next note">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M9 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import '@/scripts/strip-nav';
+</script>

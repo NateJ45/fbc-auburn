@@ -1,0 +1,104 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Stacked cards (stackedCardsSection, 2026-12-14): the ministries, or any short list of ideas, as
+// tall cards that stack as the page scrolls. From 64rem, with a mouse or trackpad and no
+// reduced-motion request, each card sticks just below the header, a little lower than the one
+// before, so the next slides up and tucks the previous under it in a gentle stack. Plain CSS
+// (position: sticky), no script. Everywhere else the cards simply follow one another, one idea per
+// screen on a phone. Each card is kept under one screen tall so the pinned page never traps a thumb.
+//
+// Borrowed, not copied, from Details: the stacked scroll panel (vault) and Understory's stacked step
+// cards; composition only. A card with no title is left out; with none left the block draws nothing.
+// The title is an h3 under the block's h2, or an h2 when the block has no heading of its own.
+// Styles: src/styles/porch.css ("Stacked cards").
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import { ctaHref } from '@/lib/church-cta-href';
+import { plain } from '@/lib/church-facts';
+import { drawableCards } from '@/lib/details-blocks';
+import type { ProjectedStackedCardsSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedStackedCardsSection;
+  headingId: string;
+}
+const { block, headingId } = Astro.props;
+const cards = drawableCards<NonNullable<ProjectedStackedCardsSection['cards']>[number]>(
+  block.cards,
+);
+const heading = plain(block.heading);
+const Title = heading ? 'h3' : 'h2';
+---
+
+{cards.length > 0 && (
+  <section
+    class="porch-stack"
+    data-builder-block="stackedCardsSection"
+    aria-labelledby={heading ? headingId : undefined}
+    aria-label={heading ? undefined : 'Cards'}
+  >
+    <div class="sc-in">
+      {(block.eyebrow || heading || block.intro) && (
+        <div class="sc-head">
+          {block.eyebrow && (
+            <p class="porch-eyebrow">
+              <span class="porch-brick" aria-hidden="true" />
+              {block.eyebrow}
+            </p>
+          )}
+          {heading && (
+            <h2 id={headingId} class="dx-title">
+              {heading}
+            </h2>
+          )}
+          {block.intro && <p class="dx-lede">{block.intro}</p>}
+        </div>
+      )}
+      <ol class="sc-list" role="list">
+        {cards.map((c, i) => {
+          const photo = c.image?.asset ? c.image : null;
+          const link = c.link?.label ? c.link : null;
+          const href = link ? ctaHref(link) : '';
+          const external = Boolean(
+            link && (link.openInNewTab || link.linkType === 'external') && /^https?:/i.test(href),
+          );
+          return (
+            <li class:list={['sc-card', !photo && 'sc-card--plain']} style={`--sc-i: ${i}`}>
+              {photo && (
+                <div class="sc-pic">
+                  <SanityImage
+                    source={photo}
+                    width={900}
+                    height={675}
+                    sizes="(min-width: 64rem) 28rem, 92vw"
+                    quality={70}
+                    alt={photo.alt ?? ''}
+                    loading="lazy"
+                    class="sc-img"
+                  />
+                </div>
+              )}
+              <div class="sc-words">
+                <Title class="sc-title">{plain(c.title)}</Title>
+                {c.text && <p class="sc-text">{plain(c.text)}</p>}
+                {link && href && (
+                  <a
+                    class="sc-link"
+                    href={href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                  >
+                    {link.label}
+                    {external && <span class="sr-only"> (opens in a new tab)</span>}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+)}

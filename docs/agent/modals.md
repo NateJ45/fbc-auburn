@@ -47,6 +47,8 @@ Rules the runtime keeps for every window:
 - Reduced motion: no entrance or exit animation (every animation is inside
   `prefers-reduced-motion: no-preference`), and no cursor label.
 
+- A window that holds a form (the contact panel, 2026-12-14) is wired after the clone: `porch-modal.ts` fires `porch:modal-ready` and `church-form.ts` runs `wireForms` again (a form already wired is skipped).
+
 ## Who opens what
 
 - **Sermons:** only a sermon that `playsInPlace()` (`src/lib/sermons.ts`): a YouTube video or an
@@ -55,6 +57,7 @@ Rules the runtime keeps for every window:
   sign-up comes from the event's Sign-up setting: `signup` and `signupUrl` are now in
   `EVENTS_QUERY`, and `CalendarEvent.signup` is `{ kind: 'form', url: '/events/<slug>/#signup' }`
   or `{ kind: 'link', url }`.
+- **Contact panel** (`contactPanelSection`): a button, always a real link to `/contact/` first; its window is the quick panel's drawer (`data-kind="event"`) holding a church form (`ContactPanelForm.astro`).
 - **People:** a card opens only when the person has "Their story" or a photo
   (`personOpensModal`). Anyone else's card is exactly as before. On the Leadership faces a note
   (the short bio) still opens the panel too, as it did; the story is added under the note.
