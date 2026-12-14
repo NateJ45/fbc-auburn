@@ -42,6 +42,8 @@ import StickyCTAChip from '@/components/StickyCTAChip';
 import CaseStudyTOC from '@/components/CaseStudyTOC';
 import FinalCta from '@/components/FinalCta.astro';
 import Lightbox from '@/components/Lightbox.astro';
+// The porch modal script watches the photo viewer so Back closes it (src/scripts/porch-modal.ts).
+import PorchModals from '@/components/porch/PorchModals.astro';
 import BoardRule from '@/components/home/BoardRule.astro';
 import { MARKER } from '@/components/home/stones.generated';
 import { formatDate } from '@/lib/format-date';
@@ -296,6 +298,7 @@ const schemas = [
         )}
         {/* The post's photos open full screen (inline images and galleries). */}
         <Lightbox />
+        <PorchModals />
 
         {entry.relatedProject?.slug?.current && (
           <aside class="mt-section-md border-t border-border-soft pt-l">
