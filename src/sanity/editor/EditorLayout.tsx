@@ -83,7 +83,8 @@ export function EditorLayoutInput(props: InputProps) {
       ) : (
         <>
           <KeepFormWidth />
-          {props.renderDefault(props)}
+          {/* The same white sheet as the two-column editor's left side (.aed-panel, shell.css.ts). */}
+          <div className="aed-panel aed-panel--main">{props.renderDefault(props)}</div>
         </>
       )}
     </>
@@ -231,7 +232,9 @@ function TwoColumnEditor({ input, layout }: { input: ObjectInputProps; layout: T
             : undefined
         }
       >
-        <div style={{ minWidth: 0 }}>{input.renderDefault({ ...input, members: mainMembers })}</div>
+        <div className="aed-panel aed-panel--main">
+          {input.renderDefault({ ...input, members: mainMembers })}
+        </div>
         {wide ? (
           <aside aria-label="Settings" style={{ display: 'grid', gap: 16, minWidth: 0 }}>
             {plan.side.map(({ card, fields }) => (
@@ -252,10 +255,8 @@ function SideCard({ card, children }: { card: EditorCard; children: ReactNode })
   return (
     <section
       aria-label={CARD_TITLES[card]}
+      className="aed-panel"
       style={{
-        border: '1px solid var(--card-border-color, #e6ddd3)',
-        borderRadius: 8,
-        background: 'var(--card-bg-color, #fff)',
         padding: '14px 16px 18px',
         display: 'grid',
         gap: 16,
