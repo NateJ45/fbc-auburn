@@ -43,7 +43,7 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota button,.arota input{font:inherit;color:inherit}
 .arota-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:${space(1)} ${space(2)};padding:${space(2.5)} ${space(3)} ${space(1.5)};min-width:0}
 .arota-head h1{margin:0;font-family:${FONT.display};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15}
-.arota-head p{margin:${space(0.5)} 0 0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:62ch}
+.arota-head p{margin:${space(0.5)} 0 0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:62ch;text-wrap:pretty}
 .arota-tools{display:flex;flex-wrap:wrap;gap:${space(1)};align-items:center}
 .arota select{font:inherit;color:inherit}
 .arota-dialog select,.arota-dialog input,.arota-dialog button{font:inherit;color:inherit}
@@ -113,6 +113,18 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-cell[aria-expanded="true"]{border-color:${BRICK};background:${CARD}}
 .arota-cell--open{border:1px dashed color-mix(in srgb, ${BRICK} 45%, ${RULE});background:color-mix(in srgb, ${BRICK} 5%, ${CARD})}
 .arota-cell--declined{background:color-mix(in srgb, ${BRICK} 8%, ${CARD});border-color:color-mix(in srgb, ${BRICK} 30%, ${RULE})}
+/* Waiting for an answer: a dashed edge AND the words "Awaiting reply" (never the dash alone). Can't make it: struck-through name plus "Find cover". */
+.arota-cell--asked{border:1px dashed color-mix(in srgb, ${DOT.asked} 55%, ${RULE})}
+.arota-cell--declined .arota-cell__name{text-decoration:line-through;text-decoration-thickness:1px}
+.arota-cell--declined .arota-cell__status{color:${INK.brickDark};font-weight:600}
+.arota-wait{display:inline-flex;align-items:center;padding:1px 8px;border-radius:${RADIUS.pill};border:1px dashed color-mix(in srgb, ${DOT.asked} 60%, ${RULE});color:${INKC};font-size:12px;font-weight:600}
+.arota-sum{flex-basis:100%;display:grid;gap:${space(1.25)};padding:${space(1.5)} ${space(2)};border-radius:${RADIUS.sm};background:color-mix(in srgb, ${SOFT} 55%, ${CARD});animation:asu-fade ${MOTION.base} ${MOTION.ease} both}
+.arota-sum__title{margin:0;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:${MUTED}}
+.arota-sum__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${space(2)};margin:0}
+.arota-sum__grid > div{display:grid;gap:2px;padding-top:${space(0.75)};border-top:1px solid ${INKC}}
+.arota-sum__grid dt{font-size:12.5px;color:${MUTED}}
+.arota-sum__grid dd{margin:0;font-family:${FONT.display};font-size:28px;line-height:1.1}
+.arota-sum__lines{margin:0;font-size:13.5px;line-height:1.5;color:${INKC};text-wrap:pretty}
 .arota-dot{grid-row:1 / span 2;width:10px;height:10px;border-radius:50%;border:2px solid transparent}
 .arota-dot--open{border-color:color-mix(in srgb, ${BRICK} 55%, ${RULE});background:${DOT.open}}
 .arota-dot--asked{background:${DOT.asked};border-color:${DOT.asked}}
@@ -234,7 +246,7 @@ export const ROTA_CSS = `${SURFACE_CSS}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .arota-pop,.arota-dialog--side{animation:none}
+  .arota-pop,.arota-dialog--side,.arota-sum{animation:none}
   .arota-daybtn{transition:none}
   .arota-btn,.arota-cell{transition:none}
 }

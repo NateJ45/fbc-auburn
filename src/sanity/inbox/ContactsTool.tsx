@@ -40,6 +40,7 @@ import {
   type Stage,
   type TimelineEntry,
 } from '../../lib/church-contacts';
+import { contactStats, statsSentence } from '../../lib/church-contact-stats';
 import { WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { TonePill, type PillTone } from '../ui/status';
@@ -500,6 +501,7 @@ export function ContactsTool() {
     [ready, query, stage, tag],
   );
   const counts = useMemo(() => (ready ? stageCounts(ready.contacts) : null), [ready]);
+  const stats = useMemo(() => (ready ? contactStats(ready.contacts, new Date()) : null), [ready]);
   const tags = useMemo(() => (ready ? tagsInUse(ready.contacts) : []), [ready]);
 
   /** Closes the open card and puts focus back on that person's row. */
@@ -541,6 +543,31 @@ export function ContactsTool() {
         <header className="aib-head">
           <h1>Contacts</h1>
           <p>Everyone who has written, signed up or RSVPed through the website, one card each.</p>
+          {stats ? (
+            <div className="aib-stats" role="group" aria-label="Contacts at a glance">
+              <dl className="aib-stats__grid">
+                <div>
+                  <dt>New this month</dt>
+                  <dd>
+                    <RollingNumber value={stats.newThisMonth} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Waiting for a reply</dt>
+                  <dd>
+                    <RollingNumber value={stats.waiting} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Followed up</dt>
+                  <dd>
+                    <RollingNumber value={stats.followedUp} />
+                  </dd>
+                </div>
+              </dl>
+              <p className="aib-stats__next">{statsSentence(stats)}</p>
+            </div>
+          ) : null}
         </header>
         <div className="aib-body aib-body--two">
           <section className="aib-pane aib-listpane" aria-label="Contacts">
