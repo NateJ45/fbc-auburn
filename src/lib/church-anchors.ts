@@ -18,6 +18,8 @@
 export const SECTION_ANCHORS: Readonly<Record<string, string>> = {
   // What we believe
   'wwb-short': 'the-gospel',
+  // The reading column that opens the page holds "The gospel, first" (porch group 4, 2026-12-13).
+  'wwb-open': 'the-gospel',
   'wwb-baptism': 'baptism',
   'wwb-baptist': 'baptist',
   'wwb-commit': 'our-commitment',

@@ -1,0 +1,72 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Letters from the porch", group 4 (2026-12-13): Plan your visit, the widening photo. A large
+// serif title over a warm photo, the photo set in from the page's edges with rounded corners; as
+// the page scrolls up the photo widens to the edges and its corners square off. CSS only, read from
+// the page's own scroll (animation-timeline: scroll(), rule 5): a browser without it, a phone, and
+// anyone who asks for reduced motion get the photo at its end width. Under the photo: the sentence,
+// both buttons and the Sunday times band (TimesBand.astro, from Church facts).
+//
+// Borrowed, not copied:
+//   - Details, Agrumea Farm: a large serif word over a warm photo that widens.
+//   - Mobbin, Glide: the very large word sitting low in a rounded photo frame.
+//   - Mobbin, The New Yorker: a small kicker over the title, a soft shade under the words.
+// Light only (rule 3). With no photo the frame is the porch's warm brown.
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import CtaLink from '@/components/CtaLink.astro';
+import TimesBand from '@/components/church/TimesBand.astro';
+import type { ProjectedWideningHeroSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedWideningHeroSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+  /** The one-red-button rule: navy when an earlier block has the red. */
+  primaryVariant?: 'primary' | 'navy';
+}
+const { block, headingId, opens = false, primaryVariant = 'primary' } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const photo = block.image?.asset ? block.image : null;
+---
+
+<section class="porch-widen" data-builder-block="wideningHeroSection" aria-labelledby={headingId}>
+  <div class:list={['wh-frame', !photo && 'wh-frame--plain']}>
+    {photo && (
+      <SanityImage
+        source={photo}
+        width={2000}
+        height={1100}
+        sizes="100vw"
+        quality={65}
+        alt={photo.alt ?? ''}
+        loading={opens ? 'eager' : 'lazy'}
+        fetchpriority={opens ? 'high' : undefined}
+        class="wh-photo"
+      />
+    )}
+    <div class="wh-words">
+      {block.eyebrow && (
+        <p class="porch-eyebrow porch-eyebrow--dark wh-kicker">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="wh-title">
+        {block.heading}
+      </Heading>
+    </div>
+  </div>
+  <div class="wh-in">
+    {block.intro && <p class="wh-lede">{block.intro}</p>}
+    {(block.primaryCta || block.secondaryCta) && (
+      <div class="wh-actions">
+        {block.primaryCta && <CtaLink cta={block.primaryCta} variant={primaryVariant} />}
+        {block.secondaryCta && <CtaLink cta={block.secondaryCta} variant="secondary" />}
+      </div>
+    )}
+  </div>
+  {block.showTimes !== false && <TimesBand />}
+</section>

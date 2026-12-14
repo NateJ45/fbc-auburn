@@ -73,6 +73,13 @@ export const SELF_CONTAINED_TYPES = new Set([
   'careChooserSection',
   'noticeboardSection',
   'bulletinFoldSection',
+  'yearsBandSection',
+  'gospelColumnSection',
+  'stageTabsSection',
+  'sermonShelfSection',
+  'notesLedgerSection',
+  'christmasCardsSection',
+  'wideningHeroSection',
   // scaffold:end
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',

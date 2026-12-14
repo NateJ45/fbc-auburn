@@ -1,0 +1,91 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Letters from the porch", group 4 (2026-12-13): What we believe, the reading column. The page's
+// title in a narrow margin beside the column it opens, then a short statement set for reading: the
+// line that matters most large, the rest one thought to a line, and who said it. The marker that
+// follows the reader down the article is the page's own section index (OnThisPage.astro: the rail
+// from 64rem, the chips under it), so this block draws no second index; its column lines up with
+// the reading measure the rail sits beside.
+//
+// Borrowed, not copied:
+//   - Details, Applied Compute: the reading column with an index marker that follows the article
+//     (the marker is the existing section index).
+//   - Mobbin, Harvest (guide page): a narrow margin beside a wide, light reading measure.
+// Light only (rule 3). The statement's lines come from the one text field, split at line breaks.
+import '@/styles/porch.css';
+import StoneIcon from '@/components/StoneIcon.astro';
+import type { ProjectedGospelColumnSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedGospelColumnSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const Sub = opens ? 'h2' : 'h3';
+const lines = (block.quote ?? '')
+  .split('\n')
+  .map((l) => l.trim())
+  .filter(Boolean);
+const hasColumn = !!(block.columnHeading || block.highlight || lines.length);
+---
+
+<section class="porch-column" data-builder-block="gospelColumnSection" aria-labelledby={headingId}>
+  <div class="gc-in">
+    <div class="gc-margin">
+      {block.icon && <StoneIcon name={block.icon} size={88} loading="eager" class="gc-icon" />}
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+    </div>
+    <div class="gc-read">
+      <Heading id={headingId} class="gc-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="gc-lede">{block.intro}</p>}
+
+      {hasColumn && (
+        <article
+          class="gc-column"
+          aria-labelledby={block.columnHeading ? `${headingId}-col` : undefined}
+        >
+          {block.columnHeading && (
+            <Sub id={`${headingId}-col`} class="gc-col-title">
+              {block.columnHeading}
+            </Sub>
+          )}
+          {block.highlight && (
+            <p class="gc-highlight">
+              <span class="gc-mark" aria-hidden="true">
+                “
+              </span>
+              {block.highlight}
+              <span class="gc-mark" aria-hidden="true">
+                ”
+              </span>
+            </p>
+          )}
+          {lines.length > 0 && (
+            <div class="gc-lines">
+              {lines.map((l) => (
+                <p>{l}</p>
+              ))}
+            </div>
+          )}
+          {block.attribution && (
+            <p class="gc-by">
+              <span class="porch-brick" aria-hidden="true" />
+              {block.attribution}
+            </p>
+          )}
+        </article>
+      )}
+    </div>
+  </div>
+</section>

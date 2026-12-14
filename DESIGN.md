@@ -287,6 +287,32 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     on a bordered paper panel (times in their own column, hairlines between) and earlier bulletins.
     From 64rem a small plus or minus in each corner opens one panel at a time; on a phone they stack.
     On a Sunday morning the order's current line is lit with a "Now" tag.
+  - **Band of years** (About): the title and the church's photo, then its years. From 64rem the band
+    pins while the page scrolls through it: the photo, a column of years with a short brick marker
+    beside the lit one, and the lit year's title and story beside them; the first and last year sit at
+    the band's two ends on a hairline. On a phone, and without script, the years are ruled rows.
+  - **Reading column** (What we believe): the title in a narrow margin with its stone icon, then "The
+    gospel, first" set for reading: the line that matters most large with a brick quote mark, one
+    thought to a line, a brick and "Pastor Jacob". The marker that follows the reader is the page's own
+    section index; there is no second one.
+  - **Tabs by stage** (Ministries): a row of pill tabs ("New here", "Kids and youth"...) on a paper
+    pill track, a brown pill sliding to the chosen tab; the panel shows that stage's line and its
+    ministries as paper link cards that drop to their cards in Find your place. Without script every
+    stage shows under its own name.
+  - **Sermon shelf** (Sermons, under the cinema panel now that Watch is archived): the newest sermon
+    large (picture, a brick "Newest" tag with the series and date on one line, the title, passage and
+    preacher), then "Earlier sermons" with the count raised beside it, series pills, and two columns of
+    ruled rows. A pill keeps its choice in the address.
+  - **Notes ledger** (News and notes): the newest note beside its photo (category and date on a small
+    line, the title large, the first lines), then every other note as a ruled row, date left, category
+    over the title. The newsletter sign-up follows when it is switched on.
+  - **Christmas cards** (Christmas): the title with "Christmas" in a hand-lettered face, the candlelight
+    photo beside it, then a cream card per service: the date written by hand ("December 24"), the day
+    and time, the name and a line, photos taking turns left and right. From 64rem the cards stack as the
+    page scrolls. Services come from Events first; the typed ones fill the other days.
+  - **Widening photo** (Plan your visit): the title very large and white, low in a warm photo set in
+    from the edges with rounded corners; as the page scrolls the photo widens to the edges (CSS tied to
+    the scroll, none with reduced motion). The sentence, both buttons and the Sunday times sit under it.
     The rest of the inner pages follow in groups (the README's "What carries over" table).
 - **Section nav (2026-12-13):** a long inner page (three or more sections) carries its sections
   twice over: from 1024px the slim rail in the left gutter (ticks that open into a card on hover or

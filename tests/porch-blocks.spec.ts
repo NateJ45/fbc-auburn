@@ -1,4 +1,4 @@
-// FBC Auburn only (not a canonical copy): the "Letters from the porch" group 3 page openers on the
+// FBC Auburn only (not a canonical copy): the "Letters from the porch" groups 3 and 4 page openers on the
 // /styleguide/sections/ wall (2026-12-13): Leadership (a face opens that person's note), Pastoral
 // care (one answer open at a time), Events (the week strip pins a day) and Bulletin (the tri-fold's
 // corners, and the order line lit on a Sunday morning). Each works by keyboard, shows everything
@@ -197,6 +197,184 @@ test.describe('porch page openers, group 3', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
     for (const t of TYPES) {
+      const wide = await block(page, t).evaluate((root) =>
+        [...root.querySelectorAll('*')].some((el) => el.getBoundingClientRect().right > 321),
+      );
+      expect(wide, t).toBe(false);
+    }
+  });
+});
+
+// Group 4 (2026-12-13): About (the band of years), What we believe (the reading column), Ministries
+// (tabs by stage), Sermons (the shelf), News and notes (the ledger), Christmas (the cards) and Plan
+// your visit (the widening photo).
+const TYPES4 = [
+  'yearsBandSection',
+  'gospelColumnSection',
+  'stageTabsSection',
+  'sermonShelfSection',
+  'notesLedgerSection',
+  'christmasCardsSection',
+  'wideningHeroSection',
+];
+
+test.describe('porch page openers, group 4', () => {
+  test('About: the band lights one year at a time on a computer, a list on a phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWall(page);
+    const band = block(page, 'yearsBandSection');
+    await expect(band).toHaveClass(/is-band/);
+    await expect(band.locator('.yb-span')).toContainText('1957');
+    await expect(band.locator('.yb-span')).toContainText('1987');
+    const track = band.locator('[data-years-track]');
+    const box = await track.evaluate((t) => {
+      const r = t.getBoundingClientRect();
+      return { top: r.top + window.scrollY, height: r.height };
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), box.top + 10);
+    await expect(band.locator('[data-year][aria-current="step"]')).toContainText('1957');
+    await page.evaluate((y) => window.scrollTo(0, y), box.top + box.height - 950);
+    await expect(band.locator('[data-year][aria-current="step"]')).toContainText('1987');
+    await expect(band.locator('[data-year].is-lit .yb-year__story')).toBeVisible();
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(band).not.toHaveClass(/is-band/);
+    for (const s of await band.locator('.yb-year__story').all()) await expect(s).toBeVisible();
+  });
+
+  test('What we believe: the column holds the line that matters most and who said it', async ({
+    page,
+  }) => {
+    await openWall(page);
+    const col = block(page, 'gospelColumnSection');
+    await expect(col.locator('.gc-col-title')).toHaveText('The gospel, first');
+    await expect(col.locator('.gc-highlight')).toContainText('clean up your life');
+    await expect(col.locator('.gc-lines p')).toHaveCount(2);
+    await expect(col.locator('.gc-by')).toHaveText('Pastor Jacob');
+  });
+
+  test('Ministries: a tab shows its stage, and the arrow keys move along the row', async ({
+    page,
+  }) => {
+    await openWall(page);
+    const st = block(page, 'stageTabsSection');
+    const tabs = st.getByRole('tab');
+    await expect(tabs).toHaveCount(3);
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    await expect(st.getByRole('tabpanel')).toContainText('Plan your visit');
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(st.getByRole('tabpanel')).toContainText('wiggles are fine');
+    await expect(st.getByRole('link', { name: /Kids/ })).toHaveAttribute(
+      'href',
+      '/ministries/#fyp-kids',
+    );
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(2)).toBeFocused();
+    await expect(st.getByRole('tabpanel')).toContainText('Prayer');
+    await page.keyboard.press('Home');
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('Sermons: the newest sits large, and a series pill filters the list', async ({ page }) => {
+    await openWall(page);
+    const shelf = block(page, 'sermonShelfSection');
+    await expect(shelf.locator('.ss-feature .ss-tag')).toHaveText('Newest');
+    const rows = shelf.locator('[data-shelf-row]');
+    const all = await rows.count();
+    expect(all).toBeGreaterThan(3);
+    await expect(shelf.locator('[data-shelf-count]')).toHaveText(String(all));
+    const pill = shelf.locator('[data-shelf-pill]').nth(1);
+    const slug = await pill.getAttribute('data-shelf-pill');
+    await pill.click();
+    await expect(pill).toHaveAttribute('aria-pressed', 'true');
+    const shown = shelf.locator('[data-shelf-row]:visible');
+    const n = await shown.count();
+    expect(n).toBeLessThan(all);
+    for (const r of await shown.all()) await expect(r).toHaveAttribute('data-series', slug ?? '');
+    await expect(shelf.locator('[data-shelf-count]')).toHaveText(String(n));
+    expect(new URL(page.url()).searchParams.get('series')).toBe(slug);
+    await shelf.getByRole('button', { name: 'All' }).click();
+    await expect(shelf.locator('[data-shelf-row]:visible')).toHaveCount(all);
+  });
+
+  test('News and notes: the newest note leads, with its title linked', async ({ page }) => {
+    await openWall(page);
+    const notes = block(page, 'notesLedgerSection');
+    const lead = notes.locator('.nl-lead');
+    if ((await lead.count()) === 0) {
+      await expect(notes.locator('.nl-empty')).toBeVisible();
+      return;
+    }
+    await expect(lead.locator('.nl-lead__title a')).toHaveAttribute('href', /^\/journal\/.+\/$/);
+  });
+
+  test('Christmas: a card per service, the date by hand, photos taking turns', async ({ page }) => {
+    await openWall(page);
+    const xmas = block(page, 'christmasCardsSection');
+    await expect(xmas.locator('.xc-script')).toHaveText('Christmas');
+    const cards = xmas.locator('.xc-card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first().locator('.xc-date')).toHaveText(/^December \d+$|^January \d+$/);
+    await expect(cards.first().locator('.xc-when')).toContainText('11 am');
+    await expect(cards.nth(1)).toHaveClass(/xc-card--flip/);
+    await expect(cards.first()).not.toHaveClass(/xc-card--flip/);
+  });
+
+  test('Plan your visit: the title over the photo, the buttons and the times under it', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWall(page);
+    const hero = block(page, 'wideningHeroSection');
+    await expect(hero.locator('.wh-title')).toHaveText('Plan your visit');
+    await expect(hero.locator('.wh-actions a')).toHaveCount(2);
+    await expect(hero.locator('.times-band')).toBeVisible();
+    // Reduced motion: no widening, the photo at its end width.
+    const anim = await hero.locator('.wh-frame').evaluate((f) => getComputedStyle(f).animationName);
+    expect(anim).toBe('none');
+    // The buttons are not under the times band.
+    const btn = await hero.locator('.wh-actions').boundingBox();
+    const band = await hero.locator('.times-band').boundingBox();
+    expect((btn?.y ?? 0) + (btn?.height ?? 0)).toBeLessThanOrEqual(band?.y ?? 0);
+  });
+
+  test('without JavaScript every year, stage and sermon shows', async ({ browser }) => {
+    const page = await noScript(browser);
+    const band = block(page, 'yearsBandSection');
+    await expect(band).not.toHaveClass(/is-band/);
+    for (const s of await band.locator('.yb-year__story').all()) await expect(s).toBeVisible();
+    const st = block(page, 'stageTabsSection');
+    await expect(st.locator('[data-stage-tabs]')).toBeHidden();
+    for (const p of await st.locator('[data-stage-panel]').all()) await expect(p).toBeVisible();
+    const shelf = block(page, 'sermonShelfSection');
+    await expect(shelf.locator('[data-shelf-pills]')).toBeHidden();
+    for (const r of await shelf.locator('[data-shelf-row]').all()) await expect(r).toBeVisible();
+    await page.context().close();
+  });
+
+  for (const width of [375, 1280]) {
+    test(`axe finds nothing in the seven blocks at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openWall(page);
+      let axe = new AxeBuilder({ page });
+      for (const t of TYPES4) axe = axe.include(`[data-builder-block="${t}"]`);
+      const results = await axe.analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    });
+  }
+
+  test('no horizontal scroll at 320px, the group 4 blocks included', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openWall(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    for (const t of TYPES4) {
       const wide = await block(page, t).evaluate((root) =>
         [...root.querySelectorAll('*')].some((el) => el.getBoundingClientRect().right > 321),
       );

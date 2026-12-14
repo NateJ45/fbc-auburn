@@ -1,0 +1,136 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Letters from the porch", group 4 (2026-12-13): News and notes, the newest then ruled rows. The
+// page's title, then the newest note beside its photo (its category and date on one small line,
+// the title large, the first lines and a link), then every other note as a ruled row: the date, the
+// title and its category. The newsletter sign-up follows when it is switched on in Site settings,
+// as it did under the old posts block. The notes come from News and notes in the Studio; this block
+// holds only its words.
+//
+// Borrowed, not copied:
+//   - Details, Mallard & Claret: the newest note beside its photo, then ruled rows.
+//   - Mobbin, Mural (blog): the category set small above each title in the ruled rows.
+//   - Mobbin, GitBook (blog): the date on its own small line above the featured headline.
+// Light only (rule 3).
+import '@/styles/porch.css';
+import SanityImage from '@/components/SanityImage.astro';
+import NewsletterSignup from '@/components/NewsletterSignup';
+import { getAllJournalEntries, getSiteSettings } from '@/lib/queries';
+import { formatDate } from '@/lib/format-date';
+import type { ProjectedNotesLedgerSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedNotesLedgerSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+interface Note {
+  _id?: string;
+  title?: string;
+  slug?: { current?: string };
+  excerpt?: string;
+  publishedAt?: string;
+  coverImage?: { asset?: unknown; alt?: string } | null;
+  categories?: { title?: string }[];
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const Sub = opens ? 'h2' : 'h3';
+const Item = opens ? 'h3' : 'h4';
+const [entries, settings] = await Promise.all([getAllJournalEntries(), getSiteSettings()]);
+// Newest first, whatever is marked featured: this block's lead is the newest note.
+const notes = ((entries ?? []) as Note[])
+  .filter((n) => n.title && n.slug?.current)
+  .sort((a, b) => String(b.publishedAt ?? '').localeCompare(String(a.publishedAt ?? '')));
+const [newest, ...older] = notes;
+const hrefOf = (n: Note) => `/journal/${n.slug?.current}/`;
+const dateOf = (n: Note) => formatDate(n.publishedAt);
+const categoryOf = (n: Note) => n.categories?.[0]?.title ?? '';
+const cover = newest?.coverImage?.asset ? newest.coverImage : null;
+const newsletter = block.showNewsletter !== false && settings?.newsletter?.enabled;
+---
+
+<section class="porch-notes" data-builder-block="notesLedgerSection" aria-labelledby={headingId}>
+  <div class="nl-in">
+    <header class="nl-head">
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="nl-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="nl-lede">{block.intro}</p>}
+    </header>
+
+    {newest ? (
+      <>
+        <article class:list={['nl-lead', !cover && 'nl-lead--plain']}>
+          {cover && (
+            <a class="nl-lead__pic" href={hrefOf(newest)} tabindex="-1" aria-hidden="true">
+              <SanityImage
+                source={cover as never}
+                width={960}
+                height={720}
+                sizes="(min-width: 64rem) 32rem, 92vw"
+                alt=""
+                loading={opens ? 'eager' : 'lazy'}
+                class="nl-lead__img"
+              />
+            </a>
+          )}
+          <div class="nl-lead__words">
+            <p class="nl-kicker">
+              {categoryOf(newest) && <span class="nl-cat">{categoryOf(newest)}</span>}
+              {newest.publishedAt && <time datetime={newest.publishedAt}>{dateOf(newest)}</time>}
+            </p>
+            <Sub class="nl-lead__title">
+              <a href={hrefOf(newest)}>{newest.title}</a>
+            </Sub>
+            {newest.excerpt && <p class="nl-lead__excerpt">{newest.excerpt}</p>}
+            <a class="nl-more" href={hrefOf(newest)} aria-hidden="true" tabindex="-1">
+              Read the note
+            </a>
+          </div>
+        </article>
+
+        {older.length > 0 && (
+          <div class="nl-older">
+            <Sub id={`${headingId}-older`} class="nl-older__title">
+              {block.olderHeading || 'Earlier notes'}
+            </Sub>
+            <ol class="nl-rows" aria-labelledby={`${headingId}-older`}>
+              {older.map((n) => (
+                <li class="nl-row">
+                  {n.publishedAt && (
+                    <time class="nl-row__date" datetime={n.publishedAt}>
+                      {dateOf(n)}
+                    </time>
+                  )}
+                  <div class="nl-row__words">
+                    {categoryOf(n) && <span class="nl-cat">{categoryOf(n)}</span>}
+                    <Item class="nl-row__title">
+                      <a href={hrefOf(n)}>{n.title}</a>
+                    </Item>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </>
+    ) : (
+      block.emptyText && <p class="nl-empty">{block.emptyText}</p>
+    )}
+
+    {newsletter && (
+      <div class="nl-letter" aria-label="Newsletter signup" role="region">
+        <NewsletterSignup client:visible newsletter={settings.newsletter} source="journal-index" />
+      </div>
+    )}
+  </div>
+</section>

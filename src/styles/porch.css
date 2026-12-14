@@ -19,7 +19,14 @@
 .porch-letter,
 .porch-care,
 .porch-board,
-.porch-fold {
+.porch-fold,
+.porch-years,
+.porch-column,
+.porch-stages,
+.porch-shelf,
+.porch-notes,
+.porch-xmas,
+.porch-widen {
   --porch-brown: #33170e;
   --porch-brown-mid: #6b3a26;
   --porch-sand: #e3bfa6;
@@ -2871,4 +2878,941 @@
 }
 .nb-subscribe {
   margin-top: 28px;
+}
+
+/* ══ Group 4 (2026-12-13): About, What we believe, Ministries, Sermons, News and notes, Christmas,
+   Plan your visit ════════════════════════════════════════════════════════════════════════════════
+   The same ground, eyebrow and serif titles as the groups above; phone first, widened at 48rem and
+   64rem. Contrast as above: ink and muted on ground and paper, brick on paper, white on brown. */
+
+.porch-years,
+.porch-column,
+.porch-stages,
+.porch-shelf,
+.porch-notes,
+.porch-xmas {
+  padding-block: clamp(24px, 5vw, 72px) var(--spacing-section-md, 72px);
+}
+.yb-in,
+.gc-in,
+.st-in,
+.ss-in,
+.nl-in,
+.xc-in,
+.wh-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-m, 20px);
+}
+@media (min-width: 64rem) {
+  .yb-in,
+  .gc-in,
+  .st-in,
+  .ss-in,
+  .nl-in,
+  .xc-in,
+  .wh-in {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+.yb-title,
+.gc-title,
+.st-title,
+.ss-title,
+.nl-title,
+.xc-title {
+  margin: 0 0 14px;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.yb-lede,
+.gc-lede,
+.st-lede,
+.ss-lede,
+.nl-lede,
+.xc-lede,
+.wh-lede {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+.yb-head,
+.st-head,
+.ss-head,
+.nl-head {
+  margin-bottom: clamp(24px, 4vw, 48px);
+}
+
+/* ── About: the band of years ─────────────────────────────────────────────────────────────── */
+.yb-photo {
+  margin: 0 0 28px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+}
+.yb-photo__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.yb-span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--porch-brick);
+}
+.yb-span__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--porch-line);
+}
+.yb-rail {
+  position: relative;
+}
+.yb-years {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yb-marker {
+  display: none;
+}
+.yb-year {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--porch-line);
+}
+.yb-year__num {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--porch-brick);
+}
+.yb-year__title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.yb-year__text {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+.yb-closing {
+  max-width: 62ch;
+  margin-top: clamp(24px, 4vw, 48px);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.yb-closing p {
+  margin: 0 0 1em;
+}
+/* From 64rem with JavaScript: the stage pins and the years light one by one. The track is as tall
+   as the years need; the stage holds the photo, the column of years and the lit year's story. */
+@media (min-width: 64rem) {
+  .porch-years.is-band .yb-track {
+    /* Capped in pixels too, so a very tall window (or a full-page screenshot) does not stretch it. */
+    height: min(calc(var(--yb-count) * 34vh + 78vh), calc(var(--yb-count) * 300px + 700px));
+  }
+  .porch-years.is-band .yb-stage {
+    position: sticky;
+    top: calc(72px + 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: start;
+    min-height: min(560px, 70vh);
+  }
+  .porch-years.is-band .yb-photo {
+    margin: 0;
+  }
+  .porch-years.is-band .yb-photo__img {
+    aspect-ratio: 4 / 5;
+    max-height: min(68vh, 640px);
+  }
+  .porch-years.is-band .yb-rail {
+    padding-left: 18px;
+  }
+  .porch-years.is-band .yb-years {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+  .porch-years.is-band .yb-marker {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 1.6rem;
+    border-radius: 2px;
+    background: var(--porch-brick);
+    transition: transform 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  .porch-years.is-band .yb-year {
+    display: contents;
+  }
+  .porch-years.is-band .yb-year__num {
+    grid-column: 1;
+    padding: 4px 0;
+    color: var(--porch-muted);
+    transition: color 0.25s ease;
+  }
+  .porch-years.is-band .yb-year.is-lit .yb-year__num {
+    color: var(--porch-brick);
+  }
+  /* Every story sits in the one cell beside the years; only the lit one shows. */
+  .porch-years.is-band .yb-year__story {
+    grid-column: 2;
+    grid-row: 1 / span var(--yb-count);
+    align-self: start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease,
+      visibility 0.3s;
+  }
+  .porch-years.is-band .yb-year.is-lit .yb-year__story {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .porch-years.is-band .yb-year__title {
+    font-size: clamp(1.6rem, 1rem + 1.4vw, 2.4rem);
+  }
+  .porch-years.is-band .yb-year__text {
+    font-size: 1.125rem;
+    max-width: 40ch;
+  }
+}
+
+/* ── What we believe: the reading column ──────────────────────────────────────────────────── */
+.gc-in {
+  display: grid;
+  gap: 8px;
+}
+.gc-icon {
+  display: block;
+  margin-bottom: 12px;
+}
+.gc-column {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding-top: 24px;
+  border-top: 1px solid var(--porch-line);
+  max-width: 40rem;
+}
+.gc-col-title {
+  margin: 0 0 16px;
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--porch-brick);
+}
+.gc-highlight {
+  position: relative;
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.gc-mark {
+  color: var(--porch-brick);
+}
+.gc-lines p {
+  margin: 0 0 0.6em;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+.gc-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-weight: 600;
+  color: var(--porch-muted);
+}
+@media (min-width: 64rem) {
+  .gc-in {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 48px;
+  }
+  .gc-margin {
+    padding-top: 10px;
+  }
+}
+
+/* ── Ministries: tabs by stage ────────────────────────────────────────────────────────────── */
+.st-icon {
+  display: block;
+  margin-bottom: 12px;
+}
+.st-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 24px;
+  padding: 6px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-paper);
+  width: fit-content;
+  max-width: 100%;
+}
+.st-tabs[hidden] {
+  display: none;
+}
+.st-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--radius-pill);
+  background: var(--porch-brown);
+  transition:
+    transform 0.3s cubic-bezier(0.215, 0.61, 0.355, 1),
+    width 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.st-tab {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--porch-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.st-tab[aria-selected='true'] {
+  color: #fff;
+}
+.st-tab:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+}
+.st-panel {
+  padding: 20px 0;
+  border-top: 1px solid var(--porch-line);
+}
+.st-panel[hidden] {
+  display: none;
+}
+.st-panel:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 4px;
+}
+.porch-stages.is-tabbed .st-panel {
+  border-top: 0;
+  padding-top: 4px;
+  animation: st-in 0.3s ease;
+}
+.st-panel__name {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+.porch-stages.is-tabbed .st-panel__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.st-panel__line {
+  margin: 0 0 14px;
+  max-width: 54ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+.st-links {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+  color: var(--porch-ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+a.st-link:hover,
+a.st-link:focus-visible {
+  border-color: var(--porch-brick);
+}
+.st-link__arrow {
+  color: var(--porch-brick);
+}
+@keyframes st-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (min-width: 48rem) {
+  .st-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .st-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Sermons: the newest, then every sermon ───────────────────────────────────────────────── */
+.ss-feature__link {
+  display: grid;
+  gap: 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.ss-feature__pic {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card);
+  background: var(--porch-brown);
+}
+.ss-feature__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ss-feature__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 22px 0 22px 36px;
+  border-color: transparent transparent transparent var(--porch-sand);
+}
+.ss-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+}
+.ss-tag {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--porch-brick);
+  color: #fff;
+  font-weight: 600;
+}
+.ss-feature__title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.ss-feature__link:hover .ss-feature__title,
+.ss-feature__link:focus-visible .ss-feature__title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ss-meta {
+  margin: 0 0 10px;
+  color: var(--porch-muted);
+}
+.ss-feature__summary {
+  margin: 0 0 14px;
+  max-width: 54ch;
+  line-height: 1.6;
+}
+.ss-feature__go {
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.ss-list {
+  margin-top: clamp(36px, 6vw, 72px);
+}
+.ss-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+.ss-list__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+}
+.ss-count {
+  margin-left: 4px;
+  font-family: var(--font-body);
+  font-size: 0.5em;
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.ss-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ss-pills[hidden] {
+  display: none;
+}
+.ss-pill {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-paper);
+  font: inherit;
+  font-weight: 600;
+  color: var(--porch-ink);
+  cursor: pointer;
+}
+.ss-pill[aria-pressed='true'] {
+  border-color: var(--porch-brown);
+  background: var(--porch-brown);
+  color: #fff;
+}
+.ss-pill:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+}
+.ss-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ss-row[hidden] {
+  display: none;
+}
+.ss-row__link {
+  display: grid;
+  gap: 2px;
+  padding: 14px 0;
+  border-top: 1px solid var(--porch-line);
+  color: inherit;
+  text-decoration: none;
+}
+.ss-row__date,
+.ss-row__meta {
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+}
+.ss-row__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.ss-row__link:hover .ss-row__title,
+.ss-row__link:focus-visible .ss-row__title {
+  color: var(--porch-brick);
+}
+.ss-empty,
+.nl-empty,
+.xc-empty {
+  max-width: 54ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+@media (min-width: 48rem) {
+  .ss-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+@media (min-width: 64rem) {
+  .ss-feature__link {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px;
+    align-items: center;
+  }
+}
+
+/* ── News and notes: the newest, then ruled rows ──────────────────────────────────────────── */
+.nl-lead {
+  display: grid;
+  gap: 20px;
+}
+.nl-lead__pic {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+}
+.nl-lead__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nl-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+}
+.nl-cat {
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.nl-lead__title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.nl-lead__title a,
+.nl-row__title a {
+  color: inherit;
+  text-decoration: none;
+}
+.nl-lead__title a:hover,
+.nl-lead__title a:focus-visible,
+.nl-row__title a:hover,
+.nl-row__title a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nl-lead__excerpt {
+  margin: 0 0 14px;
+  max-width: 54ch;
+  line-height: 1.6;
+}
+.nl-more {
+  font-weight: 600;
+  color: var(--porch-brick);
+}
+.nl-older {
+  margin-top: clamp(36px, 6vw, 72px);
+}
+.nl-older__title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+}
+.nl-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--porch-line);
+}
+.nl-row {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-top: 1px solid var(--porch-line);
+}
+.nl-row__date {
+  font-size: var(--fs-small, 0.9375rem);
+  color: var(--porch-muted);
+}
+.nl-row__words {
+  display: grid;
+  gap: 2px;
+}
+.nl-row__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.nl-letter {
+  max-width: 32rem;
+  margin-top: clamp(36px, 6vw, 72px);
+}
+@media (min-width: 48rem) {
+  .nl-row {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 24px;
+    align-items: baseline;
+  }
+}
+@media (min-width: 64rem) {
+  .nl-lead {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: center;
+  }
+}
+
+/* ── Christmas: a card for each service ───────────────────────────────────────────────────── */
+.xc-head {
+  display: grid;
+  gap: 24px;
+  margin-bottom: clamp(36px, 6vw, 72px);
+}
+.xc-script {
+  font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', var(--font-display);
+  color: var(--porch-brick);
+}
+.xc-actions {
+  margin-top: 20px;
+}
+.xc-hero {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
+}
+.xc-hero__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.xc-services__title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+}
+.xc-services__lede {
+  margin: 0 0 24px;
+  max-width: 54ch;
+  line-height: 1.6;
+  color: var(--porch-muted);
+}
+.xc-cards {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xc-card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+}
+.xc-card__pic {
+  background: var(--porch-soft);
+}
+.xc-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.xc-card__words {
+  padding: 22px 22px 26px;
+}
+.xc-date {
+  margin: 0 0 4px;
+  font-family: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', var(--font-display);
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+  line-height: 1.2;
+  color: var(--porch-brick);
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+.xc-when {
+  margin: 0 0 8px;
+  font-size: var(--fs-small, 0.9375rem);
+  font-weight: 600;
+  color: var(--porch-muted);
+}
+.xc-card__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 1.1rem + 0.9vw, 1.9rem);
+  line-height: 1.2;
+}
+.xc-card__title a {
+  color: inherit;
+}
+.xc-card__note {
+  margin: 0;
+  max-width: 46ch;
+  line-height: 1.55;
+  color: var(--porch-muted);
+}
+@media (min-width: 48rem) {
+  .xc-card--photo {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+  .xc-card--photo.xc-card--flip .xc-card__pic {
+    order: 2;
+  }
+  .xc-card__words {
+    padding: 32px;
+  }
+}
+@media (min-width: 64rem) {
+  .xc-head--photo {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: center;
+  }
+  /* The cards stack as the page scrolls, each settling a little lower than the last. */
+  .xc-cards {
+    gap: 28px;
+  }
+  .xc-card {
+    position: sticky;
+    top: calc(72px + 1.5rem + var(--xc-i) * 14px);
+  }
+}
+
+/* ── Plan your visit: the widening photo ──────────────────────────────────────────────────── */
+.porch-widen {
+  padding-block: clamp(12px, 2vw, 24px) var(--spacing-section-md, 72px);
+}
+.wh-frame {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(380px, 72vh, 720px);
+  overflow: hidden;
+  background: var(--porch-brown);
+}
+.wh-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A soft shade under the words, so white type stays readable on any photo. */
+.wh-frame:not(.wh-frame--plain)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(43 19 11 / 0.78), rgb(43 19 11 / 0.15) 60%, transparent);
+}
+.wh-words {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--spacing-m, 20px) clamp(20px, 4vw, 44px);
+  max-width: var(--container-content);
+  width: 100%;
+  margin-inline: auto;
+}
+.wh-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 1.2rem + 8vw, 8.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-wrap: balance;
+}
+.wh-in {
+  padding-top: clamp(20px, 4vw, 40px);
+}
+.wh-lede {
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  max-width: 48ch;
+  color: var(--porch-ink);
+}
+.wh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+@media (min-width: 64rem) {
+  .wh-words {
+    padding-inline: var(--spacing-l, 32px);
+  }
+}
+/* The widening: the frame starts set in from the edges with rounded corners and opens to the full
+   width over the first stretch of the page's scroll. Only where the browser can tie an animation to
+   the scroll, from 48rem, and never with reduced motion; everyone else gets the end state. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .wh-frame {
+      animation: wh-widen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+@keyframes wh-widen {
+  from {
+    clip-path: inset(0 4vw round var(--flow-panel-radius, 28px));
+  }
+  to {
+    clip-path: inset(0 0 round 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .porch-years .yb-marker,
+  .porch-years .yb-year__story,
+  .porch-years .yb-year__num,
+  .st-pill,
+  .st-tab,
+  .porch-stages.is-tabbed .st-panel {
+    transition: none;
+    animation: none;
+  }
+  .xc-card {
+    position: static;
+  }
+}
+/* The Sunday times band pulls itself up over a hero from 64rem; under the widening photo it sits
+   clear of the buttons instead. */
+@media (min-width: 64rem) {
+  .porch-widen .wh-in {
+    padding-bottom: 3.5rem;
+  }
 }

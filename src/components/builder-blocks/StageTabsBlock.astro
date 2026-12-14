@@ -1,0 +1,169 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Letters from the porch", group 4 (2026-12-13): Ministries, tabs by age or stage. The page's
+// title, then a row of pill tabs ("New here", "Kids and youth"...) with a brown pill that slides to
+// the chosen one; the panel below shows that stage's line and its ministries, each a link down to
+// its card in Find your place (or wherever it is typed to go). Arrow keys move along the row, Home
+// and End jump (porch.ts, nextTab). Without JavaScript the tab row stays hidden and every stage
+// shows, one after another, under its own name.
+//
+// Borrowed, not copied:
+//   - Details, Resurf: pill tabs by age or stage that change the panel below.
+//   - Mobbin, Affinity: the pill row centred under the heading, one pill filled.
+//   - Mobbin, Superpower: the chosen item full strength and the others quiet.
+// Light only (rule 3). Internal links end in a slash (rule 17, withTrailingSlash).
+import '@/styles/porch.css';
+import StoneIcon from '@/components/StoneIcon.astro';
+import { withTrailingSlash } from '@/lib/href';
+import { plain } from '@/lib/church-facts';
+import type { ProjectedStageTabsSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedStageTabsSection;
+  headingId: string;
+  /** The first section on the page: its heading is the page's h1. */
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+const Sub = opens ? 'h2' : 'h3';
+const stages = (block.stages ?? [])
+  .map((s, i) => ({
+    key: s._key || `s${i}`,
+    label: plain(s.label),
+    line: plain(s.line),
+    links: (s.links ?? [])
+      .map((l) => ({ label: plain(l.label), href: withTrailingSlash(plain(l.href)) || '' }))
+      .filter((l) => l.label),
+  }))
+  .filter((s) => s.label);
+const id = (i: number) => `${headingId}-stage-${i}`;
+---
+
+<section
+  class="porch-stages"
+  data-builder-block="stageTabsSection"
+  data-stages
+  aria-labelledby={headingId}
+>
+  <div class="st-in">
+    <header class="st-head">
+      {block.icon && <StoneIcon name={block.icon} size={88} loading="eager" class="st-icon" />}
+      {block.eyebrow && (
+        <p class="porch-eyebrow">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="st-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="st-lede">{block.intro}</p>}
+    </header>
+
+    {stages.length > 0 && (
+      <div class="st-body">
+        <div class="st-tabs" role="tablist" aria-label="Ministries by stage" data-stage-tabs hidden>
+          <span class="st-pill" data-stage-pill aria-hidden="true" />
+          {stages.map((s, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="st-tab"
+              id={`${id(i)}-tab`}
+              aria-controls={id(i)}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-stage-tab
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        {stages.map((s, i) => (
+          <div class="st-panel" id={id(i)} data-stage-panel>
+            <Sub class="st-panel__name">{s.label}</Sub>
+            {s.line && <p class="st-panel__line">{s.line}</p>}
+            {s.links.length > 0 && (
+              <ul class="st-links">
+                {s.links.map((l) =>
+                  l.href ? (
+                    <li>
+                      <a class="st-link" href={l.href}>
+                        <span>{l.label}</span>
+                        <span class="st-link__arrow" aria-hidden="true">
+                          →
+                        </span>
+                      </a>
+                    </li>
+                  ) : (
+                    <li>
+                      <span class="st-link st-link--plain">{l.label}</span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  import { nextTab } from '@/lib/porch';
+
+  // The tabs: shown only once this runs, so without JavaScript every stage stays on the page.
+  function runStages() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-stages]')) {
+      const row = root.querySelector<HTMLElement>('[data-stage-tabs]');
+      if (!row || root.dataset.stagesReady) continue;
+      root.dataset.stagesReady = '1';
+      const tabs = [...row.querySelectorAll<HTMLButtonElement>('[data-stage-tab]')];
+      const panels = [...root.querySelectorAll<HTMLElement>('[data-stage-panel]')];
+      const pill = row.querySelector<HTMLElement>('[data-stage-pill]');
+      if (tabs.length < 2) continue;
+      row.hidden = false;
+      root.classList.add('is-tabbed');
+
+      const place = (i: number) => {
+        const t = tabs[i];
+        if (!pill || !t) return;
+        pill.style.width = `${t.offsetWidth}px`;
+        pill.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`;
+        pill.style.height = `${t.offsetHeight}px`;
+      };
+      const choose = (i: number, focus = false) => {
+        tabs.forEach((t, k) => {
+          const on = k === i;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          panels[k]?.toggleAttribute('hidden', !on);
+          panels[k]?.setAttribute('role', 'tabpanel');
+          panels[k]?.setAttribute('aria-labelledby', t.id);
+          panels[k]?.setAttribute('tabindex', '0');
+        });
+        place(i);
+        if (focus) tabs[i].focus();
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => choose(i));
+        t.addEventListener('keydown', (e) => {
+          const n = nextTab(i, e.key, tabs.length);
+          if (n === i) return;
+          e.preventDefault();
+          choose(n, true);
+        });
+      });
+      new ResizeObserver(() => {
+        const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+        place(Math.max(i, 0));
+      }).observe(row);
+      choose(0);
+    }
+  }
+
+  document.addEventListener('astro:page-load', runStages);
+</script>

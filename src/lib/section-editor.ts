@@ -54,6 +54,12 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'headingAccent',
     'earlierHeading',
     'endHeading',
+    'columnHeading',
+    'listHeading',
+    'olderHeading',
+    'servicesHeading',
+    'servicesIntro',
+    'closing',
     // Text
     'body',
     'text',
@@ -133,6 +139,9 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'members',
     'textColumns',
     'groups',
+    'years',
+    'stages',
+    'services',
   ],
   pictures: [
     'image',

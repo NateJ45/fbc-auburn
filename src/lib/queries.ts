@@ -222,6 +222,14 @@ const SECTION_ARMS = `
     _type == "leaderLetterSection" => {
       ..., person->{ name, role, photo${IMAGE_PROJECTION} }, "people": people[]->${PERSON_FIELDS}
     },
+    // Group 4: the photos (About, Christmas, Plan your visit) and the buttons.
+    _type == "yearsBandSection" => { ..., image${IMAGE_PROJECTION} },
+    _type == "christmasCardsSection" => {
+      ..., image${IMAGE_PROJECTION}, images[]${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}
+    },
+    _type == "wideningHeroSection" => {
+      ..., image${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION}
+    },
     // scaffold:end
     // The form's words only. The recipient's NAME is looked up for the page; its address is
     // never in the dataset (src/lib/church-form.ts).
