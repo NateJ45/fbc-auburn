@@ -136,8 +136,10 @@
       transparent
     );
   }
-  .sf-marquee:hover .sf-marquee__track,
-  .sf-marquee:focus-within .sf-marquee__track,
+  /* A hover pause on the words only, not the whole band: the Pause button sits in the band, so a
+     band-wide :hover or :focus-within kept the line still after a click on Play until the pointer
+     and focus left (2026-12-14). The button is the keyboard control. */
+  .sf-marquee__window:hover .sf-marquee__track,
   .sf-marquee[data-paused] .sf-marquee__track {
     animation-play-state: paused;
   }
