@@ -193,7 +193,56 @@ One scale, set 2026-10-24 after a measured pass over every route found about a h
 corners and four section H2 sizes. Tokens at the top of `src/styles/auburn.css`; the list is in
 `docs/agent/design-tokens.md`. Text 13 / 15 / 18 / 19 to 21 px (tag, small, body, lead), buttons 17 px; card titles
 24 px, row titles 20 px, times and dates 28 to 36 px; corners 4 px for cards and pictures, 10 px for controls, and round pills; card padding 20 to
-28 px, cards 16 to 24 px apart.
+28 px, cards 16 to 24 px apart. The porch blocks joined the same scale on 2026-12-13 (next section).
+
+## The system (2026-12-13)
+
+The inner pages were rebuilt in one day as the "Letters from the porch" blocks, and they had drifted
+from the house: a measured pass over all 33 public routes at 375 and 1280px found a 16px phone gutter
+beside the house's 20px, the house sections under a porch block at 24px on desktop beside its 48, five page-title sizes (36 to 88px), porch section titles at 28 to 44px beside
+the house H2's 32 to 48px, 50 distinct hand-typed font sizes in `porch.css`, eleven line heights,
+card padding in fourteen recipes, two hairline colours a shade apart, a floating paper note when every
+other card is flat, a 15px eyebrow beside the house's 13px, fourteen kinds of standalone link under 44px to
+tap, and two pale texts under AA contrast (a waiting step on Prayer at 0.55 opacity, the slate
+numbers on the Ministries index). Every value now comes from the tokens below (`src/styles/auburn.css`, `:root`, and the porch
+palette at the top of `src/styles/porch.css`), and `src/lib/porch-scale.test.ts` fails on a raw length,
+line height or hex colour in the porch styles.
+
+- **Gutter.** `--gutter`: 20px up to 960px, then `--spacing-l` (32 to 48px, 48 at 1280). One value
+  for the board, Home, the porch blocks and every `max-w-content` column on every page
+  (`--board-gutter`, `--hb-gutter`, `--phone-gutter` read it).
+  The content column is `--container-content` (82.5rem).
+- **Section rhythm.** A section ends `--spacing-section-md` above the next (56px on a phone, 90 at
+  1280). A block that opens a page starts `--section-open` below the header (24 to 72px), or
+  `--section-open-panel` (16 to 32px) when it opens with a panel, since the panel pads itself. Two
+  parts of one section sit `--space-block` apart (32 to 72px); a heading sits `--gap-heading` above
+  its content (16 to 24px).
+- **Spacing.** The 4px grid: `--space-1` to `--space-24` (4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56,
+  64, 80, 96px) for every fixed gap. A tie snaps to the multiple of 8.
+- **Type.** Page title `--fs-page-title` 38 to 67px (every H1 but Home's masthead and the widening
+  hero's display word); section H2 `--text-h2` 32 to 48px; a heading inside a section or a big card
+  title `--fs-h3` 24 to 32px; card title `--fs-title` 24px; row title `--fs-title-sm` 20px; numerals
+  `--fs-numeral` 28 to 36px; intro `--fs-lead` 19 to 21px; body `--fs-body` 18px; button
+  `--fs-button` 17px; action link and control label `--fs-action` 16px; meta `--fs-small` 15px;
+  eyebrow and tag `--fs-tag` 13px. Leading: page title 1.05, H2 1.1, titles 1.2, a verse or a
+  two-line label 1.4, reading text 1.6. Measure: 60 to 72 characters (porch ledes cap at 50ch, cards
+  at their column).
+- **Colour.** Ink `#2B130B` for reading text, muted `#6B5246` for meta and ledes, brick `#8E3519` for
+  the one brick per label and links, brown `#33170E` for the dark panels with white, sand `#E3BFA6`
+  and clay `#D9A58A` on them. Grounds: the page `#FBF6EF`, the tint and card `#F1E8DE`, and the porch's
+  letter paper `#FFFDF8` for a note, a ledger or a letter. One hairline, `--border` `#E4D6C8`.
+- **Cards.** Flat: a ground, a 1px `--border` hairline, the 4px `--radius-card` corner and
+  `--pad-card` (20 to 28px) inside. A dark panel takes `--flow-panel-radius` (20 to 28px) and
+  `--pad-panel` (24 to 40px); a panel that opens a page pads more, like a page head. No card casts a
+  shadow; only layers over the page (menus, the sticky header, dialogs) and the round play button do.
+- **Buttons and targets.** `.btn-auburn`, 48px tall, 17px, the 10px control corner; chips and tabs are
+  44px pills at 17px. Every standalone link or control is at least 44px to tap: real height, or the
+  invisible hit area in `auburn.css` (`.hit-44`, PORTS.md card 82), so nothing visible moves.
+- **Deliberately off the scale** (each marked `off-scale:` in the CSS): Home's masthead and the
+  widening hero's display word, the portrait initials (sized to their circle), the writing-paper
+  ruled lines, and the end card on Next steps that clears the stone column. The footer's link rows
+  stay 32 to 40px tall, a choice made to keep the footer short (they meet the 24px floor of WCAG
+  2.5.8 with space between), and the desktop menu's 24px summaries are for a mouse.
 
 ## Footer
 
