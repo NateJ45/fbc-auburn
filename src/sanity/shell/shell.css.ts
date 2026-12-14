@@ -285,6 +285,16 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
    scans by its labels. Sanity's sizes are kept (16px already). */
 [data-auburn-shell] [data-ui="fieldHeaderContentBox"] label[data-ui="Text"]{font-weight:600;color:${light['--foreground']}}
 
+/* The editor's form column and its side cards sit on white panels with a hairline, so the
+   form reads as a sheet on the cream page instead of melting into it (2026-12-13). Sanity's
+   own default-tone cards inside a panel take the white too, so the tabs, inputs and the
+   portable-text toolbar match the sheet; tinted cards (warnings, errors) keep their tone. */
+.aed-panel{background:${light['--card']};border:1px solid ${light['--border']};border-radius:12px;min-width:0}
+.aed-panel--main{padding:8px 24px 24px}
+.aed-panel, .aed-panel [data-ui="Card"][data-tone="default"]{--card-bg-color:${light['--card']}!important}
+.aed-panel [data-ui="Card"][data-tone="default"]{background-color:${light['--card']}}
+@media (max-width:700px){.aed-panel--main{padding:4px 14px 18px}}
+
 /* ---------- The command palette (CommandPalette.tsx), drawn in document.body ---------- */
 .ashp{position:fixed;inset:0;z-index:2000000;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:color-mix(in srgb, ${theme['--color-accent']} 45%, transparent);font-family:${BODY};animation:ashp-fade .14s ease-out}
 .ashp__card{display:flex;flex-direction:column;width:min(640px,100%);max-height:min(560px,76vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
