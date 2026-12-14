@@ -244,6 +244,8 @@ line height or hex colour in the porch styles.
   stay 32 to 40px tall, a choice made to keep the footer short (they meet the 24px floor of WCAG
   2.5.8 with space between), and the desktop menu's 24px summaries are for a mouse.
 
+- **The Sunday chip** (2026-12-13, `SundayChip.astro`; Details reference: Interfere's status pill). A flat 40px pill (hairline, `--muted` ground, `--radius-pill`, `--fs-small`) with an 8px dot, in the content column above Plan your visit's opening block: one chip, no second CTA, so the page's CTA budget is unchanged. Dot: ink-muted while worship is days away, brick on Sunday, brick with a growing ring (not under reduced motion) while worship is on now. Home is left alone: its hero already carries the This Sunday card.
+
 ## Footer
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the

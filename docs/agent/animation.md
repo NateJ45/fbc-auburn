@@ -382,6 +382,66 @@ chip is slid into view by scrolling the row sideways (smooth, instant under redu
 page's scroll is never touched. `HeadingLinks.astro`'s landing glow (1.6s gold tint behind a linked
 heading) runs only under `prefers-reduced-motion: no-preference`.
 
+## Section motion pass (2026-12-13)
+
+Four more moments on the inner pages, all on the flow layer's terms (native scroll, transform and
+opacity only, nothing hidden without `html.motion`, nothing on the first screen). Each borrows only
+the motion of a Details reference, never its look or words. CSS in `src/styles/flow.css` ("Section
+motion pass" and "Row peek"), scripts in `src/scripts/`.
+
+- **Panels rise into place** (Fame Real Estate, https://www.details.so/inspo/fame-estate-j8ohhg). The
+  floating dark panels (`surface-feature` and `surface-brick` sections on the porch pages:
+  About, What we believe, Plan your visit) come up `--space-14` (56px) and open from 94% scale as they enter,
+  scroll-scrubbed (`animation-timeline: view()`, `entry 0%` to `entry 85%`, origin top centre).
+  Inside `@supports`; Firefox and calm pages show them still. Not used on the closing CTA band,
+  whose full-bleed tint shows hard side edges when scaled.
+- **Photo break steps** (PrimeAsia Leather, https://www.details.so/inspo/primeasialeather-y6rrvl).
+  Three cream bands (`.pbreak__steps`, `aria-hidden`) lie over the top of the Photo break's
+  photo and lift away one after another as it rises into view (`entry 0%` to `entry 80%` of the
+  `--pbreak` timeline), so the photo arrives behind a stepped edge. `scaleY` only, inside the
+  frame's `overflow: clip`. They come from the top and are gone before the caption at the bottom
+  is on screen; a first draft rose from the bottom as the band left and covered the caption.
+- **Verses ink in** (Andrea Diego Studio, https://www.details.so/inspo/andreadiego-879ivb, with the
+  Details Vault resource text-reveal-02). A Bible verse's words start at 15% ink and darken one
+  after another as the verse crosses the screen (`cover 12%` to `cover 52%`, per-word ranges from
+  `inkRange()` in `src/lib/text-reveal.ts`). Where scroll timelines are missing it plays once on a
+  timer when the verse is 15% up the screen. Marked `data-text-reveal="verse"`: the Scripture
+  block, the Prayer note's verse, a Quote block whose attribution is a reference (About's Psalm
+  126:3), and on a rich text block a quoted paragraph followed by a reference (Next steps,
+  Romans 10:9), found by `looksLikeVerse()`. Next steps' verse sits on the first screen at 375 and
+  1280, so it only animates when the page is opened lower down.
+- **Gospel lines rise** (Details Vault resource text-reveal-01). Each word slides up out of a mask
+  (`clip-path`, not `overflow`, so descenders survive), staggered by `riseStagger()` (at most 900ms
+  in all), once, when the passage is 28% up the screen. Marked `data-text-reveal="gospel"`: the
+  Gospel column's lines, a long Quote block that is not a verse (What we believe, "The gospel,
+  first"), and the long paragraph after a found verse (Next steps, "Know Jesus").
+
+How the word reveals stay safe (`src/scripts/text-reveal.ts`): the full text is in the HTML and
+nothing is hidden before the script runs; the words are split in place into spans inside the same
+paragraph (the flow layer's own precedent), so a screen reader still reads one run of text; it
+waits for the fonts, measures the paragraph, and puts the original nodes back if splitting changed
+its height by more than 1px; a paragraph already on screen is left alone; links, buttons and
+`aria-hidden` children are never split; nothing runs in `/preview`, so no stega string is ever split
+or measured. The flow layer skips `[data-text-reveal]` and anything holding one, so a verse never
+fades twice. Reduced motion, `?still`, print and no JS show every word at full ink.
+
+## Row peek (2026-12-13)
+
+Studio375's awards list (Details, https://www.details.so/inspo/375-6cde99): with a mouse, a list row
+that has a photo shows it in a small card beside the pointer while hovered, easing after the pointer
+(a requestAnimationFrame lerp, 0.16 a frame; the card fades in and settles from 90% scale and a 2
+degree tilt). Rows opt in with `data-peek="<image url>"`: News and notes' earlier notes (the cover)
+and the Sermons list (the sermon's picture or its series art). Ministries is left out because its
+cards already show their photos. `data-peek-subtle` gives a smaller, 85% card for rows that open a
+modal, so it does not fight their pointer label; no row with a peek opens one today.
+
+Rules (`src/scripts/row-peek.ts`): `(hover: hover) and (pointer: fine)` and `html.motion` only, and
+mouse pointer events only, so touch, pens, reduced motion and no JS never see it. The system cursor
+is never hidden. The card is `position: fixed` on `<body>`, outside `<main>` (no stacking trap from
+view-transition names), `aria-hidden`, `alt=""`, `pointer-events: none`, and its image loads on the
+first hover. It flips to the pointer's left near the right edge, and hides on scroll, on press and
+before a page swap.
+
 ## The stone path (FBC Auburn, 2026-10-17)
 
 Ported from the studio mockups' v3 motion pass (`motion.js`, `walk.js`). Files: `src/styles/motion.css`,

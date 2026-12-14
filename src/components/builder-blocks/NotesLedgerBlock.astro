@@ -18,6 +18,7 @@ import SanityImage from '@/components/SanityImage.astro';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import { getAllJournalEntries, getSiteSettings } from '@/lib/queries';
 import { formatDate } from '@/lib/format-date';
+import { urlFor } from '@/lib/sanity';
 import type { ProjectedNotesLedgerSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -49,6 +50,11 @@ const hrefOf = (n: Note) => `/journal/${n.slug?.current}/`;
 const dateOf = (n: Note) => formatDate(n.publishedAt);
 const categoryOf = (n: Note) => n.categories?.[0]?.title ?? '';
 const cover = newest?.coverImage?.asset ? newest.coverImage : null;
+// The row peek (src/scripts/row-peek.ts): an older note's cover, shown beside a mouse pointer.
+const peekOf = (n: Note) =>
+  n.coverImage?.asset
+    ? urlFor(n.coverImage).width(320).height(400).fit('crop').auto('format').url()
+    : undefined;
 const newsletter = block.showNewsletter !== false && settings?.newsletter?.enabled;
 ---
 
@@ -105,7 +111,7 @@ const newsletter = block.showNewsletter !== false && settings?.newsletter?.enabl
             </Sub>
             <ol class="nl-rows" aria-labelledby={`${headingId}-older`}>
               {older.map((n) => (
-                <li class="nl-row">
+                <li class="nl-row" data-peek={peekOf(n)}>
                   {n.publishedAt && (
                     <time class="nl-row__date" datetime={n.publishedAt}>
                       {dateOf(n)}

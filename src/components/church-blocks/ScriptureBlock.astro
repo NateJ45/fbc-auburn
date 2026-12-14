@@ -25,7 +25,9 @@ const href = bibleGatewayUrl(block.reference, block.translation);
         “
       </span>
       <blockquote>
-        <p class="cb-verse__text">{verse}</p>
+        <p class="cb-verse__text" data-text-reveal="verse">
+          {verse}
+        </p>
       </blockquote>
       {block.reference && (
         <figcaption>
