@@ -7,6 +7,7 @@
 // under reduced motion).
 import { surfaceClass, type CadenceSurface } from '@/lib/surfaces';
 import { splitStega } from '@/lib/preview-stega';
+import { GOSPEL_MIN_CHARS, isScriptureRef } from '@/lib/text-reveal';
 
 interface Props {
   heading?: string;
@@ -46,6 +47,15 @@ const long = bigAt >= 0 || clean(quote).length > 150;
 // Quote marks only where it is somebody's one sentence or verse.
 const marks = Boolean(attribution) && lines.length === 1;
 const who = [attribution, detail].filter(Boolean);
+// The word reveals (src/scripts/text-reveal.ts, 2026-12-13): a Bible verse inks in word by word;
+// a long passage (the gospel on What we believe) rises word by word. Anything else keeps the
+// flow layer's fade. Read from the cleaned strings, so a stega-encoded preview string is never
+// measured or split (the script itself never runs in /preview).
+const reveal = isScriptureRef(clean(attribution))
+  ? 'verse'
+  : clean(quote).length >= GOSPEL_MIN_CHARS
+    ? 'gospel'
+    : undefined;
 ---
 
 {lines.length > 0 && (
@@ -74,6 +84,7 @@ const who = [attribution, detail].filter(Boolean);
               ]}
               data-reveal
               data-reveal-delay={Math.min(i, 4) * 140}
+              data-text-reveal={reveal}
             >
               {marks && (
                 <span class="statement__mark" aria-hidden="true">

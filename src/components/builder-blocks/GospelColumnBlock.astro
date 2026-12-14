@@ -61,7 +61,7 @@ const hasColumn = !!(block.columnHeading || block.highlight || lines.length);
             </Sub>
           )}
           {block.highlight && (
-            <p class="gc-highlight">
+            <p class="gc-highlight" data-text-reveal="gospel">
               <span class="gc-mark" aria-hidden="true">
                 “
               </span>
@@ -74,7 +74,7 @@ const hasColumn = !!(block.columnHeading || block.highlight || lines.length);
           {lines.length > 0 && (
             <div class="gc-lines">
               {lines.map((l) => (
-                <p>{l}</p>
+                <p data-text-reveal="gospel">{l}</p>
               ))}
             </div>
           )}
