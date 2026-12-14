@@ -25,6 +25,8 @@
 // Loaded by src/scripts/motion.ts; re-run on every astro:page-load. Styles: src/styles/flow.css.
 
 import { splitWords } from '../lib/flow-split';
+import { initTextReveal } from './text-reveal';
+import { initRowPeek } from './row-peek';
 
 const UP_UNITS = [
   'h3',
@@ -54,7 +56,7 @@ const LINE_UNITS = 'h1, h2, blockquote > p, [data-flow="lines"]';
 // Things that already move in their own way, and everything inside them.
 const SKIP =
   '[data-flow="off"], .reveal, .mark-build, .mark-lay, .hb-photo, .hb-path, .bgpath, .sr-only, ' +
-  '[data-sundaybar], .fj, .shot__example, [data-flow-portrait]';
+  '[data-sundaybar], .fj, .shot__example, [data-flow-portrait], [data-text-reveal]';
 
 // A person's photo opts in with data-flow-portrait (PersonCard, ImageText's portrait slots, the
 // signer's face on Home, FounderSection). It is its own unit, kind 'portrait': revealed in four
@@ -90,6 +92,12 @@ export function initFlow() {
   const animatedFirstScreen = full && !!main.querySelector('[data-flow-full]');
   html.dataset.flow = full ? 'full' : 'calm';
 
+  // The verse and gospel word reveals (src/scripts/text-reveal.ts) go first: they mark their
+  // paragraphs, which the units below then leave alone, with anything that holds one.
+  disposers.push(initTextReveal(main, preview));
+  // The row peek (src/scripts/row-peek.ts): a photo that follows a mouse over list rows.
+  disposers.push(initRowPeek(main, preview));
+
   // ---- 1. Pick the units -----------------------------------------------------------------
   // An element is a unit only if no ancestor already is, so a card fades as one piece and the
   // words inside it do not fade again.
@@ -117,6 +125,8 @@ export function initFlow() {
   const candidates = main.querySelectorAll<HTMLElement>(`${LINE_UNITS}, ${UP_UNITS}`);
   for (const el of candidates) {
     if (el.closest(SKIP) || isInsideTaken(el) || el.dataset.flowOn) continue;
+    // A quote or figure holding a verse or gospel line: its words do the moving.
+    if (el.querySelector('[data-text-reveal]')) continue;
     // Hidden things (a closed accordion's answer, an empty slot) have nothing to show.
     if (!el.getClientRects().length) continue;
     if (inFirstScreen(el)) {

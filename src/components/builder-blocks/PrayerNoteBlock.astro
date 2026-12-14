@@ -77,7 +77,7 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
         </Heading>
         {block.verse && (
           <blockquote class="pp-verse">
-            <p>{block.verse}</p>
+            <p data-text-reveal="verse">{block.verse}</p>
             {block.verseRef && <cite>{block.verseRef}</cite>}
           </blockquote>
         )}
