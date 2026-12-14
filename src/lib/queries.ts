@@ -230,6 +230,21 @@ const SECTION_ARMS = `
     _type == "wideningHeroSection" => {
       ..., image${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION}
     },
+    // Six blocks from Details (2026-12-14): their photos, the cards' links and the panel's form.
+    _type == "photoGrowSection" => { ..., image${IMAGE_PROJECTION} },
+    _type == "stackedCardsSection" => {
+      ..., cards[]{ ..., image${IMAGE_PROJECTION}, link${CTA_PROJECTION} }
+    },
+    _type == "pewNotesSection" => { ..., items[]{ ..., photo${IMAGE_PROJECTION} } },
+    _type == "circleGallerySection" => { ..., images[]${IMAGE_PROJECTION} },
+    _type == "contactPanelSection" => {
+      ...,
+      "form": form->{
+        _id, title, intro, mode, askForContact, allowAnonymous, questions, recipient,
+        submitLabel, successMessage,
+        "recipientName": *[_type == "siteSettings"][0].formRecipients[key == ^.recipient][0].name
+      }
+    },
     // scaffold:end
     // The form's words only. The recipient's NAME is looked up for the page; its address is
     // never in the dataset (src/lib/church-form.ts).

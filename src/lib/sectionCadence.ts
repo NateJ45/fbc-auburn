@@ -82,6 +82,13 @@ export const SELF_CONTAINED_TYPES = new Set([
   'wideningHeroSection',
   // The big statement draws on the page's own ground, like the porch blocks (2026-12-13).
   'textShowcaseSection',
+  // Six blocks from Details (2026-12-14) draw their own ground the same way.
+  'photoGrowSection',
+  'travelTimeSection',
+  'stackedCardsSection',
+  'pewNotesSection',
+  'circleGallerySection',
+  'contactPanelSection',
   // scaffold:end
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',
