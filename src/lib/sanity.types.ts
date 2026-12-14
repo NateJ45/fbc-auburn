@@ -107,6 +107,24 @@ export type SpineStopImage = {
   _type: 'image';
 };
 
+export type StackCardImage = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "stackCard.image.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
+export type PewNotePhoto = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "pewNote.photo.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
 export type PageReference = {
   _ref: string;
   _type: 'reference';
@@ -438,6 +456,24 @@ export type PrivatePage = {
     | ({
         _key: string;
       } & TextShowcaseSection)
+    | ({
+        _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -1496,12 +1532,125 @@ export type SectionPreset = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & FaqSection)
     | ({
         _key: string;
       } & DynamicListSection)
   >;
   note?: string;
+};
+
+export type FormReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'form';
+};
+
+export type ContactPanelSection = {
+  _type: 'contactPanelSection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  buttonLabel?: string;
+  panelTitle?: string;
+  form?: FormReference;
+  hidden?: boolean;
+};
+
+export type CircleGallerySection = {
+  _type: 'circleGallerySection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  images?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'photo';
+    _key: string;
+  }>;
+  hidden?: boolean;
+};
+
+export type PewNotesSection = {
+  _type: 'pewNotesSection';
+  eyebrow?: string;
+  heading?: string;
+  items?: Array<{
+    quote?: string;
+    name?: string;
+    photo?: PewNotePhoto;
+    _type: 'pewNote';
+    _key: string;
+  }>;
+  hidden?: boolean;
+};
+
+export type StackedCardsSection = {
+  _type: 'stackedCardsSection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  cards?: Array<{
+    title?: string;
+    text?: string;
+    image?: StackCardImage;
+    link?: CtaBlock;
+    _type: 'stackCard';
+    _key: string;
+  }>;
+  hidden?: boolean;
+};
+
+export type TravelTimeSection = {
+  _type: 'travelTimeSection';
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  items?: Array<{
+    place?: string;
+    minutes?: number;
+    mode?: 'drive' | 'walk';
+    _type: 'travelStop';
+    _key: string;
+  }>;
+  hidden?: boolean;
+};
+
+export type PhotoGrowSection = {
+  _type: 'photoGrowSection';
+  before?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'image';
+  };
+  after?: string;
+  hidden?: boolean;
 };
 
 export type TextShowcaseSection = {
@@ -2089,13 +2238,6 @@ export type ContactPorchSection = {
   };
   answerLine?: string;
   hidden?: boolean;
-};
-
-export type FormReference = {
-  _ref: string;
-  _type: 'reference';
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: 'form';
 };
 
 export type PrayerNoteSection = {
@@ -3666,6 +3808,24 @@ export type PrivacyPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -3938,6 +4098,24 @@ export type PrivacyPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -4167,6 +4345,24 @@ export type Page = {
     | ({
         _key: string;
       } & TextShowcaseSection)
+    | ({
+        _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -4595,6 +4791,24 @@ export type SermonsPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -4847,6 +5061,24 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & TextShowcaseSection)
+    | ({
+        _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5211,6 +5443,24 @@ export type JournalPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -5473,6 +5723,24 @@ export type JournalPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -5700,6 +5968,24 @@ export type ContactPage = {
     | ({
         _key: string;
       } & TextShowcaseSection)
+    | ({
+        _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5992,6 +6278,24 @@ export type ContactPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6259,6 +6563,24 @@ export type FaqPage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6486,6 +6808,24 @@ export type AboutPage = {
     | ({
         _key: string;
       } & TextShowcaseSection)
+    | ({
+        _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -6824,6 +7164,24 @@ export type HomePage = {
       } & TextShowcaseSection)
     | ({
         _key: string;
+      } & PhotoGrowSection)
+    | ({
+        _key: string;
+      } & TravelTimeSection)
+    | ({
+        _key: string;
+      } & StackedCardsSection)
+    | ({
+        _key: string;
+      } & PewNotesSection)
+    | ({
+        _key: string;
+      } & CircleGallerySection)
+    | ({
+        _key: string;
+      } & ContactPanelSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -7109,6 +7467,8 @@ export type AllSanitySchemaTypes =
   | PhotoCardImage
   | Photo
   | SpineStopImage
+  | StackCardImage
+  | PewNotePhoto
   | PageReference
   | HomePageReference
   | AboutPageReference
@@ -7155,6 +7515,13 @@ export type AllSanitySchemaTypes =
   | SectionPresetReference
   | SyncedSection
   | SectionPreset
+  | FormReference
+  | ContactPanelSection
+  | CircleGallerySection
+  | PewNotesSection
+  | StackedCardsSection
+  | TravelTimeSection
+  | PhotoGrowSection
   | TextShowcaseSection
   | WideningHeroSection
   | ChristmasCardsSection
@@ -7173,7 +7540,6 @@ export type AllSanitySchemaTypes =
   | GivingLedgerSection
   | SundaySpineSection
   | ContactPorchSection
-  | FormReference
   | PrayerNoteSection
   | PlannerSection
   | MemberStoriesSection

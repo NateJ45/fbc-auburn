@@ -66,6 +66,7 @@ import { isChurchBlock } from '@/lib/churchBlocks.types';
 import BuilderBlock from '@/components/builder-blocks/BuilderBlock.astro';
 import { isBuilderBlock } from '@/lib/builderBlocks.types';
 import { withoutEmptyStories } from '@/lib/member-stories';
+import { withoutEmptyDetails } from '@/lib/details-blocks';
 import { LOOKS_BY_TYPE } from '@/lib/section-looks';
 import { SECTION_ANCHORS } from '@/lib/church-anchors';
 import { getSiteSettings } from '@/lib/queries';
@@ -148,7 +149,9 @@ const blockSurface = (type: string, s: CadenceSurface | null): CadenceSurface =>
 const expanded = expandSyncedSections(inheritHidden(sections as PageBuilderBlock[]));
 const classifyList = (list: PageBuilderBlock[], prefix: string) =>
   classifySections<PageBuilderBlock>(
-    (editDoc ? (x: PageBuilderBlock[]) => x : withoutEmptyStories)(list),
+    (editDoc
+      ? (x: PageBuilderBlock[]) => x
+      : (x: PageBuilderBlock[]) => withoutEmptyDetails(withoutEmptyStories(x)))(list),
     prefix,
   );
 type Row = ClassifiedRow<PageBuilderBlock & SectionBlock> & { hidden?: boolean };

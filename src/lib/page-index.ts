@@ -102,6 +102,8 @@ const NOT_INDEXED = new Set([
   'statSection',
   'photoBreakSection',
   'textShowcaseSection', // scaffold: porch-pages
+  'photoGrowSection', // scaffold: porch-pages
+  'contactPanelSection', // scaffold: porch-pages
 ]);
 
 /**
