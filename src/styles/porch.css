@@ -292,20 +292,24 @@
 .pp-note .pp-tick {
   margin-top: var(--space-4);
 }
+/* The tick boxes are toggle chips since 2026-12-13 (src/styles/form-chips.css): each on its own row,
+   a chip's gap apart. A "choose one" or "tick any" question sits its chips under its legend. */
 .pp-note .pp-tick + .pp-tick {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
-.pp-note .cb-check {
-  font-weight: 500;
+.pp-note .chip-field {
+  margin-top: var(--space-4);
+}
+.pp-note .chip-field > legend {
+  font-weight: 600;
   font-size: var(--fs-action);
   line-height: var(--lh-snug);
-  cursor: pointer;
 }
-.pp-note .cb-check input {
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-  accent-color: var(--porch-brick);
+.pp-note .chip__face {
+  background: var(--porch-paper);
+}
+.pp-done .form-sent__check {
+  color: var(--porch-brick);
 }
 /* A line to sign on: the label in Young Serif on the line itself ("From,"), the box a ruled line. */
 .pp-note .pp-line {

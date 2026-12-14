@@ -11,6 +11,10 @@
 //      The block asks before it shows a form, and shows "please email us
 //      instead" until the answer is yes. It says nothing about the config.
 // POST /api/form/                -> { ok } | { ok: false, errors | error | unavailable }
+//      A plain form post (JavaScript off, 2026-12-13) is read with rawFromFields and
+//      answered with a 303 back to the page at the thank-you (#sentId), the "get in
+//      touch directly" note (#offId, when forms cannot deliver) or the try-again
+//      line (#retryId): the same checks, in the same order.
 //
 // THE ORDER (the same as the contact endpoint, PORTS.md card 45):
 //   1. drop bots silently (honeypot, too fast);
@@ -52,8 +56,10 @@ import { looksAutomated } from '@/lib/contact-submission';
 import {
   DEFAULT_RECIPIENT,
   buildFormNotification,
+  noScriptReturn,
   normalizeForm,
   parseRecipients,
+  rawFromFields,
   validateFormSubmission,
   type ChurchForm,
   type CleanFormSubmission,
@@ -203,33 +209,57 @@ export const GET: APIRoute = async () => {
 export const POST: APIRoute = async ({ request, locals }) => {
   const e = env as unknown as FormEnv;
 
+  // A plain form post (no JavaScript) or the script's JSON.
+  const plain = /application\/x-www-form-urlencoded|multipart\/form-data/i.test(
+    request.headers.get('content-type') ?? '',
+  );
+  let fields: FormData | null = null;
+  const reply = (out: Record<string, unknown>, status = 200): Response => {
+    if (!fields) return reply(out, status);
+    const back = out.ok ? 'sentId' : out.unavailable ? 'offId' : 'retryId';
+    return new Response(null, {
+      status: 303,
+      headers: {
+        location: noScriptReturn(request.headers.get('referer'), request.url, fields.get(back)),
+        'cache-control': 'no-store',
+      },
+    });
+  };
+
   let raw: RawFormSubmission;
   try {
-    raw = (await request.json()) as RawFormSubmission;
+    if (plain) {
+      fields = await request.formData();
+      raw = { formId: fields.get('formId'), company: fields.get('company') ?? '' };
+    } else {
+      raw = (await request.json()) as RawFormSubmission;
+    }
   } catch {
-    return json({ ok: false, error: 'Could not read that form.' }, 400);
+    return reply({ ok: false, error: 'Could not read that form.' }, 400);
   }
 
   // Silent on purpose: a bot gets the same answer a person does.
-  if (looksAutomated(raw, Date.now()).automated) return json({ ok: true });
+  if (looksAutomated(raw, Date.now()).automated) return reply({ ok: true });
 
   const fromD1 = await confirmedAddresses(e.CONTACT_DB);
   if (!canDeliver(e, fromD1)) {
     console.error(
       '[form] no email path (Email binding + CONTACT_FROM + a recipient, or Web3Forms)',
     );
-    return json({ ok: false, unavailable: true, error: 'This form is not switched on yet.' }, 503);
+    return reply({ ok: false, unavailable: true, error: 'This form is not switched on yet.' }, 503);
   }
 
   const form = await loadForm(e, typeof raw.formId === 'string' ? raw.formId : '');
-  if (!form) return json({ ok: false, error: 'That form could not be found.' }, 404);
+  if (!form) return reply({ ok: false, error: 'That form could not be found.' }, 404);
+  // A plain post carries the fields as the page laid them out: rebuild the script's answers.
+  if (fields) raw = rawFromFields(form, fields);
 
   const { ok, errors, value } = validateFormSubmission(form, raw);
-  if (!ok || !value) return json({ ok: false, errors }, 422);
+  if (!ok || !value) return reply({ ok: false, errors }, 422);
 
   const ip = request.headers.get('cf-connecting-ip');
   if (!(await passesTurnstile(e.TURNSTILE_SECRET, value.turnstileToken, ip))) {
-    return json({ ok: false, error: 'That did not pass the spam check. Please try again.' }, 403);
+    return reply({ ok: false, error: 'That did not pass the spam check. Please try again.' }, 403);
   }
 
   // ---- Store first ----------------------------------------------------------
@@ -299,7 +329,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (failure) {
     console.error('[form] notification failed:', failure);
     if (rowId === null) {
-      return json({ ok: false, unavailable: true, error: 'Sorry, that did not send.' }, 502);
+      return reply({ ok: false, unavailable: true, error: 'Sorry, that did not send.' }, 502);
     }
   }
 
@@ -312,7 +342,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     name: open ? value.name : undefined,
     preview: open ? value.answers.map((a) => `${a.label}: ${a.value}`).join('; ') : undefined,
   });
-  return json({ ok: true });
+  return reply({ ok: true });
 };
 
 /** Anything else. */

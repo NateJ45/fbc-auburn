@@ -363,6 +363,17 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     from the edges with rounded corners; as the page scrolls the photo widens to the edges (CSS tied to
     the scroll, none with reduced motion). The sentence, both buttons and the Sunday times sit under it.
     The rest of the inner pages follow in groups (the README's "What carries over" table).
+  - **Chip-first forms (2026-12-13):** on the church forms (Form block, Prayer note) and the Contact
+    form, a question with set answers is a row of pills, not a dropdown: "choose one" radios, "tick
+    any" and yes/no boxes with a small square that fills. A pill is cream with a muted-ink edge; the
+    chosen one fills brick red with white words. Every pill is a real input laid over its whole pill
+    (44px tall), so it posts like the dropdown did and works without script. Sent, the form gives way
+    to a brick ring and tick that draw in (0.4s, eased out, the tick after the ring) over the form's
+    own thank-you line; still with reduced motion (`src/styles/form-chips.css`).
+  - **The 404 (2026-12-13):** "4, the round mark, 4" set very large in Young Serif sand, the mark
+    standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
+    soft spring. Then "Off the path", the plain title, the short line, the site search and three
+    ruled rows (Plan your visit, Sermons, Home) with a quiet "Get in touch" under them.
 - **Section nav (2026-12-13):** a long inner page (three or more sections) carries its sections
   twice over: from 1024px the slim rail in the left gutter (ticks that open into a card on hover or
   focus, the current one longer and brick red); under 1024px a sticky row of pill chips under the
