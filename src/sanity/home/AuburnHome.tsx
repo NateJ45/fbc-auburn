@@ -99,6 +99,8 @@ import { useRecentDocsState, CONTENT_DOCS, NAME } from '../shell/shellData';
 import { deskTypeIcon } from '../shell/deskIcons';
 import { useQueue, type QueueState } from './useQueue';
 import { HOME_CSS } from './home.css';
+import { DELIGHT_CSS, MOMENTS, ms, play, useOncePerSession, WordReveal } from '../ui/delight';
+import { MOTION } from '../ui/surface';
 
 const SHOWN = 6;
 
@@ -186,6 +188,30 @@ function Go({
 // Greeting
 // -----------------------------------------------------------------------------
 
+/** The verse the site already shows (Site settings, Footer: the verse), when one is typed. */
+interface Verse {
+  text?: string;
+  reference?: string;
+}
+const VERSE_QUERY = `*[_id == "siteSettings"][0].footerVerse{text, reference}`;
+
+/** Reads the verse once; nothing shows until it arrives, and a failed read shows nothing. */
+function useVerse(): Verse | null {
+  const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
+  const [verse, setVerse] = useState<Verse | null>(null);
+  useEffect(() => {
+    let live = true;
+    client
+      .fetch<Verse | null>(VERSE_QUERY, {}, { perspective: 'published' })
+      .then((v) => live && setVerse(v?.text?.trim() ? v : null))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [client]);
+  return verse;
+}
+
 function Greeting() {
   const user = useCurrentUser();
   const [now, setNow] = useState(() => new Date());
@@ -193,11 +219,23 @@ function Greeting() {
     const id = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(id);
   }, []);
+  // The hello rises in word by word once per browser session (text-reveal-01), never
+  // on later visits to Home and never with reduced motion. It switches to plain text
+  // once played, so the minute tick never replays it.
+  const first = useOncePerSession('auburn-home-greeted');
+  const [reveal, setReveal] = useState(first);
+  useEffect(() => {
+    if (!reveal) return;
+    const t = window.setTimeout(() => setReveal(false), 2500);
+    return () => window.clearTimeout(t);
+  }, [reveal]);
+  const verse = useVerse();
+  const hello = `${greeting(now)}, ${firstName(user?.name)}`;
   return (
     <section className="ahm-band" aria-label="Welcome">
       <header className="ahm-greet" data-tour="home-banner">
         <h1 className="ahm-greet__hello">
-          {greeting(now)}, {firstName(user?.name)}
+          <WordReveal text={hello} play={reveal} />
         </h1>
         <p className="ahm-greet__date">
           {todayLine(now)}
@@ -206,6 +244,16 @@ function Greeting() {
           </span>
           <span className="ahm-greet__safe">Nothing is public until you press Publish.</span>
         </p>
+        {verse?.text ? (
+          <p className="ahm-greet__verse">
+            <span className="ahm-greet__verse-text">
+              <WordReveal text={verse.text} play={reveal} delay={180} stagger={12} />
+            </span>
+            {verse.reference ? (
+              <span className="ahm-greet__verse-ref">{verse.reference}</span>
+            ) : null}
+          </p>
+        ) : null}
       </header>
       <QuickActions />
     </section>
@@ -392,6 +440,34 @@ function SiteCard({ config }: { config: KitConfig }) {
 
 const fetchLaunch = (client: SanityClient) => client.fetch<Record<string, unknown>[]>(LAUNCH_QUERY);
 
+/**
+ * The tick box. When an item turns done while Home is open (Mark done, or the data
+ * catching up), the box pops and the tick fades in: a short flourish, nothing to wait for.
+ */
+function CheckBox({ done }: { done: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const was = useRef(done);
+  useEffect(() => {
+    if (done && !was.current) {
+      play(ref.current, MOMENTS.pop, ms(MOTION.glide));
+      play(
+        ref.current?.querySelector('svg'),
+        [
+          { opacity: 0, transform: 'scale(.4) rotate(-20deg)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        ms(MOTION.glide),
+      );
+    }
+    was.current = done;
+  }, [done]);
+  return (
+    <span className="ahm-check__box" aria-hidden ref={ref}>
+      {done ? <CheckmarkIcon /> : null}
+    </span>
+  );
+}
+
 /** Where the "tell us" ticks live: this browser only, never a document. */
 const TICKED_KEY = 'auburn-setup-ticked';
 
@@ -451,9 +527,7 @@ function LaunchPart({ config }: { config: KitConfig }) {
             const mail = i.ask ? ask(i.ask) : null;
             return (
               <li key={i.id} className={cx('ahm-row ahm-check', i.done && 'ahm-check--done')}>
-                <span className="ahm-check__box" aria-hidden>
-                  {i.done ? <CheckmarkIcon /> : null}
-                </span>
+                <CheckBox done={i.done} />
                 <span className="ahm-row__words">
                   <span className="ahm-check__title">
                     {i.title}
@@ -1126,7 +1200,7 @@ export function makeAuburnHome(config: KitConfig) {
     const content = has(tools, 'structure');
     return (
       <div className="ahm-scroll">
-        <style>{HOME_CSS}</style>
+        <style>{HOME_CSS + DELIGHT_CSS}</style>
         <div className="ahm">
           <div className="ahm__in">
             <Greeting />

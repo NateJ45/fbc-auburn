@@ -48,18 +48,21 @@ const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boo
 const range = (min: number, max: number) =>
   Array.from({ length: max - min + 1 }, (_, i) => min + i);
 
-function Dialog({
+export function Dialog({
   title,
   intro,
   onClose,
   children,
   wide,
+  side,
 }: {
   title: string;
   intro?: ReactNode;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  /** A side sheet on the right (the Sunday quick look) instead of a centred box. */
+  side?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -70,7 +73,7 @@ function Dialog({
   return (
     <dialog
       ref={ref}
-      className={cx('arota-dialog', wide && 'arota-dialog--wide')}
+      className={cx('arota-dialog', wide && 'arota-dialog--wide', side && 'arota-dialog--side')}
       aria-labelledby={id}
       onClose={onClose}
       onCancel={(e) => {

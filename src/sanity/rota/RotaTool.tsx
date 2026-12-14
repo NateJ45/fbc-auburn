@@ -77,6 +77,9 @@ import {
   VolunteersDialog,
 } from './RotaPanels';
 import { ROTA_CSS } from './rota.css';
+import { DayDialog, remindWords } from './RotaDay';
+import { DELIGHT_CSS, MOMENTS, ms, play, SlidingPill } from '../ui/delight';
+import { MOTION } from '../ui/surface';
 
 /** The pane width (px) at which the grid gives way to the per-service list. */
 const NARROW = 760;
@@ -135,6 +138,15 @@ function Spot({
 }) {
   const open = pos.status === 'open';
   const many = cell.role.needed > 1 || pos.extra;
+  // When someone says yes (the status turns Confirmed while the rota is open), their
+  // name settles into the spot. A first load never moves.
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const was = useRef(pos.status);
+  useEffect(() => {
+    if (pos.status === 'accepted' && was.current !== 'accepted')
+      play(nameRef.current, MOMENTS.settle, ms(MOTION.glide));
+    was.current = pos.status;
+  }, [pos.status]);
   const which = many ? ` spot ${pos.position}` : '';
   const label = open
     ? `${cell.role.name}${which}, ${occWords(cell.occ)}: needs someone. Choose a person.`
@@ -151,10 +163,13 @@ function Spot({
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={expanded}
+      data-spot={`${cell.occ.key}|${cell.role.id}|${pos.position}`}
       onClick={(e) => onOpen(e.currentTarget)}
     >
       <span className={dotClass(pos.status)} aria-hidden />
-      <span className="arota-cell__name">{open ? 'Needs someone' : pos.person?.name}</span>
+      <span className="arota-cell__name" ref={nameRef}>
+        {open ? 'Needs someone' : pos.person?.name}
+      </span>
       <span className="arota-cell__status">
         {open ? 'Choose a person' : ROTA_STATUS_WORDS[pos.status]}
       </span>
@@ -555,6 +570,9 @@ export function RotaTool() {
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [remindKey, setRemindKey] = useState('');
+  /** The service open in the quick look, and the date button that opened it. */
+  const [day, setDay] = useState<{ occKey: string; anchor: HTMLElement } | null>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     const start = from ?? new Date().toISOString().slice(0, 10);
@@ -666,16 +684,7 @@ export function RotaTool() {
       setNote(r.error ?? 'That did not work.');
       return;
     }
-    const sent = r.sent ?? 0;
-    const left = (r.paused ?? 0) + (r.away ?? 0);
-    const parts = [
-      sent ? `Sent ${sent} ${sent === 1 ? 'reminder' : 'reminders'}` : 'Nobody new to remind',
-      r.already ? `${r.already} already had theirs` : '',
-      left ? `${left} paused or away, so left out` : '',
-      r.noEmail ? `${r.noEmail} with no email` : '',
-      r.failed ? `${r.failed} did not go out, so try again later` : '',
-    ].filter(Boolean);
-    setNote(`${parts.join('. ')}.`);
+    setNote(remindWords(r));
   };
 
   const shift = (weeks: number) => {
@@ -746,7 +755,14 @@ export function RotaTool() {
 
   const chips =
     ready && liveServices.length > 1 ? (
-      <div className="arota-chips" role="group" aria-label="Show services">
+      <div
+        className="arota-chips"
+        role="group"
+        aria-label="Show services"
+        ref={chipsRef}
+        data-pill=""
+      >
+        <SlidingPill host={chipsRef} watch={filter} />
         <button
           type="button"
           className="arota-chip"
@@ -832,6 +848,27 @@ export function RotaTool() {
     return cell && pos ? { cell, pos } : null;
   }, [spot, grid]);
 
+  /** The quick look's service, read fresh from the grid (so a write shows at once). */
+  const dayView = useMemo(() => {
+    if (!day || !grid) return null;
+    return byOccurrence(grid).find((d) => d.occ.key === day.occKey) ?? null;
+  }, [day, grid]);
+  const closeDay = (returnFocus = true) => {
+    const el = day?.anchor;
+    setDay(null);
+    if (returnFocus && el) window.setTimeout(() => el.isConnected && el.focus(), 0);
+  };
+  /** From the quick look to the assign popover, on that spot in the grid. */
+  const daySpot = (cell: GridCell, position: number) => {
+    closeDay(false);
+    const el =
+      hostRef.current?.querySelector<HTMLElement>(
+        `.arota-grid [data-spot="${cell.occ.key}|${cell.role.id}|${position}"]`,
+      ) ?? null;
+    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    setSpot({ occKey: cell.occ.key, roleId: cell.role.id, position, anchor: el });
+  };
+
   const colHead = (o: Occurrence, open: number) => (
     <span className="arota-col__meta">
       {open ? <span className="arota-open">{open} to fill</span> : <span>All filled</span>}
@@ -913,9 +950,18 @@ export function RotaTool() {
                 {grid.occurrences.map((o) => (
                   <th key={o.key} scope="col">
                     <div className={cx('arota-col', o.date === ready.today && 'arota-col--next')}>
-                      <span className="arota-col__day">
+                      <button
+                        type="button"
+                        className="arota-col__day arota-daybtn"
+                        aria-haspopup="dialog"
+                        aria-label={`${occWords(o)}: quick look`}
+                        onClick={(e) => {
+                          setSpot(null);
+                          setDay({ occKey: o.key, anchor: e.currentTarget });
+                        }}
+                      >
                         {shortDay(o.date)} {shortDate(o.date)}
-                      </span>
+                      </button>
                       <span className="arota-col__svc">
                         {o.service.name}, {timeLabel(o.service.time)}
                       </span>
@@ -992,7 +1038,7 @@ export function RotaTool() {
 
   return (
     <div className="arota-host" ref={hostRef}>
-      <style>{ROTA_CSS}</style>
+      <style>{ROTA_CSS + DELIGHT_CSS}</style>
       <div className="arota">
         {head}
         {chips}
@@ -1009,6 +1055,22 @@ export function RotaTool() {
           sheet={narrow}
           onClose={closePop}
           act={spotAct}
+        />
+      ) : null}
+      {ready && dayView ? (
+        <DayDialog
+          key={dayView.occ.key}
+          occ={dayView.occ}
+          cells={dayView.cells}
+          canRemind={ready.mailOn && remindable.some((o) => o.key === dayView.occ.key)}
+          act={act}
+          onClose={() => closeDay()}
+          onSpot={daySpot}
+          onCopy={() => {
+            const o = dayView.occ;
+            closeDay(false);
+            setPanel({ copy: o });
+          }}
         />
       ) : null}
       {ready && panel === 'services' ? (
