@@ -187,6 +187,11 @@ export const SHELL_CSS = `
 }
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]{--card-bg-color:transparent!important;background-color:transparent!important;box-shadow:none!important}
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]:hover{background-color:color-mix(in srgb, ${dark['--foreground']} 8%, transparent)!important}
+/* The Studio is light only (sanity.config.ts writes "light" before every mount), so Sanity's
+   System / Dark / Light list in the phone drawer did nothing (Nathan, 2026-12-14). Hidden, with
+   its rule. It is found by Sanity's own button labels ("Use dark appearance"); if a Sanity
+   update renames them the list simply shows again, nothing breaks. */
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Card"]:has(> ul [aria-label="Use dark appearance"]){display:none!important}
 
 /* ---------- The top bar (wide) ---------- */
 .auburn-shell__bar{display:flex;align-items:stretch;min-width:0;max-width:100%;overflow-x:clip;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
