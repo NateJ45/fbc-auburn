@@ -366,6 +366,7 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
     emptyText: 240,
   },
   christmasService: { title: 60, note: 160 },
+  textShowcaseSection: { eyebrow: 40, statement: 200 },
   wideningHeroSection: { eyebrow: 40, heading: 40, intro: 280 },
   // scaffold:end
 };

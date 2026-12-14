@@ -56,6 +56,7 @@ import {
 } from './api';
 import { whenWords } from './InboxTool';
 import { INBOX_CSS } from './inbox.css';
+import { DELIGHT_CSS, RollingNumber, SlidingPill } from '../ui/delight';
 
 export const ACCESS_LINE = 'Everyone you add to the Studio can see contacts and prayer requests.';
 
@@ -470,6 +471,8 @@ export function ContactsTool() {
   const [stage, setStage] = useState<Stage | 'all'>('all');
   const [tag, setTag] = useState<string>('all');
   const [open, setOpen] = useState<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   const load = useCallback(async () => {
@@ -499,20 +502,26 @@ export function ContactsTool() {
   const counts = useMemo(() => (ready ? stageCounts(ready.contacts) : null), [ready]);
   const tags = useMemo(() => (ready ? tagsInUse(ready.contacts) : []), [ready]);
 
+  /** Closes the open card and puts focus back on that person's row. */
+  const closeCard = useCallback(() => {
+    setOpen(null);
+    if (!open) return;
+    const id = open;
+    window.setTimeout(
+      () => listRef.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus(),
+      0,
+    );
+  }, [open]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.key !== 'Escape' || !open || el?.closest?.('dialog')) return;
-      const id = open;
-      setOpen(null);
-      window.setTimeout(
-        () => listRef.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus(),
-        0,
-      );
+      closeCard();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, closeCard]);
 
   const onChanged = (c: ContactItem) =>
     setState((s) =>
@@ -527,7 +536,7 @@ export function ContactsTool() {
 
   return (
     <div className="aib-host">
-      <style>{INBOX_CSS}</style>
+      <style>{INBOX_CSS + DELIGHT_CSS}</style>
       <div className="aib" data-open={open ? '' : undefined}>
         <header className="aib-head">
           <h1>Contacts</h1>
@@ -545,7 +554,14 @@ export function ContactsTool() {
                 placeholder="Search by name, email, phone or tag"
                 aria-label="Search contacts"
               />
-              <div className="aib-chips" role="group" aria-label="Stage">
+              <div
+                className="aib-chips"
+                role="group"
+                aria-label="Stage"
+                ref={stageRef}
+                data-pill=""
+              >
+                <SlidingPill host={stageRef} watch={stage} />
                 <button
                   type="button"
                   className="aib-chip"
@@ -563,12 +579,17 @@ export function ContactsTool() {
                     onClick={() => setStage(s)}
                   >
                     {STAGE_LABELS[s]}
-                    {counts && <span className="aib-count">{counts[s]}</span>}
+                    {counts && (
+                      <span className="aib-count">
+                        <RollingNumber value={counts[s]} />
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
               {tags.length > 0 && (
-                <div className="aib-chips" role="group" aria-label="Tag">
+                <div className="aib-chips" role="group" aria-label="Tag" ref={tagRef} data-pill="">
+                  <SlidingPill host={tagRef} watch={`${tag}|${tags.join(',')}`} />
                   <button
                     type="button"
                     className="aib-chip"
@@ -658,7 +679,7 @@ export function ContactsTool() {
                 people={ready.people}
                 onChanged={onChanged}
                 onRemoved={onRemoved}
-                onBack={() => setOpen(null)}
+                onBack={closeCard}
               />
             ) : (
               ready && (

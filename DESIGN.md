@@ -377,6 +377,12 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
     soft spring. Then "Off the path", the plain title, the short line, the site search and three
     ruled rows (Plan your visit, Sermons, Home) with a quiet "Get in touch" under them.
+  - **Big statement** (any page, 2026-12-13; About and Plan your visit first): one of the church's own
+    lines set very large in Young Serif on the page's ground, in a wide column with a brick (or a small
+    line) in a narrow one beside it from 64rem; stacked on a phone. A size down over 100 characters. As
+    the page scrolls the words ink in from a soft brown, line after line in an overlapping sweep
+    (opacity only, never below half, so the line reads at every moment). Still and full ink with
+    reduced motion, without script and in print. Borrowed from Details' MONOLOG statement.
 - **Section nav (2026-12-13):** a long inner page (three or more sections) carries its sections
   twice over: from 1024px the slim rail in the left gutter (ticks that open into a card on hover or
   focus, the current one longer and brick red); under 1024px a sticky row of pill chips under the

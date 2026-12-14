@@ -62,6 +62,7 @@ import {
   takeInboxOpen,
 } from './api';
 import { INBOX_CSS } from './inbox.css';
+import { DELIGHT_CSS, RollingNumber, SlidingPill } from '../ui/delight';
 
 const STATUS_TONE: Record<InboxStatus, PillTone> = {
   new: 'alert',
@@ -422,6 +423,7 @@ export function InboxTool() {
   const [kind, setKind] = useState<InboxKind | 'all'>('all');
   const [open, setOpen] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   // Arriving from the old Messages, RSVPs or Requests address, the bell or a contact card.
   useEffect(() => {
@@ -458,6 +460,17 @@ export function InboxTool() {
     [view, kind, meId, open, list, replace],
   );
 
+  /** Closes the open item and puts focus back on its row in the list. */
+  const closeItem = useCallback(() => {
+    setOpen(null);
+    if (!open) return;
+    const key = open;
+    window.setTimeout(
+      () => listRef.current?.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus(),
+      0,
+    );
+  }, [open]);
+
   // Keyboard: j/k, e, Escape.
   const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
   useEffect(() => {
@@ -478,17 +491,12 @@ export function InboxTool() {
           if (r.body.ok && r.body.item) onChanged(r.body.item);
         });
       } else if (e.key === 'Escape' && open) {
-        const key = open;
-        setOpen(null);
-        window.setTimeout(
-          () => listRef.current?.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus(),
-          0,
-        );
+        closeItem();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [list, open, current, client, onChanged]);
+  }, [list, open, current, client, onChanged, closeItem]);
 
   const pickView = (v: InboxView) => {
     setView(v);
@@ -501,7 +509,7 @@ export function InboxTool() {
 
   return (
     <div className="aib-host">
-      <style>{INBOX_CSS}</style>
+      <style>{INBOX_CSS + DELIGHT_CSS}</style>
       <div className="aib" data-open={current ? '' : undefined}>
         <header className="aib-head">
           <h1>Inbox</h1>
@@ -511,8 +519,10 @@ export function InboxTool() {
           </p>
         </header>
         <div className="aib-body">
-          <nav className="aib-views aib-pane" aria-label="Inbox views">
-            <div className="aib-views__group">
+          <nav className="aib-views aib-pane" aria-label="Inbox views" ref={navRef} data-pill="">
+            <SlidingPill host={navRef} group='[data-group="views"]' watch={view} />
+            <SlidingPill host={navRef} group='[data-group="kind"]' watch={kind} />
+            <div className="aib-views__group" data-group="views">
               <p className="aib-views__title">Views</p>
               {INBOX_VIEWS.map((v) => (
                 <button
@@ -523,11 +533,15 @@ export function InboxTool() {
                   onClick={() => pickView(v)}
                 >
                   {VIEW_LABELS[v]}
-                  {counts && <span className="aib-count">{counts[v]}</span>}
+                  {counts && (
+                    <span className="aib-count">
+                      <RollingNumber value={counts[v]} />
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
-            <div className="aib-views__group">
+            <div className="aib-views__group" data-group="kind">
               <p className="aib-views__title">Kind</p>
               <button
                 type="button"
@@ -548,7 +562,7 @@ export function InboxTool() {
                   {KIND_PLURALS[k]}
                   {kinds && kinds[k] > 0 && (
                     <span className="aib-count" aria-label={`${kinds[k]} new`}>
-                      {kinds[k]}
+                      <RollingNumber value={kinds[k]} />
                     </span>
                   )}
                 </button>
@@ -604,7 +618,7 @@ export function InboxTool() {
                 me={ready.me}
                 people={ready.people}
                 onChanged={onChanged}
-                onBack={() => setOpen(null)}
+                onBack={closeItem}
               />
             ) : (
               ready && (
