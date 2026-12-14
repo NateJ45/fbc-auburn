@@ -80,6 +80,8 @@ export const SELF_CONTAINED_TYPES = new Set([
   'notesLedgerSection',
   'christmasCardsSection',
   'wideningHeroSection',
+  // The big statement draws on the page's own ground, like the porch blocks (2026-12-13).
+  'textShowcaseSection',
   // scaffold:end
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',

@@ -33,6 +33,7 @@ import SermonShelfBlock from './SermonShelfBlock.astro';
 import NotesLedgerBlock from './NotesLedgerBlock.astro';
 import ChristmasCardsBlock from './ChristmasCardsBlock.astro';
 import WideningHeroBlock from './WideningHeroBlock.astro';
+import TextShowcaseBlock from './TextShowcaseBlock.astro';
 // scaffold:end
 
 interface Props {
@@ -143,4 +144,7 @@ b._type === 'wideningHeroSection' ? (
     opens={opens}
     primaryVariant={primaryVariant}
   />
+) : // scaffold-branch: porch-pages
+b._type === 'textShowcaseSection' ? (
+  <TextShowcaseBlock block={b} />
 ) : null}

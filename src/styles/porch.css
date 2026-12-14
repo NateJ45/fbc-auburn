@@ -26,7 +26,8 @@
 .porch-shelf,
 .porch-notes,
 .porch-xmas,
-.porch-widen {
+.porch-widen,
+.porch-showcase {
   /* The porch palette. The brand colours come from auburn.css (--auburn-*, fixed in every band);
      ink, muted, hairline and tint are the house values (globals.css :root) typed here as fixed hex,
      like Home's --hb-muted, because a surface band re-points --foreground and --muted-foreground.
@@ -3836,5 +3837,59 @@ a.st-link:focus-visible {
 @media (min-width: 64rem) {
   .porch-widen .wh-in {
     padding-bottom: var(--space-14);
+  }
+}
+
+/* ══ Big statement (textShowcaseSection, 2026-12-13) ═════════════════════════════════════════════
+   One of the church's own lines set very large on the page's ground. From 64rem the small line and
+   its brick take a narrow left column and the statement the wide one, the offset composition of
+   the Details reference (MONOLOG); on a phone they stack. Young Serif at the page-title size, a
+   size down (the H2 size) for a line over 100 characters. The words ink in from opacity 0.5 as the
+   page scrolls (TextShowcaseBlock.astro's script, src/lib/showcase.ts); without script, with
+   reduced motion or on paper they are full ink. */
+.porch-showcase {
+  padding-block: var(--spacing-section-md);
+}
+.ts-in {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  gap: var(--gap-heading);
+}
+.ts-side .porch-eyebrow {
+  margin: 0;
+}
+.ts-brick {
+  display: block;
+}
+.ts-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-page-title);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.01em;
+  color: var(--porch-ink);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.ts-line--long {
+  font-size: var(--text-h2);
+  line-height: var(--lh-title);
+}
+@media (min-width: 64rem) {
+  .ts-in {
+    grid-template-columns: 5fr 7fr;
+    gap: var(--gap-open-col);
+    align-items: start;
+  }
+  .ts-side {
+    padding-top: var(--space-4);
+  }
+}
+@media print {
+  .ts-w {
+    opacity: 1 !important;
   }
 }
