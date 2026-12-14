@@ -2340,14 +2340,14 @@ html.motion .sill.is-laid .sill-brick {
 }
 .nav-panel {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + var(--space-3));
   left: 50%;
   z-index: 50;
   box-sizing: border-box;
-  width: 21.5rem;
-  max-width: calc(100vw - 32px);
-  padding: 6px;
-  border: 1px solid rgb(43 19 11 / 0.1);
+  width: calc(var(--space-24) * 3.5);
+  max-width: calc(100vw - var(--space-8));
+  padding: var(--space-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--background);
   color: var(--foreground);
@@ -2360,20 +2360,20 @@ html.motion .sill.is-laid .sill-brick {
     left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* The invisible bridge between the label and the card, so the pointer can cross the 12px gap
-   without leaving the group. Its own box, above the card, inside the <details>. */
+/* The invisible bridge between the label and the card, so the pointer can cross the gap without
+   leaving the group. It reaches a little past the gap into the card's own padding. */
 .nav-panel::before {
   content: '';
   position: absolute;
-  inset: -13px 0 auto;
-  height: 13px;
+  inset: calc(-1 * var(--space-4)) 0 auto;
+  height: var(--space-4);
 }
 /* The rows clip to the card while its height slides (the card itself must not clip, or the bridge
    above it would go). */
 .nav-panel__in {
   display: grid;
   align-content: start;
-  gap: 2px;
+  gap: var(--space-1);
   height: 100%;
   overflow: hidden;
   margin: 0;
@@ -2394,7 +2394,7 @@ html.motion .sill.is-laid .sill-brick {
 .site-header .site-nav .nav-panel__row {
   display: block;
   min-height: 0;
-  padding: 9px 12px 10px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-inner);
   color: var(--foreground);
   text-decoration: none;
@@ -2404,17 +2404,16 @@ html.motion .sill.is-laid .sill-brick {
 .nav-panel__row b {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: var(--fs-body);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: var(--lh-title);
 }
 .nav-panel__row span {
   display: block;
-  margin-top: 1px;
   overflow: hidden;
   font-size: var(--fs-small);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--lh-snug);
   color: var(--muted-foreground);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2425,9 +2424,9 @@ html.motion .sill.is-laid .sill-brick {
   background: var(--muted);
 }
 .site-header .site-nav .nav-panel__row:focus-visible {
-  outline-offset: -3px;
+  outline-offset: calc(-1 * var(--space-1));
 }
-/* The page a row points to: its name in the link colour with a small mark. */
+/* The page a row points to: its name in the link colour. */
 .nav-panel__row[aria-current='page'] b {
   color: var(--link);
 }
