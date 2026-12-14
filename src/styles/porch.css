@@ -3139,11 +3139,11 @@ h2:is(
    its progress through the track is turned into sideways travel. The strip is clipped by the stage
    (overflow: clip, which never scrolls), so nothing on the page can scroll sideways. The years stay
    one ordered list in the document, read in order; YearsBandBlock's script makes each panel a tab
-   stop and scrolls the page to the point where a focused panel sits in the middle. Phones, tablets,
-   touch screens, reduced motion, ?still, no JS and browsers without scroll timelines never match
+   stop and scrolls the page to the point where a focused panel sits in the middle. Phones, tablets
+   (a coarse pointer), reduced motion, ?still, no JS and browsers without scroll timelines never match
    this and keep the band above (the lit column from 64rem, the plain list below it). */
 @supports (animation-timeline: view()) {
-  @media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 64rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
     html.motion .porch-years[data-sideways] .yb-track {
       /* One window to pin in, then half a window of scrolling for each year. */
       height: calc(100vh - var(--header-clear) + var(--yb-count) * 50vh);
