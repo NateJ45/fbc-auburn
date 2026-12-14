@@ -14,7 +14,15 @@
 // tick box (src/lib/porch.ts) stays faint until that box is ticked, then says "You asked for this"
 // (from direction B). Then "Would you rather talk?" with call and text buttons from Church facts.
 // When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
+//
+// Chip-first (2026-12-13): the tick boxes ("You may share this with the church family") are toggle
+// chips, a "choose one" question radio chips and a "tick any" checkbox chips, all real inputs
+// (ChoiceChips.astro, src/styles/form-chips.css); once sent, the note gives way to a drawn check
+// over the form's own success line (FormSent.astro). Without JavaScript it still sends: /api/form/
+// takes the plain post and sends the visitor back to #<the thank-you>.
 import '@/styles/porch.css';
+import ChoiceChips from '@/components/church/ChoiceChips.astro';
+import FormSent from '@/components/church/FormSent.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
@@ -103,7 +111,6 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
           class="pp-note"
           action="/api/form/"
           method="post"
-          novalidate
           data-cb-form
           data-auto-anonymous={anonymousOk ? '' : undefined}
           data-form-id={form.id}
@@ -117,6 +124,14 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
               <input type="text" name="company" tabindex="-1" autocomplete="off" />
             </label>
           </div>
+          {/* For a post without JavaScript: which form, and where to send the visitor back to. */}
+          <input type="hidden" name="formId" value={form.id} />
+          <input type="hidden" name="sentId" value={fid('sent')} />
+          <input type="hidden" name="offId" value={fid('off')} />
+          <input type="hidden" name="retryId" value={fid('retry')} />
+          <p class="cb-error" id={fid('retry')} data-cb-retry hidden>
+            Sorry, that did not send. Please try again.
+          </p>
           {block.greeting && (
             <p class="pp-dear" aria-hidden="true">
               {block.greeting}
@@ -150,15 +165,19 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
             if (q.kind === 'checkbox') {
               return (
                 <div class="cb-field pp-field pp-tick" data-q={i}>
-                  <label class="cb-check">
+                  <label class="chip">
                     <input
+                      class="chip__input"
                       type="checkbox"
                       name={`q${i}`}
                       required={q.required}
                       aria-describedby={err}
                       data-pp-box={i}
                     />
-                    {q.label}
+                    <span class="chip__face">
+                      <span class="chip__box" aria-hidden="true" />
+                      {q.label}
+                    </span>
                   </label>
                   <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
                 </div>
@@ -166,14 +185,34 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
             }
             if (q.kind === 'multi') {
               return (
-                <fieldset class="cb-field pp-field pp-multi" data-q={i} data-q-multi>
+                <fieldset
+                  class="cb-field pp-field pp-multi chip-field"
+                  data-q={i}
+                  data-q-multi
+                  data-required={q.required ? '' : undefined}
+                  aria-describedby={err}
+                >
                   <legend>{label}</legend>
-                  {q.options.map((o) => (
-                    <label class="cb-check">
-                      <input type="checkbox" name={`q${i}`} value={o} />
-                      {o}
-                    </label>
-                  ))}
+                  <ChoiceChips name={`q${i}`} options={q.options} type="checkbox" />
+                  <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
+                </fieldset>
+              );
+            }
+            // A "choose one" question: radio chips under it, not a dropdown on the line.
+            if (q.kind === 'select') {
+              return (
+                <fieldset
+                  class="cb-field pp-field pp-choose chip-field"
+                  data-q={i}
+                  aria-describedby={err}
+                >
+                  <legend>{label}</legend>
+                  <ChoiceChips
+                    name={`q${i}`}
+                    options={q.options}
+                    type="radio"
+                    required={q.required}
+                  />
                   <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
                 </fieldset>
               );
@@ -184,32 +223,23 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
                 data-q={i}
               >
                 <label for={id}>{label}</label>
-                {q.kind === 'select' ? (
-                  <select id={id} name={`q${i}`} required={q.required} aria-describedby={err}>
-                    <option value="">Choose one</option>
-                    {q.options.map((o) => (
-                      <option value={o}>{o}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    id={id}
-                    name={`q${i}`}
-                    type={
-                      q.kind === 'email'
-                        ? 'email'
-                        : q.kind === 'phone'
-                          ? 'tel'
-                          : q.kind === 'date'
-                            ? 'date'
-                            : 'text'
-                    }
-                    autocomplete={q.kind === 'email' ? 'email' : q.kind === 'phone' ? 'tel' : 'off'}
-                    maxlength={2000}
-                    required={q.required}
-                    aria-describedby={err}
-                  />
-                )}
+                <input
+                  id={id}
+                  name={`q${i}`}
+                  type={
+                    q.kind === 'email'
+                      ? 'email'
+                      : q.kind === 'phone'
+                        ? 'tel'
+                        : q.kind === 'date'
+                          ? 'date'
+                          : 'text'
+                  }
+                  autocomplete={q.kind === 'email' ? 'email' : q.kind === 'phone' ? 'tel' : 'off'}
+                  maxlength={2000}
+                  required={q.required}
+                  aria-describedby={err}
+                />
                 <p class="cb-error" id={err} data-error-for={`q${i}`} hidden />
               </div>
             );
@@ -260,10 +290,8 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
             </button>
           </div>
         </form>
-        <p class="pp-done" role="status" tabindex="-1" data-cb-done hidden>
-          {form.successMessage}
-        </p>
-        <div class="pp-note pp-off" data-cb-unavailable hidden>
+        <FormSent id={fid('sent')} class="pp-done" message={form.successMessage} />
+        <div class="pp-note pp-off" id={fid('off')} data-cb-unavailable hidden>
           <p>
             This form is not switched on yet, so please get in touch directly
             {email || phone || pastorPhone ? ':' : '.'}
@@ -293,12 +321,6 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
             </p>
           )}
         </div>
-        <noscript>
-          <p class="pp-small">
-            This form needs JavaScript to send. You can also <a href="/contact/">contact us</a>{' '}
-            directly.
-          </p>
-        </noscript>
       </div>
     </div>
 
