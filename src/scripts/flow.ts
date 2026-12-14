@@ -56,7 +56,10 @@ const LINE_UNITS = 'h1, h2, blockquote > p, [data-flow="lines"]';
 // Things that already move in their own way, and everything inside them.
 const SKIP =
   '[data-flow="off"], .reveal, .mark-build, .mark-lay, .hb-photo, .hb-path, .bgpath, .sr-only, ' +
-  '[data-sundaybar], .fj, .shot__example, [data-flow-portrait], [data-text-reveal]';
+  '[data-sundaybar], .fj, .shot__example, [data-flow-portrait], [data-text-reveal], ' +
+  // React islands own their markup: a class or wrapper added before hydration is a mismatch
+  // (2026-12-13: React #418 on Plan your visit and What we believe, from FaqAccordion's h3s).
+  'astro-island';
 
 // A person's photo opts in with data-flow-portrait (PersonCard, ImageText's portrait slots, the
 // signer's face on Home, FounderSection). It is its own unit, kind 'portrait': revealed in four
