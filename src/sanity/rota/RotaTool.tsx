@@ -68,6 +68,7 @@ import { addDays } from '../../lib/church-facts';
 import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { problemWords, takeRotaOpen } from '../inbox/api';
+import { summarizeOccurrence, summaryLines } from '../../lib/rota-summary';
 import { loadRota, rotaAction, type RotaAnswer } from './api';
 import {
   CopyDialog,
@@ -111,6 +112,14 @@ interface OpenSpot {
 
 export type Act = (body: Record<string, unknown>) => Promise<RotaAnswer & { status?: number }>;
 
+/** What a spot says under the name: words first, so colour and dash style never carry it alone. */
+const spotWords = (s: RotaStatus) =>
+  s === 'asked'
+    ? 'Awaiting reply'
+    : s === 'declined'
+      ? "Can't make it. Find cover"
+      : ROTA_STATUS_WORDS[s];
+
 const dotClass = (s: RotaStatus) => `arota-dot arota-dot--${s}`;
 
 /** Joins class names (a template literal loses its spaces to the Tailwind prettier plugin). */
@@ -150,13 +159,14 @@ function Spot({
   const which = many ? ` spot ${pos.position}` : '';
   const label = open
     ? `${cell.role.name}${which}, ${occWords(cell.occ)}: needs someone. Choose a person.`
-    : `${cell.role.name}${which}, ${occWords(cell.occ)}: ${pos.person?.name}, ${ROTA_STATUS_WORDS[pos.status]}. Change.`;
+    : `${cell.role.name}${which}, ${occWords(cell.occ)}: ${pos.person?.name}, ${pos.status === 'asked' ? 'awaiting reply' : pos.status === 'declined' ? "can't make it, find cover" : ROTA_STATUS_WORDS[pos.status]}. Change.`;
   return (
     <button
       type="button"
       className={cx(
         'arota-cell',
         open && 'arota-cell--open',
+        pos.status === 'asked' && 'arota-cell--asked',
         pos.status === 'declined' && 'arota-cell--declined',
         pos.extra && 'arota-cell--extra',
       )}
@@ -170,9 +180,7 @@ function Spot({
       <span className="arota-cell__name" ref={nameRef}>
         {open ? 'Needs someone' : pos.person?.name}
       </span>
-      <span className="arota-cell__status">
-        {open ? 'Choose a person' : ROTA_STATUS_WORDS[pos.status]}
-      </span>
+      <span className="arota-cell__status">{open ? 'Choose a person' : spotWords(pos.status)}</span>
     </button>
   );
 }
@@ -570,6 +578,8 @@ export function RotaTool() {
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [remindKey, setRemindKey] = useState('');
+  /** True while the "Before you send" summary is open (nothing is sent until its button). */
+  const [confirming, setConfirming] = useState(false);
   /** The service open in the quick look, and the date button that opened it. */
   const [day, setDay] = useState<{ occKey: string; anchor: HTMLElement } | null>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
@@ -634,6 +644,22 @@ export function RotaTool() {
       setRemindKey(remindable[0].key);
   }, [remindable, remindKey]);
 
+  /** Per service and date: how many are awaiting a reply, and who a reminder would reach. */
+  const summaries = useMemo(() => {
+    const out = new Map<string, ReturnType<typeof summarizeOccurrence>>();
+    if (grid)
+      for (const d of byOccurrence(grid))
+        out.set(d.occ.key, summarizeOccurrence(d.cells, d.occ.date));
+    return out;
+  }, [grid]);
+  /** The service picked in the reminders bar, counted from all spots (not the chip filter). */
+  const remindSummary = useMemo(() => {
+    const occ = remindable.find((o) => o.key === remindKey);
+    if (!ready || !occ) return null;
+    const g = buildGrid([occ], ready.roles, ready.off, ready.slots, ready.people);
+    return summarizeOccurrence(byOccurrence(g)[0]?.cells ?? [], occ.date);
+  }, [ready, remindable, remindKey]);
+
   const act: Act = useCallback(
     async (body) => {
       const r = await rotaAction(client, body);
@@ -678,6 +704,7 @@ export function RotaTool() {
     if (!occ) return;
     setSending(true);
     setNote('');
+    setConfirming(false);
     const r = await act({ action: 'remind', date: occ.date, serviceId: occ.service.id });
     setSending(false);
     if (!r.ok) {
@@ -807,7 +834,10 @@ export function RotaTool() {
             className="arota-input arota-select"
             aria-label="Which service to remind now"
             value={remindKey}
-            onChange={(e) => setRemindKey(e.target.value)}
+            onChange={(e) => {
+              setRemindKey(e.target.value);
+              setConfirming(false);
+            }}
           >
             {remindable.map((o) => (
               <option key={o.key} value={o.key}>
@@ -819,11 +849,54 @@ export function RotaTool() {
             type="button"
             className="arota-btn"
             disabled={sending}
-            onClick={() => void remindNow()}
+            aria-expanded={confirming}
+            onClick={() => {
+              setNote('');
+              setConfirming((c) => !c);
+            }}
           >
             {sending ? 'Sending...' : 'Send reminders now'}
           </button>
         </span>
+      ) : null}
+      {confirming && remindSummary ? (
+        <div className="arota-sum" role="group" aria-label="Before you send">
+          <p className="arota-sum__title">Before you send</p>
+          <dl className="arota-sum__grid">
+            <div>
+              <dt>Will be reminded</dt>
+              <dd className="asu-num">{remindSummary.toRemind}</dd>
+            </div>
+            <div>
+              <dt>No email</dt>
+              <dd className="asu-num">{remindSummary.noEmail}</dd>
+            </div>
+            <div>
+              <dt>Awaiting reply</dt>
+              <dd className="asu-num">{remindSummary.awaiting}</dd>
+            </div>
+          </dl>
+          <p className="arota-sum__lines">{summaryLines(remindSummary).join(' ')}</p>
+          <div className="arota-row">
+            <button
+              type="button"
+              className="arota-btn arota-btn--solid"
+              disabled={sending || remindSummary.toRemind === 0}
+              onClick={() => void remindNow()}
+            >
+              {remindSummary.toRemind === 1
+                ? 'Send 1 reminder'
+                : `Send ${remindSummary.toRemind} reminders`}
+            </button>
+            <button
+              type="button"
+              className="arota-btn arota-btn--quiet"
+              onClick={() => setConfirming(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       ) : null}
       {note ? (
         <p className="arota-bar__result" role="status">
@@ -872,6 +945,9 @@ export function RotaTool() {
   const colHead = (o: Occurrence, open: number) => (
     <span className="arota-col__meta">
       {open ? <span className="arota-open">{open} to fill</span> : <span>All filled</span>}
+      {summaries.get(o.key)?.awaiting ? (
+        <span className="arota-wait">{summaries.get(o.key)?.awaiting} awaiting reply</span>
+      ) : null}
       {open && o.service.kind === 'weekly' ? (
         <button type="button" className="arota-link" onClick={() => setPanel({ copy: o })}>
           Copy from...
