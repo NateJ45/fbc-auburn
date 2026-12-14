@@ -523,3 +523,11 @@ only; one moving moment per page; the cross never rotates or tilts; reduced moti
 ---
 
 Cross-reference: `polish-layer.md` covers the non-animation visual layer (brand stripe, card-lift, surface-warm, reading-progress, sticky-header, paper-grain, print stylesheet).
+
+## Footer play and the liquid arrow (2026-12-14)
+
+Three Details ideas, all in `src/styles/footer-play.css` (imported by `auburn.css`) and `Footer.astro`. None needs a scroll gate: the two hover and motion ones use their own media queries, the photo and wordmark are static.
+
+- **Building photo and big place name (idea 5).** The photo is Site settings > Navigation > "Menu photo" (the red brick church; it was the old menu card's picture, unused since December 2026), cropped 4:5 by the Sanity CDN and shown beside the closing Sunday times from 48rem up. No photo set, no figure drawn. The wordmark is the place name from the same brand-name split as the logo ("Auburn"), drawn from a `data-word` attribute through `::before`, `aria-hidden`, sized at 25cqw of its own box so it fits at every width and cropped at the foot of the page. Phones show neither (the footer stays short); print hides both.
+- **The slow line (idea 13).** The Site settings tagline, repeated and drifting left on a 110s loop (`.sf-marquee`). Only the tagline: no tagline, no band. One copy is real text (a screen-reader-only `<p>` while the band moves); the twelve track copies are `aria-hidden`. It pauses on hover, while anything inside has focus, and from its own Pause button (`data-paused`, `aria-pressed`, wired by the small script at the foot of `Footer.astro`, re-bound on `astro:page-load`). With `prefers-reduced-motion: reduce` the track and button are not drawn and the tagline shows once, still. Print hides it.
+- **The liquid arrow (idea 9).** On `main .btn-auburn` (not `.w-full`), only under `(hover: hover) and (pointer: fine)` and `(prefers-reduced-motion: no-preference)`: the button's own `::after` is a round arrow button, same fill and border as the pill (`background: inherit`), that slips out of its right end on hover with a small spring and stretch. It is the same element, so one target for a screen reader or a finger; touch, keyboard focus, reduced motion and the header, phone menu and footer buttons are unchanged. Nothing is added to the markup.
