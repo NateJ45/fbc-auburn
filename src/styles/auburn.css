@@ -2319,285 +2319,125 @@ html.motion .sill.is-laid .sill-brick {
   }
 }
 
-/* ---- Menu panels (content-led design, 2026-12-12) ----------------------------------------------
-   A group in the desktop nav opens a full-width brown sheet under the bar: its name and line, the
-   links with a few words each, and one featured card with a gable-topped photo. The panel is in
-   the server-rendered HTML inside its <details> (repo rule 4); Header.astro opens and closes it.
-   The row gives up its positioning from lg up so the panel measures from the header, edge to
-   edge. */
-@media (min-width: 1024px) {
-  .site-header__row {
-    position: static;
-  }
+/* ---- Menu panels (2026-12-13, after the Details reference "Plasma") -------------------------------
+   Each group in the desktop nav opens one small rounded cream card of rows: the link's name in the
+   brown ink, its short line under it in the muted brown, and a pale fill on the row the pointer or
+   focus is on. The panel is in the server-rendered HTML inside its <details> (repo rule 4).
+   With no script it opens centred under its own label. With the script (Header.astro) the nav is
+   marked data-enhanced and the panels act as ONE shared panel: the script sets its left (centred on
+   the open label, measured against the nav row) and its height (its rows plus padding), and moving
+   to another label starts the new panel where the old one was, so left and height slide across in
+   300ms. The rows fade up in 180ms. Closing has no animation. It replaced the floating mega-menu
+   (group title and line, the Plan your visit photo card, the dimmed page and faded labels). */
+.site-nav {
+  position: relative;
 }
-/* Since 2026-12-13 (Nathan: the full-width brown band dropped across the see-through header felt
-   heavy; reference: a floating cream mega-menu, Details "Caeli Energie"): the panel is a cream card
-   that floats under the bar inside the content width, the featured photo card on its left and the
-   links as ruled rows on its right. It slides down out of the bar, the page behind dims and the
-   other menu labels step back. The wrapper stays full width and lets clicks through; only the card
-   takes the pointer. */
+.site-nav__group {
+  position: relative;
+}
+.site-nav[data-enhanced] .site-nav__group {
+  position: static;
+}
 .nav-panel {
   position: absolute;
-  inset: 100% 0 auto;
+  top: calc(100% + 12px);
+  left: 50%;
   z-index: 50;
-  padding: 10px clamp(16px, 3.75vw, 48px) 0;
-  pointer-events: none;
-}
-.nav-panel__in {
-  pointer-events: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  grid-template-areas:
-    'feat lead'
-    'feat links';
-  grid-template-rows: auto 1fr;
-  gap: 4px 36px;
-  align-items: start;
-  max-height: calc(100vh - 120px);
-  overflow-y: auto;
-  padding-block: 18px 22px;
-  border: 1px solid rgb(43 19 11 / 0.08);
+  box-sizing: border-box;
+  width: 21.5rem;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid rgb(43 19 11 / 0.1);
   border-radius: var(--radius-card);
   background: var(--background);
   color: var(--foreground);
   box-shadow: var(--shadow-overlay);
+  translate: -50% 0;
 }
-.nav-panel__in--plain {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'lead'
-    'links';
+.site-nav[data-enhanced] .nav-panel {
+  translate: none;
+  transition:
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.site-nav__group[open] > .nav-panel .nav-panel__in {
-  animation: nav-panel-in 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+/* The invisible bridge between the label and the card, so the pointer can cross the 12px gap
+   without leaving the group. Its own box, above the card, inside the <details>. */
+.nav-panel::before {
+  content: '';
+  position: absolute;
+  inset: -13px 0 auto;
+  height: 13px;
 }
-@keyframes nav-panel-in {
-  from {
-    clip-path: inset(0 0 100% 0);
-    translate: 0 -8px;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-/* The rows come in one after another, 25ms apart (up to eight). */
-.site-nav__group[open] .nav-panel__links li,
-.site-nav__group[open] .nav-panel__feat {
-  animation: nav-row-in 0.3s ease-out both;
-}
-.site-nav__group[open] .nav-panel__links li:nth-child(2) {
-  animation-delay: 0.125s;
-}
-.site-nav__group[open] .nav-panel__links li:nth-child(3) {
-  animation-delay: 0.15s;
-}
-.site-nav__group[open] .nav-panel__links li:nth-child(4) {
-  animation-delay: 0.175s;
-}
-.site-nav__group[open] .nav-panel__links li:nth-child(5) {
-  animation-delay: 0.2s;
-}
-.site-nav__group[open] .nav-panel__links li:nth-child(6) {
-  animation-delay: 0.225s;
-}
-.site-nav__group[open] .nav-panel__links li:nth-child(n + 7) {
-  animation-delay: 0.25s;
-}
-.site-nav__group[open] .nav-panel__links li:first-child,
-.site-nav__group[open] .nav-panel__feat {
-  animation-delay: 0.1s;
-}
-@keyframes nav-row-in {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
-}
-/* The page behind dims while a panel is open, and the other labels step back. */
-#main,
-.site-footer {
-  transition: filter 0.3s ease-out;
-}
-html:has(.site-nav__group[open]) #main,
-html:has(.site-nav__group[open]) .site-footer {
-  filter: brightness(0.62) saturate(0.9);
-}
-.site-nav__group > summary {
-  transition: opacity 0.3s ease-out;
-}
-.site-nav:has(.site-nav__group[open]) .site-nav__group:not([open]) > summary {
-  opacity: 0.55;
-}
-/* Keyboard focus shows at once (tests/reaudit.spec.ts): a focused label, row or card is never
-   drawn faded or mid-way through coming in. */
-.site-nav .site-nav__group > summary:focus-visible {
-  opacity: 1;
-}
-.site-nav__group[open] .nav-panel__links li:focus-within,
-.site-nav__group[open] .nav-panel__feat:focus-visible {
-  animation: none;
-}
-.nav-panel__links a:focus-visible {
-  opacity: 1 !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-nav__group[open] > .nav-panel .nav-panel__in,
-  .site-nav__group[open] .nav-panel__links li,
-  .site-nav__group[open] .nav-panel__feat {
-    animation: none;
-  }
-}
-.nav-panel__lead {
-  grid-area: lead;
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding: 6px 0 10px;
-}
-.nav-panel__title {
-  margin: 0;
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--foreground);
-}
-.nav-panel__intro {
-  margin: 0;
-  font-size: var(--fs-small);
-  color: var(--muted-foreground);
-}
-.nav-panel__links {
-  grid-area: links;
+/* The rows clip to the card while its height slides (the card itself must not clip, or the bridge
+   above it would go). */
+.nav-panel__in {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 32px;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-/* A ruled row; on hover a line draws across under it and an arrow slides in before the name. */
-.site-header .site-nav .nav-panel__links a {
-  position: relative;
-  display: block;
-  padding: 12px 0 12px;
-  border-bottom: 1px solid rgb(43 19 11 / 0.14);
-  color: var(--foreground);
-  text-decoration: none;
+.site-nav__group[open] .nav-panel__in {
+  animation: nav-panel-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
 }
-.nav-panel__links a::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.45s cubic-bezier(0, 0, 0.2, 1);
-}
-.nav-panel__links b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--fs-title);
-  font-weight: 400;
-  line-height: 1.2;
-  transition: translate 0.45s cubic-bezier(0, 0, 0.2, 1);
-}
-.nav-panel__links b::before {
-  content: '\2192';
-  position: absolute;
-  margin-left: -1.4em;
-  font-family: var(--font-body);
-  font-size: 0.8em;
-  opacity: 0;
-  translate: -0.6em 0;
-  transition:
-    opacity 0.375s ease-out,
-    translate 0.375s ease-out;
-}
-.nav-panel__links span {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--fs-small);
-  line-height: 1.45;
-  color: var(--muted-foreground);
-}
-@media (hover: hover) {
-  .nav-panel__links a:hover::after,
-  .nav-panel__links a:focus-visible::after {
-    transform: scaleX(1);
-  }
-  .nav-panel__links a:hover b,
-  .nav-panel__links a:focus-visible b {
-    translate: 1.4em 0;
-  }
-  .nav-panel__links a:hover b::before,
-  .nav-panel__links a:focus-visible b::before {
-    opacity: 1;
-    translate: 0 0;
-    transition-delay: 0.1s;
-  }
-  /* The other rows step back while one is hovered. */
-  .nav-panel__links:has(a:hover) a:not(:hover) {
-    opacity: 0.6;
+@keyframes nav-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.99);
   }
 }
-.nav-panel__links a {
-  transition: opacity 0.3s ease-out;
-}
-.nav-panel__links a[aria-current='page']::after {
-  transform: scaleX(1);
-}
-/* The featured card, on the left: the photo, then Plan your visit and the Sunday times. */
-.site-header .site-nav .nav-panel__feat {
-  grid-area: feat;
+/* A row: the name, then its line. Overrides the nav-link rules above (nowrap, inline-flex). */
+.site-header .site-nav .nav-panel__row {
   display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--foreground);
-  text-decoration: none;
-}
-.nav-panel__feat img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  margin-bottom: 12px;
+  min-height: 0;
+  padding: 9px 12px 10px;
   border-radius: var(--radius-inner);
-  clip-path: none;
-  transition: scale 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--foreground);
+  text-decoration: none;
+  white-space: normal;
+  transition: background-color 0.15s ease-out;
 }
-.nav-panel__feat {
-  overflow: hidden;
-}
-.nav-panel__feat:hover img {
-  scale: 1.03;
-}
-.nav-panel__feat b {
+.nav-panel__row b {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--fs-title);
+  font-size: 1.125rem;
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.25;
 }
-.nav-panel__feat span {
+.nav-panel__row span {
   display: block;
-  margin-top: 4px;
+  margin-top: 1px;
+  overflow: hidden;
   font-size: var(--fs-small);
-  line-height: 1.45;
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.nav-panel__feat:hover b {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+/* The pale highlight: the script's data-active row, or (no script) the hovered or focused one. */
+.site-header .site-nav .nav-panel__row[data-active],
+.site-header .site-nav:not([data-enhanced]) .nav-panel__row:is(:hover, :focus-visible) {
+  background: var(--muted);
 }
-@media (max-width: 1199px) {
-  .nav-panel__in {
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+.site-header .site-nav .nav-panel__row:focus-visible {
+  outline-offset: -3px;
+}
+/* The page a row points to: its name in the link colour with a small mark. */
+.nav-panel__row[aria-current='page'] b {
+  color: var(--link);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav[data-enhanced] .nav-panel,
+  .site-header .site-nav .nav-panel__row {
+    transition: none;
   }
-  .nav-panel__links {
-    grid-template-columns: minmax(0, 1fr);
+  .site-nav__group[open] .nav-panel__in {
+    animation: none;
   }
 }
 
