@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import {
   boardWeek,
   boardWeekLabel,
+  monthGrid,
+  monthKeyOf,
+  shiftMonth,
   careAnswers,
   clockHands,
   clockMinutes,
@@ -319,6 +322,24 @@ describe('Group 3: noticeboard weeks', () => {
     assert.equal(boardWeekLabel(0, '2026-12-13'), 'This week');
     assert.equal(boardWeekLabel(1, '2026-12-20'), 'Next week');
     assert.equal(boardWeekLabel(2, '2026-12-27'), 'Week of December 27');
+  });
+});
+
+describe('Events: the month view', () => {
+  it('moves between months across a year end', () => {
+    assert.equal(monthKeyOf('2026-12-14'), '2026-12');
+    assert.equal(shiftMonth('2026-12', 1), '2027-01');
+    assert.equal(shiftMonth('2027-01', -1), '2026-12');
+    assert.equal(shiftMonth('2026-03', 12), '2027-03');
+  });
+  it('lays a month out in Sunday-first weeks', () => {
+    const g = monthGrid('2026-12'); // December 1 is a Tuesday
+    assert.equal(g.length, 5);
+    assert.ok(g.every((w) => w.length === 7));
+    assert.deepEqual(g[0].slice(0, 3), [null, null, '2026-12-01']);
+    assert.equal(g[4][4], '2026-12-31');
+    assert.equal(g.flat().filter(Boolean).length, 31);
+    assert.equal(monthGrid('2027-02').flat().filter(Boolean).length, 28);
   });
 });
 
