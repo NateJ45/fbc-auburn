@@ -85,6 +85,10 @@ test.describe('porch page openers, group 3', () => {
     const strip = board.locator('[data-board-strip]');
     await expect(strip).toBeVisible();
     await expect(board.locator('.nb-day')).toHaveCount(7);
+    // The strip opens on the first week with something on, which is not always this week, so walk
+    // back to this week before looking for today.
+    const earlier = board.getByRole('button', { name: 'Earlier week' });
+    for (let i = 0; i < 6 && (await earlier.isEnabled()); i++) await earlier.click();
     await expect(board.locator('.nb-day.is-today')).toHaveCount(1);
     // Walk forward to the first week with something on, then pin that day.
     const next = board.getByRole('button', { name: 'Later week' });
