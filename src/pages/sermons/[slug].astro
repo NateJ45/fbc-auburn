@@ -30,10 +30,13 @@ import { site } from '@/data/site';
 import ShareButtons from '@/components/ShareButtons.astro';
 import SearchMeta from '@/components/search/SearchMeta.astro';
 import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
+import { buildableAddress } from '@/lib/web-address';
 
 export async function getStaticPaths() {
   const sermons = await getAllSermons();
-  return sermons.filter((s) => s.slug && s.title).map((s) => ({ params: { slug: s.slug! } }));
+  return sermons
+    .filter((s) => buildableAddress(s.slug) && s.title)
+    .map((s) => ({ params: { slug: s.slug! } }));
 }
 
 const { slug } = Astro.params;

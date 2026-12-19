@@ -35,6 +35,7 @@ import { site } from '@/data/site';
 import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
 import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
 import type { ProjectedImage } from '@/lib/pageBuilder.types';
+import { buildableAddress } from '@/lib/web-address';
 
 interface EventPage extends SanityEventDoc {
   image?: ProjectedImage | null;
@@ -60,7 +61,7 @@ export async function getStaticPaths() {
   return docs
     .filter((d) => {
       const ev = d.slug ? toCalendarEvent(d) : null;
-      return ev !== null && hasUpcoming(ev, now);
+      return ev !== null && hasUpcoming(ev, now) && buildableAddress(d.slug); // one odd address never stops the build (card 245)
     })
     .map((d) => ({ params: { slug: d.slug! } }));
 }

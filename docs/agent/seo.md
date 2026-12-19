@@ -130,11 +130,6 @@ a rename followed by a rename back leaves exactly that pair (`/a -> /b`, `/b -> 
 build drops it with a `[redirects] skipped ...` warning and leaves the document in the
 Studio (`src/lib/redirect-guard.ts`, card 22's 2026-09-29 addendum).
 
-A redirect with a space inside either address is left out too, with its own warning
-(`src/lib/redirect-spaces.ts`, 2026-12-19): Cloudflare splits each `_redirects` line on spaces and
-refuses the whole deploy over one bad line. Slug fields stop new ones at the source
-(`src/lib/address-rule.ts`; a new slug field uses `addressRules`, and its test checks).
-
 An OLD address that looks like a file (`/index.htm`, `/about.php`) needs one more step
 (card 160). With `trailingSlash: 'always'` Astro writes it as `/index.htm/`, and the host
 only adds a trailing slash to extensionless paths, so the visitor would get a 404. The
@@ -144,6 +139,45 @@ each one at the top of `dist/client/_redirects` after the build (the build log s
 
 An **archived** page is not built at all, so its URL 404s, it drops out of the menus, and
 it never reaches the sitemap.
+
+### One bad entry never stops the website (PORTS.md card 245)
+
+Cloudflare refuses a whole upload over one line of `_redirects` it cannot read, so a redirect
+with a space in it once stopped a site from updating. Four things now stand in the way:
+
+1. **Where it is typed.** Every slug field uses `addressRule()` (`src/sanity/addressRule.ts`):
+   small letters, numbers and dashes. An address that is already live and breaks the rule only
+   warns, so the page can still be published. `scripts/lib/address-rule.test.mjs` walks the schema
+   and fails on a slug field without it. The Redirect form, the automatic redirect and the build
+   share one set of rules in `src/lib/web-address.ts`.
+2. **On a rename.** `slugRedirect.tsx` files nothing the Redirect form would refuse. It tells the
+   editor that the old link will stop working.
+3. **At the end of the build.** `scripts/check-deploy-files.mjs` is the LAST step of
+   `npm run build`. It takes out any line of `_redirects` or `_headers` that Cloudflare would
+   refuse, plus loops and repeats, and names each one in the log (a warning on the GitHub run's
+   page). It never fails the build. The limits are in `src/lib/deploy-files.ts`. Anything new that
+   writes to either file goes before it.
+4. **In the Studio.** The Checkup lists every redirect and short link that is not in use, and every
+   page left out because of its address, with the reason (`src/lib/studio-checkup-addresses.ts`,
+   registered in `kit.config.ts` with a route for every type that has a page of its own: custom
+   pages, private pages, journal posts, newsletters, events, sermons and sermon series; a new
+   type with a page adds its route there).
+
+Two more faults that awkward content found: a page address with a slash, a percent sign or 300
+letters stops Astro, so each `getStaticPaths` that reads an address from Sanity filters with
+`buildableAddress()` and leaves that one page out (the custom pages, journal, newsletter, events,
+sermons and series routes); and a link to a deleted or unpublished document leaves a `null` in a
+list, so `sanityFetch()` takes those out (`src/lib/sanity-gaps.ts`). The awkward build also found a
+journal post with no title, which stopped the layout; `journal/[slug].astro` now has a fallback title.
+
+A destination must be `https://` or a path: Cloudflare refuses plain `http://`. This replaces
+Auburn's first guard (`src/lib/redirect-spaces.ts` and `src/lib/address-rule.ts`, 2026-12-19); a
+space in a redirect is now one of the cases the shared rules refuse.
+
+`npm run test:awkward` builds the site from content made to be awkward (odd addresses, empty
+sections, very long text, deleted photos, redirect loops), generated from the site's own schema.
+CI runs it in the Static checks job. It overwrites `dist/`. When it fails, `-- --only <type>`
+narrows it to one document type.
 
 ### Short links (2026-10-26)
 
@@ -166,8 +200,8 @@ not a Redirect: a Redirect keeps an OLD address working; a short link is new, of
   field (an archived page as a warning); the build skips the same ones and logs
   `[short-links] skipped /x: ...`. Pages always win.
 - **Limits**: Cloudflare allows 2,000 static rules and 1,000 characters a line in `_redirects`.
-  Short links are capped at 200 (400 lines); an over-long target is skipped; the build fails if
-  the whole file passes 2,000 rules.
+  Short links are capped at 200 (400 lines); an over-long target is skipped; rules past 2,000
+  are left out by the last build step (card 245).
 - Rules and tests: `src/lib/short-links.ts` (`short-links.test.ts`), PORTABLE copies from the
   starter (card 171); the expiry zone is passed in by `astro.config.mjs` as `CHURCH_TIME_ZONE`. Checked on `wrangler dev`
   2026-10-26 with fixture content: `/vbs` and `/vbs/` 302 to the page in one hop, a permanent one

@@ -51,6 +51,7 @@ import ShareButtons from '@/components/ShareButtons.astro';
 import SearchMeta from '@/components/search/SearchMeta.astro';
 import { Image } from 'astro:assets';
 import markPrint from '@/assets/brand/mark-print.png';
+import { buildableAddress } from '@/lib/web-address';
 
 // Enumerate slugs + carry prev/next refs (newest-first iteration).
 // Returns [] when journal is off — no detail pages build and they 404.
@@ -73,7 +74,7 @@ export async function getStaticPaths() {
         },
       };
     })
-    .filter((entry) => entry.params.slug);
+    .filter((entry) => buildableAddress(entry.params.slug)); // one odd address never stops the build (card 245)
 }
 
 const { slug } = Astro.params;
@@ -104,7 +105,8 @@ if (!entry) {
 
 // Meta
 // The layout adds the church's name to the title. (The starter's "Studio Journal" wording is gone.)
-const title = entry.seoTitle ?? entry.title;
+// A post with no title still builds (starter card 245, awkward build): the layout needs words.
+const title = entry.seoTitle ?? entry.title ?? 'A post from the journal';
 const description = entry.seoDescription ?? entry.excerpt ?? `News and notes from ${site.name}.`;
 // Before launch, a stand-in cover gives way to a "Photo needed" box (src/data/shot-list.ts).
 const coverShot = journalCoverShot(entry.coverImage);

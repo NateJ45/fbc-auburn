@@ -212,6 +212,10 @@ once hashes are present. Helpers and tests: `scripts/lib/csp.mjs`.
   files under `'self'` instead of being inlined, and only `is:inline` scripts need a hash (10
   then, a 679-character line). Check the `[csp] ... bytes` line of the build output when you add
   an `is:inline` script.
+  Every script in an editor's Custom code adds a hash too, so in a build from LIVE content an over-long
+  line does not stop the site (card 245): the policy goes out without its hashes, which lets any inline
+  script run until somebody trims it, and the run carries a warning. A build from fixed content (CI)
+  still fails.
 - **Only scripts are restricted.** No `default-src`, so images, frames (YouTube, Facebook, maps),
   styles, fonts and fetches (the weather) are untouched.
 - **What can still break:** a script that pasted code adds AT RUNTIME from an origin not in the

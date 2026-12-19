@@ -22,6 +22,7 @@ import { PAGE_SECTION_TYPES } from './richSections';
 import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
 import { seoFields } from './_seoFields';
 import { RESERVED_SLUGS } from '../../lib/reservedSlugs';
+import { addressRule } from '../addressRule';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 import { imageWithAlt } from './_imageWithAlt';
 
@@ -54,15 +55,7 @@ export const page = defineType({
       description:
         'The end of the address, like "youth-group" for the page at /youth-group/. Click Generate to make one from the title.',
       options: { source: 'title', maxLength: 96 },
-      validation: (Rule) =>
-        Rule.required().custom((slug) => {
-          const v = slug?.current;
-          if (!v) return 'Add a web address (click Generate).';
-          if (RESERVED_SLUGS.has(v))
-            return `"${v}" is already used by a built-in page. Pick a different address.`;
-          if (!/^[a-z0-9-]+$/.test(v)) return 'Use only lowercase letters, numbers, and dashes.';
-          return true;
-        }),
+      validation: addressRule({ reserved: RESERVED_SLUGS }),
     }),
     defineField({
       name: 'pageBuilder',

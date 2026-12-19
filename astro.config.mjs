@@ -17,7 +17,6 @@ import {
   prependRedirectLines,
 } from './src/lib/redirects.ts';
 import { dropRedirectsOverLivePages } from './src/lib/redirect-guard.ts';
-import { leaveOutSpacedRedirects } from './src/lib/redirect-spaces.ts';
 import { fixSanityDedupeAlias } from './src/lib/sanity-dedupe-alias.ts';
 import { studioConfigModule } from './src/lib/studio-route.ts';
 import { isSitemapPage } from './src/lib/sitemap-filter.ts';
@@ -112,18 +111,12 @@ const redirectRead = await cmsQuery(
   }`.replace('$types', JSON.stringify(Object.keys(LIVE_PATH_BY_TYPE))),
   { redirects: [], live: [] },
 );
-// A space in an address breaks its _redirects line, and Cloudflare then refuses
-// the whole deploy (2026-12-19). Such an entry is skipped and named here.
-const { usable: usableRedirects, skipped: spacedRedirects } = leaveOutSpacedRedirects(
-  Array.isArray(redirectRead?.redirects) ? redirectRead.redirects : [],
-);
-if (spacedRedirects.length) {
-  console.warn(
-    `[redirects] skipped ${spacedRedirects.length} redirect(s) with a space in the address: ${spacedRedirects.join(', ')}`,
-  );
-}
 const guarded = dropRedirectsOverLivePages(
-  buildRedirectMap(usableRedirects),
+  // One the Redirect form would refuse is left out and named, never shipped (card 245).
+  buildRedirectMap(
+    Array.isArray(redirectRead?.redirects) ? redirectRead.redirects : [],
+    (doc, why) => console.warn(`[redirects] left out "${doc.from}" to "${doc.to}": ${why}`),
+  ),
   (Array.isArray(redirectRead?.live) ? redirectRead.live : []).map(
     (/** @type {{ _type: string; slug: string }} */ doc) =>
       LIVE_PATH_BY_TYPE[doc._type]?.(doc.slug) ?? null,
@@ -229,10 +222,9 @@ function shortLinks() {
           ? prependRedirectLines(existing, renderShortLinkLines(plan.rules))
           : existing;
         const total = countRedirectRules(next);
+        // Too many never stops the build: check-deploy-files.mjs leaves out the last ones.
         if (total > STATIC_REDIRECT_LIMIT) {
-          throw new Error(
-            `[short-links] _redirects would hold ${total} rules; Cloudflare allows ${STATIC_REDIRECT_LIMIT}.`,
-          );
+          logger.warn(`${total} redirect rules; Cloudflare allows ${STATIC_REDIRECT_LIMIT}`);
         }
         if (next !== existing) await writeFile(file, next);
         logger.info(`${plan.rules.length} short link(s) written (${total} redirect rules in all)`);

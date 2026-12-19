@@ -6,7 +6,7 @@
 // Registered in index.ts and surfaced under Content in structure.ts.
 
 import { defineType, defineField } from 'sanity';
-import { optionalAddressRules } from '../../lib/address-rule';
+import { addressRule } from '../addressRule';
 
 export const faqCategory = defineType({
   name: 'faqCategory',
@@ -28,7 +28,7 @@ export const faqCategory = defineType({
       description:
         'Optional. Only needed if you ever want to link straight to this group. Press Generate to make one from the heading.',
       options: { source: 'title', maxLength: 96 },
-      validation: optionalAddressRules,
+      validation: addressRule({ optional: true }),
     }),
     defineField({
       name: 'displayOrder',
