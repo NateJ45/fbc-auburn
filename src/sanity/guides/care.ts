@@ -47,35 +47,6 @@ export const careGuides: Guide[] = [
   },
   {
     ...base,
-    slug: 'schedule-publish',
-    title: 'Publish something later, by itself',
-    icon: 'clock',
-    lead: 'Get it ready now and let it go up on the day.',
-    body: [
-      steps(
-        'Write it as usual, but do not press Publish.',
-        'Find `Publish automatically at`. Pages, sermons and posts have it on the `Publishing` tab. Notices, popups and downloads have it as the last box.',
-        'Pick the date and the time.',
-        {
-          text: 'Leave it there, as a draft.',
-          see: 'it under `Coming up` on Home, and on the `Calendar`.',
-        },
-      ),
-      p(
-        'It publishes within half an hour of that time, and the website follows a few minutes later.',
-      ),
-      p('Changed your mind? Empty the box before then.'),
-      fold(
-        'Events do not have this box',
-        p(
-          'Publish an event when it is ready. It shows until it is over, then drops off the list by itself.',
-        ),
-      ),
-      related('calendar', 'put-up-a-notice'),
-    ],
-  },
-  {
-    ...base,
     slug: 'share-a-preview',
     title: 'Show someone a page before it goes live',
     icon: 'mail',

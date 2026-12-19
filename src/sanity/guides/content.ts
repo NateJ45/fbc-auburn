@@ -103,20 +103,13 @@ export const guides: Guide[] = [
  */
 export const GUIDES_FOR_TYPE: Record<string, string[]> = {
   '*': ['edit-a-page', 'before-you-publish', 'earlier-versions', 'something-wrong'],
-  announcement: ['put-up-a-notice', 'snow-sunday', 'schedule-publish'],
-  popup: ['put-up-a-popup', 'put-up-a-notice', 'schedule-publish'],
+  announcement: ['put-up-a-notice', 'snow-sunday'],
+  popup: ['put-up-a-popup', 'put-up-a-notice'],
   faqItem: ['questions', 'sections-church'],
   faqCategory: ['questions'],
   form: ['make-a-form', 'inbox'],
   event: ['tell-about-an-event', 'calendar', 'inbox', 'take-down-and-bring-back'],
-  journalEntry: [
-    'news-post',
-    'post-a-photo',
-    'images-and-alt',
-    'writing-help',
-    'schedule-publish',
-    'earlier-versions',
-  ],
+  journalEntry: ['news-post', 'post-a-photo', 'images-and-alt', 'writing-help', 'earlier-versions'],
   journalCategory: ['news-post'],
   page: [
     'edit-a-page',
@@ -144,7 +137,7 @@ export const GUIDES_FOR_TYPE: Record<string, string[]> = {
     'logo-and-icon',
   ],
   sectionPreset: ['reuse-sections', 'synced-sections', 'seasonal-patterns'],
-  sermon: ['add-sermon', 'sermon-series', 'sunday-checklist', 'schedule-publish', 'writing-help'],
+  sermon: ['add-sermon', 'sermon-series', 'sunday-checklist', 'writing-help'],
   sermonSeries: ['sermon-series', 'add-sermon'],
   sermonsPage: ['podcast', 'add-sermon', 'edit-a-page'],
   person: ['add-person', 'images-and-alt'],
@@ -170,7 +163,6 @@ export const GUIDE_FOR_FIELD: FieldGuideMap = {
     look: { guide: 'section-looks', section: 'Change one' },
     serviceTimes: { guide: 'church-facts' },
     urgency: { guide: 'snow-sunday', section: 'A notice on one page only' },
-    publishAt: { guide: 'schedule-publish' },
     password: {
       guide: 'make-a-page-private',
       section: 'Private: only people with the password can see it',

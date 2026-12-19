@@ -14,7 +14,6 @@
 import { defineType, defineField, defineArrayMember, type Rule } from 'sanity';
 import { previewDate, previewSubtitle } from '../../lib/studio-icons';
 import { imageMember, imageWithAlt } from './_imageWithAlt';
-import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
 import { addressRule } from '../addressRule';
 
 export const journalEntry = defineType({
@@ -26,7 +25,6 @@ export const journalEntry = defineType({
     { name: 'content', title: 'Content' },
     { name: 'seo', title: 'Google and sharing' },
     { name: 'related', title: 'Related' },
-    PUBLISH_AT_GROUP,
   ],
   fields: [
     // ---------- Meta ----------
@@ -479,8 +477,6 @@ export const journalEntry = defineType({
       validation: (Rule) => Rule.max(3),
       group: 'related',
     }),
-    // Free-tier scheduled publishing; see ./_publishAt.ts.
-    publishAtField(),
   ],
   preview: {
     select: {

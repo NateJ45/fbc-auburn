@@ -16,7 +16,7 @@
 // No network and no Sanity project: the content is served from this process (snapshot.mjs).
 // =============================================================================
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cleanHeaders, cleanRedirects } from '../src/lib/deploy-files.ts';
@@ -118,7 +118,7 @@ export function awkwardDocuments(schemaTypes) {
     const slug = (type.fields ?? []).find((f) => f.name === 'slug');
     const full = awkwardValue({ ...type, type: 'object' }, types);
     delete full._type;
-    for (const flag of ['archived', 'hideFromSearch', 'publishAt']) delete full[flag];
+    for (const flag of ['archived', 'hideFromSearch']) delete full[flag];
     if (!slug) {
       // The one-off pages, the settings and the lists: one full document each, at its own id.
       if (!['redirect', 'shortLink'].includes(type.name))
@@ -229,6 +229,16 @@ async function main() {
   if (bad.length) {
     throw new Error(
       `Cloudflare would refuse ${bad.map((b) => `"${b.text.slice(0, 120)}" (${b.why})`).join(', ')}. Is check-deploy-files.mjs the last step of the build?`,
+    );
+  }
+  // Entries with no title are in the content above: each page still needs a real one.
+  const untitled = globSync('dist/client/**/*.html', { cwd: ROOT }).filter((file) => {
+    const title = /<title>([^<]*)<\/title>/.exec(readFileSync(resolve(ROOT, file), 'utf8'))?.[1];
+    return title !== undefined && /^\s*$|^(null|undefined)\b/.test(title);
+  });
+  if (untitled.length) {
+    throw new Error(
+      `${untitled.length} page(s) have an empty or "null" title, such as ${untitled[0]}. Use firstText() from src/lib/page-title.ts.`,
     );
   }
   if (!/^\/fine\/?\s+\/contact/m.test(read('_redirects'))) {

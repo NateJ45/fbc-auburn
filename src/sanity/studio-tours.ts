@@ -16,7 +16,7 @@
 // Each stop's `anchor` is what gets the spotlight:
 //   - Home: 'home-banner', 'home-quick-actions', 'home-this-week' (the This Sunday
 //     button), 'home-is-it-live' (the Your website card), 'home-fix-it' (Needs you),
-//     'home-coming-up', 'home-recent', 'home-visitors', 'home-help', 'home-ask';
+//     'home-recent', 'home-visitors', 'home-help', 'home-ask';
 //   - the sidebar and top bar (src/sanity/shell/): 'shell-rail', 'shell-collapse',
 //     'shell-search', 'shell-new', 'shell-account', and one per tool,
 //     'tool-<tool name>' ('tool-structure' is Content, 'tool-site-guide');
@@ -169,12 +169,6 @@ const ALL_TOURS: TourDef[] = [
         body: 'One list for everything waiting on you: changes not published yet, new messages, open requests and things on the website that need a look. The most urgent is first.',
       },
       {
-        anchor: 'home-coming-up',
-        title: 'Coming up',
-        meaning: 'event',
-        body: 'Anything set to publish by itself, soonest first. Fill in "Publish automatically at" on a draft and it shows here.',
-      },
-      {
         anchor: 'home-recent',
         title: 'Recent edits',
         meaning: 'document',
@@ -248,9 +242,9 @@ const ALL_TOURS: TourDef[] = [
       },
       {
         anchor: 'table-tabs',
-        title: 'All, Live, Drafts, Scheduled',
+        title: 'All, Live, Drafts',
         meaning: 'step',
-        body: 'Live is on the website. Drafts have never been published. Scheduled will publish by itself at the time you set. The number is how many are in each. Events use Coming up, Past and Drafts.',
+        body: 'Live is on the website. Drafts have never been published. The number is how many are in each. Events use Coming up, Past and Drafts.',
       },
       {
         anchor: 'table-search',
@@ -262,7 +256,7 @@ const ALL_TOURS: TourDef[] = [
         anchor: 'table-rows',
         title: 'Click a row to open it',
         meaning: 'document',
-        body: 'Each row shows its title, whether it is Live, Changes, Draft or Scheduled, and when it was last updated. Click a column name to sort by it.',
+        body: 'Each row shows its title, whether it is Live, Changes or Draft, and when it was last updated. Click a column name to sort by it.',
       },
       {
         anchor: 'table-tick',
@@ -327,7 +321,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'editor-status',
         title: 'The status',
-        body: 'Draft means never published. Live means it is on the website. Changes means the website has an older copy. Scheduled means it will publish by itself.',
+        body: 'Draft means never published. Live means it is on the website. Changes means the website has an older copy.',
       },
       {
         anchor: 'editor-publish',
@@ -632,7 +626,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'A new look for the Studio',
     items: [
       'Home is shorter: a greeting with one row of buttons, your website with its Live or Updating label, and one list called Needs you.',
-      'The menu on the left opens lists of your pages, sermons, events and news posts straight away. Search them, filter them with All, Live, Drafts and Scheduled, and tick several to publish or move to Trash together. Move to Trash has an Undo.',
+      'The menu on the left opens lists of your pages, sermons, events and news posts straight away. Search them, filter them with All, Live and Drafts, and tick several to publish or move to Trash together. Move to Trash has an Undo.',
       'Every editor has a bar at the top with a way back to the list, the status, and a solid Publish button. After you publish it says "Updating the website" and then "Live on the website".',
       'Press Ctrl K (Command K on a Mac) to search or jump to anything, or start a new sermon, event, notice, page or post.',
     ],

@@ -17,7 +17,6 @@ import { defineField, defineType } from 'sanity';
 import { BellIcon } from '@sanity/icons/Bell';
 import { imageWithAlt } from './_imageWithAlt';
 import { linkRule } from './_linkRule';
-import { publishAtField } from './_publishAt';
 import { previewDate, previewSubtitle } from '../../lib/studio-icons';
 import { POPUP_PAGE_TYPES, popupsOverlap, type PopupDoc } from '../../lib/popup';
 
@@ -173,8 +172,6 @@ export const popup = defineType({
       description: 'The on/off switch. When off, this popup never shows, whatever the dates say.',
       initialValue: true,
     }),
-    // Free-tier scheduled publishing; see ./_publishAt.ts. No tab bar on this type, so no group.
-    { ...publishAtField(), group: undefined },
   ],
   preview: {
     select: {

@@ -219,28 +219,17 @@ The site has a section visibility system that lets you launch now and finish sec
 
 **Why this is useful:** lets you launch the site while a section is still being built, without pressure to finish everything at once.
 
-### Scheduled publishing
+### Publishing later (no scheduled publishing since 2026-12-19)
 
-Sanity's own scheduling is a paid-plan feature, so this site has the free version (PORTS.md card 111 and
-`src/sanity/schemaTypes/_publishAt.ts`): an editor fills in **Publish automatically at** on a draft and leaves it
-unpublished; `.github/workflows/publish-due.yml` runs every half hour, publishes any draft whose time has passed
-(`scripts/publish-due.mjs`), and then starts `deploy.yml` so the change reaches the website. The field is on pages
-(Publishing tab), sermons (Publishing tab), notices, posts and downloads (last box). The pastor's guide is "Publish
-something later, by itself" in the Site Guide.
+The site's own "Publish automatically at" field and its half-hourly job (`publish-due.yml`) were removed
+(PORTS.md card 247): GitHub ran the job about every 8 hours, so the time an editor picked meant little. To go up on a
+certain day, an editor leaves the draft alone and presses Publish that day; a notice or popup can wait with a date in
+`Show from`, which the website reads. Nothing in the repo or the Studio publishes by itself, and Sanity's paid
+Schedule Publish button stays off (`scheduledDrafts: { enabled: false }` in `sanity.config.ts`).
 
-**The one step only Nathan can do (until then every run skips, green, with a warning):**
-
-1. sanity.io/manage → project `wdpzvn6m` → API → Tokens → Add API token. Name it `publish-due (GitHub Actions)`,
-   permission **Editor**. Copy it once.
-2. GitHub → `NateJ45/fbc-auburn` → Settings → Secrets and variables → Actions → New repository secret. Name
-   `SANITY_API_WRITE_TOKEN`, value the token. Keep a copy in 1Password, nowhere else.
-3. Actions → "Publish scheduled drafts" → Run workflow. The log should end "nothing scheduled is due" (or list what it
-   published). `SANITY_PROJECT_ID` is already a repo variable.
-
-Do not reuse `SANITY_AUTH_TOKEN`: that is the nightly backup's READ token and cannot publish.
-
-To test it: schedule a throwaway draft notice (switched off) for the next quarter hour, wait for the next run, and
-check the notice is published and a Deploy run started.
+The repo secret `SANITY_API_WRITE_TOKEN` stays: the weekly link report and "put it back the way it was"
+(`restore-doc.yml`) both write with it. `scripts/lib/restore-doc.mjs` still drops an old `publishAt` from a backup, in
+case an old backup holds one. `src/lib/no-scheduled-publishing.test.ts` fails if the field, its guide or the job comes back.
 
 ### When an update does not go through
 
@@ -423,7 +412,7 @@ Both are listed by the Checkup while in use. Trust model: `docs/agent/custom-cod
   `PRIVATE_PAGE_TEST_FIXTURE=1`, copied to `dist/server/`, then `npm run preview` and
   `PRIVATE_PAGES_BASE_URL=http://localhost:8787 npx playwright test private-pages`. Never set the fixture flag on a
   deployed Worker. Design and security note: `docs/agent/private-pages.md`.
-- **Link report in the Checkup.** Repo secret `SANITY_API_WRITE_TOKEN` (the one publish-due uses); link-health.yml
+- **Link report in the Checkup.** Repo secret `SANITY_API_WRITE_TOKEN` (also used by "put it back the way it was"); link-health.yml
   then saves `linkReport.latest` every Monday. Try it by hand: `node scripts/check-live-links.mjs --write-report`
   with the token in the environment.
 - Both types are in the webhook deny-list above; add them to the live webhook's filter.

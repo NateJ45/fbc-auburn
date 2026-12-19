@@ -19,7 +19,6 @@ import { defineType, defineField } from 'sanity';
 import { DocumentsIcon } from '@sanity/icons/Documents';
 import { sectionArrayOptions } from './sections';
 import { PAGE_SECTION_TYPES } from './richSections';
-import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
 import { seoFields } from './_seoFields';
 import { RESERVED_SLUGS } from '../../lib/reservedSlugs';
 import { addressRule } from '../addressRule';
@@ -35,7 +34,6 @@ export const page = defineType({
     { name: 'content', title: 'Content', default: true },
     { name: 'menu', title: 'Menu placement' },
     { name: 'seo', title: 'Google and sharing' },
-    PUBLISH_AT_GROUP,
   ],
   fields: [
     defineField({
@@ -189,10 +187,6 @@ export const page = defineType({
         }),
       },
     }),
-
-    // ── Publishing ────────────────────────────────────────────────────────────
-    // Free-tier scheduled publishing; see ./_publishAt.ts.
-    publishAtField(),
   ],
   preview: {
     select: {

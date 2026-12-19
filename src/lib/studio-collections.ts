@@ -5,13 +5,12 @@
 // The Studio opens Sermons, News and notes, Pages, Events and Notices as a full-width table
 // (src/sanity/collections/CollectionTable.tsx), the way Webflow, Framer and HubSpot do. This file
 // is everything that needs no React: what each collection reads, how query results become one row
-// per document (a draft and its published copy merge), the All / Live / Drafts / Scheduled tabs,
+// per document (a draft and its published copy merge), the All / Live / Drafts tabs,
 // the title search and the sorting. Unit-tested in studio-collections.test.ts.
 //
 // The tabs read the Studio's one status language (studio-status.ts):
 //   Live       = live, changes (published with edits waiting) and ended
 //   Drafts     = never published
-//   Scheduled  = set to publish by itself later (the site's own publishAt field)
 // They never overlap, so the counts always add up to All.
 // =============================================================================
 
@@ -42,7 +41,7 @@ export type ListType =
   | 'newsletter';
 export type SortKey = 'title' | 'date' | 'updated';
 export type SortDir = 'asc' | 'desc';
-export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled' | 'coming' | 'past';
+export type TabKey = 'all' | 'live' | 'drafts' | 'coming' | 'past';
 
 export interface CollectionDef {
   /** The document type (a CollectionType, or the type a ListType shows). */
@@ -68,7 +67,7 @@ export interface CollectionDef {
   dateIsRange: boolean;
   hasThumb: boolean;
   defaultSort: { key: SortKey; dir: SortDir };
-  /** The tabs, in order (default All, Live, Drafts, Scheduled). Events: Coming up, Past, Drafts. */
+  /** The tabs, in order (default All, Live, Drafts). Events: Coming up, Past, Drafts. */
   tabs?: TabKey[];
   /** The tab it opens on (default the first), and a sort each tab switches to. */
   defaultTab?: TabKey;
@@ -437,7 +436,7 @@ export function defFor(key: CollectionType | ListType): CollectionDef {
 export function collectionQuery(def: CollectionDef): string {
   const only = def.filter ? ` && (${def.filter})` : '';
   return `*[_type == $type && !(_id in path("versions.**"))${only}]{
-  _id, _updatedAt, publishAt, allDay, repeats, endsOn,
+  _id, _updatedAt, allDay, repeats, endsOn,
   "title": ${def.groq.title},
   "slug": slug.current,
   "date": ${def.groq.date},
@@ -462,7 +461,6 @@ export function thumbUrl(url: string | null | undefined, size = 96): string | nu
 export interface RawDoc {
   _id: string;
   _updatedAt?: string | null;
-  publishAt?: string | null;
   allDay?: boolean | null;
   /** Events: how it repeats ("none", "weekly"...) and the last day of the run, "YYYY-MM-DD". */
   repeats?: string | null;
@@ -600,7 +598,6 @@ export function rowsFromDocs(
       state: docStatus({
         published: Boolean(pub),
         draft: Boolean(draft),
-        publishAt: draft?.publishAt ?? null,
         endsAt,
         now,
       }),
@@ -622,12 +619,11 @@ const TAB_LABELS: Record<TabKey, string> = {
   all: 'All',
   live: 'Live',
   drafts: 'Drafts',
-  scheduled: 'Scheduled',
   coming: 'Coming up',
   past: 'Past',
 };
 
-const DEFAULT_TABS: TabKey[] = ['all', 'live', 'drafts', 'scheduled'];
+const DEFAULT_TABS: TabKey[] = ['all', 'live', 'drafts'];
 
 /** The tabs a collection shows, in order. */
 export function tabsFor(def: Pick<CollectionDef, 'tabs'>): Array<{ key: TabKey; label: string }> {
@@ -639,8 +635,7 @@ const inTab = (r: Pick<CollectionRow, 'state' | 'upcoming'>, tab: TabKey): boole
   if (tab === 'coming') return r.upcoming;
   if (tab === 'past') return !r.upcoming;
   if (tab === 'live') return r.state === 'live' || r.state === 'changes' || r.state === 'ended';
-  if (tab === 'drafts') return r.state === 'draft';
-  return r.state === 'scheduled';
+  return r.state === 'draft';
 };
 
 export function tabCounts(
@@ -719,7 +714,6 @@ export function emptyCopy(def: CollectionDef, tab: TabKey | null): EmptyCopy {
   const lines: Record<Exclude<TabKey, 'all'>, string> = {
     live: `Nothing is live yet. Published ${def.noun} show up here.`,
     drafts: `No drafts waiting. Everything you have started is published.`,
-    scheduled: `Nothing is scheduled. Set a publish date on a draft and it waits here.`,
     coming: `Nothing coming up. New ${def.noun} you add show up here.`,
     past: `Nothing in the past yet.`,
   };

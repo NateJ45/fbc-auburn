@@ -18,7 +18,6 @@ import {
   noticeItems,
   pickLatest,
   placeItems,
-  publishItems,
   sermonItems,
   shiftMonth,
 } from './studio-calendar.ts';
@@ -194,24 +193,7 @@ describe('sermons and notices', () => {
   });
 });
 
-describe('publishing and changed Sundays', () => {
-  it('places only drafts, on the church day they go live', () => {
-    const out = publishItems(
-      [
-        { _id: 'drafts.p1', _type: 'page', publishAt: '2026-12-16T02:30:00Z', name: 'Christmas' }, // 9:30 pm on the 15th
-        { _id: 'p2', _type: 'page', publishAt: '2026-12-16T15:00:00Z', name: 'Leftover' },
-        { _id: 'drafts.p3', _type: 'sermon', publishAt: '2027-03-01T15:00:00Z', name: 'Far off' },
-      ],
-      '2026-11-29',
-      '2027-01-02',
-      (t) => (t === 'page' ? 'Page' : t),
-    );
-    assert.deepEqual(
-      out.map((i) => [i.day, i.title, i.time]),
-      [['2026-12-15', 'Christmas', '9:30 pm']],
-    );
-  });
-
+describe('changed Sundays', () => {
   it('reads A different Sunday through the site reader', () => {
     const out = changeItems(
       [

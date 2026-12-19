@@ -13,6 +13,7 @@
 
 import { ClientRouter } from 'astro:transitions';
 import { site } from '@/data/site';
+import { pageTitle } from '@/lib/page-title';
 import { layout } from '@/data/layout';
 import { layoutAttrs } from '@/lib/site-layout';
 import { urlFor } from '@/lib/sanity';
@@ -103,19 +104,12 @@ function ogUrlFromImage(img: any): string | null {
   try { return urlFor(img).width(1200).height(630).fit('crop').format('jpg').quality(80).url(); } catch { return null; }
 }
 
-// Build the document title. If the editor-supplied seoTitle already contains
-// the brand name anywhere, use it verbatim. Otherwise append " | {site.name}"
-// so the tab + search-result line carries the brand. Strips a trailing suffix
-// (either separator) once before evaluating so a pre-baked suffix is handled.
-// FBC Auburn (visitor audit, 2026-10-18): the separator is "|" on every page, matching the
-// titles editors write in the Studio; the em-dash it used to add showed in tabs and shares.
-const brandSuffixes = [` | ${site.name}`, ` — ${site.name}`];
-const pre = brandSuffixes.find((sfx) => title.endsWith(sfx));
-const cleanTitle = pre ? title.slice(0, -pre.length) : title;
-const hasBrandInline = cleanTitle.toLowerCase().includes(site.name.toLowerCase());
-const fullTitle = cleanTitle === site.name || hasBrandInline
-  ? cleanTitle
-  : `${cleanTitle} | ${site.name}`;
+// Build the document title with pageTitle() (src/lib/page-title.ts, PORTS.md card 246): the
+// site's name once on the end, joined by " | " on every page (FBC Auburn visitor audit, 2026-10-18:
+// it matches the titles editors write in the Studio, and the em-dash it used to add showed in tabs
+// and shares). A title that already says the name keeps it once, a title ending in the name with
+// an em-dash is tidied to the bar, and an entry with no title at all gives the site's name.
+const { clean: cleanTitle, full: fullTitle } = pageTitle(title, site.name, '|');
 
 // The share image (2026-10-26, src/lib/og-card-marker.ts has the order). Every prerendered page
 // without a picture of its own gets a card drawn at build time by scripts/build-og-cards.mjs,

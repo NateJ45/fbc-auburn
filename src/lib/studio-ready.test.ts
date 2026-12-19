@@ -10,6 +10,7 @@ import {
   linkIsFine,
   openCount,
   readyItems,
+  setAltExempt,
   toDoWords,
   type ReadyItem,
 } from './studio-ready.ts';
@@ -146,6 +147,15 @@ describe('pictures', () => {
   it('lets a logo go without words, like the Checkup', () => {
     const items = readyItems('page', { logo: img() });
     assert.equal(byId(items, 'pictures')?.done, true);
+  });
+  it('reads the Checkup list of fields that need no words (card 246)', () => {
+    setAltExempt(['seoImage']);
+    try {
+      assert.equal(byId(readyItems('page', { seoImage: img() }), 'pictures')?.done, true);
+      assert.equal(byId(readyItems('page', { logo: img() }), 'pictures')?.done, false);
+    } finally {
+      setAltExempt();
+    }
   });
   it('counts them', () => {
     const items = readyItems('page', { a: img(), b: img(' ') });

@@ -19,8 +19,6 @@
 //   Needs you      Checkup findings, open requests, new messages, unpublished
 //                  changes and sign-ups, merged and ordered by mergeNeeds()
 //                  (src/lib/studio-needs.ts, tested). Six, then "Show all".
-//   Coming up      changes set to publish by themselves (from the same drafts
-//                  read as Needs you).
 //   Recent edits   the last five documents changed (shellData.ts).
 //   Stats strip    visits this week and Google clicks, one slim row.
 //
@@ -75,11 +73,12 @@ import {
   timeAgo,
   type StudioTarget,
 } from '../../lib/studio-kit';
-import { comingUp, fixItList, todayLine } from '../../lib/studio-home';
+import { fixItList, todayLine } from '../../lib/studio-home';
 import { LAUNCH_QUERY, launchItems, launchProgress, parseTicked } from '../../lib/studio-launch';
 import {
   mergeNeeds,
   needsAttention,
+  needsCount,
   needsSummary,
   type NeedDraft,
   type NeedFinding,
@@ -688,7 +687,7 @@ function QuickActions() {
 }
 
 // -----------------------------------------------------------------------------
-// The drafts read: Needs you (unpublished changes) and Coming up (scheduled) share it
+// The drafts read: Needs you (unpublished changes) uses it
 // -----------------------------------------------------------------------------
 
 interface DraftDoc {
@@ -697,11 +696,10 @@ interface DraftDoc {
   name: string | null;
   updatedAt: string;
   published: boolean;
-  publishAt: string | null;
 }
 
 const DRAFTS_QUERY = `*[_id in path("drafts.**") && ${CONTENT_DOCS}] | order(_updatedAt desc)[0...60]{
-  "id": _id, "type": _type, "updatedAt": _updatedAt, publishAt,
+  "id": _id, "type": _type, "updatedAt": _updatedAt,
   "name": ${NAME},
   "published": count(*[_id == string::split(^._id, "drafts.")[1]]) > 0
 }`;
@@ -844,7 +842,6 @@ function NeedsCard({
         name: draftName(d, typeTitle),
         updatedAt: d.updatedAt,
         published: d.published,
-        publishAt: d.publishAt,
       };
     });
   }, [drafts, schema]);
@@ -872,7 +869,7 @@ function NeedsCard({
       tour="home-fix-it"
       className="ahm-needs"
       alert={ready && needsAttention(items)}
-      count={ready ? items.length : undefined}
+      count={ready ? needsCount(items) : undefined}
       note={ready && summary ? summary : undefined}
     >
       {rsvpTool ? <RsvpSource onRows={setRsvps} /> : null}
@@ -931,76 +928,8 @@ function NeedsCard({
 }
 
 // -----------------------------------------------------------------------------
-// Coming up and Recent edits: compact lists
+// Recent edits: a compact list
 // -----------------------------------------------------------------------------
-
-function DateChip({ iso }: { iso: string }) {
-  const d = new Date(iso);
-  return (
-    <span className="ahm-date" aria-hidden>
-      <span className="ahm-date__mon">{d.toLocaleDateString('en-US', { month: 'short' })}</span>
-      <span className="ahm-date__day">{d.getDate()}</span>
-    </span>
-  );
-}
-
-function ComingCard({ drafts }: { drafts: QueueState<DraftDoc[]> }) {
-  const schema = useSchema();
-  const { tools } = useWorkspace();
-  const rows = useMemo(
-    () =>
-      drafts.kind === 'ok'
-        ? comingUp(
-            drafts.data.map((d) => ({
-              _id: d.id,
-              _type: d.type,
-              publishAt: d.publishAt,
-              name: d.name,
-            })),
-            new Date(),
-          )
-            .filter((r) => Date.parse(r.publishAt) > Date.now() - 3_600_000)
-            .slice(0, 4)
-        : [],
-    [drafts],
-  );
-  const title = (t: string) => schema.get(t)?.title ?? 'Document';
-  return (
-    <Card
-      title="Coming up"
-      tour="home-coming-up"
-      className="ahm-coming"
-      link={has(tools, 'calendar') ? <Go target={{ tool: 'calendar' }}>Calendar</Go> : undefined}
-    >
-      {drafts.kind === 'loading' ? (
-        <Skeleton lines={2} rows label="Loading what is coming up" />
-      ) : drafts.kind === 'failed' ? (
-        <Calm>The list could not load just now.</Calm>
-      ) : rows.length === 0 ? (
-        <EmptyState icon="publishing" title="Nothing scheduled">
-          Fill in &quot;Publish automatically at&quot; on a draft and it shows here.
-        </EmptyState>
-      ) : (
-        <ul className="ahm-list asu-fade" aria-label="Publishing by itself, soonest first">
-          {rows.map((r) => (
-            <li key={r.id} className="ahm-row">
-              <DateChip iso={r.publishAt} />
-              <span className="ahm-row__words">
-                <Go target={{ doc: r.id, type: r.type }} className="ahm-row__title ahm-row__hit">
-                  {r.name || title(r.type)}
-                </Go>
-                <span className="ahm-row__meta">
-                  {r.when}, {title(r.type)}
-                </span>
-              </span>
-              <StatusPill state="scheduled" style={{ flex: 'none' }} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
 
 function RecentCard() {
   const recent = useRecentDocsState(5);
@@ -1257,7 +1186,7 @@ export function makeAuburnHome(config: KitConfig) {
   };
 }
 
-/** The drafts read is shared by Needs you and Coming up; only people with Content make it. */
+/** The drafts read feeds Needs you; only people with Content make it. */
 function WithDrafts({ config }: { config: KitConfig }) {
   const drafts = useQueue(useCallback(fetchDrafts, []));
   return <Columns config={config} drafts={drafts} />;
@@ -1275,10 +1204,7 @@ function Columns({ config, drafts }: { config: KitConfig; drafts: QueueState<Dra
         <div className="ahm-col ahm-col--b">
           <NeedsCard config={config} drafts={drafts} />
         </div>
-        <div className="ahm-col ahm-col--c">
-          {drafts ? <ComingCard drafts={drafts} /> : null}
-          {has(tools, 'structure') ? <RecentCard /> : null}
-        </div>
+        <div className="ahm-col ahm-col--c">{has(tools, 'structure') ? <RecentCard /> : null}</div>
       </div>
     </div>
   );
