@@ -314,7 +314,7 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 
 /* ---------- The command palette (CommandPalette.tsx), drawn in document.body ---------- */
 .ashp{position:fixed;inset:0;z-index:2000000;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:color-mix(in srgb, ${theme['--color-accent']} 45%, transparent);font-family:${BODY};animation:ashp-fade .14s ease-out}
-.ashp__card{display:flex;flex-direction:column;width:min(640px,100%);max-height:min(560px,76vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
+.ashp__card{display:flex;flex-direction:column;width:min(900px,100%);max-height:min(560px,76vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
 .ashp__field{display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;border-bottom:1px solid ${light['--border']}}
 .ashp__searchicon{display:grid;font-size:22px;color:${light['--muted-foreground']}}
 .ashp__input{flex:1 1 auto;min-width:0;height:56px;border:0;background:transparent;font:inherit;font-size:17px;color:inherit;outline:none}
@@ -323,6 +323,18 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 .ashp__close{flex:none;font:inherit;font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid ${light['--border']};background:${light['--muted']};color:${light['--muted-foreground']};cursor:pointer}
 .ashp__close:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
 .ashp__list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 8px 8px;scrollbar-width:thin}
+.ashp__main{flex:1 1 auto;min-height:0;display:flex}
+.ashp__preview{display:none}
+@media (min-width:860px){
+  .ashp__preview{display:grid;align-content:start;gap:10px;flex:none;width:320px;padding:16px;border-left:1px solid ${light['--border']};background:${light['--card']};overflow:hidden}
+  .ashp__preview .pgp{width:100%}
+}
+.ashp__bigicon{display:grid;place-items:center;aspect-ratio:16/10;border-radius:8px;background:${light['--background']};color:${theme['--color-primary']};font-size:56px}
+.ashp__pname{margin:0;font:400 20px/1.2 ${DISPLAY};overflow-wrap:anywhere}
+.ashp__pabout{margin:0;font-size:14px;line-height:1.45;color:${light['--muted-foreground']};overflow-wrap:anywhere}
+.ashp__pgo{display:flex;gap:8px;margin-top:2px}
+.ashp__pgo button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid ${light['--border']};background:${light['--card']};color:inherit;font:600 14px/1 ${BODY};cursor:pointer}
+.ashp__pgo button:first-child{background:${theme['--color-primary']};border-color:${theme['--color-primary']};color:#fff}
 .ashp__title{padding:12px 10px 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${theme['--color-primary']}}
 .ashp__row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:9px;cursor:pointer;font-size:15.5px}
 .ashp__row[data-active]{background:${theme['--color-primary']};color:#fff}

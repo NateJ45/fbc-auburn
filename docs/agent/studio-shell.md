@@ -94,3 +94,9 @@ The thin pane header strip on a table pane (it only repeated the name, under the
 ## Phone pass (2026-12-13)
 
 Checked at 375x812 and 320x640 with touch emulation in the kit harness (`/kit-harness/studio/`; the audit stubs the project grants and dataset ACL requests so the stock phone menu opens and documents are editable, which the harness cannot do on its own). Rules live in the "Phones" block at the end of `shell.css.ts`, `focus.css.ts` rule 8 (table Box overflow so the bulk bar sticks), `picker.css.ts` (Sections rows on a phone) and `sectionEditor.css.ts`. The phone bar's search glass opens the command palette (`PhoneBarHooks` in `AuburnShell.tsx`; the palette sets `data-ash-search-pass` while it presses Sanity's own search). Sanity draws all popovers and dialogs in one `[data-portal]`: never hide that element. Not checkable in the harness: a real signed-in drawer with live counts, saving and publishing, Live preview, image uploads.
+
+## The palette's preview and the open document (2026-12-19)
+
+From 860px the command palette has a pane beside the list: a picture of the highlighted page, or its icon, with Open and Copy link. Shift and Enter copies the link from the keyboard. With a document open, "Open now" leads the list: Publish (only when Sanity's own Publish can be pressed; it presses that button, so every check still runs), Copy its link and See it on the website.
+
+The harness sends a placeholder token (starter card 241), which real Sanity refuses. To read live content in the bench from a Playwright script, drop the `authorization` header from `sanity.io` requests.

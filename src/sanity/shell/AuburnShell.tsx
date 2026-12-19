@@ -99,6 +99,7 @@ import {
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 import { ONE_LOOK_CSS } from './oneLook.css';
+import { PublishMoment } from './PublishMoment';
 import { ScreenMotion, useOpeningTitle, usePlaces, useResumeLink } from '../ui/screenMotion';
 import type { Places } from '../../lib/studio-motion';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
@@ -236,7 +237,7 @@ function useToday() {
 }
 
 /** The open tool and, inside Content, the open desk list (read from the address). */
-function useWhere() {
+export function useWhere() {
   const state = useRouterState() as { tool?: string } | undefined;
   const path =
     typeof window === 'undefined'
@@ -888,6 +889,7 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
         <style>{ONE_LOOK_CSS}</style>
         <CommandPalette />
         <ShortcutsSheet />
+        <PublishMoment />
         {!wide && <PhonePreviewOpener />}
         {wide && (
           <CollapsedContext.Provider value={narrow}>

@@ -8,8 +8,8 @@
 //      (src/lib/sunday-board.ts); nothing is ticked by hand. Each row has the
 //      button that opens the document or makes it.
 //   3. "Publish everything for Sunday": the drafts behind those rows, published
-//      together with one transaction, then the kit's PUBLISHED_EVENT fires so
-//      the "Is it live?" line wakes up.
+//      together with one transaction, then reportPublish() starts the publish card
+//      and wakes the "Is it live?" line.
 //   4. "New sermon from the livestream": the channel's newest videos (through
 //      /api/studio/youtube-latest/); one press makes a sermon draft with the
 //      title, the Sunday's date and the video link filled in, and opens it.
@@ -22,7 +22,10 @@ import { useClient } from 'sanity';
 import { useToast } from '@sanity/ui/toast';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { studioApi, WORKFLOW_API_VERSION } from '../workflow/studioApi';
-import { PUBLISHED_EVENT, useStudioLink } from '../kit/shared';
+import { useStudioLink } from '../kit/shared';
+import { reportPublish } from '../editor/publishWatch';
+import { BRICK_CSS } from '../ui/BrickWall';
+import { SundayWall } from './SundayWall';
 import {
   KitAction,
   KitBox,
@@ -72,7 +75,7 @@ const REST_QUERY = `{
   "usedVideos": *[_type == "sermon" && defined(videoUrl)] | order(date desc)[0...80]{ _id, videoUrl }
 }`;
 
-interface Loaded {
+export interface Loaded {
   board: Board;
   data: BoardData;
   /** YouTube video id -> the sermon (published id) that already uses it. */
@@ -83,7 +86,7 @@ interface Loaded {
 type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; loaded: Loaded };
 
 /** Today's date, then the coming Sunday from the settings, then everything dated by it. */
-async function readBoard(client: ReturnType<typeof useClient>, now: Date): Promise<Loaded> {
+export async function readBoard(client: ReturnType<typeof useClient>, now: Date): Promise<Loaded> {
   const settings = (await client.fetch<SettingsRead[]>(SETTINGS_QUERY)) ?? [];
   // The first pass only finds the date; the board is built again once the rest is read.
   const first = buildBoard({ settings, sermons: [], bulletins: [], notices: [], events: [] }, now);
@@ -217,7 +220,7 @@ export function SundayTool() {
 
   return (
     <KitScope>
-      <style>{STYLE}</style>
+      <style>{STYLE + BRICK_CSS}</style>
       <div className="sun">
         <ToolHead
           title="This Sunday"
@@ -374,9 +377,10 @@ function Ready({ loaded, reload }: { loaded: Loaded; reload: () => Promise<void>
             Add the Sunday times under Church facts and this page will name the day.
           </KitNotice>
         )}
+        <SundayWall board={board} />
         <p className="sun__left" role="status">
           {left === 0
-            ? 'Everything needed for Sunday is ready.'
+            ? 'The wall is up. Everything needed for Sunday is ready.'
             : left === 1
               ? 'One thing left to finish.'
               : `${left} things left to finish.`}
@@ -469,11 +473,11 @@ function PublishBox({
     setMessage(null);
     try {
       await publishDrafts(client, picked);
-      window.dispatchEvent(new Event(PUBLISHED_EVENT));
+      // The bricks in the corner follow it to the website (it also tells Home and the status line).
+      reportPublish(toast.push, null, new Date().toISOString());
       const n = picked.length;
       const text = `${n === 1 ? 'One item is' : `${n} items are`} published. The website updates itself in a few minutes.`;
       setMessage({ tone: 'note', text });
-      toast.push({ status: 'success', title: 'Published', description: text, closable: true });
       await reload();
     } catch {
       setMessage({

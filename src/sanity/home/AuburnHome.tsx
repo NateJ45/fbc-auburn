@@ -101,6 +101,7 @@ import { useRecentDocsState, CONTENT_DOCS, NAME } from '../shell/shellData';
 import { deskTypeIcon } from '../shell/deskIcons';
 import { useQueue, type QueueState } from './useQueue';
 import { HOME_CSS } from './home.css';
+import { WeekCard } from './WeekCard';
 import { DELIGHT_CSS, MOMENTS, ms, play, useOncePerSession, WordReveal } from '../ui/delight';
 import { MOTION } from '../ui/surface';
 
@@ -1246,6 +1247,7 @@ export function makeAuburnHome(config: KitConfig) {
         <div className="ahm">
           <div className="ahm__in">
             <Greeting />
+            {content && has(tools, 'sunday') ? <WeekCard /> : null}
             {content ? <WithDrafts config={config} /> : <Columns config={config} drafts={null} />}
             <Foot config={config} />
           </div>

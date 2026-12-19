@@ -11,10 +11,17 @@
 
 import type { StudioTarget } from './studio-kit.ts';
 
-export type PaletteSection = 'Recent' | 'Go to' | 'Create' | 'Do' | 'Documents';
+export type PaletteSection = 'Open now' | 'Recent' | 'Go to' | 'Create' | 'Do' | 'Documents';
 
 /** Sections in the order they are drawn. */
-export const PALETTE_SECTIONS: PaletteSection[] = ['Recent', 'Go to', 'Create', 'Do', 'Documents'];
+export const PALETTE_SECTIONS: PaletteSection[] = [
+  'Open now',
+  'Recent',
+  'Go to',
+  'Create',
+  'Do',
+  'Documents',
+];
 
 /** One row. `action` is whatever the component needs to run it (kept opaque here). */
 export interface PaletteItem<A = unknown> {
@@ -93,7 +100,8 @@ export function parseRecents(raw: string | null | undefined): string[] {
 }
 
 /**
- * The groups to draw. Nothing typed: remembered picks first (as "Recent"), then every
+ * The groups to draw. Things to do to the open document ("Open now") always lead.
+ * Nothing typed: then remembered picks (as "Recent"), then every
  * other row in its own section. Something typed: matching rows, best first inside each
  * section. Found documents (already filtered by the dataset) close the list.
  */
@@ -108,9 +116,12 @@ export function arrangePalette<A>(
   if (!typed) {
     const byId = new Map(items.map((i) => [i.id, i]));
     const recent = recents.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])).slice(0, 4);
-    if (recent.length) groups.push({ title: 'Recent', items: recent });
     const taken = new Set(recent.map((r) => r.id));
     for (const title of PALETTE_SECTIONS) {
+      if (title === 'Recent') {
+        if (recent.length) groups.push({ title, items: recent });
+        continue;
+      }
       const rows = items.filter((i) => i.section === title && !taken.has(i.id));
       if (rows.length) groups.push({ title, items: rows });
     }

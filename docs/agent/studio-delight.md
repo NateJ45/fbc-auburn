@@ -31,3 +31,15 @@ holds up a click, and is switched off entirely under prefers-reduced-motion.
   grow into the top bar's title (`data-morph-doc`). `withMotion(go)` does the same for code that navigates (the command
   palette). React's own `<ViewTransition>` cannot do this: Sanity's router updates synchronously. Off under reduced
   motion and in browsers without View Transitions; the old screen waits at most 140ms for the title.
+
+## The publish card (2026-12-19)
+
+`src/sanity/shell/PublishMoment.tsx`, fed by `publishWatch.tsx` (`publishNote`, `subscribePublish`, `dismissPublishNote`). Three bricks: Saved, Building, Live. It folds to one line after 6 seconds while the site builds, opens again when the new build is up with a picture of the page and "See it", and leaves after a minute. With no shell on screen the old toast is drawn instead. This Sunday's "Publish everything" uses it too.
+
+## The Sunday wall (2026-12-19)
+
+`src/sanity/sunday/SundayWall.tsx` over `src/sanity/ui/BrickWall.tsx`: one brick per checklist row, laid when the row is done. An optional row that needs nothing is laid already, so the open bricks are exactly the "things left". Bricks drop in only when they are newly laid (remembered per Sunday), never under reduced motion.
+
+## Pictures of pages (2026-12-19)
+
+`src/sanity/ui/PagePicture.tsx` is the live page itself in a small same-origin iframe with scripts off (`sandbox="allow-same-origin"`), so a picture never counts as a visit and is never out of date. It loads near the screen, two at a time. `public/_headers` must keep `frame-ancestors 'self'`. Used by the Pages table, the palette and the publish card; always `aria-hidden`, with the words beside it.

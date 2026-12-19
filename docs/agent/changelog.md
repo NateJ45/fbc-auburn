@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: the Studio shows your pages and watches them go live._ A publish card (three bricks, then a picture of the live page), This Sunday as a brick wall, a week card on Home, page pictures in the Pages table and the command palette, palette actions for the open document (Publish, Copy its link, See it), and drag to reschedule on the Calendar with Undo. Detail: `studio-delight.md` ("The publish card", "The Sunday wall", "Pictures of pages"), `studio-home-cards.md`, `studio-calendar.md` ("Moving things").
+
 _2026-12-19: the Studio keeps your place and moves between screens._ After the Sanity 7 upgrade: a sidebar link goes back to where you were in that tool, screens cross-fade and a row's title grows into the top bar, every tool shares Home's buttons and one heading, and the editor shows one title, one status and one Publish on both wide screens and phones (`docs/agent/studio-shell.md` "Continuity", `studio-delight.md`, `studio-editor-layout.md`).
 
 _2026-12-14: the footer's slow line plays again on Play._ Nathan: after Pause then Play it stayed still until a click elsewhere. The band paused on `:hover` and `:focus-within` of the whole band, which the Pause button sits inside, so the button kept it paused. The hover pause is now on the words only (`.sf-marquee__window`) and the focus pause is gone; the button is the keyboard control (`footer-play.css`).
