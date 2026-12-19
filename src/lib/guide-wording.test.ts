@@ -1,8 +1,4 @@
-// Fork of the starter's guide-wording.test.ts (card 246, 2026-12-19): byte for byte the starter's copy except that the
-// checker's own self-test no longer expects "Your pages". The starter's Home draws that card; Auburn's own
-// Home (src/sanity/home/AuburnHome.tsx) does not, so the name is correctly not in this Studio. Not marked
-// PORTABLE, so sync-check leaves it alone: when the starter changes it, merge the change by hand
-// (docs/PENDING.md, "Forks of the starter's copies").
+// PORTABLE: canonical copy - ncs-astro-sanity-starter is the library of record for this file
 // Safe to edit by hand
 // =============================================================================
 // A guide may only name buttons, menus and screens this Studio has (card 242)
@@ -14,7 +10,8 @@
 // label and this test names each guide to fix.
 //
 // A name that belongs to a phone, a browser or another website goes in
-// src/sanity/guides/outside.ts (the site's own file; leaving it out allows none).
+// src/sanity/guides/outside.ts (the site's own file; leaving it out allows none). A site whose own
+// screens lack a name the shared ones draw lists it there too, in NOT_IN_THIS_STUDIO (card 248).
 // =============================================================================
 
 import { describe, it } from 'node:test';
@@ -25,14 +22,15 @@ import { blocksOf, blockTexts, guideTexts, type KitGuideBlock } from './guide-wi
 import { inlineParts } from './studio-look.ts';
 import { plainName, studioHas } from './studio-words.ts';
 
+// Both files are optional: a site may have no outside names, or write its own phone guides.
+async function loadOwn(name: string): Promise<Record<string, unknown>> {
+  const file = new URL(`../sanity/guides/${name}`, import.meta.url);
+  return existsSync(file) ? ((await import(file.href)) as Record<string, unknown>) : {};
+}
+
 async function outsideNames(): Promise<Set<string>> {
-  // Both files are optional: a site may have no outside names, or write its own phone guides.
-  const load = async (name: string): Promise<Record<string, unknown>> => {
-    const file = new URL(`../sanity/guides/${name}`, import.meta.url);
-    return existsSync(file) ? ((await import(file.href)) as Record<string, unknown>) : {};
-  };
-  const own = ((await load('outside.ts')).OUTSIDE_NAMES ?? {}) as Record<string, string[]>;
-  const phone = ((await load('phoneGuides.ts')).PHONE_OUTSIDE_NAMES ?? []) as string[];
+  const own = ((await loadOwn('outside.ts')).OUTSIDE_NAMES ?? {}) as Record<string, string[]>;
+  const phone = ((await loadOwn('phoneGuides.ts')).PHONE_OUTSIDE_NAMES ?? []) as string[];
   return new Set([...phone, ...Object.values(own).flat()].map(plainName));
 }
 
@@ -132,15 +130,22 @@ describe('what the guides call things', () => {
     }
   });
 
-  it('the checker knows the new names from the old ones', () => {
+  it('the checker knows the new names from the old ones', async () => {
+    const absent = ((await loadOwn('outside.ts')).NOT_IN_THIS_STUDIO ?? []) as string[];
     for (const name of [
       'Publish',
       'Live preview',
       'Add a section',
       'Site Guide',
       'Discard changes',
+      'Your pages', // drawn by a part of the old Home that the new one still uses
     ])
-      assert.ok(studioHas(name), `"${name}" is in the Studio`);
+      if (absent.includes(name))
+        assert.ok(
+          !studioHas(name),
+          `"${name}" is in the Studio: take it out of NOT_IN_THIS_STUDIO`,
+        );
+      else assert.ok(studioHas(name), `"${name}" is in the Studio`);
     for (const name of ['Presentation', '+ Add item', 'Watch how it is done', 'A made-up button'])
       assert.ok(!studioHas(name), `"${name}" is not in the Studio`);
   });
