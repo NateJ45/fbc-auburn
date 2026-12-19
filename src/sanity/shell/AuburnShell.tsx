@@ -886,7 +886,7 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
       >
         <style>{SHELL_CSS}</style>
         <style>{ONE_LOOK_CSS}</style>
-        <CommandPalette />
+        <CommandPalette guide={options?.kit?.guide} />
         <ShortcutsSheet />
         {!wide && <PhonePreviewOpener />}
         {wide && (

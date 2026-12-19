@@ -309,7 +309,7 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
   },
   livestreamSection: {
     name: 'Live stream',
-    useFor: 'A button to watch the service live, with the next service time.',
+    useFor: 'A button to the live service, with the next service time.',
     words: ['live', 'stream', 'youtube', 'watch', 'online'],
   },
   photoBreakSection: {

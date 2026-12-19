@@ -181,7 +181,7 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
     .title('Content')
     .items([
       // FBC Auburn (2026-10-18): ONE help entry. The guides (PORTS.md card 41,
-      // src/sanity/guides/content.ts) live in the Site Guide tool in the top bar
+      // src/sanity/guides/content.ts) live in the Site Guide tool in the menu
       // and in "Help for this page"; the desk's old "Help & Guide" list and the
       // starter's "Start Here" panels (the studioGuide handbook, full of
       // business-starter text, and "Your business at a glance") are gone from

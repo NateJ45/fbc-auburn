@@ -3,7 +3,7 @@
 // The Studio command palette's pure rules (Auburn only, 2026-12-12)
 // =============================================================================
 // The palette (src/sanity/shell/CommandPalette.tsx) lists places to go, things to
-// make and things to do, plus documents found as you type. Everything that needs
+// make, things to do and the Site Guide's pages, plus documents found as you type. Everything that needs
 // no React or Sanity lives here so it can be tested: how a typed phrase matches a
 // label, how the rows are ranked and grouped, what is remembered as "recent", and
 // the GROQ patterns for the document search.
@@ -11,10 +11,20 @@
 
 import type { StudioTarget } from './studio-kit.ts';
 
-export type PaletteSection = 'Recent' | 'Go to' | 'Create' | 'Do' | 'Documents';
+export type PaletteSection = 'Recent' | 'Go to' | 'Create' | 'Do' | 'Guides' | 'Documents';
 
 /** Sections in the order they are drawn. */
-export const PALETTE_SECTIONS: PaletteSection[] = ['Recent', 'Go to', 'Create', 'Do', 'Documents'];
+export const PALETTE_SECTIONS: PaletteSection[] = [
+  'Recent',
+  'Go to',
+  'Create',
+  'Do',
+  'Guides',
+  'Documents',
+];
+
+/** Guides show only once something is typed, and only this many: they are help, not places. */
+const MAX_GUIDES = 5;
 
 /** One row. `action` is whatever the component needs to run it (kept opaque here). */
 export interface PaletteItem<A = unknown> {
@@ -111,6 +121,7 @@ export function arrangePalette<A>(
     if (recent.length) groups.push({ title: 'Recent', items: recent });
     const taken = new Set(recent.map((r) => r.id));
     for (const title of PALETTE_SECTIONS) {
+      if (title === 'Guides') continue;
       const rows = items.filter((i) => i.section === title && !taken.has(i.id));
       if (rows.length) groups.push({ title, items: rows });
     }
@@ -123,7 +134,8 @@ export function arrangePalette<A>(
       .filter((r) => r.item.section === title && r.score !== null)
       .sort((a, b) => (b.score as number) - (a.score as number) || a.order - b.order)
       .map((r) => r.item);
-    if (rows.length) groups.push({ title, items: rows });
+    if (rows.length)
+      groups.push({ title, items: title === 'Guides' ? rows.slice(0, MAX_GUIDES) : rows });
   }
   if (docs.length) groups.push({ title: 'Documents', items: docs });
   return groups;

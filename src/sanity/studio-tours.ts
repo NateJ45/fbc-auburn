@@ -28,7 +28,7 @@
 //     'page-add-section', 'section-tabs';
 //   - the live preview: 'preview-page', 'preview-size', 'preview-edit', 'preview-open',
 //     'preview-tabs', 'preview-outline', 'preview-add', 'preview-more';
-//   - the kit's own: 'quick-list', 'quick-submit', 'guide-index', 'guide-videos',
+//   - the kit's own: 'quick-list', 'quick-submit', 'guide-index',
 //     'navbar-status', 'newsletter-send-everyone';
 //   - a Quick update tile: 'quick:<form id>' ('quick:post-photo');
 //   - a field of the open document: 'field:<path>';
@@ -95,7 +95,7 @@ const ALL_TOURS: TourDef[] = [
         title: 'Help for every job',
         short: 'Help',
         meaning: 'guide',
-        body: 'Site Guide has step-by-step help with pictures, starting with "Every week". Stuck? Home has an email link to Nathan.',
+        body: 'Site Guide explains every job, with its own search box. Stuck? Home has an email link to Nathan.',
       },
     ],
   },
@@ -199,7 +199,7 @@ const ALL_TOURS: TourDef[] = [
         goTo: { tool: 'home' },
         title: 'The menu',
         meaning: 'content',
-        body: 'Everything you can do is listed here, in three groups: Edit the website, Share with the church, and Keep it running (which includes Church accounts, the list of services the website uses and who holds each login). On a phone, the menu button at the top left opens it.',
+        body: 'Everything you can do is listed here, in three groups: Edit the website (with Media, every picture you have uploaded), Share with the church, and Keep it running (with Church accounts, the services the website uses and who holds each login). On a phone, the menu button at the top left opens it.',
       },
       {
         anchor: 'tool-structure',
@@ -351,7 +351,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'document-menu',
         title: 'The "..." menu',
-        body: 'Duplicate, Discard changes, Unpublish and Move to Trash are here. After Move to Trash or Unpublish, a message with Undo stays for a few seconds.',
+        body: 'Discard changes, Take off the website and Move to Trash are here. After either of the last two, a message with Undo stays for a few seconds. Pages have Archive instead.',
       },
     ],
   },
@@ -369,7 +369,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'section-row',
         title: 'Click a row to change it',
-        body: 'A wide editor opens with tabs: Words, Pictures, Look and More. The "..." on the row has Duplicate and Remove.',
+        body: 'A wide editor opens with tabs: Words, Pictures, Look and More. The "..." on the row has Duplicate, Hide from visitors and Remove.',
       },
       {
         anchor: 'section-move',
@@ -422,7 +422,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'preview-add',
         title: 'Add a section here',
-        body: 'The "+ Add" between two sections opens the Add a section window and puts the new one in that spot.',
+        body: 'Add, between two sections, opens the Add a section window and puts the new one in that spot.',
       },
       {
         anchor: 'preview-open',
@@ -511,7 +511,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'editor-publish',
         title: 'Publish, then send a test',
-        body: 'Only the published issue is sent. Under the arrow beside Publish, press "Send a test to me" and read it on your phone.',
+        body: 'Only the published issue is sent. In the three dots beside the lower Publish, press "Send a test to me" and read it on your phone.',
       },
       {
         anchor: 'newsletter-send-everyone',
@@ -546,6 +546,16 @@ export const WELCOME: WelcomeConfig = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-19',
+    title: 'A new Site Guide',
+    items: [
+      'The Site Guide has a contents list at the side, a search box that looks through every word, and links from one page to the next.',
+      'Every page was checked against the Studio and rewritten to be shorter. Open a line that folds out only if you need it.',
+      'Stuck? "Something\'s wrong?" lists the things that catch people out, with what to do about each.',
+      'Search or jump to, at the top of every screen, finds pages of the guide too.',
+    ],
+  },
+  {
     date: '2026-12-13',
     title: 'More from the rota',
     items: [
@@ -562,7 +572,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     items: [
       'Rota, under Share with the church, shows who is serving each Sunday: greeters, sound, slides, nursery, coffee and readers. Click a spot to ask someone, or Copy last week to fill a Sunday in one go.',
       'Volunteers are your contacts. Add a new one from the rota and they get a contact card with the tag volunteer.',
-      'When email is switched on, everyone on the rota gets a reminder on the Thursday before, with a button to say yes and a link to say they can\'t make it. A "can\'t make it" shows in the Inbox and on the bell.',
+      'When email is switched on, everyone on the rota gets a reminder three days before, with a button to say yes and a link to say they can\'t make it. A "can\'t make it" shows in the Inbox and on the bell.',
       'On a phone each Sunday is its own card.',
     ],
   },
@@ -581,7 +591,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'A bell for what is new',
     items: [
       'The bell at the top, beside New, shows a number when something needs a look: a new message, a team request, RSVPs, a website update that did not go through, or an account that renews soon.',
-      'Click the bell to see them listed under Today and Earlier. Click any line to go straight to that screen, or press Mark all read to clear the number.',
+      'Click the bell to see them listed by day. Click any line to go straight to that screen, or press Mark all read to clear the number.',
       'It checks quietly once a minute while the Studio is open. On a phone the list slides up from the bottom.',
     ],
   },
@@ -621,7 +631,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     items: [
       'Add a section opens a big window with a picture of every kind of section. Type a word like "map" or "giving" to search, and press Enter to add the top result.',
       'Each section has Move up and Move down buttons, and a "..." menu with Duplicate and Remove. Click a section to open a wide editor with the tabs Words, Pictures, Look and More.',
-      'Live preview has a This page outline: click a section to change it, drag to reorder, and use "+ Add" between sections. The bar above the page has Desktop and Phone, and Edit mode.',
+      'Live preview has a This page outline: click a section to change it, drag to reorder, and use Add between sections. The bar above the page has Desktop and Phone, and Edit mode.',
     ],
     tour: 'page-builder',
   },
@@ -629,10 +639,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-10-19',
     title: 'New in Quick update',
     items: [
-      'Tell people about an event: a notice with the day and time that comes down after it.',
+      'Add an event: it goes on the Events page and drops off once it is over.',
       'Write a short news post from your phone.',
       "Put up this week's bulletin: pick the PDF and the Sunday it is for.",
-      'Messages and RSVPs are one tap away, and Site Guide opens with "Every week".',
+      'Messages and RSVPs are one tap away.',
     ],
     tour: 'quick-update',
   },
