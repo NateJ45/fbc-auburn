@@ -17,6 +17,7 @@ import { genericRules, unconfirmedRule, plural, type CheckupRule } from '../lib/
 import { qualityRules } from '../lib/studio-checkup-quality';
 import { addressRules } from '../lib/studio-checkup-addresses';
 import { RESERVED_SLUGS } from '../lib/reservedSlugs';
+import { FIXED_PAGES, PAGE_ROUTES } from './page-addresses';
 import { CHURCH_TIME_ZONE } from '../lib/church-calendar';
 import { exampleTextRule, llmsRules } from '../lib/studio-prepublish';
 import { TOURS, WELCOME, WHATS_NEW } from './studio-tours';
@@ -626,15 +627,7 @@ export const kitConfig: KitConfig = {
       // A route for every type with a page of its own (src/pages), no trailing slash.
       ...addressRules({
         reserved: RESERVED_SLUGS,
-        routes: {
-          page: (slug) => `/${slug}`,
-          privatePage: (slug) => `/private/${slug}`,
-          journalEntry: (slug) => `/journal/${slug}`, // scaffold: journal
-          newsletter: (slug) => `/newsletter/${slug}`,
-          event: (slug) => `/events/${slug}`,
-          sermon: (slug) => `/sermons/${slug}`,
-          sermonSeries: (slug) => `/sermons/series/${slug}`,
-        },
+        routes: PAGE_ROUTES,
         timeZone: CHURCH_TIME_ZONE,
       }),
       // Card 123: words still starting "Example:" from a page template, and the
@@ -645,29 +638,11 @@ export const kitConfig: KitConfig = {
       // Sermons with nothing to watch or hear, people without a photo (2026-10-18).
       ...collectionRules,
       // Links, headings, long Google text, pages nobody can reach, private
-      // pages (PORTS.md card 122). fixedPaths are this site's built routes;
-      // routes maps each slugged type to its address.
+      // pages (PORTS.md card 122). The site's addresses are in page-addresses.ts.
       ...qualityRules({
         seoTypes: SEO_TYPES,
-        fixedPaths: [
-          '/',
-          '/about/', // scaffold: about
-          '/journal/', // scaffold: journal
-          '/contact/',
-          '/privacy/',
-          '/give/',
-          '/bulletin/',
-          '/sermons/',
-          '/sermons/podcast.xml',
-          '/sunday.ics',
-        ],
-        routes: {
-          page: (slug) => `/${slug}/`,
-          privatePage: (slug) => `/private/${slug}/`,
-          journalEntry: (slug) => `/journal/${slug}/`, // scaffold: journal
-          sermon: (slug) => `/sermons/${slug}/`,
-          sermonSeries: (slug) => `/sermons/series/${slug}/`,
-        },
+        fixedPaths: FIXED_PAGES,
+        routes: PAGE_ROUTES,
       }),
     ],
     ignoreTypes: ['sectionPreset', 'studioGuide', 'redirect'],

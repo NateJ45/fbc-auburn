@@ -15,3 +15,9 @@ export const OUTSIDE_NAMES: Record<string, string[]> = {
   "Facebook's Sharing Debugger": ['Scrape Again'],
   'A phone, saving or picking a file': ['Save to Files', 'Files'],
 };
+
+/**
+ * Names the shared screens draw and this Studio does not, so the test's own self-check skips them
+ * (PORTS.md card 248). "Your pages" is a card on the starter's Home; Auburn has its own Home.
+ */
+export const NOT_IN_THIS_STUDIO: string[] = ['Your pages'];

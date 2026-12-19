@@ -1103,8 +1103,6 @@ from 0 on Auburn's logos). Not adopted at all: the form builder's `site-form.ts`
 tables; moving them needs a dataset write). Revisit when the starter's copies grow the hooks Auburn
 needs (a first-screen option and a lay unit in `flow.ts`), and when a starter fix lands in one of them.
 
-`src/lib/guide-wording.test.ts` is a fork since 2026-12-19 (card 246): the starter's copy expects the name "Your pages" to be in the Studio, drawn by the starter's Home, and Auburn's own Home does not draw it. The fork is the starter's file without the PORTABLE line and without that one name in the self-test. When the starter changes the file, merge by hand. A starter change that lets a site with its own Home leave the name out would end the fork.
-
 `public/site.webmanifest` is Auburn's own (2026-12-13): `display: standalone` with `id`, `scope` and the paper `#FBF6EF`, so phones offer Install for the website. The starter's `generate-favicons.mjs` writes `display: browser` on purpose (sites are not apps) and `studio-app.ts`'s header still says so; never rerun `generate-favicons.mjs` here without restoring this file. `src/lib/site-manifest.test.ts` fails if it goes back.
 
 Church Trac (starter card 152) removed 2026-12-12: the church uses Tithely for giving and the site's own forms and events.
