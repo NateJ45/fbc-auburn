@@ -106,7 +106,7 @@ if (!entry) {
 // Meta
 // The layout adds the church's name to the title. (The starter's "Studio Journal" wording is gone.)
 // A post with no title still builds (starter card 245, awkward build): the layout needs words.
-const title = entry.seoTitle ?? entry.title ?? 'A post from the journal';
+const title = entry.seoTitle ?? entry.title ?? 'News and notes';
 const description = entry.seoDescription ?? entry.excerpt ?? `News and notes from ${site.name}.`;
 // Before launch, a stand-in cover gives way to a "Photo needed" box (src/data/shot-list.ts).
 const coverShot = journalCoverShot(entry.coverImage);
