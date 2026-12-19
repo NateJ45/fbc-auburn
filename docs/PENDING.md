@@ -418,11 +418,10 @@ read GA4 and a "Found on Google" card can show Search Console. Auburn stays on C
 live and verified in Search Console, add Auburn to studio-status's `SITE_DATA` (and give its service account access), then
 bind `SITE_DATA` and set `SITE_DATA_KEY` here (`docs/agent/studio-kit.md`, "Google Analytics and Search Console").
 
-### 1y. Studio complete: pictures, videos and tours at launch (opened 2026-10-19)
+### 1y. Studio complete: pictures and tours at launch (opened 2026-10-19)
 
 The weekly jobs are mapped in `docs/agent/studio-plan.md`. Held until launch, when the content is real: the eight
-"shot to capture at launch" pictures listed there, retaking `quick-update` and `home-tiles` (both now out of date),
-and recording the six videos scripted in `src/sanity/guides/tours.ts`. Signed in, try each Quick update job once on
+"shot to capture at launch" pictures listed there. Signed in, try each Quick update job once on
 a phone (event, news post, newsletter, bulletin, and the Messages, RSVPs and newsletter tiles).
 
 ### 1x. Card 133 (Studio polish): check it signed in on the live Studio (opened 2026-10-19)
@@ -856,11 +855,6 @@ and the tour, checked signed in at `/studio` in light and dark. Still to do:
   Cloudflare, an external link check, and the monthly report with its cron. `src/lib/studio-auth.ts` and deploy status
   landed with card 111 (item 1k); visitors (Cloudflare Web Analytics, not GA4) with card 115 (item 1l).
 - **The live publish checklist** (a document inspector, plus "Publish anyway" for blocking items).
-- **Tutorial videos**, recorded at the end of the site build once the Studio stops changing. The slot is built (card
-  115): add `video: '/guides/<slug>.mp4'` (a file in `public/guides/`) or a YouTube/Vimeo link to a guide in
-  `src/sanity/guides/content.ts`, and it shows under "Watch how it is done" on Home and in the Site Guide.
-- **Guide recipes in the church's own jobs** (sermons, events, the bulletin) as those features land; the guides
-  are still the starter's generic set.
 - **The signed-in Studio at 375px**: checked 2026-10-18 at 390px in a frame (Home and Quick update fit, no sideways
   scroll). Submitting a Quick update form on a phone is still untested.
 
@@ -1113,9 +1107,9 @@ needs (a first-screen option and a lay unit in `flow.ts`), and when a starter fi
 
 Church Trac (starter card 152) removed 2026-12-12: the church uses Tithely for giving and the site's own forms and events.
 
-### Card 137 on Auburn: map the tours and record the clips (opened 2026-10-19)
+### Card 137 on Auburn: try the tours signed in (opened 2026-10-19)
 
-The tour engine, the clip player, the job kinds and the capture scripts are in (PORTS.md card 137). `src/sanity/studio-tours.ts` now holds Auburn's own tours (mapped 2026-10-19). Still to do at launch: try each tour signed in (the anchors on documents and the newsletter's send step were not checked against the live Studio), then record the clips (`tools/tutorial-videos/`), fill `src/sanity/guides/videos.ts`, and capture the shots (`tools/guide-shots/shots.json`). Detail: `docs/agent/studio-kit.md` "Spotlight tours".
+The tour engine, the job kinds and the capture scripts are in (PORTS.md card 137). `src/sanity/studio-tours.ts` now holds Auburn's own tours (mapped 2026-10-19). Still to do at launch: try each tour signed in (the anchors on documents and the newsletter's send step were not checked against the live Studio), and capture the shots (`tools/guide-shots/shots.json`). No clips: dropped 2026-12-19 (card 242). Detail: `docs/agent/studio-kit.md` "Spotlight tours".
 
 ### 17. Card 135: Home's banner style slot (2026-10-19)
 

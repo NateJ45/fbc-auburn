@@ -365,7 +365,7 @@ export const churchFactsFields = [
       }),
     ],
   }),
-  confirmedField('phoneConfirmed', 'the phone number (Identity & contact)'),
+  confirmedField('phoneConfirmed', 'the phone number (Name and contact)'),
   // Newcomer and member audit (2026-10-24): "Call or text" beside the number.
   defineField({
     name: 'phoneTakesTexts',
@@ -394,7 +394,7 @@ export const churchFactsFields = [
     description:
       'Who the number reaches, shown as "Contact Pastor Jacob". Leave empty to use "Pastor Jacob".',
   }),
-  confirmedField('emailConfirmed', 'the email address (Identity & contact)'),
+  confirmedField('emailConfirmed', 'the email address (Name and contact)'),
   defineField({
     name: 'liveStreamUrl',
     title: 'Live stream link',

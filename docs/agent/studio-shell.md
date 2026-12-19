@@ -100,3 +100,13 @@ Checked at 375x812 and 320x640 with touch emulation in the kit harness (`/kit-ha
 From 860px the command palette has a pane beside the list: a picture of the highlighted page, or its icon, with Open and Copy link. Shift and Enter copies the link from the keyboard. With a document open, "Open now" leads the list: Publish (only when Sanity's own Publish can be pressed; it presses that button, so every check still runs), Copy its link and See it on the website.
 
 The harness sends a placeholder token (starter card 241), which real Sanity refuses. To read live content in the bench from a Playwright script, drop the `authorization` header from `sanity.io` requests.
+
+## The Site Guide here
+
+The guide's screens are the starter's (`src/sanity/kit/guide/`, `kit/GuideTool.tsx`, `kit/HelpPanel.tsx`, all PORTABLE: change them there). This Studio's own part:
+
+- `src/sanity/components/GuideView.tsx` draws one page inside Auburn's frame and passes a heading on, so a link can land on `guide:inbox#Prayer requests`.
+- `CommandPalette.tsx` lists guide pages once you type (`Guides`, five at most, `src/lib/studio-palette.ts`). `AuburnShell.tsx` hands it the guides from the kit's options.
+- The words are one file per section of the contents in `src/sanity/guides/`; `content.ts` puts them in order and says which guides go with which document type.
+- `tools/studio-bench/shoot.mjs` shoots the whole Studio with no sign-in. Auburn's frame is not the shared one, so pass `--wait "[data-auburn-shell]"`. Its extra screens are in `screens.json`.
+- `src/sanity/guides/glossary.ts` is this Studio's own words for the glossary (card 243); the ones every Studio shares are in `src/lib/studio-glossary.ts`.

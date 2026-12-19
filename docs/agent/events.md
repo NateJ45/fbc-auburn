@@ -79,7 +79,7 @@ the RSVP form at `#signup`, and "See all events".
   name, start, place, a line. `buildEvent` in `src/lib/quick-updates.ts`; when the slug is taken the
   day is added. Repeats, sign-ups and a picture are added under Events afterward.
 - The weekly checklist item (id `church-trac`, kept so past ticks still count) now says "Check this
-  week's events". The guide recipe "Tell people about an event" (`src/sanity/guides/weekly.ts`) walks
+  week's events". The guide "Add an event" (`src/sanity/guides/everyWeek.ts`) walks
   the quick job.
 
 ## Testing

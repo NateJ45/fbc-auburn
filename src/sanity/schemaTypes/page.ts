@@ -90,7 +90,7 @@ export const page = defineType({
       validation: (Rule) =>
         Rule.custom((on, ctx) =>
           on === true && (ctx.document as { hideFromSearch?: boolean })?.hideFromSearch === true
-            ? 'This page is hidden from Google and the menus (Search & sharing), so it will not show in the menu.'
+            ? 'This page is hidden from Google and the menus (Google and sharing), so it will not show in the menu.'
             : true,
         ).warning(),
     }),
@@ -132,7 +132,7 @@ export const page = defineType({
       validation: (Rule) =>
         Rule.custom((on, ctx) =>
           on === true && (ctx.document as { hideFromSearch?: boolean })?.hideFromSearch === true
-            ? 'This page is hidden from Google and the menus (Search & sharing), so it will not show in the footer.'
+            ? 'This page is hidden from Google and the menus (Google and sharing), so it will not show in the footer.'
             : true,
         ).warning(),
     }),
@@ -153,7 +153,7 @@ export const page = defineType({
         'Archived pages come off the site but are kept here so they can be restored. Publish after changing this.',
     }),
 
-    // ── Search & sharing ──────────────────────────────────────────────────────
+    // ── Google and sharing ──────────────────────────────────────────────────────
     // The whole group, in one order, from the shared helper. The three fields
     // this page already had are passed back in by REFERENCE so their names and
     // wording never change; the helper adds the live snippet preview and the

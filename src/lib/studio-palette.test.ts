@@ -53,6 +53,17 @@ describe('matchScore', () => {
 });
 
 describe('arrangePalette', () => {
+  it('keeps guides out until something is typed, then shows a few, before documents', () => {
+    const guides = Array.from({ length: 9 }, (_, i) => item(`guide:${i}`, 'Guides', `Sermon ${i}`));
+    const all = [...guides, ...ITEMS];
+    assert.ok(!arrangePalette(all, '', []).some((g) => g.title === 'Guides'));
+    const docs = [item('doc:1', 'Documents', 'Sermon on hope')];
+    const typed = arrangePalette(all, 'sermon', [], docs);
+    assert.equal(typed.find((g) => g.title === 'Guides')?.items.length, 5);
+    const titles = typed.map((g) => g.title);
+    assert.ok(titles.indexOf('Create') < titles.indexOf('Guides'));
+    assert.ok(titles.indexOf('Guides') < titles.indexOf('Documents'));
+  });
   it('shows recents first, then the rest, when nothing is typed', () => {
     const g = arrangePalette(ITEMS, '', ['create:event', 'gone', 'go:home']);
     assert.deepEqual(

@@ -798,7 +798,7 @@ function BarLead() {
   const content = linkTo({ tool: 'structure' });
   const list = where.pane ? linkTo({ pane: where.pane }) : null;
   // Opened from a link that names it: those words stand in until the document's own title loads.
-  const opening = useOpeningTitle();
+  const opening = useOpeningTitle([where.tool, where.pane, where.doc].join('/'), docTitle);
   const name = docTitle ?? opening ?? (where.intent ? 'Untitled' : title);
   const repeated = useHeadingInView(name);
   return (
@@ -887,7 +887,7 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
       >
         <style>{SHELL_CSS}</style>
         <style>{ONE_LOOK_CSS}</style>
-        <CommandPalette />
+        <CommandPalette guide={options?.kit?.guide} />
         <ShortcutsSheet />
         <PublishMoment />
         {!wide && <PhonePreviewOpener />}

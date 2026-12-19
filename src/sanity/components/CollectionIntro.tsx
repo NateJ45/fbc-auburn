@@ -157,7 +157,7 @@ export function makeCollectionIntro(config: IntroConfig) {
           )}
           {note && <KitNotice tone="plain">{note}</KitNotice>}
           <p className="ui-muted" style={{ fontSize: 15 }}>
-            Step-by-step help is in Site Guide, in the bar at the top.
+            Step-by-step help is in Site Guide, in the menu on the left.
           </p>
           <Sill />
         </div>

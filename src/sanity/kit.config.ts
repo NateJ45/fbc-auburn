@@ -658,6 +658,8 @@ export const kitConfig: KitConfig = {
   guide: {
     guides,
     categories: GUIDE_CATEGORIES,
+    // "Start here" on the guide's first page (card 242).
+    start: ['start-here', 'find-your-way', 'your-week', 'edit-a-page', 'studio-on-your-phone'],
     view: makeGuideView,
     // "Help for this page" (card 110): which guides each document type shows.
     forType: GUIDES_FOR_TYPE,
@@ -797,7 +799,7 @@ export const kitConfig: KitConfig = {
       title: 'Content is where you edit',
       short: 'Content',
       meaning: 'pages',
-      body: 'Click Content in the top bar to change the words and pictures on any page, add a news post or put up a notice.',
+      body: 'Choose Content in the menu on the left to change the words and pictures on any page, add a news post or put up a notice.',
     },
     {
       title: 'Live preview shows the real page',
@@ -809,13 +811,13 @@ export const kitConfig: KitConfig = {
       title: 'Nothing is public until you press Publish',
       short: 'Publish',
       meaning: 'publishing',
-      body: 'Your changes are private until you press the green Publish button. After that the website updates itself in a few minutes. Changed your mind? Use Undo, or move a thing to the Trash and bring it back later.',
+      body: 'Your changes are private until you press Publish. After that the website updates itself in a few minutes. Changed your mind? Use Undo, or move a thing to the Trash and bring it back later.',
     },
     {
       title: 'Help is always one click away',
       short: 'Help',
       meaning: 'guide',
-      body: 'Site Guide in the top bar has step-by-step help for every job, and you can print any of it. Stuck? Home has a card for asking Nathan.',
+      body: 'Site Guide, at the foot of the menu on the left, has step-by-step help for every job, and you can print any of it. Stuck? Home has a card for asking Nathan.',
     },
   ],
 
@@ -867,7 +869,7 @@ export const kitConfig: KitConfig = {
     roles: {
       helper: {
         description:
-          'Can edit pages, sermons and notices and publish them. Sees the simple view of the Studio and cannot delete anything for good.',
+          'Can edit pages, sermons and notices, and ask an administrator to publish them. Sees the simple view of the Studio and cannot delete anything for good.',
       },
     },
     lead: 'Invite a deacon, a secretary or a volunteer. Sanity, the company that runs this editor, emails them a link to join. Everyone you add to the Studio can see contacts and prayer requests.',

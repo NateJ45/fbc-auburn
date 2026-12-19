@@ -4,10 +4,9 @@
 // this page" panel
 // =============================================================================
 // PORTS.md card 41 (the guides as repo data), redrawn with card 128: the page
-// is the kit's GuidePage, in the site's own design language (banner, section
-// rules, stone steps, callouts, button copies, cards). This file only binds a
-// guide slug to it and hands in the Studio's router, so "Where in the Studio"
-// links and "See also" cards go somewhere.
+// is the kit's GuidePage, in the site's own design language (card 242: a wiki
+// page). This file only binds a guide slug to it, old addresses included, and
+// hands in the Studio's router, so "Take me there" and related guides go somewhere.
 //
 // FBC Auburn: used by the kit (Help for this page). One instance per guide,
 // bound to a slug via makeGuideView. The guides are DATA in ../guides/content.ts.
@@ -16,6 +15,7 @@
 import type { ComponentType } from 'react';
 import { Box, Text } from '@sanity/ui';
 import { useWorkspace } from 'sanity';
+import { findGuide } from '../../lib/studio-look';
 import { guides, SITE } from '../guides/content';
 import { GuidePage } from '../kit/guide/GuidePage';
 import { useStudioLink } from '../kit/shared';
@@ -25,7 +25,7 @@ export function makeGuideView(slug: string): ComponentType<GuideViewProps> {
   return function GuideView({ variant = 'page', onOpen, section }: GuideViewProps) {
     const linkTo = useStudioLink();
     const { title } = useWorkspace();
-    const guide = guides.find((g) => g.slug === slug);
+    const guide = findGuide(guides, slug);
     if (!guide) {
       return (
         <Box padding={4}>
@@ -44,11 +44,14 @@ export function makeGuideView(slug: string): ComponentType<GuideViewProps> {
             variant={variant}
             section={section}
             linkTo={linkTo}
-            // See also: the panel opens the guide in place (onOpen); elsewhere it
-            // goes to the Site Guide tool (FBC Auburn has no desk list of guides).
+            // A link to another guide: the panel opens it in place (onOpen); elsewhere it
+            // opens that page of the Site Guide (FBC Auburn has no desk list of guides).
             onOpen={
               onOpen ??
-              (() => linkTo({ tool: 'site-guide' }).onClick({ preventDefault: () => {} } as never))
+              ((guide: string, at?: string) =>
+                linkTo({ tool: 'site-guide', guide, section: at }).onClick({
+                  preventDefault: () => {},
+                } as never))
             }
           />
         </Box>
