@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: the Studio keeps your place and moves between screens._ After the Sanity 7 upgrade: a sidebar link goes back to where you were in that tool, screens cross-fade and a row's title grows into the top bar, every tool shares Home's buttons and one heading, and the editor shows one title, one status and one Publish on both wide screens and phones (`docs/agent/studio-shell.md` "Continuity", `studio-delight.md`, `studio-editor-layout.md`).
+
 _2026-12-14: the footer's slow line plays again on Play._ Nathan: after Pause then Play it stayed still until a click elsewhere. The band paused on `:hover` and `:focus-within` of the whole band, which the Pause button sits inside, so the button kept it paused. The hover pause is now on the words only (`.sf-marquee__window`) and the focus pause is gone; the button is the keyboard control (`footer-play.css`).
 
 _2026-12-14: the big "Auburn" in the footer is gone._ Nathan asked for it out. The cropped, aria-hidden place name under the small print (`.sf-wordmark`) is removed from `Footer.astro` and `footer-play.css`; the building photo, the slow line and the liquid arrow stay.

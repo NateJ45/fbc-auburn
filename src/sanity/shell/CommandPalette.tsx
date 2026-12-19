@@ -52,6 +52,7 @@ import { openRotaWith, ROTA_TOOL } from '../inbox/api';
 import { deskTypeIcon } from './deskIcons';
 import { CONTENT_DOCS, NAME } from './shellData';
 import { openShortcuts } from './ShortcutsSheet';
+import { withMotion } from '../ui/screenMotion';
 import { CONTENT_LINKS, SHELL_HIDDEN, SHELL_ICONS } from './AuburnShell';
 
 /** Fired by the top bar's search box to open the palette. */
@@ -341,8 +342,10 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
       onClose(false);
       return;
     }
-    router.navigateUrl({ path: studioTargetPath(basePath, a.target) });
-    onClose(false);
+    withMotion(() => {
+      router.navigateUrl({ path: studioTargetPath(basePath, a.target) });
+      onClose(false);
+    });
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
