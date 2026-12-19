@@ -55,8 +55,7 @@ keeps their Studio simple. On Growth, give clients Editor (the People tool's
 - Custom roles, more granular permissions, SSO, and Sanity's own
   scheduled publishing arrive with Sanity's paid Growth plan (see
   sanity.io/pricing). Do not promise granularity you have not paid for.
-  The family's publishAt cron (card 20) exists precisely so
-  scheduling does not require the paid plan.
+  This site has no scheduled publishing (card 247): an editor presses Publish on the day.
 - Seats are limited on the free plan (check the current limit before
   promising a team of editors).
 

@@ -77,7 +77,7 @@ The bell (`docs/agent/studio-shell.md`, "Notification bell") was checked in the 
 
 ### 1zu1. Site Guide pictures that need a signed-in capture (opened 2026-12-12)
 
-The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way. **Done 2026-12-13 (Home and rail visual pass):** `home-tiles`, `home-live`, `studio-tabs` and `content-table` were retaken from the kit harness with new alt text and marks (`quick-update` re-shot to hide the dev toolbar). **Also done 2026-12-13:** `edit-page` and `live-preview` were retaken signed in from the live Studio (new rail, bell and New, avatar hidden), with new marks. All stale pictures are now retaken; `publish-button` and `checkup` are crops of the editor bar and the Checkup page and show no rail or top bar. The capture tool still cannot sign in, so after the next Studio redesign the signed-in ones (`publish-button`, `edit-page`, `live-preview`, `checkup`) are retaken by hand.
+The Site Guide's pictures were retaken from the kit harness for the screens it can draw (menu, Home, Quick update, a list). The four it cannot draw (`publish-button`, `edit-page`, `live-preview`, `checkup`) were retaken on 2026-12-13 from the live `/studio`, signed in, in a 1280-wide frame, with the marks rewritten in `src/sanity/guides/shots.ts`. The capture tool still cannot sign in, so after a Studio redesign these four are retaken by hand the same way. **Done 2026-12-13 (Home and rail visual pass):** `home-tiles`, `home-live`, `studio-tabs` and `content-table` were retaken from the kit harness with new alt text and marks (`quick-update` re-shot to hide the dev toolbar). **Also done 2026-12-13:** `edit-page` and `live-preview` were retaken signed in from the live Studio (new rail, bell and New, avatar hidden), with new marks. All stale pictures are now retaken; `publish-button` and `checkup` are crops of the editor bar and the Checkup page and show no rail or top bar. The capture tool still cannot sign in, so after the next Studio redesign the signed-in ones (`publish-button`, `edit-page`, `live-preview`, `checkup`) are retaken by hand. **Open since 2026-12-19 (cards 246 and 247):** four pictures no longer match the Studio and are to be retaken by hand, with their marks in `shots.ts` moved to match: `publish-button` (510 by 80; shows Publish in the page body beside the title, now it is in the top bar on a computer), `edit-page` (1044 by 829; same old Publish place, ring at x 75.6, y 21, and the page name beside the Pages back link), `content-table` (1012 by 340; shows a `Scheduled` tab, marked "Tabs: All, Live, Drafts and Scheduled"), and `studio-tabs` (1280 by 960; the Home it shows still has a `Coming up` card reading "Nothing scheduled" and "Publish automatically at"). The alt text of `content-table` still names the Scheduled tab because the picture still shows it; fix it with the retake.
 
 ### 1zt4. Auburn classic: the smaller follow-ups (opened 2026-12-02)
 
@@ -745,12 +745,12 @@ so ticking a box does not rebuild the website.
 ### 1k. Two secrets for "the Studio remembers" (opened 2026-10-18)
 
 **Both secrets are set (2026-10-18).** `/api/studio/deploy-status/` answers `configured: true, state: ok`, and a
-manual run of "Publish scheduled drafts" passed its gate and reported "nothing scheduled is due". What is left here
+manual run of the old scheduled-publishing job passed its gate (that job is gone since 2026-12-19, card 247). What is left here
 is the signed-in checks below. The two secrets, for reference:
 
 1. **`SANITY_API_WRITE_TOKEN`**, a GitHub Actions repo secret: a Sanity token with the **Editor** role (sanity.io/manage,
-   project `wdpzvn6m`, API, Tokens). Turns on scheduled publishing ("Publish automatically at"), which now runs every
-   half hour and starts a deploy after it publishes. Steps: OPERATIONS.md, "Scheduled publishing".
+   project `wdpzvn6m`, API, Tokens). It stays: the weekly link report and "put it back the way it was" write with it.
+   Scheduled publishing, which it once switched on, was removed on 2026-12-19 (OPERATIONS.md, "Publishing later").
 2. **`GITHUB_DEPLOY_TOKEN`**, a Worker secret (`npx wrangler secret put GITHUB_DEPLOY_TOKEN`): a fine-grained GitHub
    token on `NateJ45/fbc-auburn` only, **Actions: Read and write**. Turns on "The last update didn't go through" and
    Try again in the Studio. Steps: OPERATIONS.md, "When an update does not go through".
@@ -759,7 +759,7 @@ A first signed-in walkthrough ran on 2026-10-18 (Home, the checklist, the templa
 sections, the Sermons, People and Downloads panes, Quick update, Checkup, Site Guide; fixes in #50 to #52), and
 Home and Quick update were checked signed in at 390px (no sideways scroll). Still to check, signed in: a hand tick on the Sunday checklist saves and the
 list is fresh next Monday; the Quick update tool at 375px on a phone (each of the three forms publishes, the notice
-shows on the site after the deploy); a scheduled draft publishes itself and a Deploy run follows; an empty list (for
+shows on the site after the deploy); an empty list (for
 example Question groups, if it is empty) shows its note and "Create the first one"; and, once a deploy fails for
 real, the red line, the `deploy-failed` issue and Try again. Also run `npm run restore:doc -- <some id>` dry once
 against a real backup artifact (needs `BACKUP_PASSPHRASE` and the write token in `.env`); it has only been
@@ -1102,6 +1102,8 @@ from 0 on Auburn's logos). Not adopted at all: the form builder's `site-form.ts`
 `FlowMotion.astro`, and the where-next rows and action bar as Site settings (card 191; Auburn keeps its
 tables; moving them needs a dataset write). Revisit when the starter's copies grow the hooks Auburn
 needs (a first-screen option and a lay unit in `flow.ts`), and when a starter fix lands in one of them.
+
+`src/lib/guide-wording.test.ts` is a fork since 2026-12-19 (card 246): the starter's copy expects the name "Your pages" to be in the Studio, drawn by the starter's Home, and Auburn's own Home does not draw it. The fork is the starter's file without the PORTABLE line and without that one name in the self-test. When the starter changes the file, merge by hand. A starter change that lets a site with its own Home leave the name out would end the fork.
 
 `public/site.webmanifest` is Auburn's own (2026-12-13): `display: standalone` with `id`, `scope` and the paper `#FBF6EF`, so phones offer Install for the website. The starter's `generate-favicons.mjs` writes `display: browser` on purpose (sites are not apps) and `studio-app.ts`'s header still says so; never rerun `generate-favicons.mjs` here without restoring this file. `src/lib/site-manifest.test.ts` fails if it goes back.
 

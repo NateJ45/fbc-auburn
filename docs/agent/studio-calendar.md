@@ -4,7 +4,7 @@ Added 2026-12-12. A Studio tool named `calendar` ("Calendar", `CalendarIcon`) th
 
 ## Files
 
-- `src/lib/studio-calendar.ts`: the pure logic (month grid, placing items, the five kinds of item). Tests: `src/lib/studio-calendar.test.ts`.
+- `src/lib/studio-calendar.ts`: the pure logic (month grid, placing items, the four kinds of item). Tests: `src/lib/studio-calendar.test.ts`.
 - `src/sanity/calendar/CalendarTool.tsx`: the React tool. `src/sanity/calendar/index.tsx`: the plugin (`auburnCalendar`), registered in `sanity.config.ts` before `ncsStudioKit`. A new tool lands under "More" in the sidebar until the shell places it.
 - `sanity.config.ts` also registers the `event-on-day` template (below).
 
@@ -17,7 +17,6 @@ One chip per item, colored by kind, with a legend. Click a chip to open its docu
 | Events            | `event` documents through `toCalendarEvents` and `occurrences()` (`church-calendar.ts`), so a weekly event shows every week; cancelled ones struck through; an all-day run shows on each of its days |
 | Sermons           | `sermon.date`                                                                                                                                                                                        |
 | Notices           | `announcement` `startDate` to `endDate`, every day between (start only or end only: that one day); switched-off notices left out                                                                     |
-| Publishing        | Drafts with a `publishAt`, found as Home's Coming up does (`comingUp` in `studio-home.ts`); placed on the church day they go live                                                                    |
 | Different Sundays | Church facts `timeChanges` through `resolveTimeChanges` (`church-facts.ts`), read from `siteSettings`                                                                                                |
 
 - The Studio's own session reads the dataset, drafts included: a draft wins over its published copy (`pickLatest`), and something never published shows a dashed edge and "not published yet".
@@ -37,4 +36,4 @@ The button calls `router.navigateIntent('create', [{ type: 'event', template: 'e
 
 ## Moving things (2026-12-19)
 
-On the month grid, drag a chip to another day, or focus it and press Alt with an arrow key. `src/sanity/calendar/moveItem.tsx` writes the new date to the DRAFT only, never the website, and offers Undo. If the move made the draft and nothing has touched it since, Undo removes it; otherwise it puts only the dates back. `movePlan()` in `src/lib/studio-week.ts` (tested) decides which fields move and refuses repeating events and publish times in the past, with the reason. Changed Sundays live in Church facts and cannot be dragged. The phone's agenda has no dragging: open the item instead.
+On the month grid, drag a chip to another day, or focus it and press Alt with an arrow key. `src/sanity/calendar/moveItem.tsx` writes the new date to the DRAFT only, never the website, and offers Undo. If the move made the draft and nothing has touched it since, Undo removes it; otherwise it puts only the dates back. `movePlan()` in `src/lib/studio-week.ts` (tested) decides which fields move and refuses repeating events, with the reason. Changed Sundays live in Church facts and cannot be dragged. The phone's agenda has no dragging: open the item instead.

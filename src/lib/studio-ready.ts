@@ -49,8 +49,13 @@ export const isReadyType = (type: string): boolean => READY_TYPES.includes(type)
 /** Google cuts a description off at about this many characters (the Studio's own warning says the same). */
 export const GOOGLE_SUMMARY_MAX = 160;
 
-/** Image fields that never need words (the Checkup's list, kit.config.ts). */
-const ALT_EXEMPT = new Set(['logo', 'favicon', 'icon', 'logoImage']);
+/** Image fields that never need words. A site's own list is handed in by the Checkup (setAltExempt). */
+export const ALT_EXEMPT_FIELDS: readonly string[] = ['logo', 'favicon', 'icon', 'logoImage'];
+let altExempt = new Set(ALT_EXEMPT_FIELDS);
+/** The Checkup's `altExemptFields` (kit.config.ts), handed on by genericRules() so a site lists them once (card 246). */
+export function setAltExempt(fields: readonly string[] = ALT_EXEMPT_FIELDS): void {
+  altExempt = new Set(fields);
+}
 
 /** Leftover template text: "[Placeholder: ...]" and "[Jacob: ...]" (docs/agent/content-pages.md). */
 export const PLACEHOLDER_PATTERN = /\[\s*(placeholder|jacob)\s*:/i;
@@ -121,7 +126,7 @@ function pictures(doc: Doc): ReadyItem {
     const asset = obj.asset as { _ref?: unknown } | undefined;
     if (typeof asset?._ref !== 'string' || !asset._ref.startsWith('image-')) return;
     const fieldName = [...path].reverse().find((s) => typeof s === 'string') as string | undefined;
-    if (fieldName && ALT_EXEMPT.has(fieldName)) return;
+    if (fieldName && altExempt.has(fieldName)) return;
     if (text(obj.alt)) return;
     missing.push([...path, 'alt']);
   });

@@ -54,7 +54,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Modals: the watch room, event panel, person story, photo viewer dress, cursor label                          | `docs/agent/modals.md`                                   |
 | The This Sunday board: the Studio's Sunday checklist, publish-together and livestream sermon button          | `docs/agent/sunday-board.md`                             |
 
-| The Studio's Calendar tool: a month of events, sermons, notices, scheduled pages, changed Sundays | `docs/agent/studio-calendar.md` |
+| The Studio's Calendar tool: a month of events, sermons, notices, changed Sundays | `docs/agent/studio-calendar.md` |
 | Editor-driven vs hardcoded | `docs/agent/editor-vs-hardcoded.md` |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check) | `PORTS.md` |
 | Change history (prose ledger; the checkable matrix lives in PORTS.md) | `docs/agent/changelog.md` |
@@ -105,7 +105,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Shapes, Find your place, wayfinding (times band, where next, letter, phone menu)                                    | `docs/agent/shapes.md`                                               |
 | Events: the `event` type, `/events/<slug>/`, `/events.ics`, the quick job, how every list reads them                | `docs/agent/events.md`                                               |
 | Modals: the watch room, event panel, person story, photo viewer dress, cursor label                                 | `docs/agent/modals.md`                                               |
-| The Studio's Calendar tool: a month of events, sermons, notices, scheduled pages, changed Sundays                   | `docs/agent/studio-calendar.md`                                      |
+| The Studio's Calendar tool: a month of events, sermons, notices, changed Sundays                                    | `docs/agent/studio-calendar.md`                                      |
 | Studio collection tables: sermons, posts, pages, events, notices with status tabs, search, sorting                  | `docs/agent/studio-collections.md`                                   |
 | Editor-driven vs hardcoded                                                                                          | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                                       | `PORTS.md`                                                           |
@@ -140,7 +140,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash)                                                           | `docs/agent/studio-kit.md`                                           |
 | "Ready to publish" checklist and badge on pages, posts, sermons, events, notices                                    | `docs/agent/studio-ready.md`                                         |
 | Auburn's Studio frame: the brick sidebar and light top bar (this site only)                                         | `docs/agent/studio-shell.md`                                         |
-| Studio Home: Your website, launch list, Needs you, Coming up, Recent edits, stats (this site only)                  | `docs/agent/studio-home-cards.md`                                    |
+| Studio Home: Your website, launch list, Needs you, Recent edits, stats (this site only)                             | `docs/agent/studio-home-cards.md`                                    |
 | GA4 events (what is tracked, the settings, how to verify), the Report, and turning both on at launch                | `docs/agent/analytics.md`                                            |
 | People: invite a Helper or an Administrator from the Studio, roles by plan, the members secret                      | `docs/agent/studio-people.md`                                        |
 | Requests: to-dos on a page and "Ask to publish" for Helpers, stored in D1                                           | `docs/agent/studio-requests.md`                                      |
@@ -155,7 +155,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Shapes, Find your place, wayfinding (times band, where next, letter, phone menu)                                    | `docs/agent/shapes.md`                                               |
 | Events: the `event` type, `/events/<slug>/`, `/events.ics`, the quick job, how every list reads them                | `docs/agent/events.md`                                               |
 | Modals: the watch room, event panel, person story, photo viewer dress, cursor label                                 | `docs/agent/modals.md`                                               |
-| The Studio's Calendar tool: a month of events, sermons, notices, scheduled pages, changed Sundays                   | `docs/agent/studio-calendar.md`                                      |
+| The Studio's Calendar tool: a month of events, sermons, notices, changed Sundays                                    | `docs/agent/studio-calendar.md`                                      |
 | Editor-driven vs hardcoded                                                                                          | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                                       | `PORTS.md`                                                           |
 | Change history (prose ledger; the checkable matrix lives in PORTS.md)                                               | `docs/agent/changelog.md`                                            |

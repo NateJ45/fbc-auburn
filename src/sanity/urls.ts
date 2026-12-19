@@ -8,7 +8,7 @@
 // instead of reaching up to the repo-root config file, which keeps the config
 // free to import them without a cycle.
 
-import { site } from '../data/site';
+import { site } from '../data/site.ts';
 // -----------------------------------------------------------------------------
 // Env access that works in BOTH bundlers. The sanity CLI defines
 // process.env.SANITY_STUDIO_*; the EMBEDDED /studio (bundled by Astro/Vite) has
