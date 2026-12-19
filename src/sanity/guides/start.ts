@@ -46,7 +46,7 @@ export const startGuides: Guide[] = [
         },
         {
           text: 'Press `Publish` in the bar at the top right.',
-          see: 'a note saying the website is updating. It changes to "Live on the website" in about two minutes.',
+          see: 'a small card with three bricks: Saved, Building and Live. In a few minutes the last brick is laid and the card shows your page.',
         },
       ),
       shot('publish-button'),
@@ -109,6 +109,9 @@ export const startGuides: Guide[] = [
         'Press Enter to open the first result.',
       ),
       p('It finds pages of this guide too.'),
+      p(
+        'On a computer, a picture of the page shows beside the list. With something open, the list starts with `Copy its link` and `See it on the website`, and with Publish when there are changes to publish.',
+      ),
       h('The bell'),
       p(
         'The bell shows a number when something is new: a message, a team request, RSVPs, a website update that did not go through, or an account that renews soon. Click it, then click a line to go to that screen. `Mark all read` clears the number, only in the browser you are using.',
@@ -147,6 +150,10 @@ export const startGuides: Guide[] = [
         "`Add Sunday's sermon`, `Quick update`, `New page`, `New event` and `This Sunday`. Most weeks start with one of these.",
       ),
       shot('home-tiles'),
+      h('This week'),
+      p(
+        'From Thursday, a card shows how ready Sunday is and what to do next. On Sunday it has the service times, who is serving and the livestream. After that, until Tuesday, it asks for the sermon or its recording if it is not up yet.',
+      ),
       h('Your website'),
       p(
         'This card says `Live` when the website has your latest changes, and `Updating` while they are on their way.',
@@ -207,6 +214,9 @@ export const startGuides: Guide[] = [
         ],
       ),
       p('`Your website` on Home says the same thing.'),
+      p(
+        'Right after you press `Publish`, a small card says it too. When your page is ready, the card shows a picture of it. Press `See it` to open it.',
+      ),
       fix(
         "It says the last update didn't go through",
         p(
@@ -247,6 +257,7 @@ export const startGuides: Guide[] = [
       bullets(
         'The tabs narrow the list: `All`, `Live`, `Drafts` and `Scheduled`. Events have `Coming up`, `Past` and `Drafts`.',
         'Click a column name to sort by it. On a phone, use `Sort by`.',
+        'On a computer, `Pages` shows a picture of each page that is on the website. Rest the mouse on one to see it bigger.',
         'The links under the title lead to related lists, like `Series` or `Question groups`.',
       ),
       h('What the pill on a row means'),

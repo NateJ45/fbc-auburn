@@ -19,6 +19,9 @@ import { ChevronLeftIcon } from '@sanity/icons/ChevronLeft';
 import { ChevronRightIcon } from '@sanity/icons/ChevronRight';
 import { KitLoading, KitNotice, KitScope, ToolHead, useLookTokens } from '../kit/ui';
 import { toCalendarEvents, type SanityEventDoc } from '../../lib/sanity-events';
+import { canMove } from '../../lib/studio-week';
+import { useMoveItem } from './moveItem';
+import { addDays } from '../../lib/church-calendar';
 import { studioTargetPath, type StudioTarget } from '../../lib/studio-kit';
 import type { RawChurchFacts } from '../../lib/church-facts';
 import type { ScheduledDoc } from '../../lib/studio-home';
@@ -202,6 +205,9 @@ const CSS = `
 .cal-agenda__day--today{border-color:var(--ui-heading);border-width:2px}
 .cal-agenda__head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cal-agenda__head h3{font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:19px;line-height:1.25;color:var(--ui-heading)}
+.cal-chip[draggable=true]{cursor:grab}
+.cal-chip[draggable=true]:active{cursor:grabbing}
+.cal-cell--drop{background:color-mix(in srgb,var(--ui-heading) 9%,var(--ui-surface));box-shadow:inset 0 0 0 2px var(--ui-heading)}
 .cal-agenda .cal-btn{flex:none;min-height:40px;padding:0 12px;font-size:14px}
 @media (max-width:699px){.cal-btn{flex:1 1 auto}.cal-nav{width:100%}.cal-title{width:100%}}
 `;
@@ -258,11 +264,14 @@ function Chip({
   vars,
   link,
   full,
+  move,
 }: {
   item: CalendarItem;
   vars: KindVars;
   link: { href: string; onClick: (e: React.MouseEvent) => void } | null;
   full?: boolean;
+  /** Given in the month grid: how to pick this one up, by mouse or by Alt and an arrow key. */
+  move?: Mover;
 }) {
   const kindLabel = KINDS.find((k) => k.kind === item.kind)?.label.replace(/s$/, '') ?? '';
   const cls = [
@@ -299,6 +308,30 @@ function Chip({
       title={title}
       aria-label={chipLabel(item, kindLabel)}
       data-kind={item.kind}
+      draggable={move ? true : undefined}
+      onDragStart={
+        move
+          ? (e) => {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', item.title);
+              move.pick(item);
+            }
+          : undefined
+      }
+      onDragEnd={move ? () => move.pick(null) : undefined}
+      onKeyDown={
+        move
+          ? (e) => {
+              const days = e.altKey ? ARROW_DAYS[e.key] : undefined;
+              if (!days) return;
+              e.preventDefault();
+              move.by(item, addDays(item.day, days));
+            }
+          : undefined
+      }
+      aria-keyshortcuts={
+        move ? 'Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown' : undefined
+      }
     >
       {text}
     </a>
@@ -308,6 +341,18 @@ function Chip({
     </span>
   );
 }
+
+/** Moving a chip: pick it up (or put it down), or move it straight to a day. */
+interface Mover {
+  pick: (item: CalendarItem | null) => void;
+  by: (item: CalendarItem, to: string) => void;
+}
+const ARROW_DAYS: Record<string, number | undefined> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7,
+  ArrowDown: 7,
+};
 
 function Legend({ vars }: { vars: KindVars }) {
   return (
@@ -378,6 +423,12 @@ export function CalendarTool() {
   const [selected, setSelected] = useState<string | null>(null);
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
 
+  const [held, setHeld] = useState<CalendarItem | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const [reads, setReads] = useState(0);
+  const moveItem = useMoveItem(useCallback(() => setReads((n) => n + 1), []));
+  const mover = useMemo<Mover>(() => ({ pick: setHeld, by: moveItem }), [moveItem]);
+
   const { from, to } = useMemo(() => gridRange(ym), [ym]);
   const typesKey = types.join(',');
 
@@ -396,7 +447,7 @@ export function CalendarTool() {
       live = false;
       window.removeEventListener('focus', read);
     };
-  }, [client, from, to, typesKey]);
+  }, [client, from, to, typesKey, reads]);
 
   const typeTitle = useCallback(
     (type: string) => {
@@ -444,7 +495,11 @@ export function CalendarTool() {
           <ToolHead
             title="Calendar"
             label="Everything dated"
-            lead="Events, sermons, notices, pages set to publish and changed Sundays, all in one month. Click anything to open it, or click a day to add an event there."
+            lead={
+              narrow
+                ? 'Events, sermons, notices, pages set to publish and changed Sundays, all in one month. Tap anything to open it.'
+                : 'Events, sermons, notices, pages set to publish and changed Sundays, all in one month. Click anything to open it, drag it to another day to move it, or click a day to add an event there.'
+            }
           />
 
           <div className="cal-bar">
@@ -533,10 +588,24 @@ export function CalendarTool() {
                           c.inMonth ? '' : 'cal-cell--out',
                           c.isToday ? 'cal-cell--today' : '',
                           selected === c.day ? 'cal-cell--sel' : '',
+                          held && over === c.day && held.day !== c.day ? 'cal-cell--drop' : '',
                         ]
                           .filter(Boolean)
                           .join(' ')}
                         onClick={() => setSelected(c.day)}
+                        onDragOver={(e) => {
+                          if (!held) return;
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (over !== c.day) setOver(c.day);
+                        }}
+                        onDrop={(e) => {
+                          if (!held) return;
+                          e.preventDefault();
+                          if (held.day !== c.day) moveItem(held, c.day);
+                          setHeld(null);
+                          setOver(null);
+                        }}
                       >
                         <button
                           type="button"
@@ -552,7 +621,12 @@ export function CalendarTool() {
                         </button>
                         {shown.map((i) => (
                           <div key={i.key} onClick={(e) => e.stopPropagation()}>
-                            <Chip item={i} vars={vars} link={i.target ? linkTo(i.target) : null} />
+                            <Chip
+                              item={i}
+                              vars={vars}
+                              link={i.target ? linkTo(i.target) : null}
+                              move={i.target && canMove(i.kind) ? mover : undefined}
+                            />
                           </div>
                         ))}
                         {more > 0 && (

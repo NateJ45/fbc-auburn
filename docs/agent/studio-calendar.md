@@ -34,3 +34,7 @@ The button calls `router.navigateIntent('create', [{ type: 'event', template: 'e
 
 - A new kind of item: add a builder in `studio-calendar.ts` with a test, add it to `KINDS`, give it colors in `useKindVars`.
 - The query is one GROQ read (`QUERY` in `CalendarTool.tsx`); it reloads when the month changes and when the tab regains focus.
+
+## Moving things (2026-12-19)
+
+On the month grid, drag a chip to another day, or focus it and press Alt with an arrow key. `src/sanity/calendar/moveItem.tsx` writes the new date to the DRAFT only, never the website, and offers Undo. If the move made the draft and nothing has touched it since, Undo removes it; otherwise it puts only the dates back. `movePlan()` in `src/lib/studio-week.ts` (tested) decides which fields move and refuses repeating events and publish times in the past, with the reason. Changed Sundays live in Church facts and cannot be dragged. The phone's agenda has no dragging: open the item instead.

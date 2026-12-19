@@ -8,6 +8,7 @@
 
 import { sanityFetch as rawFetch } from './sanity';
 import type { PopupDoc } from './popup';
+import { buildableAddress } from './web-address';
 import { resolveChurchFacts } from './church-facts';
 import {
   fillLinkTokens,
@@ -793,7 +794,7 @@ export async function getAllJournalSlugs(): Promise<string[]> {
     {},
     [],
   );
-  return list.map((e) => e.slug?.current).filter(Boolean);
+  return list.map((e) => e.slug?.current).filter(buildableAddress);
 }
 // scaffold:end
 
@@ -873,7 +874,7 @@ export async function getAllPageSlugs(): Promise<string[]> {
     {},
     [],
   );
-  return list.map((p) => p.slug).filter(Boolean);
+  return list.map((p) => p.slug).filter(buildableAddress);
 }
 
 // Custom pages flagged to appear in the main nav and/or footer. Header.astro

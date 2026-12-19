@@ -99,6 +99,7 @@ import {
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 import { ONE_LOOK_CSS } from './oneLook.css';
+import { PublishMoment } from './PublishMoment';
 import { ScreenMotion, useOpeningTitle, usePlaces, useResumeLink } from '../ui/screenMotion';
 import type { Places } from '../../lib/studio-motion';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
@@ -236,7 +237,7 @@ function useToday() {
 }
 
 /** The open tool and, inside Content, the open desk list (read from the address). */
-function useWhere() {
+export function useWhere() {
   const state = useRouterState() as { tool?: string } | undefined;
   const path =
     typeof window === 'undefined'
@@ -247,7 +248,9 @@ function useWhere() {
   // The open document is the last ';' step of a Content address ("sermons;abc123,view=preview").
   const steps = /\/structure\/([^/]+)/.exec(decodeURIComponent(path))?.[1].split(';') ?? [];
   const last =
-    steps.length > 1 ? steps[steps.length - 1].split(',')[0].replace(/^__edit__/, '') : '';
+    steps.length > 1
+      ? steps[steps.length - 1].split(',')[0].replace(/^__(edit|resolve)__/, '')
+      : '';
   // A document opened by intent ("__edit__<id>,type=sermon": a New button, the New menu) is
   // the only step: its list is its type's table, so the crumbs say "Sermons", not "Content".
   const intent = parseIntentGroup(steps[0]);
@@ -797,7 +800,7 @@ function BarLead() {
   const content = linkTo({ tool: 'structure' });
   const list = where.pane ? linkTo({ pane: where.pane }) : null;
   // Opened from a link that names it: those words stand in until the document's own title loads.
-  const opening = useOpeningTitle();
+  const opening = useOpeningTitle([where.tool, where.pane, where.doc].join('/'), docTitle);
   const name = docTitle ?? opening ?? (where.intent ? 'Untitled' : title);
   const repeated = useHeadingInView(name);
   return (
@@ -888,6 +891,7 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
         <style>{ONE_LOOK_CSS}</style>
         <CommandPalette guide={options?.kit?.guide} />
         <ShortcutsSheet />
+        <PublishMoment />
         {!wide && <PhonePreviewOpener />}
         {wide && (
           <CollapsedContext.Provider value={narrow}>

@@ -547,6 +547,19 @@ export const WELCOME: WelcomeConfig = {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-19',
+    title: 'See your pages, and watch them go live',
+    items: [
+      'After you press Publish, a small card lays three bricks: Saved, Building, Live. When the page is up, it shows you the page with a See it button.',
+      'This Sunday is a brick wall. Each finished job lays a brick, so you can see what is left at a glance.',
+      'Home follows the week: getting Sunday ready from Thursday, the service times on Sunday, then a reminder to add the recording.',
+      'The Pages list shows a picture of each page. Rest the mouse on one to see it bigger.',
+      'Search (Ctrl K) shows a picture of the page you are on, and can publish it or copy its link.',
+      'On a computer, drag something on the Calendar to another day to move it. There is an Undo, and the website changes only when you publish.',
+      'The menu takes you back to where you left off.',
+    ],
+  },
+  {
+    date: '2026-12-19',
     title: 'A new Site Guide',
     items: [
       'The Site Guide has a contents list at the side, a search box that looks through every word, and links from one page to the next.',

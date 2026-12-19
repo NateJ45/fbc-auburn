@@ -61,7 +61,7 @@ export const everyWeekGuides: Guide[] = [
       steps(
         {
           text: 'Open `This Sunday` from the menu or from Home.',
-          see: "the date, that day's gatherings, and a row for each job.",
+          see: "the date, that day's gatherings, a wall with a brick for each job, and a row for each job under it. A solid brick is done.",
         },
         'Work down the rows that say `To do` or `Started`. The button on each opens the right thing, with the date filled in.',
         'Under `Publish everything for Sunday`, tick what is ready and press the button.',
@@ -341,6 +341,15 @@ export const everyWeekGuides: Guide[] = [
         'Click anything to open it.',
         'Click a day, then `Add an event on this day`, to start one there.',
       ),
+      h('Move something to another day'),
+      steps(
+        {
+          text: 'On a computer, drag it to the new day.',
+          see: 'a note with the new date. Press `Undo` in it to put it back.',
+        },
+        'Open it and press `Publish`. The website shows the old date until you do.',
+      ),
+      p('On a phone, open it and change the date there. Do that for an event that repeats, too.'),
       p(
         'This is your view of the dates. Visitors see the Events page, which reads the same events.',
       ),

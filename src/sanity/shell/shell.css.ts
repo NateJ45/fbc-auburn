@@ -215,7 +215,10 @@ export const SHELL_CSS = `
 /* Narrow windows (E13): the lead and its 220px search box have no room below the wide rule, so they never draw there, and above it they may shrink instead of pushing the bar past the screen. */
 .ash-search{max-width:100%;flex:0 1 auto}
 @media (max-width:899px){.ash-bar__lead{display:none!important}}
-.ash-bar__sanity{flex:1 1 auto;min-width:0}
+/* Sanity's own controls (Drafts, people, help) do not report their width, so the search box used to slide under them on a small laptop. */
+.ash-bar__sanity{flex:1 1 auto;min-width:184px}
+@media (max-width:1199px){.ash-search__keys{display:none}}
+@media (max-width:999px){.ash-search{flex:none;width:40px;padding:0;justify-content:center}.ash-search__text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* Inside Content, the line under the title is the way back: Content / Pages. */
 .ash-crumbs{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;white-space:nowrap}
 .ash-crumbs a{color:${light['--muted-foreground']};text-decoration:none;overflow:hidden;text-overflow:ellipsis}
@@ -287,6 +290,7 @@ body [data-ui="Popover"] [data-ui="Menu"]:has([data-testid^="action-"]){max-heig
   padding-top:6px!important;padding-bottom:6px!important;
 }
 [data-auburn-shell] [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
+[data-auburn-shell] [data-tour="navbar-status"] a{color:inherit!important;text-decoration:underline;text-underline-offset:3px}
 
 /* Content lists (the desk). Roomier rows and a clear title on every column, the way the
    list screens in Stripe, Kajabi and Linear read: one line per item, 44px to hit, the
@@ -314,7 +318,7 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 
 /* ---------- The command palette (CommandPalette.tsx), drawn in document.body ---------- */
 .ashp{position:fixed;inset:0;z-index:2000000;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:color-mix(in srgb, ${theme['--color-accent']} 45%, transparent);font-family:${BODY};animation:ashp-fade .14s ease-out}
-.ashp__card{display:flex;flex-direction:column;width:min(640px,100%);max-height:min(560px,76vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
+.ashp__card{display:flex;flex-direction:column;width:min(900px,100%);max-height:min(560px,76vh);background:${light['--background']};color:${light['--foreground']};border:1px solid ${light['--border']};border-radius:14px;box-shadow:0 24px 60px color-mix(in srgb, ${theme['--color-accent']} 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
 .ashp__field{display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;border-bottom:1px solid ${light['--border']}}
 .ashp__searchicon{display:grid;font-size:22px;color:${light['--muted-foreground']}}
 .ashp__input{flex:1 1 auto;min-width:0;height:56px;border:0;background:transparent;font:inherit;font-size:17px;color:inherit;outline:none}
@@ -323,6 +327,18 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 .ashp__close{flex:none;font:inherit;font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid ${light['--border']};background:${light['--muted']};color:${light['--muted-foreground']};cursor:pointer}
 .ashp__close:focus-visible{outline:2px solid ${light['--ring']};outline-offset:2px}
 .ashp__list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 8px 8px;scrollbar-width:thin}
+.ashp__main{flex:1 1 auto;min-height:0;display:flex}
+.ashp__preview{display:none}
+@media (min-width:860px){
+  .ashp__preview{display:grid;align-content:start;gap:10px;flex:none;width:320px;padding:16px;border-left:1px solid ${light['--border']};background:${light['--card']};overflow:hidden}
+  .ashp__preview .pgp{width:100%}
+}
+.ashp__bigicon{display:grid;place-items:center;aspect-ratio:16/10;border-radius:8px;background:${light['--background']};color:${theme['--color-primary']};font-size:56px}
+.ashp__pname{margin:0;font:400 20px/1.2 ${DISPLAY};overflow-wrap:anywhere}
+.ashp__pabout{margin:0;font-size:14px;line-height:1.45;color:${light['--muted-foreground']};overflow-wrap:anywhere}
+.ashp__pgo{display:flex;gap:8px;margin-top:2px}
+.ashp__pgo button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid ${light['--border']};background:${light['--card']};color:inherit;font:600 14px/1 ${BODY};cursor:pointer}
+.ashp__pgo button:first-child{background:${theme['--color-primary']};border-color:${theme['--color-primary']};color:#fff}
 .ashp__title{padding:12px 10px 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:${theme['--color-primary']}}
 .ashp__row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:9px;cursor:pointer;font-size:15.5px}
 .ashp__row[data-active]{background:${theme['--color-primary']};color:#fff}

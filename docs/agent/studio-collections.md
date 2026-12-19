@@ -69,3 +69,7 @@ The layout follows the pane's own width (`ResizeObserver`), not the screen's, be
 Staff and leaders, Groups, Downloads, Bulletins (downloads with kind "bulletin"), Sermon series, Redirects, Short links, Questions, Question groups, Popups, Forms, Newsletter, Post categories, Saved sections and Private pages open as the same table (`LISTS` and `listDef()` in `src/lib/studio-collections.ts`; `collectionListItem()` in `structure.ts`, with `pagesNav()` and `contentNav()` for the header links). The folder column therefore hides beside them like it does beside the main tables. A def can carry a `filter` (Bulletins) and `privateIds` (Private pages: a new one gets a fresh id filed under `privatePage.`, as the old list's child resolver did). The table is `width:100%`, max 1500px: as a flex child with `margin:0 auto` it used to shrink to its content and read as a narrow strip on a wide screen. Bulk Move to Trash has an Undo toast (`untrashMany` in `bulkActions.ts`).
 
 Round 2 (2026-12-12): on a wide screen the pane's own thin header strip (it only repeated the name) is hidden, and a status of a document with an archived published copy reads "Archived" rather than "still on the website" (`docStatus`, see studio-editor-layout.md).
+
+## Page pictures (2026-12-19)
+
+The Pages table shows a picture of each live page (`RowPicture.tsx`), with a bigger one on hover. Tables narrower than 700px skip them. `hasThumb` stays false for pages: that flag is for a photo stored on the document.

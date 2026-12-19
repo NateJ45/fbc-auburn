@@ -25,7 +25,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { imageWithAlt } from './_imageWithAlt';
-import { addressRules } from '../../lib/address-rule';
+import { addressRule } from '../addressRule';
 
 /** The repeat choices (values are read by src/lib/sanity-events.ts). */
 export const EVENT_REPEATS = [
@@ -84,7 +84,7 @@ export const event = defineType({
       description:
         'Press Generate. The event lives at /events/ followed by this. Leave it alone once published, so shared links keep working.',
       options: { source: 'title', maxLength: 80 },
-      validation: addressRules,
+      validation: addressRule(),
     }),
     defineField({
       name: 'allDay',

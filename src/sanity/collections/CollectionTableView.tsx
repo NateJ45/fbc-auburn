@@ -26,6 +26,9 @@ import { EllipsisHorizontalIcon } from '@sanity/icons/EllipsisHorizontal';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import { PublishIcon } from '@sanity/icons/Publish';
+import { ROW_PICTURE_CSS, RowPicture } from './RowPicture';
+import { PAGE_PICTURE_CSS } from '../ui/PagePicture';
+import type { DocState } from '../../lib/studio-status';
 import { TrashIcon } from '@sanity/icons/Trash';
 import { Menu, MenuButton, MenuDivider, MenuItem } from '@sanity/ui/menu';
 import {
@@ -422,6 +425,9 @@ function SectionNav({ nav, label }: { nav: CollectionNav; label: string }) {
   );
 }
 
+/** The states with a page on the website to take a picture of. */
+const PICTURED: ReadonlySet<DocState> = new Set(['live', 'changes', 'restorePending']);
+
 export function CollectionTableView({
   def,
   rows,
@@ -435,6 +441,8 @@ export function CollectionTableView({
 }: CollectionTableViewProps) {
   const t = useLookTokens();
   const [wrap, mode] = useMode();
+  // Website pages show a small picture of themselves; phones skip it (each one is a real page load).
+  const pictures = def.type === 'page' && def.addressPrefix === '/' && mode !== 'cards';
   const [tab, setTab] = useState<TabKey>(def.defaultTab ?? tabsFor(def)[0].key);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(
@@ -607,7 +615,7 @@ export function CollectionTableView({
 
   return (
     <KitScope>
-      <style>{CSS}</style>
+      <style>{CSS + ROW_PICTURE_CSS + PAGE_PICTURE_CSS}</style>
       <div
         className="ct"
         data-mode={mode}
@@ -795,6 +803,11 @@ export function CollectionTableView({
                     )}
                     <div className="ct-cell ct-c-name" role="cell">
                       <div className="ct-name">
+                        {pictures && (
+                          <RowPicture
+                            path={r.address && PICTURED.has(r.state) ? r.address : null}
+                          />
+                        )}
                         {def.hasThumb &&
                           (r.thumb ? (
                             <img className="ct-thumb" src={r.thumb} alt="" loading="lazy" />

@@ -13,7 +13,7 @@
 // =============================================================================
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
-import { optionalAddressRules } from '../../lib/address-rule';
+import { addressRule } from '../addressRule';
 
 export const newsletter = defineType({
   name: 'newsletter',
@@ -44,7 +44,7 @@ export const newsletter = defineType({
       type: 'slug',
       options: { source: 'subject', maxLength: 80 },
       description: 'Used for the copy on the website. Press Generate.',
-      validation: optionalAddressRules,
+      validation: addressRule({ optional: true }),
     }),
     defineField({
       name: 'preheader',

@@ -15,6 +15,9 @@
 import type { KitConfig } from './kit/types';
 import { genericRules, unconfirmedRule, plural, type CheckupRule } from '../lib/studio-checkup';
 import { qualityRules } from '../lib/studio-checkup-quality';
+import { addressRules } from '../lib/studio-checkup-addresses';
+import { RESERVED_SLUGS } from '../lib/reservedSlugs';
+import { CHURCH_TIME_ZONE } from '../lib/church-calendar';
 import { exampleTextRule, llmsRules } from '../lib/studio-prepublish';
 import { TOURS, WELCOME, WHATS_NEW } from './studio-tours';
 import { guides, GUIDE_CATEGORIES, GUIDE_FOR_FIELD, GUIDES_FOR_TYPE } from './guides/content';
@@ -619,6 +622,21 @@ export const kitConfig: KitConfig = {
       // Seeded copy marks unconfirmed facts "to be confirmed" (service times,
       // the founding year, the verse), so the pastor can see what is left.
       unconfirmedRule(),
+      // Card 245: redirects and short links the build had to leave out, and untidy addresses.
+      // A route for every type with a page of its own (src/pages), no trailing slash.
+      ...addressRules({
+        reserved: RESERVED_SLUGS,
+        routes: {
+          page: (slug) => `/${slug}`,
+          privatePage: (slug) => `/private/${slug}`,
+          journalEntry: (slug) => `/journal/${slug}`, // scaffold: journal
+          newsletter: (slug) => `/newsletter/${slug}`,
+          event: (slug) => `/events/${slug}`,
+          sermon: (slug) => `/sermons/${slug}`,
+          sermonSeries: (slug) => `/sermons/series/${slug}`,
+        },
+        timeZone: CHURCH_TIME_ZONE,
+      }),
       // Card 123: words still starting "Example:" from a page template, and the
       // files for AI assistants (/llms.txt, /llms-full.txt) being stale.
       exampleTextRule(),

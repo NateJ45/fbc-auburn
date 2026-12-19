@@ -40,3 +40,7 @@ Kept so `src/sanity/studio-tours.ts` still finds its stops: `home-banner` the gr
 ## Changing it
 
 The words and the quick actions are safe to edit in `AuburnHome.tsx`. A new kind of "Needs you" row goes into `mergeNeeds()` with a test first, then a source hook in `NeedsCard`. Keep new cards quiet: the shared `Card` frame in `AuburnHome.tsx` (on `.asu-card`), `alert` only when something is waiting, `Skeleton` while loading, `EmptyState` when empty, and a tone from `TonePill` rather than a new colour.
+
+## The week card (2026-12-19)
+
+`src/sanity/home/WeekCard.tsx`, under the greeting. Thursday to Saturday: the Sunday wall and the next job. Sunday until the last service: today's times, the rota and the livestream. After that until Tuesday: add the sermon or its recording, hidden once there is a video or audio. Wednesday: no card. The rule is `weekMoment()` in `src/lib/studio-week.ts` (tested); the facts are This Sunday's own `readBoard()`.

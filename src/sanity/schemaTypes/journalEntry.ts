@@ -15,7 +15,7 @@ import { defineType, defineField, defineArrayMember, type Rule } from 'sanity';
 import { previewDate, previewSubtitle } from '../../lib/studio-icons';
 import { imageMember, imageWithAlt } from './_imageWithAlt';
 import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
-import { addressRules } from '../../lib/address-rule';
+import { addressRule } from '../addressRule';
 
 export const journalEntry = defineType({
   name: 'journalEntry',
@@ -53,7 +53,7 @@ export const journalEntry = defineType({
         "The end of the post's web address, made from the title when you press Generate. The post lives at /journal/ followed by this. Set it before you publish, and leave it alone afterwards.",
       options: { source: 'title', maxLength: 96 },
       group: 'meta',
-      validation: addressRules,
+      validation: addressRule(),
     }),
     defineField({
       name: 'excerpt',
