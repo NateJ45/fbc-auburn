@@ -45,7 +45,7 @@ export const startGuides: Guide[] = [
           see: 'your typing saved as you go, as a draft.',
         },
         {
-          text: 'Press `Publish` in the bar at the top right.',
+          text: 'Press `Publish` in the bar at the top right. On a phone it is at the bottom.',
           see: 'a small card with three bricks: Saved, Building and Live. In a few minutes the last brick is laid and the card shows your page.',
         },
       ),

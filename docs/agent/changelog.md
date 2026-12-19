@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: the guides say where the three dots are._ On a wide screen Publish is only in the top bar and the three dots stay alone at the bottom right; on a phone both are at the bottom right. Seven guide steps and the newsletter tour said "the three dots beside Publish" and now say "the three dots at the bottom right", which is true on both. Two steps that name Publish at the top right also say where it is on a phone. `src/sanity/kit/HelpPanel.tsx` is the starter's current copy (PORTS.md card 244).
+
 _2026-12-19: a slow connection no longer loses a click into Content._ Sanity 7 shows a document opened by a link at `__resolve__<id>` while it finds the list; the "unknown address" rule (`src/lib/studio-desk-nav.ts`) took that for a bad address and sent people to the overview. Also: Back clears the last page's name from the top bar, and between 900 and 1200px the search box no longer slides under Sanity's Drafts menu (below 1000px it is its icon).
 
 _2026-12-19: the Studio shows your pages and watches them go live._ A publish card (three bricks, then a picture of the live page), This Sunday as a brick wall, a week card on Home, page pictures in the Pages table and the command palette, palette actions for the open document (Publish, Copy its link, See it), and drag to reschedule on the Calendar with Undo. Detail: `studio-delight.md` ("The publish card", "The Sunday wall", "Pictures of pages"), `studio-home-cards.md`, `studio-calendar.md` ("Moving things").

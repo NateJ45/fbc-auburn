@@ -83,7 +83,7 @@ export const careGuides: Guide[] = [
     body: [
       steps(
         'Open the page.',
-        'Open the three dots beside `Publish` at the bottom and choose `Share a preview`.',
+        'Open the three dots at the bottom right and choose `Share a preview`.',
         'Pick how many days it should work, then press `Make the link`.',
         'Press `Copy` and paste it into an email. It is shown only once.',
       ),
@@ -117,7 +117,7 @@ export const undoGuides: Guide[] = [
       ),
       h('A sermon, post, event or notice'),
       steps(
-        'Open it, then open the three dots beside `Publish` at the bottom.',
+        'Open it, then open the three dots at the bottom right.',
         {
           text: 'Choose `Take off the website`, then `Yes, take it off`.',
           see: 'it turn into a draft.',
@@ -126,7 +126,7 @@ export const undoGuides: Guide[] = [
       ),
       h('A page'),
       steps(
-        'Open the page, then the three dots beside `Publish` at the bottom, and choose `Archive`.',
+        'Open the page, then the three dots at the bottom right, and choose `Archive`.',
         'Press `Publish`. The page leaves the website once you do.',
         'To bring it back, choose `Restore` in the same place, then press `Publish`.',
       ),
@@ -157,7 +157,7 @@ export const undoGuides: Guide[] = [
       ),
       h('Delete something'),
       steps(
-        'Open it, then open the three dots beside `Publish` at the bottom.',
+        'Open it, then open the three dots at the bottom right.',
         'Choose `Move to Trash`, then `Yes, move it to Trash`.',
       ),
       p('In a list you can tick several and press `Move to Trash` once.'),
