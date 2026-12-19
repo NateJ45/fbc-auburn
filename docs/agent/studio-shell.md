@@ -94,3 +94,13 @@ The thin pane header strip on a table pane (it only repeated the name, under the
 ## Phone pass (2026-12-13)
 
 Checked at 375x812 and 320x640 with touch emulation in the kit harness (`/kit-harness/studio/`; the audit stubs the project grants and dataset ACL requests so the stock phone menu opens and documents are editable, which the harness cannot do on its own). Rules live in the "Phones" block at the end of `shell.css.ts`, `focus.css.ts` rule 8 (table Box overflow so the bulk bar sticks), `picker.css.ts` (Sections rows on a phone) and `sectionEditor.css.ts`. The phone bar's search glass opens the command palette (`PhoneBarHooks` in `AuburnShell.tsx`; the palette sets `data-ash-search-pass` while it presses Sanity's own search). Sanity draws all popovers and dialogs in one `[data-portal]`: never hide that element. Not checkable in the harness: a real signed-in drawer with live counts, saving and publishing, Live preview, image uploads.
+
+## The Site Guide here
+
+The guide's screens are the starter's (`src/sanity/kit/guide/`, `kit/GuideTool.tsx`, `kit/HelpPanel.tsx`, all PORTABLE: change them there). This Studio's own part:
+
+- `src/sanity/components/GuideView.tsx` draws one page inside Auburn's frame and passes a heading on, so a link can land on `guide:inbox#Prayer requests`.
+- `CommandPalette.tsx` lists guide pages once you type (`Guides`, five at most, `src/lib/studio-palette.ts`). `AuburnShell.tsx` hands it the guides from the kit's options.
+- The words are one file per section of the contents in `src/sanity/guides/`; `content.ts` puts them in order and says which guides go with which document type.
+- `tools/studio-bench/shoot.mjs` shoots the whole Studio with no sign-in. Auburn's frame is not the shared one, so pass `--wait "[data-auburn-shell]"`. Its extra screens are in `screens.json`.
+- `src/sanity/guides/glossary.ts` is this Studio's own words for the glossary (card 243); the ones every Studio shares are in `src/lib/studio-glossary.ts`.

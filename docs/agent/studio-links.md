@@ -26,7 +26,7 @@ edit them there. The schema, the guides, the Quick update tile and the `astro.co
   switch. Script code from an unknown service never runs on the page. A known service's script
   origins join the policy only on builds that use it. Detail: `docs/agent/custom-code.md`,
   "Paste-and-go and the provider registry".
-- **Guides**: `src/sanity/guides/links.ts` ("Make a short link like /vbs", "Make a QR code for a
-  bulletin"), plus the paste box in "Add a widget from an AI or a website" (`content.ts`).
+- **Guides**: "Make a short link like /vbs", "Make a QR code to print" and "Add a widget from another website"
+  (`src/sanity/guides/pages.ts`).
 - **Tests**: `src/lib/short-links.test.ts`, `src/lib/qr.test.ts`, `src/lib/embed-providers.test.ts`,
   `scripts/lib/csp.test.mjs`, `tests/embed-guard.spec.ts`.
