@@ -29,7 +29,10 @@
 import { Component, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
-import { useDocumentPane, useDocumentTitle } from 'sanity/structure';
+import {
+  useDocumentPane,
+  useDocumentTitle,
+} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure';
 import { useMediaIndex } from '@sanity/ui';
 import { ChevronLeftIcon } from '@sanity/icons/ChevronLeft';
 import { PublishIcon } from '@sanity/icons/Publish';

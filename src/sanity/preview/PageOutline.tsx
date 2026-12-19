@@ -37,15 +37,12 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from 'react';
+import { useClient, useSchema, type ArraySchemaType, type ObjectSchemaType } from 'sanity';
 import {
-  useClient,
   useDocumentOperation,
   useEditState,
   useResolveInitialValueForType,
-  useSchema,
-  type ArraySchemaType,
-  type ObjectSchemaType,
-} from 'sanity';
+} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { useRouter } from 'sanity/router';
 import { usePresentationParams } from 'sanity/presentation';
 import { Button } from '@sanity/ui';

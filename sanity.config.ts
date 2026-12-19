@@ -20,7 +20,8 @@
 // (the title comes from brand.config.json), and add your deployed origin to the project's CORS allow list
 // (`npx sanity cors add https://your-site.workers.dev --credentials`).
 
-import { defineConfig, defineLocaleResourceBundle } from 'sanity';
+import { defineConfig } from 'sanity';
+import { defineLocaleResourceBundle } from 'sanity/i18n';
 import { structureTool } from 'sanity/structure';
 import { presentationTool } from 'sanity/presentation';
 import { visionTool } from '@sanity/vision';

@@ -15,13 +15,8 @@
 // =============================================================================
 
 import { useCallback, useRef, useState, type MouseEvent } from 'react';
-import {
-  useFormCallbacks,
-  useFormValue,
-  useWorkspace,
-  type ObjectInputProps,
-  type Path,
-} from 'sanity';
+import { useFormValue, useWorkspace, type ObjectInputProps, type Path } from 'sanity';
+import { useFormCallbacks } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { useRouter, useRouterState } from 'sanity/router';
 import { ArrowLeftIcon } from '@sanity/icons/ArrowLeft';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
