@@ -1,0 +1,9 @@
+{
+  "guide-edit-a-page": "site-guide/edit-a-page",
+  "guide-sections": "site-guide/sections-openers",
+  "guide-wrong": "site-guide/something-wrong",
+  "guide-podcast": "site-guide/podcast",
+  "table": "structure/sermons;sermon",
+  "pages": "structure/pages;page",
+  "home-page": "structure/pages;homePage"
+}

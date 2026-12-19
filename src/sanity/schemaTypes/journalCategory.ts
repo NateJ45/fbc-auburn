@@ -11,6 +11,7 @@
 // renders category chips automatically based on what's been used.
 
 import { defineType, defineField } from 'sanity';
+import { addressRules } from '../../lib/address-rule';
 
 export const journalCategory = defineType({
   name: 'journalCategory',
@@ -32,7 +33,7 @@ export const journalCategory = defineType({
       type: 'slug',
       description: 'Made from the title when you press Generate. Set it once and leave it.',
       options: { source: 'title', maxLength: 64 },
-      validation: (Rule) => Rule.required(),
+      validation: addressRules,
     }),
     defineField({
       name: 'description',

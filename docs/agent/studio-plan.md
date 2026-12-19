@@ -67,18 +67,17 @@ Card 137 added the missing pieces, and Quick update now also holds (2026-10-19):
 ## Guides, field help, pictures
 
 - New guides (2026-10-19): `your-week`, `put-up-a-notice`, `tell-about-an-event`, `news-post` in
-  `src/sanity/guides/weekly.ts`; the sermon guide gained "Copying the video link" and the bulletin guide "From your
+  `src/sanity/guides/everyWeek.ts`; the sermon guide gained "Copying the video link" and the bulletin guide "From your
   phone".
 - "How to" chips (card 134) on the fields people get wrong: the bulletin `file`, any `videoUrl`, a post's `excerpt`,
   `givingUrl`, the newsletter's `preheader`, an RSVP's `capacity` (16 in all, the gate's limit).
 - **Pictures wait for launch** (decided 2026-10-19): the site still has placeholder content and stand-in photos, so
   new captures would go stale. The eight card 130 captures stay as they are. Every "shot to capture at launch" in the
   table above is a key to add to `src/sanity/guides/shots.ts` and a `{ kind: 'shot', key }` block to put back in its
-  guide, captured from the real Studio once the content is real. Two existing captures are already out of date and
-  need retaking then: `quick-update` (shows four tiles; there are now seven) and `home-tiles` (shows "Edit the
-  menus", now "Put up this week's bulletin").
+  guide, captured from the real Studio once the content is real. All nine captures were read again on 2026-12-19
+  and show the current Studio. New ones come from the Studio bench (`docs/agent/studio-guides.md`).
 
-## Tours (wired with card 137) and video scripts (recorded at launch)
+## Tours (wired with card 137)
 
 `src/sanity/studio-tours.ts` holds the tours, as card 137 data: a first-run welcome for the pastor (role `editor`)
 and a shorter one for staff, the Home and Quick update "How this screen works" tours, walk-throughs for the sermon,
@@ -90,10 +89,7 @@ editor bar and publishing), `page-builder`, `live-preview` (toolbar and outline)
 `newsletter-editor`. Every step anchor is a `data-tour` an Auburn-only component draws (`shell-*`, `tool-<name>`,
 `table-*`, `editor-*`, `page-*`, `section-*`, `preview-*`, plus Home's `home-*`); `src/lib/studio-tour-anchors.test.ts`
 fails when a step names one nothing renders. A new control a tour should point at gets a `data-tour` in the same
-commit. `src/sanity/guides/tours.ts` keeps the video scripts (sermon, bulletin, event, photo, newsletter, news post,
-finding your way, lists, building a page, live preview, taking things off the website) with sample data and a caption
-for every shot; the videos are recorded at launch from them. The new Studio articles are in
-`src/sanity/guides/studioNow.ts`.
+commit. There are no video clips and no scripts for any (dropped 2026-12-19, card 242): the Site Guide says it in words.
 
 ## Ideas, not built
 

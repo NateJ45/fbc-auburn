@@ -3,7 +3,7 @@
 // FBC Auburn's pictures of the Studio for the Site Guide (PORTS.md card 130)
 // =============================================================================
 // Guides ask for a picture by KEY ({ kind: 'shot', key: 'publish-button' } in
-// guides/content.ts); this file says what each key shows here: a real capture of
+// the guide files beside this one); this file says what each key shows here: a real capture of
 // the church's own Studio, cropped to the useful part, with the account avatar
 // and the greeting name covered, saved as WebP in public/guide-shots/. Marks are
 // PERCENT of the cropped picture, measured from the capture's pixels (a recapture
@@ -11,9 +11,9 @@
 // under the picture. src/lib/guide-shots.test.ts checks the files, the alt text
 // and that every mark is inside its picture.
 //
-// To recapture: sign in to the live Studio, capture at about 1520 wide in the
-// light appearance, crop, cover the avatar (top right, and bottom left in the
-// editor), then move the marks to match. Docs: docs/agent/studio-kit.md.
+// A new picture comes from the Studio bench (tools/studio-bench/shoot.mjs), which needs no
+// sign-in and shows no real person: shoot the screen at 1440, crop, save as WebP, then move
+// the marks to match. Docs: docs/agent/studio-guides.md, "Pictures".
 // =============================================================================
 
 import type { GuideShotData } from '../../lib/studio-look.ts';

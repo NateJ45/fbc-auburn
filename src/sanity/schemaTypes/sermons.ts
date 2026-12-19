@@ -28,6 +28,7 @@ import { ABOUT_SECTION_TYPES } from './richSections';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 import { imageWithAlt } from './_imageWithAlt';
 import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
+import { addressRules } from '../../lib/address-rule';
 
 // ── Sermon ───────────────────────────────────────────────────────────────────
 export const sermon = defineType({
@@ -137,7 +138,7 @@ export const sermon = defineType({
           `${(doc as { title?: string }).title ?? ''} ${(doc as { date?: string }).date?.slice(0, 4) ?? ''}`,
         maxLength: 96,
       },
-      validation: (R) => R.required(),
+      validation: addressRules,
     }),
     defineField({
       name: 'videoUrl',
@@ -229,7 +230,7 @@ export const sermonSeries = defineType({
       type: 'slug',
       description: 'Press Generate. The series lives at /sermons/series/ followed by this.',
       options: { source: 'title', maxLength: 96 },
-      validation: (R) => R.required(),
+      validation: addressRules,
     }),
     imageWithAlt({
       name: 'art',

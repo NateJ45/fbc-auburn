@@ -34,7 +34,10 @@ import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { SearchIcon } from '@sanity/icons/Search';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { DocumentIcon } from '@sanity/icons/Document';
+import { BookIcon } from '@sanity/icons/Book';
 import { API_VERSION, TOUR_OPEN_EVENT } from '../kit/shared';
+import type { KitConfig } from '../kit/types';
+import { guideContents } from '../../lib/guide-wiki';
 import { studioTargetPath, type StudioTarget } from '../../lib/studio-kit';
 import {
   arrangePalette,
@@ -79,7 +82,7 @@ function readRecents(): string[] {
   }
 }
 
-export function CommandPalette() {
+export function CommandPalette({ guide }: { guide?: KitConfig['guide'] }) {
   const [open, setOpen] = useState(false);
   const returnTo = useRef<HTMLElement | null>(null);
   const skipReturn = useRef(false);
@@ -119,10 +122,16 @@ export function CommandPalette() {
   }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
-  return createPortal(<PaletteDialog onClose={close} />, document.body);
+  return createPortal(<PaletteDialog onClose={close} guide={guide} />, document.body);
 }
 
-function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
+function PaletteDialog({
+  onClose,
+  guide,
+}: {
+  onClose: (restore?: boolean) => void;
+  guide?: KitConfig['guide'];
+}) {
   const { tools, basePath } = useWorkspace();
   const schema = useSchema();
   const client = useClient({ apiVersion: API_VERSION });
@@ -240,8 +249,24 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         Icon: SearchIcon,
       },
     );
+    // The Site Guide's pages (starter card 242), found by title or heading once something is typed.
+    if (has('site-guide')) {
+      for (const g of guide?.guides ?? []) {
+        rows.push({
+          id: `guide:${g.slug}`,
+          section: 'Guides',
+          label: g.title,
+          hint: 'Site Guide',
+          keywords: guideContents(g)
+            .map((h) => h.text)
+            .join(' '),
+          action: { kind: 'go', target: { tool: 'site-guide', guide: g.slug } },
+          Icon: BookIcon,
+        });
+      }
+    }
     return rows;
-  }, [tools, schema, hasContent]);
+  }, [tools, schema, hasContent, guide]);
 
   // Documents: from the second letter, after a short pause, newest guess wins.
   useEffect(() => {
