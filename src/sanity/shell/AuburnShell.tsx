@@ -248,7 +248,9 @@ export function useWhere() {
   // The open document is the last ';' step of a Content address ("sermons;abc123,view=preview").
   const steps = /\/structure\/([^/]+)/.exec(decodeURIComponent(path))?.[1].split(';') ?? [];
   const last =
-    steps.length > 1 ? steps[steps.length - 1].split(',')[0].replace(/^__edit__/, '') : '';
+    steps.length > 1
+      ? steps[steps.length - 1].split(',')[0].replace(/^__(edit|resolve)__/, '')
+      : '';
   // A document opened by intent ("__edit__<id>,type=sermon": a New button, the New menu) is
   // the only step: its list is its type's table, so the crumbs say "Sermons", not "Content".
   const intent = parseIntentGroup(steps[0]);

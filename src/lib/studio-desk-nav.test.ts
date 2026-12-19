@@ -162,6 +162,8 @@ describe('unknownPaneRedirect', () => {
     assert.equal(unknownPaneRedirect(['sermon'], isType), null); // a document type's own list
     assert.equal(unknownPaneRedirect(['homePage', 'homePage'], isType), null);
     assert.equal(unknownPaneRedirect(['__edit__abc,type=sermon'], isType), null);
+    // Sanity 7 shows this while it looks for the document's list: redirecting here lost the click.
+    assert.equal(unknownPaneRedirect(['__resolve__abc,type=sermon'], isType), null);
     assert.equal(unknownPaneRedirect(['church-at-a-glance'], isType), null);
     assert.equal(unknownPaneRedirect(['sermons,view=x'], isType), null);
   });
