@@ -24,3 +24,10 @@ holds up a click, and is switched off entirely under prefers-reduced-motion.
   all are done (`studio-home-cards.md`); the Inbox has time headings, Reply and Done on hover or keyboard focus, and a
   five-second Undo toast after Mark done that writes nothing until it goes (`studio-inbox.md`); the bell has Unread and
   All tabs on the sliding pill and the same time headings (`studio-shell.md`). Same tokens, same reduced-motion rule.
+
+- **Moving between screens** (2026-12-19, `src/sanity/ui/screenMotion.tsx`): `<ScreenMotion>` wraps the shell, catches a
+  plain click on any link that stays in the Studio, and presses it again inside a browser View Transition, so the screen
+  fades and lifts while the menu and bar stay still. Words marked `data-morph` (a table row's title, a calendar chip's)
+  grow into the top bar's title (`data-morph-doc`). `withMotion(go)` does the same for code that navigates (the command
+  palette). React's own `<ViewTransition>` cannot do this: Sanity's router updates synchronously. Off under reduced
+  motion and in browsers without View Transitions; the old screen waits at most 140ms for the title.

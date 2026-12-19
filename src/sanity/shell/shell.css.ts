@@ -57,7 +57,7 @@ export const SHELL_CSS = `
 .ash-brand__name{font-family:${DISPLAY};font-size:25px;line-height:1;color:var(--ash-ink)}
 .ash-brand__lead{font-family:${DISPLAY};font-size:9.5px;line-height:1;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--ash-title)}
 
-.ash-rail__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
+.ash-rail__scroll{flex:1 1 auto;min-height:0;overflow:hidden auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
 .ash-rail__foot{flex:none;padding:10px 12px 16px;border-top:1px solid var(--ash-rule);display:grid;gap:12px}
 /* This Sunday: the coming Sunday's gatherings from Church facts (Changed when not as usual). */
 .ash-sunday{display:grid;gap:3px;margin:0 4px;padding:10px 12px 11px;border-radius:10px;background:var(--ash-hover);border:1px solid var(--ash-rule)}
@@ -70,8 +70,8 @@ export const SHELL_CSS = `
 .ash-nav--drawer .ash-sunday{margin:14px 8px 0}
 
 /* ---------- The list (rail and phone drawer) ---------- */
-.ash-nav{display:grid;gap:16px;font-family:${BODY}}
-.ash-group{display:grid;gap:2px}
+.ash-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-family:${BODY}}
+.ash-group{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .ash-group__title{padding:0 12px 6px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-title)}
 .ash-item{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--ash-muted);font-size:14.5px;font-weight:500;line-height:1.25;transition:background-color .15s ease,color .15s ease}
 .ash-item:hover{color:var(--ash-ink)}
@@ -196,7 +196,12 @@ export const SHELL_CSS = `
 /* ---------- The top bar (wide) ---------- */
 .auburn-shell__bar{display:flex;align-items:stretch;min-width:0;max-width:100%;overflow-x:clip;background:${light['--background']};border-bottom:1px solid ${light['--border']}}
 .ash-bar__lead{flex:0 1 auto;display:flex;align-items:center;gap:20px;padding:0 8px 0 24px;min-width:0;font-family:${BODY}}
-.ash-bar__where{display:grid;gap:1px;min-width:0}
+/* A fixed width, so the search box stays put from screen to screen. */
+.ash-bar__where{position:relative;display:grid;align-content:center;gap:1px;flex:0 1 220px;width:220px;min-width:0;min-height:40px}
+.ash-bar__where > *{transition:opacity .18s ease,transform .18s ease}
+.ash-bar__where[data-heading] > .ash-bar__title{opacity:0;transform:translateY(5px)}
+.ash-bar__where[data-heading] > :last-child{transform:translateY(-11px)}
+@media (prefers-reduced-motion:reduce){.ash-bar__where > *{transition:none}}
 .ash-bar__title{display:block;max-width:min(40vw,520px);font-family:${DISPLAY};font-size:20px;line-height:1.15;color:${light['--foreground']};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ash-bar__sep{margin:0 8px;color:${light['--border']}}
 .ash-bar__doc{color:${light['--muted-foreground']}}

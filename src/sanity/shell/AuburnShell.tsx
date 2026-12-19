@@ -98,6 +98,9 @@ import {
 } from './shellData';
 import brand from '../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
+import { ONE_LOOK_CSS } from './oneLook.css';
+import { ScreenMotion, useOpeningTitle, usePlaces, useResumeLink } from '../ui/screenMotion';
+import type { Places } from '../../lib/studio-motion';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
 import { AccountMenu, NewMenu, NotificationBell } from './BarMenus';
 import { makeAuburnHome } from '../home/AuburnHome';
@@ -392,12 +395,16 @@ function ToolList({
   tools,
   onNavigate,
   variant,
+  places,
 }: {
   tools: Tool[];
+  /** Where this person last was in each tool (the rail only; a phone starts at the front). */
+  places?: Places;
   onNavigate?: () => void;
   variant: 'rail' | 'drawer';
 }) {
   const linkTo = useStudioLink();
+  const resume = useResumeLink(places);
   const where = useWhere();
   const drafts = useDraftCount();
   const newItems = useInboxNewCount(tools.some((t) => t.name === 'inbox'));
@@ -424,7 +431,8 @@ function ToolList({
         <div key={group.title || 'top'} className="ash-group">
           {group.title ? <div className="ash-group__title">{group.title}</div> : null}
           {group.tools.map((tool) => {
-            const link = linkTo({ tool: tool.name });
+            // From another tool, back to where you were; pressed again, the tool's front page.
+            const link = resume(tool.name, where.tool) ?? linkTo({ tool: tool.name });
             const isContent = tool.name === 'structure';
             return (
               <div key={tool.name}>
@@ -603,6 +611,7 @@ function SundayCard() {
 // -----------------------------------------------------------------------------
 
 function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const places = usePlaces();
   const { tools } = useWorkspace();
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const keys = mac ? '⌘ \\' : 'Ctrl \\';
@@ -626,7 +635,7 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
         </span>
       </a>
       <div className="ash-rail__scroll">
-        <ToolList tools={tools} variant="rail" />
+        <ToolList tools={tools} variant="rail" places={places} />
       </div>
       <div className="ash-rail__foot">
         <FootLinks tools={tools} />
@@ -730,6 +739,46 @@ function PhoneBarHooks({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Is the page's own heading, saying the same words as the bar, on screen? Then the bar leaves
+ * the name to it and says only the date or the way back; scroll the heading away and the name
+ * comes into the bar.
+ */
+function useHeadingInView(name: string): boolean {
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const main = document.querySelector('.auburn-shell__main');
+    if (!main) return;
+    let timer: number | undefined;
+    const look = () => {
+      timer = undefined;
+      const heads = main.querySelectorAll<HTMLElement>('h1');
+      setInView(
+        [...heads].some((h) => {
+          if (h.textContent?.trim() !== name) return false;
+          const r = h.getBoundingClientRect();
+          return r.height > 0 && r.bottom > 60 && r.top < window.innerHeight;
+        }),
+      );
+    };
+    const soon = () => {
+      timer ??= window.setTimeout(look, 80);
+    };
+    look();
+    const seen = new MutationObserver(soon);
+    seen.observe(main, { childList: true, subtree: true });
+    window.addEventListener('scroll', soon, { capture: true, passive: true });
+    window.addEventListener('resize', soon);
+    return () => {
+      window.clearTimeout(timer);
+      seen.disconnect();
+      window.removeEventListener('scroll', soon, { capture: true });
+      window.removeEventListener('resize', soon);
+    };
+  }, [name]);
+  return inView;
+}
+
 function BarLead() {
   const title = useScreenTitle();
   const today = useToday();
@@ -747,10 +796,16 @@ function BarLead() {
     (Boolean(docTitle) || where.intent || title !== 'Content');
   const content = linkTo({ tool: 'structure' });
   const list = where.pane ? linkTo({ pane: where.pane }) : null;
+  // Opened from a link that names it: those words stand in until the document's own title loads.
+  const opening = useOpeningTitle();
+  const name = docTitle ?? opening ?? (where.intent ? 'Untitled' : title);
+  const repeated = useHeadingInView(name);
   return (
     <div className="ash-bar__lead">
-      <div className="ash-bar__where">
-        <span className="ash-bar__title">{docTitle ?? (where.intent ? 'Untitled' : title)}</span>
+      <div className="ash-bar__where" data-heading={repeated ? 'in-view' : undefined}>
+        <span className="ash-bar__title" data-morph-doc="" title={name}>
+          {name}
+        </span>
         {inContent ? (
           <nav className="ash-crumbs" aria-label="Where you are">
             <a href={content.href} onClick={content.onClick}>
@@ -823,13 +878,14 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
     const [collapsed, toggle] = useCollapseState();
     const narrow = wide && collapsed;
     return (
-      <div
+      <ScreenMotion
         data-auburn-shell=""
         className="auburn-shell"
         data-wide={wide ? '' : undefined}
         data-collapsed={narrow ? '' : undefined}
       >
         <style>{SHELL_CSS}</style>
+        <style>{ONE_LOOK_CSS}</style>
         <CommandPalette />
         <ShortcutsSheet />
         {!wide && <PhonePreviewOpener />}
@@ -839,7 +895,7 @@ export const auburnShell = definePlugin<ShellThemes>((options) => {
           </CollapsedContext.Provider>
         )}
         <div className="auburn-shell__main">{props.renderDefault(props)}</div>
-      </div>
+      </ScreenMotion>
     );
   }
 
