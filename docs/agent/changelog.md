@@ -2038,3 +2038,7 @@ and fails if the committed `src/lib/sanity.types.ts` differs. New npm scripts: `
 [Library of record](../../.claude/rules/library-of-record.md) rules file (split out of CLAUDE.md) for the working rules, above
 all the docs-in-sync clause: an improvement that generalizes gets a card in the same
 commit that generalizes it.
+## 2026-12-19: The guides say where the three dots are
+
+On a wide screen Publish is only in the bar at the top, and the three dots stay alone at the bottom right. On a phone both are at the bottom right. Seven guide steps and one tour said "the three dots beside Publish"; they now say "the three dots at the bottom right", which is true on both. Two steps that send people to Publish at the top right also say where it is on a phone. `src/sanity/kit/HelpPanel.tsx` is the starter's current copy (port card 244): long guide names wrap in the help panel.
+

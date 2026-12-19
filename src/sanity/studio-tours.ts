@@ -511,7 +511,7 @@ const ALL_TOURS: TourDef[] = [
       {
         anchor: 'editor-publish',
         title: 'Publish, then send a test',
-        body: 'Only the published issue is sent. In the three dots beside the lower Publish, press "Send a test to me" and read it on your phone.',
+        body: 'Only the published issue is sent. In the three dots at the bottom right, press "Send a test to me" and read it on your phone.',
       },
       {
         anchor: 'newsletter-send-everyone',

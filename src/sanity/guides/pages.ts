@@ -39,7 +39,7 @@ export const pageGuides: Guide[] = [
           see: 'a wide editor with the tabs `Words`, `Pictures`, `Look` and `More`.',
         },
         'Change the words, then close the editor with the cross.',
-        'Press `Publish` at the top right.',
+        'Press `Publish` at the top right. On a phone it is at the bottom.',
       ),
       shot('edit-page'),
       p(
@@ -131,7 +131,7 @@ export const pageGuides: Guide[] = [
       fix(
         'I removed a section by mistake',
         p(
-          'Open the three dots beside `Publish` at the bottom and choose `Undo last change`. If you have not published, `Discard changes` puts the whole page back as it is on the website.',
+          'Open the three dots at the bottom right and choose `Undo last change`. If you have not published, `Discard changes` puts the whole page back as it is on the website.',
         ),
       ),
       related('section-library', 'reuse-sections', 'section-looks'),
@@ -364,7 +364,7 @@ export const morePageGuides: Guide[] = [
       h('Save one'),
       steps(
         'Open the page that has it.',
-        'Open the three dots beside `Publish` at the bottom and choose `Save a section as preset...`.',
+        'Open the three dots at the bottom right and choose `Save a section as preset...`.',
         'Pick the section and give it a name you will know.',
       ),
       h('Add it to a page'),
@@ -599,7 +599,7 @@ export const morePageGuides: Guide[] = [
     body: [
       steps(
         '[Make a short link](guide:short-links) to the page first, and publish it.',
-        'In the short link, open the three dots beside `Publish` at the bottom and choose `QR code`.',
+        'In the short link, open the three dots at the bottom right and choose `QR code`.',
         'Press `Download SVG` for a printer, or `Download PNG` for Word, Canva or a slide.',
         'Print one and scan it with your own phone before you print the rest.',
       ),
