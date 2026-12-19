@@ -130,6 +130,11 @@ a rename followed by a rename back leaves exactly that pair (`/a -> /b`, `/b -> 
 build drops it with a `[redirects] skipped ...` warning and leaves the document in the
 Studio (`src/lib/redirect-guard.ts`, card 22's 2026-09-29 addendum).
 
+A redirect with a space inside either address is left out too, with its own warning
+(`src/lib/redirect-spaces.ts`, 2026-12-19): Cloudflare splits each `_redirects` line on spaces and
+refuses the whole deploy over one bad line. Slug fields stop new ones at the source
+(`src/lib/address-rule.ts`; a new slug field uses `addressRules`, and its test checks).
+
 An OLD address that looks like a file (`/index.htm`, `/about.php`) needs one more step
 (card 160). With `trailingSlash: 'always'` Astro writes it as `/index.htm/`, and the host
 only adds a trailing slash to extensionless paths, so the visitor would get a 404. The
