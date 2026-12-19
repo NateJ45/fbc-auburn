@@ -9,7 +9,7 @@
 //
 //   0  "Needs doing" findings from the Checkup (something is broken or missing)
 //   1  open requests and new form messages (a person is waiting on an answer)
-//   2  changes saved but not published (scheduled drafts are left to Coming up)
+//   2  changes saved but not published
 //   3  "Worth a look" findings, then things due for a refresh (oldest first)
 //   4  upcoming events with sign-ups (soonest first)
 //
@@ -64,7 +64,6 @@ export interface NeedDraft {
   name: string;
   updatedAt: string;
   published: boolean;
-  publishAt?: string | null;
 }
 
 export interface NeedFinding {
@@ -188,8 +187,6 @@ export function mergeNeeds(src: NeedSources, now: number): NeedItem[] {
 
   const savedSections: NeedDraft[] = [];
   for (const d of src.drafts ?? []) {
-    // A draft set to publish by itself is on its way; Coming up shows it.
-    if (d.publishAt && time(d.publishAt) > now) continue;
     // Saved sections are not pages and are never "not on the website yet": one quiet row for all.
     if (d.type === SAVED_SECTION_TYPE) {
       savedSections.push(d);
@@ -269,8 +266,17 @@ export function mergeNeeds(src: NeedSources, now: number): NeedItem[] {
 }
 
 /** "3 things need you" for the card's heading line; null when there is nothing. */
+/**
+ * How many rows are things that need the editor. Sign-ups and stale-content rows are
+ * information only and are not counted. The "Needs you" badge and its summary line both use this,
+ * so they always show the same number.
+ */
+export function needsCount(items: readonly NeedItem[]): number {
+  return items.filter((i) => i.kind !== 'rsvp' && i.kind !== 'stale').length;
+}
+
 export function needsSummary(items: readonly NeedItem[]): string | null {
-  const n = items.filter((i) => i.kind !== 'rsvp' && i.kind !== 'stale').length;
+  const n = needsCount(items);
   if (n === 0) return null;
   return n === 1 ? '1 thing needs you' : `${n} things need you`;
 }

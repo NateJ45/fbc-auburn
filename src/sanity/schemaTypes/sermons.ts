@@ -27,7 +27,6 @@ import { additionalSectionsField, sectionArrayOptions } from './sections';
 import { ABOUT_SECTION_TYPES } from './richSections';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 import { imageWithAlt } from './_imageWithAlt';
-import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
 import { addressRule } from '../addressRule';
 
 // ── Sermon ───────────────────────────────────────────────────────────────────
@@ -39,7 +38,6 @@ export const sermon = defineType({
   groups: [
     { name: 'main', title: 'The sermon', default: true },
     { name: 'media', title: 'Video, audio and notes' },
-    PUBLISH_AT_GROUP,
   ],
   // A new sermon is dated the Sunday just gone (today on a Sunday) and,
   // when someone on the people list has "Pastor" in their role, preached by him.
@@ -184,8 +182,6 @@ export const sermon = defineType({
       group: 'media',
       description: 'A wide picture for this sermon. Leave empty to use the series picture.',
     }),
-    // Free-tier scheduled publishing; see ./_publishAt.ts.
-    publishAtField(),
   ],
   orderings: [
     { title: 'Newest first', name: 'dateDesc', by: [{ field: 'date', direction: 'desc' }] },

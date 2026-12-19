@@ -52,12 +52,9 @@ describe('moving a date', () => {
     );
     assert.deepEqual(p.ok && p.set, { endDate: '2026-12-24T17:00:00.000Z' });
   });
-  it('says no to repeats, past publish times, changed Sundays and no move', () => {
+  it('says no to repeats, changed Sundays and no move', () => {
     const ev = { start: '2026-12-24T23:00:00.000Z', repeats: 'weekly' };
     assert.equal(movePlan('event', ev, '2026-12-24', '2026-12-23', now).ok, false);
-    const pub = { publishAt: '2026-12-22T14:00:00.000Z' };
-    assert.equal(movePlan('publish', pub, '2026-12-22', '2026-12-18', now).ok, false);
-    assert.equal(movePlan('publish', pub, '2026-12-22', '2026-12-19', now).ok, false);
     assert.equal(movePlan('change', {}, '2026-12-20', '2026-12-27', now).ok, false);
     assert.equal(
       movePlan('sermon', { date: '2026-12-20' }, '2026-12-20', '2026-12-20', now).ok,

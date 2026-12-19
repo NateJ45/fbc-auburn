@@ -3,7 +3,7 @@
 // Calendar: one month of everything dated (FBC Auburn, 2026-12-12)
 // =============================================================================
 // Events (repeats included, through the site's own `occurrences`), sermons,
-// notices, pages set to publish by themselves and "A different Sunday" changes,
+// notices and "A different Sunday" changes,
 // each a small coloured chip by kind. Click a chip to open its document; click a
 // day to see everything on it and to add an event there. Under about 700px the
 // grid becomes an agenda list. Times are the church's clock (America/New_York).
@@ -11,7 +11,7 @@
 // words and leaves the rest. The logic is src/lib/studio-calendar.ts.
 // =============================================================================
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useClient, useSchema, useWorkspace } from 'sanity';
+import { useClient, useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
 import { Box } from '@sanity/ui';
 import { AddIcon } from '@sanity/icons/Add';
@@ -24,7 +24,6 @@ import { useMoveItem } from './moveItem';
 import { addDays } from '../../lib/church-calendar';
 import { studioTargetPath, type StudioTarget } from '../../lib/studio-kit';
 import type { RawChurchFacts } from '../../lib/church-facts';
-import type { ScheduledDoc } from '../../lib/studio-home';
 import {
   KINDS,
   EVENT_ON_DAY_TEMPLATE,
@@ -41,7 +40,6 @@ import {
   noticeItems,
   pickLatest,
   placeItems,
-  publishItems,
   sermonItems,
   shiftMonth,
   type CalendarItem,
@@ -80,9 +78,6 @@ const QUERY = `{
   "notices": *[_type == "announcement" && (defined(startDate) || defined(endDate)) && !(_id in path("versions.**"))]{
     _id, internalTitle, message, startDate, endDate, enabled
   },
-  "scheduled": *[_type in $types && _id in path("drafts.**") && defined(publishAt)]{
-    _id, _type, publishAt, "name": coalesce(title, name, heading, question, label, internalTitle)
-  },
   "facts": *[_id in ["siteSettings", "drafts.siteSettings"]]{ _id, timeChanges }
 }`;
 
@@ -90,24 +85,7 @@ interface Raw {
   events: SanityEventDoc[];
   sermons: SermonDoc[];
   notices: NoticeDoc[];
-  scheduled: ScheduledDoc[];
   facts: Array<{ _id: string; timeChanges?: RawChurchFacts['timeChanges'] }>;
-}
-
-/** Document types whose schema has a publishAt field (the Home card's own test). */
-function useScheduledTypes(): string[] {
-  const schema = useSchema();
-  return useMemo(
-    () =>
-      schema.getTypeNames().filter((name) => {
-        const t = schema.get(name) as
-          { type?: { name?: string }; fields?: Array<{ name: string }> } | undefined;
-        return (
-          t?.type?.name === 'document' && Boolean(t.fields?.some((f) => f.name === 'publishAt'))
-        );
-      }),
-    [schema],
-  );
 }
 
 /** The router's links, the kit's way (hash-routed Studio: go through the router). */
@@ -230,9 +208,8 @@ function useKindVars(): KindVars {
     return {
       event: tone('note'),
       sermon: tone('tip'),
-      // Two more hues so five kinds never look alike: gold for notices, sage for publishing.
+      // One more hue so four kinds never look alike: gold for notices.
       notice: { bg: '#F6ECD3', edge: '#A8792A', ink: '#5C4010' },
-      publish: { bg: '#E3EDE4', edge: '#4E7D5B', ink: '#264A33' },
       change: { bg: 'transparent', edge: t.heading, ink: t.ink },
     };
   }, [t]);
@@ -412,8 +389,6 @@ function DayPanel({
 
 export function CalendarTool() {
   const client = useClient({ apiVersion: API_VERSION });
-  const types = useScheduledTypes();
-  const schema = useSchema();
   const { linkTo, addEventOn } = useLinks();
   const narrow = useNarrow();
   const vars = useKindVars();
@@ -430,14 +405,13 @@ export function CalendarTool() {
   const mover = useMemo<Mover>(() => ({ pick: setHeld, by: moveItem }), [moveItem]);
 
   const { from, to } = useMemo(() => gridRange(ym), [ym]);
-  const typesKey = types.join(',');
 
   useEffect(() => {
     let live = true;
     const read = () => {
       setToday(churchToday(new Date()));
       client
-        .fetch<Raw>(QUERY, { from, to, types: typesKey ? typesKey.split(',') : [] })
+        .fetch<Raw>(QUERY, { from, to })
         .then((raw) => live && setLoad({ kind: 'ready', raw }))
         .catch(() => live && setLoad((prev) => (prev.kind === 'ready' ? prev : { kind: 'error' })));
     };
@@ -447,15 +421,7 @@ export function CalendarTool() {
       live = false;
       window.removeEventListener('focus', read);
     };
-  }, [client, from, to, typesKey, reads]);
-
-  const typeTitle = useCallback(
-    (type: string) => {
-      const t = schema.get(type)?.title;
-      return typeof t === 'string' && t ? t : type;
-    },
-    [schema],
-  );
+  }, [client, from, to, reads]);
 
   const cells = useMemo(() => {
     const base = monthGrid(ym, today);
@@ -472,11 +438,10 @@ export function CalendarTool() {
       ),
       ...sermonItems(pickLatest(raw.sermons), from, to),
       ...noticeItems(pickLatest(raw.notices), from, to),
-      ...publishItems(raw.scheduled ?? [], from, to, typeTitle),
       ...changeItems(facts?.timeChanges, from, to),
     ];
     return placeItems(base, items);
-  }, [load, ym, today, from, to, typeTitle]);
+  }, [load, ym, today, from, to]);
 
   const selectedCell = cells.find((c) => c.day === selected) ?? null;
   const thisMonth = monthOf(today);
@@ -497,8 +462,8 @@ export function CalendarTool() {
             label="Everything dated"
             lead={
               narrow
-                ? 'Events, sermons, notices, pages set to publish and changed Sundays, all in one month. Tap anything to open it.'
-                : 'Events, sermons, notices, pages set to publish and changed Sundays, all in one month. Click anything to open it, drag it to another day to move it, or click a day to add an event there.'
+                ? 'Events, sermons, notices and changed Sundays, all in one month. Tap anything to open it.'
+                : 'Events, sermons, notices and changed Sundays, all in one month. Click anything to open it, drag it to another day to move it, or click a day to add an event there.'
             }
           />
 

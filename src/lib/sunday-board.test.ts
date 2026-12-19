@@ -266,20 +266,15 @@ describe('what is left, and the drafts', () => {
     );
     assert.equal(all.left, 0);
   });
-  it('lists drafts with what they still need, and leaves scheduled ones alone', () => {
+  it('lists drafts with what they still need', () => {
     const b = buildBoard(
       empty({
-        sermons: [
-          sermon({ _id: 'drafts.s1', slug: null }),
-          sermon({ _id: 'drafts.s2', publishAt: '2026-12-12T12:00:00Z' }),
-        ],
+        sermons: [sermon({ _id: 'drafts.s1', slug: null })],
       }),
       NOW,
     );
     const a = b.drafts.find((d) => d.id === 's1')!;
     assert.match(a.problems.join(' '), /web address/);
-    assert.equal(a.scheduled, false);
-    assert.equal(b.drafts.find((d) => d.id === 's2')!.scheduled, true);
   });
   it('offers Church facts only when it has a draft, and marks it wide', () => {
     assert.equal(buildBoard(empty(), NOW).drafts.length, 0);

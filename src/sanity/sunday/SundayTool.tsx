@@ -64,14 +64,14 @@ export const YOUTUBE_API = '/api/studio/youtube-latest/';
 const SETTINGS_QUERY = `*[_type == "siteSettings"]{
   _id, _type, serviceTimes[]{ _key, label, day, time, note, dinnerTime, homeTime, confirmed },
   timeChanges[]{ _key, date, change, service, time, label, note },
-  liveStreamUrl, youtubeChannelId, socialFacebook, socialLinks[]{ platform, url }, publishAt
+  liveStreamUrl, youtubeChannelId, socialFacebook, socialLinks[]{ platform, url }
 }`;
 
 const REST_QUERY = `{
-  "sermons": *[_type == "sermon" && date == $sunday]{ _id, _type, title, date, passage, "slug": slug.current, videoUrl, publishAt },
-  "bulletins": *[_type == "download" && category == "bulletin" && date >= $from && date <= $sunday]{ _id, _type, title, category, date, "hasFile": defined(file.asset), publishAt },
-  "notices": *[_type == "announcement" && (!defined(endDate) || dateTime(endDate) >= dateTime($yesterday))]{ _id, _type, internalTitle, message, enabled, startDate, endDate, publishAt },
-  "events": *[_type == "event" && defined(start) && (dateTime(start) >= dateTime($weekAgo) || (defined(repeats) && repeats != "none" && (!defined(endsOn) || endsOn >= $today)))]{ _id, _type, title, "slug": slug.current, start, end, allDay, days, location, cancelled, repeats, weekdays, every, endsOn, skipDates, publishAt },
+  "sermons": *[_type == "sermon" && date == $sunday]{ _id, _type, title, date, passage, "slug": slug.current, videoUrl },
+  "bulletins": *[_type == "download" && category == "bulletin" && date >= $from && date <= $sunday]{ _id, _type, title, category, date, "hasFile": defined(file.asset) },
+  "notices": *[_type == "announcement" && (!defined(endDate) || dateTime(endDate) >= dateTime($yesterday))]{ _id, _type, internalTitle, message, enabled, startDate, endDate },
+  "events": *[_type == "event" && defined(start) && (dateTime(start) >= dateTime($weekAgo) || (defined(repeats) && repeats != "none" && (!defined(endsOn) || endsOn >= $today)))]{ _id, _type, title, "slug": slug.current, start, end, allDay, days, location, cancelled, repeats, weekdays, every, endsOn, skipDates },
   "usedVideos": *[_type == "sermon" && defined(videoUrl)] | order(date desc)[0...80]{ _id, videoUrl }
 }`;
 
@@ -455,7 +455,7 @@ function PublishBox({
   const [message, setMessage] = useState<{ tone: 'note' | 'careful'; text: string } | null>(null);
 
   const ready = useMemo(
-    () => drafts.filter((d) => d.problems.length === 0 && !d.scheduled && !d.addressChanged),
+    () => drafts.filter((d) => d.problems.length === 0 && !d.addressChanged),
     [drafts],
   );
   const picked = ready.filter((d) => !off.has(d.id));
@@ -502,7 +502,7 @@ function PublishBox({
           </p>
           <ul className="sun__drafts">
             {drafts.map((d) => {
-              const blocked = d.problems.length > 0 || d.scheduled || d.addressChanged;
+              const blocked = d.problems.length > 0 || d.addressChanged;
               const id = `sun-pub-${d.id}`;
               return (
                 <li key={d.id} className={blocked ? 'sun__draft sun__draft--off' : 'sun__draft'}>
@@ -535,20 +535,19 @@ function PublishBox({
                   <label id={`${id}-label`} htmlFor={id}>
                     {d.kind === d.name ? d.name : `${d.kind}: ${d.name}`}
                   </label>
-                  {d.scheduled && <p>This one is set to publish itself, so it is left alone.</p>}
-                  {d.addressChanged && !d.scheduled && (
+                  {d.addressChanged && (
                     <p>
                       Its web address changed: open it and publish there.{' '}
                       <a {...linkTo({ doc: d.id, type: d.type })}>Open it</a>
                     </p>
                   )}
-                  {!d.scheduled && !d.addressChanged && d.problems.length > 0 && (
+                  {!d.addressChanged && d.problems.length > 0 && (
                     <p>
                       Needs {d.problems.join(', ')} first.{' '}
                       <a {...linkTo({ doc: d.id, type: d.type })}>Open it</a>
                     </p>
                   )}
-                  {d.wide && d.problems.length === 0 && !d.scheduled && (
+                  {d.wide && d.problems.length === 0 && (
                     <p>This also publishes any other changes waiting in Church facts.</p>
                   )}
                 </li>

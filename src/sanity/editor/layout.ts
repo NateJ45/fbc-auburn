@@ -15,8 +15,6 @@ import { withTrailingSlash } from '../../lib/href';
 
 export interface TypeEditorLayout {
   cards: EditorLayoutConfig;
-  /** The field holding a publish-at time, so the Status pill can say Scheduled. */
-  publishAtField?: string;
   /** The field holding an end date, so the Status pill can say Ended. */
   endsAtField?: string;
 }
@@ -24,22 +22,18 @@ export interface TypeEditorLayout {
 export const EDITOR_LAYOUTS: Record<string, TypeEditorLayout> = {
   sermon: {
     cards: {
-      status: ['publishAt'],
       web: ['slug'],
       image: ['picture'],
       organize: ['date', 'series', 'passage'],
     },
-    publishAtField: 'publishAt',
   },
   journalEntry: {
     cards: {
-      status: ['publishAt'],
       web: ['slug'],
       image: ['coverImage'],
       organize: ['publishedAt', 'categories', 'featured'],
       google: ['seoTitle', 'seoDescription'],
     },
-    publishAtField: 'publishAt',
   },
   event: {
     cards: {
@@ -52,20 +46,17 @@ export const EDITOR_LAYOUTS: Record<string, TypeEditorLayout> = {
   },
   announcement: {
     cards: {
-      status: ['enabled', 'publishAt'],
+      status: ['enabled'],
       organize: ['style', 'startDate', 'endDate'],
     },
-    publishAtField: 'publishAt',
     endsAtField: 'endDate',
   },
   page: {
     cards: {
-      status: ['publishAt'],
       web: ['slug'],
       organize: ['addToMainNav', 'navGroup', 'navLabel', 'addToFooter', 'archived'],
       google: ['seoPreview', 'seoTitle', 'seoDescription', 'seoImage', 'hideFromSearch'],
     },
-    publishAtField: 'publishAt',
   },
 };
 

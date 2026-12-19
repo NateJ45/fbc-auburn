@@ -26,6 +26,7 @@ export const startGuides: Guide[] = [
     title: 'Start here: how this all works',
     icon: 'info',
     lead: 'You change things here, press Publish, and the website follows a few minutes later.',
+    was: ['schedule-publish'],
     diy: 'self',
     checked: CHECKED,
     body: [
@@ -54,6 +55,12 @@ export const startGuides: Guide[] = [
         'Why does it take a few minutes?',
         p(
           'The website is built ahead of time so that it opens fast. Each time you publish, it is built again with your change in it. Nothing is lost while you wait, and you can carry on working.',
+        ),
+      ),
+      fold(
+        'I want it to go up on a certain day',
+        p(
+          'Write it now and leave it as a draft. On the day, open it and press `Publish`. A notice or a popup can wait by itself: publish it with a date in `Show from`.',
         ),
       ),
       h('Where things are'),
@@ -170,7 +177,6 @@ export const startGuides: Guide[] = [
           '`Needs you`',
           'Everything waiting, most urgent first: changes not published, new messages, requests, things to fix',
         ],
-        ['`Coming up`', 'What is set to publish by itself, soonest first'],
         ['`Recent edits`', 'The last five things anyone changed'],
         ['`Visitors and Google`', 'Visits this week, the most read page and clicks from Google'],
       ),
@@ -255,7 +261,7 @@ export const startGuides: Guide[] = [
         'Click the row to open it.',
       ),
       bullets(
-        'The tabs narrow the list: `All`, `Live`, `Drafts` and `Scheduled`. Events have `Coming up`, `Past` and `Drafts`.',
+        'The tabs narrow the list: `All`, `Live` and `Drafts`. Events have `Coming up`, `Past` and `Drafts`.',
         'Click a column name to sort by it. On a phone, use `Sort by`.',
         'On a computer, `Pages` shows a picture of each page that is on the website. Rest the mouse on one to see it bigger.',
         'The links under the title lead to related lists, like `Series` or `Question groups`.',
@@ -266,7 +272,6 @@ export const startGuides: Guide[] = [
         ['`Live`', 'On the website, nothing waiting'],
         ['`Changes`', 'On the website, with newer changes not published yet'],
         ['`Draft`', 'Not on the website yet'],
-        ['`Scheduled`', 'Goes on the website by itself at the time set'],
         ['`Ended`', 'Its last day has passed'],
         ['`Archived`', 'A page taken off the website and kept'],
       ),

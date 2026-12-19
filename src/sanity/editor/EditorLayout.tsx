@@ -174,8 +174,8 @@ function TwoColumnEditor({ input, layout }: { input: ObjectInputProps; layout: T
     () => planEditorLayout(members.map(memberName), layout.cards),
     [members, layout.cards],
   );
-  // The shell is as wide as the pane allows on EVERY tab (R9): a tab with one small field (the
-  // page's Publishing tab) used to shrink the whole form to a few hundred pixels and lose the
+  // The shell is as wide as the pane allows on EVERY tab (R9): a tab with one small field used to
+  // shrink the whole form to a few hundred pixels and lose the
   // rail. `wide` is only whether the rail has cards to show right now.
   const roomy = isWideEnough(width);
   const wide = plan.twoColumn && roomy;
@@ -308,24 +308,17 @@ function StatusSummary({ input, layout }: { input: ObjectInputProps; layout: Typ
   const state = docStatus({
     published: Boolean(published),
     draft: Boolean(draft),
-    publishAt: pick(layout.publishAtField),
     endsAt: pick(layout.endsAtField),
     archivedPublished: published?.archived === true,
     archivedDraft: draft?.archived === true,
   });
-  const publishAt = pick(layout.publishAtField) ?? null;
   const when = formatWhen(
     (draft?._updatedAt as string | undefined) ?? (published?._updatedAt as string | undefined),
   );
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px' }}>
-      <StatusPill state={state} scheduledAt={publishAt} />
+      <StatusPill state={state} />
       <p style={muted}>{when ? `Last changed ${when}` : 'Not saved yet'}</p>
-      {state === 'scheduled' ? (
-        <p style={{ ...muted, flexBasis: '100%' }}>
-          It goes live by itself at that time. The Publish button still publishes it now.
-        </p>
-      ) : null}
     </div>
   );
 }

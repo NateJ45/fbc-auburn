@@ -331,7 +331,7 @@ export const everyWeekGuides: Guide[] = [
     category,
     title: 'See the whole month',
     icon: 'event',
-    lead: 'Events, sermons, notices and anything set to publish, on one calendar.',
+    lead: 'Events, sermons, notices and changed Sundays, on one calendar.',
     diy: 'self',
     checked: CHECKED,
     body: [
@@ -353,7 +353,7 @@ export const everyWeekGuides: Guide[] = [
       p(
         'This is your view of the dates. Visitors see the Events page, which reads the same events.',
       ),
-      related('tell-about-an-event', 'schedule-publish'),
+      related('tell-about-an-event'),
     ],
   },
 
@@ -399,7 +399,7 @@ export const everyWeekGuides: Guide[] = [
           'Choose `Categories` under the title of `News and notes` to add or rename one. On a post, pick them in `Categories`; the first shows on its card.',
         ),
       ),
-      related('post-a-photo', 'writing-help', 'schedule-publish'),
+      related('post-a-photo', 'writing-help'),
     ],
   },
 

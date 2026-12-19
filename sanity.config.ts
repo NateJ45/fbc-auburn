@@ -197,8 +197,8 @@ export default defineConfig({
   studio: { components: { navbar: makeShellNavbar(studioTheme) } },
 
   // Content Releases and Scheduled Drafts are paid Sanity features: on the free plan they only
-  // show an "Upgrade to unlock" screen. Scheduling is done by the site's own
-  // "Publish automatically at" field and publish-due.yml (card 111) instead.
+  // show an "Upgrade to unlock" screen. This site has no scheduled publishing (card 247): an editor
+  // leaves a draft and presses Publish on the day; a notice or popup waits with its "Show from" date.
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },
   // Tasks is a paid feature too (the tick in the bar and the phone menu's "Tasks" row): on the free

@@ -35,8 +35,6 @@ import { toCalendarEvents, type SanityEventDoc } from './sanity-events.ts';
 export interface BoardDoc {
   _id: string;
   _type: string;
-  /** "Publish automatically at": a draft with this in the future is left to publish itself. */
-  publishAt?: string | null;
 }
 
 export interface SermonRead extends BoardDoc {
@@ -125,10 +123,6 @@ const sayList = (items: string[], max = 3) =>
   items.length > max
     ? `${items.slice(0, max).join(', ')} and ${items.length - max} more`
     : andList(items);
-
-/** Is a "publish at" time still ahead? Then the draft will publish itself. */
-export const isScheduled = (d: BoardDoc, now: Date): boolean =>
-  !!d.publishAt && Date.parse(d.publishAt) > now.getTime();
 
 export function sermonRow(sermons: Version<SermonRead>[]): Row {
   const base = { key: 'sermon', optional: false } as const;
@@ -329,8 +323,6 @@ export interface DraftItem {
   name: string;
   /** What is wrong with the draft, in words; empty when it can be published. */
   problems: string[];
-  /** A "publish at" time still ahead: it will publish itself. */
-  scheduled: boolean;
   /** The published copy's public address differs from the draft's: publish it from its own page so a redirect is filed. */
   addressChanged: boolean;
   /** True for a draft that carries other, unrelated changes too (Church facts). */
@@ -414,7 +406,6 @@ function itemOf<T extends BoardDoc>(
     kind: KIND[type] ?? type,
     name,
     problems: needs,
-    scheduled: isScheduled(v.draft, now),
     addressChanged: addressChanged(type, v.published, v.draft, pathFor),
     wide: type === 'siteSettings',
   };

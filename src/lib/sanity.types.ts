@@ -609,7 +609,6 @@ export type Download = {
   };
   note?: string;
   expires?: string;
-  publishAt?: string;
 };
 
 export type JournalCategory = {
@@ -714,7 +713,6 @@ export type Popup = {
   >;
   frequency?: 'visitor' | 'visit';
   enabled?: boolean;
-  publishAt?: string;
 };
 
 export type Announcement = {
@@ -733,7 +731,6 @@ export type Announcement = {
   startDate?: string;
   endDate?: string;
   enabled?: boolean;
-  publishAt?: string;
 };
 
 export type StudioGuide = {
@@ -4390,7 +4387,6 @@ export type Page = {
     _type: 'image';
   };
   hideFromSearch?: boolean;
-  publishAt?: string;
 };
 
 export type Sermon = {
@@ -4428,7 +4424,6 @@ export type Sermon = {
     alt?: string;
     _type: 'image';
   };
-  publishAt?: string;
 };
 
 export type SermonSeries = {
@@ -5215,7 +5210,6 @@ export type JournalEntry = {
       _key: string;
     } & JournalEntryReference
   >;
-  publishAt?: string;
 };
 
 export type JournalPage = {

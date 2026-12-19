@@ -7,6 +7,7 @@ import {
   isRecentWorthy,
   mergeNeeds,
   needsAttention,
+  needsCount,
   needsSummary,
   savedSectionsLine,
 } from './studio-needs.ts';
@@ -120,19 +121,10 @@ describe('mergeNeeds', () => {
     assert.equal(items[2].pill, 'draft');
   });
 
-  it('leaves out scheduled drafts, past events and events with nobody signed up', () => {
+  it('leaves out past events and events with nobody signed up', () => {
     const items = mergeNeeds(
       {
         drafts: [
-          {
-            id: 's',
-            type: 'announcement',
-            typeTitle: 'Notice',
-            name: 'Later',
-            updatedAt: ago(1),
-            published: false,
-            publishAt: ahead(5),
-          },
           {
             id: 'due',
             type: 'announcement',
@@ -140,7 +132,6 @@ describe('mergeNeeds', () => {
             name: 'Overdue',
             updatedAt: ago(1),
             published: false,
-            publishAt: ago(5),
           },
         ],
         rsvps: [
@@ -240,6 +231,41 @@ describe('needsSummary and needsAttention', () => {
   });
 });
 
+describe('needsCount', () => {
+  it('is the number in the summary line: sign-ups and stale rows are information only', () => {
+    const items = mergeNeeds(
+      {
+        drafts: [
+          {
+            id: 'd',
+            type: 'page',
+            typeTitle: 'Page',
+            name: 'P',
+            updatedAt: ago(1),
+            published: false,
+          },
+        ],
+        rsvps: [
+          {
+            key: 'soon',
+            name: 'Soon',
+            startsAt: ahead(5),
+            going: 0,
+            waiting: 2,
+            docId: null,
+            docType: null,
+          },
+        ],
+      },
+      NOW,
+    );
+    assert.equal(items.length, 2);
+    assert.equal(needsCount(items), 1);
+    assert.equal(needsSummary(items), '1 thing needs you');
+    assert.equal(needsCount([]), 0);
+  });
+});
+
 describe('saved sections (E7)', () => {
   const draft = (id: string, type: string, h: number, name = id) => ({
     id,
@@ -270,10 +296,6 @@ describe('saved sections (E7)', () => {
     assert.equal(mergeNeeds({ drafts: [] }, NOW).length, 0);
     const one = mergeNeeds({ drafts: [draft('s', 'sectionPreset', 5)] }, NOW);
     assert.equal(one[0].title, '1 saved section is still a draft');
-  });
-  it('a scheduled saved section is left to Coming up like any draft', () => {
-    const d = { ...draft('s', 'sectionPreset', 5), publishAt: ahead(5) };
-    assert.equal(mergeNeeds({ drafts: [d] }, NOW).length, 0);
   });
 });
 

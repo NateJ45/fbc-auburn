@@ -3,7 +3,7 @@
 // The Studio's Calendar tool, the pure half (FBC Auburn, 2026-12-12)
 // =============================================================================
 // One month grid of everything dated: events (repeats included), sermons,
-// notices, pages set to publish by themselves, and "A different Sunday"
+// notices and "A different Sunday"
 // changes. The React tool is src/sanity/calendar/CalendarTool.tsx; everything
 // it decides lives here, free of React and Sanity imports, so
 // src/lib/studio-calendar.test.ts checks it in bare Node.
@@ -24,7 +24,6 @@ import {
   type CalendarEvent,
   type IsoDay,
 } from './church-calendar.ts';
-import { comingUp, type ScheduledDoc } from './studio-home.ts';
 import { resolveTimeChanges, type RawChurchFacts } from './church-facts.ts';
 import type { StudioTarget } from './studio-kit.ts';
 
@@ -32,14 +31,13 @@ import type { StudioTarget } from './studio-kit.ts';
 // Kinds
 // -----------------------------------------------------------------------------
 
-export type ItemKind = 'event' | 'sermon' | 'notice' | 'publish' | 'change';
+export type ItemKind = 'event' | 'sermon' | 'notice' | 'change';
 
 /** Legend order, with the plain words for each kind. */
 export const KINDS: ReadonlyArray<{ kind: ItemKind; label: string; hint: string }> = [
   { kind: 'event', label: 'Events', hint: 'On the church calendar, repeats included' },
   { kind: 'sermon', label: 'Sermons', hint: 'The day each was preached' },
   { kind: 'notice', label: 'Notices', hint: 'Every day a notice is showing' },
-  { kind: 'publish', label: 'Publishing', hint: 'Pages that go live by themselves' },
   {
     kind: 'change',
     label: 'Different Sundays',
@@ -153,7 +151,6 @@ const KIND_ORDER: Record<ItemKind, number> = {
   event: 1,
   sermon: 2,
   notice: 3,
-  publish: 4,
 };
 export const byDayOrder = (a: CalendarItem, b: CalendarItem): number =>
   (a.minutes ?? -1) - (b.minutes ?? -1) ||
@@ -351,32 +348,6 @@ export function noticeItems(docs: NoticeDoc[], from: IsoDay, to: IsoDay): Calend
         note: start && end ? 'Showing' : start ? 'Starts showing' : 'Last day showing',
       });
     }
-  }
-  return out;
-}
-
-/** Drafts with a publishAt (the Home card's own rule), placed on the church day they go live. */
-export function publishItems(
-  docs: ScheduledDoc[],
-  from: IsoDay,
-  to: IsoDay,
-  typeTitle: (type: string) => string,
-): CalendarItem[] {
-  const out: CalendarItem[] = [];
-  for (const row of comingUp(docs, new Date(0))) {
-    const at = new Date(row.publishAt);
-    const { date, minutes } = churchClock(at);
-    if (date < from || date > to) continue;
-    out.push({
-      key: `publish-${row.id}`,
-      kind: 'publish',
-      day: date,
-      title: row.name || typeTitle(row.type),
-      time: timeLabel(minutes),
-      minutes,
-      target: { doc: row.id, type: row.type },
-      note: `Goes live by itself (${typeTitle(row.type)})`,
-    });
   }
   return out;
 }

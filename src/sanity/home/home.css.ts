@@ -11,11 +11,11 @@
 //
 // Layout follows the pane, not the window (container queries on .ahm):
 //   under 760px    one column: greeting band (actions as a 2-up grid), Needs
-//                  you, Your website, Coming up, Recent edits, stats
-//   760 to 1439px  two columns: Your website and stats | Needs you, Coming up,
+//                  you, Your website, Recent edits, stats
+//   760 to 1439px  two columns: Your website and stats | Needs you,
 //                  Recent edits
 //   1440px and up  three columns: Your website and stats | Needs you |
-//                  Coming up and Recent edits, at most 1680px wide, centred
+//                  Recent edits, at most 1680px wide, centred
 // =============================================================================
 
 import { FONT, HAIRLINE, INK, MOTION, RADIUS, SURFACE_CSS, space } from '../ui/surface';
@@ -56,7 +56,7 @@ export const HOME_CSS = `${SURFACE_CSS}
 /* ---------- Columns ---------- */
 .ahm-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:${space(2)};align-items:start}
 .ahm-col{display:contents}
-.ahm-needs{order:1}.ahm-site{order:2}.ahm-coming{order:3}.ahm-recent{order:4}.ahm-stats{order:5}
+.ahm-needs{order:1}.ahm-site{order:2}.ahm-recent{order:4}.ahm-stats{order:5}
 
 /* ---------- Card heads (the frame itself is .asu-card) ---------- */
 .ahm-card__head{display:flex;align-items:center;flex-wrap:wrap;gap:${space(0.75)} ${space(1.5)};min-width:0}
@@ -83,7 +83,7 @@ export const HOME_CSS = `${SURFACE_CSS}
 .ahm-btn--small{min-height:32px;padding:0 ${space(1.5)};font-size:13.5px;flex:none}
 .ahm-skel-inline{display:inline-block;width:150px;height:12px;border-radius:6px;vertical-align:middle;background:${SOFT}}
 
-/* ---------- Rows (Needs you, launch list, Coming up, Recent edits) ---------- */
+/* ---------- Rows (Needs you, launch list, Recent edits) ---------- */
 .ahm-list{list-style:none;margin:0;padding:0;display:grid}
 .ahm-row{display:flex;align-items:center;gap:${space(1.5)};min-height:52px;padding:${space(1)} 0;border-top:${HAIRLINE};min-width:0}
 .ahm-row:first-child{border-top:0;padding-top:0}
@@ -99,9 +99,6 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
 .ahm-showall{justify-self:start;background:none;border:0;padding:${space(0.5)} 0;font:inherit;font-size:14px;font-weight:600;color:${BRICK};cursor:pointer}
 .ahm-showall:hover{text-decoration:underline;text-underline-offset:3px}
 .ahm-showall:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;border-radius:3px}
-.ahm-date{flex:none;width:40px;height:42px;border-radius:${RADIUS.sm};border:${HAIRLINE};display:grid;place-items:center;align-content:center;line-height:1;background:${CREAM}}
-.ahm-date__mon{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${BRICK}}
-.ahm-date__day{font-family:${DISPLAY};font-size:17px;color:${INKC};margin-top:2px}
 
 /* ---------- Your website ---------- */
 .ahm-pill-wait{display:inline-block;width:64px;height:22px;border-radius:${RADIUS.pill};background:${SOFT}}

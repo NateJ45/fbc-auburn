@@ -41,7 +41,6 @@ const DATE_FIELDS: Record<string, readonly string[]> = {
   event: ['start', 'end'],
   sermon: ['date'],
   notice: ['startDate', 'endDate'],
-  publish: ['publishAt'],
 };
 
 /** Can this kind of thing be picked up at all? A changed Sunday lives in Church facts. */
@@ -56,7 +55,7 @@ export function movePlan(
   doc: Record<string, unknown>,
   from: IsoDay,
   to: IsoDay,
-  now: Date,
+  _now: Date,
 ): MovePlan {
   const fields = DATE_FIELDS[kind];
   if (!fields) return { ok: false, why: 'This one is changed in Church facts.' };
@@ -65,8 +64,6 @@ export function movePlan(
       ok: false,
       why: 'This event repeats, so moving one day would move them all. Open it to change the days.',
     };
-  if (kind === 'publish' && to < churchClock(now).date)
-    return { ok: false, why: 'That day has passed. Pick today or later.' };
   const days = daysBetween(from, to);
   const set: Record<string, string> = {};
   const before: Record<string, string> = {};
@@ -78,7 +75,5 @@ export function movePlan(
   }
   if (days === 0 || Object.keys(set).length === 0)
     return { ok: false, why: 'There was nothing to move.' };
-  if (kind === 'publish' && new Date(set.publishAt) <= now)
-    return { ok: false, why: 'That time has passed today. Pick a later day.' };
   return { ok: true, set, before };
 }

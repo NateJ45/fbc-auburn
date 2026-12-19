@@ -540,7 +540,7 @@ export const morePageGuides: Guide[] = [
           'Only one shows: the one that started most recently. Change the dates or switch one off.',
         ),
       ),
-      related('put-up-a-notice', 'schedule-publish'),
+      related('put-up-a-notice'),
     ],
   },
   {
