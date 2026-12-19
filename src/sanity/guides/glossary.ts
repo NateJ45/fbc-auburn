@@ -122,4 +122,9 @@ export const GLOSSARY: GlossaryEntry[] = [
 ];
 
 /** Shared words this Studio has no use for, by `word`. */
-export const GLOSSARY_LEAVE_OUT: string[] = ['Banner message', 'Hero', 'Search description', 'Slug'];
+export const GLOSSARY_LEAVE_OUT: string[] = [
+  'Banner message',
+  'Hero',
+  'Search description',
+  'Slug',
+];
