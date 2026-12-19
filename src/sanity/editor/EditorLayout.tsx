@@ -28,12 +28,14 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'reac
 import {
   getPublishedId,
   isObjectInputProps,
-  ObjectInputMembers,
-  useEditState,
   type InputProps,
   type ObjectInputProps,
   type ObjectMember,
 } from 'sanity';
+import {
+  ObjectInputMembers,
+  useEditState,
+} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import brand from '../../../brand/brand.config.json';
 import {

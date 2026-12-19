@@ -17,13 +17,8 @@
 // =============================================================================
 
 import { useCallback, useMemo, useRef, type KeyboardEvent } from 'react';
-import {
-  useFormValue,
-  useValidationStatus,
-  type FormFieldGroup,
-  type ObjectInputProps,
-  type Path,
-} from 'sanity';
+import { useFormValue, type FormFieldGroup, type ObjectInputProps, type Path } from 'sanity';
+import { useValidationStatus } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { problemsByGroup, type GroupProblems, type MarkerLike } from '../../lib/section-editor';
 
 const ALL = 'all-fields';

@@ -20,8 +20,12 @@
 // =============================================================================
 
 import { Component, useEffect, useState, type ReactNode } from 'react';
-import { useCurrentUser, useEvents, useUser } from 'sanity';
-import { useDocumentPane } from 'sanity/structure';
+import { useCurrentUser } from 'sanity';
+import {
+  useEvents,
+  useUser,
+} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
+import { useDocumentPane } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure';
 import { ClockIcon } from '@sanity/icons/Clock';
 import { RestoreIcon } from '@sanity/icons/Restore';
 import { editedLine, firstName } from '../../lib/studio-editor-polish';
@@ -123,7 +127,7 @@ export function EditorHeader({ updatedAt }: { updatedAt: string | undefined }) {
       <button
         type="button"
         data-tour="editor-history"
-        onClick={() => (historyOpen ? onHistoryClose() : onHistoryOpen())}
+        onClick={() => (historyOpen ? onHistoryClose() : onHistoryOpen('status_line'))}
         disabled={!saved}
         aria-pressed={historyOpen}
         title="See every change, who made it, and go back to an earlier version"

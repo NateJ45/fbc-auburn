@@ -13,12 +13,12 @@
 import { useMemo, type ReactNode } from 'react';
 import {
   defineDocumentInspector,
-  useEditState,
   type DocumentBadgeComponent,
   type DocumentInspectorProps,
   type Path,
 } from 'sanity';
-import { useDocumentPane } from 'sanity/structure';
+import { useEditState } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
+import { useDocumentPane } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure';
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { CloseIcon } from '@sanity/icons/Close';
 import { Box, Button, Card, Flex, Text } from '@sanity/ui';

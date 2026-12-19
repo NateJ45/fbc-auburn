@@ -3,7 +3,7 @@
 The website for First Baptist Church of Auburn (Hamilton, Ohio): a simple, welcoming site with sermons, giving, events and a plan-your-visit page.
 
 - **For Claude sessions:** see `CLAUDE.md`.
-- **Stack:** Astro 7, Sanity v6 (Studio embedded at `/studio`) and a Cloudflare Worker, forked from `ncs-astro-sanity-starter` on 2026-10-17.
+- **Stack:** Astro 7, Sanity v7 (Studio embedded at `/studio`) and a Cloudflare Worker, forked from `ncs-astro-sanity-starter` on 2026-10-17.
 - **Status:** designed and built, not launched. The church is reviewing draft content (marked `[Placeholder: ...]` in the CMS) before the site goes live.
 
 ## What exists
