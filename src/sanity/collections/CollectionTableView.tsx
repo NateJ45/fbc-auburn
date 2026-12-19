@@ -28,7 +28,15 @@ import { LaunchIcon } from '@sanity/icons/Launch';
 import { PublishIcon } from '@sanity/icons/Publish';
 import { TrashIcon } from '@sanity/icons/Trash';
 import { Menu, MenuButton, MenuDivider, MenuItem } from '@sanity/ui/menu';
-import { EmptyState, KitAction, KitLoading, KitNotice, KitScope, useLookTokens } from '../kit/ui';
+import {
+  EmptyState,
+  KitAction,
+  KitLoading,
+  KitNotice,
+  KitScope,
+  Marker,
+  useLookTokens,
+} from '../kit/ui';
 import { StatusPill } from '../ui/status';
 import {
   bulkChoices,
@@ -616,6 +624,9 @@ export function CollectionTableView({
         }}
       >
         <div className="ct-head">
+          <span className="ash-mark">
+            <Marker />
+          </span>
           <h1 className="ct-title">{def.title}</h1>
           {rows && (
             <span className="ct-count" aria-label={`${countText} ${def.noun}`}>
@@ -791,7 +802,7 @@ export function CollectionTableView({
                             <span className="ct-thumb ct-thumb--none" aria-hidden />
                           ))}
                         <div className="ct-text">
-                          {renderLink(r, r.title, 'ct-link')}
+                          {renderLink(r, <span data-morph="">{r.title}</span>, 'ct-link')}
                           {r.address && <span className="ct-addr">{r.address}</span>}
                         </div>
                       </div>

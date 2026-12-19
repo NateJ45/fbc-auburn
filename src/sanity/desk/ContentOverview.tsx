@@ -13,7 +13,7 @@ import type { ComponentType, MouseEvent } from 'react';
 import { useRouter } from 'sanity/router';
 import { AddIcon } from '@sanity/icons/Add';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
-import { KitScope } from '../kit/ui';
+import { KitScope, Marker } from '../kit/ui';
 import { useStudioLink } from '../kit/shared';
 import { useContentCounts } from '../shell/shellData';
 import { deskBrandIcon, deskTypeIcon } from '../shell/deskIcons';
@@ -99,7 +99,8 @@ const TYPES = Object.fromEntries(OVERVIEW_CARDS.map((c) => [c.open, c.type]));
 
 const CSS = `
 .co{box-sizing:border-box;max-width:1500px;margin:0 auto;padding:clamp(14px,2.2vw,28px);display:grid;gap:22px;font-family:var(--ui-body);color:var(--ui-ink)}
-.co-head{display:grid;gap:4px}
+.co-head{display:grid;gap:8px}
+.co-headline{display:flex;align-items:center;gap:14px}
 .co-title{margin:0;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(26px,2vw + 14px,36px);line-height:1.1;color:var(--ui-heading)}
 .co-lead{margin:0;font-size:16px;line-height:1.5;color:var(--ui-muted)}
 .co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin:0;padding:0;list-style:none}
@@ -162,7 +163,12 @@ export function ContentOverview() {
       <style>{CSS}</style>
       <div className="co">
         <div className="co-head">
-          <h1 className="co-title">Content</h1>
+          <div className="co-headline">
+            <span className="ash-mark">
+              <Marker />
+            </span>
+            <h1 className="co-title">Content</h1>
+          </div>
           <p className="co-lead">Everything on the website. Pick a collection to see it all.</p>
         </div>
         <ul className="co-grid" aria-label="Collections">

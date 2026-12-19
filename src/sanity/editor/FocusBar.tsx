@@ -1,6 +1,6 @@
 // Foundation, edit with care
 // =============================================================================
-// The focused editor's top bar: "< Sermons / Easter morning", status, Publish
+// The focused editor's top bar: "< Sermons", status, Publish
 // (FBC Auburn, 2026-12-12)
 // =============================================================================
 // Drawn at the top of every document's form in Content (EditorLayout.tsx puts it
@@ -13,7 +13,8 @@
 //      that way (?mode=focus); this catches every other way in (Recently edited,
 //      the command palette, a guide link). If the person presses "Exit focus
 //      mode", it stays out (src/sanity/desk/focusState.ts).
-//   2. The way back. A breadcrumb link to the list it came from ("Sermons"),
+//      (The document's name is in the top bar above, AuburnShell.tsx, so it is not said twice.)
+//   2. The way back. A link to the list it came from ("Sermons"),
 //      worked out from the address (src/lib/studio-desk-nav.ts). Going back
 //      closes the document, which also leaves focus mode. Phones have Sanity's
 //      own back arrow in the pane header, so the link shows on wide screens only.
@@ -29,10 +30,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
-import {
-  useDocumentPane,
-  useDocumentTitle,
-} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure';
+import { useDocumentPane } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure';
 import { useMediaIndex } from '@sanity/ui';
 import { ChevronLeftIcon } from '@sanity/icons/ChevronLeft';
 import { PublishIcon } from '@sanity/icons/Publish';
@@ -50,8 +48,6 @@ const CSS = `
 .fb-back svg{font-size:22px}
 .fb-back:hover{background:var(--ui-paper);text-decoration:underline}
 .fb-back:focus-visible,.fb-publish:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
-.fb-sep{flex:none;color:var(--ui-muted)}
-.fb-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:20px;line-height:1.2;color:var(--ui-ink)}
 .fb-go{display:flex;align-items:center;gap:10px;margin-left:auto}
 .fb-publish{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:112px;justify-content:center;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--ui-heading);color:var(--ui-paper);font:650 15.5px/1 var(--ui-body);cursor:pointer;box-shadow:0 1px 2px rgba(40,20,10,.18)}
 .fb-publish svg{font-size:22px}
@@ -150,7 +146,6 @@ function useFooterPublish(anchor: RefObject<HTMLElement | null>): FooterPublish 
 
 function FocusBarInner({ schemaType }: { schemaType: string }) {
   const pane = useDocumentPane();
-  const { title } = useDocumentTitle();
   const wide = useMediaIndex() >= 3;
   const router = useRouter();
   const { basePath } = useWorkspace();
@@ -196,7 +191,6 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
   });
   const publishAt = pick(layout?.publishAtField) ?? null;
 
-  const name = title?.trim() || 'Untitled';
   // Only a real validation error says "Not ready"; nothing new says so calmly (R2).
   const hasErrors = (pane.validation ?? []).some((m) => m.level === 'error');
   const hintCtx = { hasDraft: Boolean(draft), published: Boolean(published), hasErrors };
@@ -215,29 +209,21 @@ function FocusBarInner({ schemaType }: { schemaType: string }) {
         data-tour="editor-bar"
       >
         {back ? (
-          <nav className="fb-trail" aria-label="Breadcrumb">
-            <>
-              <a
-                className="fb-back"
-                data-tour="editor-back"
-                href={backHref}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  router.navigateUrl({ path: backPath });
-                }}
-                title={`Back to ${back.label}`}
-              >
-                <ChevronLeftIcon aria-hidden />
-                {back.label}
-              </a>
-              <span className="fb-sep" aria-hidden>
-                /
-              </span>
-            </>
-            <span className="fb-title" aria-current="page" title={name}>
-              {name}
-            </span>
+          <nav className="fb-trail" aria-label="Back">
+            <a
+              className="fb-back"
+              data-tour="editor-back"
+              href={backHref}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey) return;
+                e.preventDefault();
+                router.navigateUrl({ path: backPath });
+              }}
+              title={`Back to ${back.label}`}
+            >
+              <ChevronLeftIcon aria-hidden />
+              {back.label}
+            </a>
           </nav>
         ) : null}
         <div className="fb-go">

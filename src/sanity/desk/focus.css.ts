@@ -30,8 +30,9 @@ const FOLDER = `${W} > [data-testid="structure-tool-list-pane"]:has(~ [data-test
 const SANITY_CRUMB = `[data-auburn-shell][data-wide] [data-testid="document-pane"]:has(.fb-back) [data-testid="document-header-breadcrumb"]`;
 
 // 5. Sanity draws the document title again at the top of the form (a small type label, then a big
-//    title). The bar already carries the title, so the form begins with the bar (E1).
-const FORM_TITLE = `[data-auburn-shell][data-wide] [data-testid="form-view"]:has(.fb-back) div:has(> [data-testid="document-panel-document-title"])`;
+//    title). The top bar (wide) or Sanity's own pane header (phones)
+//    already carries the title, so the form begins with the bar (E1).
+const FORM_TITLE = `[data-auburn-shell] [data-testid="form-view"]:has(.fb) div:has(> [data-testid="document-panel-document-title"])`;
 
 // 6. A table pane (a collection) has a thin header strip that only repeats its name: the top bar
 //    says it, and so does the table's big heading (R4). It hides on a wide screen, unless it holds a
@@ -43,14 +44,36 @@ const TABLE_HEADER = `[data-auburn-shell][data-wide] [data-testid="pane"]:has([d
 //    Letting that Box overflow lets the bar stick to the pane that really scrolls.
 const TABLE_BOX = `[data-auburn-shell]:not([data-wide]) [data-ui="Box"]:has(> .ncs-ui > .ct)`;
 
+// 9. The overview's header strip says "Content" over a heading that says "Content".
+const OVERVIEW_HEADER = `[data-auburn-shell][data-wide] [data-testid="pane"]:has(.co) [data-testid="pane-header"]:not(:has(button))`;
+
+// 10. Sanity's Published / Draft chips say what the bar's one status pill already says, and the
+//     footer's Publish is the bar's Publish again. The chips go, and on a wide screen the strip they
+//     sat in with them (Sanity's crumb is the only other thing in it). There the footer button keeps
+//     its place but is not seen (FocusBar.tsx reads and presses it, and Sanity hangs its confirm
+//     boxes on it). On a phone it is the other way round: the footer's Publish stays, under the
+//     thumb, and the bar's is not drawn.
+const VERSION_CHIPS = `[data-auburn-shell] [data-testid="document-pane"]:has(.fb) [data-testid="document-perspective-list"]`;
+const EDITOR_STRIP = `[data-auburn-shell][data-wide] [data-testid="document-pane"]:has(.fb-back) [data-testid="pane-header"]:has([data-testid="document-header-breadcrumb"])`;
+const FORM_TOP = `[data-auburn-shell] [data-testid="document-panel-scroller"]:has(.fb) > div:has(> div .fb)`;
+const FOOT_PUBLISH = `[data-auburn-shell][data-wide] [data-testid="document-pane"]:has(.fb-publish:not([data-pending])) [data-testid="pane-footer"] button[data-testid^="action-publish"]`;
+
 export const FOCUS_CSS = `
+[data-auburn-shell]:not([data-wide]) .fb-publish{display:none}
+[data-auburn-shell]:not([data-wide]) .fb{position:static;min-height:0}
+[data-auburn-shell]:not([data-wide]) .fb-go{margin-left:0}
 ${ROOT},
 ${ROOT} + [data-ui="Layer"],
 ${FOLDER},
 ${FOLDER} + [data-ui="Layer"],
 ${SANITY_CRUMB},
 ${FORM_TITLE},
+${OVERVIEW_HEADER},
+${VERSION_CHIPS},
+${EDITOR_STRIP},
 ${TABLE_HEADER}{display:none !important}
+${FORM_TOP}{padding-top:8px !important}
+${FOOT_PUBLISH}{visibility:hidden !important}
 ${TABLE_BOX}{overflow:visible !important}
 /* 7. The permanent Delete is last in a document's actions menu, under a divider (R6). Sanity's menu
    has no divider call for an action, so it is drawn here; the menu is in a portal, so the rule is

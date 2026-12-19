@@ -71,6 +71,20 @@ grouped links on the left, a quiet top bar, Home as a dashboard) and draws it in
 
 - **Narrow windows (2026-12-12, E13).** The wide-only lead (title, crumbs and the 220px search box) never draws below 900px, the bar and the shell clip sideways overflow, and the empty Popover box that holds Sanity's announcements card is hidden. The top-bar crumbs also read "Content / Sermons" for a document opened by intent. The document actions menu scrolls inside itself (`max-height`) so it cannot run off the top of a short window.
 
+## Continuity (2026-12-19): back to where you were, one title, one button style
+
+- **A menu link resumes.** Sanity 7 keeps the last three tools open in the background. A wide rail link now goes back to
+  the address you last had in that tool (`usePlaces()` and `useResumeLink()` in `src/sanity/ui/screenMotion.tsx`, rules in
+  `src/lib/studio-motion.ts`, tested); pressed again inside the tool it opens the tool's front page. Memory only, for this
+  visit. The phone drawer always opens the front page.
+- **One title.** While a page's own `h1` says the same words as the top bar and is on screen, the bar shows only the date
+  or the way back; scroll the heading away and the name comes into the bar (`useHeadingInView`). The block has a fixed
+  width, so the search box no longer moves between screens.
+- **One look** (`src/sanity/shell/oneLook.css.ts`): the kit's dark pills, the calendar's buttons, Content's New buttons and
+  Publish all take Home's 8px brick or hairline style, and every tool's heading is the laid-brick marker, the title, then
+  the lead. It is laid over the kit from here because the kit's files are PORTABLE.
+- The rail no longer scrolls sideways (its grids are `minmax(0,1fr)`).
+
 ## Round 2 (2026-12-12): unknown addresses
 
 An address whose first pane is not one Content has (for example `#/structure/staff`) goes to the overview, on every screen size (`unknownPaneRedirect` in `studio-desk-nav.ts`, used by `desk/deskFocus.tsx`). Known panes are the folders and lists in `PANE_LABELS`, `FOLDER_HOMES`, a few top-level extras and any document type name (a type's own list or singleton document). A new top-level pane with a new id belongs in `PANE_LABELS` or `OTHER_ROOT_PANES`.

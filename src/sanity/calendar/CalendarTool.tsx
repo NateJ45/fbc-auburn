@@ -280,7 +280,9 @@ function Chip({
       {item.time && !(item.span && item.span !== 'start') && (
         <span className="cal-chip__time">{item.time}</span>
       )}
-      <span className="cal-chip__title">{item.title}</span>
+      <span className="cal-chip__title" data-morph="">
+        {item.title}
+      </span>
       {full && item.note && <span className="cal-note">{`(${item.note})`}</span>}
       {full && item.unpublished && <span className="cal-note">(not published yet)</span>}
     </>
