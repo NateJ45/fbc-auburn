@@ -93,6 +93,7 @@ import type { VisitorsReport } from '../../lib/studio-analytics';
 import type { SearchReport } from '../../lib/studio-google';
 import { NeedPill, StatusPill, TonePill, type PillTone } from '../ui/status';
 import { EmptyState, Skeleton } from '../ui/EmptyState';
+import { LargeArt } from '../LargeArt';
 import { studioApi, WORKFLOW_API_VERSION } from '../workflow/studioApi';
 import { loadRequests, REQUESTS_CHANGED } from '../requests/api';
 import { useRsvpOverview } from '../mail/rsvpData';
@@ -235,6 +236,9 @@ function Greeting() {
   const hello = `${greeting(now)}, ${firstName(user?.name)}`;
   return (
     <section className="ahm-band" aria-label="Welcome">
+      {/* The church's drawing for Home (card 249): the full one, or its 48px cut on a narrow pane. */}
+      <LargeArt moment="home" className="ahm-band__large" />
+      <LargeArt moment="home" small className="ahm-band__small" />
       <header className="ahm-greet" data-tour="home-banner">
         <h1 className="ahm-greet__hello">
           <WordReveal text={hello} play={reveal} />
@@ -531,7 +535,10 @@ function LaunchPart({ config }: { config: KitConfig }) {
           {state.kind === 'ok' ? `${progress.done} of ${progress.total} done` : ''}
         </span>
       </div>
-      <p className="ahm-calm">What only you can give, so the website can be finished.</p>
+      <div className="ahm-first">
+        {progress.complete ? null : <LargeArt moment="first" small />}
+        <p className="ahm-calm">What only you can give, so the website can be finished.</p>
+      </div>
       <div
         className="ahm-bar"
         role="progressbar"
@@ -879,6 +886,7 @@ function NeedsCard({
       ) : items.length === 0 ? (
         <EmptyState
           icon="checkup"
+          moment="rest"
           title="Nothing needs you right now"
           action={
             has(tools, 'structure') ? (
@@ -942,6 +950,7 @@ function RecentCard() {
       ) : recent.length === 0 ? (
         <EmptyState
           icon="page"
+          moment="empty"
           title="Nothing edited yet"
           action={
             <Go target={{ pane: 'pages;page' }} className="ahm-btn ahm-btn--small">

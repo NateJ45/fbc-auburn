@@ -8,23 +8,34 @@
 //   EmptyState  one of the church's illustrated icons (BRAND_ICON_ART in
 //               src/sanity/brandIconArt.tsx), a short title, one plain line and
 //               at most one action. Never two buttons: an empty list has one
-//               obvious next step.
+//               obvious next step. With a `moment`, the church's large drawing
+//               for it takes the icon's place (card 249): its 48px cut inside a
+//               card, or the full one when the empty state IS the screen (`large`).
+//               Never give an error a moment.
 //   Skeleton    grey bars at the height the content will take; `rows` draws
 //               pill-plus-line rows for lists that carry a status pill.
 // =============================================================================
 
 import type { ReactNode } from 'react';
 import { BRAND_ICON_ART } from '../brandIconArt';
+import { LargeArt, hasLargeArt } from '../LargeArt';
 import type { BrandIconKey } from '../../lib/studio-icons';
+import type { ArtMoment } from '../../lib/studio-large-art';
 
 export function EmptyState({
   icon,
+  moment,
+  large = false,
   title,
   children,
   action,
 }: {
   /** A meaning from brand.config.json `studio.icons` that has church art (checkup, event, page...). */
   icon: BrandIconKey;
+  /** What kind of moment this is: `rest` nothing needs you, `empty` nothing in it yet. */
+  moment?: ArtMoment;
+  /** The whole screen is this empty state. One large drawing to a screen. */
+  large?: boolean;
   title: string;
   children?: ReactNode;
   /** One link or button, already styled by the caller. */
@@ -33,7 +44,9 @@ export function EmptyState({
   const Art = BRAND_ICON_ART[icon];
   return (
     <div className="asu-empty asu-fade">
-      {Art ? (
+      {moment && hasLargeArt(moment) ? (
+        <LargeArt moment={moment} small={!large} />
+      ) : Art ? (
         <span className="asu-empty__art" aria-hidden>
           <Art />
         </span>

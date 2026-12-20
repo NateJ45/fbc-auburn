@@ -33,9 +33,14 @@ export const HOME_CSS = `${SURFACE_CSS}
 .ahm *{box-sizing:border-box}
 
 /* ---------- Greeting band: hello, the date, then the quick actions in one row ---------- */
-.ahm-band{position:relative;overflow:hidden;display:grid;gap:${space(2.5)};padding:${space(3)} ${space(3)} ${space(3)};border-radius:${RADIUS.md};background:#fff;border:${HAIRLINE}}
+.ahm-band{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:${space(2.5)} ${space(3)};padding:${space(3)} ${space(3)} ${space(3)};border-radius:${RADIUS.md};background:#fff;border:${HAIRLINE}}
 /* Auburn's stepping stones (the Studio banner's own motif), small, top right, beside the hello. */
 .ahm-band::after{content:"";position:absolute;right:${space(3)};top:${space(3.5)};width:340px;height:28px;background:url(/studio-banner/stone-path.svg) right top / auto 28px no-repeat;opacity:.85;pointer-events:none}
+/* The church's drawing for Home (card 249) stands beside the hello and the actions; a narrow
+   pane gets its 48px cut beside the hello, with the actions under both. */
+.ahm-band__large{position:relative;grid-row:1 / span 2}
+.ahm-band__small{display:none}
+.ahm-first{display:flex;align-items:center;gap:${space(1.5)}}
 .ahm-greet{position:relative;display:grid;gap:${space(0.5)}}
 .ahm-greet__hello{margin:0;font-family:${DISPLAY};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15;color:${INKC}}
 .ahm-greet__date{margin:0;font-size:14px;color:${MUTED};display:flex;flex-wrap:wrap;gap:${space(0.5)} ${space(1)}}
@@ -168,6 +173,10 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${BRICK};outline-offset:2px;borde
   .ahm__in{padding:${space(2)} ${space(2)} ${space(3)};gap:${space(2)}}
   .ahm-band{padding:${space(2)} ${space(2)} ${space(2.5)};gap:${space(2)}}
   .ahm-band::after{display:none}
+  .ahm-band{column-gap:${space(1.5)}}
+  .ahm-band__large{display:none}
+  .ahm-band__small{display:block}
+  .ahm-band .ahm-actions{grid-column:1 / -1}
   /* Phone: the quick actions as a two-up grid of thumb-sized buttons. */
   .ahm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
   .ahm-act{min-height:44px;white-space:normal;line-height:1.2;padding:${space(0.75)} ${space(1.25)}}

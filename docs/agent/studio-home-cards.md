@@ -10,8 +10,27 @@ Home draws on the shared surface system in `src/sanity/ui/surface.ts` (Auburn's 
 
 - **Card frame** `.asu-card`; `.asu-card--alert` adds the brick top edge, only when something is waiting. Conditional class names go through `cx()` in `AuburnHome.tsx`, never a template literal: the Tailwind prettier plugin trims the leading space of a conditional class inside one, which had silently broken the alert edge.
 - **Skeletons** `Skeleton` in `src/sanity/ui/EmptyState.tsx` (`rows` draws pill-plus-line rows): bars at the height the content will take, a slow quiet pulse. No card is ever blank while it loads.
-- **Empty states** `EmptyState` in the same file: one of the church's illustrated icons (`BRAND_ICON_ART`, `src/sanity/brandIconArt.tsx`), a short title, one line, at most one action. Needs you uses the Checkup art with Open Content; Coming up the publishing art; Recent edits the page art with Open your pages.
+- **Empty states** `EmptyState` in the same file: one of the church's illustrated icons (`BRAND_ICON_ART`, `src/sanity/brandIconArt.tsx`), a short title, one line, at most one action. With a `moment` the church's large drawing takes the icon's place (next section). Needs you has Open Content; Recent edits has Open your pages.
 - **One pill system**: every status on Home is `StatusPill`, `NeedPill` or `TonePill` from `src/sanity/ui/status.tsx`, on five tones (ok green, warn amber, alert solid brick, info blue, quiet grey, plus the hollow draft). The website's Live / Updating / Taking a while / Update failed pill is a `TonePill` now; the old `.ahm-live` colours and the purple Request tone are retired (a request reads as info, like a new message).
+
+## The large drawings (2026-12-20, starter PORTS.md card 249)
+
+One drawn object at the top of a screen that greets, waits or finishes. Files: `public/studio-art/large/`, four for each object (light, dark, and a 48px cut of both). `src/sanity/studioArt.ts` says which list has a drawing of its own, and `sanity.config.ts` hands the set over with `setLargeArt()`. The art is drawn outside this repo: replace a file, never edit one.
+
+| Moment   | Where Auburn shows it                                                                          | Cut                               |
+| -------- | ---------------------------------------------------------------------------------------------- | --------------------------------- |
+| `home`   | Home's greeting                                                                                | large; 48px on a pane under 760px |
+| `rest`   | the Checkup with nothing to fix                                                                | large                             |
+|          | "Nothing needs you right now" on Home; the bell when caught up; the Inbox with nothing waiting | 48px                              |
+| `empty`  | an empty collection table, the Trash, the rota with no jobs or no services, Church accounts    | large                             |
+|          | "Nothing edited yet" on Home; an empty Inbox view; Contacts with nobody in it                  | 48px                              |
+| `edit`   | the empty Sermons table                                                                        | large                             |
+| `events` | the empty Events table                                                                         | large                             |
+| `first`  | the welcome window                                                                             | large                             |
+|          | the setup checklist until every step is done                                                   | 48px                              |
+| `done`   | Quick update's and Post a photo's finished screen                                              | large                             |
+
+One large drawing to a screen, always with its title in words. Never in a menu, a row or a button, never beside an error (give an error `EmptyState` no `moment`), and not for a search that found nothing. This Studio is light only, so the dark files show only on the bench (`/kit-harness/guide/?view=surfaces&part=welcome&scheme=dark`).
 
 ## What is on it
 

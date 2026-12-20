@@ -87,6 +87,9 @@ import { auburnInbox } from './src/sanity/inbox';
 import { auburnRota } from './src/sanity/rota';
 import { brandIcons, typeIcon, withBrandPreviews } from './src/sanity/brandIcons';
 import { OWN_NEWSLETTER } from './src/sanity/ownNewsletter';
+// The church's large drawings (PORTS.md card 249).
+import { setLargeArt } from './src/lib/studio-large-art';
+import { STUDIO_ART } from './src/sanity/studioArt';
 
 // =============================================================================
 // Studio theme
@@ -151,6 +154,9 @@ try {
 // The Studio tab's title and icons come from the site's own /studio page
 // (src/pages/studio/index.astro, card 118), so no runtime swap is needed.
 const wording = studioWording(brand.name, studioEdges);
+
+// One drawn object at the top of Home, the empty lists, the welcome and the finished screens.
+setLargeArt(STUDIO_ART);
 
 // Live preview on a phone shows one panel at a time, picked from a tab row Sanity labels
 // "Presentation / Navigator / Structure". Plain names for Auburn (2026-12-13, Nathan's call).

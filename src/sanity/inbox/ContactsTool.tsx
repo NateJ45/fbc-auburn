@@ -655,6 +655,7 @@ export function ContactsTool() {
               <div className="aib-empty">
                 <EmptyState
                   icon="people"
+                  moment={ready.contacts.length ? undefined : 'empty'}
                   title={ready.contacts.length ? 'No one matches' : 'No contacts yet'}
                 >
                   {ready.contacts.length
