@@ -370,7 +370,9 @@ All seven audit PRs (#170 to #174, #176, #177) are merged and their content appl
   Card 164 took the British spellings out of the PORTABLE files, and the starter's docs no longer
   name `MobileNav.tsx` (only its changelog, as history). Recorded forks, not ports: Auburn's own
   `section-anchors.ts` and its navy button budget in `SectionRenderer` (card 158); fonts and
-  textures under `src/assets` (the starter keeps none in `public/`, card 159). `sync-check`
+  textures under `src/assets` (the starter keeps none in `public/`, card 159);
+  `src/lib/studio-large-art.test.ts` (card 249: the starter's imports `studio-interface.ts`, which
+  Auburn does not have; compare by hand when the starter's changes). `sync-check`
   against starter `main` at card 201: every marked file the same.
 
 ### 1zx. The menu groups: Jacob's say (opened 2026-10-24)

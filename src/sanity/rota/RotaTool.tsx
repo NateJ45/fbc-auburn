@@ -976,6 +976,8 @@ export function RotaTool() {
       <div className="asu-card" style={{ margin: '0 16px' }}>
         <EmptyState
           icon="people"
+          moment="empty"
+          large
           title="No jobs yet"
           action={
             <button
@@ -996,6 +998,8 @@ export function RotaTool() {
       <div className="asu-card" style={{ margin: '0 16px' }}>
         <EmptyState
           icon="people"
+          moment="empty"
+          large
           title="No services in these weeks"
           action={
             <button

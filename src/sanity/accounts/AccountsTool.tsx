@@ -387,7 +387,7 @@ export function AccountsTool() {
             </p>
           </header>
           {groups.connected.length + groups.notSetUp.length === 0 ? (
-            <EmptyState icon="checkup" title="No accounts listed">
+            <EmptyState icon="checkup" moment="empty" large title="No accounts listed">
               Nothing is set up to show here yet.
             </EmptyState>
           ) : (

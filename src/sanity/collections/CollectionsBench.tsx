@@ -1,6 +1,7 @@
 // Safe to edit by hand
 // Dev bench for the collection tables (see src/pages/kit-harness/collections/[type].astro):
 // the real table view fed pretend documents, so the layout can be checked without Sanity.
+// It does not load sanity.config.ts, so it hands over the large drawings itself.
 import { useMemo } from 'react';
 import { Card, ThemeProvider } from '@sanity/ui';
 import brand from '../../../brand/brand.config.json';
@@ -12,6 +13,10 @@ import {
   type RawDoc,
 } from '../../lib/studio-collections';
 import { CollectionTableView } from './CollectionTableView';
+import { setLargeArt } from '../../lib/studio-large-art';
+import { STUDIO_ART } from '../studioArt';
+
+setLargeArt(STUDIO_ART);
 
 const fonts = (brand as { studio: { fonts: { display: string; body: string } } }).studio.fonts;
 const NOW = new Date('2026-12-12T15:00:00Z').getTime();

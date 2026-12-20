@@ -659,6 +659,7 @@ export function CollectionTableView({
 
         {rows && total === 0 && (
           <EmptyState
+            type={def.type}
             title={emptyCopy(def, null).title}
             lead={emptyCopy(def, null).lead}
             action={

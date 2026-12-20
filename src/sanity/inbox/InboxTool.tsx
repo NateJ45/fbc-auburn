@@ -749,6 +749,7 @@ export function InboxTool() {
               <div className="aib-empty asu-fade">
                 <EmptyState
                   icon="message"
+                  moment={view === 'new' || view === 'mine' ? 'rest' : 'empty'}
                   title={view === 'new' || view === 'mine' ? 'Nothing waiting' : 'Nothing here'}
                 >
                   {view === 'new'
