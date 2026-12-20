@@ -9,6 +9,7 @@ import {
   FALLBACK_FACTS,
   parseClock,
   resolveChurchFacts,
+  sundayCardWeek,
   thisSunday,
   namedTimes,
   shortLabel,
@@ -204,6 +205,67 @@ test('This week on a Wednesday evening: tonight has started, so next Wednesday s
       ['Wednesday', 'October 28'],
     ],
   );
+});
+
+test("Home's Sunday card: next Sunday's regular services never join the week ahead", () => {
+  // Sunday, December 20, 2026 (EST, UTC-5). The build that broke Home ran at 11:38 am.
+  const card = (now: string, events: CalendarEvent[] = [], extra = {}) => {
+    const f = resolveChurchFacts({ ...SETTINGS, ...extra });
+    const at = new Date(now);
+    const sunday = thisSunday(f, at);
+    const all = thisWeek(f, events, at);
+    return { sunday, all, rows: sundayCardWeek(all, sunday?.date) };
+  };
+  const brief = (rows: { dateLabel: string; what: string }[]) =>
+    rows.map((r) => [r.dateLabel, r.what]);
+  const bible = [['December 23', 'Bible study']];
+
+  const early = card('2026-12-20T14:00:00Z'); // 9:00 am
+  const during = card('2026-12-20T16:38:00Z'); // 11:38 am
+  const weekday = card('2026-12-23T17:00:00Z'); // Wednesday noon
+  // The shared list does bring next Sunday in (the Events page wants it); the card leaves it out.
+  assert.equal(during.sunday?.date, '2026-12-20');
+  assert.equal(during.all.filter((r) => r.date === '2026-12-27').length, 2);
+  assert.deepEqual(brief(early.rows), bible);
+  assert.deepEqual(brief(during.rows), bible);
+  assert.deepEqual(brief(weekday.rows), bible);
+
+  // An event within the week stays, on a weekday or on the Sunday the card shows no services for.
+  const event = (
+    uid: string,
+    title: string,
+    date: string,
+    startMinutes: number,
+  ): CalendarEvent => ({
+    uid,
+    title,
+    date,
+    startMinutes,
+    location: '',
+    description: '',
+    durationMinutes: 60,
+    allDayDays: 1,
+    recurrence: null,
+    unreadRule: null,
+    exdates: new Set<string>(),
+    cancelled: false,
+    zone: 'UTC',
+  });
+  const eve = event('eve', 'Christmas Eve service', '2026-12-24', 18 * 60);
+  assert.deepEqual(brief(card('2026-12-20T16:38:00Z', [eve]).rows), [
+    ...bible,
+    ['December 24', 'Christmas Eve service'],
+  ]);
+  const lunch = { ...during.all[0], date: '2026-12-27', source: 'calendar' as const, note: '' };
+  assert.deepEqual(sundayCardWeek([lunch], '2026-12-20'), [lunch]);
+
+  // A service moved next Sunday is news, so it stays.
+  const moved = card('2026-12-20T16:38:00Z', [], {
+    timeChanges: [
+      { _key: 'm', date: '2026-12-27', change: 'time', service: 'Worship', time: '10:00 am' },
+    ],
+  });
+  assert.deepEqual(brief(moved.rows), [...bible, ['December 27', 'Worship']]);
 });
 
 test('structured data carries only confirmed facts', async () => {

@@ -154,7 +154,9 @@ and nothing is retyped (rule 15).
 
 Since 2026-12-13 Home draws its week inside the hero's This Sunday card (`SundayCard.astro`, "The week ahead", the same
 `thisWeek()` rows), and `HomeBoard.astro` skips a This week block that comes after the hero; the block stays in the
-Studio, and the Events page's `everyWeek` block is unaffected.
+Studio, and the Events page's `everyWeek` block is unaffected. The card shows those rows through `sundayCardWeek()`: not
+the Sunday it already lists, and not next Sunday's regular services, which `thisWeek()` adds once today's have started
+(2026-12-20). Events stay, and so does a service moved, cancelled or added that week.
 
 The This week block (`thisWeekSection`) has a `mode`: `thisWeek` (the default, Home: the next seven days, one row per
 day and start time, with dates) or `everyWeek` (Events: `EveryWeekList.astro`, each service time once, Sunday first). Both read the
