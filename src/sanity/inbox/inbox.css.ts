@@ -30,7 +30,10 @@ export const INBOX_CSS = `${SURFACE_CSS}
 .aib-host{position:relative;height:100%;container-type:inline-size;background:${CREAM}}
 .aib{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);font-family:${FONT.body};color:${INKC};min-width:0}
 .aib *{box-sizing:border-box}
-.aib button,.aib input,.aib select,.aib textarea{font:inherit;color:inherit}
+/* The red button keeps its own white words, so color:inherit leaves it out (as rota.css.ts does).
+   :where() adds no weight to the selector. */
+.aib button,.aib input,.aib select,.aib textarea{font:inherit}
+.aib button:not(:where(.aib-btn--solid)),.aib input,.aib select,.aib textarea{color:inherit}
 .aib-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:${space(0.5)} ${space(2)};padding:${space(2.5)} ${space(3)} ${space(1.5)};border-bottom:${HAIRLINE};min-width:0}
 .aib-head h1{margin:0;font-family:${FONT.display};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15}
 .aib-head p{margin:0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:70ch}
@@ -145,7 +148,7 @@ export const INBOX_CSS = `${SURFACE_CSS}
 .aib-access{margin:0;padding:${space(1)} ${space(2)};font-size:13px;color:${MUTED};border-bottom:${HAIRLINE};background:color-mix(in srgb, ${SOFT} 50%, transparent)}
 
 /* The confirm dialog */
-.aib-dialog{border:0;border-radius:${RADIUS.md};padding:0;max-width:min(460px,calc(100vw - 32px));width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.aib-dialog{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 32px);overflow-y:auto;border:0;border-radius:${RADIUS.md};padding:0;max-width:min(460px,calc(100vw - 32px));width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .aib-dialog::backdrop{background:rgba(30,20,15,.45)}
 .aib-dialog__in{display:grid;gap:${space(2)};padding:${space(3)};font-family:${FONT.body};color:${INKC}}
 .aib-dialog h2{margin:0;font-family:${FONT.display};font-weight:400;font-size:22px}

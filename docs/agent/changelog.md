@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-20: Contacts' "Remove for good" is readable, and its box opens in the middle._ The button had the same fault as the Rota's (dark words on dark red, 2.23 to 1): `color:inherit` for buttons in `src/sanity/inbox/inbox.css.ts` outranked `.aib-btn--solid`, and now leaves it out. The "Remove ...?" box opened in the top left corner; it is centered, like the Rota's dialogs. No other Inbox or Contacts button changed.
+
 _2026-12-20: the rota's red buttons are readable._ "Add a job", "Done", "Open Services" and the other solid buttons on the Rota had dark words on dark red (2.23 to 1). The `color:inherit` rules in `src/sanity/rota/rota.css.ts` (the page, the dialogs, the assign popover) outranked `.arota-btn--solid`; they now leave it out, so its white words show. No other button changed.
 
 _2026-12-20: Home's Sunday card stops listing next Sunday's services._ On a Sunday, once Life Groups or worship had started, a new build added next Sunday's two to "The week ahead". They said nothing new, and the taller card pushed the welcome button to 819px on a 1280x800 laptop while the Live now strip showed, which failed `tests/clean-view.spec.ts` on any Sunday-morning build. `sundayCardWeek()` in `src/lib/church-facts.ts` leaves them out (tested with a fixed Sunday); events and changed services stay.
