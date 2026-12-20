@@ -17,7 +17,7 @@
 import SundayWeather from '@/components/church/SundayWeather.astro';
 import SundayChange from '@/components/church/SundayChange.astro';
 import { getChurchFacts } from '@/lib/church-data';
-import { clockLabel, sundayIcs, thisSunday, thisWeek } from '@/lib/church-facts';
+import { clockLabel, sundayCardWeek, sundayIcs, thisSunday, thisWeek } from '@/lib/church-facts';
 import { watchLive } from '@/lib/live-service';
 import { site } from '@/data/site';
 import { churchDataNow, loadChurchEvents, loadUpcomingStream } from '@/lib/church-feeds';
@@ -57,9 +57,10 @@ const streamHref = stream?.watchUrl ?? live?.href;
 // The week ahead (2026-12-13, the full-screen Home hero): everything else on in the next seven days,
 // the weekday gatherings from Church facts and the dated events from the calendar, in date order,
 // the same thisWeek() rows the Events page reads. This Sunday's own services are the list above,
-// so they are left out here. Derived at build time (rule 13); the daily rebuild moves it on.
+// so they are left out here, and so are next Sunday's regular ones, which thisWeek() adds once today's
+// have started (sundayCardWeek(), 2026-12-20). Derived at build time (rule 13); the daily rebuild moves it on.
 const WEEK_ROWS = 5;
-const ahead = thisWeek(facts, await loadChurchEvents(), now).filter((r) => r.date !== sunday?.date);
+const ahead = sundayCardWeek(thisWeek(facts, await loadChurchEvents(), now), sunday?.date);
 const weekRows = ahead.slice(0, WEEK_ROWS);
 // "December 16" -> "Dec 16", so the day and date fit one short column.
 const shortDate = (label: string) => label.replace(/^([A-Za-z]{3})[A-Za-z]*/, '$1');

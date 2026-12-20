@@ -1107,6 +1107,20 @@ export function thisWeek(
     .map(({ start: _start, ...row }) => row);
 }
 
+/**
+ * "The week ahead" in Home's Sunday card (SundayCard.astro): thisWeek()'s rows without the Sunday
+ * the card already shows, and without a later Sunday's regular services. Those turn up during a
+ * Sunday morning, once today's services have started (2026-12-20); they say nothing new and pushed
+ * the welcome button off a laptop's first screen. Events stay, and so does a service that is
+ * moved, cancelled or added that week.
+ */
+export function sundayCardWeek(rows: WeekRow[], sundayDate: string | undefined): WeekRow[] {
+  return rows.filter(
+    (r) =>
+      r.date !== sundayDate && !(r.source === 'services' && weekdayOf(r.date) === 0 && !r.note),
+  );
+}
+
 // ── Structured data ─────────────────────────────────────────────────────────
 
 /**
