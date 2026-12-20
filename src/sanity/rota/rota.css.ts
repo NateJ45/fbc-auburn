@@ -40,13 +40,17 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-host{height:100%;overflow-y:auto;container-type:inline-size;background:${CREAM}}
 .arota{font-family:${FONT.body};color:${INKC};min-width:0;padding-bottom:${space(4)}}
 .arota *{box-sizing:border-box}
-.arota button,.arota input{font:inherit;color:inherit}
+/* The red button keeps its own white words, so the color:inherit rules here, for the
+   dialogs and for the popover leave it out. :where() adds no weight to the selector. */
+.arota button,.arota input{font:inherit}
+.arota button:not(:where(.arota-btn--solid)),.arota input{color:inherit}
 .arota-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:${space(1)} ${space(2)};padding:${space(2.5)} ${space(3)} ${space(1.5)};min-width:0}
 .arota-head h1{margin:0;font-family:${FONT.display};font-weight:400;font-size:clamp(24px,1vw + 16px,30px);line-height:1.15}
 .arota-head p{margin:${space(0.5)} 0 0;font-size:13.5px;line-height:1.5;color:${MUTED};max-width:62ch;text-wrap:pretty}
 .arota-tools{display:flex;flex-wrap:wrap;gap:${space(1)};align-items:center}
 .arota select{font:inherit;color:inherit}
-.arota-dialog select,.arota-dialog input,.arota-dialog button{font:inherit;color:inherit}
+.arota-dialog select,.arota-dialog input,.arota-dialog button{font:inherit}
+.arota-dialog select,.arota-dialog input,.arota-dialog button:not(:where(.arota-btn--solid)){color:inherit}
 .arota-dialog *{box-sizing:border-box}
 .arota-btn{display:inline-flex;align-items:center;justify-content:center;gap:${space(0.75)};min-height:40px;padding:0 ${space(1.75)};border-radius:${RADIUS.sm};border:${HAIRLINE};background:${CARD};font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background ${FADE},border-color ${FADE}}
 .arota-btn:hover{border-color:color-mix(in srgb, ${BRICK} 40%, ${RULE})}
@@ -163,7 +167,8 @@ export const ROTA_CSS = `${SURFACE_CSS}
 .arota-scrim{position:fixed;inset:0;z-index:100;background:transparent}
 .arota-pop{position:fixed;z-index:101;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 24px));overflow-y:auto;display:grid;gap:${space(1.5)};padding:${space(2)};border-radius:${RADIUS.md};border:${HAIRLINE};background:${CARD};box-shadow:0 12px 32px rgba(40,20,10,.16);font-family:${FONT.body};color:${INKC};animation:asu-fade ${MOTION.base} ${MOTION.ease} both}
 .arota-pop *{box-sizing:border-box}
-.arota-pop button,.arota-pop input{font:inherit;color:inherit}
+.arota-pop button,.arota-pop input{font:inherit}
+.arota-pop button:not(:where(.arota-btn--solid)),.arota-pop input{color:inherit}
 .arota-pop--sheet{left:0 !important;right:0;bottom:0;top:auto !important;width:100%;max-height:85vh;border-radius:${RADIUS.md} ${RADIUS.md} 0 0;padding-bottom:${space(3)}}
 .arota-pop__head{display:flex;align-items:flex-start;justify-content:space-between;gap:${space(1)}}
 .arota-pop__title{margin:0;font-family:${FONT.display};font-weight:400;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
