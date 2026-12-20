@@ -17,18 +17,18 @@ Home draws on the shared surface system in `src/sanity/ui/surface.ts` (Auburn's 
 
 One drawn object at the top of a screen that greets, waits or finishes. Files: `public/studio-art/large/`, four for each object (light, dark, and a 48px cut of both). `src/sanity/studioArt.ts` says which list has a drawing of its own, and `sanity.config.ts` hands the set over with `setLargeArt()`. The art is drawn outside this repo: replace a file, never edit one.
 
-| Moment   | Where Auburn shows it                                                                                                       | Cut                               |
-| -------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `home`   | Home's greeting                                                                                                             | large; 48px on a pane under 760px |
-| `rest`   | the Checkup with nothing to fix; Requests with nothing open                                                                 | large                             |
-|          | "Nothing needs you right now" on Home; the bell when caught up; the Inbox with nothing waiting                              | 48px                              |
-| `empty`  | an empty collection table, the Trash, Requests with nothing finished, the rota with no jobs or no services, Church accounts | large                             |
-|          | "Nothing edited yet" on Home; an empty Inbox view; Contacts with nobody in it                                               | 48px                              |
-| `edit`   | the empty Sermons table                                                                                                     | large                             |
-| `events` | the empty Events table                                                                                                      | large                             |
-| `first`  | the welcome window                                                                                                          | large                             |
-|          | the setup checklist until every step is done                                                                                | 48px                              |
-| `done`   | Quick update's and Post a photo's finished screen                                                                           | large                             |
+| Moment   | Where Auburn shows it                                                                          | Cut                               |
+| -------- | ---------------------------------------------------------------------------------------------- | --------------------------------- |
+| `home`   | Home's greeting                                                                                | large; 48px on a pane under 760px |
+| `rest`   | the Checkup with nothing to fix                                                                | large                             |
+|          | "Nothing needs you right now" on Home; the bell when caught up; the Inbox with nothing waiting | 48px                              |
+| `empty`  | an empty collection table, the Trash, the rota with no jobs or no services, Church accounts    | large                             |
+|          | "Nothing edited yet" on Home; an empty Inbox view; Contacts with nobody in it                  | 48px                              |
+| `edit`   | the empty Sermons table                                                                        | large                             |
+| `events` | the empty Events table                                                                         | large                             |
+| `first`  | the welcome window                                                                             | large                             |
+|          | the setup checklist until every step is done                                                   | 48px                              |
+| `done`   | Quick update's and Post a photo's finished screen                                              | large                             |
 
 One large drawing to a screen, always with its title in words. Never in a menu, a row or a button, never beside an error (give an error `EmptyState` no `moment`), and not for a search that found nothing. This Studio is light only, so the dark files show only on the bench (`/kit-harness/guide/?view=surfaces&part=welcome&scheme=dark`).
 

@@ -17,7 +17,6 @@ import { Box, Button, Card, Container, Flex, Stack, Text, TextArea } from '@sani
 import { RefreshIcon } from '@sanity/icons/Refresh';
 import { CheckmarkCircleIcon } from '@sanity/icons/CheckmarkCircle';
 import { WORKFLOW_API_VERSION } from '../workflow/studioApi';
-import { LargeArt } from '../LargeArt';
 import { EmptyState, KitLoading, KitNotice, KitScope, StoneTag, ToolHead } from '../kit/ui';
 import {
   agoWords,
@@ -298,18 +297,15 @@ export function RequestsTool() {
               </Flex>
               {list.length === 0 ? (
                 <Card padding={5} radius={3} border tone="transparent">
-                  <Flex align="center" justify="center" gap={4} wrap="wrap">
-                    <LargeArt moment={tab === 'open' ? 'rest' : 'empty'} />
-                    <Text size={2} muted>
-                      {tab === 'open'
-                        ? onlyMine
-                          ? 'Nothing is waiting on you.'
-                          : 'Nothing is waiting. To leave a to-do, open a page and choose "Leave a to-do" in its menu.'
-                        : onlyMine
-                          ? 'Nothing finished that was for you.'
-                          : 'Nothing has been finished yet.'}
-                    </Text>
-                  </Flex>
+                  <Text size={2} muted>
+                    {tab === 'open'
+                      ? onlyMine
+                        ? 'Nothing is waiting on you.'
+                        : 'Nothing is waiting. To leave a to-do, open a page and choose "Leave a to-do" in its menu.'
+                      : onlyMine
+                        ? 'Nothing finished that was for you.'
+                        : 'Nothing has been finished yet.'}
+                  </Text>
                 </Card>
               ) : (
                 <Stack gap={3}>

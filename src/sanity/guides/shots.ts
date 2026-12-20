@@ -21,7 +21,7 @@ import type { GuideShotData } from '../../lib/studio-look.ts';
 export const GUIDE_SHOTS: Record<string, GuideShotData> = {
   'studio-tabs': {
     src: '/guide-shots/studio-tabs.webp',
-    alt: "The Studio's Home screen. A dark brown menu runs down the left: Home, then This Sunday, Quick update, Content, Calendar, Live preview and Media under Edit the website, Inbox, Contacts and Rota under Share with the church, Checkup, and Site Guide near the bottom. Across the top are the Search or jump to box, a bell and the New button. Below is the greeting with one row of buttons, the Getting Sunday ready card, then the Your website card with a Live tag and the setup checklist, beside the Needs you list.",
+    alt: "The Studio's Home screen. A dark brown menu runs down the left: Home, then This Sunday, Quick update, Content, Calendar, Live preview and Media under Edit the website, Inbox, Contacts and Rota under Share with the church, Checkup, and Site Guide near the bottom. Across the top are the Search or jump to box, a bell and the New button. Below is the greeting, with a drawing of a brick church beside it and one row of buttons, the Getting Sunday ready card, then the Your website card with a Live tag and the setup checklist, beside the Needs you list.",
     width: 1280,
     height: 960,
     marks: [
