@@ -91,6 +91,15 @@ and getting around). Content goes in by script under the write protocol, with a 
 
 ## Waiting on a human
 
+### 1zz9. Sunday builds push Home's welcome button down, and a required check fails (opened 2026-12-20)
+
+`tests/clean-view.spec.ts` ("while the Live now strip shows...") failed on PR 490, built at 11:38 am on a
+Sunday: the button started at 819px on a 1280x800 screen, and the limit is 800. Likely cause: once a Sunday
+service has started, `thisWeek()` lists next Sunday's in its place, so "The week ahead" in Home's Sunday card
+(`SundayCard.astro`) gains rows and the hero grows. One added row moved the button 30px on the live page.
+Re-running only the failed job reuses the same build; it needs a fresh one, on another day. Waiting on Nathan:
+whether the card should leave out next Sunday's regular services, which changes what visitors see on Sundays.
+
 ### 1zz8. Porch modals: they show once there is content to open (opened 2026-12-13)
 
 The watch room, the event panel and the story window are built and tested on `/styleguide/modals/`
