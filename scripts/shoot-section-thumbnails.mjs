@@ -68,6 +68,8 @@ const PHOTOS = [
   .map((f) => join(EXAMPLES, f))
   .filter((f) => existsSync(f));
 const POSTER = join(EXAMPLES, 'sermon-poster.webp');
+/** What stands in for a YouTube video's own picture: the front of the sanctuary, drawn in brick. */
+const STILL = join(ROOT, 'src', 'assets', 'brand', 'sanctuary.svg');
 
 /**
  * Which photo a Sanity image request gets. Every fixture on the wall points at the same fake
@@ -192,6 +194,9 @@ try {
     /youtube(-nocookie)?\.com\/embed|player\.vimeo\.com|embed\.example\.com/,
     (route) => route.fulfill({ contentType: 'text/html', body: standIn(poster) }),
   );
+  await page.route('**/i.ytimg.com/**', (route) =>
+    route.fulfill({ path: STILL, contentType: 'image/svg+xml' }),
+  );
 
   await page.goto(`${base}/styleguide/sections/`, { waitUntil: 'networkidle' });
   // Number the Sanity images in document order (see photoFor), then let the new ones load.
@@ -215,8 +220,14 @@ try {
     content:
       '*,*::before,*::after{animation:none!important;transition:none!important}' +
       '[data-reveal],[data-animate],.reveal{opacity:1!important;transform:none!important}' +
-      // The faint path is the page's, not the block's.
-      '.bgpath{display:none!important}',
+      // The faint path is the page's, not the block's; the toolbar is `npm run dev`'s (--url).
+      '.bgpath,astro-dev-toolbar{display:none!important}',
+  });
+
+  // The podcast prints the address the visitor is on, which here is this machine's: show the church's.
+  await page.evaluate(() => {
+    for (const a of document.querySelectorAll('[data-feed-address]'))
+      a.textContent = `firstauburn.org${new URL(a.href).pathname}`;
   });
 
   // The header, the back-to-top button and anything else pinned to the window
@@ -244,6 +255,12 @@ try {
     // .first(): a type can have two fixtures on the wall (Cards with stone icons does, a second
     // one for a test); the thumbnail is the first, and Playwright's strict mode would stop at two.
     const box = page.locator(`[data-section-type="${type}"]`).first();
+    // Alone on the page: the wall is 60,000px tall and still settling, and a block measured under
+    // all of it moved before its picture was taken.
+    await box.evaluate((keep) => {
+      for (const el of document.querySelectorAll('[data-section-type]'))
+        el.style.display = el === keep || el.contains(keep) || keep.contains(el) ? '' : 'none';
+    });
     await box.scrollIntoViewIfNeeded();
     await page.waitForTimeout(150);
     await hidePinned();

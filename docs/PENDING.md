@@ -98,8 +98,8 @@ and getting around). Content goes in by script under the write protocol, with a 
 ### 1zz8. Porch modals: they show once there is content to open (opened 2026-12-13)
 
 The watch room, the event panel and the story window are built and tested on `/styleguide/modals/`
-(`docs/agent/modals.md`), but the live site has nothing for most of them yet: the one sermon has no
-video or audio, there are no events, and nobody has "Their story" or a photo. Each lights up on its
+(`docs/agent/modals.md`), but the live site has nothing for most of them yet: there is no real sermon,
+only sample events, and nobody has "Their story" or a photo. Each lights up on its
 own as the church adds them in the Studio: a YouTube link or an audio file on a sermon, an event
 with its own page, a person's photo or story (People > the person > Their story). Nothing to build.
 Close this when one of each is live and checked on a phone.
@@ -409,8 +409,8 @@ starter's own copies, such as `SiteSearch.astro`'s dialog shadow and the `.card-
 unchecked until it is ported), the stats labels at 0.62rem (`StatsCounter.tsx`),
 the logo strip's row hiding its first logo when it overflows (`justify-center-safe`, `LogoStrip.astro`),
 `rounded-md` (8px) on content cards and photos in the section components, the journal body's headings at full
-section size (`JournalPortableText.tsx`), the `.c-facts` `margin: 0` cancelling `mt-l`, and a board rule left
-behind by a block that renders nothing (`board.css`). **Live preview:** the brand stylesheet also loads in the
+section size (`JournalPortableText.tsx`), and a board rule left behind by a block that renders nothing
+(`board.css`). **Live preview:** the brand stylesheet also loads in the
 Studio's Live preview, so the new body size and type are there too; check it once signed in after the deploy.
 
 ### 1za. GA4 events and the Report: switched on, counting from launch (opened 2026-11-06)
@@ -1104,6 +1104,8 @@ check. Once the first sermon and news post are published and deployed:
 
 - Search the live site for a word from the sermon and for its passage ("Romans 8"); the result shows Sermon, the date
   and the passage. Same for a news post (News, the date).
+- On the sermon's page: the passage link opens that chapter, a recording plays, and the brick of its book on
+  `/sermons/` is solid. On a phone, leave a recording halfway and come back: it says where you stopped.
 - Under the sermon, the share buttons: Facebook and X open their share pages with the sermon's address, Email opens a
   message, Copy link says "Link copied". On a phone, Share opens the phone's share sheet.
 - Build with the public identifiers (`PUBLIC_SANITY_PROJECT_ID=wdpzvn6m PUBLIC_SANITY_DATASET=production npm run build`)

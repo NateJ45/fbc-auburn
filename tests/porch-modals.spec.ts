@@ -165,6 +165,49 @@ test('closing the watch room throws the player away', async ({ page }) => {
   await expect(page.locator('dialog.porch-modal iframe, dialog.porch-modal audio')).toHaveCount(0);
 });
 
+// A recording plays in the window on the site's own controls (src/scripts/sermon-listen.ts). The
+// stand-in sound file does not exist, so a silent one is served in its place.
+test('a recording can be played, moved along and heard again by keyboard', async ({ page }) => {
+  const seconds = 120;
+  const sound = Buffer.alloc(44 + seconds * 8000, 128);
+  sound.write('RIFF', 0);
+  sound.writeUInt32LE(36 + seconds * 8000, 4);
+  sound.write('WAVEfmt ', 8);
+  [16, 0x10001, 8000, 8000, 0x80001].forEach((n, i) => sound.writeUInt32LE(n, 16 + i * 4));
+  sound.write('data', 36);
+  sound.writeUInt32LE(seconds * 8000, 40);
+  await load(page);
+  // After load(), whose own answer for Sanity's file host is a picture.
+  await page.route('**/*.mp3*', (r) =>
+    r.fulfill({ body: sound, headers: { 'content-type': 'audio/wav', 'accept-ranges': 'bytes' } }),
+  );
+  const row = page.locator('[data-shelf-row]:visible a', { hasText: 'Praying the Lord' });
+  await row.focus();
+  await page.keyboard.press('Enter');
+  const dialog = openDialog(page);
+  const line = dialog.getByRole('slider', { name: 'Place in the sermon' });
+  await expect(line).toBeVisible();
+  // Tab reaches the line (the window keeps the Tab key inside, and used to skip form fields).
+  for (const name of ['Play', 'Back 15 seconds', 'On 30 seconds']) {
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name, exact: true })).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(line).toBeFocused();
+  await dialog.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  // A place is kept from half a minute in, so go on a whole one.
+  await dialog.getByRole('button', { name: 'On 30 seconds' }).click();
+  await dialog.getByRole('button', { name: 'On 30 seconds' }).click();
+  await expect.poll(async () => Number(await line.inputValue())).toBeGreaterThanOrEqual(60);
+  await dialog.getByRole('button', { name: 'Pause', exact: true }).click();
+  // Opened again, it goes on from where it was stopped.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.porch-modal audio')).toHaveCount(0);
+  await row.click();
+  await expect(openDialog(page).getByText(/^You stopped at 1:0\d/)).toBeVisible();
+});
+
 test('a person with neither a story nor a photo has no button', async ({ page }) => {
   await load(page);
   const plain = page.locator('[data-person-card]', { hasText: 'Sam Carter' });

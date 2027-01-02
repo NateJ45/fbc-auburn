@@ -1051,15 +1051,15 @@ export const givingLedgerSection = defineType({
   },
 });
 
-// Watch: a floating dark panel, like a small cinema. The live pill counts down to worship (its time
-// from Church facts) and the newest message plays big inside it (the Watch block's own feeds).
+// Watch: a floating dark panel, like a small cinema. It counts down to worship (its time from Church
+// facts) and the newest sermon plays big inside it (the Watch block's own feeds).
 export const watchCinemaSection = defineType({
   name: 'watchCinemaSection',
   title: 'Watch: the cinema panel',
   type: 'object',
   icon: PlayIcon,
   description:
-    'A dark panel with the heading, when to watch on Sunday with a countdown and the links to Facebook and TikTok, and the latest message, big. The times and links come from Church facts.',
+    'A dark panel with the heading, when to watch on Sunday with a countdown and the links to Facebook and TikTok, and the newest sermon, big. Before the first sermon it shows the front of the sanctuary, drawn in brick. The times and links come from Church facts.',
   fields: [
     smallLineField(),
     defineField({
@@ -1078,9 +1078,10 @@ export const watchCinemaSection = defineType({
     }),
     defineField({
       name: 'fallback',
-      title: 'When there is no video yet',
+      title: 'A line before the first sermon (optional)',
       type: 'string',
-      description: 'Shown in place of the message, like "Messages will appear here soon."',
+      description:
+        'Under the drawing of the sanctuary, until there is a sermon to show. The countdown is there without it.',
       validation: (R) => R.max(160),
     }),
   ],
@@ -1760,22 +1761,23 @@ export const stageTabsSection = defineType({
   },
 });
 
-// Sermons: the newest sermon large, then pills by series over a two-column list. The sermons come
-// from Sermons in the Studio.
+// Sermons: the 66 books of the Bible as a shelf of bricks, solid when there is a sermon from one
+// (src/lib/bible-shelf.ts), then every sermon in two columns. The sermons come from Sermons in the
+// Studio.
 export const sermonShelfSection = defineType({
   name: 'sermonShelfSection',
-  title: 'Sermons: the newest, then every sermon',
+  title: 'Sermons: the shelf, then every sermon',
   type: 'object',
   icon: PlayIcon,
   description:
-    'The newest sermon set large, then every other sermon in two columns with a pill for each series. The sermons come from Sermons in the Studio.',
+    'The 66 books of the Bible on a shelf. A book turns to solid brick when there is a sermon from it, and pressing it shows those sermons. Every sermon is listed under the shelf, newest first. They come from Sermons in the Studio.',
   fields: [
     smallLineField(),
     defineField({
       name: 'heading',
       title: 'Heading',
       type: 'string',
-      description: 'Like "Every sermon".',
+      description: 'Like "Every sermon, book by book".',
       validation: (R) => R.required().max(60),
     }),
     defineField({
@@ -1789,7 +1791,7 @@ export const sermonShelfSection = defineType({
       name: 'listHeading',
       title: 'Heading over the list',
       type: 'string',
-      initialValue: 'Earlier sermons',
+      initialValue: 'Newest first',
       validation: (R) => R.max(40),
     }),
     defineField({
@@ -1802,7 +1804,7 @@ export const sermonShelfSection = defineType({
   ],
   preview: {
     select: { title: 'heading' },
-    prepare: ({ title }) => ({ title: title || 'Every sermon', subtitle: 'Sermon shelf' }),
+    prepare: ({ title }) => ({ title: title || 'Every sermon', subtitle: 'The shelf of 66 books' }),
   },
 });
 

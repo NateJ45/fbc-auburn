@@ -267,26 +267,38 @@ test.describe('porch page openers, group 4', () => {
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('Sermons: the newest sits large, and a series pill filters the list', async ({ page }) => {
+  test('Sermons: 66 named books, and a book shows its sermons in the order of the book', async ({
+    page,
+  }) => {
     await openWall(page);
     const shelf = block(page, 'sermonShelfSection');
+    // Every book is on the shelf, and the ones with sermons are links that say so.
+    await expect(shelf.locator('.sb-books > li')).toHaveCount(66);
+    await expect(shelf.getByRole('list', { name: /Old Testament/ })).toBeVisible();
+    await expect(shelf.getByRole('link', { name: /^Mark, \d+ sermons/ })).toHaveAttribute(
+      'href',
+      '?book=mark',
+    );
     await expect(shelf.locator('.ss-feature .ss-tag')).toHaveText('Newest');
-    const rows = shelf.locator('[data-shelf-row]');
-    const all = await rows.count();
+    const shown = shelf.locator('[data-shelf-row]:visible');
+    const all = await shown.count();
     expect(all).toBeGreaterThan(3);
     await expect(shelf.locator('[data-shelf-count]')).toHaveText(String(all));
-    const pill = shelf.locator('[data-shelf-pill]').nth(1);
-    const slug = await pill.getAttribute('data-shelf-pill');
-    await pill.click();
-    await expect(pill).toHaveAttribute('aria-pressed', 'true');
-    const shown = shelf.locator('[data-shelf-row]:visible');
-    const n = await shown.count();
-    expect(n).toBeLessThan(all);
-    for (const r of await shown.all()) await expect(r).toHaveAttribute('data-series', slug ?? '');
-    await expect(shelf.locator('[data-shelf-count]')).toHaveText(String(n));
-    expect(new URL(page.url()).searchParams.get('series')).toBe(slug);
-    await shelf.getByRole('button', { name: 'All' }).click();
-    await expect(shelf.locator('[data-shelf-row]:visible')).toHaveCount(all);
+
+    const mark = shelf.getByRole('button', { name: /^Mark/ });
+    await mark.click();
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+    for (const r of await shown.all()) await expect(r).toHaveAttribute('data-book', 'mark');
+    const at = await shown.evaluateAll((els) =>
+      els.map((e) => Number((e as HTMLElement).dataset.at)),
+    );
+    expect(at.length).toBeGreaterThan(1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    await expect(shelf.locator('[data-shelf-count]')).toHaveText(String(at.length));
+    await expect(shelf.locator('[data-shelf-status]')).toHaveText(`${at.length} sermons from Mark`);
+    expect(new URL(page.url()).searchParams.get('book')).toBe('mark');
+    await shelf.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(shown).toHaveCount(all);
   });
 
   test('News and notes: the newest note leads, with its title linked', async ({ page }) => {
@@ -338,7 +350,9 @@ test.describe('porch page openers, group 4', () => {
     for (const p of await st.locator('[data-stage-panel]').all()) await expect(p).toBeVisible();
     const shelf = block(page, 'sermonShelfSection');
     await expect(shelf.locator('[data-shelf-pills]')).toBeHidden();
-    for (const r of await shelf.locator('[data-shelf-row]').all()) await expect(r).toBeVisible();
+    // The newest has its own place above the list, so its row stays out of it.
+    for (const r of await shelf.locator('[data-shelf-row]:not([data-above])').all())
+      await expect(r).toBeVisible();
     await page.context().close();
   });
 

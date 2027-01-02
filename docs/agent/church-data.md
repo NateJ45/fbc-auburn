@@ -260,15 +260,19 @@ a Live stream link or a YouTube channel id).
 
 ## The Sermons page and the Bulletin (2026-10-25 audit)
 
-- `/sermons/` opens with the Watch band (no ghost word any more), then "Every sermon" as soon as there is one, newest
-  first: date, title, passage, preacher, series, length (the sermon's optional `minutes` field, which also feeds the
-  podcast's duration). The series, preacher and book menus appear only when a menu has two or more options, and the
-  tally only when there is a choice or a second page. "Listen on the go" shows once a sermon has an MP3 (2027-01-01;
-  an empty podcast is a promise the page cannot keep). Its feed address is the one the visitor is on, read in the
-  browser, so it is right on the review address and after launch.
-- A sermon with no picture, series picture or YouTube thumbnail gets the stones art (`SermonArt.astro`) with the
-  church sketch faint in cream and the series, else the book, else its own title. `shapes.css` used to paint the
-  Watch band's art beige over that ground; the tint now skips `.c-art--blank`.
+- `/sermons/` opens with the Watch panel (`WatchCinemaBlock.astro`): the newest sermon on its screen, or, before
+  the first one, the front of the sanctuary drawn in brick; then when and where to watch on a Sunday (`#live`).
+- **The shelf** (`SermonShelfBlock.astro`, `BibleShelf.astro`, `src/lib/bible-shelf.ts`, 2027-01-02): the 66 books as
+  bricks, as wide as the book is long. A book turns solid when there is a sermon from it, worked out from each
+  sermon's passage (rule 15), so nobody files anything. Pressing one lists its sermons in the order of the book and
+  puts `?book=mark` in the address; a gold marker stands in the book the pastor is in now (`bookInHand`: two
+  or more sermons from it in the last 60 days, the newest within 21). It is a real list, so each brick's book is read out.
+  The list under it is newest first.
+- "Listen on the go" shows once a sermon has a recording (2027-01-01; an empty podcast is a promise the page cannot
+  keep). Its feed address is the one the visitor is on, read in the browser, so it is right on the review address and
+  after launch. An optional `minutes` on the sermon feeds the podcast's duration.
+- A sermon with no picture, series picture or YouTube thumbnail is the book off the shelf, turned to face you
+  (`SermonArt.astro`, `.c-art--blank`): the series, else the book, else its own title.
 - The series band (`sermonSeriesSection`, `SermonSeriesGrid.astro`) draws cards. With three or more series
   (`seriesUsesPreview`, `SERIES_PREVIEW_MIN` in `src/lib/sermons.ts`) it also draws a typographic list beside one
   large 16:9 picture (`SeriesPreviewList.astro`, 2026-11-09): title, sermon count (`seriesCountLabel`, shared with
@@ -279,8 +283,17 @@ a Live stream link or a YouTube channel id).
   `(min-width: 64rem) and (hover: hover) and (scripting: enabled)`, the cards everywhere else (phones, tablets,
   touch, no JS, browsers without `scripting`). No inline script, so the CSP hash list is unchanged. The CI snapshot
   has no series, so `tests/series-preview.spec.ts` runs on the three-series fixture on `/styleguide/sections/`.
-- Each sermon page lists Passage, Preacher, Series and Length; a missing one leaves its row out. YouTube plays in
-  place; Facebook opens Facebook. An example sermon titled with a `[Jacob: ...]` note has no page and is in no list
+- **A sermon's own page** (`src/pages/sermons/[slug].astro`) is one brown panel: title, passage (to BibleGateway), who,
+  when and how long, the screen, the notes, and an uploaded recording as a bar across the foot (`SermonListen.astro`,
+  `src/scripts/sermon-listen.ts`: back 15 seconds, on 30, a line to drag, four speeds, and the place is kept in the
+  visitor's own browser). Under it, the sermons before and after it in the same book and the book as a wall, one brick
+  a sermon (`BookWall.astro`, `bookWall`), then the way to a Sunday. A missing fact leaves its place out, and with no
+  recording it says so and offers the passage.
+- **What a video link does** (`sermonVideo` in `src/lib/sermons.ts`): YouTube plays on the page, on a press. Facebook and
+  TikTok open there, the button names them, and the page says that Facebook asks for a log-in. TikTok has a player
+  for other sites, but on 2027-01-02 it answered TikTok's own example video with "Watch this video on TikTok" in two
+  browsers, so it is not used. A `/series/<slug>/` page is the same panel and rows, in the order they were preached.
+  An example sermon titled with a `[Jacob: ...]` note has no page and is in no list
   (`src/lib/unfinished.ts`, [private notes](content-pages.md)).
 - `/bulletin/` shows `bulletinToShow` (`src/lib/sermons.ts`): the newest current Bulletin, else the newest one even
   if it has come down, labelled "Last week's bulletin" when it is more than six days old, with a line saying when

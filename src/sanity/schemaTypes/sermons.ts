@@ -81,12 +81,12 @@ export const sermon = defineType({
       type: 'string',
       group: 'main',
       description:
-        'Like "John 3:1-21" or "Psalm 23". The website works out the book for the filters and adds a link to read the passage.',
+        'Like "John 3:1-21" or "Psalm 23". The website puts the sermon on the shelf under that book and adds a link to read the passage.',
       validation: (R) =>
         R.custom((value) =>
           !value || bookOf(value)
             ? true
-            : 'The website does not recognize the book here, so this sermon will not show under a book in the filters. Check the spelling, like "1 John 4:7".',
+            : 'The website does not recognize the book here, so this sermon will not go on the shelf. Check the spelling, like "1 John 4:7".',
         ).warning(),
     }),
     defineField({
@@ -140,11 +140,11 @@ export const sermon = defineType({
     }),
     defineField({
       name: 'videoUrl',
-      title: 'Video link (YouTube or Facebook)',
+      title: 'Video link (YouTube, Facebook or TikTok)',
       type: 'url',
       group: 'media',
       description:
-        'Copy the address of the video and paste it here. A YouTube video plays right on the page; a Facebook video opens on Facebook.',
+        "Copy the address of the video and paste it here. A YouTube video plays right on the sermon's page. A Facebook or TikTok video opens there, and the button says so.",
       validation: (R) => R.uri({ scheme: ['http', 'https'] }),
     }),
     // The length people see in the sermon list and the podcast (audit 2026-10-25). Typed, because
@@ -164,7 +164,7 @@ export const sermon = defineType({
       group: 'media',
       options: { accept: 'audio/*' },
       description:
-        'An MP3 of the sermon. It plays on the page, and sermons with audio go into the podcast (Apple Podcasts and Spotify).',
+        "A sound file of the sermon, like an MP3. People can listen on the sermon's page, and every sermon with one goes into the podcast (Apple Podcasts and Spotify).",
     }),
     defineField({
       name: 'notes',
@@ -172,7 +172,7 @@ export const sermon = defineType({
       type: 'file',
       group: 'media',
       options: { accept: '.pdf,.doc,.docx' },
-      description: 'A PDF or Word file people can download from the sermon page.',
+      description: "A PDF or Word file people can open from the sermon's page.",
     }),
     // Alt text everywhere (2026-10-18): the picture now carries a required description, and
     // the Checkup asks for one (it left altExemptFields in kit.config.ts).
@@ -180,7 +180,8 @@ export const sermon = defineType({
       name: 'picture',
       title: 'Picture (optional)',
       group: 'media',
-      description: 'A wide picture for this sermon. Leave empty to use the series picture.',
+      description:
+        'A wide picture for this sermon. Leave it empty and the website uses the series picture, or draws the book of the Bible as a brick.',
     }),
   ],
   orderings: [

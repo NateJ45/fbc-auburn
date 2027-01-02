@@ -138,7 +138,7 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
   },
   watchCinemaSection: {
     name: 'Watch: the cinema panel',
-    useFor: 'A dark panel with a countdown to the live stream and the latest message, big.',
+    useFor: 'A dark panel with a countdown to Sunday, where to watch, and the newest sermon.',
     words: ['watch', 'live', 'stream', 'sermon', 'video', 'message', 'countdown'],
   },
   stonePathSection: {
@@ -183,9 +183,9 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     words: ['ministries', 'groups', 'kids', 'youth', 'adults', 'serve', 'tabs'],
   },
   sermonShelfSection: {
-    name: 'Sermons: the newest, then every sermon',
-    useFor: 'The newest sermon large, then the rest in two columns with a pill for each series.',
-    words: ['sermons', 'messages', 'series', 'preaching', 'archive', 'listen'],
+    name: 'Sermons: the shelf, then every sermon',
+    useFor: 'The 66 books of the Bible as bricks on a shelf, and every sermon listed under it.',
+    words: ['sermons', 'messages', 'bible', 'books', 'preaching', 'archive', 'listen'],
   },
   notesLedgerSection: {
     name: 'News and notes: the newest, then ruled rows',

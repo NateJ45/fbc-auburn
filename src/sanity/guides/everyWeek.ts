@@ -119,7 +119,11 @@ export const everyWeekGuides: Guide[] = [
       bullets(
         '**YouTube:** press `Share` under the video, then `Copy`. On a phone it is `Copy link`.',
         '**Facebook:** open the video itself, not the post. Open the three dots and choose `Copy link`.',
-        'A live stream keeps the same link once it is over.',
+        '**TikTok:** a live video is only yours to see once it ends. Post it as a video first, then press the arrow beside it and `Copy link`.',
+        'On YouTube and Facebook, a live stream keeps the same link once it is over.',
+      ),
+      p(
+        'A YouTube video plays right on the sermon’s page. The other two open on their own site, and Facebook asks people to log in first.',
       ),
       h('The other boxes'),
       table(
@@ -127,8 +131,13 @@ export const everyWeekGuides: Guide[] = [
         ['`Visiting preacher`', 'A name that is not on the people list. Clear `Preacher` first'],
         ['`Sermon series`', 'Files it with the rest of the series'],
         ['`Length in minutes`', 'Shows in the list of sermons'],
-        ['`Audio recording`', 'An MP3. It plays on the page and goes into the podcast'],
-        ['`Notes or outline`', 'A PDF or Word file people can download'],
+        ['`Audio recording`', 'A sound file. It plays on the page and goes into the podcast'],
+        ['`Notes or outline`', 'A PDF or Word file people can open'],
+      ),
+      note(
+        'positive',
+        'The shelf fills in by itself',
+        'The Sermons page shows the 66 books of the Bible as bricks. When you type the passage and publish, its book turns solid.',
       ),
       note(
         'positive',

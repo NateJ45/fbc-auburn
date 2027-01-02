@@ -27,9 +27,9 @@ test.describe('Sermons', () => {
       await expect(page.locator('[data-sermon-count]')).toContainText(/sermon/);
     // The podcast is findable once a sermon has a recording, and the ghost word is gone.
     if ((await page.locator('#sermons-podcast').count()) > 0)
-      await expect(
-        page.getByRole('link', { name: 'Subscribe to the podcast' }).first(),
-      ).toBeVisible();
+      await expect(page.locator('#sermons-podcast [data-feed-address]')).toHaveText(
+        /\/sermons\/podcast\.xml$/,
+      );
     await expect(page.locator('.watch-band__ghost')).toHaveCount(0);
   });
 

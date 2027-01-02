@@ -66,6 +66,18 @@ export const eventsConfig: EventsConfig = {
       event: 'watch_click',
       params: { destination: 'facebook' },
     },
+    // The same for one video on TikTok, by its full or its short address.
+    {
+      host: ['vm.tiktok.com', 'vt.tiktok.com'],
+      event: 'watch_click',
+      params: { destination: 'tiktok' },
+    },
+    {
+      host: 'tiktok.com',
+      path: /^\/(t|@[^/]+\/video)\//,
+      event: 'watch_click',
+      params: { destination: 'tiktok' },
+    },
 
     social(['facebook.com', 'fb.com', 'fb.me'], 'facebook'),
     social(['instagram.com', 'instagr.am'], 'instagram'),

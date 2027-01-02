@@ -468,6 +468,14 @@ well in sight). `?still`, print and a browser without scroll timelines show the 
 The flag belongs to the picture, not the page, so `?still` does not hold it: wait a second and a half
 before photographing that page.
 
+## The shelf and the wall (Sermons, 2027-01-02)
+
+The 66 books are set down along their shelf one after another as it comes up the page (`sb-set-down`,
+`animation-timeline: view()`, each brick 1.2% after the one before), and the gold brick in a sermon's wall is laid
+when the wall is well in sight (`bw-lay`, from no higher than the gap above it, so it never covers a title). Both are
+CSS only and need `html.motion`, so reduced motion, `?still` and a browser without scroll timelines show them
+standing. Pressing a book lifts its brick by a few pixels, in 0.35s. The recording's controls do not move at all.
+
 ## Row peek (2026-12-13)
 
 Studio375's awards list (Details, https://www.details.so/inspo/375-6cde99): with a mouse, a list row

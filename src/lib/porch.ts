@@ -521,28 +521,6 @@ export function nextTab(current: number, key: string, count: number): number {
   return current;
 }
 
-// Sermons: the series pills over the list, worked out from the sermons themselves (newest first),
-// one per series in use with how many sermons it has.
-export interface SeriesPill {
-  slug: string;
-  title: string;
-  count: number;
-}
-export function seriesPills(
-  sermons: { series?: { slug?: string | null; title?: string | null } | null }[],
-): SeriesPill[] {
-  const out = new Map<string, SeriesPill>();
-  for (const s of sermons) {
-    const slug = plain(s.series?.slug);
-    const title = plain(s.series?.title);
-    if (!slug || !title) continue;
-    const pill = out.get(slug) ?? { slug, title, count: 0 };
-    pill.count += 1;
-    out.set(slug, pill);
-  }
-  return [...out.values()];
-}
-
 // Christmas: one cream card per service. A service comes from Events when there is one (a
 // Christmas-looking title or summary in December); the typed services fill only the days Events
 // does not cover, and anything already past drops off.

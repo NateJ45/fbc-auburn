@@ -1341,7 +1341,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
+  margin: 0 0 var(--space-2);
   min-height: 48px;
   padding: 0 var(--space-4);
   border: 1px solid rgb(227 191 166 / 0.35);
@@ -4363,7 +4363,6 @@ a.st-link:focus-visible {
       color 0.2s;
   }
 }
-.ss-empty,
 .nl-empty,
 .xc-empty {
   max-width: 54ch;
@@ -4573,7 +4572,7 @@ a.st-link:focus-visible {
     grid-template:
       'back back' auto
       'words screen' auto
-      'more screen' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+      'more screen' 1fr / minmax(0, 6fr) minmax(0, 7fr);
     gap: var(--space-6) var(--space-block);
   }
   .sp-back {
@@ -4588,11 +4587,17 @@ a.st-link:focus-visible {
   }
   .sp-screen {
     grid-area: screen;
-    align-self: start;
+    align-self: center;
   }
   .sp-foot {
     grid-column: 1 / -1;
     margin-top: var(--space-2);
+  }
+}
+
+@media (min-width: 80rem) {
+  .sp-panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
 
@@ -4716,7 +4721,7 @@ a.st-link:focus-visible {
 }
 .sl-line::-webkit-slider-runnable-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
   background: var(--on);
 }
 .sl-line::-webkit-slider-thumb {
@@ -4729,7 +4734,7 @@ a.st-link:focus-visible {
 }
 .sl-line::-moz-range-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
   background: var(--on);
 }
 .sl-line::-moz-range-thumb {
@@ -4934,7 +4939,7 @@ a.st-link:focus-visible {
   min-height: 46px;
   height: 100%;
   padding: var(--space-2) var(--space-3);
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--porch-soft);
   font-weight: 600;
   font-size: var(--fs-small);
@@ -4999,7 +5004,7 @@ a.st-link:focus-visible {
   outline: 3px solid var(--porch-brick);
   outline-offset: 2px;
 }
-/* The gold brick is laid as the wall scrolls into view. */
+/* The gold brick is laid as the wall scrolls into view, from no higher than the gap above the wall. */
 @supports (animation-timeline: view()) {
   .motion .bw-brick.is-here {
     animation: bw-lay linear both;
@@ -5009,11 +5014,11 @@ a.st-link:focus-visible {
 }
 @keyframes bw-lay {
   from {
-    translate: 0 -72px;
-    rotate: -3deg;
+    translate: 0 -26px;
+    rotate: -2deg;
   }
   80% {
-    translate: 0 -3px;
+    translate: 0 -2px;
     rotate: 0deg;
   }
   to {

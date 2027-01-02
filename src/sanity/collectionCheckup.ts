@@ -28,7 +28,7 @@ export const sermonWithoutMedia: CheckupRule = {
     return {
       severity: 'Worth a look',
       label: `${plural(bare.length, 'sermon')} with no video and no recording`,
-      detail: `${listNames(bare.map(nameOf))}. Their pages have nothing to watch or listen to. Paste the video link from YouTube or Facebook, or upload the recording, if there is one.`,
+      detail: `${listNames(bare.map(nameOf))}. Their pages have nothing to watch or listen to. Paste the video link from YouTube, Facebook or TikTok, or upload the recording, if there is one.`,
       ...openFirst(bare, 'videoUrl'),
     };
   },
@@ -42,7 +42,7 @@ export const personWithoutPhoto: CheckupRule = {
     return {
       severity: 'For information',
       label: `${plural(none.length, 'person', 'people')} on the people list without a photo`,
-      detail: `${listNames(none.map(nameOf))}. The website shows their initials instead, which is fine. A friendly photo is nicer when you have one.`,
+      detail: `${listNames(none.map(nameOf))}. Their cards look finished without one. A friendly photo is nicer when you have it.`,
       ...openFirst(none, 'photo'),
     };
   },

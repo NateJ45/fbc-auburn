@@ -171,3 +171,6 @@ class SermonListen extends HTMLElement {
 }
 
 if (!customElements.get('sermon-listen')) customElements.define('sermon-listen', SermonListen);
+
+// Nothing to hand over; it makes this file a module, so the watch window can import() it.
+export {};

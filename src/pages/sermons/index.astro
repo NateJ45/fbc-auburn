@@ -2,12 +2,11 @@
 // Safe to edit by hand
 // /sermons/: the sermon archive, section-driven via pageBuilder (2026-10-26, every main page a page
 // builder). Edit sections and order in Sanity Studio under the Sermons page document, Page layout.
-// The default (DEFAULT_SERMONS_SECTIONS, and what scripts/content/builder-pages.mjs wrote):
-// the page head, the Watch band (the live stream, the Facebook page and the newest message; the
-// Watch page was merged in here on 2026-10-24 and /watch/ redirects to this page), "Every sermon"
-// with its filters (SermonArchive.astro), the series (hidden until there is one), the podcast
-// (PodcastSection.astro), then anything the editor adds. The archive and the podcast render
-// nothing until the first sermon is published.
+// The page in the Studio is the Watch panel (WatchCinemaBlock.astro), the shelf of 66 books over every
+// sermon (SermonShelfBlock.astro), the series (hidden until there is one) and the podcast
+// (PodcastSection.astro, hidden until a sermon has a recording). DEFAULT_SERMONS_SECTIONS is the
+// plainer set from 2026-10-26 (banner, Watch band, the filtered list), for a fresh clone with no
+// Studio page. The Watch page was merged in here on 2026-10-24 and /watch/ redirects to this page.
 import { withoutHidden } from '@/lib/section-hidden';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';

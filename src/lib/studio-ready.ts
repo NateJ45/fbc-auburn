@@ -276,7 +276,7 @@ export function readyItems(type: string, doc: Doc | null | undefined): ReadyItem
         title: text(d.passage) ? 'Bible passage is set' : 'Add the Bible passage',
         detail: text(d.passage)
           ? 'Done.'
-          : 'Like "John 3:1-21". It also puts the sermon under its book in the filters.',
+          : 'Like "John 3:1-21". It also puts the sermon on the shelf under its book.',
         done: Boolean(text(d.passage)),
         path: ['passage'],
       },
@@ -285,7 +285,7 @@ export function readyItems(type: string, doc: Doc | null | undefined): ReadyItem
         title: text(d.videoUrl) ? 'Video link is set' : 'Add the video link',
         detail: text(d.videoUrl)
           ? 'Done.'
-          : 'Paste the YouTube or Facebook address on the "Video, audio and notes" tab.',
+          : 'Paste the YouTube, Facebook or TikTok address on the "Video, audio and notes" tab.',
         done: Boolean(text(d.videoUrl)),
         path: ['videoUrl'],
       },

@@ -59,6 +59,16 @@ const CASES: Array<[string, string, Expected]> = [
     { event: 'social_click', params: { network: 'tiktok', location: 'page' } },
   ],
   [
+    'https://www.tiktok.com/@auburn.pastor/video/7312345678901234567',
+    'page',
+    { event: 'watch_click', params: { destination: 'tiktok', location: 'page' } },
+  ],
+  [
+    'https://vm.tiktok.com/ZMabcDEF/',
+    'page',
+    { event: 'watch_click', params: { destination: 'tiktok', location: 'page' } },
+  ],
+  [
     'https://www.facebook.com/FirstAuburnHamilton/videos/123',
     'page',
     { event: 'watch_click', params: { destination: 'facebook', location: 'page' } },

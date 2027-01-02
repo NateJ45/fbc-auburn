@@ -31,7 +31,6 @@ import {
   christmasServices,
   longDate,
   nextTab,
-  seriesPills,
   yearMarks,
   type SpineService,
 } from './porch.ts';
@@ -376,19 +375,6 @@ describe('group 4 page openers', () => {
     assert.equal(nextTab(1, 'Home', 3), 0);
     assert.equal(nextTab(1, 'End', 3), 2);
     assert.equal(nextTab(1, 'a', 3), 1);
-  });
-
-  it('counts each series once, in the order the sermons come', () => {
-    const pills = seriesPills([
-      { series: { slug: 'mark', title: 'Mark' } },
-      { series: null },
-      { series: { slug: 'ruth', title: 'Ruth' } },
-      { series: { slug: 'mark', title: 'Mark' } },
-    ]);
-    assert.deepEqual(pills, [
-      { slug: 'mark', title: 'Mark', count: 2 },
-      { slug: 'ruth', title: 'Ruth', count: 1 },
-    ]);
   });
 
   it('takes Christmas services from Events first and fills the other days from the typed ones', () => {

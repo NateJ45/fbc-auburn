@@ -310,7 +310,7 @@ export const kitConfig: KitConfig = {
           title: 'Video link',
           kind: 'url',
           required: true,
-          description: 'Copy the link from YouTube or Facebook.',
+          description: 'Copy the link from YouTube, Facebook or TikTok.',
         },
         {
           name: 'date',

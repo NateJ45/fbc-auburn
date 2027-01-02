@@ -4,13 +4,13 @@ Four things open in a window over the page instead of a new page, and a small la
 desktop mouse over anything that opens one. All of it is in the "Letters from the porch" look:
 cream paper, brown ink, one brick.
 
-| What                   | Opens from                                                                                                                         | The window                                                                                                                                       | Reference (Details)                                                               |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| A sermon (watch room)  | The sermon shelf (`SermonShelfBlock.astro`) and sermon lists (`SermonRow.astro`)                                                   | A dark stage with the YouTube player or the audio file, the paper panel beside it (stacked on a phone) with a link to the page                   | Mario Roudil: the info panel slides in from the right while the video steps aside |
-| An event (quick panel) | The events list (`EventsBlock.astro`), the Events page noticeboard (`NoticeboardBlock.astro`) and This week (`ThisWeekList.astro`) | When, time, where, what it is, Sign up (the page's form or the outside link), "Add this event" and "See the full event page"; a sheet on a phone | OH Architecture: a drawer wiping in from the right edge, lines rising             |
-| A person (their story) | People cards (`PersonCard.astro`)                                                                                                  | The photo large (or initials), the role, the name, "Their story", email or place when shown                                                      | dhk Architects: portrait left, biography right, fading in together                |
-| A photo                | Galleries and photo blocks (the starter's PORTABLE `Lightbox.astro`, not changed here)                                             | The viewer, restyled to cream paper with brown controls and the count at the bottom right; a step reveals from its side                          | Tengile MalaMala: a gallery whose photo sweeps in from the side it came from      |
-| The cursor label       | Anything with `data-cursor-label`, and every gallery photo                                                                         | A small round brown label ("Play", "Open", "Read", "View", "Previous", "Next") trailing beside the pointer                                       | Studio Namma: a follower that becomes a tilted badge over a link                  |
+| What                   | Opens from                                                                                                                         | The window                                                                                                                                                        | Reference (Details)                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| A sermon (watch room)  | The Sermons panel and shelf (`WatchCinemaBlock.astro`, `SermonShelfBlock.astro`) and sermon lists (`SermonRow.astro`)              | A dark stage with the YouTube player, or the sermon's cover over its recording's controls, the paper panel beside it (stacked on a phone) with a link to the page | Mario Roudil: the info panel slides in from the right while the video steps aside |
+| An event (quick panel) | The events list (`EventsBlock.astro`), the Events page noticeboard (`NoticeboardBlock.astro`) and This week (`ThisWeekList.astro`) | When, time, where, what it is, Sign up (the page's form or the outside link), "Add this event" and "See the full event page"; a sheet on a phone                  | OH Architecture: a drawer wiping in from the right edge, lines rising             |
+| A person (their story) | People cards (`PersonCard.astro`)                                                                                                  | The photo large (or initials), the role, the name, "Their story", email or place when shown                                                                       | dhk Architects: portrait left, biography right, fading in together                |
+| A photo                | Galleries and photo blocks (the starter's PORTABLE `Lightbox.astro`, not changed here)                                             | The viewer, restyled to cream paper with brown controls and the count at the bottom right; a step reveals from its side                                           | Tengile MalaMala: a gallery whose photo sweeps in from the side it came from      |
+| The cursor label       | Anything with `data-cursor-label`, and every gallery photo                                                                         | A small round brown label ("Play", "Open", "Read", "View", "Previous", "Next") trailing beside the pointer                                                        | Studio Namma: a follower that becomes a tilted badge over a link                  |
 
 ## Files
 
@@ -33,8 +33,8 @@ page of its own, so its opener is a button, hidden until the script runs.
 
 Rules the runtime keeps for every window:
 
-- Native `<dialog>` opened with `showModal()`; Tab and Shift+Tab stay inside; the close button (44px)
-  takes focus; closing gives focus back to the opener.
+- Native `<dialog>` opened with `showModal()`; Tab and Shift+Tab stay inside and reach every link,
+  button and form field; the close button (44px) takes focus; closing gives focus back to the opener.
 - Escape, the close button or a click on the dimmed surround closes it.
 - The page behind does not scroll and does not move sideways (`html.porch-locked`, plus
   `scrollbar-gutter: stable` when the page has a scrollbar).
@@ -52,7 +52,9 @@ Rules the runtime keeps for every window:
 ## Who opens what
 
 - **Sermons:** only a sermon that `playsInPlace()` (`src/lib/sermons.ts`): a YouTube video or an
-  audio file. A Facebook or other link cannot be embedded, so that sermon's link goes to its page.
+  audio file. A Facebook, TikTok or other link opens there, so that sermon's link goes to its page.
+  A recording's controls (`SermonListen.astro`) start when `src/scripts/sermon-listen.ts` loads, and
+  `porch-modal.ts` fetches it only when the window that opened holds one.
 - **Events:** only a row with its own event page. A row without one keeps "Ask about it". The
   sign-up comes from the event's Sign-up setting: `signup` and `signupUrl` are now in
   `EVENTS_QUERY`, and `CalendarEvent.signup` is `{ kind: 'form', url: '/events/<slug>/#signup' }`

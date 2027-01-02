@@ -338,12 +338,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     brown that still reads. The opener has the page's red button, "Give online", with one line on who is
     paid and who handles the card, and "By check or cash" beside it, which goes down to those ways
     (2027-01-01). The ways to give stay their own block under it.
-  - **Watch cinema** (Sermons): one floating brown panel, the heading and a short word, then a ruled strip
-    for watching from home (`#live`, where every "Watch live" on the site goes): "Sunday at 11:00" and what
-    to do then, dark tiles counting down on the church's clock, and every place worship streams as a quiet
-    link, with a plain note when one of them asks for a log-in. The latest message is big underneath (or
-    the live player while worship is on). Live, the words change to "Live now", the tiles go and the first
-    place turns red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
+  - **Watch cinema** (Sermons): one floating brown panel. The heading and a short word stand beside a screen
+    with the newest sermon on it; until there is one, the screen shows the front of the sanctuary, drawn in the
+    site's small bricks from the church's own photograph. Under them a ruled strip for watching from home
+    (`#live`, where every "Watch live" on the site goes): "Sunday at 11:00" and what to do then, dark tiles
+    counting down on the church's clock, and every place worship streams as a quiet link, with a plain note when
+    one of them asks for a log-in. Live, the words change to "Live now", the tiles go and the first place turns
+    red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
   - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
     down the left on a dotted gold trail, from 64rem each step is a row over hairlines (the stone, its
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
@@ -388,10 +389,15 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     pill track, a brown pill sliding to the chosen tab; the panel shows that stage's line and its
     ministries as paper link cards that drop to their cards in Find your place. Without script every
     stage shows under its own name.
-  - **Sermon shelf** (Sermons, under the cinema panel now that Watch is archived): the newest sermon
-    large (picture, a brick "Newest" tag with the series and date on one line, the title, passage and
-    preacher), then "Earlier sermons" with the count raised beside it, series pills, and two columns of
-    ruled rows. A pill keeps its choice in the address.
+  - **Sermon shelf** (Sermons, under the cinema panel; 2027-01-02): the 66 books of the Bible as bricks standing on
+    two shelves, each as wide as its book is long, its name down its spine. Pale until there is a sermon from it,
+    then solid brick with the number; a gold marker stands in the book the pastor is in now. Under them the newest
+    sermon, then every other as a ruled row. Pressing a book keeps its sermons, in the order of the book. It is a
+    real list: every brick says its book's name to somebody who cannot see it.
+  - **A sermon** (`/sermons/<slug>/`): one brown panel with the title, the passage, the screen, the notes, and a
+    recording's controls across its foot. Under it the book is a wall, a brick a sermon, the one you are on in gold.
+    A sermon with no picture of its own is the book taken off the shelf and turned to face you. Gold on these two
+    means "here", and nothing else on the page is gold.
   - **Notes ledger** (News and notes): the newest note beside its photo (category and date on a small
     line, the title large, the first lines), then every other note as a ruled row, date left, category
     over the title. The newsletter sign-up follows when it is switched on.
