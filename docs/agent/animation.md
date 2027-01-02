@@ -241,7 +241,9 @@ Since 2027-01-02 the old `<main>` leaves first (260ms, fading and blurring to 5p
 from 220ms on (520ms), so two pages of words never lie on top of each other, which the one-second dissolve of 2026-12-13
 showed for a moment. Header and footer are pinned (`animation: none`). Reduced motion: Astro skips
 view transitions, and `flow.css` sets the two pseudo-elements to `animation: none` as well. Before this it
-was the lift-and-rise of UX-L7 (120ms out, 260ms in).
+was the lift-and-rise of UX-L7 (120ms out, 260ms in). While the fade runs the browser shows pictures of the two
+pages, and those take every press; `src/scripts/press-through.ts` ends the fade on a press and hands it to what
+is underneath, so keep that script with any page change that runs longer than a blink.
 
 **Printing** (DEV-H1): `src/styles/print.css` puts every unit at rest in print (animations off,
 opacity 1, no clip), hides the chrome and textures and prints black on white; `motion.ts` also drops
