@@ -32,6 +32,27 @@ const saved = (page: Page, state: Partial<ReviewState>) =>
     localStorage.setItem(key, JSON.stringify(s));
   }, state);
 
+/** On to another page by a link in the site's own footer, so through its page changes. */
+async function wander(page: Page, path: string) {
+  await page.locator(`.site-footer a[href="${path}"]:visible`).first().click();
+  await page.waitForURL((url) => url.pathname === path);
+}
+
+/** The scripts this tab has fetched that hold the questions, his answers or the bar. */
+function reviewScripts(page: Page) {
+  const asked: Promise<string>[] = [];
+  page.on('response', (answer) => {
+    if (!/\.[jt]s(\?|$)/.test(answer.url())) return;
+    asked.push(
+      answer.text().then(
+        (code) => (/review-v1|data-rvb-/.test(code) ? answer.url() : ''),
+        () => '',
+      ),
+    );
+  });
+  return async () => (await Promise.all(asked)).filter(Boolean);
+}
+
 test.use({ viewport: { width: 375, height: 740 } });
 
 test('the page is there only before launch, and nothing public leads to it', async ({
@@ -54,6 +75,20 @@ test('the page is there only before launch, and nothing public leads to it', asy
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('main')).toHaveAttribute('data-pagefind-ignore', 'all');
   await expect(page.locator('.site-header')).toBeHidden();
+});
+
+// It is his page, so he alone pays for it: the bar's code once went to every visitor on every page
+// (15 KB, 2027-01-02).
+test('a visitor downloads none of it, on the first page or the next', async ({ page }) => {
+  const fetched = reviewScripts(page);
+  await page.goto('/');
+  await wander(page, '/about/');
+  await settle(page);
+  expect(await fetched()).toEqual([]);
+  if (!CLIENT_NOTES_ACTIVE) return;
+  await page.goto('/review/');
+  await settle(page);
+  expect(await fetched(), 'and this test would have seen it').not.toEqual([]);
 });
 
 test.describe('before launch', () => {
@@ -220,6 +255,21 @@ test.describe('before launch', () => {
     );
     await page.getByRole('link', { name: 'Keep this and go back' }).click();
     await expect(row(page, '/')).toContainText('Change noted');
+  });
+
+  test('the bar stays with him when he wanders on to other pages', async ({ page }) => {
+    await page.goto('/review/#pages');
+    await page.getByRole('link', { name: `Open ${ROWS[0]!.name}` }).click();
+    await page.waitForURL((url) => url.pathname === ROWS[0]!.path);
+    const bar = page.locator('.rvb');
+    await expect(bar).toContainText(ROWS[0]!.name);
+    for (const path of ['/about/', '/contact/']) {
+      await wander(page, path);
+      await expect(bar).toBeVisible();
+      await expect(bar).toContainText(ROWS.find((r) => r.path === path)!.name);
+    }
+    await bar.getByRole('link', { name: 'Looks good' }).click();
+    await expect(row(page, '/contact/')).toContainText('Looks good');
   });
 
   test('it can all be done from a keyboard, and nothing moves when motion is turned down', async ({
