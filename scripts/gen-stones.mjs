@@ -10,6 +10,7 @@
 //   src/assets/textures/tile-navy.svg             the share cards' ground (scripts/lib/og-card.mjs)
 //   src/assets/textures/tile-{deep,green,sky,warm}.svg  unused since 2026-10-27 (brick is red; the
 //                                             site's blue panels went flat), kept for the generator
+//   src/assets/textures/sill.svg              the two courses along the foot of the phone menu
 //   public/studio-banner/stone-path*.svg      the stone path along the Studio Home banner's foot
 //                                             (kit.config.ts homeBanner.motif, card 118)
 //   public/studio-banner/marker.svg           the three gold steps, as the Studio's section marker
@@ -110,7 +111,7 @@ outputs.set(
     ts('PATH_WIDE_PRINT', printDefs(PATHS.wide, 31)) +
     ts('PATH_PHONE_PRINT', printDefs(PATHS.phone, 37)) +
     `export const SILL_VIEWBOX = '0 0 ${PATHS.sill.width} ${PATHS.sill.height}';\n` +
-    '/** The sill: the doorstep along the footer and the menu, two courses of brick. */\n' +
+    '/** The sill, two courses of brick (the menu draws it from src/assets/textures/sill.svg). */\n' +
     ts('SILL', sill) +
     ts('SILL_PRINT', printDefs(PATHS.sill, 41)) +
     '/** The section marker: three stepped bricks. viewBox 0 0 78 36. */\n' +
@@ -123,6 +124,8 @@ const svgOf = ({ width, height }, stones, defs = '') =>
   stones.map((st) => `<path d="${st.d}" fill="${st.fill}"/>`).join('') +
   (defs ? '</g>' : '') +
   '</svg>\n';
+// The menu's sill is a cached picture (2027-01-02): drawn in the page it was 25 KB of every page.
+outputs.set('src/assets/textures/sill.svg', svgOf(PATHS.sill, sill, printDefs(PATHS.sill, 41)));
 // The auburn bricks read as they are on the navy Home banner, so the banner strips take the
 // same deck as the site path.
 const banner = brickPath(PATHS.banner);

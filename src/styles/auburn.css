@@ -1672,17 +1672,13 @@ html:has(.auburn-menu[open]) {
   background: var(--muted);
 }
 
-/* The sill along the bottom of the sheet, edge to edge. */
+/* The sill along the bottom of the sheet, edge to edge. A cached picture (npm run gen:stones) that is
+   fetched the first time the menu opens: drawn in the page, it was 25 KB of every page (2027-01-02). */
 .auburn-menu__sill {
   flex: none;
   height: 56px;
   margin-top: auto;
-  overflow: hidden;
-}
-.auburn-menu__sill svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  background: url('../assets/textures/sill.svg') center / cover no-repeat;
 }
 
 /* Coming in: the rows rise one after another (12px, 300ms, 40ms apart), the card and the contact
@@ -1697,11 +1693,8 @@ html:has(.auburn-menu[open]) {
     animation: menu-rise 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(60ms + var(--i, 0) * 40ms);
   }
-  .auburn-menu[open] .auburn-menu__sill .sill-brick {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: sill-lay 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(260ms + var(--i) * 5ms);
+  .auburn-menu[open] .auburn-menu__sill {
+    animation: sill-lay 700ms steps(20) 260ms backwards;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1766,15 +1759,10 @@ html:has(.auburn-menu[open]) {
 .site-footer {
   position: relative;
 }
-/* The bricks along the bottom of the menu, set down one by one as it opens. */
+/* The bricks along the bottom of the menu, set down from left to right as it opens. */
 @keyframes sill-lay {
   from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.5);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    clip-path: inset(0 100% 0 0);
   }
 }
 
