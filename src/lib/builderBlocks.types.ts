@@ -188,7 +188,7 @@ export interface ProjectedWatchCinemaSection {
   latestSermon?: SermonDoc | null;
 }
 
-/** Next steps: a path of stones with a Where are you? chooser. */
+/** Next steps: a brick path to the church, a stop per step, with a Where are you? chooser. */
 export interface ProjectedStonePathSection {
   _type: 'stonePathSection';
   _key: string;

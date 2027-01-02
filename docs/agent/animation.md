@@ -260,7 +260,9 @@ showed for a moment. Header and footer are pinned (`animation: none`). Reduced m
 view transitions, and `flow.css` sets the two pseudo-elements to `animation: none` as well. Before this it
 was the lift-and-rise of UX-L7 (120ms out, 260ms in). While the fade runs the browser shows pictures of the two
 pages, and those take every press; `src/scripts/press-through.ts` ends the fade on a press and hands it to what
-is underneath, so keep that script with any page change that runs longer than a blink.
+is underneath, so keep that script with any page change that runs longer than a blink. It remembers where every
+press landed, one made on the pictures too, so a double-click opens nothing twice and three quick presses on two
+links all count.
 
 **Printing** (DEV-H1): `src/styles/print.css` puts every unit at rest in print (animations off,
 opacity 1, no clip), hides the chrome and textures and prints black on white; `motion.ts` also drops

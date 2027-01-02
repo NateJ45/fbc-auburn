@@ -1697,6 +1697,8 @@ export type ChildrenTimesSection = {
     where?: string;
     who?: string;
     body?: string;
+    linkLabel?: string;
+    linkHref?: string;
     _type: 'childrenTime';
     _key: string;
   }>;

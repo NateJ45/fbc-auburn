@@ -378,6 +378,8 @@ test.describe('the path to the church door', () => {
     await expect(block(page).locator('.walkup__stop.is-here .walkup__name')).toHaveText(
       /Be baptized/,
     );
+    // The steps under it are the same path: the one before the answer is behind you.
+    await expect(block(page).locator('.pt-stone.is-past')).toHaveCount(1);
     // He has arrived when he stops moving, and that is not where he set out from.
     await expect.poll(() => standing(page)).not.toBe(start);
 
@@ -389,6 +391,7 @@ test.describe('the path to the church door', () => {
     // Pressed again it lets go, and he goes back to the near end.
     await block(page).locator('[data-path-stop]').nth(2).locator('.walkup__n').click();
     await expect(block(page).locator('[aria-current="step"]')).toHaveCount(0);
+    await expect(block(page).locator('.pt-stone.is-past')).toHaveCount(0);
     await expect.poll(() => standing(page)).toBe(start);
   });
 

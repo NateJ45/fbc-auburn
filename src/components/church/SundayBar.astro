@@ -262,5 +262,14 @@ const timesShort = [...new Set(sundayMinutes)]
     .sundaybar .sundaybar__visit {
       padding-inline: 12px;
     }
+    /* "Tell us you are coming" on two lines: on one it ran 5px off a 320px screen (2027-01-02). */
+    .sundaybar--long .sundaybar__visit {
+      min-width: 0;
+      padding-block: 4px;
+      line-height: 1.15;
+      text-align: center;
+      text-wrap: balance;
+      white-space: normal;
+    }
   }
 </style>

@@ -1090,14 +1090,15 @@ export const watchCinemaSection = defineType({
   },
 });
 
-// Next steps: a path of stepping stones, one per step, with a "Where are you?" chooser above it.
-// A stone with a "where" line gets a chip; tapping the chip lights that stone.
+// Next steps: one path of bricks to the church, a numbered stop per step, with a "Where are you?"
+// chooser above it. A step with a "where" line gets a chip; tapping the chip lights that step. (The
+// names in the data still say "stone": that is how the block was drawn until 2027-01-02.)
 const pathStone = defineArrayMember({
   name: 'pathStone',
-  title: 'Stone',
+  title: 'Step',
   type: 'object',
   fields: [
-    stoneIconField('Stone icon'),
+    stoneIconField('Brick picture'),
     defineField({
       name: 'title',
       title: 'The step',
@@ -1123,14 +1124,14 @@ const pathStone = defineArrayMember({
       title: 'Where someone is, for the chooser (optional)',
       type: 'string',
       description:
-        'Like "I have trusted Jesus". It becomes a button above the path that lights this stone. Left empty, this stone has no button.',
+        'Like "I have trusted Jesus". It becomes a button above the path that lights this step. Left empty, this step has no button.',
       validation: (R) => R.max(60),
     }),
   ],
   preview: {
     select: { title: 'title', where: 'whereLabel' },
     prepare: ({ title, where }) => ({
-      title: title || 'A stone',
+      title: title || 'A step',
       subtitle: where ? `Chooser: ${where}` : 'No chooser button',
     }),
   },
@@ -1138,11 +1139,11 @@ const pathStone = defineArrayMember({
 
 export const stonePathSection = defineType({
   name: 'stonePathSection',
-  title: 'Next steps: a path of stones',
+  title: 'Next steps: a brick path to the church',
   type: 'object',
   icon: ArrowRightIcon,
   description:
-    'One stepping stone per step, down a path. Above it a "Where are you?" chooser: tapping an answer lights the stone that fits.',
+    'A brick path with one numbered stop per step, ending at the church. Above it a "Where are you?" chooser: tapping an answer lights the step that fits.',
   fields: [
     smallLineField(),
     defineField({
@@ -1168,7 +1169,7 @@ export const stonePathSection = defineType({
     }),
     defineField({
       name: 'stones',
-      title: 'The stones',
+      title: 'The steps, in order',
       type: 'array',
       of: [pathStone],
       validation: (R) => R.min(2).max(7),
@@ -1177,7 +1178,7 @@ export const stonePathSection = defineType({
       name: 'endHeading',
       title: 'A line at the end of the path (optional)',
       type: 'string',
-      description: 'Like "You belong here."',
+      description: 'Like "You belong here." It stands beside the church, where the path ends.',
       validation: (R) => R.max(60),
     }),
   ],
@@ -1185,7 +1186,7 @@ export const stonePathSection = defineType({
     select: { title: 'heading', stones: 'stones' },
     prepare: ({ title, stones }) => ({
       title: title || 'Next steps',
-      subtitle: `A path of ${Array.isArray(stones) ? stones.length : 0} stones`,
+      subtitle: `A path of ${Array.isArray(stones) ? stones.length : 0} steps`,
     }),
   },
 });
@@ -2226,6 +2227,19 @@ const childrenTime = defineArrayMember({
       rows: 2,
       validation: (R) => R.max(200),
     }),
+    defineField({
+      name: 'linkLabel',
+      title: 'Link text (optional)',
+      type: 'string',
+      description:
+        'Something a parent can press, like "Need a ride? Ask Donette about the van". It needs an address below.',
+      validation: (R) => R.max(60),
+    }),
+    linkHrefField(
+      'linkHref',
+      'Link address (optional)',
+      'A page on this site, such as /contact/?topic=question&about=For%20Donette (the words after "about=" are filled in on the form), or a full https:// address.',
+    ),
   ],
   preview: {
     select: { title: 'title', gathering: 'gathering', when: 'when', where: 'where' },

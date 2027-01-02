@@ -77,6 +77,18 @@ test.describe('A press during the page change', () => {
     await expect(page).toHaveURL(/\/plan-your-visit\/$/);
   });
 
+  test('one link, another, then the first again: every press counts', async ({ page }) => {
+    // Each press lands while the page before it is still turning.
+    const give = await middleOf(page, 'header a[href="/give/"]:visible');
+    const logo = await middleOf(page, 'header a[href="/"]');
+    await changePage(page, give);
+    await expect(page).toHaveURL(/\/give\/$/);
+    await changePage(page, logo);
+    await expect(page).not.toHaveURL(/\/give\/$/);
+    await changePage(page, give);
+    await expect(page).toHaveURL(/\/give\/$/);
+  });
+
   test('a second press on the same spot opens nothing on the new page', async ({ page }) => {
     // The logo's place, pressed twice: once to leave, once more while the next page comes in.
     const spot = await middleOf(page, 'header a[href="/"]');

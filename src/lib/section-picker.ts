@@ -142,8 +142,8 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     words: ['watch', 'live', 'stream', 'sermon', 'video', 'message', 'countdown'],
   },
   stonePathSection: {
-    name: 'Next steps: a path of stones',
-    useFor: 'One stepping stone per step, and a Where are you? chooser that lights the right one.',
+    name: 'Next steps: a brick path to the church',
+    useFor: 'One numbered stop per step, and a Where are you? chooser that lights the right one.',
     words: ['next steps', 'steps', 'path', 'baptism', 'membership', 'faith', 'grow'],
   },
   leaderLetterSection: {
