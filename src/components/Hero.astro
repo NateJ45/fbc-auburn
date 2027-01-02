@@ -33,6 +33,7 @@ interface CtaBlock {
 }
 
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import type { GroupWindow } from '@/lib/church-front';
 
 interface Props {
   eyebrow?: string;
@@ -83,6 +84,8 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
   /** FBC Auburn (2026-10-26): 'photo' draws Home's photo hero when there is a photo; else the arch. */
   heroStyle?: string | null;
+  /** FBC Auburn (2027-01-02): a window of the drawn church for each of these groups (BoardPageHead). */
+  groups?: GroupWindow[];
 }
 
 const {
@@ -104,6 +107,7 @@ const {
   quiet = false,
   primaryVariant = 'primary',
   heroStyle,
+  groups,
 } = Astro.props as Props;
 
 const heroVariant = variant ?? layout.hero;
@@ -289,6 +293,7 @@ const wrapperHeight =
     headingAccent={headingAccent}
     showTimes={showTimes}
     primaryVariant={primaryVariant}
+    groups={groups}
   />
 ) : hasImage ? (
   <section

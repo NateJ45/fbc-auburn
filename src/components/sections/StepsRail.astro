@@ -21,6 +21,7 @@ import MarkBuild from '@/components/motion/MarkBuild.astro';
 import { stoneSrcs, stoneIconSrc } from '@/components/motion/stones';
 import { surfaceClass } from '@/lib/surfaces';
 import { withTrailingSlash } from '@/lib/href';
+import { newTab, opensNewTab } from '@/lib/new-tab';
 import type { ProjectedStepsRailSection } from '@/lib/pageBuilder.types';
 
 type Props = Omit<ProjectedStepsRailSection, '_type' | '_key'> & {
@@ -46,7 +47,6 @@ const stones = await stoneSrcs();
 const rows = await Promise.all(
   steps.filter((s) => s?.title).map(async (s) => ({ ...s, iconSrc: await stoneIconSrc(s.icon) })),
 );
-const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <section
@@ -100,11 +100,10 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
               <a
                 class="rail__link"
                 href={withTrailingSlash(step.linkHref)}
-                target={isExternal(step.linkHref) ? '_blank' : undefined}
-                rel={isExternal(step.linkHref) ? 'noopener noreferrer' : undefined}
+                {...newTab(step.linkHref)}
               >
                 {step.linkLabel}
-                {isExternal(step.linkHref) && <span class="sr-only"> (opens in a new tab)</span>}
+                {opensNewTab(step.linkHref) && <span class="sr-only"> (opens in a new tab)</span>}
               </a>
             )}
           </div>

@@ -24,6 +24,7 @@ import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { firstNameOf, initialsOf, letterParagraphs } from '@/lib/porch';
 import { withTrailingSlash } from '@/lib/href';
+import { newTab, opensNewTab } from '@/lib/new-tab';
 import type { PersonDoc } from '@/lib/sermons';
 import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
 import PorchModals from '@/components/porch/PorchModals.astro';
@@ -42,8 +43,6 @@ const NameHeading = opens ? 'h3' : 'h4';
 const person = block.person;
 const paragraphs = letterParagraphs(block.letter);
 const people = (block.people ?? []).filter((p): p is PersonDoc => Boolean(p?.name));
-const isExternal = (href: string) => /^https?:\/\//.test(href);
-const hrefOf = (href: string) => (isExternal(href) ? href : withTrailingSlash(href));
 const psLink =
   block.psLinkLabel?.trim() && block.psLinkHref?.trim()
     ? { label: block.psLinkLabel.trim(), href: block.psLinkHref.trim() }
@@ -128,21 +127,19 @@ const openLabel = (p: PersonDoc) => {
             {psLink && (
               <>
                 {' '}
-                <a
-                  class="ll-link"
-                  href={hrefOf(psLink.href)}
-                  target={isExternal(psLink.href) ? '_blank' : undefined}
-                  rel={isExternal(psLink.href) ? 'noopener noreferrer' : undefined}
-                >
+                <a class="ll-link" href={withTrailingSlash(psLink.href)} {...newTab(psLink.href)}>
                   {psLink.label}
-                  {isExternal(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                  {opensNewTab(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
                 </a>
               </>
             )}
           </p>
         )}
         {ask && (
-          <a class="btn-auburn btn-auburn--secondary press-tactile ll-ask" href={hrefOf(ask.href)}>
+          <a
+            class="btn-auburn btn-auburn--secondary press-tactile ll-ask"
+            href={withTrailingSlash(ask.href)}
+          >
             {ask.label}
           </a>
         )}

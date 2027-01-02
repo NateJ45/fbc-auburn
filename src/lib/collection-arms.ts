@@ -118,6 +118,7 @@ export const COLLECTION_SECTION_ARMS = `
       "settings": *[_type == "contactPage"][0]{
         formHeading,
         formIntroNote,
+        formSign{ hide, rest, thanks, answers[]{ choice, says } },
         formProjectTypeOptions, formLocationOptions, formBudgetOptions,
         formTimelineOptions, formSourceOptions,
         formFields[]{ label, kind, options, required },

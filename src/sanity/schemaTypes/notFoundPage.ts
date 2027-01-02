@@ -1,9 +1,9 @@
-// 404 page singleton. Drives the eyebrow, headline, body, image, and the
-// three CTAs on /404. Default values match what was hardcoded in the page
-// before this singleton existed, so the site looks identical on launch.
+// The page for a link that leads nowhere (src/pages/404.astro): its words, what the church's sign says,
+// and the last two links. The values here match the page's own fallbacks.
 
 import { defineType, defineField } from 'sanity';
 import { imageWithAlt } from './_imageWithAlt';
+import { SIGN_LOST, fitsSign } from '../../lib/church-sign';
 
 export const notFoundPage = defineType({
   name: 'notFoundPage',
@@ -12,8 +12,8 @@ export const notFoundPage = defineType({
   options: { canvasApp: { exclude: true } },
   groups: [
     { name: 'seo', title: 'Google and sharing' },
-    { name: 'content', title: 'Words and photo' },
-    { name: 'ctas', title: 'Buttons' },
+    { name: 'content', title: 'Words and sign' },
+    { name: 'ctas', title: 'Links' },
   ],
   fields: [
     defineField({
@@ -49,14 +49,15 @@ export const notFoundPage = defineType({
       title: 'Small line above the heading',
       type: 'string',
       group: 'content',
-      initialValue: '404',
+      initialValue: 'Off the path',
     }),
     defineField({
       name: 'headline',
       title: 'Heading',
       type: 'string',
       group: 'content',
-      initialValue: 'That page wandered off.',
+      initialValue: 'We could not find that page',
+      description: 'Say plainly that the page is not there.',
     }),
     defineField({
       name: 'body',
@@ -65,34 +66,40 @@ export const notFoundPage = defineType({
       rows: 3,
       group: 'content',
       initialValue:
-        "It happens. Maybe a link is old, maybe the URL has a typo. Either way, here's where to head next.",
+        "This page has wandered off, or the link was mistyped. Let's get you back on the path.",
+      description: 'One or two short sentences. The search box comes right after them.',
     }),
+    // The drawing beside the words (ChurchSign.astro). Words that do not fit are refused here.
+    defineField({
+      name: 'signWords',
+      title: 'What the church sign says',
+      type: 'string',
+      group: 'content',
+      placeholder: SIGN_LOST,
+      description:
+        'The drawing of your sign by the road, beside the words. Two rows of 13 letters; type / where the second row should start. On a computer the sign also answers whatever somebody points at.',
+      validation: (R) => R.custom(fitsSign),
+    }),
+    // Not on the page: the sign has the photo's place, and two links are enough. Hidden, not deleted.
     imageWithAlt({
       name: 'heroImage',
       title: 'Photo',
       group: 'content',
-      description:
-        'Shown beside the text (above it on a phone). A warm photo of the church works well.',
-      fields: [
-        defineField({
-          name: 'caption',
-          title: 'Caption (optional)',
-          type: 'string',
-          initialValue: 'First Baptist Church of Auburn',
-        }),
-      ],
+      hidden: true,
+      fields: [defineField({ name: 'caption', title: 'Caption (optional)', type: 'string' })],
     }),
 
     defineField({
       name: 'primaryCtaLabel',
-      title: 'First button: text',
+      title: 'Third way back: text',
       type: 'string',
       group: 'ctas',
-      initialValue: 'Back home',
+      initialValue: 'Back to the home page',
+      description: 'Plan your visit and Sermons always come first. This is the row under them.',
     }),
     defineField({
       name: 'primaryCtaHref',
-      title: 'First button: where it goes',
+      title: 'Third way back: where it goes',
       type: 'string',
       group: 'ctas',
       initialValue: '/',
@@ -100,32 +107,31 @@ export const notFoundPage = defineType({
     }),
     defineField({
       name: 'secondaryCtaLabel',
-      title: 'Second button: text',
+      title: 'Quiet link at the end: text',
       type: 'string',
       group: 'ctas',
-      initialValue: 'Plan your visit',
+      initialValue: 'Ask a question',
     }),
     defineField({
       name: 'secondaryCtaHref',
-      title: 'Second button: where it goes',
+      title: 'Quiet link at the end: where it goes',
       type: 'string',
       group: 'ctas',
-      // FBC Auburn (2026-10-18): the Plan your visit page (a Custom page).
-      initialValue: '/plan-your-visit/',
+      initialValue: '/contact/?topic=question',
     }),
     defineField({
       name: 'tertiaryCtaLabel',
       title: 'Third button: text',
       type: 'string',
       group: 'ctas',
-      initialValue: 'Get in touch',
+      hidden: true,
     }),
     defineField({
       name: 'tertiaryCtaHref',
       title: 'Third button: where it goes',
       type: 'string',
       group: 'ctas',
-      initialValue: '/contact',
+      hidden: true,
     }),
   ],
   preview: { prepare: () => ({ title: 'Page not found' }) },

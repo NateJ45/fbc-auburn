@@ -24,6 +24,8 @@ import { getChurchFacts } from '@/lib/church-data';
 import { getSiteSettings } from '@/lib/queries';
 import { Mail, Phone } from 'lucide-react';
 import PostInquiryRoadmap from '@/components/PostInquiryRoadmap.astro';
+import ChurchSign from '@/components/porch/ChurchSign.astro';
+import { signAnswers, signWorship } from '@/lib/church-sign';
 import { resolveSocialLinks } from '@/lib/social-links';
 import ContactSocials from '@/components/church/ContactSocials.astro';
 import type { ContactFormSettings } from '@/lib/pageBuilder.types';
@@ -99,6 +101,11 @@ const satisfactionGuarantee = siteSettings?.satisfactionGuarantee;
 // fall through to the legacy whatToExpectContent when the array is empty.
 const roadmapSteps = (page?.postInquiryRoadmap ?? []).filter((s) => s?.title?.trim());
 const hasRoadmap = roadmapSteps.length > 0;
+const next = hasRoadmap ? null : (page?.whatToExpectContent ?? null);
+
+// The church's sign beside the form (2027-01-02). With the side card on, the card has that place.
+const sign = !sidebar && !page?.formSign?.hide;
+const answers = questions.find((q) => q.options?.length)?.options ?? [];
 ---
 
 <section
@@ -213,30 +220,37 @@ const hasRoadmap = roadmapSteps.length > 0;
       <CalendlyInline client:visible url={schedulingLink} loadLabel={schedulingLinkLabel} />
     )}
 
-    {/* Post-inquiry roadmap — structured steps when present.
-        Falls back to the legacy whatToExpectContent when the roadmap array
-        is empty so the page degrades gracefully before content is filled in. */}
-    {hasRoadmap ? (
+    {/* Post-inquiry roadmap: structured steps when present. Otherwise the short "what happens next"
+        text, beside the form with the sign. */}
+    {hasRoadmap && (
       <PostInquiryRoadmap
         steps={roadmapSteps}
         eyebrow={page?.whatToExpectEyebrow ?? undefined}
         headline={page?.whatToExpectHeadline ?? undefined}
       />
-    ) : (
-      page?.whatToExpectContent && (
-        <div class="cf-next mt-section-lg border-t border-border-soft pt-l">
-          {page.whatToExpectEyebrow && (
-            <p class="mb-s text-xs text-foreground/80">{page.whatToExpectEyebrow}</p>
-          )}
-          {page.whatToExpectHeadline && (
-            <h2 class="font-display text-h3 auburn-h2">{page.whatToExpectHeadline}</h2>
-          )}
-          <PortableTextStatic
-            value={page.whatToExpectContent as never}
-            className="mt-s text-foreground/90"
+    )}
+    {(sign || next) && (
+      <div class="cf-side">
+        {sign && (
+          <ChurchSign
+            says={page?.formSign?.rest}
+            answers={signAnswers(answers, page?.formSign)}
+            thanks={page?.formSign?.thanks}
+            always={signWorship(serviceTimes)}
           />
-        </div>
-      )
+        )}
+        {next && (
+          <div class="cf-next border-t border-border-soft pt-l">
+            {page?.whatToExpectEyebrow && (
+              <p class="mb-s text-xs text-foreground/80">{page.whatToExpectEyebrow}</p>
+            )}
+            {page?.whatToExpectHeadline && (
+              <h2 class="font-display text-h3 auburn-h2">{page.whatToExpectHeadline}</h2>
+            )}
+            <PortableTextStatic value={next as never} className="mt-s text-foreground/90" />
+          </div>
+        )}
+      </div>
     )}
   </div>
 
@@ -379,8 +393,27 @@ const hasRoadmap = roadmapSteps.length > 0;
 </section>
 
 <style>
-  /* No details card: what happens next stands beside the form from 1024px, so the fields keep a
-     comfortable width and the answer to "and then?" is in view while someone writes. */
+  /* No details card: the sign and what happens next stand beside the form from 1024px and stay in
+     view, so the fields keep a comfortable width and somebody writing sees the sign answer. Under
+     that the sign waits for the thank you: a phone has the form and nothing beside it. */
+  @media (max-width: 63.99rem) {
+    .cf-side > :global(.csign:not([data-sent])) {
+      display: none;
+    }
+    .cf-side > :global(.csign:not([data-sent]) + *) {
+      margin-top: 0;
+    }
+  }
+  .cf-side {
+    margin-top: var(--spacing-section-lg);
+  }
+  /* On a phone the sign comes up right under the thank you. */
+  .cf-side:has(:global([data-sent])) {
+    margin-top: var(--spacing-l);
+  }
+  .cf-side > :global(* + *) {
+    margin-top: var(--spacing-l);
+  }
   @media (min-width: 64rem) {
     .cf-pair {
       display: grid;
@@ -391,7 +424,9 @@ const hasRoadmap = roadmapSteps.length > 0;
     .cf-pair > :global(*) {
       grid-column: 1;
     }
-    .cf-pair > .cf-next {
+    .cf-pair > .cf-side {
+      position: sticky;
+      top: var(--header-clear);
       grid-area: 1 / 2 / span 12;
       margin-top: 0;
     }

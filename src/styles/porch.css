@@ -1653,6 +1653,7 @@
 .pt-lede {
   margin: 0;
   max-width: 48ch;
+  text-wrap: pretty;
   font-size: var(--fs-lead);
   line-height: var(--lh-body);
   color: var(--porch-muted);
@@ -1706,8 +1707,8 @@
   outline-offset: 3px;
 }
 
-/* The path. Phone: the stone on the left, its number, title and words beside it, a trail of small
-   stones running down from each stone to the next. */
+/* The path. Phone: the stone on the left, its number, title and words beside it, a course of bricks
+   running down from each stone to the next (pale gold dashes until 2027-01-02). */
 .pt-path {
   position: relative;
   list-style: none;
@@ -1734,8 +1735,8 @@
   bottom: -32px;
   width: 8px;
   border-radius: 2px;
-  background: repeating-linear-gradient(var(--porch-candle) 0 10px, transparent 10px 18px);
-  opacity: 0.7;
+  background: repeating-linear-gradient(var(--porch-brick) 0 22px, transparent 22px 26px);
+  opacity: 0.85;
 }
 .pt-mark {
   grid-area: mark;
@@ -1804,6 +1805,7 @@
 .pt-body {
   margin: 0;
   max-width: 46ch;
+  text-wrap: pretty;
   color: var(--porch-muted);
   line-height: var(--lh-body);
 }
@@ -1866,6 +1868,13 @@
 /* From 64rem: numbered two-column rows over hairlines (Details: Ruul). The stone track on the left
    winds: every other stone steps 44px across, and the trail between them bends with it. */
 @media (min-width: 64rem) {
+  /* The question on the left, the path it asks about on the right (PathToTheDoor.astro). */
+  .pt-top {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-block);
+    align-items: center;
+  }
   .pt-choose {
     margin-top: var(--space-10);
   }

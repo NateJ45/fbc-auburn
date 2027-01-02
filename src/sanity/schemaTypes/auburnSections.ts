@@ -9,6 +9,7 @@ import { UsersIcon } from '@sanity/icons/Users';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { STONE_ICONS } from '../../lib/stone-icons';
 import { FYP_AUDIENCE, FYP_WHEN } from '../../lib/fyp-filter';
+import { WINDOW_SCENES } from '../../lib/church-front';
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
 
@@ -123,7 +124,7 @@ export const findYourPlaceSection = defineType({
       title: 'Groups',
       type: 'array',
       description:
-        'Each group gets a place in the list down the side. Keep the names short: "New here", "Kids and youth", "Adults", "Serve", "Care".',
+        'Each group gets a place in the list down the side, and a window in the picture of the church at the top of the page (three to seven groups fit it). Keep the names short: "New here", "Kids and youth", "Adults", "Serve", "Care".',
       validation: (R) => R.min(1).max(8),
       of: [
         defineArrayMember({
@@ -141,6 +142,15 @@ export const findYourPlaceSection = defineType({
               name: 'line',
               title: 'One line about the group (optional)',
               type: 'string',
+            }),
+            // The church at the top of the page (2027-01-02, src/lib/church-front.ts).
+            defineField({
+              name: 'windowScene',
+              title: 'Who is in its window?',
+              type: 'string',
+              options: { list: WINDOW_SCENES.map((s) => ({ title: s.title, value: s.value })) },
+              description:
+                "The people drawn in this group's window of the church at the top of the page. The church shows when the opening banner has no photo and no stone icon. Left empty, two people stand in the window.",
             }),
             defineField({
               name: 'cards',

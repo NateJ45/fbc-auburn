@@ -180,6 +180,7 @@
 }
 .hb-sunday__times dd {
   margin: 0;
+  text-wrap: balance; /* "Life Groups (Sunday School for all ages)" left "ages)" alone on a phone */
 }
 .hb-sunday__where {
   display: flex;

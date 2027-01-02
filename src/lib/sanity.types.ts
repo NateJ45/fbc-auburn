@@ -785,6 +785,7 @@ export type NotFoundPage = {
   eyebrow?: string;
   headline?: string;
   body?: string;
+  signWords?: string;
   heroImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -3293,6 +3294,7 @@ export type FindYourPlaceSection = {
   groups?: Array<{
     title?: string;
     line?: string;
+    windowScene?: 'people' | 'children' | 'table' | 'bible' | 'box' | 'heart' | 'coffee';
     cards?: Array<{
       image?: FypCardImage;
       icon?:
@@ -3448,6 +3450,7 @@ export type CtaBandSection = {
     _key: string;
   }>;
   cta?: CtaBlock;
+  drawing?: 'door' | 'coffee' | 'none';
   backgroundImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -6208,6 +6211,17 @@ export type ContactPage = {
   heroScriptAccent?: string;
   formHeading?: string;
   formIntroNote?: string;
+  formSign?: {
+    rest?: string;
+    answers?: Array<{
+      choice?: string;
+      says?: string;
+      _type: 'signAnswer';
+      _key: string;
+    }>;
+    thanks?: string;
+    hide?: boolean;
+  };
   formProjectTypeOptions?: Array<string>;
   formLocationOptions?: Array<string>;
   formBudgetOptions?: Array<string>;

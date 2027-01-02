@@ -9,6 +9,7 @@
 // underline for contrast and discoverability. Don't hard-code colors here.
 
 import { withTrailingSlash } from '@/lib/href';
+import { newTab } from '@/lib/new-tab';
 import { PortableText as PT, type PortableTextComponents } from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
 import { urlFor, parseSanityAssetDimensions } from '@/lib/sanity';
@@ -81,14 +82,11 @@ function makeComponents(): PortableTextComponents {
       em: ({ children }) => <em className="italic">{children}</em>,
       link: ({ children, value }) => {
         const href = withTrailingSlash(value?.href) ?? '#';
-        const isExternal = /^https?:\/\//.test(href);
-        const newTab = value?.openInNewTab || isExternal;
         return (
           <a
             href={href}
             className="text-link underline underline-offset-2 transition-colors hover:text-primary"
-            target={newTab ? '_blank' : undefined}
-            rel={newTab ? 'noopener noreferrer' : undefined}
+            {...newTab(href, value?.openInNewTab)}
           >
             {children}
           </a>

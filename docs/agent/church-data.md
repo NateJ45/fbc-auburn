@@ -187,7 +187,7 @@ shows on the This Sunday card and in the footer under the address; empty hides i
 
 ## Drop-in components (`src/components/church/`)
 
-All of them fetch their own data (memoized, one Sanity read per build), take no required props,
+All of them fetch their own data (`kept()` in `src/lib/kept.ts`, one Sanity read per build), take no required props,
 and draw only themselves: the section, heading and band around them belong to the page.
 
 | Component             | Where the mockups put it                                                                    | Draws                                                                                                                                                                    |

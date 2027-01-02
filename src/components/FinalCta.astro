@@ -2,8 +2,9 @@
 // Safe to edit by hand
 // The full-bleed call-to-action section that closes every interior page (and the home page).
 // Charcoal Dark panel with editorial headline, optional subhead, and a Bronze CTA pill.
-// FBC Auburn: with no background photo it is the light close from the mockups (soft ground, the
-// stone mark above the headline, red button); with a photo it keeps the dark scrimmed panel.
+// FBC Auburn: with no background photo it is the light close: the words on the left, and on the right
+// a drawing that stands on the footer (EndScene.astro, 2027-01-02): the church door with somebody at
+// it, or two people with coffee. With a photo it keeps the dark scrimmed panel.
 //
 // scriptAccent: optional single word/phrase from the headline to render in handwritten
 // the script accent font via the `.font-script` utility. Inherits the heading color (text-bg) so
@@ -16,9 +17,9 @@ import { splitHeadingAccent } from '@/lib/heading-accent';
 import { hasInlineRich } from '@/lib/inline-rich';
 import InlineRich from '@/components/InlineRich.astro';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
-import { getImage } from 'astro:assets';
-// The full mark as a raster (brand/logo/mark.svg is about 300 KB of grain).
-import markLight from '@/assets/brand/mark-print.png';
+import EndScene from '@/components/porch/EndScene.astro';
+import { ctaHref } from '@/lib/cta-href';
+import { endScene } from '@/lib/end-scene';
 
 interface CtaBlock {
   label?: string;
@@ -68,6 +69,8 @@ interface Props {
    * exactly as before. The shape matches what SanityImage accepts.
    */
   backgroundImage?: SanityImageObject | null;
+  /** Which drawing stands beside the words; empty goes by the button (src/lib/end-scene.ts). */
+  drawing?: string | null;
   /** The one-red-button rule (audit 2026-10-25): SectionRenderer passes navy when an earlier block
       on the page already has the red button. */
   primaryVariant?: 'primary' | 'navy';
@@ -85,6 +88,7 @@ const {
   headingAccent,
   subheadRich,
   backgroundImage,
+  drawing,
   primaryVariant = 'primary',
 } = Astro.props as Props;
 
@@ -108,9 +112,7 @@ const colour = scriptFound
   : splitHeadingAccent(headline, headingAccent);
 
 const richSubhead = hasInlineRich(subheadRich);
-const mark = hasBackground
-  ? null
-  : await getImage({ src: markLight, width: 640, format: 'webp', quality: 82 });
+const scene = hasBackground ? null : endScene(drawing, ctaHref(cta, '/plan-your-visit/'));
 ---
 
 <section
@@ -148,73 +150,128 @@ const mark = hasBackground
   {hasBackground && <div class="relative z-10 h-0.5 bg-primary" aria-hidden="true"></div>}
 
   <div
-    class:list={[
-      'mx-auto max-w-content px-m py-section-lg text-center',
-      hasBackground && 'relative z-10',
-    ]}
+    class:list={
+      hasBackground
+        ? 'relative z-10 mx-auto max-w-content px-m py-section-lg text-center'
+        : ['final-cta__inner', scene && 'final-cta__inner--drawn']
+    }
   >
-    {mark && (
-      <img
-        src={mark.src}
-        alt=""
-        width="160"
-        height="160"
-        loading="lazy"
-        decoding="async"
-        class="final-cta__mark mx-auto"
-      />
-    )}
-    {eyebrow && (
-      <p class:list={['text-xs', hasBackground ? 'text-bg/75' : 'text-link']}>{eyebrow}</p>
-    )}
-    {/* Cream hairline accent beneath the eyebrow that matches SectionHeading's
+    <div class:list={[!hasBackground && 'final-cta__words']}>
+      {eyebrow && (
+        <p class:list={['text-xs', hasBackground ? 'text-bg/75' : 'text-link']}>{eyebrow}</p>
+      )}
+      {/* Cream hairline accent beneath the eyebrow that matches SectionHeading's
         inverse-tone treatment so headings carry the same editorial signature
         on both light and dark surfaces. */}
-    {eyebrow && hasBackground && (
-      <div class="mx-auto mt-s mb-m h-px w-12 bg-bg/40" aria-hidden="true" />
-    )}
-    <h2
-      id={headingId}
-      class:list={[
-        'font-display leading-tight',
-        hasBackground ? 'text-h1 text-bg' : 'final-cta__h2',
-      ]}
-    >
-      {scriptFound ? (
-        <>
-          {scriptBefore}
-          <span class="font-script">{scriptWord}</span>
-          {scriptAfter}
-        </>
-      ) : colour.found ? (
-        <>
-          {colour.before}
-          <span class="heading-accent">{colour.word}</span>
-          {colour.after}
-        </>
-      ) : (
-        headline
+      {eyebrow && hasBackground && (
+        <div class="mx-auto mt-s mb-m h-px w-12 bg-bg/40" aria-hidden="true" />
       )}
-    </h2>
-    {(subhead || richSubhead) && (
-      <p
+      <h2
+        id={headingId}
         class:list={[
-          'mx-auto mt-4 max-w-2xl text-xl leading-relaxed',
-          hasBackground ? 'text-bg/85' : 'text-muted-foreground',
+          'font-display leading-tight',
+          hasBackground ? 'text-h1 text-bg' : 'final-cta__h2',
         ]}
       >
-        {richSubhead ? <InlineRich value={subheadRich} /> : subhead}
-      </p>
-    )}
-    <div class="mt-7 flex flex-wrap justify-center gap-s">
-      <CtaLink
-        cta={cta}
-        variant={primaryVariant}
-        onDark={hasBackground}
-        fallbackHref="/plan-your-visit/"
-        fallbackLabel={fallbackCtaLabel}
-      />
-      {secondaryCta && <CtaLink cta={secondaryCta} variant="secondary" onDark={hasBackground} />}
+        {scriptFound ? (
+          <>
+            {scriptBefore}
+            <span class="font-script">{scriptWord}</span>
+            {scriptAfter}
+          </>
+        ) : colour.found ? (
+          <>
+            {colour.before}
+            <span class="heading-accent">{colour.word}</span>
+            {colour.after}
+          </>
+        ) : (
+          headline
+        )}
+      </h2>
+      {(subhead || richSubhead) && (
+        <p
+          class:list={[
+            'mt-4 max-w-2xl text-xl leading-relaxed',
+            hasBackground ? 'mx-auto text-bg/85' : 'text-muted-foreground',
+          ]}
+        >
+          {richSubhead ? <InlineRich value={subheadRich} /> : subhead}
+        </p>
+      )}
+      <div
+        class:list={[
+          'mt-7 flex flex-wrap gap-s',
+          hasBackground ? 'justify-center' : 'final-cta__go',
+        ]}
+      >
+        <CtaLink
+          cta={cta}
+          variant={primaryVariant}
+          onDark={hasBackground}
+          fallbackHref="/plan-your-visit/"
+          fallbackLabel={fallbackCtaLabel}
+        />
+        {secondaryCta && <CtaLink cta={secondaryCta} variant="secondary" onDark={hasBackground} />}
+      </div>
     </div>
+    {scene && <EndScene scene={scene} />}
   </div>
 </section>
+
+<style>
+  /* The lamp hangs from the top of the band and the ramp runs to its edge, no further. */
+  .final-cta--light {
+    overflow: clip;
+    border-top: 1px solid var(--border);
+  }
+  .final-cta__inner {
+    display: grid;
+    gap: var(--space-8);
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding: clamp(2.5rem, 7vw, 5.5rem) var(--gutter) 0;
+  }
+  .final-cta__words {
+    padding-bottom: clamp(3rem, 7vw, 5.5rem);
+  }
+  .final-cta__h2 {
+    max-width: 22ch;
+    color: var(--heading-solid);
+    font-size: var(--text-h2);
+  }
+  .final-cta__inner--drawn > :global(.es) {
+    width: min(100%, 14rem);
+    justify-self: center;
+  }
+  @media (max-width: 767px) {
+    .final-cta__inner--drawn {
+      gap: var(--space-5);
+    }
+    .final-cta__inner--drawn .final-cta__words {
+      padding-bottom: 0;
+    }
+    .final-cta__go {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .final-cta__go :global(.btn-auburn) {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  @media (min-width: 768px) {
+    .final-cta__inner--drawn {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(30rem, 46%));
+      align-items: end;
+      min-height: 27rem; /* the same height whether or not a rule stands over the band */
+      column-gap: clamp(2rem, 6vw, 6rem);
+    }
+    .final-cta__inner--drawn .final-cta__words {
+      align-self: center;
+    }
+    .final-cta__inner--drawn > :global(.es) {
+      width: 100%;
+    }
+  }
+</style>

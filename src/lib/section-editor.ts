@@ -174,6 +174,7 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'extraImages',
     'signature',
     'art',
+    'drawing',
     'wayFront',
     'wayBack',
   ],

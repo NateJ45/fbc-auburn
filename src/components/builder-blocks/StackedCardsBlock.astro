@@ -15,6 +15,7 @@
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { ctaHref } from '@/lib/church-cta-href';
+import { newTab, opensNewTab } from '@/lib/new-tab';
 import { plain } from '@/lib/church-facts';
 import { drawableCards } from '@/lib/details-blocks';
 import type { ProjectedStackedCardsSection } from '@/lib/builderBlocks.types';
@@ -60,9 +61,7 @@ const Title = heading ? 'h3' : 'h2';
           const photo = c.image?.asset ? c.image : null;
           const link = c.link?.label ? c.link : null;
           const href = link ? ctaHref(link) : '';
-          const external = Boolean(
-            link && (link.openInNewTab || link.linkType === 'external') && /^https?:/i.test(href),
-          );
+          const external = opensNewTab(href, link?.openInNewTab);
           return (
             <li class:list={['sc-card', !photo && 'sc-card--plain']} style={`--sc-i: ${i}`}>
               {photo && (
@@ -83,12 +82,7 @@ const Title = heading ? 'h3' : 'h2';
                 <Title class="sc-title">{plain(c.title)}</Title>
                 {c.text && <p class="sc-text">{plain(c.text)}</p>}
                 {link && href && (
-                  <a
-                    class="sc-link"
-                    href={href}
-                    target={external ? '_blank' : undefined}
-                    rel={external ? 'noopener noreferrer' : undefined}
-                  >
+                  <a class="sc-link" href={href} {...newTab(href, link.openInNewTab)}>
                     {link.label}
                     {external && <span class="sr-only"> (opens in a new tab)</span>}
                     <span aria-hidden="true">→</span>
