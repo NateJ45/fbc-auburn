@@ -1946,6 +1946,24 @@ fieldset.cb-field legend {
     display: grid;
     margin-bottom: 1.5rem;
   }
+  /* On paper the town buttons are gone, so each set of turns says where it starts. */
+  .way__steps::before {
+    content: attr(aria-label);
+    display: block;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-title-sm);
+  }
+  .way__steps:not(:first-child) {
+    margin-top: var(--space-6);
+  }
+  /* The road signs keep their white ground (print.css clears every other), or the route runs through
+     the numbers. */
+  main .roads :is(.roads__no, .roads__bp) {
+    border: 1.5px solid #000000;
+    background-color: #ffffff !important;
+    print-color-adjust: exact;
+  }
   .way__pick,
   .way__town {
     display: none;
