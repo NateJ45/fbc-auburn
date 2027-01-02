@@ -17,7 +17,6 @@ import { defineType, defineField } from 'sanity';
 import { UserIcon } from '@sanity/icons/User';
 import { UsersIcon } from '@sanity/icons/Users';
 import { imageWithAlt } from './_imageWithAlt';
-import { BRICK_PICTURES } from '../../lib/brick-pictures';
 
 export const personGroup = defineType({
   name: 'personGroup',
@@ -81,20 +80,7 @@ export const person = defineType({
       name: 'photo',
       title: 'Photo',
       description:
-        'A friendly head-and-shoulders photo. After uploading, click the photo and drag the circle onto their face so it crops well.',
-    }),
-    // 2027-01-02: what stands on their line on Leadership until there is a photo. Empty is the usual
-    // answer: the website reads one from their role (src/lib/people.ts). Logic-driving, so 'art' is in
-    // NON_STEGA_FIELDS (rule 8b).
-    defineField({
-      name: 'art',
-      title: 'Small drawing (optional)',
-      type: 'string',
-      description:
-        'Until there is a photo, a small brick drawing stands beside their name on the Leadership page. Leave this empty and the website picks one from their role. A photo takes its place.',
-      options: { list: [...BRICK_PICTURES] },
-      hidden: ({ document }) =>
-        Boolean((document?.photo as { asset?: unknown } | undefined)?.asset),
+        'Head and shoulders, taken upright, by a window or outside in the shade. Every portrait on the website is the same tall shape, so after uploading click the photo and drag the circle onto their face. Until there is one, the website shows their name with no picture.',
     }),
     defineField({
       name: 'bio',

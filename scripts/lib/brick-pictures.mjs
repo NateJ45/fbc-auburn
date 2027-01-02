@@ -6,7 +6,6 @@
 // scripts/gen-brick-pictures.mjs writes them to src/assets/brand/pictures/.
 import { Part, rect, oval } from './brick-scene.mjs';
 import { cross } from './history-parts.mjs';
-import { PEOPLE_PICTURES } from './people-pictures.mjs';
 
 const RED = [
   ['L', 0.5],
@@ -23,6 +22,10 @@ const TIMBER = [
 const PAPER = [
   ['P', 0.7],
   ['S', 0.3],
+];
+const PALE = [
+  ['S', 0.72],
+  ['P', 0.28],
 ];
 const CLAY = [
   ['C', 0.74],
@@ -374,10 +377,72 @@ export function street() {
   return p;
 }
 
+/** The church itself: the stamp on the letter on Leadership (LeaderLetterBlock.astro). */
+export function church() {
+  const p = new Part('church', 309);
+  const cx = 154;
+  const [x0, x1, eave, peak] = [84, 224, 62, 112];
+  const front = [
+    [x0, 0],
+    [x1, 0],
+    [x1, eave],
+    [cx, peak],
+    [x0, eave],
+  ];
+  const windows = [rect(99, 22, 119, 50), rect(189, 22, 209, 50)];
+  // The steeple stands behind the gable: a box with an opening, a spire, a cross.
+  p.back(rect(cx - 16, peak - 14, cx + 16, peak + 22));
+  p.lay({ shape: rect(cx - 15, peak - 12, cx + 15, peak + 21), h: 11, l: 16, j: 2, deck: PALE });
+  p.piece('K', rect(cx - 4.5, peak + 6, cx + 4.5, peak + 17));
+  p.lay({
+    shape: [
+      [cx - 14, peak + 23],
+      [cx + 14, peak + 23],
+      [cx + 1.6, 169],
+      [cx - 1.6, 169],
+    ],
+    h: 9.4,
+    l: 15,
+    j: 2,
+    deck: PALE,
+  });
+  p.piece('K', rect(cx - 1.4, 169, cx + 1.4, 180));
+  p.piece('K', rect(cx - 4.6, 173.4, cx + 4.6, 176));
+  // The front, with its door up two steps and a window each side.
+  p.back(front);
+  p.lay({
+    shape: front,
+    holes: [rect(cx - 16, 0, cx + 16, 54), ...windows],
+    h: 10.6,
+    l: 25,
+    j: 2.2,
+    deck: RED,
+  });
+  for (const w of windows) {
+    const [[a, y]] = w;
+    p.lay({ shape: w, h: 14, l: 10, j: 2, deck: IRON, vary: 0 });
+    p.along({ from: [a - 3, y - 6], to: [a + 23, y - 6], t: 5, l: 30, deck: [['S+', 1]] });
+  }
+  for (const d of [-1, 1]) {
+    p.piece(
+      'K',
+      rect(Math.min(cx + d * 1.1, cx + d * 13), 12, Math.max(cx + d * 1.1, cx + d * 13), 50),
+    );
+    p.piece('C+', oval(cx + d * 3.8, 29, 1.3, 1.3, 6));
+  }
+  p.piece('S', rect(cx - 15, 51, cx + 15, 55.5));
+  p.along({ from: [cx - 19, 6], to: [cx + 19, 6], t: 4.6, l: 20, deck: [['S+', 1]] });
+  p.along({ from: [cx - 25, 0], to: [cx + 25, 0], t: 4.8, l: 18, deck: [['S+', 1]] });
+  // The roof.
+  p.along({ from: [x0 - 11, eave - 8], to: [cx, peak + 1.5], t: 8.5, l: 27, deck: IRON });
+  p.along({ from: [cx, peak + 1.5], to: [x1 + 11, eave - 8], t: 8.5, l: 27, deck: IRON });
+  return p;
+}
+
 export const PICTURES = {
   coats,
   gifts,
   movie,
   'cross-and-sign': crossAndSign,
-  ...PEOPLE_PICTURES,
+  church,
 };

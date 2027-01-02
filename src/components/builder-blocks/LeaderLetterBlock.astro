@@ -1,41 +1,39 @@
 ---
 // Safe to edit by hand
 // scaffold-file: porch-pages
-// Leadership: a letter and the people (leaderLetterSection, 2026-12-13; drawn again 2027-01-02, for a
-// church whose photographs have not been taken yet). "Letters from the porch", group 3
-// (docs/design-directions/2026-12-13-inner-pages/README.md).
+// Leadership: a letter and the people (leaderLetterSection, 2026-12-13; faces first since 2027-01-02).
+// "Letters from the porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md).
 //
-// THE LETTER. The page's title, then who is writing (his picture, his name, what he does) beside a
-// paper letter with a stamp, signed, with a P.S. and one button. Until his card has a photo, a brick
-// mailbox with its flag up stands in for it.
+// THE LETTER. The page's title, then who is writing: a large portrait, his name, what he does. Beside
+// it his letter on paper, with a stamp, signed, with a P.S. and one button.
 //
-// THE PEOPLE. A directory: the name set large, the role, and the note from their person card. Each
-// line is a shelf, and something stands on it: a framed photo if there is one, and until then a small
-// brick picture of what they do, read from their role (src/lib/people.ts; the Studio can choose
-// another). Photos and drawings share one place, so a page with some of each still looks meant, and
-// a photo added in the Studio is the only step there is. The writer of the letter is not listed
-// again. A short note shows whole; a long one shows its first sentence, and the rest opens under the
-// shelf together with "Their story" (native <details>, so it needs no script).
+// THE PEOPLE. Portraits of one size, and under each the name, the role and what to ask them about
+// (the note on their person card). The heading takes whatever room the portraits leave in its row, so
+// every row is full whether five people have a picture or eleven (--s2, --s3, --s4 below).
+//
+// UNTIL A PORTRAIT ARRIVES there is no picture at all: no drawing, no empty tile, no initials, and
+// never a stranger's face beside a real name (Nathan, 2027-01-02). The name set large between thin
+// rules is the page. Adding a photo to somebody's card in the Studio is the only step: they move up
+// into the portraits, and the directory under them gets one line shorter. Both states, and the one
+// halfway, are at /styleguide/leadership/.
 //
 // Borrowed, not copied (2027-01-02):
-//   - Details, Griflan (https://www.details.so/inspo/griflan-ffeae0): names in large serif type, the
-//     role off to the side, thin rules between;
-//   - Mobbin, Complex Law (https://mobbin.com/sites/sections/40f61b7b-dc9d-46fd-9dbf-90ea46b0904a):
-//     a row for each person that opens where it is instead of in a window;
-//   - Mobbin, Studio Freight (https://mobbin.com/sites/sections/a05caf3c-12d7-4cb8-a150-d43397743939):
-//     a team page that needs no portraits to look finished.
+//   - Mobbin, Instrument (https://mobbin.com/sites/sections/da5e0416-9938-417f-b3e1-7e238e52374a):
+//     portraits of one size with the name and role small beneath, and nothing else on the page;
+//   - Details, Double Play (https://www.details.so/inspo/doubleplay-tcfnc2): names in large serif
+//     type between thin rules, the role off to the side, finished without a single picture;
+//   - Mobbin, Analogue (https://mobbin.com/sites/sections/1d822f31-3963-417c-afeb-3c5deb144cfc): on a
+//     narrow screen the face at the left and what that person does at the right.
 // When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
 import '@/styles/porch.css';
 import BrickPicture from '@/components/BrickPicture.astro';
-import SanityImage from '@/components/SanityImage.astro';
-import { brickPicture } from '@/lib/brick-pictures';
+import PersonNote from '@/components/porch/PersonNote.astro';
+import PersonPortrait from '@/components/porch/PersonPortrait.astro';
 import { withTrailingSlash } from '@/lib/href';
 import { newTab, opensNewTab } from '@/lib/new-tab';
-import { noteParts, peoplePictures } from '@/lib/people';
-import { firstNameOf, letterParagraphs } from '@/lib/porch';
-import { storyParagraphs } from '@/lib/porch-modal';
+import { headingSpans, portraitOf } from '@/lib/people';
+import { letterParagraphs } from '@/lib/porch';
 import type { PersonDoc } from '@/lib/sermons';
-import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -48,13 +46,9 @@ const { block, headingId, opens = false } = Astro.props;
 const Heading = opens ? 'h1' : 'h2';
 const SubHeading = opens ? 'h2' : 'h3';
 const NameHeading = opens ? 'h3' : 'h4';
-const photoOf = (p?: PersonDoc | null) => {
-  const photo = p?.photo as SanityImageObject | null | undefined;
-  return photo?.asset ? photo : null;
-};
 
 const person = block.person?.name ? block.person : null;
-const writerPhoto = photoOf(person);
+const writerPhoto = portraitOf(person);
 const paragraphs = letterParagraphs(block.letter);
 const psLink =
   block.psLinkLabel?.trim() && block.psLinkHref?.trim()
@@ -72,23 +66,16 @@ const hasLetter = paragraphs.length > 0;
 const people = (block.people ?? []).filter(
   (p): p is PersonDoc => Boolean(p?.name) && p?._id !== person?._id,
 );
-const pictures = peoplePictures(people);
-const rows = people.map((p, i) => {
-  const parts = noteParts(p.bio);
-  return {
-    p,
-    photo: photoOf(p),
-    picture: pictures[i],
-    note: parts ? parts.first : p.bio,
-    more: [...(parts?.rest ?? []), ...storyParagraphs(p.story)],
-    who: firstNameOf(p.name) || p.name,
-  };
+const faces = people.flatMap((p) => {
+  const photo = portraitOf(p);
+  return photo ? [{ p, photo }] : [];
 });
+const names = people.filter((p) => !portraitOf(p));
 ---
 
 <section class="porch-letter" data-builder-block="leaderLetterSection" aria-labelledby={headingId}>
   <div class="ll-in">
-    <div class:list={['ll-top', hasLetter && 'll-top--letter']}>
+    <div class:list={['ll-top', hasLetter && 'll-top--letter', writerPhoto && 'll-top--face']}>
       <div class="ll-side">
         {block.eyebrow && (
           <p class="porch-eyebrow">
@@ -101,23 +88,15 @@ const rows = people.map((p, i) => {
         </Heading>
         {person && (
           <div class="ll-from">
-            <div class:list={['ll-from__pic', writerPhoto && 'll-from__pic--photo']}>
-              {writerPhoto ? (
-                <SanityImage
-                  source={writerPhoto}
-                  width={720}
-                  height={900}
-                  sizes="(min-width: 64rem) 26rem, 8rem"
-                  alt={writerPhoto.alt || (person.name ?? '')}
-                  loading={opens ? 'eager' : 'lazy'}
-                />
-              ) : (
-                <BrickPicture
-                  name={brickPicture(person.art) ?? 'mailbox'}
-                  loading={opens ? 'eager' : 'lazy'}
-                />
-              )}
-            </div>
+            {writerPhoto && (
+              <PersonPortrait
+                photo={writerPhoto}
+                name={person.name}
+                width={1040}
+                sizes="(min-width: 64rem) 34rem, 100vw"
+                first={opens}
+              />
+            )}
             <div class="ll-from__who">
               <SubHeading class="ll-from__name">{person.name}</SubHeading>
               {person.role && <p class="ll-role">{person.role}</p>}
@@ -172,61 +151,48 @@ const rows = people.map((p, i) => {
       )}
     </div>
 
-    {rows.length > 0 && (
-      <div class="ll-people">
+    {people.length > 0 && (
+      <div
+        class:list={['ll-people', faces.length > 0 && 'll-people--faces']}
+        style={faces.length > 0 ? headingSpans(faces.length) : undefined}
+      >
         {block.peopleHeading && (
           <SubHeading id={`${headingId}-people`} class="ll-people__title">
             {block.peopleHeading}
           </SubHeading>
         )}
-        <ul class="ll-roster" role="list">
-          {rows.map(({ p, photo, picture, note, more, who }) => (
-            <li class="ll-row" data-person-row>
-              <div class="ll-row__shelf">
-                <div class="ll-row__who">
-                  <NameHeading class="ll-row__name">{p.name}</NameHeading>
+        {faces.length > 0 && (
+          <ul class="ll-faces" role="list">
+            {faces.map(({ p, photo }) => (
+              <li class="ll-face" data-person-row>
+                <PersonPortrait
+                  photo={photo}
+                  name={p.name}
+                  width={720}
+                  sizes="(min-width: 75rem) 19rem, (min-width: 48rem) 31vw, (min-width: 30rem) 46vw, 40vw"
+                />
+                <div class="ll-face__words">
+                  <NameHeading class="ll-face__name">{p.name}</NameHeading>
+                  {p.role && <p class="ll-role">{p.role}</p>}
+                  <PersonNote person={p} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {names.length > 0 && (
+          <ul class="ll-names" role="list">
+            {names.map((p) => (
+              <li class="ll-name" data-person-row>
+                <div>
+                  <NameHeading class="ll-name__name">{p.name}</NameHeading>
                   {p.role && <p class="ll-role">{p.role}</p>}
                 </div>
-                <div class:list={['ll-row__pic', photo && 'll-row__pic--photo']}>
-                  {photo ? (
-                    <SanityImage
-                      source={photo}
-                      width={320}
-                      height={320}
-                      sizes="9rem"
-                      alt={photo.alt || (p.name ?? '')}
-                    />
-                  ) : (
-                    picture && <BrickPicture name={picture} />
-                  )}
-                </div>
-                <div class="ll-row__words">
-                  {note && <p>{note}</p>}
-                  {p.location && <p>Serving in {p.location}</p>}
-                  {p.email && (
-                    <p>
-                      <a class="ll-link" href={`mailto:${p.email}`}>
-                        Email {who}
-                      </a>
-                    </p>
-                  )}
-                </div>
-              </div>
-              {more.length > 0 && (
-                <details class="ll-more">
-                  <summary>
-                    <span>More about {who}</span>
-                  </summary>
-                  <div class="ll-more__in">
-                    {more.map((para) => (
-                      <p>{para}</p>
-                    ))}
-                  </div>
-                </details>
-              )}
-            </li>
-          ))}
-        </ul>
+                <PersonNote person={p} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     )}
   </div>

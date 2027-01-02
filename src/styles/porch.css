@@ -1996,7 +1996,7 @@
   text-underline-offset: 3px;
 }
 
-/* ══ Leadership: a letter and the people (2026-12-13, drawn again 2027-01-02) ══════════════════ */
+/* ══ Leadership: a letter and the people (2026-12-13, faces first since 2027-01-02) ═══════════ */
 .ll-side .ll-title {
   margin-bottom: 0;
 }
@@ -2007,27 +2007,31 @@
 }
 .ll-top {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
-/* Who is writing. On a phone his picture stands beside his name; from 64rem the title, the picture
-   and the name are one column beside the letter, and it stays in sight while the letter is read. */
+/* Who is writing: a large portrait once there is one, then the name. */
 .ll-from {
   margin-top: var(--space-6);
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  column-gap: var(--space-4);
-  align-items: end;
 }
-.ll-from__pic {
-  border-bottom: 1px solid var(--porch-brown);
+/* Every portrait is one shape, 4 by 5, whatever shape the photo was. */
+.ll-pic {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--porch-soft);
 }
-.ll-from__pic img {
+.ll-pic img {
   display: block;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ll-pic .ll-pic__sample {
+  max-width: none;
   height: auto;
 }
-.ll-from__who {
-  padding-bottom: var(--space-2);
+.ll-from .ll-pic {
+  margin-bottom: var(--space-5);
 }
 .ll-from__name {
   margin: 0;
@@ -2037,8 +2041,7 @@
   line-height: var(--lh-heading);
 }
 .ll-from__note {
-  grid-column: 1 / -1;
-  margin: var(--space-4) 0 0;
+  margin: var(--space-3) 0 0;
   max-width: 44ch;
 }
 @media (min-width: 64rem) {
@@ -2048,19 +2051,12 @@
     align-items: start;
   }
   .ll-from {
-    display: block;
-    max-width: 28rem;
-  }
-  .ll-from__who {
-    margin-top: var(--space-5);
-    padding: 0;
-  }
-  .ll-from__name {
-    font-size: var(--text-h2);
+    margin-top: var(--space-8);
   }
 }
+/* Without a portrait the column is short, and stays in sight while the letter is read. */
 @media (min-width: 64rem) and (min-height: 48rem) {
-  .ll-side {
+  .ll-top:not(.ll-top--face) .ll-side {
     position: sticky;
     top: calc(var(--header-clear) + var(--space-5));
   }
@@ -2153,121 +2149,109 @@
   margin-top: var(--space-6);
 }
 
-/* The people: a directory. Every line is a shelf, and what stands on it is a framed photo or, until
-   there is one, a small brick picture of what they do. */
+/* The people. Portraits of one size, and the heading takes the cells they leave over (--h2, --h3 and
+   --h4 from headingSpans(), src/lib/people.ts), so every row is full. Whoever has no portrait yet is a
+   line in the directory under them: the name set large between thin rules, and no picture at all. */
 .ll-people {
+  --cols: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
   margin-top: var(--spacing-section-md);
 }
 .ll-people__title {
+  grid-column: span var(--head, var(--cols));
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--text-h2);
-  line-height: var(--lh-title);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
 }
-.ll-roster {
+.ll-faces {
+  display: contents;
   list-style: none;
-  margin: 0;
-  padding: 0;
 }
-.ll-row__shelf {
+/* On a phone the face is at the left and what to ask them about at the right. */
+.ll-face {
   display: grid;
-  grid-template: 'who who' auto 'pic words' auto / 8rem 1fr;
-  column-gap: var(--space-5);
-  align-items: end;
-  padding-top: var(--space-7);
-  border-bottom: 1px solid var(--porch-brown);
+  grid-template-columns: 2fr 3fr;
+  column-gap: var(--space-4);
 }
-.ll-row__who {
-  grid-area: who;
-}
-.ll-row__name {
+.ll-face__name,
+.ll-name__name {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--fs-numeral);
-  line-height: var(--lh-heading);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
 }
-.ll-row__pic {
-  grid-area: pic;
-  margin-top: var(--space-4);
-}
-.ll-row__pic img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.ll-row__pic--photo img,
-.ll-from__pic--photo img {
-  aspect-ratio: 1;
-  object-fit: cover;
-  padding: var(--space-1);
-  border: 6px solid var(--porch-brown);
-  border-bottom-width: 5px;
-  background: var(--porch-paper);
-}
-.ll-row__words {
-  grid-area: words;
-  padding-block: var(--space-4);
-}
-.ll-row__words p {
-  margin: 0;
+.ll-note > p {
+  margin: var(--space-3) 0 0;
   max-width: 44ch;
   line-height: var(--lh-snug);
 }
-.ll-row__words p + p {
-  margin-top: var(--space-2);
+.ll-names {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--porch-brown);
+}
+.ll-name {
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--porch-brown);
+}
+.ll-name__name {
+  font-size: var(--fs-h3);
+}
+@media (min-width: 30rem) {
+  .ll-people--faces {
+    --cols: 2;
+    --head: var(--h2);
+  }
+  .ll-face {
+    display: block;
+  }
+  .ll-face__words {
+    margin-top: var(--space-4);
+  }
 }
 @media (min-width: 48rem) {
-  .ll-row__shelf {
-    grid-template: 'pic who words' auto / 12.5rem 6fr 5fr;
-    column-gap: var(--space-10);
-    /* What they do and what they say about it end on one line, as a printed directory sets them. */
-    align-items: last baseline;
-    padding-top: var(--space-6);
+  .ll-people--faces {
+    --cols: 3;
+    --head: var(--h3);
+    row-gap: var(--space-12);
   }
-  .ll-row__pic {
-    align-self: end;
+  .ll-name {
+    display: grid;
+    grid-template-columns: 6fr 5fr;
+    column-gap: var(--space-10);
+    align-items: baseline;
+    padding-block: var(--space-6);
+  }
+  .ll-name .ll-note > p:first-child {
     margin-top: 0;
   }
-  .ll-row__who,
-  .ll-row__words {
-    padding-block: 0 var(--space-7);
+}
+@media (min-width: 75rem) {
+  .ll-people {
+    --cols: 4;
+    --head: 1;
+    column-gap: var(--space-8);
   }
-  .ll-row__pic--photo {
-    width: 9rem;
+  .ll-people--faces {
+    --head: var(--h4);
+  }
+  .ll-people:not(.ll-people--faces) .ll-names {
+    grid-column: 2 / -1;
   }
 }
-/* Each thing is set down on its shelf as it comes up the page, and is down before the line is well
-   in sight, so a page that stops anywhere is a finished picture. */
-@supports (animation-timeline: view()) {
-  html.motion .ll-row__pic img {
-    animation: ll-set-down linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 24%;
-  }
-}
-@keyframes ll-set-down {
-  from {
-    translate: 0 calc(var(--space-7) * -1);
-  }
-  82% {
-    translate: 0 0;
-  }
-  91% {
-    translate: 0 -3px;
-  }
-}
-/* More about them: a label on the edge of the shelf, and what is under it opens where it is. */
+/* More about them: what is under it opens where it is. */
 .ll-more summary {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--porch-brown);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-  background: var(--porch-paper);
   font-size: var(--fs-action);
   font-weight: 600;
   color: var(--porch-brick);
@@ -2275,6 +2259,10 @@
 }
 .ll-more summary::-webkit-details-marker {
   display: none;
+}
+.ll-more summary span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ll-more summary::after {
   content: '';
@@ -2291,16 +2279,9 @@
   rotate: 225deg;
   translate: 0 2px;
 }
-.ll-more summary:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .ll-more summary:focus-visible {
   outline: 3px solid var(--ring, var(--porch-brick));
   outline-offset: 2px;
-}
-.ll-more__in {
-  padding-block: var(--space-5) var(--space-4);
 }
 .ll-more__in p {
   margin: 0;
@@ -2308,12 +2289,6 @@
 }
 .ll-more__in p + p {
   margin-top: 1em;
-}
-@media (min-width: 48rem) {
-  /* Under the name, past the picture: the same columns as the shelf above. */
-  .ll-more {
-    margin-left: calc(12.5rem + var(--space-10)); /* off-scale: the picture's own column */
-  }
 }
 @supports selector(::details-content) {
   .ll-more {

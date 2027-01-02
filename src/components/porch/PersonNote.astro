@@ -1,0 +1,45 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// What stands under a name on Leadership (2027-01-02, LeaderLetterBlock.astro): what to ask them
+// about, where they serve, their email if the church shows it, and "More about" them. A short note
+// shows whole. A long one shows its first sentence, and the rest opens right there together with
+// "Their story" (native <details>, so it needs no script). Styles: src/styles/porch.css (.ll-).
+import { noteParts } from '@/lib/people';
+import { firstNameOf } from '@/lib/porch';
+import { storyParagraphs } from '@/lib/porch-modal';
+import type { PersonDoc } from '@/lib/sermons';
+
+interface Props {
+  person: PersonDoc;
+}
+const { person: p } = Astro.props;
+const parts = noteParts(p.bio);
+const note = parts ? parts.first : p.bio;
+const more = [...(parts?.rest ?? []), ...storyParagraphs(p.story)];
+const who = firstNameOf(p.name) || p.name;
+---
+
+<div class="ll-note">
+  {note && <p>{note}</p>}
+  {p.location && <p>Serving in {p.location}</p>}
+  {p.email && (
+    <p>
+      <a class="ll-link" href={`mailto:${p.email}`}>
+        Email {who}
+      </a>
+    </p>
+  )}
+  {more.length > 0 && (
+    <details class="ll-more">
+      <summary>
+        <span>More about {who}</span>
+      </summary>
+      <div class="ll-more__in">
+        {more.map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+    </details>
+  )}
+</div>
