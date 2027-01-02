@@ -176,6 +176,57 @@ test.describe('chip-first forms', () => {
     expect(message).toContain(choice);
   });
 
+  // 2027-01-02: a link that fills in part of the form ("Write to the church" on Pastoral care) opened
+  // Contact at the top, and on a phone the form is two screens further down.
+  test.describe('a link that fills in part of the Contact form', () => {
+    test.use({ viewport: { width: 375, height: 812 } });
+    const formTop = (page: Page) =>
+      page.locator('#write').evaluate((el) => el.getBoundingClientRect().top);
+
+    test('opens at the form, and leaves focus alone', async ({ page }) => {
+      await page.goto('/contact/?topic=question&about=Music', { waitUntil: 'load' });
+      await settle(page);
+      expect(Math.abs(await formTop(page))).toBeLessThan(120);
+      await expect(page.locator('#write').getByLabel(/^Name/)).toBeInViewport();
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    });
+
+    test('opens at the form when it is followed from another page, and Back finds the place left', async ({
+      page,
+    }) => {
+      await page.goto('/privacy/', { waitUntil: 'load' });
+      const follow = (href: string) =>
+        page.evaluate((to) => {
+          const link = Object.assign(document.createElement('a'), { href: to, textContent: to });
+          document.querySelector('main')!.append(link);
+          link.click();
+        }, href);
+      await follow('/contact/?topic=question');
+      await expect(page).toHaveURL(/\/contact\/\?topic=question#write$/);
+      await settle(page);
+      expect(Math.abs(await formTop(page))).toBeLessThan(120);
+
+      await page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      const left = await page.evaluate(() => window.scrollY);
+      await follow('/privacy/');
+      await expect(page).toHaveURL(/\/privacy\/$/);
+      await settle(page);
+      await page.goBack();
+      await expect(page).toHaveURL(/\/contact\//);
+      await expect(page.locator('#write')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(left - 20);
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThan(left + 20);
+    });
+
+    test('the Contact page on its own still opens at the top', async ({ page }) => {
+      await page.goto('/contact/', { waitUntil: 'load' });
+      await settle(page);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      expect(new URL(page.url()).hash).toBe('');
+    });
+  });
+
   // 2027-01-01: "About For Pastor Jacob: " used to be typed into the message box, and a message that
   // did not send said so at the top of the form, off the screen.
   test('the Contact form: who it is for is a line, and a failed send is answered by the button', async ({

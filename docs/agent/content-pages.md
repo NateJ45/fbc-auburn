@@ -36,8 +36,10 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
 - **American spelling** (baptized, neighbors, color, around a table). The content script's
   spelling pass (`americanize()`) covers every document; run it again after a large paste.
 - **Two contact verbs.** "Ask a question" (`/contact/?topic=question`, optionally
-  `&about=<a few words>`, which the form puts at the start of the message) and "Tell us you are
-  coming" (`/contact/?visit=sunday-11`, always the site's own Contact form).
+  `&about=<a few words>`, which the form shows as a line above the questions) and "Tell us you are
+  coming" (`/contact/?visit=sunday-11`, always the site's own Contact form). A link with any of the
+  three opens at the form, not at the top of the page (2027-01-02, `ContactFormSection.astro`), so an
+  editor never has to add `#write`.
 - **One child safety sentence, worded the same everywhere**: Plan your visit's Your kids, and the
   Kids and The children's room cards on Ministries. Since 2026-11-19 all three hold the same ASK
   (`SAFETY_ASK` in `finished-copy.mjs`), not a guess: it must be exactly true, so only Jacob can
