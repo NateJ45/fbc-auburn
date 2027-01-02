@@ -12,6 +12,8 @@ import {
   matchMinistry,
   ministryCards,
   nextDateFor,
+  weekdayIcs,
+  weekdayIcsHref,
 } from './gatherings.ts';
 import type { ServiceTime, TimeChange } from './church-facts.ts';
 
@@ -172,6 +174,29 @@ test('gatheringDays and gatheringDayNames: nothing set, nothing said', () => {
   assert.deepEqual(gatheringDays({ serviceTimes: [] }, '2027-01-03', '2027-01-13'), []);
   assert.equal(gatheringDayNames({ serviceTimes: [] }), '');
   assert.equal(gatheringDayNames({ serviceTimes: week }), 'Sunday and Wednesday');
+});
+
+// "Add every Wednesday to my calendar" (2027-01-02): one file for everything on that day.
+test('weekdayIcs: a whole weekday in one file, confirmed times only', () => {
+  const now = new Date('2027-01-01T16:00:00Z');
+  const wed = { day: 'wednesday', dayIndex: 3, confirmed: true } as const;
+  const serviceTimes = [
+    time({ key: 'dinner', label: 'Dinner', minutes: 1080, ...wed }),
+    time({ key: 'study', label: 'Bible study', minutes: 1110, ...wed }),
+    time({ key: 'late', label: 'Late', minutes: 1200, ...wed, confirmed: false }),
+    time({ key: 'worship', confirmed: true }),
+  ];
+  const facts = { serviceTimes, address: null, title: 'A church' };
+  const ics = weekdayIcs(facts, 3, now, 'https://example.org') ?? '';
+  assert.deepEqual(
+    ics.match(/^SUMMARY:.*$/gm)?.map((l) => l.trim()),
+    ['SUMMARY:Dinner\\, A church', 'SUMMARY:Bible study\\, A church'],
+  );
+  assert.equal((ics.match(/BEGIN:VCALENDAR/g) ?? []).length, 1);
+  assert.equal(weekdayIcs(facts, 5, now, 'https://example.org'), null);
+  assert.equal(weekdayIcsHref(facts, 3), '/calendar/every-wednesday.ics');
+  assert.equal(weekdayIcsHref(facts, 0), '/sunday.ics');
+  assert.equal(weekdayIcsHref({ serviceTimes: [time({})] }, 0), null);
 });
 
 test('gatheringIcsEvents: the whole church calendar carries each confirmed gathering once', () => {

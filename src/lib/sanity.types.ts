@@ -2860,7 +2860,15 @@ export type ColumnsSection = {
       | 'piano'
       | 'desk'
       | 'blocks'
-      | 'mailbox';
+      | 'mailbox'
+      | 'supper'
+      | 'study'
+      | 'breakfast'
+      | 'easter'
+      | 'bonfire'
+      | 'tree'
+      | 'communion'
+      | 'flags';
     _type: 'textColumn';
     _key: string;
   }>;
@@ -4691,7 +4699,15 @@ export type Person = {
     | 'piano'
     | 'desk'
     | 'blocks'
-    | 'mailbox';
+    | 'mailbox'
+    | 'supper'
+    | 'study'
+    | 'breakfast'
+    | 'easter'
+    | 'bonfire'
+    | 'tree'
+    | 'communion'
+    | 'flags';
   bio?: string;
   story?: Array<{
     children?: Array<{
