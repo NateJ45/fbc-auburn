@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialsOf, noteParts, peoplePictures, pictureForRole } from './people.ts';
+import { headingSpans, initialsOf, noteParts } from './people.ts';
 
 describe('initialsOf (the monogram on a people card with no photo)', () => {
   it('takes the first letter of the first and last name', () => {
@@ -21,38 +21,25 @@ describe('initialsOf (the monogram on a people card with no photo)', () => {
   });
 });
 
-describe('what stands on a person’s line until there is a photo', () => {
-  const at = (role: string) => pictureForRole(role);
-  it('reads it from the role, the particular before the general', () => {
-    assert.equal(at('Elder'), 'pulpit');
-    assert.equal(at('Deacon'), 'workday');
-    assert.equal(at('Children’s ministry and food pantry'), 'van');
-    assert.equal(at('Worship leader'), 'music');
-    assert.equal(at('Pianist'), 'piano');
-    assert.equal(at('Treasurer and Sunday School teacher'), 'desk');
-    assert.equal(at('Children’s Bible teacher'), 'blocks');
+describe('headingSpans (the heading fills the row the portraits start)', () => {
+  const spans = (n: number) =>
+    headingSpans(n)
+      .split(';')
+      .map((rule) => Number(rule.split(':')[1]));
+  it('leaves no row short, two or four across', () => {
+    for (let n = 1; n <= 16; n++) {
+      const [two, four] = spans(n);
+      assert.equal((n + two) % 2, 0, `${n} portraits, two across`);
+      if (n % 4 !== 1) assert.equal((n + four) % 4, 0, `${n} portraits, four across`);
+    }
   });
-  it('does not take "organizes" for an organ or "ministry" for a minister', () => {
-    assert.equal(at('Organizes the workdays'), 'church');
-    assert.equal(at('Ministry helper'), 'church');
-    assert.equal(at('Organist'), 'piano');
+  it('gives seven one cell beside them, and eight a row above them', () => {
+    assert.equal(headingSpans(7), '--h2:1;--h4:1');
+    assert.equal(headingSpans(8), '--h2:2;--h4:4');
   });
-  it('draws the church for a role that says nothing it knows, or none at all', () => {
-    assert.equal(at('Missionary'), 'church');
-    assert.equal(pictureForRole(undefined), 'church');
-  });
-  it('gives two deacons two pictures, and a photo none', () => {
-    const photo = { asset: {} };
-    assert.deepEqual(
-      peoplePictures([{ role: 'Deacon' }, { role: 'Deacon' }, { role: 'Elder', photo }]),
-      ['workday', 'church', null],
-    );
-  });
-  it('lets the Studio’s choice win, and keeps others off it', () => {
-    assert.deepEqual(
-      peoplePictures([{ role: 'Deacon' }, { role: 'Elder', art: 'workday' }, { art: 'balloons' }]),
-      ['church', 'workday', 'church'],
-    );
+  it('never leaves one face alone at the far end of the heading', () => {
+    assert.equal(headingSpans(1), '--h2:1;--h4:1');
+    assert.equal(headingSpans(5), '--h2:1;--h4:1');
   });
 });
 

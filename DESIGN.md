@@ -398,14 +398,14 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     them hanging from the top of the band. The first goes with a button that says come, the second with one
     that goes to Contact; the editor can pick either or none. On a phone the drawing sits under the button.
     With motion off the doors simply stand open. It replaced a centred logo over a centred line.
-  - **Leader letter** (Leadership): the title, then who is writing (his photo, or a brick mailbox
-    with its flag up until there is one) beside a paper letter with a stamp: his story, signed in
-    display italic, a dashed P.S. and one button. Under it a directory of everyone else: the name set
-    large, the role, and their own note. Each line is a shelf and something stands on it, a framed
-    photo or, until there is one, a small brick picture of what they do. The two share one place, so a
-    page with some of each still looks meant. A long note shows its first sentence and the rest opens
-    under the shelf. The flag goes up as the page opens, and each thing is set down as its shelf comes
-    into view (2027-01-02; before that, tiles with initials that opened a window).
+  - **Leader letter** (Leadership): the title, then who is writing, a large portrait over his name, beside
+    a paper letter with a stamp: his story, signed in display italic, a dashed P.S. and one button. Under
+    it everyone else as portraits of one size, 4 by 5, with the name, the role and what to ask them about;
+    four across beside the heading, and on a phone the face at the left of its words. Faces carry this
+    page, so nothing stands in for one (Nathan, 2027-01-02): until a portrait arrives there is no picture,
+    no drawing and no initials, only the name set large between thin rules. Whoever has a photo stands
+    first and the rest are the list under them, so the portraits can arrive one at a time. Portraits fade
+    in and do nothing else. All three states: `/styleguide/leadership/`.
   - **Care chooser** (Pastoral care): the heading beside one brown "If it is the middle of the night"
     card with the pastor's own number, big, and call and text buttons. Then "What has happened?" as
     big ruled rows; the chosen row inks in with a short brick underline and its answer opens beside

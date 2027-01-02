@@ -1,7 +1,7 @@
 // Safe to edit by hand
 // Small helpers for the people cards (PersonCard.astro) and the directory on Leadership
 // (LeaderLetterBlock.astro). UX upgrade PR E, 2026-12-06.
-import { brickPicture, type BrickPicture } from './brick-pictures.ts';
+import type { SanityImageObject } from './pageBuilder.types.ts';
 import { plain } from './plain.ts';
 
 /** Words that sit before or after a name without being part of it ("Dr. Richard Rhodus"). */
@@ -38,51 +38,30 @@ export function initialsOf(name?: string | null): string {
   return (first + last).toLocaleUpperCase('en-US');
 }
 
-// ---- Leadership without photographs (2027-01-02, LeaderLetterBlock.astro) -----------------------
-// Each person has a line in the directory, and something stands on it: a framed photo once there is
-// one, and until then a small brick picture of what they do. Nobody has to choose it: it is read
-// from their role. A choice in the Studio (People > Small drawing) wins.
+// ---- Leadership (LeaderLetterBlock.astro) --------------------------------------------------------
 
-/** The first rule that matches wins, so the particular come before the general. */
-const PICTURE_BY_ROLE: [RegExp, BrickPicture][] = [
-  [/\bvan\b|\bbus\b|driver|pantry|\bfood\b/i, 'van'],
-  [/\bpian|\borgan(ist)?\b/i, 'piano'],
-  [/worship|music|choir|\bsing/i, 'music'],
-  [/child|\bkids?\b|nursery|preschool|\byouth\b/i, 'blocks'],
-  [/treasur|secretar|\bclerk\b|\boffice\b|teach|sunday school/i, 'desk'],
-  [/deacon|trustee|building|grounds|maintenance|custodian/i, 'workday'],
-  [/elder|pastor|\bminister\b|preach/i, 'pulpit'],
-];
+/**
+ * A person's photo as Leadership draws it. `sample` exists only on /styleguide/leadership/: a picture
+ * in public/, its size, and the part of it to show (left, top and width, as shares of the picture).
+ */
+export type PortraitPhoto = SanityImageObject & {
+  sample?: { src: string; size: [number, number]; part: [number, number, number] };
+};
 
-/** The picture for one role: the church itself when nothing in it says more. */
-export function pictureForRole(role?: string | null): BrickPicture {
-  const words = plain(role);
-  return PICTURE_BY_ROLE.find(([rule]) => rule.test(words))?.[1] ?? 'church';
-}
-
-interface PicturedPerson {
-  role?: string | null;
-  art?: string | null;
-  photo?: { asset?: unknown } | null;
+/** The photo on somebody's card when there is a picture in it, or null: then nothing is drawn. */
+export function portraitOf(person?: { photo?: unknown } | null): PortraitPhoto | null {
+  const photo = person?.photo as PortraitPhoto | null | undefined;
+  return photo?.asset || photo?.sample ? photo : null;
 }
 
 /**
- * One picture for each person on a page, or null for somebody with a photo. Two deacons do not both
- * get the ladder: a picture already on the page gives way to the church, once.
+ * How many columns the heading takes in front of `count` portraits, two and four across: what they
+ * leave over, so the rows are full. Seven portraits leave one cell of four, six leave two, and eight
+ * leave none, so there the heading has a row to itself. One or five would leave it three cells and a
+ * single face far off at the end, so there it takes one and the gap comes last instead.
  */
-export function peoplePictures(people: PicturedPerson[]): (BrickPicture | null)[] {
-  const used = new Set<BrickPicture>(
-    people.flatMap((p) => (p.photo?.asset ? [] : (brickPicture(p.art) ?? []))),
-  );
-  return people.map((p) => {
-    if (p.photo?.asset) return null;
-    const chosen = brickPicture(p.art);
-    if (chosen) return chosen;
-    const own = pictureForRole(p.role);
-    const pick = used.has(own) && !used.has('church') ? 'church' : own;
-    used.add(pick);
-    return pick;
-  });
+export function headingSpans(count: number): string {
+  return `--h2:${2 - (count % 2)};--h4:${[4, 1, 2, 1][count % 4]}`;
 }
 
 /** A note up to this long shows whole. A longer one shows its first sentence and opens the rest. */

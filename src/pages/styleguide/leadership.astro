@@ -1,0 +1,158 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+//
+// LEADERSHIP, WITH AND WITHOUT PORTRAITS (2027-01-02): the real block (LeaderLetterBlock.astro) with
+// invented names, in the three states it goes through as photos are added to the person cards:
+//   #portraits  everybody has one;
+//   #names      nobody has one yet, which is how the live page starts;
+//   #some       three have one: they stand first, the others are names under them.
+// The faces are the example pictures already in public/shot-examples/, cut out with `sample`
+// (PersonPortrait.astro), which the Studio has no field for: on the site itself a stranger's face never
+// stands beside a name. Like the other walls: noindex, out of the sitemap ('/styleguide' is filtered in
+// astro.config.mjs) and under a reserved slug.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LeaderLetterBlock from '@/components/builder-blocks/LeaderLetterBlock.astro';
+import { site } from '@/data/site';
+import type { PortraitPhoto } from '@/lib/people';
+import type { PersonDoc } from '@/lib/sermons';
+import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
+import { getSiteSettings } from '@/lib/queries';
+
+const face = (
+  file: string,
+  size: [number, number],
+  part: [number, number, number],
+): PortraitPhoto => ({
+  _type: 'image',
+  alt: 'A stand-in, not somebody from the church',
+  sample: { src: `/shot-examples/${file}.webp`, size, part },
+});
+
+const pastor = {
+  _id: 'sample-pastor',
+  name: 'Name of the pastor',
+  role: 'Senior pastor',
+  bio: 'One or two sentences about him, and what to ask him about.',
+  photo: face('pastor-portrait', [900, 1200], [0.2, 0.25, 0.8]),
+};
+const people = [
+  {
+    _id: 'sample-elder',
+    name: 'Name of an elder',
+    role: 'Elder',
+    bio: 'Ask him about joining the church, and about the elders and how they are chosen.',
+    photo: face('after-service', [1100, 733], [0.03, 0.05, 0.34]),
+  },
+  {
+    _id: 'sample-deacon',
+    name: 'Name of a deacon',
+    role: 'Deacon',
+    bio: 'Ask him about Life Groups, fellowship and workdays.',
+    photo: face('food-pantry', [1200, 800], [0.03, 0, 0.32]),
+  },
+  {
+    _id: 'sample-children',
+    name: 'Name of a leader',
+    role: 'Children’s ministry and food pantry',
+    bio: 'Ask her about the children’s rooms, and about the food pantry.',
+    photo: face('food-pantry', [1200, 800], [0.3, 0.04, 0.32]),
+  },
+  {
+    _id: 'sample-worship',
+    name: 'Name of a worship leader',
+    role: 'Worship leader',
+    bio: 'Leads the singing on Sunday mornings.',
+    photo: face('food-pantry', [1200, 800], [0.72, 0, 0.28]),
+  },
+  {
+    _id: 'sample-pianist',
+    name: 'Name of a pianist',
+    role: 'Pianist',
+    bio: 'Plays for the hymns on Sunday mornings.',
+    photo: face('bible-study', [1100, 619], [0.05, 0, 0.3]),
+  },
+  {
+    _id: 'sample-treasurer',
+    name: 'Name of a treasurer',
+    role: 'Treasurer and Sunday School teacher',
+    bio: 'Ask him about giving, and about the class for grown-ups on Sunday mornings. This note is a long one, to show what a long note does: its first sentence stands here, and the rest opens under it when somebody taps the line.',
+    photo: face('after-service', [1100, 733], [0.53, 0.1, 0.34]),
+  },
+  {
+    _id: 'sample-teacher',
+    name: 'Name of a teacher',
+    role: 'Children’s Bible teacher',
+    bio: 'Teaches the children on Wednesday evenings.',
+    photo: face('baptism', [1200, 800], [0.5, 0.05, 0.3]),
+  },
+];
+const without = <T extends { photo?: unknown }>(p: T) => ({ ...p, photo: null });
+
+const block = (key: string, writer: unknown, everyone: unknown[]) =>
+  ({
+    _type: 'leaderLetterSection',
+    _key: key,
+    eyebrow: 'The people who serve',
+    heading: 'Leadership',
+    person: writer as PersonDoc,
+    letter:
+      'This letter is a sample. The real one is on the Leadership page in the pastor’s own words, and nothing in it changes: three short paragraphs on how he came to the church, and what he loves about the people in it.\n\nIt stands on the same sheet of paper, with the same stamp in the corner. What is new is beside it. His portrait is the largest picture on the page, so a family who has read his letter knows the face they will see at the front on Sunday morning.\n\nUntil his portrait is on his card in the Studio there is no picture at all, and no drawing in its place. His name, what he does and what to ask him about are enough on their own.',
+    signOff: 'Grateful to serve with you,',
+    postscript: 'I also post short videos on',
+    psLinkLabel: 'TikTok',
+    psLinkHref: '/leadership/',
+    askLabel: 'Ask a question',
+    askHref: '/contact/',
+    peopleHeading: 'Meet the people who serve',
+    people: [writer, ...everyone] as PersonDoc[],
+  }) as unknown as ProjectedLeaderLetterSection;
+
+const states = [
+  {
+    id: 'portraits',
+    label: 'Every portrait is in',
+    block: block('sample-portraits', pastor, people),
+  },
+  {
+    id: 'names',
+    label: 'No portraits yet: how the page starts',
+    block: block('sample-names', without(pastor), people.map(without)),
+  },
+  {
+    id: 'some',
+    label: 'Some are in: they stand first, and the rest are names',
+    block: block(
+      'sample-some',
+      pastor,
+      people.map((p, i) => ([1, 2, 5].includes(i) ? p : without(p))),
+    ),
+  },
+];
+---
+
+<BaseLayout
+  title={`Leadership with and without portraits | ${site.name}`}
+  description="A sample of the Leadership page with invented names. Not for visitors."
+  noindex
+  siteSettings={await getSiteSettings()}
+>
+  {states.map((state, i) => (
+    <div id={state.id} data-state={state.id}>
+      <p class="wall-label">
+        <strong>{state.label}.</strong> A sample: the names are invented and the faces are
+        stand-ins.
+      </p>
+      <LeaderLetterBlock block={state.block} headingId={`lead-${state.id}`} opens={i === 0} />
+    </div>
+  ))}
+</BaseLayout>
+
+<style>
+  .wall-label {
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding: var(--space-5) var(--gutter) 0;
+    font-size: var(--fs-small);
+  }
+</style>

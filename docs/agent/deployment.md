@@ -15,6 +15,8 @@ As of early 2026, Cloudflare merged Pages into Workers. Pages is in maintenance 
 
 ### Putting a site on its real domain
 
+Done for this site on 2026-12-12: firstauburn.org is attached. Opening it to Google is "Launch day" in `RUNBOOK.md`.
+
 `npm run cutover` (`scripts/cutover.mjs`) takes a site from "the zone is not on Cloudflare" to "live on its domain, mail intact": it finds or creates the zone, audits and imports a registrar's zone export, attaches the Worker to the apex and www as custom domains, files the 301 from www, sets the four TLS settings this studio uses everywhere, and verifies the result from outside. **Dry run by default**; `--write` is the only thing that lets it act. Read the plan first, every time. Full detail in PORTS.md card 48.
 
 **HSTS check at cutover (audit DEV-L4, 2026-10-25).** `public/_headers` sends `Strict-Transport-Security: max-age=31536000` with NO `includeSubDomains` and NO `preload` until the church's domain is known. Before adding them back, read the zone audit `cutover.mjs` prints and open every subdomain it lists (`mail.`, `webmail.`, a giving CNAME, anything old) over `https://`. Only when every one of them answers on HTTPS, change the line to `max-age=31536000; includeSubDomains` and, if the church wants it, add `; preload` and submit the apex at hstspreload.org (that commits every subdomain to HTTPS for good, so it is the church's call). One HTTP-only subdomain under `includeSubDomains` stops loading for a year for anyone who has visited the site.

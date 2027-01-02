@@ -22,8 +22,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { REVIEW } from '../src/data/review.ts';
-import { shotFor } from '../src/data/shot-list.ts';
-import { churchLines, churchOk, homeTop, plural } from '../src/lib/launch-church.ts';
+import { churchLines, churchOk, plural } from '../src/lib/launch-church.ts';
+import { countPhotos, photosOn } from '../src/lib/launch-pictures.ts';
 import {
   CODE_PATHS,
   LAUNCH_DOMAIN,
@@ -68,6 +68,12 @@ function wrap(s, first = '', rest = ' '.repeat(first.length), width = 96) {
   }
   return [...out, line].join('\n');
 }
+/** The same for a list of places, each on a line of its own. */
+const wrapLines = (s, first) =>
+  s
+    .split('\n')
+    .map((line, i) => wrap(line, i ? ' '.repeat(first.length) : first))
+    .join('\n');
 const heading = (s) => say(`\n${bold(s.toUpperCase())}`);
 const group = (s) => say(`\n  ${bold(s)}\n`);
 
@@ -107,19 +113,16 @@ async function ask(groq) {
   return (await res.json()).result;
 }
 
+/** The files in the content library, which say which pictures are stand-ins. */
+const LIBRARY = `*[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id, originalFilename, source}`;
+
 /** Every published document and picture, which is all the church's list is made of. */
 const readContent = () =>
   ask(`{
     "docs": *[!(_id in path("drafts.**")) && !(_type match "sanity.*") && !(_type match "media.*")
       && !(_type in ["studioGuide", "trashedItem"])],
-    "pictures": *[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id, originalFilename, source}
+    "pictures": ${LIBRARY}
   }`);
-
-/** Can this copy of the website draw the church at dusk ("What is behind the welcome?")? */
-const drawsDusk = () =>
-  readFileSync(resolve(ROOT, 'src/components/home/HomeHero.astro'), 'utf8').includes(
-    "scene === 'dusk'",
-  );
 
 const run = promisify(execFile);
 
@@ -158,6 +161,52 @@ async function get(url, init = {}) {
   } catch {
     return { status: 0, headers: new Headers(), body: '' };
   }
+}
+
+/** The page list (sitemap) of a copy of the website: every address in it, and the pages' paths. */
+async function readSitemap(base) {
+  const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+  const maps = locs((await get(`${base}/sitemap-index.xml`)).body);
+  const files = await Promise.all(maps.map((u) => get(base + new URL(u).pathname)));
+  const listed = files.flatMap((f) => locs(f.body));
+  return {
+    addresses: [...maps, ...listed],
+    paths: [...new Set(listed.map((u) => new URL(u).pathname))],
+  };
+}
+
+/** Every page opened, six at a time, each handed to `see`. */
+async function openEach(base, paths, see) {
+  const queue = [...paths];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) see(p, await get(base + p));
+    }),
+  );
+}
+
+/** Every page on the website as it is now, or a line that says which did not open. */
+async function readPages() {
+  const own = `https://${LAUNCH_DOMAIN}`;
+  const { paths } = await readSitemap(own);
+  const html = new Map();
+  await openEach(own, paths, (path, r) => r.status === 200 && html.set(path, r.body));
+  const shut = paths.filter((p) => !html.has(p));
+  const lines =
+    paths.length && !shut.length
+      ? []
+      : [
+          {
+            name: 'pages',
+            state: 'stop',
+            what: 'The pictures could not all be counted.',
+            where: shut.length
+              ? `These pages did not open: ${shut.join(', ')}`
+              : `The page list did not open: ${own}/sitemap-index.xml`,
+            todo: 'Open the address in a browser. If it opens, run this again.',
+          },
+        ];
+  return { html: paths.filter((p) => html.has(p)).map((p) => [p, html.get(p)]), lines };
 }
 
 /** Where an address ends up, following its redirects. */
@@ -229,24 +278,23 @@ const inWords = (day) =>
 async function readAll(files = readFiles()) {
   if (tty)
     process.stderr.write('Reading the website, its content and GitHub. Up to half a minute.\n');
-  const [{ docs, pictures }, address, vars, behind] = await Promise.all([
+  const [{ docs, pictures }, pages, address, vars, behind] = await Promise.all([
     readContent(),
+    readPages(),
     addressLines(),
     readVariables(),
     behindMain(),
   ]);
-  // What HomeHero.astro shows over a stock photo until launch, asked the way the page asks.
-  const shot = shotFor('/', 'hero', 0, null);
-  const example = shot?.video ? 'clip' : shot?.example ? 'photo' : undefined;
-  const top = { ...homeTop(docs, pictures, drawsDusk()), example };
-  const church = churchLines(docs, pictures, REVIEW.questions.length, top);
+  const photos = pages.html.map(([path, html]) => ({ path, photos: photosOn(html, pictures) }));
+  const church = churchLines(docs, pictures, REVIEW.questions.length, photos);
   const privacy = JSON.stringify(docs.filter((d) => d._type === 'privacyPage'));
-  const site = [...siteLines(files, vars, privacy), ...address.lines];
+  const site = [...siteLines(files, vars, privacy), ...pages.lines, ...address.lines];
   const stops = [...church.filter((l) => l.stops), ...site.filter((l) => l.state === 'stop')];
   return {
     files,
     church,
-    churchFine: churchOk(docs, church, top),
+    churchFine: churchOk(docs, pictures, church),
+    counted: countPhotos(photos),
     site,
     stops,
     behind,
@@ -265,7 +313,7 @@ function numbered(title, list) {
     number += 1;
     if (i) say();
     say(bold(wrap(l.what, `  ${String(number).padStart(2)}. `)));
-    say(wrap(l.where, '      Where  '));
+    say(wrapLines(l.where, '      Where  '));
     say(wrap(l.todo, '      Do     '));
     // Whole, so that it can be copied.
     if (l.run) say(`      Run    ${l.run}`);
@@ -281,7 +329,7 @@ function dashed(title, list) {
 }
 
 async function check() {
-  const { files, church, churchFine, site, stops, behind, hidden } = await readAll();
+  const { files, church, churchFine, counted, site, stops, behind, hidden } = await readAll();
   const launched = isLaunched(files);
   const state = (s) => site.filter((l) => l.state === s);
 
@@ -299,6 +347,10 @@ async function check() {
       ? `${bold(`${plural(stops.length, 'thing stops', 'things stop')} the launch.`)} It does not wait for the rest.`
       : bold('Nothing stops the launch.'),
   );
+  if (counted.standIns)
+    say(
+      `${counted.standIns} of the ${counted.all} pictures on the site ${counted.standIns === 1 ? 'is still a stand-in' : 'are still stand-ins'}.`,
+    );
 
   heading("The church's list");
   numbered(
@@ -333,8 +385,10 @@ async function check() {
   say();
   if (launched) say('The code in this folder is already switched over.');
   else if (stops.length)
-    say(`Next: settle ${stops.length === 1 ? 'number' : 'numbers'} ${numbersOf(church, site)}.`);
-  else say("Next: Pastor Jacob's yes.");
+    say(
+      `Next: settle ${stops.length === 1 ? 'number' : 'numbers'} ${numbersOf(church, site)}, then follow "Launch day" in RUNBOOK.md.`,
+    );
+  else say('Next: Pastor Jacob\'s yes, then "Launch day" in RUNBOOK.md.');
   say();
 }
 
@@ -367,7 +421,12 @@ function pullRequestText(date, left, accepted, rehearsal) {
       ? [
           `## Still open, and accepted${rehearsal ? ' for the rehearsal' : ' by Nathan'}`,
           '',
-          ...accepted.map((l) => `- **${l.name}**: ${l.what} ${l.where}`),
+          ...accepted.flatMap((l) => {
+            const places = l.where.split('\n');
+            return places.length === 1
+              ? [`- **${l.name}**: ${l.what} ${l.where}`]
+              : [`- **${l.name}**: ${l.what}`, ...places.map((p) => `  - ${p}`)];
+          }),
           '',
         ]
       : []),
@@ -393,11 +452,8 @@ async function launch() {
     return;
   }
   // A rehearsal is never merged, so nothing in it can reach a visitor.
-  const accepted = stops.filter(
-    (s) => rehearsal || (!s.firm && accept.some((a) => same(a, s.name))),
-  );
+  const accepted = stops.filter((s) => rehearsal || accept.some((a) => same(a, s.name)));
   const open = stops.filter((s) => !accepted.includes(s));
-  const may = [...accepted, ...open].filter((s) => !s.firm);
 
   say(
     `\n${bold(write && !open.length ? 'Launching' : 'What launching would change. Nothing has been written')}\n`,
@@ -417,12 +473,8 @@ async function launch() {
     say(
       `\n${wrap(`To settle ${open.length === 1 ? 'it' : 'them'}: npm run launch:check says how.`)}`,
     );
-    for (const s of open.filter((s) => s.firm))
-      say(wrap(`"${s.name}" has to be settled. It cannot be accepted as it is.`));
-    if (may.length) {
-      say(wrap(`To launch with ${may.length === stops.length ? 'them' : 'the rest'} as they are:`));
-      say(`  npm run launch -- --write ${may.map((s) => `--accept "${s.name}"`).join(' ')}`);
-    }
+    say(`To launch with ${stops.length === 1 ? 'it as it is' : 'them as they are'}:`);
+    say(`  npm run launch -- --write ${stops.map((s) => `--accept "${s.name}"`).join(' ')}`);
     say();
     if (write) process.exitCode = 1;
     return;
@@ -443,7 +495,15 @@ async function launch() {
   await run('git', ['-C', ROOT, 'fetch', '--quiet', 'origin', 'main']);
   const before = git('branch', '--show-current');
   const start = git('rev-parse', 'HEAD');
-  const branch = `${rehearsal ? 'launch-rehearsal' : 'launch'}-${date}`;
+  // A second try on the same day gets a name of its own: launch-2027-03-01-2.
+  const first = `${rehearsal ? 'launch-rehearsal' : 'launch'}-${date}`;
+  const there = new Set(
+    [git('branch', '--list', `${first}*`), git('ls-remote', '--heads', 'origin', `${first}*`)]
+      .join('\n')
+      .match(/[\w-]+$/gm),
+  );
+  let branch = first;
+  for (let n = 2; there.has(branch); n++) branch = `${first}-${n}`;
   git('switch', '--quiet', '--no-track', '-c', branch, rehearsal ? 'HEAD' : 'origin/main');
   const left = changesLeft(readFiles(), date);
   const changed = new Map(left.flatMap((c) => Object.entries(c.text)));
@@ -518,41 +578,29 @@ async function verify() {
     'robots.txt lets Google in and points to the page list.',
   );
 
-  const index = await get(`${base}/sitemap-index.xml`);
-  const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
-  const maps = await Promise.all(locs(index.body).map((u) => get(base + new URL(u).pathname)));
-  const listed = maps.flatMap((m) => locs(m.body));
-  const paths = [...new Set(listed.map((u) => new URL(u).pathname))];
+  const { addresses, paths } = await readSitemap(base);
   result(
-    sitemapProblems([...locs(index.body), ...listed], LAUNCH_DOMAIN),
+    sitemapProblems(addresses, LAUNCH_DOMAIN),
     `The page list (sitemap) names ${paths.length} pages, all at https://${LAUNCH_DOMAIN}.`,
   );
 
+  const library = await ask(LIBRARY);
   const images = new Set();
   // What AI assistants read has no link on a page. The rest is found from the pages themselves.
   const feeds = new Set(['/llms.txt', '/llms-full.txt']);
   const sick = [];
-  const queue = [...paths];
-  await Promise.all(
-    Array.from({ length: 6 }, async () => {
-      for (let p = queue.shift(); p; p = queue.shift()) {
-        const r = await get(base + p);
-        const answer = {
-          path: p,
-          status: r.status,
-          robots: r.headers.get('x-robots-tag') ?? '',
-          html: r.body,
-        };
-        for (const problem of pageProblems(answer, LAUNCH_DOMAIN)) sick.push({ path: p, problem });
-        if (shareImage(r.body)) images.add(shareImage(r.body));
-        for (const f of feedsOf(r.body)) feeds.add(f);
-      }
-    }),
-  );
+  await openEach(base, paths, (path, r) => {
+    const robots = r.headers.get('x-robots-tag') ?? '';
+    const answer = { path, status: r.status, robots, html: r.body };
+    for (const problem of pageProblems(answer, LAUNCH_DOMAIN, library))
+      sick.push({ path, problem });
+    if (shareImage(r.body)) images.add(shareImage(r.body));
+    for (const f of feedsOf(r.body)) feeds.add(f);
+  });
   if (paths.length)
     result(
       sayOnce(sick),
-      `All ${paths.length} pages open, give ${LAUNCH_DOMAIN} as their address to Google and to a shared link, are open to Google, and hold no note, no box and nothing made up.`,
+      `All ${paths.length} pages open, give ${LAUNCH_DOMAIN} as their address to Google and to a shared link, are open to Google, and hold no note, no stand-in picture and nothing made up.`,
     );
   const unfed = await Promise.all(
     [...feeds].sort().map(async (path) => {
@@ -646,7 +694,7 @@ async function verify() {
   say();
   // Right after the merge the old copy is still up for a few minutes, and nothing is wrong with it.
   const old = (u) => new URL(u).host !== LAUNCH_DOMAIN;
-  if (real && listed.length && listed.every(old)) {
+  if (real && addresses.length && addresses.every(old)) {
     say(bold('It is not launched yet: it still calls itself by its review address.'));
     say(
       wrap(

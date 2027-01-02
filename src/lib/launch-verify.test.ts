@@ -106,7 +106,7 @@ test('the feeds and calendars a page links to are found, and have to name the ch
   assert.match(feed('', 404).join(), /answers 404/);
 });
 
-test('a private note, a photo box, a stock photo and a sample are each caught', () => {
+test('a private note, a photo box, a stand-in and a sample are each caught', () => {
   const see = (body: string) => wrong({ html: html({ body }) });
   assert.match(
     see('<p>Mail it to [Jacob: which address?]</p>').join(),
@@ -114,14 +114,30 @@ test('a private note, a photo box, a stock photo and a sample are each caught', 
   );
   assert.match(see('<p>&#91;Photo: the porch]</p>').join(), /private note/);
   assert.match(see('<p>Photo needed</p>').join(), /"photo needed" box/);
-  assert.match(see('<figcaption>Stand-in photograph</figcaption>').join(), /stock photo/);
+  assert.match(see('<p data-stand-in="A meal">Stand-in video</p>').join(), /a stand-in picture/);
+  assert.match(see('<img src="/shot-examples/nursery.webp" alt="">').join(), /a stand-in picture/);
   assert.match(see('<span class="x" data-sample-tag>Sample</span>').join(), /something made up/);
 });
 
 test('words in a script, a style or a comment are not on the page', () => {
   const body =
-    '<script>const a = "Photo needed [Jacob: x]";</script><style>/* Stand-in photograph */</style><!-- [Jacob: y] -->';
+    '<script>const a = "Photo needed [Jacob: x]";</script><style>.x::after { content: "data-stand-in=" }</style><!-- [Jacob: y] -->';
   assert.deepEqual(wrong({ html: html({ body }) }), []);
+});
+
+test('a stand-in with no label on it is known by its file, on the page and in a texted link', () => {
+  const library = [
+    { _id: 'image-aaa-8x6-jpg', originalFilename: 'IMG_2041.jpg' },
+    { _id: 'image-bbb-8x6-jpg', originalFilename: 'stand-in-pews.jpg' },
+  ];
+  const at = (hash: string) => `https://cdn.sanity.io/images/p/production/${hash}-8x6.jpg?w=800`;
+  const see = (image: string, photo: string) => {
+    const body = `<main><h1>Give</h1><img src="${at(photo)}" alt=""></main>`;
+    return pageProblems(page({ html: html({ image: at(image), body }) }), domain, library);
+  };
+  assert.deepEqual(see('aaa', 'aaa'), []);
+  assert.deepEqual(see('aaa', 'bbb'), ['shows a stand-in picture']);
+  assert.deepEqual(see('bbb', 'aaa'), ['shows a stand-in picture when its link is texted']);
 });
 
 test('ordinary square brackets are left alone', () => {

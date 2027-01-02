@@ -683,49 +683,10 @@ See `docs/modules/` for per-module enable guides.
 
 ---
 
-## Before launch checklist
+## Before launch
 
-The items below apply to any project built on this starter. Replace the angle-bracketed placeholders with project-specific values.
-
-**Wire identity (preferred: run /reskin or apply-brand):**
-
-- [ ] Fill in `brand/brand.config.json` with the client's name, domain, tagline, palette, and font choices
-- [ ] Install font packages first (`npm install @fontsource/...`) if changing from the defaults
-- [ ] Run `npm run apply-brand` to cascade the brand config to `globals.css`, `site.ts`, Studio theme, and the OG image
-- [ ] Place real logo files at the paths set in `brand/brand.config.json` → `logoPaths` (the script does not copy files)
-- [ ] Replace `public/favicon.svg` with the project's favicon
-- [ ] See `docs/brand/brand-system.md` for full detail on the reskin system
-
-**Wire Sanity:**
-
-- [ ] Create Sanity project; set `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET` in `.env` and Cloudflare → Workers → Variables
-- [ ] Set `SANITY_API_READ_TOKEN` (scoped read token from Sanity Manage → API → Tokens)
-- [ ] Set `SANITY_API_WRITE_TOKEN` in `.env` locally for running seed/patch scripts
-- [ ] Deploy the site (`npm run deploy`) -- this publishes the embedded Studio at `/studio` too
-- [ ] Allow the origins on the Sanity project's CORS list: `npx sanity cors add https://<your-worker>.workers.dev --credentials` (and `http://localhost:4321` for local work). Without this the embedded Studio cannot sign in.
-- [ ] Set the `SANITY_TOKEN` Worker secret for the live preview: `npx wrangler secret put SANITY_TOKEN` (a Viewer token with draft read access). Locally it goes in `.dev.vars`; see `.dev.vars.example`.
-- [ ] Configure the Sanity → Cloudflare rebuild webhook with the deny-list filter (see above)
-
-**Wire external services:**
-
-- [ ] Web3Forms: create a form, set the access key in the contact form component
-- [ ] Calendly: set `PUBLIC_CALENDLY_URL` env var to the real booking URL
-- [ ] Cloudflare Web Analytics: create a site, add the token to `wrangler.jsonc`
-
-**Seed + populate content:**
-
-- [ ] Run applicable seed scripts for a fresh dataset
-- [ ] Replace all placeholder/sample content with real content before launch
-- [ ] Toggle off any modules that are not yet ready (via Site Settings → Section visibility in Studio)
-
-**Pre-flight validation:**
-
-- [ ] Lighthouse: Performance 95+, Accessibility 100, Best Practices 100, SEO 100 on the deployed Cloudflare URL
-- [ ] Contact form test submission reaches the correct inbox
-- [ ] Links to other websites open in a new tab with correct `rel` attributes, and none of our own pages do (`src/lib/new-tab.ts` decides, for every block)
-- [ ] Sitemap submitted to Google Search Console
-
----
+`npm run launch:check` reads what stands between today and launch. The day itself is one page, `RUNBOOK.md`. The
+starter keeps the checklist for setting up a new project.
 
 ## Patch Sanity content programmatically
 

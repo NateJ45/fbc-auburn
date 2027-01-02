@@ -1,7 +1,8 @@
 // FBC Auburn only (not a canonical copy): the "Letters from the porch" groups 3 and 4 page openers on the
-// /styleguide/sections/ wall (2026-12-13): Leadership (a line for everyone, with a photo or a brick
-// drawing, and a long note that opens where it is), Pastoral care (one answer open at a time), Events (the week strip pins a day) and Bulletin (the tri-fold's
-// corners, and the order line lit on a Sunday morning). Each works by keyboard, shows everything
+// /styleguide/sections/ wall (2026-12-13): Leadership (portraits first, then names with no picture, and
+// a long note that opens where it is; its three states are on /styleguide/leadership/), Pastoral care
+// (one answer open at a time), Events (the week strip pins a day) and Bulletin (the tri-fold's corners,
+// and the order line lit on a Sunday morning). Each works by keyboard, shows everything
 // without JavaScript, has no axe findings at 375 and 1280 and does not scroll sideways at 320.
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
@@ -38,7 +39,7 @@ async function noScript(browser: Browser): Promise<Page> {
 const block = (page: Page, type: string) => page.locator(`[data-builder-block="${type}"]`).first();
 
 test.describe('porch page openers, group 3', () => {
-  test('Leadership: a line for everyone, and only a long note has more to open', async ({
+  test('Leadership: whoever has a photo stands first, and everybody else is a name', async ({
     page,
   }) => {
     await openWall(page);
@@ -49,21 +50,20 @@ test.describe('porch page openers, group 3', () => {
       [...el.querySelectorAll('.ll-title, .ll-from__name, .ll-paper')].map((x) => x.classList[0]),
     );
     expect(order).toEqual(['ll-title', 'll-from__name', 'll-paper']);
-    // He has the top of the page, so he is not listed again.
+    // He has the top of the page, so he is not listed again. Tim has a photo, so he moves up.
     const rows = letter.locator('[data-person-row]');
     await expect(rows.getByRole('heading')).toHaveText([
-      'Dr. Roger Sheldon',
       'Brother Tim Wisecup',
+      'Dr. Roger Sheldon',
       'Karen York',
       'Mary Jones',
     ]);
-    // A photo and a drawing share one place.
-    await expect(rows.nth(1).getByRole('img', { name: 'Brother Tim Wisecup' })).toBeVisible();
-    await expect(rows.nth(2).locator('.ll-row__pic img')).toHaveAttribute('alt', '');
-    await expect(rows.nth(2).locator('.ll-row__pic img')).toHaveAttribute('src', /piano/);
+    await expect(rows.nth(0).getByRole('img', { name: 'Brother Tim Wisecup' })).toBeVisible();
+    // No photo, no picture: nothing is drawn in its place.
+    for (const i of [1, 2, 3]) await expect(rows.nth(i).locator('img, svg')).toHaveCount(0);
     // A short note is simply there; a long one shows its first sentence and opens by keyboard.
-    await expect(rows.nth(1).locator('details')).toHaveCount(0);
-    await expect(rows.nth(1)).toContainText('Ask Tim about Life Groups');
+    await expect(rows.nth(0).locator('details')).toHaveCount(0);
+    await expect(rows.nth(0)).toContainText('Ask Tim about Life Groups');
     const more = rows.nth(3).locator('summary');
     await expect(rows.nth(3).getByText('She keeps crayons')).toBeHidden();
     await more.focus();
@@ -71,6 +71,64 @@ test.describe('porch page openers, group 3', () => {
     await expect(rows.nth(3).getByText('She keeps crayons')).toBeVisible();
     await expect(rows.nth(3).getByText('A second paragraph')).toBeVisible();
     await expect(more).toBeFocused();
+  });
+
+  test('Leadership: portraits of one size that fill their rows, or no picture at all', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/styleguide/leadership/', { waitUntil: 'domcontentloaded' });
+    await settle(page);
+    const all = page.locator('#portraits');
+    const boxes = await all.locator('.ll-face .ll-pic').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right) };
+      }),
+    );
+    expect(boxes).toHaveLength(7);
+    expect(new Set(boxes.map((x) => `${x.w}x${x.h}`)).size, 'one size').toBe(1);
+    expect(boxes[0].h / boxes[0].w).toBeCloseTo(1.25, 1);
+    // Beside the heading stand three, and under them four: both rows end at the page's edge.
+    const edge = await all
+      .locator('.ll-people')
+      .evaluate((el) => Math.round(el.getBoundingClientRect().right));
+    expect([boxes[2].right, boxes[6].right]).toEqual([edge, edge]);
+    await expect(all.locator('.ll-names')).toHaveCount(0);
+    // The pastor's is the largest.
+    const his = await all.locator('.ll-from .ll-pic').boundingBox();
+    expect(his?.width ?? 0).toBeGreaterThan(boxes[0].w * 1.5);
+
+    // Nobody has one yet: the stamp on the letter is the only picture.
+    const none = page.locator('#names');
+    await expect(none.locator('.ll-stamp img')).toHaveCount(1);
+    await expect(none.locator('img')).toHaveCount(1);
+    await expect(none.locator('.ll-name')).toHaveCount(7);
+    await expect(none.locator('.ll-names img, .ll-names svg')).toHaveCount(0);
+
+    // Some have one: they come first, both lists in the Studio's order.
+    await expect(page.locator('#some [data-person-row]').getByRole('heading')).toHaveText([
+      'Name of a deacon',
+      'Name of a leader',
+      'Name of a treasurer',
+      'Name of an elder',
+      'Name of a worship leader',
+      'Name of a pianist',
+      'Name of a teacher',
+    ]);
+
+    // One at a time: three versions of one section never share a page.
+    for (const state of ['#portraits', '#names', '#some']) {
+      const results = await new AxeBuilder({ page }).include(state).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    }
+    for (const width of [320, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(over, `no sideways scroll at ${width}`).toBeLessThanOrEqual(0);
+    }
   });
 
   test('Pastoral care: one answer open at a time, the first to start', async ({ page }) => {
@@ -200,7 +258,7 @@ test.describe('porch page openers, group 3', () => {
   test('axe finds nothing with a long note open', async ({ page }) => {
     await openWall(page);
     await block(page, 'leaderLetterSection').getByText('More about Mary').click();
-    const results = await new AxeBuilder({ page }).include('.ll-roster').analyze();
+    const results = await new AxeBuilder({ page }).include('.ll-people').analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });
 

@@ -171,7 +171,7 @@ export const peopleGuides: Guide[] = [
         'Press `Publish`.',
       ),
       p(
-        'Their line shows what is on their card. Until there is a photo, a small brick drawing of what they do stands beside their name. Add the `Photo` to their card later and it takes the drawing’s place: nothing to change on the page.',
+        'The page shows what is on their card. With a `Photo` they stand among the portraits. Without one they are a name in the list under them, with no picture. Add the photo to their card later and they move up by themselves: nothing to change on the page.',
       ),
       h('Show people on another page'),
       p('Add a `People` section to the page. Pick the groups to show, or pick people one by one.'),

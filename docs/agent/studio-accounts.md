@@ -48,6 +48,6 @@ fine. Costs live in the vault.
 ## Changing it
 
 Add a service: add a row to `ACCOUNTS` (and an icon in `ICONS` in `AccountsTool.tsx` if none fits), keep the count in
-the test. A status the tool cannot see (the WhatsApp group, Google Analytics after launch) is changed by editing
-`base` and `note`; at launch flip Analytics to `connected` and drop its note. A new live check is a new `AccountSignal`
+the test. A status the tool cannot see (the WhatsApp group, Google Analytics) is changed by editing
+`base` and `note`; the launch command does it for Google Analytics. A new live check is a new `AccountSignal`
 plus a line in `useAccountSignals`.
