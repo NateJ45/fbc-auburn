@@ -426,28 +426,33 @@ its height by more than 1px; a paragraph already on screen is left alone; links,
 or measured. The flow layer skips `[data-text-reveal]` and anything holding one, so a verse never
 fades twice. Reduced motion, `?still`, print and no JS show every word at full ink.
 
-## The sideways band of years (2026-12-13)
+## The history that gets built (2027-01-02)
 
-About's band of years (`yearsBandSection`, `YearsBandBlock.astro`; Details reference Red Dot,
-https://www.details.so/inspo/reddottours-e71a16, which pins a section with `position: sticky` and
-moves a strip of panels sideways with the scroll). Only the mechanism is borrowed, and here it is
-CSS, not GSAP and Lenis: the tall track (`[data-years-track]`, one window plus half a window a year)
-carries a view timeline `--yb`, inset by `--header-clear` at the top; the stage pins under the
-header (`top: var(--header-clear)`, one window tall, `overflow: clip`, an inline-size container);
-the strip (photo, then one panel a year) runs `yb-travel` over `contain 0%` to `contain 100%`,
-from `translateX(0)` to `translateX(calc(100cqw - 100%))`, so its last panel ends at the stage's
-edge just as the stage lets go. Nothing listens to the wheel, and the page scrolls exactly as before.
+About's history (`yearsBandSection`, `YearsBandBlock.astro`) replaced the sideways band of years
+(2026-12-13): on a computer that left the lower half of the window empty for about five screens. Now
+one brick drawing stands under the years and grows with them.
 
-- **Who gets it.** `@supports (animation-timeline: view())`, `(min-width: 64rem) and (not (pointer: coarse))
-and (prefers-reduced-motion: no-preference)` (not `pointer: fine`: a remote-desktop Chrome reports `pointer: none` and never saw the band), `html.motion` (so not with `?still`) and two or
-  more years (`data-sideways`). Everyone else gets the band as it was: from 64rem the column of years
-  lit one at a time (`is-band`, the script), below it and with reduced motion the plain list.
-- **Keyboard and screen readers.** The years stay one ordered list in reading order. With the band
-  sideways the script makes each year a tab stop and, on focus, scrolls the page to the point where
-  that year sits in the middle of the stage (the browser cannot: a transform inside `overflow: clip`
-  never scrolls).
-- **No sideways page scroll.** The strip is clipped by the stage; `tests/years-sideways.spec.ts`
-  checks 320, 375, 768, 1024, 1280 and 1440 at three points along the band.
+- **Three files.** `scripts/lib/history-parts.mjs` draws each part (a house, a wall, a flag) brick by
+  brick; `npm run gen:history` writes them to `src/assets/brand/history/*.svg` (27 files, about 70 KB
+  sent, 53 for the finished drawing alone, all lazy) with their boxes in `src/lib/history-parts.generated.ts`.
+  `src/lib/history-scene.ts` says where each part stands, the years it is there, and how much of the
+  drawing is in view at each stop. Parts go by **year**, never by place in the list, so the Studio's
+  years can be added to, removed or reworded.
+- **Who gets the pinned stage.** One media query in `porch.css` (64rem by 45rem, or 80rem by 40rem,
+  `html.motion`, screen) sets `--yb-pinned: 1`, and the script reads that, so the rule is in one
+  place. The stage pins under the header with `position: sticky`; each stop takes 38% of a window of
+  the page's own scroll (1963 takes 1.75 times that, while the church goes up). No scroll library, no
+  wheel listener, and the scroll is read only while the stage is on screen.
+- **What moves.** The view glides (one transform), brick goes up course by course (`clip-path` in
+  `steps()`), the rest is set in place. Only what is new at a stop is built; going back, or jumping
+  past a stop, things are just there. Nothing moves on its own.
+- **Keyboard and screen readers.** The years along the bottom are buttons (arrow keys, Home and End
+  work too; each scrolls the page to its stop). All the words are one ordered list, always readable;
+  the drawing is one image with one description.
+- **Everyone else** (a phone, a short window, reduced motion, `?still`, no script, print) gets the
+  finished drawing once and the list. A story over 680 letters has no room beside the drawing, so the
+  block falls back to the same list for everyone, and the Studio warns about it beside the box.
+- `tests/history-scene.spec.ts` holds all of it, the fit at five window sizes included.
 - **Plan your visit's "Walk in with us" stops were left vertical** on purpose: they walk down a gold
   stepping-stone path, and the column is the path. Sideways would break the path and add a second
   moving moment to a page that already has the widening photo.

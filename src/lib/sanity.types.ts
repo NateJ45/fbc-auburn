@@ -1946,14 +1946,6 @@ export type YearsBandSection = {
   eyebrow?: string;
   heading?: string;
   intro?: string;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: 'image';
-  };
   years?: Array<{
     year?: string;
     title?: string;
@@ -6130,6 +6122,7 @@ export type ContactPage = {
     _type: 'image';
   };
   heroScriptAccent?: string;
+  formHeading?: string;
   formIntroNote?: string;
   formProjectTypeOptions?: Array<string>;
   formLocationOptions?: Array<string>;

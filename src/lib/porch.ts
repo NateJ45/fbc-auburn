@@ -498,8 +498,8 @@ export function litLine(minutes: (number | null)[], weekMinutes: number): number
 
 // ── Group 4: About, What we believe, Ministries, Sermons, News and notes, Christmas, Plan your visit
 
-// About: the band of years. Entries without a year or a title are left out; the band's two ends
-// ("1957 to 1987") come from the first and last kept year, never typed.
+// About: our history in brick. Entries without a year or a title are left out. What the drawing
+// shows at each year is src/lib/history-scene.ts.
 export interface YearMarkIn {
   _key?: string;
   year?: string | null;
@@ -522,26 +522,6 @@ export function yearMarks(entries: YearMarkIn[] | null | undefined): YearMark[] 
     }))
     .filter((e) => e.year && e.title);
 }
-/** "1957 to 1987" from the kept years; one year alone, or nothing. */
-export function yearSpan(marks: Pick<YearMark, 'year'>[]): string {
-  if (marks.length === 0) return '';
-  const first = marks[0].year;
-  const last = marks[marks.length - 1].year;
-  return first === last ? first : `${first} to ${last}`;
-}
-
-/**
- * Which of a run of markers is lit: the last one whose top has passed `line` (all in viewport
- * pixels), else the first. Used by the band of years and nothing else.
- */
-export function litIndex(tops: number[], line: number): number {
-  let lit = 0;
-  tops.forEach((t, i) => {
-    if (t <= line) lit = i;
-  });
-  return tops.length ? lit : -1;
-}
-
 // Ministries: the pill tabs. Arrow keys move along the row and wrap; Home and End jump.
 export function nextTab(current: number, key: string, count: number): number {
   if (count <= 0) return -1;
