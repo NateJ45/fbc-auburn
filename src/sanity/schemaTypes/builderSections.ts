@@ -2187,7 +2187,8 @@ const childrenTime = defineArrayMember({
       name: 'floor',
       title: 'Which floor are the children on?',
       type: 'string',
-      description: 'The small drawing of the church lights this floor. Leave it empty if it changes.',
+      description:
+        'The small drawing of the church lights this floor. Leave it empty if it changes.',
       options: { list: CHILD_FLOORS, layout: 'radio' },
     }),
     defineField({
@@ -2216,10 +2217,7 @@ const childrenTime = defineArrayMember({
     select: { title: 'title', gathering: 'gathering', when: 'when', where: 'where' },
     prepare: ({ title, gathering, when, where }) => ({
       title: title || 'Time',
-      subtitle: [
-        CHILD_GATHERINGS.find((g) => g.value === gathering)?.title ?? when,
-        where,
-      ]
+      subtitle: [CHILD_GATHERINGS.find((g) => g.value === gathering)?.title ?? when, where]
         .filter(Boolean)
         .join(' · '),
     }),
@@ -2634,7 +2632,11 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
   // Six blocks from Details (2026-12-14): the wide photo, the travel times and the photo strip join
   // Media and Your first visit; the stacked cards and the contact panel join Basics.
   { name: 'basics', title: 'Basics', of: ['stackedCardsSection', 'contactPanelSection'] },
-  { name: 'visit', title: 'Your first visit', of: ['visitAnswersSection', 'childrenTimesSection', 'travelTimeSection'] },
+  {
+    name: 'visit',
+    title: 'Your first visit',
+    of: ['visitAnswersSection', 'childrenTimesSection', 'travelTimeSection'],
+  },
   { name: 'media', title: 'Media', of: ['photoGrowSection', 'circleGallerySection'] },
   // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },

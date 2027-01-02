@@ -326,6 +326,8 @@ export const imageTextSection = defineType({
       options: {
         list: [
           { title: 'A photo (a soft arch until there is one)', value: 'photo' },
+          // 2027-01-01: the times come from Church facts, so they are never typed here.
+          { title: 'The church opened up, with the week’s times in its rooms', value: 'rooms' },
           { title: 'The church mark (the brick print)', value: 'mark' },
           { title: 'The baptism drawing (old stone art, to be redrawn)', value: 'baptism' },
           // 2026-10-23: the pen-and-pencil sketch of the building, as a full-width band.

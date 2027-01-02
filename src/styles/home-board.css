@@ -130,10 +130,10 @@
 .hb-sunday__title {
   margin: 0;
   font-family: var(--font-body);
-  font-size: var(--fs-tag);
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0;
-  color: #ead9c8;
+  color: #f1e8de;
 }
 /* The "To confirm" tag in NotConfirmed.astro's own shape and colours (2026-10-24: it was a white
    pill here and a sentence-case pill in the menu, three looks for one tag). */
@@ -195,6 +195,34 @@
   align-items: center;
   font-size: var(--fs-small);
 }
+/* Links that read as links at rest, and Directions as a button, at every width (2027-01-01): bold
+   white words on brown did not look like something to press. */
+.hb-sunday a:is(.hb-sunday__cal, .hb-sunday__watch a) {
+  text-decoration: underline;
+}
+.hb-sunday a:is(.hb-sunday__cal, .hb-sunday__watch a):hover {
+  text-decoration-thickness: 2px;
+}
+.hb-sunday a.hb-sunday__dir {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hb-sunday a.hb-sunday__dir:hover {
+  background: #ffffff;
+  color: var(--auburn-deep);
+}
+.hb-sunday a.hb-sunday__dir:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
 /* Watching from home (2026-10-24): where Sunday streams, or the coming stream by name. */
 .hb-sunday__watch {
   margin: 0 0 12px;
@@ -210,6 +238,11 @@
   color: #ead9c8;
 }
 .hb-sunday__where p {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
   margin: 0;
   font-size: var(--fs-body);
   line-height: 1.5;
@@ -949,25 +982,6 @@
   }
   .hb-sunday__where p {
     font-size: var(--fs-small);
-  }
-  /* One Directions button, the strip's only action: a white outline, 44px tall. */
-  .hb-sunday a.hb-sunday__dir {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1.5px solid rgb(255 255 255 / 0.75);
-    border-radius: var(--radius-control);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .hb-sunday a.hb-sunday__dir:hover {
-    background: #ffffff;
-    color: var(--auburn-deep);
-  }
-  .hb-sunday a.hb-sunday__dir:focus-visible {
-    outline: 3px solid #ffffff;
-    outline-offset: 3px;
   }
 }
 

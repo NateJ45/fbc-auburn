@@ -4580,7 +4580,7 @@ a.st-link:focus-visible {
 .kid-time {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr); /* off-scale: the drawing's width on a phone */
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
   align-items: start;
   padding-block: var(--space-5);
   border-top: 1px solid var(--porch-line);
@@ -4610,12 +4610,27 @@ a.st-link:focus-visible {
   line-height: var(--lh-body);
   color: var(--porch-brick);
 }
-.kid-time__body,
-.kid-time__who {
-  max-width: 44ch;
+/* The longer words run the full width under the drawing on a phone, and beside it from 40rem. */
+.kid-time__more {
+  grid-column: 1 / -1;
+}
+.kid-time__more p {
+  max-width: 48ch;
   line-height: var(--lh-body);
   color: var(--porch-muted);
   text-wrap: pretty;
+}
+@media (min-width: 40rem) {
+  .kid-time {
+    gap: var(--space-1) var(--space-6);
+    grid-template-columns: 8rem minmax(0, 1fr); /* off-scale: the drawing's width on a tablet */
+  }
+  .kid-time__church {
+    grid-row: 1 / span 2;
+  }
+  .kid-time__more {
+    grid-column: 2;
+  }
 }
 .kid-foot {
   display: grid;
@@ -4660,12 +4675,17 @@ a.st-link:focus-visible {
   .kid-time {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: var(--space-5);
+    gap: var(--space-1);
     padding: 0;
     border: 0;
   }
   .kid-time__church {
+    grid-row: auto;
     max-width: 11rem; /* off-scale: the drawing's width on a computer */
+    margin-bottom: var(--space-4);
+  }
+  .kid-time__more {
+    grid-column: 1;
   }
   .kid-foot {
     grid-template-columns: minmax(0, 1fr) auto;

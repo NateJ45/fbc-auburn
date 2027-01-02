@@ -63,9 +63,13 @@ const Title = days.some((d) => d.name) ? 'h4' : 'h3';
                     )}
                     <Title class="kid-time__title">{t.title}</Title>
                     {t.where && <p class="kid-time__where">{t.where}</p>}
-                    {t.body && <p class="kid-time__body">{t.body}</p>}
-                    {t.who && <p class="kid-time__who">{t.who}</p>}
                   </div>
+                  {(t.body || t.who) && (
+                    <div class="kid-time__words kid-time__more">
+                      {t.body && <p>{t.body}</p>}
+                      {t.who && <p>{t.who}</p>}
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>

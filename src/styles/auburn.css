@@ -1108,6 +1108,27 @@ html .site-search-dialog {
   background: var(--background);
   transition: background-color 160ms ease;
 }
+.search-pill__word {
+  display: none;
+}
+/* The word beside the glass wherever the bar has room (2027-01-01): an older member looked straight
+   past the icon alone. The three gaps between the menu and the buttons close up to make the room. */
+@media (min-width: 1280px) {
+  .search-pill {
+    gap: 0.4rem;
+    width: auto;
+    padding-inline: 0.85rem;
+    font-weight: 600;
+  }
+  .search-pill__word {
+    display: inline;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .site-header .site-header__nav {
+    gap: 1.5rem;
+  }
+}
 .search-pill:hover {
   background: var(--muted);
 }

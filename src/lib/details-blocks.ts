@@ -237,6 +237,41 @@ export function childrenDays(
   return days.map(({ name, times }) => ({ name, times }));
 }
 
+export interface WeekRoom {
+  /** What the room is drawn as: a class, a pew under the cross, or a table. */
+  room: 'class' | 'worship' | 'table';
+  day: string;
+  clock: string;
+  name: string;
+  confirmed: boolean;
+}
+
+/**
+ * The rooms of the opened-up church (ChurchRooms.astro): each Sunday gathering and the first one of
+ * a weeknight, in order, three at most. A name drops its brackets ("Life Groups (Sunday School for
+ * all ages)" is "Life Groups"), which would not fit under a room.
+ */
+export function weekRooms(services: (SpineService & { day: string })[]): WeekRoom[] {
+  const week = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const sorted = [...services].sort(
+    (a, b) => week.indexOf(a.day) - week.indexOf(b.day) || a.minutes - b.minutes,
+  );
+  return sorted
+    .filter((s, i) => s.day === 'sunday' || sorted.findIndex((o) => o.day === s.day) === i)
+    .slice(0, 3)
+    .map((s) => ({
+      room: /worship/i.test(`${s.key} ${s.label}`)
+        ? 'worship'
+        : s.day === 'sunday'
+          ? 'class'
+          : 'table',
+      day: `${s.day[0].toUpperCase()}${s.day.slice(1)}`,
+      clock: spineTime(s.minutes),
+      name: plain(s.label.replace(/\s*\([^)]*\)/g, '')),
+      confirmed: s.confirmed,
+    }));
+}
+
 export const ANSWERS_MAX = 8;
 export const ANSWER_QUESTION_MAX = 40;
 export const ANSWER_MAX = 60;

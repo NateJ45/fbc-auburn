@@ -146,14 +146,14 @@ const NOTES: Record<string, ClientNote[]> = {
         'The sketch at the top of the walk pins it as the place to start. If guests come in another way, tell us which.',
     },
     {
-      title: 'Your child safety policy, in one sentence.',
+      title: 'Dropping off and picking up children.',
       detail:
-        'Background checks, how many adults in a room, check-in and pick-up. It shows in the same words here and twice on Ministries, so say it once and we use it everywhere. It must be exactly true.',
+        'Where do parents bring a child at 9:45 and after worship, how do they get the child back, and who may collect them? Parents look for this first. There is a box for it in "Children, by time of day"; until it is filled in, the page says nothing about it.',
     },
     {
-      title: 'Is there a nursery?',
+      title: 'The rooms, and who teaches.',
       detail:
-        'The Nursery card and two lines ask: the ages, where children are signed in and picked up, and whether it runs the whole service. If there is none, the card comes out.',
+        'Which room downstairs is for children at 9:45 and after worship, who teaches them at 9:45, and may a parent stay? Is Kids after worship every Sunday, and how long is it? Which room is the Wednesday Bible study in?',
     },
     {
       title: 'What worship is like: three to check.',
@@ -161,20 +161,15 @@ const NOTES: Record<string, ClientNote[]> = {
         'We kept to what your posts show, and wrote three things the usual Southern Baptist way: a time to respond at the close of the service, the Lord’s Supper open to anyone who has trusted Jesus (your posts show it at Easter and Christmas), and someone baptized as a baby being invited to be baptized as a believer. Tell us if any is not how Auburn does it.',
     },
     {
-      title: 'Getting around inside.',
+      title: 'Getting in with a walker or a wheelchair.',
       detail:
-        'Is everything on one level, where is the accessible restroom, and is there a step-free way downstairs?',
+        'Is the basement door unlocked on Sunday mornings, and from what time? How many steps go down inside, and does the restroom have room for a walker or a wheelchair?',
     },
   ],
   '/ministries/': [
     {
       title: 'Is there a music team or choir?',
       detail: 'Two cards ask. If there is not, they come out.',
-    },
-    {
-      title: 'Your child safety policy.',
-      detail:
-        'The Kids card and the children’s room card both ask for it, word for word the same as Plan your visit.',
     },
     {
       title: 'One person to ask for each ministry.',

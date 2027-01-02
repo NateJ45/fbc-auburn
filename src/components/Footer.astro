@@ -200,10 +200,12 @@ const midweekTimes = namedTimes(
   footerFacts.serviceTimes.filter((t) => t.dayIndex === 3),
   'Wednesdays',
 );
-const midweek =
+const midweekLine =
   midweekTimes && !midweekTimes.startsWith('Wednesdays')
     ? `Wednesdays: ${midweekTimes.replaceAll('Wednesday ', '')}`
     : midweekTimes;
+// A time stays with the two words before it, so a phone never leaves "6:30" alone on a line.
+const midweek = midweekLine?.replace(/(\S+) (\S+) (\d{1,2}:\d{2})/g, '$1\u00A0$2\u00A0$3');
 const hasCalendar =
   sundayIcs({ ...footerFacts, title: site.name }, churchDataNow(), site.url) !== null;
 

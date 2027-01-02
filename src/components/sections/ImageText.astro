@@ -10,6 +10,7 @@ import MarkBuild from '@/components/motion/MarkBuild.astro';
 import BaptismGraphic from '@/components/motion/BaptismGraphic.astro';
 import BuildingSketch from '@/components/church/BuildingSketch.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
+import ChurchRooms from '@/components/porch/ChurchRooms.astro';
 import { isPortraitSlot, shotFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { imageTextLayout } from '@/lib/layout-variants';
@@ -23,7 +24,7 @@ import { getImage } from 'astro:assets';
 
 interface Props {
   /** FBC Auburn: a photo, or one of the church's drawings with its scroll motion. */
-  art?: 'photo' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
   image?: any;
   imageSide?: 'left' | 'right';
   eyebrow?: string;
@@ -186,7 +187,9 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
       data-reveal
     >
       <div class:list={[imageFirst ? 'lg:order-1' : 'lg:order-2']}>
-        {art === 'mark' ? (
+        {art === 'rooms' ? (
+          <ChurchRooms />
+        ) : art === 'mark' ? (
           <div class="auburn-art">
             <MarkBuild class="auburn-art__mark" />
           </div>

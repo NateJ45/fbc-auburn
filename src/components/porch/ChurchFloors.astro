@@ -6,6 +6,7 @@
 // a moon and lit windows. It only repeats the words beside it ("Downstairs, on the lower level"), so
 // it is hidden from screen readers.
 import type { ChildFloor } from '@/lib/details-blocks';
+import { mortar, person } from '@/lib/church-drawing';
 
 interface Props {
   floor: ChildFloor | null;
@@ -14,30 +15,16 @@ interface Props {
 }
 const { floor, night = false, class: className = '' } = Astro.props;
 
-// A floor is 112 by 32. Its bricks: three courses, every other one half a brick along.
-const courses = [0, 1, 2];
-const joints = (row: number) => (row % 2 ? [14, 42, 70, 98] : [28, 56, 84]);
-/** One person standing on the floor at x: a grown-up, or a child a head shorter. */
-const person = (x: number, grown: boolean) => {
-  const w = grown ? 6.5 : 5;
-  const h = grown ? 13 : 8.5;
-  const r = grown ? 4.1 : 3.5;
-  return {
-    body: `M${x - w} 31V${31 - h + w}a${w} ${w} 0 0 1 ${2 * w} 0V31z`,
-    cx: x,
-    cy: 31 - h - r + 1,
-    r,
-  };
-};
+// A floor is 112 by 32, three courses of brick.
 const people = {
   // In worship a family sits together; downstairs the children are with their leaders, two of them.
-  up: [person(36, true), person(50, false), person(62, false), person(76, true)],
+  up: [person(36, 31, true), person(50, 31, false), person(62, 31, false), person(76, 31, true)],
   down: [
-    person(22, true),
-    person(40, false),
-    person(53, false),
-    person(66, false),
-    person(84, true),
+    person(22, 31, true),
+    person(40, 31, false),
+    person(53, 31, false),
+    person(66, 31, false),
+    person(84, 31, true),
   ],
 };
 const floors = [
@@ -69,17 +56,7 @@ const floors = [
     floor === id ? (
       <g transform={`translate(24 ${y})`}>
         <path class="cf-lit" d="M0 0h112v32H0z" />
-        <path
-          class="cf-joint"
-          d={courses
-            .map(
-              (r) =>
-                `${r ? `M0 ${r * 10.67}h112` : ''}${joints(r)
-                  .map((x) => `M${x} ${r * 10.67}v10.67`)
-                  .join('')}`,
-            )
-            .join('')}
-        />
+        <path class="cf-joint" d={mortar(112, 32, 10.67, 28)} />
         {people[id].map((p) => (
           <>
             <path class="cf-person" d={p.body} />
