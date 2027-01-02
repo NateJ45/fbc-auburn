@@ -22,8 +22,24 @@
 // hides it even at 11:10, 'unknown' (no key, YouTube failing) leaves the clock in charge.
 // Facebook offers no keyless way to ask, so on Facebook the clock always decides.
 
-import { CHURCH_TIME_ZONE } from './church-calendar.ts';
 import { thisSunday, type ChurchFacts } from './church-facts.ts';
+
+// The browser's half lives in live-clock.ts, which reads nothing but the clock. A script on a page
+// imports it from there, never from here: this file needs church-facts.ts, and every page carries the
+// Live now banner, so one import here was church-facts.ts for every visitor (2027-01-02).
+export {
+  CHECK_AFTER_MINUTES,
+  CHECK_BEFORE_MINUTES,
+  LIVE_LEAD_MINUTES,
+  LIVE_WINDOW_MINUTES,
+  STATUS_FRESH_MS,
+  inCheckWindow,
+  isLiveNow,
+  liveState,
+  safeLiveUrl,
+  weekMinutesIn,
+  type ClientLiveStatus,
+} from './live-clock.ts';
 
 /**
  * The site's own watch panel, at the top of Sermons (2027-01-01). Every "Watch live" on the site goes
@@ -56,17 +72,6 @@ export function watchPlaces(
     places.push({ name: 'TikTok', href: facts.tiktokUrl, login: false });
   return places;
 }
-
-/** "Live now" starts this many minutes before worship... */
-export const LIVE_LEAD_MINUTES = 5;
-/** ...and lasts this long after it starts (the hour plus the time a service runs over). */
-export const LIVE_WINDOW_MINUTES = 80;
-/** Ask YouTube from this long before worship starts... */
-export const CHECK_BEFORE_MINUTES = 60;
-/** ...until this long after it starts. */
-export const CHECK_AFTER_MINUTES = 135;
-/** An answer older than this is ignored, and the clock decides again. */
-export const STATUS_FRESH_MS = 150_000;
 
 /** What the pages carry for the browser: everything live-client.ts needs, derived at build. */
 export interface WatchLive {
@@ -119,65 +124,4 @@ export function watchLive(
 /** "Watch live on Facebook", "Watch live on YouTube", or "Watch live". */
 export function watchLabel(via: WatchLive['via']): string {
   return via ? `Watch live on ${via}` : 'Watch live';
-}
-
-/** Minutes since Sunday 00:00 on the wall clock of `timeZone`. */
-export function weekMinutesIn(now: Date, timeZone: string = CHURCH_TIME_ZONE): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    hour: 'numeric',
-    minute: 'numeric',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  return day * 1440 + Number(get('hour')) * 60 + Number(get('minute'));
-}
-
-/** True inside the live window: Sunday, worship start minus the lead, plus the window. */
-export function isLiveNow(now: Date, start: number | null): boolean {
-  if (start === null) return false;
-  const t = weekMinutesIn(now);
-  return t >= start - LIVE_LEAD_MINUTES && t < start + LIVE_WINDOW_MINUTES;
-}
-
-/** Is it worth asking YouTube now? Sunday, around worship, church time. */
-export function inCheckWindow(now: Date, start: number | null): boolean {
-  if (start === null) return false;
-  const t = weekMinutesIn(now);
-  return t >= start - CHECK_BEFORE_MINUTES && t < start + CHECK_AFTER_MINUTES;
-}
-
-/** What the browser keeps of /api/live-status's last answer. */
-export interface ClientLiveStatus {
-  status: 'live' | 'not-live' | 'unknown';
-  /** The live video, when YouTube named one. Only ever a youtube.com URL. */
-  url?: string;
-  /** Date.now() when the answer arrived. */
-  at: number;
-}
-
-/** Only a youtube.com watch address may replace a link's own. */
-export function safeLiveUrl(url: unknown): string | undefined {
-  return typeof url === 'string' && /^https:\/\/(www\.)?youtube\.com\/[\w?=&/.-]+$/.test(url)
-    ? url
-    : undefined;
-}
-
-/**
- * The live state: the endpoint's answer while it is fresh and we are inside the check window,
- * else the clock. `href` is set only when the endpoint named the live video.
- */
-export function liveState(
-  now: Date,
-  start: number | null,
-  status: ClientLiveStatus | null | undefined,
-): { live: boolean; href?: string } {
-  const age = status ? now.getTime() - status.at : -1;
-  if (status && age >= 0 && age < STATUS_FRESH_MS && inCheckWindow(now, start)) {
-    if (status.status === 'live') return { live: true, href: safeLiveUrl(status.url) };
-    if (status.status === 'not-live') return { live: false };
-  }
-  return { live: isLiveNow(now, start) };
 }

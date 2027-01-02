@@ -148,6 +148,14 @@ const proseBody = (name = 'body', title = 'Text') =>
   });
 
 // ── 1. Hero ──────────────────────────────────────────────────────────────────
+/** What the hero's "hide this box" rules look at: the page it is on and its own choice. */
+type HeroContext = { document?: { _type?: string }; parent?: { scene?: string } };
+/** Home with the drawn church chosen: the photo is put away. */
+const duskOnHome = ({ document, parent }: HeroContext) =>
+  document?._type === 'homePage' && parent?.scene === 'dusk';
+/** The two film boxes: Home only, and not while the drawn church is chosen. */
+const noFilmHere = (at: HeroContext) => at.document?._type !== 'homePage' || duskOnHome(at);
+
 export const heroSection = defineType({
   name: 'heroSection',
   title: 'Opening banner (big page opener)',
@@ -189,7 +197,29 @@ export const heroSection = defineType({
       hidden: ({ document }: { document?: { _type?: string } }) => document?._type !== 'homePage',
     }),
     defineField({ name: 'subhead', title: 'Line under the heading', type: 'text', rows: 2 }),
-    imageWithAlt({ name: 'backgroundImage', title: 'Background photo (optional)' }),
+    // FBC Auburn Home (2027-01-02): a photo or film, or the drawn church (ChurchAtDusk.astro). The photo
+    // and both films stay saved while the drawing is chosen; they are only put away here.
+    defineField({
+      name: 'scene',
+      title: 'What is behind the welcome? (Home only)',
+      type: 'string',
+      description:
+        'A photo or a film uses what you put in the boxes below. The church at dusk is a drawing of your building with its lights on: each lit window is one of the groups on your Ministries page, and the light from the open door falls across the welcome. Your photo and films stay saved, so you can change back at any time.',
+      initialValue: 'photo',
+      options: {
+        list: [
+          { title: 'A photo or a film', value: 'photo' },
+          { title: 'The church at dusk, lights on', value: 'dusk' },
+        ],
+        layout: 'radio',
+      },
+      hidden: ({ document }: { document?: { _type?: string } }) => document?._type !== 'homePage',
+    }),
+    imageWithAlt({
+      name: 'backgroundImage',
+      title: 'Background photo (optional)',
+      hidden: duskOnHome,
+    }),
     // FBC Auburn (2026-10-26): an inner page's opener can take Home's photo treatment (the photo
     // behind white words, PhotoHero.astro). Home always draws it, so the choice is hidden there.
     defineField({
@@ -219,7 +249,7 @@ export const heroSection = defineType({
       description:
         'A short clip of church life that plays silently behind the welcome words. Best: 15 to 30 seconds, landscape (phone held sideways), steady, no sound, an .mp4 under 3 MB (720p is plenty), exported with "Fast start" or "Web optimized" turned on so it starts playing straight away. Keep the background photo too: it shows first, and it is all some visitors see. Add the phone video below as well, so phones get a small copy.',
       options: { accept: HERO_VIDEO_ACCEPT },
-      hidden: ({ document }: { document?: { _type?: string } }) => document?._type !== 'homePage',
+      hidden: noFilmHere,
       validation: (R) => R.custom(heroVideoCheck('main')),
     }),
     defineField({
@@ -229,7 +259,7 @@ export const heroSection = defineType({
       description:
         'A small copy of the same clip for phones, so a visitor on a phone signal is not waiting on the big file. Export the clip again at 640 pixels wide (in HandBrake, CapCut or your editor, set the width or resolution to 640), no sound, 15 to 20 seconds, with "Fast start" or "Web optimized" turned on. It should come out under 1 MB, usually a few hundred KB. Phones play the main video if this is empty.',
       options: { accept: HERO_VIDEO_ACCEPT },
-      hidden: ({ document }: { document?: { _type?: string } }) => document?._type !== 'homePage',
+      hidden: noFilmHere,
       validation: (R) => R.custom(heroVideoCheck('phone')),
     }),
     defineField({ name: 'primaryCta', title: 'Main button', type: 'ctaBlock' }),
@@ -532,6 +562,8 @@ export const quoteSection = defineType({
       description:
         'A few words about who said it. Example: "Church member since 1998" or "John 3:16".',
     }),
+    // 2027-01-02: somewhere to go next, for example the pastor's own page.
+    defineField({ name: 'cta', title: 'Button (optional)', type: 'ctaBlock' }),
     lookField('quoteSection'),
   ],
   preview: {

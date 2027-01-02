@@ -66,7 +66,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     word: 'Look',
     means:
-      'The style of one section, like church blue with white words. Only a few kinds of section have one.',
+      'The style of one section, like dark brown with white words. Only a few kinds of section have one.',
     guide: 'section-looks',
     mark: false,
   },

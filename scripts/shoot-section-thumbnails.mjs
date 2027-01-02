@@ -214,17 +214,22 @@ try {
   await page.addStyleTag({
     content:
       '*,*::before,*::after{animation:none!important;transition:none!important}' +
-      '[data-reveal],[data-animate],.reveal{opacity:1!important;transform:none!important}',
+      '[data-reveal],[data-animate],.reveal{opacity:1!important;transform:none!important}' +
+      // The faint path is the page's, not the block's.
+      '.bgpath{display:none!important}',
   });
 
   // The header, the back-to-top button and anything else pinned to the window
   // would land on top of whichever block is being shot. Hide them, again after
   // every scroll, because some (back-to-top) only appear once the page moves.
+  // A block's own sticky column (Leadership's) is part of its picture: it stands still instead.
   const hidePinned = () =>
     page.evaluate(() => {
       for (const el of document.querySelectorAll('body *')) {
         const pos = getComputedStyle(el).position;
-        if (pos === 'fixed' || pos === 'sticky')
+        if (pos === 'sticky' && el.closest('[data-section-type]'))
+          el.style.setProperty('position', 'static', 'important');
+        else if (pos === 'fixed' || pos === 'sticky')
           el.style.setProperty('visibility', 'hidden', 'important');
       }
     });

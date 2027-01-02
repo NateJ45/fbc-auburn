@@ -55,6 +55,7 @@ import { SyncIcon } from '@sanity/icons/Sync';
 import { TimelineIcon } from '@sanity/icons/Timeline';
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
+import { BRICK_PICTURES } from '../../lib/brick-pictures';
 import { rsvpSection } from './rsvpSection';
 import { WAYS_MAX } from '../../lib/details-blocks';
 
@@ -994,6 +995,15 @@ export const columnsSection = defineType({
           fields: [
             defineField({ name: 'heading', title: 'Column heading (optional)', type: 'string' }),
             simpleText('body', 'Text'),
+            // 2027-01-02. Logic-driving, so 'art' is in NON_STEGA_FIELDS (rule 8b).
+            defineField({
+              name: 'art',
+              title: 'Small drawing above it (optional)',
+              type: 'string',
+              description:
+                'One of our brick drawings. They stand side by side on one pavement, so choose one for every column or for none.',
+              options: { list: BRICK_PICTURES.map(({ title, value }) => ({ title, value })) },
+            }),
           ],
           preview: {
             select: { title: 'heading' },
@@ -1002,7 +1012,7 @@ export const columnsSection = defineType({
         }),
       ],
     }),
-    // 2026-10-26: Standard, Feature or Stone (src/lib/section-looks.ts).
+    // 2026-10-26: Standard, Feature or Stone; the Brick wall since 2027-01-02 (section-looks.ts).
     lookField('columnsSection'),
   ],
   preview: {

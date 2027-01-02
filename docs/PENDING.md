@@ -16,11 +16,22 @@ sequence).
 
 ## Queued work
 
+### 1zz10. Home's opening: the film, or the church at dusk (opened 2027-01-02, Nathan chooses)
+
+Home still opens on the stock photo and film. The drawing of the church at dusk is built and off. It needs
+no photograph, so it also settles the first line of `npm run launch:check`. To switch it on: Studio > Home >
+Opening banner > Pictures > `What is behind the welcome?`. When it is on, refresh
+`ci/sanity-snapshot.ndjson.gz` with the rest of the launch content; `tests/hero-video.spec.ts` already steps
+aside for Home's film once the drawing is there. Close this when Nathan has picked.
+
 ### 1zz9. Invitations: which door people use on a Wednesday night (opened 2027-01-02)
 
 Nothing on the site says it, so a friend invited to Wednesday dinner is told when and where but not
 which door. Jacob types it once: `Pages`, `You’re invited`, the field `Wednesday night: which door to
 use`. The line `How to find us` in Church facts is empty too, and would show on both friend pages.
+Asked on `/review/` since 2027-01-02, in the same question as the Wednesday Bible study room
+(`wednesday-door` in `src/data/review.ts`). When he answers, the door goes in that field and the room on
+Ministries.
 
 ### 1zz8. Apply the big statement to About and Plan your visit (opened 2026-12-13)
 
@@ -57,7 +68,7 @@ moves those four pages (Leadership's banner, people and story into the letter; P
 reach lines and five cards into the chooser; Events' banner and "Coming up" into the board; Bulletin's
 banner and bulletin section into the fold). Run it dry before any write. **Built 2026-12-13 (branch `claude/porch-group-4`, not yet merged or applied): About, What we believe, Ministries, Sermons, News and notes, Christmas and Plan your visit** as Band of years, Reading column, Tabs by stage, Sermon shelf (under the cinema panel, Watch archived), Notes ledger, Christmas cards and Widening photo; the same script now moves those seven pages too. Gaps on group 4: the About and Plan your visit photo is 682 pixels square, soft when the widening photo runs full width (a wider building photo is needed); the Christmas candlelight service is typed with no time until Jacob confirms it (Events' own Christmas Eve service brings one when published); the Sermon shelf filters by series only (the old archive also had preacher and book filters); the snapshot needs a refresh before CI renders these blocks on their pages. Gaps on group 3: the folded
 bulletin's order of service is empty until Jacob gives the order (none is in the dataset, so the panel
-says it is inside the bulletin); no person card has a photo yet, so the letter and faces show initials;
+says it is inside the bulletin); no person card has a photo yet, so each line on Leadership carries a brick drawing until one is added (2027-01-02);
 the care chooser has no "new baby" or "hard week" answer because the live page has no words for them. Known gaps on the three: the Contact portrait shows the Photo
 needed box until Pastor Jacob's photo is on his person card; the Sunday spine's door, coffee and kids
 stops carry no time of their own (the clock reads "Then" there); `walkSection` stays in the Studio
@@ -752,8 +763,7 @@ dividers, the "Off the path" 404, and church copy on Home, About, Contact, FAQ, 
   welcome in Pastor Jacob's own words.]" until he writes it (Studio: Home, Who we are, Text).
 - Waiting on the church: a Give link (the Give card goes to Contact until there is one).
 - Inner pages are on board E's grammar (2026-10-17): white ground, stepping-stone rules, one left
-  edge, no arch. Still open there: the picture slots show shot requests until the photos come (1x, the shot list), and the faint background path from the motion layer is
-  hidden on these pages (`board.css`); bring it back only if Nathan wants it under the white.
+  edge, no arch. Still open there: the picture slots show shot requests until the photos come (1x, the shot list).
 
 Service times, the 1959 founding and Hebrews 13:8 are still unconfirmed with the church; copy
 marks them "to be confirmed". Since 2026-10-17 the facts themselves live in Site settings > Church

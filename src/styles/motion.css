@@ -505,8 +505,8 @@ html.motion .baptism-motion #ripples {
 }
 
 /* ======================================================================================
-   Background path: faint gold stones on a long S-curve, laid just ahead of the reader.
-   Drawn by src/scripts/motion.ts on pages that carry a rail or a walk (data-bgpath-page);
+   Background path: a faint brick path, led round the words and laid just ahead of the reader.
+   Drawn by src/scripts/brick-trail.ts on pages that ask for it (data-bgpath-page);
    it skips the sections that have their own path (data-no-bgpath) and the hero.
    ====================================================================================== */
 [data-bgpath] {
@@ -522,11 +522,13 @@ html.motion .baptism-motion #ripples {
   mix-blend-mode: multiply;
 }
 .bgstone {
+  fill: var(--brick, #8e3519);
   opacity: 0;
   transition: opacity 0.9s ease-out;
 }
+/* A hint of a path, never more: it runs behind a whole page of reading. */
 .bgstone.in {
-  opacity: 0.45;
+  opacity: 0.17;
 }
 
 /* ======================================================================================

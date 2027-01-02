@@ -70,8 +70,8 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
   },
   columnsSection: {
     name: 'Text in columns',
-    useFor: 'Two to five short columns of words side by side.',
-    words: ['columns', 'side by side', 'three'],
+    useFor: 'Two to five short columns of words, with a small brick drawing over each if you like.',
+    words: ['columns', 'side by side', 'three', 'drawing', 'bricks', 'through the year'],
   },
   buttonRowSection: {
     name: 'Row of buttons',
@@ -147,8 +147,8 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     words: ['next steps', 'steps', 'path', 'baptism', 'membership', 'faith', 'grow'],
   },
   leaderLetterSection: {
-    name: 'Leadership: a letter and the faces',
-    useFor: 'A signed letter from the pastor, then the people as faces that open their notes.',
+    name: 'Leadership: a letter and the people',
+    useFor: 'A letter from the pastor, then everyone who serves, with or without photos.',
     words: ['leadership', 'leaders', 'pastor', 'letter', 'staff', 'team', 'people', 'deacons'],
   },
   careChooserSection: {

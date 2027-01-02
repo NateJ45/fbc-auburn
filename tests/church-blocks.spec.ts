@@ -51,8 +51,9 @@ async function openWall(page: Page, formReady = true): Promise<void> {
   await settle(page);
 }
 
-// The map is there three times: towns on the drawing, no ways in, and towns the drawing does not have.
-const EXAMPLES: Record<string, number> = { mapSection: 3 };
+// Three maps: towns on the drawing, no ways in, and towns the drawing does not have. Three rows of
+// columns: plain, with drawings, and as a brick wall.
+const EXAMPLES: Record<string, number> = { mapSection: 3, columnsSection: 3 };
 
 const block = (page: Page, type: string) => page.locator(`[data-church-block="${type}"]`);
 
@@ -62,6 +63,86 @@ test.describe('church section library', () => {
     for (const type of ALWAYS) {
       await expect(block(page, type), type).toHaveCount(EXAMPLES[type] ?? 1);
     }
+  });
+
+  test('columns with drawings stand on one street; a phone walks along it (2027-01-02)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWall(page);
+    const street = page.locator('.cb-street');
+    // The pictures share a ground line, and the words under them start level.
+    const lines = () =>
+      street.evaluate((el) => {
+        const round = (n: number) => Math.round(n);
+        const cols = [...el.querySelectorAll('.cb-col')];
+        const spread = (of: (c: Element) => number) => {
+          const all = cols.map((c) => round(of(c)));
+          return Math.max(...all) - Math.min(...all);
+        };
+        return {
+          ground: spread((c) => c.querySelector('img')!.getBoundingClientRect().bottom),
+          title: spread((c) => c.querySelector('.cb-title')!.getBoundingClientRect().top),
+          words: spread((c) => c.querySelector('.cb-prose p')!.getBoundingClientRect().top),
+        };
+      });
+    expect(await lines()).toEqual({ ground: 0, title: 0, words: 0 });
+    await expect(street).not.toHaveAttribute('tabindex');
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(street).toHaveAttribute('tabindex', '0');
+    expect(await lines()).toEqual({ ground: 0, title: 0, words: 0 });
+    // The second picture is already in sight, and the arrow keys walk the row.
+    const second = await street.locator('.cb-col').nth(1).boundingBox();
+    expect(second!.x).toBeLessThan(375 - 24);
+    await street.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => street.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test('columns as a brick wall: no brick covers another, the words stay inside (2027-01-02)', async ({
+    page,
+  }) => {
+    for (const width of [1280, 768, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openWall(page);
+      const faults = await page.locator('.cb-wall').evaluate((wall) => {
+        const out: string[] = [];
+        const bricks = [...wall.querySelectorAll('.cb-wall__brick')];
+        const boxes = bricks.map((b) => b.getBoundingClientRect());
+        boxes.forEach((a, i) => {
+          for (const b of boxes.slice(i + 1))
+            if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+              out.push(`brick ${i + 1} lies over another`);
+          for (const words of bricks[i].querySelectorAll('.cb-title, .cb-prose > *')) {
+            const w = words.getBoundingClientRect();
+            if (w.top < a.top || w.bottom > a.bottom || w.left < a.left || w.right > a.right)
+              out.push(`words leave brick ${i + 1}`);
+          }
+        });
+        return out;
+      });
+      expect(faults, `at ${width}px`).toEqual([]);
+    }
+  });
+
+  test('a large quotation is set tight, not at the reading line height (2027-01-02)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWall(page);
+    const loose = await page.locator('.statement__words p').evaluateAll((all) =>
+      all
+        .map((p) => {
+          const s = getComputedStyle(p);
+          return {
+            size: parseFloat(s.fontSize),
+            ratio: parseFloat(s.lineHeight) / parseFloat(s.fontSize),
+          };
+        })
+        .filter((p) => p.size > 40 && p.ratio > 1.2),
+    );
+    expect(loose).toEqual([]);
   });
 
   test('fold-out answers open, tabs switch, and the verse links to BibleGateway', async ({

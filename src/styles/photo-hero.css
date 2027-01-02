@@ -175,6 +175,9 @@
 .hb-hero__inner {
   position: relative;
   z-index: 2; /* above the sill, so the hanging card covers it */
+  /* The hero is a column of flex items, so without this the length of the words set the width, and a
+     short line stood a few pixels off the logo above it (2027-01-02). */
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 56px;

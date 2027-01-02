@@ -13,7 +13,7 @@
 //   - Contact porch: the doors, from Church facts (the church phone, the pastor's phone, the
 //     form below). The live time in Auburn is drawn by the browser; the zone is the church's.
 
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 export { CHURCH_TIME_ZONE } from './church-calendar.ts';
 import {
   addDays,
@@ -263,7 +263,7 @@ export function ledgerRows(rows: LedgerRowIn[] | null | undefined): LedgerRow[] 
 
 // ── Watch cinema ────────────────────────────────────────────────────────────
 // Watch (group 2): the live pill counts down to worship. `weekMinutes` is minutes since Sunday
-// 00:00 on the church's clock (live-service.ts weekMinutesIn); `start` is worship's start on
+// 00:00 on the church's clock (live-clock.ts weekMinutesIn); `start` is worship's start on
 // Sunday (worshipStart), so in week minutes it is the same number.
 
 /** Minutes in a week. */
@@ -351,17 +351,6 @@ export function countdownParts(minutes: number): { days: string; hours: string; 
 }
 
 // ── Group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ───────────────────────────
-
-/** "Jacob Wysong" -> "JW"; "Dr. Roger Sheldon" -> "RS" (a title is not an initial). */
-export function initialsOf(name?: string | null): string {
-  return plain(name)
-    .split(/\s+/)
-    .filter((w) => w && !/^(dr|mr|mrs|ms|rev|brother|sister|pastor)\.?$/i.test(w))
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
 
 /** A letter typed as plain text: paragraphs split on blank lines, single breaks kept as spaces. */
 export function letterParagraphs(text?: string | null): string[] {

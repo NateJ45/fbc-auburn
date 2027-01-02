@@ -448,3 +448,20 @@ html[data-hero-under] .hb-hero-wrap + script + section {
     opacity: 0;
   }
 }
+
+/* On paper there is no first screen to fill, and the picture is not printed: the welcome starts the
+   sheet, with the This Sunday card under it. Half of Home's first sheet was blank (2027-01-02). */
+@media print {
+  html[data-hero-under] .hb-hero--full {
+    min-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  html[data-hero-under] .hb-hero--full .hb-hero__copy {
+    min-height: 0;
+    padding: 0;
+  }
+  html[data-hero-under] .hb-hero--full .hb-hero__inner {
+    padding-bottom: 24px;
+  }
+}

@@ -208,13 +208,13 @@ export interface ProjectedStonePathSection {
   endHeading?: string;
 }
 
-/** Leadership: a letter from the pastor, then the people as faces (group 3, 2026-12-13). */
+/** Leadership: a letter from the pastor, then everyone who serves, a line each (2026-12-13). */
 export interface ProjectedLeaderLetterSection {
   _type: 'leaderLetterSection';
   _key: string;
   eyebrow?: string;
   heading?: string;
-  person?: { name?: string | null; role?: string | null; photo?: ProjectedImage | null } | null;
+  person?: PersonDoc | null;
   letter?: string;
   signOff?: string;
   postscript?: string;

@@ -207,21 +207,6 @@ test.describe('photo viewer', () => {
   });
 });
 
-test.describe('the leadership faces', () => {
-  test('a face with a story opens its panel, with Back', async ({ page }) => {
-    await load(page);
-    const open = page.getByRole('button', { name: 'Read Daniel’s story' });
-    await open.click();
-    const panel = page.locator('dialog.ll-panel[open]');
-    await expect(panel).toBeVisible();
-    await expect(panel).toContainText('garden that never behaves');
-    await expect(page).toHaveURL(/[?&]open=person-fx-face-1/);
-    await page.goBack();
-    await expect(page.locator('dialog.ll-panel[open]')).toHaveCount(0);
-    await expect(page).toHaveURL(new RegExp(`${ROUTE}$`));
-  });
-});
-
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

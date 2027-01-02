@@ -194,6 +194,17 @@ export const pageGuides: Guide[] = [
         '`This week` and `Watch` sit side by side when one follows the other.',
       ),
       fold(
+        'Choose what is behind the welcome',
+        steps(
+          'Open the `Opening banner` and go to `Pictures`.',
+          'Under `What is behind the welcome?` pick a photo or a film, or the church at dusk.',
+          'Press `Publish`.',
+        ),
+        p(
+          'The church at dusk is a drawing of your building with its lights on. Each lit window is one of the groups on your Ministries page. Your photo and films stay saved, so you can change back.',
+        ),
+      ),
+      fold(
         'Change the moving picture behind the welcome',
         steps(
           'Make a clip 15 to 30 seconds long: wide, silent, an .mp4 file under 3 MB.',
@@ -429,10 +440,13 @@ export const morePageGuides: Guide[] = [
       table(
         ['Look', 'What it is'],
         ['`Standard`', 'The plain page. Every section starts here'],
-        ['`Feature`', 'Church blue with white words. For the part that matters most'],
-        ['`Stone`', 'A pale blue band. A gentler way to set something apart'],
+        ['`Feature`', 'Dark brown with white words. For the part that matters most'],
+        ['`Stone`', 'A soft sand band. A gentler way to set something apart'],
         ['`Brick band`', 'Brick red with large white words. Quotes only, once a page'],
-        ['`Brick wall`', 'Numbered cards on a blue wall. Cards with stone icons only'],
+        [
+          '`Brick wall`',
+          'Cards with stone icons as numbered stones on a wall, or Text in columns as the bricks themselves',
+        ],
       ),
       fix(
         'I picked a look and the website shows Standard',

@@ -1,7 +1,7 @@
 // Safe to edit by hand
 // The stone assets the motion layer draws with: the mark's three gold stepping stones
 // (stone-a/b/c.svg) and the eight stone icons (stone-icon-<name>.svg), resolved to built URLs.
-// Used by StepsRail, WalkSection and the background path (which reads them from data-stones).
+// Used by StonePathBlock (the stones) and by StepsRail and WalkSection (the icons).
 import { getImage } from 'astro:assets';
 import stoneA from '@/assets/brand/stone-a.svg';
 import stoneB from '@/assets/brand/stone-b.svg';

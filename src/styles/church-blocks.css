@@ -636,6 +636,219 @@
   background: var(--auburn-gold);
 }
 
+/* ---- Text columns with a small brick drawing over each (2027-01-02): a street. Every drawing has
+   the same frame and stands on the same line, and each column lays its own piece of pavement, ten
+   bricks wide and half a gap over each side, so the pieces meet and the street runs on. --i keeps
+   each piece a different stretch of the strip (960 units, 32 bricks; 45.4545% is ten of them). ---- */
+.cb-street {
+  grid-template-rows: auto auto 1fr;
+}
+.cb-street .cb-col {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+  padding-top: 0;
+  border-top: 0;
+}
+.cb-street .cb-prose > :first-child {
+  margin-top: 0;
+}
+.cb-street .cb-col::before {
+  content: none;
+}
+.cb-street__pic {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: 1.5rem;
+}
+.cb-street__pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cb-street__pic::after {
+  content: '';
+  display: block;
+  margin: -3px calc(var(--gap-grid) / -2) 0;
+  aspect-ratio: 300 / 22;
+  background: url('../assets/brand/pictures/street.svg') calc(var(--i) * 45.4545%) 0 / 320% 100%
+    repeat-x;
+}
+@media screen and (width < 48rem) {
+  .cb-street {
+    grid-template-columns: none;
+    grid-auto-columns: min(78%, 20rem);
+    grid-auto-flow: column;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .cb-street::-webkit-scrollbar {
+    display: none;
+  }
+  .cb-street .cb-col {
+    scroll-snap-align: start;
+  }
+}
+.cb-street:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+
+/* ---- Text columns as a brick wall (2027-01-02): each column is one big brick, two to a course in
+   running bond, and a plain darker brick fills the course (lib/brick-pictures.ts says where). The
+   bricks are painted on ::before with a hand-cut outline, as the drawings are, so the words sit on
+   flat colour. On a phone the bricks stack, and the plain piece changes side with every course.
+   On these reds white is 7.4:1 or more and the words 6:1. ---- */
+.cb-wall {
+  --joint: clamp(6px, 0.55vw, 8px);
+  --stub-w: 1.375rem;
+  /* Three ways to cut a brick: a few pixels off straight, never the same twice in a row. */
+  --cut-1: polygon(
+    0 3px,
+    26% 0,
+    58% 2px,
+    calc(100% - 3px) 0,
+    100% 42%,
+    calc(100% - 2px) calc(100% - 2px),
+    63% 100%,
+    31% calc(100% - 3px),
+    2px 100%,
+    0 55%
+  );
+  --cut-2: polygon(
+    3px 0,
+    38% 2px,
+    71% 0,
+    100% 3px,
+    calc(100% - 3px) 58%,
+    100% 100%,
+    54% calc(100% - 2px),
+    22% 100%,
+    0 calc(100% - 3px),
+    2px 37%
+  );
+  --cut-3: polygon(
+    2px 2px,
+    45% 0,
+    82% 3px,
+    100% 0,
+    calc(100% - 2px) 31%,
+    calc(100% - 3px) 100%,
+    72% calc(100% - 3px),
+    40% 100%,
+    3px calc(100% - 2px),
+    0 66%
+  );
+  display: grid;
+  gap: var(--joint);
+}
+.cb-wall__brick {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2.2vw, 2rem) clamp(1.25rem, 2.4vw, 2.25rem);
+  color: #f6e4d8;
+}
+.cb-wall__brick::before,
+.cb-wall__brick::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: -1;
+  clip-path: var(--cut-1);
+}
+.cb-wall__brick::before {
+  inset-inline: 0;
+  background: #8e3519;
+}
+.cb-wall__brick::after {
+  background: #552010;
+}
+.cb-wall__brick:nth-child(3n + 2)::before {
+  background: #7d2d15;
+  clip-path: var(--cut-2);
+}
+.cb-wall__brick:nth-child(3n)::before {
+  background: #973c20;
+  clip-path: var(--cut-3);
+}
+.cb-wall__brick:nth-child(even)::after {
+  clip-path: var(--cut-3);
+}
+.cb-wall__brick .cb-title {
+  font-size: var(--fs-h3);
+  color: #fff;
+}
+.cb-wall__brick .cb-prose {
+  max-width: 62ch;
+  color: inherit;
+}
+.cb-wall__brick .cb-prose > :first-child {
+  margin-top: 0;
+}
+@media (width < 48rem) {
+  .cb-wall__brick:nth-child(odd) {
+    margin-right: calc(var(--stub-w) + var(--joint));
+  }
+  .cb-wall__brick:nth-child(even) {
+    margin-left: calc(var(--stub-w) + var(--joint));
+  }
+  .cb-wall__brick::after {
+    width: var(--stub-w);
+  }
+  .cb-wall__brick:nth-child(odd)::after {
+    left: calc(100% + var(--joint));
+  }
+  .cb-wall__brick:nth-child(even)::after {
+    right: calc(100% + var(--joint));
+  }
+}
+@media (width >= 48rem) {
+  .cb-wall {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    grid-auto-rows: minmax(8.5rem, auto);
+    column-gap: 0;
+  }
+  .cb-wall__brick {
+    grid-column: var(--col);
+    grid-row: var(--row);
+    margin-inline: calc(var(--joint) / 2);
+  }
+  .cb-wall__brick::after {
+    content: none;
+  }
+  .cb-wall__brick[data-stub]::after {
+    content: '';
+    width: calc((100% + var(--joint)) * var(--stub) - var(--joint));
+  }
+  .cb-wall__brick[data-stub='end']::after {
+    left: calc(100% + var(--joint));
+  }
+  .cb-wall__brick[data-stub='start']::after {
+    right: calc(100% + var(--joint));
+  }
+}
+@media (width >= 64rem) {
+  .cb-wall__brick--long {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .cb-wall__brick--long .cb-title {
+    flex: none;
+    margin-bottom: 0;
+  }
+}
+
 /* ---- Timeline: a mortar course up the middle, each year on a brick (content-led design,
    2026-12-12) ---- */
 .cb[data-church-block='timelineSection'] .cb-head,

@@ -156,7 +156,7 @@ export const peopleGuides: Guide[] = [
       steps(
         'Open `Content`, then `Staff and leaders`, and press `Add a person`.',
         'Type their `Name` and `Role`, and pick their `Group`.',
-        'Add a `Photo`, then drag the circle onto their face.',
+        'Add a `Photo`, then drag the circle onto their face. No photo yet? Leave it out and come back to it.',
         'Press `Publish`.',
       ),
       note(
@@ -164,7 +164,16 @@ export const peopleGuides: Guide[] = [
         'Only type what is fine to be public',
         'The website shows an email only when you say so, but someone who knows how can read anything typed here.',
       ),
-      h('Show people on a page'),
+      h('On the Leadership page'),
+      steps(
+        'Open the `Leadership` page and its first section, the letter.',
+        'Under `The people`, add them and drag them into place.',
+        'Press `Publish`.',
+      ),
+      p(
+        'Their line shows what is on their card. Until there is a photo, a small brick drawing of what they do stands beside their name. Add the `Photo` to their card later and it takes the drawing’s place: nothing to change on the page.',
+      ),
+      h('Show people on another page'),
       p('Add a `People` section to the page. Pick the groups to show, or pick people one by one.'),
       fold(
         'Change the order',
