@@ -361,10 +361,15 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     on a bordered paper panel (times in their own column, hairlines between) and earlier bulletins.
     From 64rem a small plus or minus in each corner opens one panel at a time; on a phone they stack.
     On a Sunday morning the order's current line is lit with a "Now" tag.
-  - **Band of years** (About): the title and the church's photo, then its years. From 64rem the band
-    pins while the page scrolls through it: the photo, a column of years with a short brick marker
-    beside the lit one, and the lit year's title and story beside them; the first and last year sit at
-    the band's two ends on a hairline. On a phone, and without script, the years are ruled rows.
+  - **History in brick** (About): one wide drawing, laid in the site's small bricks, that is built as
+    the page scrolls: the Staton home and ninety bricks for ninety children (1957), the rented
+    building, the acre with the church still a dashed outline ("not yet"), the basement and then the
+    church, the hall, ten acres with a flag on each, and "Today" with the ramp, the cross and the sign.
+    The year is set very large over its story on the left; the drawing fades out under the words and
+    runs off the right edge, and at 1987 the land opens across the whole window. The years lie along
+    the bottom as one course of bricks to press. A phone, a short window, reduced motion and no script
+    get the finished drawing once, edge to edge, and the years as ruled rows. Draw only what the
+    church's own words say (`scripts/lib/history-parts.mjs`).
   - **Reading column** (What we believe): the title in a narrow margin with its stone icon, then "The
     gospel, first" set for reading: the line that matters most large with a brick quote mark, one
     thought to a line, a brick and "Pastor Jacob". The marker that follows the reader is the page's own
