@@ -1,0 +1,461 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// What a friend opens from an invitation (2027-01-02): /come/ for this Sunday and /come/wednesday/
+// for Wednesday night, both from the one Studio page "You're invited". One picture, like the card
+// they were sent: the words in the sky, the church under them, and the address on the road.
+//
+// Everything about the day comes from Church facts (src/lib/invite-days.ts), and the answers are the
+// ones typed on Plan your visit. The name of whoever sent it rides after the # in the link and is put
+// in by src/scripts/invite-greeting.js, which runs in place, before the heading is first painted.
+// Without it the page says "You're invited."
+//
+// On a Sunday the picture points at the front doors, when the answer about parking says so. On a
+// Wednesday the page says which door only if the church has typed it.
+import '@/styles/porch.css';
+import CtaLink from '@/components/CtaLink.astro';
+import { ctaHref } from '@/lib/church-cta-href';
+import { getChurchFacts } from '@/lib/church-data';
+import { churchDataNow } from '@/lib/church-feeds';
+import { clockLabel, plain } from '@/lib/church-facts';
+import { COME_WEDNESDAY_PATH, WELCOME_WORDS, datedWords } from '@/lib/invite';
+import { atFrontDoors, friendAnswers, inviteDays } from '@/lib/invite-days';
+import { getPage } from '@/lib/queries';
+import greeting from '@/scripts/invite-greeting.js?raw';
+import morning from '@/assets/brand/invite/wide-morning.svg?url';
+import evening from '@/assets/brand/invite/wide-evening.svg?url';
+import { site } from '@/data/site';
+import type { ProjectedInviteWelcomeSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedInviteWelcomeSection;
+  headingId: string;
+  opens?: boolean;
+  primaryVariant?: 'primary' | 'navy';
+}
+const { block, headingId, opens = false, primaryVariant = 'navy' } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+
+const facts = await getChurchFacts();
+const now = churchDataNow();
+// A church with nothing on a Wednesday: an old Wednesday link shows Sunday rather than an empty page.
+const nights = Astro.url.pathname.startsWith(COME_WEDNESDAY_PATH) ? inviteDays(facts, 3, now) : [];
+const night = nights.length > 0;
+const days = night ? nights : inviteDays(facts, 0, now);
+const line = night
+  ? plain(block.wednesdayLine) || WELCOME_WORDS.wednesdayLine
+  : plain(block.sundayLine) || WELCOME_WORDS.sundayLine;
+
+// The built-in page (its Studio page unpublished) has no answers with it, so it looks them up.
+const rows =
+  block.rows ??
+  ((await getPage('plan-your-visit'))?.pageBuilder ?? []).find(
+    (b: { _type?: string; rows?: unknown[] | null }) =>
+      b?._type === 'visitAnswersSection' && b.rows?.length,
+  )?.rows;
+const answers = friendAnswers(rows, night, block.wednesdayDoor);
+const pointsAtDoor = !night && atFrontDoors(answers);
+const address = facts.address;
+---
+
+<section
+  class:list={['porch-come', night && 'porch-come--night']}
+  data-builder-block="inviteWelcomeSection"
+  data-flow="off"
+  aria-labelledby={headingId}
+>
+  <div class="ic-scene">
+    <div class="ic-words">
+      <Heading id={headingId} class="ic-title" data-invited={line}>
+        {block.heading || WELCOME_WORDS.heading}
+      </Heading>
+      {days.map((d, i) => {
+        const main = d.services.findIndex((s) => s.main);
+        const early = d.services.slice(0, main);
+        const later = d.services.slice(main + 1);
+        return (
+          <div class="ic-when" data-over={d.over} data-line={datedWords(line, d)} hidden={i > 0}>
+            {d.missed && <p class="ic-note">{d.missed}</p>}
+            <p class="ic-day">{d.day}</p>
+            {night ? (
+              <ul class="ic-plan" role="list">
+                {d.services.map((s) => (
+                  <li>
+                    <b>{s.time}</b> {s.label}
+                  </li>
+                ))}
+                {d.home && (
+                  <li>
+                    <b>{d.home}</b> Home
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p class="ic-time">
+                {d.time}
+                {d.services[main]?.note && `, ${d.services[main].note}`}
+              </p>
+            )}
+            {d.change && <p class="ic-note">{d.change}</p>}
+            {!night && early.length > 0 && (
+              <p class="ic-also">
+                Want to come early? {early.map((s) => `${s.label} at ${s.time}`).join(', ')}.
+              </p>
+            )}
+            {!night && later.length > 0 && (
+              <p class="ic-also">
+                Later that day: {later.map((s) => `${s.label} at ${s.time}`).join(', ')}.
+              </p>
+            )}
+          </div>
+        );
+      })}
+      <script is:inline data-astro-rerun set:html={greeting} />
+      <div class="ic-actions">
+        <CtaLink
+          cta={block.primaryCta ?? { label: 'Plan your visit', href: '/plan-your-visit/' }}
+          variant={primaryVariant}
+        />
+        {block.secondaryCta?.label && (
+          <a class="ic-quiet" href={ctaHref(block.secondaryCta)}>
+            {block.secondaryCta.label}
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="ic-church">
+      <img
+        class="ic-art"
+        src={night ? evening : morning}
+        width="3000"
+        height="602"
+        alt={
+          night
+            ? 'A drawing of our church at night with the lights on.'
+            : 'A drawing of our church: a small brick building with a steeple, and a ramp up to the front doors.'
+        }
+      />
+      {pointsAtDoor && <span class="ic-pin" aria-hidden="true" />}
+    </div>
+  </div>
+
+  <div class="ic-road">
+    {pointsAtDoor && (
+      <p class="ic-door" aria-hidden="true">
+        Come in here
+      </p>
+    )}
+    <div class="ic-in">
+      <p class="ic-place">
+        <strong>{site.name}</strong>
+        {address?.lines.map((l) => (
+          <span>{l}</span>
+        ))}
+      </p>
+      {address && (
+        <p class="ic-maps">
+          <a href={address.mapsUrl} rel="noopener" target="_blank">
+            Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
+          </a>
+          <a href={address.appleMapsUrl} rel="noopener" target="_blank">
+            Apple Maps<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      )}
+      {facts.address?.findUs && <p class="ic-find">{facts.address.findUs}</p>}
+    </div>
+  </div>
+
+  {answers.length > 0 && (
+    <dl class="ic-answers">
+      {answers.map((r) => (
+        <div class="ic-row">
+          <dt>{r.question}</dt>
+          <dd>
+            <span class="ic-answer">{r.answer}</span>
+            {r.detail && <span class="ic-detail">{r.detail}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )}
+</section>
+
+<style>
+  /* The picture is 3000 by 602 units; its front doors are 1620 units from the left, and the road's
+     edge is its bottom. --church is how tall it is drawn, so --u is one unit on this screen, and
+     --door is where the doors stand across it. */
+  .porch-come {
+    --church: clamp(13.5rem, 54vw, 21rem);
+    --u: calc(var(--church) / 602);
+    --door: 50%;
+    --come-sky: var(--porch-ground);
+    --come-title: var(--porch-ink);
+    --come-words: var(--porch-ink);
+    --come-quiet: var(--porch-muted);
+    --come-accent: var(--porch-brick);
+    background: var(--porch-ground);
+    /* The sky starts at the header: over the small space every page leaves above its first section. */
+    margin-top: calc(-1 * var(--space-6));
+  }
+  .porch-come--night {
+    --come-sky: var(--porch-night);
+    --come-title: var(--porch-on-dark);
+    --come-words: var(--porch-on-dark);
+    --come-quiet: var(--porch-sand);
+    --come-accent: var(--porch-candle);
+  }
+  .ic-scene {
+    position: relative;
+    overflow: clip;
+    background: var(--come-sky);
+    color: var(--come-words);
+  }
+  .ic-words {
+    position: relative;
+    z-index: 1;
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding: var(--space-10) var(--gutter) var(--space-2);
+  }
+  .ic-title {
+    margin: 0;
+    max-width: 17ch;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-page-title);
+    line-height: var(--lh-heading);
+    color: var(--come-title);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  /* The name, as on the card (the greeting script puts it there). */
+  .ic-title :global(.invited-by) {
+    color: var(--come-accent);
+  }
+  .ic-when {
+    margin-top: var(--space-4);
+  }
+  .ic-when p,
+  .ic-plan {
+    margin: 0;
+  }
+  .ic-day {
+    font-size: var(--fs-title);
+    line-height: var(--lh-title);
+    font-weight: 600;
+  }
+  .ic-time {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+  }
+  .ic-also {
+    max-width: 42ch;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--come-quiet);
+    padding-top: var(--space-1);
+  }
+  .ic-note {
+    max-width: 42ch;
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+    font-weight: 600;
+    color: var(--come-accent);
+    padding-block: var(--space-1);
+  }
+  .ic-plan {
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+  }
+  .ic-plan b {
+    display: inline-block;
+    min-width: 5em;
+    font-weight: 600;
+    color: var(--come-accent);
+  }
+  .ic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-4);
+  }
+  /* The quiet one is a line of text, so the eye goes to one button. */
+  .ic-quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    font-size: var(--fs-button);
+    font-weight: 600;
+    color: var(--come-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+  .ic-quiet:focus-visible {
+    outline: 3px solid var(--come-accent);
+    outline-offset: 3px;
+  }
+  .porch-come--night :global(.btn-auburn--navy) {
+    background: var(--porch-ground);
+    color: var(--porch-brown);
+  }
+  .porch-come--night :global(.btn-auburn:focus-visible) {
+    outline-color: var(--porch-on-dark);
+  }
+  .ic-church {
+    position: relative;
+    height: var(--church);
+  }
+  .ic-art {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--door) - 1620 * var(--u));
+    width: calc(3000 * var(--u));
+    height: var(--church);
+    max-width: none;
+  }
+  /* A line from the front doors down to the words on the road. */
+  .ic-pin {
+    position: absolute;
+    left: calc(var(--door) - 1.5px);
+    bottom: 0;
+    width: 3px;
+    height: calc(190 * var(--u));
+    background: var(--porch-brown);
+  }
+  .ic-pin::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--porch-brown);
+    border-radius: 50%;
+    background: var(--porch-candle);
+    transform: translate(-50%, -50%);
+  }
+  .ic-road {
+    position: relative;
+    background: var(--porch-brown);
+    color: var(--porch-on-dark);
+    padding-bottom: var(--space-5);
+  }
+  .ic-door {
+    margin: 0;
+    padding-top: var(--space-1);
+    width: max-content;
+    margin-left: var(--door);
+    transform: translateX(-50%);
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+    font-weight: 600;
+    color: var(--porch-candle);
+  }
+  .ic-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding: var(--space-4) var(--gutter) 0;
+  }
+  .ic-place {
+    margin: 0;
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+    color: var(--porch-sand);
+  }
+  .ic-place strong,
+  .ic-place span {
+    display: block;
+  }
+  .ic-place strong {
+    font-weight: 600;
+    color: var(--porch-on-dark);
+  }
+  .ic-find {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+  }
+  .ic-maps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    margin: 0;
+  }
+  .ic-maps a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    color: var(--porch-on-dark);
+    text-underline-offset: 0.25em;
+  }
+  .ic-maps a:focus-visible {
+    outline: 3px solid var(--porch-on-dark);
+    outline-offset: 3px;
+  }
+  .ic-answers {
+    display: grid;
+    gap: var(--space-6) var(--space-12);
+    max-width: var(--container-content);
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter) var(--space-block);
+  }
+  .ic-row dt {
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    font-weight: 600;
+    color: var(--porch-muted);
+  }
+  .ic-row dd {
+    margin: var(--space-1) 0 0;
+  }
+  .ic-answer {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    line-height: var(--lh-snug);
+  }
+  .ic-detail {
+    display: block;
+    max-width: 52ch;
+    padding-top: var(--space-1);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--porch-muted);
+  }
+  @media (min-width: 48rem) {
+    .ic-answers {
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    }
+  }
+  /* Wide: the card's own shape. The words fill the sky beside the steeple, and the doors stand to the
+     right. */
+  @media (min-width: 64rem) {
+    .porch-come {
+      --church: max(20rem, 28vw);
+      --door: 74%;
+    }
+    .ic-words {
+      padding-top: var(--space-14);
+    }
+    .ic-title {
+      max-width: none;
+    }
+    .ic-church {
+      /* off-scale: the steeple comes up beside the day and the buttons, and stops under the heading. */
+      margin-top: calc(-1 * min(300 * var(--u), 12.5rem));
+    }
+  }
+</style>

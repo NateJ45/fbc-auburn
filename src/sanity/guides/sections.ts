@@ -61,6 +61,8 @@ export const SECTION_GROUPS = {
     'notesLedgerSection',
     'christmasCardsSection',
     'wideningHeroSection',
+    'inviteMakerSection',
+    'inviteWelcomeSection',
   ],
   'Voices and numbers': ['quoteSection', 'statSection', 'textShowcaseSection', 'pewNotesSection'],
   'Saved and synced': ['syncedSection'],

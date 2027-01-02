@@ -35,6 +35,8 @@ import { BlockquoteIcon } from '@sanity/icons/Blockquote';
 // scaffold: porch-pages
 import { HeartIcon } from '@sanity/icons/Heart';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
+import { HomeIcon } from '@sanity/icons/Home';
+import { INVITE_WORDS, WELCOME_WORDS } from '../../lib/invite';
 import { PRAYER_LIGHTS_OPTIONS, SPINE_SERVICE_OPTIONS } from '../../lib/porch';
 import { BookIcon } from '@sanity/icons/Book';
 import { PlayIcon } from '@sanity/icons/Play';
@@ -2437,6 +2439,143 @@ export const contactPanelSection = defineType({
   },
 });
 
+// An invitation (2027-01-02). Two halves of one thing: a member makes a card at /invite/ and sends it
+// from their own phone; the friend opens /come/. The days, times and address are Church facts, so
+// neither block has a field for them (src/lib/invite-days.ts). Words left empty fall back to
+// INVITE_WORDS and WELCOME_WORDS there.
+export const inviteMakerSection = defineType({
+  name: 'inviteMakerSection',
+  title: 'Invite a friend: make a card and send it',
+  type: 'object',
+  icon: EnvelopeIcon,
+  description:
+    'A member picks what for (this Sunday, Wednesday night or a coming event), adds their first name if they like, and sends the card from their own phone. The days, times and address come from Church facts, and events from Events.',
+  fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      initialValue: INVITE_WORDS.heading,
+      validation: (R) => R.required().max(40),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      initialValue: INVITE_WORDS.intro,
+      validation: (R) => R.max(160),
+    }),
+    defineField({
+      name: 'sundayCard',
+      title: 'This Sunday: the big words on the card',
+      type: 'string',
+      description:
+        'Short, the way a person would say it. If the coming Sunday is called off, "this Sunday" changes to the next date by itself.',
+      initialValue: INVITE_WORDS.sundayCard,
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'sundayWords',
+      title: 'This Sunday: the message',
+      type: 'text',
+      rows: 3,
+      description:
+        'What the text message starts with. The person can change it before sending. The day, time, address and link are added under it.',
+      initialValue: INVITE_WORDS.sundayWords,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'wednesdayCard',
+      title: 'Wednesday night: the big words on the card',
+      type: 'string',
+      initialValue: INVITE_WORDS.wednesdayCard,
+      validation: (R) => R.max(40),
+    }),
+    defineField({
+      name: 'wednesdayWords',
+      title: 'Wednesday night: the message',
+      type: 'text',
+      rows: 3,
+      initialValue: INVITE_WORDS.wednesdayWords,
+      validation: (R) => R.max(240),
+    }),
+    defineField({
+      name: 'eventCard',
+      title: 'An event: the small line above its name on the card',
+      type: 'string',
+      description: 'The event’s own name is set large under it.',
+      initialValue: INVITE_WORDS.eventCard,
+      validation: (R) => R.max(30),
+    }),
+    defineField({
+      name: 'eventWords',
+      title: 'An event: the message',
+      type: 'text',
+      rows: 3,
+      initialValue: INVITE_WORDS.eventWords,
+      validation: (R) => R.max(240),
+    }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({
+      title: title || INVITE_WORDS.heading,
+      subtitle: 'Makes a card to send',
+    }),
+  },
+});
+
+export const inviteWelcomeSection = defineType({
+  name: 'inviteWelcomeSection',
+  title: 'You’re invited: what the friend opens',
+  type: 'object',
+  icon: HomeIcon,
+  description:
+    'The page behind the link in an invitation. It greets the friend with the name of the person who sent it, then says when, where, which door and what to expect. The day, time and address come from Church facts, and the answers from "What to know before Sunday" on Plan your visit.',
+  fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading when the invitation has no name',
+      type: 'string',
+      initialValue: WELCOME_WORDS.heading,
+      validation: (R) => R.required().max(40),
+    }),
+    defineField({
+      name: 'sundayLine',
+      title: 'This Sunday: the words after the name',
+      type: 'string',
+      description: 'They follow the sender’s name: "Ruth would love to see you this Sunday."',
+      initialValue: WELCOME_WORDS.sundayLine,
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'wednesdayLine',
+      title: 'Wednesday night: the words after the name',
+      type: 'string',
+      initialValue: WELCOME_WORDS.wednesdayLine,
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'wednesdayDoor',
+      title: 'Wednesday night: which door to use (optional)',
+      type: 'string',
+      description:
+        'A friend coming on a Wednesday sees this on their page, like "The side door by the kitchen." Left empty, the page says nothing about it.',
+      validation: (R) => R.max(120),
+    }),
+    defineField({ name: 'primaryCta', title: 'Main button', type: 'ctaBlock' }),
+    defineField({ name: 'secondaryCta', title: 'Second link (optional)', type: 'ctaBlock' }),
+  ],
+  preview: {
+    select: { title: 'heading' },
+    prepare: ({ title }) => ({
+      title: title || WELCOME_WORDS.heading,
+      subtitle: 'What an invited friend opens',
+    }),
+  },
+});
+
 // scaffold:end
 
 export const builderSectionSchemas = [
@@ -2473,6 +2612,8 @@ export const builderSectionSchemas = [
   pewNotesSection,
   circleGallerySection,
   contactPanelSection,
+  inviteMakerSection,
+  inviteWelcomeSection,
   // scaffold:end
 ];
 
@@ -2506,6 +2647,8 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
       'notesLedgerSection',
       'christmasCardsSection',
       'wideningHeroSection',
+      'inviteMakerSection',
+      'inviteWelcomeSection',
     ],
   },
   // The big statement sits beside the Quote, under Voices and numbers.

@@ -90,6 +90,9 @@ export const SELF_CONTAINED_TYPES = new Set([
   'pewNotesSection',
   'circleGallerySection',
   'contactPanelSection',
+  // An invitation (2027-01-02): the card maker and the friend's page, each on its own ground.
+  'inviteMakerSection',
+  'inviteWelcomeSection',
   // scaffold:end
   // Every main page a page builder (2026-10-26): each draws the white band its page drew.
   'contactFormSection',
