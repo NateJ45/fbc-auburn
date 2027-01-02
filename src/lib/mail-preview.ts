@@ -10,6 +10,7 @@ import { buildFormNotification, type CleanFormSubmission } from './church-form.t
 import { buildNotification } from './contact-submission.ts';
 import { confirmationEmail as recipientEmail } from './form-recipients.ts';
 import { renderIssue } from './mail-newsletter.ts';
+import { rsvpHostEmail } from './mail-rsvp-host.ts';
 import { rsvpConfirmationEmail, type CleanRsvp, type RsvpEvent } from './mail-rsvp.ts';
 import { confirmationEmail as signupEmail, type ListDeps } from './mail-subscribe.ts';
 import type { MailBrand } from './mail-template.ts';
@@ -223,6 +224,30 @@ export function previewEmails(o: {
       ...rsvpConfirmationEmail(event, reply, status, rsvpOpts),
     });
   }
+
+  // The church's side of a reply (card 253): the Plan your visit form, made-up family.
+  out.push({
+    id: 'rsvp-church',
+    name: 'Somebody is coming',
+    to: 'whoever the section names',
+    ...rsvpHostEmail(
+      { ...event, name: 'Your first Sunday at Auburn', startsAt: null, where: '' },
+      {
+        name: 'Ann Sample',
+        email: 'ann.sample@example.org',
+        partySize: 4,
+        answers: [
+          { label: 'Which Sunday?', value: 'Next Sunday' },
+          {
+            label: 'Anything we should know? (ages of kids, a question)',
+            value: 'Our two are 4 and 7. Is there a place for them during the sermon?',
+          },
+        ],
+      },
+      'going',
+      { siteName: site, timeZone, now: Date.parse('2027-01-02T15:00:00Z') },
+    ),
+  });
 
   out.push({
     id: 'recipient',

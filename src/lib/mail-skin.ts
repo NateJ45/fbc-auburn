@@ -14,6 +14,7 @@ import {
   renderRecipientConfirm,
 } from './auburn-mail.ts';
 import type { CleanSubmission, Notification } from './contact-submission.ts';
+import type { HostNotice } from './mail-rsvp-host.ts';
 import type { MailDocument } from './mail-template.ts';
 
 export interface MailSkin {
@@ -24,6 +25,10 @@ export interface MailSkin {
     text: string;
     html: string;
   };
+  /** The email that tells the church somebody is coming (card 253). */
+  rsvpHost?: (n: HostNotice) => { html: string; text: string };
+  /** The line at its foot: what to do with it. */
+  rsvpHostLine?: string;
   /** The "when" line of an event, as Intl wrote it, restyled. Page and RSVP email both. */
   when?: (words: string) => string;
 }
@@ -48,10 +53,29 @@ function contact(s: CleanSubmission, siteName: string): Notification {
   };
 }
 
+/** Somebody said they are coming. Read by a volunteer on a phone, so who and how many come first. */
+function rsvpHost(n: HostNotice): { html: string; text: string } {
+  const event = n.fields.find((f) => f.label === 'For')?.value ?? 'your visit';
+  return renderNotice({
+    label: 'Coming to see us',
+    name: n.name,
+    email: n.email,
+    lead: n.summary,
+    fields: n.fields,
+    replySubject: event,
+    preheader: oneLine(n.preheader),
+    privateNote: n.line,
+    source: n.source,
+    siteName: n.siteName,
+  });
+}
+
 export const mailSkin: MailSkin = {
   // The church writes times in lowercase: "3:00 pm".
   when: (words) => words.replace(/\b[AP]M\b/, (m) => m.toLowerCase()),
   document: renderAuburnDocument,
   contact,
   recipientConfirm: renderRecipientConfirm,
+  rsvpHost,
+  rsvpHostLine: 'Press Reply and say who will look out for them at the door.',
 };
