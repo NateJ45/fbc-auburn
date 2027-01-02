@@ -1,0 +1,53 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// A portrait on Leadership (LeaderLetterBlock.astro): the photo from somebody's person card, 4 by 5,
+// aimed at the face they circled in the Studio. Every portrait is this one shape, so a picture from a
+// phone and one from a camera stand side by side as a set. It fades in together with the name under it
+// and does nothing else: no brick courses over a face here (docs/agent/animation.md, "Portraits").
+//
+// `sample` is for the page /styleguide/leadership/ only: a picture already in public/, and the part of
+// it to show (left edge, top edge and width, as shares of the picture). The Studio has no such field,
+// so the site never draws one: a leader without a photo has no picture at all.
+import SanityImage from '@/components/SanityImage.astro';
+import type { PortraitPhoto } from '@/lib/people';
+
+interface Props {
+  photo: PortraitPhoto;
+  /** Used when the photo has no description of its own. */
+  name?: string | null;
+  /** The widest it is ever drawn, in CSS pixels times two. */
+  width: number;
+  sizes: string;
+  /** On the first screen: loaded at once, and first. */
+  first?: boolean;
+}
+const { photo, name, width, sizes, first = false } = Astro.props;
+const alt = photo.alt || (name ?? '');
+const s = photo.sample;
+---
+
+<div class="ll-pic">
+  {s ? (
+    <img
+      class="ll-pic__sample"
+      src={s.src}
+      alt={alt}
+      width={s.size[0]}
+      height={s.size[1]}
+      loading={first ? 'eager' : 'lazy'}
+      decoding="async"
+      style={`width:${100 / s.part[2]}%;translate:${-100 * s.part[0]}% ${-100 * s.part[1]}%`}
+    />
+  ) : (
+    <SanityImage
+      source={photo}
+      width={width}
+      height={Math.round(width * 1.25)}
+      sizes={sizes}
+      alt={alt}
+      loading={first ? 'eager' : 'lazy'}
+      fetchpriority={first ? 'high' : undefined}
+    />
+  )}
+</div>

@@ -120,10 +120,10 @@ monogram of their first and last initials (`initialsOf()`, `src/lib/people.ts`),
 role small caps grey. Below 40rem each card is one row with a small square face beside the words; from 40rem the 4:5 portrait sits over them, auto-fill from 14rem. The block's intro (the
 existing `intro` field) is the place for "what this role is"; it already sits under the heading, before the faces.
 
-On **Leadership** (`LeaderLetterBlock.astro`, 2027-01-02) a person is a line, not a card: the line is a shelf, and what
-stands on it is the framed photo or, until there is one, a small brick picture read from the role (`peoplePictures()`,
-`src/lib/people.ts`; the card's "Small drawing" chooses another). Two people never share a picture: the second gets the
-church. The pictures are drawn in `scripts/lib/people-pictures.mjs` (`npm run gen:pictures`).
+On **Leadership** (`LeaderLetterBlock.astro`, 2027-01-02) there is no card and no tile: the portrait (`PersonPortrait.astro`,
+4 by 5 with the photo's own focal point) stands on the page, its words under it. Whoever has no photo has no picture at
+all, not a monogram and not a drawing: the name is set large between thin rules. The pastor's portrait beside his letter
+is the largest picture on the page. `/styleguide/leadership/` shows every portrait in, none, and some of each.
 
 ## Wayfinding (the rest of the hppres.org audit, 2026-10-24)
 

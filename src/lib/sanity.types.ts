@@ -2849,20 +2849,7 @@ export type ColumnsSection = {
       _type: 'block';
       _key: string;
     }>;
-    art?:
-      | 'coats'
-      | 'gifts'
-      | 'movie'
-      | 'cross-and-sign'
-      | 'church'
-      | 'pulpit'
-      | 'workday'
-      | 'van'
-      | 'music'
-      | 'piano'
-      | 'desk'
-      | 'blocks'
-      | 'mailbox';
+    art?: 'coats' | 'gifts' | 'movie' | 'cross-and-sign' | 'church';
     _type: 'textColumn';
     _key: string;
   }>;
@@ -4681,20 +4668,6 @@ export type Person = {
     alt?: string;
     _type: 'image';
   };
-  art?:
-    | 'coats'
-    | 'gifts'
-    | 'movie'
-    | 'cross-and-sign'
-    | 'church'
-    | 'pulpit'
-    | 'workday'
-    | 'van'
-    | 'music'
-    | 'piano'
-    | 'desk'
-    | 'blocks'
-    | 'mailbox';
   bio?: string;
   story?: Array<{
     children?: Array<{
