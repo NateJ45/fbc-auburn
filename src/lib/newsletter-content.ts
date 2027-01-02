@@ -29,6 +29,7 @@ import { loadEventDocs } from '@/lib/church-feeds';
 import { toCalendarEvents } from '@/lib/sanity-events';
 import { addDays, churchClock, whatsOn, whenLine, timeLabel } from '@/lib/church-calendar';
 import { preacherName, sermonHref } from '@/lib/sermons';
+import { FINISHED } from '@/lib/unfinished';
 import { brandFromConfig, type MailItem } from '@/lib/mail-template';
 import type { IssueContent } from '@/lib/mail-newsletter';
 
@@ -64,7 +65,7 @@ export const ISSUE_PROJECTION = `{
   includeSermon, includeEvents, eventDays,
   "sermon": coalesce(
     sermon->{ title, "slug": slug.current, date, passage, summary, guestPreacher, "preacher": preacher->{ name } },
-    *[_type == "sermon" && defined(slug.current)] | order(date desc)[0]{ title, "slug": slug.current, date, passage, summary, guestPreacher, "preacher": preacher->{ name } }
+    *[_type == "sermon" && ${FINISHED} && defined(slug.current)] | order(date desc)[0]{ title, "slug": slug.current, date, passage, summary, guestPreacher, "preacher": preacher->{ name } }
   ),
   notices[]{ title, text, link },
   note
