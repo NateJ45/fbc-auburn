@@ -7,7 +7,7 @@ name: Live watch
 # finding means the content moved: fix a redirect, restore a page, or refresh
 # the snapshot (`node scripts/snapshot.mjs export`). Never revert the client.
 #
-# The live origin comes from the SITE_URL repo variable (the pre-launch address for now; move it at cutover).
+# The address is the site's own, read from src/data/site.ts, so it moves by itself on launch day.
 
 on:
   schedule:
@@ -25,6 +25,6 @@ jobs:
           node-version-file: .nvmrc
       # No `npm ci`: the script uses only built-in fetch.
       - name: Check the live site
-        env:
-          SITE_URL: ${{ vars.SITE_URL || vars.PRODUCTION_URL }}
-        run: node scripts/live-watch.mjs
+        run: |
+          DOMAIN=$(sed -n "s/^const _domain = '\(.*\)';.*/\1/p" src/data/site.ts)
+          node scripts/live-watch.mjs "https://$DOMAIN"

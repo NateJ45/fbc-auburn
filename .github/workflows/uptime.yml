@@ -13,18 +13,18 @@ name: Uptime check
 # inherits a working uptime check on day one.
 #
 # To enable in a fork, per site:
-#   1. Set the SITE_URL repo variable to the live origin
-#      (e.g. https://www.example.com). A variable, not a secret: an origin is
-#      not sensitive, and a variable is readable in the log, which is what you
-#      want when a check fails.
+#   1. Nothing to set: the address is the site's own, read from
+#      src/data/site.ts (2027-01-02). It used to be the SITE_URL repo variable,
+#      one more thing to remember on launch day, and forgetting it would have
+#      left this watching the review copy.
 #   2. Adjust ROUTES below to that site's real paths, if any were renamed or if
 #      a module route is worth watching.
 #   3. Uncomment the `schedule:` block.
 # GitHub Actions minutes are free on public repositories, so a public fork can
 # leave the schedule on permanently.
 #
-# With SITE_URL unset the job logs a warning and exits 0, so it never
-# false-alarms before the DNS cutover. workflow_dispatch stays on, so a manual
+# While site.ts has no real address the job logs a warning and exits 0, so it
+# never false-alarms in a new fork. workflow_dispatch stays on, so a manual
 # run always works.
 #
 # GitHub's scheduler is best-effort and can be delayed under load, so treat
@@ -40,9 +40,13 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      # One file is enough: the one that holds the address.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: src/data/site.ts
+          sparse-checkout-cone-mode: false
+
       - name: Check key pages return 200
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
         # THE TRAILING SLASHES ARE LOAD-BEARING. This is a static Astro build
         # served by Cloudflare Workers, and a request for /services answers 307
         # to /services/. curl does not follow redirects by default, so a path
@@ -60,11 +64,14 @@ jobs:
         # /privacy/ still answers and the diff in the log says where the
         # failure actually is.
         run: |
-          if [ -z "$SITE_URL" ]; then
-            echo "::warning::SITE_URL variable not set; skipping uptime check. Expected in the unforked template."
-            exit 0
-          fi
-          base="${SITE_URL%/}"
+          DOMAIN=$(sed -n "s/^const _domain = '\(.*\)';.*/\1/p" src/data/site.ts)
+          case "$DOMAIN" in
+            '' | *example.com)
+              echo "::warning::src/data/site.ts has no real address yet; skipping the uptime check."
+              exit 0
+              ;;
+          esac
+          base="https://$DOMAIN"
           fail=0
           for path in "/" "/about/" "/plan-your-visit/" "/privacy/"; do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "${base}${path}")

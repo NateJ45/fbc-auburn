@@ -16,9 +16,10 @@ name: Morning change note
 # so the job is checkout + setup-node + node, a few seconds.
 #
 # ── ON IN THIS REPO (2026-10-18) ─────────────────────────────────────────────
-# Uses the existing SANITY_AUTH_TOKEN secret (read) and the SANITY_PROJECT_ID and
-# SITE_URL variables. The note reaches whoever WATCHES this repo (All Activity,
-# or Custom with Issues). The gate job still warns and skips if either the
+# Uses the existing SANITY_AUTH_TOKEN secret (read) and the SANITY_PROJECT_ID
+# variable. Its links use the address in astro.config.mjs, which moves on launch
+# day. The note reaches whoever WATCHES this repo (All Activity, or Custom with
+# Issues). The gate job still warns and skips if either the
 # secret or the project variable goes missing.
 #
 # ── TIMING ───────────────────────────────────────────────────────────────────
@@ -68,6 +69,5 @@ jobs:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
           SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
           SANITY_DATASET: production
-          SITE_URL: ${{ vars.SITE_URL }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node --experimental-strip-types scripts/change-note.mjs
