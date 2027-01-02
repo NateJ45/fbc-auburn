@@ -86,7 +86,11 @@ Church facts, and events are Events (`src/lib/invite-days.ts`).
 - **You're invited** (`page-come`, `/come/`, and `/come/wednesday/` from the same document): `InviteWelcomeBlock.astro`. Its
   answers are the rows of `visitAnswersSection` on Plan your visit. Always built, even with the page archived or
   missing, so an invitation that was already sent never breaks. Never in search or the sitemap (`astro.config.mjs`).
-- **Turning it off** is archiving `Invite a friend`.
+- **Links to it** are one line under Home's "Coming up" (`InviteLine.astro`), `Invite a friend` in the "This week" menu
+  (Site settings) and "Invite someone to this" on the page of a real event. All ask `inviteIsOn()` (`queries.ts`), and
+  the menu already drops an archived page, so **turning it off** is archiving `Invite a friend` and nothing else.
+- **An event's own page** is what the friend opens for an event: `InvitedBy.astro` puts "Ruth would love to see you
+  there." under its title.
 - **The name.** The link ends in `#from=Ruth`: letters, spaces, hyphens and apostrophes, 24 characters at most, one rule in
   `inviteName()` and again in `src/scripts/invite-greeting.js` (a raw inline script, so it runs before anything that counts
   visits). It is written with `textContent`, taken out of the address, and kept only in that tab's history entry. Anything

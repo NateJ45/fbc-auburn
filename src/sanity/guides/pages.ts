@@ -548,7 +548,7 @@ export const morePageGuides: Guide[] = [
       h('Turn it off'),
       steps(
         'Open the page **Invite a friend**, then the three dots at the bottom right, and choose `Archive`.',
-        'Press `Publish`. The page leaves the website.',
+        'Press `Publish`. The page leaves the website, and the links to it on Home, in the menu and on each event go too.',
         'To bring it back, choose `Restore` in the same place, then press `Publish`.',
       ),
       p('Invitations people already sent still open, so nobody finds a broken link.'),

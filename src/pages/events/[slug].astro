@@ -25,8 +25,9 @@ import RsvpBlock from '@/components/church-blocks/RsvpBlock.astro';
 import PortableTextStatic from '@/components/PortableTextStatic.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
 import SampleNote from '@/components/church/SampleNote.astro';
+import InvitedBy from '@/components/church/InvitedBy.astro';
 import { sanityFetch } from '@/lib/sanity';
-import { getSiteSettings, IMAGE_PROJECTION } from '@/lib/queries';
+import { getSiteSettings, IMAGE_PROJECTION, inviteIsOn } from '@/lib/queries';
 import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
 import { breadcrumbSchema } from '@/lib/schemas';
@@ -43,6 +44,7 @@ import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
 import type { ProjectedImage } from '@/lib/pageBuilder.types';
 import { buildableAddress } from '@/lib/web-address';
 import { eventKicker } from '@/lib/share-card';
+import { INVITE_PATH } from '@/lib/invite';
 
 interface EventPage extends SanityEventDoc {
   image?: ProjectedImage | null;
@@ -114,6 +116,8 @@ const block: ProjectedEventDetailsSection = {
 };
 
 const open = !cancelled && !sample;
+// "Invite someone to this": only to a real event, and only while "Invite a friend" is on the website.
+const inviteHref = open && (await inviteIsOn()) ? `${INVITE_PATH}?for=${slug}` : null;
 const facts = await getChurchFacts();
 const { address } = facts;
 const add = dates[0]
@@ -167,6 +171,7 @@ const cardLines = eventKicker(dates[0], doc.location, facts, open ? '' : kicker)
     detail
   >
     <SampleNote {sample} kind="event" />
+    {open && <InvitedBy />}
   </BoardPageHead>
   <BoardRule />
   <EventDetailsBlock
@@ -195,6 +200,13 @@ const cardLines = eventKicker(dates[0], doc.location, facts, open ? '' : kicker)
       {/* Pass it on (2026-12-13, the polish pass): the same share row as a sermon or a News post,
           the phone's own share sheet first, a copy-link fallback. Not for a cancelled event or a
           sample. */}
+      {inviteHref && (
+        <p class="ev-invite" data-pagefind-ignore>
+          <a class="btn-auburn btn-auburn--secondary press-tactile" href={inviteHref}>
+            Invite someone to this
+          </a>
+        </p>
+      )}
       {open && (
         <ShareButtons
           title={ev.title}
@@ -212,6 +224,9 @@ const cardLines = eventKicker(dates[0], doc.location, facts, open ? '' : kicker)
 </BaseLayout>
 
 <style>
+  .ev-invite {
+    margin-bottom: var(--space-6);
+  }
   .ev-body {
     max-width: 40rem;
   }

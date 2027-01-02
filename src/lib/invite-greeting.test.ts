@@ -34,6 +34,15 @@ function open(
       throw new Error('the name must never be written as HTML');
     },
   };
+  // The line on an event's own page (InvitedBy.astro), which is not there until somebody is named.
+  const hello = {
+    textContent: '',
+    hidden: true,
+    getAttribute: () => 'would love to see you there.',
+    replaceChildren(...parts: (string | { textContent: string })[]) {
+      hello.textContent = parts.map((p) => (typeof p === 'string' ? p : p.textContent)).join('');
+    },
+  };
   let loads = 0;
   const heard: (() => void)[] = [];
   const location = { hash, pathname: '/come/', search: '', reload: () => loads++ };
@@ -51,11 +60,12 @@ function open(
     history,
     document: {
       createElement: () => ({ className: '', textContent: '' }),
-      querySelectorAll: (what: string) => (what === '[data-over]' ? dates : [heading]),
+      querySelectorAll: (what: string) => (what === '[data-over]' ? dates : [heading, hello]),
     },
   });
   return {
     says: heading.textContent,
+    hello: hello.hidden ? null : hello.textContent,
     hash: location.hash,
     state: history.state as never,
     shows: dates.findIndex((d) => !d.hidden),
@@ -77,6 +87,12 @@ test('a plain first name is read, shown, and taken out of the address', () => {
   assert.equal(r.says, named('Ruth'));
   assert.equal(r.hash, '', 'nothing that counts visits can see the name');
   assert.equal((r.state as { index: number }).index, 3, "the page transition's own state is kept");
+});
+
+test('an event’s own page says hello only when somebody is named', () => {
+  assert.equal(open('#from=Ruth').hello, 'Ruth would love to see you there.');
+  assert.equal(open('').hello, null);
+  assert.equal(open('#from=%3Cb%3E').hello, null);
 });
 
 test('names people really have', () => {

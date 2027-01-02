@@ -16,7 +16,7 @@
 // same way a dated notice comes down (inDateWindow in church-blocks.ts).
 // =============================================================================
 
-import { plain, type ChurchAddress } from './church-facts.ts';
+import { inThisBuilding, placeWithAddress, plain, type ChurchAddress } from './church-facts.ts';
 import { CHURCH_TIME_ZONE, dateLabel, dayName, timeLabel, timeRange } from './church-calendar.ts';
 import { isoDay } from './church-blocks.ts';
 import { buildIcs } from './ics.ts';
@@ -117,8 +117,10 @@ export interface EventPlace {
 }
 
 /**
- * Where the event is. A typed place wins ("The fellowship hall", "Hamilton Park, 123 Main St");
- * blank means the church, from Site settings > Church facts. Never typed into code. Null when
+ * Where the event is. A typed place wins ("Hamilton Park, 123 Main St"). A room in this building ("The
+ * fellowship hall") keeps its name with the church's address under it, and Directions lead to the
+ * church (2027-01-02: they used to search the map for any fellowship hall). Blank means the church,
+ * from Site settings > Church facts. Never typed into code. Null when
  * there is neither.
  */
 export function eventPlace(
@@ -126,6 +128,15 @@ export function eventPlace(
   church: ChurchAddress | null | undefined,
 ): EventPlace | null {
   const own = plain(typed);
+  if (own && church && inThisBuilding(own)) {
+    return {
+      lines: [own, ...church.lines],
+      oneLine: church.confirmed ? placeWithAddress(own, church.oneLine) : '',
+      mapsUrl: church.mapsUrl,
+      confirmed: church.confirmed,
+      atChurch: true,
+    };
+  }
   if (own) {
     const lines = own
       .split(/\r?\n/)
