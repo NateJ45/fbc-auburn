@@ -605,8 +605,8 @@ wall checks `tests/builder-blocks.spec.ts`.
   default; unset means it) or "The church at dusk, lights on" (`home/ChurchAtDusk.astro`). With the drawing chosen,
   the photo and both film boxes are hidden, and what is in them stays saved. Its lit windows are the groups of the
   Ministries page (`getMinistryGroups()`), so a group added or renamed there shows here after the next build. It is
-  in `NON_STEGA_FIELDS` (rule 8b) and in `PICTURE_CHOICE_FIELDS`, and `launch-church.ts` does not count a stock
-  photo saved under it.
+  in `NON_STEGA_FIELDS` (rule 8b) and in `PICTURE_CHOICE_FIELDS`. The launch check does not go by it: Home opens on
+  the church's own photo or clip at launch (Nathan, 2027-01-02), and the drawing comes out (`docs/PENDING.md` 1zz10).
 - **Looks** (rule 9): `look` now also on Text in columns and Schedule (Standard, Feature, Stone) and on Cards with
   stone icons, Row of buttons, Cards with photos and Event details (Standard, Stone: their navy buttons and cards
   would vanish on Feature). `section-fields.test.ts` now reads `auburnSections.ts`, `churchSections.ts` and

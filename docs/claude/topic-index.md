@@ -190,4 +190,5 @@ Reference (`docs/claude/`, read when the task needs it):
 - GA4 events, the Report and the launch steps for both: `docs/agent/analytics.md` (the Report is off until `PUBLIC_BOARD_REPORT` is set; the bench is `/styleguide/report/`).
 - `topic-index.md`: index of the `docs/agent/` deep-dives (stack, theme, components, SEO, performance, Sanity, deployment, the Studio kit).
 
-See `OPERATIONS.md` for the tactical playbook (deploy, patch content, run audits, common gotchas).
+See `OPERATIONS.md` for the tactical playbook (deploy, patch content, run audits, common gotchas), and `RUNBOOK.md` for
+launch day and how to go back.

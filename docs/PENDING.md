@@ -16,13 +16,12 @@ change; older ones in `changelog.md`).
 
 ## Queued work
 
-### 1zz10. Home's opening: the film, or the church at dusk (opened 2027-01-02, Nathan chooses)
+### 1zz10. Home's opening: take the church at dusk out (decided 2027-01-02)
 
-Home still opens on the stock photo and film. The drawing of the church at dusk is built and off. It needs
-no photograph, so it also settles the first line of `npm run launch:check`. To switch it on: Studio > Home >
-Opening banner > Pictures > `What is behind the welcome?`. When it is on, refresh
-`ci/sanity-snapshot.ndjson.gz` with the rest of the launch content; `tests/hero-video.spec.ts` already steps
-aside for Home's film once the drawing is there. Close this when Nathan has picked.
+Nathan chose the church's own photographs and clips for the top of Home, so the drawing of the church at
+dusk is not used. It is built and off. To take out: the choice in the Studio (`What is behind the
+welcome?`), the drawing with its styles, and `/styleguide/home-dusk/`. `npm run launch:check` already
+knows one answer for the top of Home, the church's own clip or photo.
 
 ### 1zz9. Invitations: which door people use on a Wednesday night (opened 2027-01-02)
 
@@ -125,8 +124,7 @@ Events page, This week, event pages, `/events.ics` and News and notes full. Writ
 event/post" line. **Tagged since 2027-01-01:** everything that lists one shows a "Sample" tag, its own page says
 nothing is planned for the date, and samples stay out of the calendar files, sign-ups, the newsletter,
 search and structured data (`docs/agent/events.md`, "Samples"). Editing one leaves it a sample; Duplicate
-makes a real one (check titles before the remove step all the same). To take them out: `node scripts/content/sample-content.mjs
---remove <backup-folder>` (dry), then the same with `--apply` and `NCS_PRODUCTION_WRITE=yes`. They are not
+makes a real one (check titles before the remove step all the same). Taking them down is step 3 of "Launch day" in `RUNBOOK.md`. They are not
 in `ci/sanity-snapshot.ndjson.gz` on purpose: a snapshot refresh while they are live bakes them into CI, so remove them first (1zz5). Post covers
 are the church's own photos, because a stock cover shows the "Photo needed" box before launch.
 
@@ -207,14 +205,12 @@ allows `https://firstauburn.org` with credentials, and the Studio's page links n
 workers.dev address: the client notes and "Photo needed" boxes still draw (on both addresses, since they are decided at
 build time), canonicals point at workers.dev, and `public/_headers` sends `X-Robots-Tag: noindex` on the domain.
 
-**Launch, in one PR:** `_domain` in `src/data/site.ts`, `site` in `astro.config.mjs`, `domain` in
-`brand/brand.config.json` and the print footer line in `globals.css` all become `firstauburn.org`;
-`CLIENT_NOTES_ON` goes false (`client-notes.test.ts` fails until it does), which also takes `/review/` away; delete the two firstauburn.org noindex
-rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
-to `https://firstauburn.org` (uptime and live-watch). After it: the analytics launch-day checks (1za: GA4 Realtime, the
-sitemap in Search Console, the Report dates),
-moving church mail to Google Workspace when the church has it (until then jacob@ and pastor@ forward to the pastor's inbox through Cloudflare Email Routing, set 2026-12-12; the switch is the MX records plus the form destination), `includeSubDomains` on HSTS (no other
-subdomains exist), and remake any QR codes or print made before launch.
+**Launch day is one page:** "Launch day" in `RUNBOOK.md`. What is left before it is what `npm run launch:check` prints, on any day.
+
+Left for after it: moving church mail to Google Workspace when the church has it (until then jacob@ and pastor@ forward
+to the pastor's inbox through Cloudflare Email Routing, set 2026-12-12; the switch is the MX records plus the form
+destination), `includeSubDomains` on HSTS (no other subdomains exist), Crawler Hints in Cloudflare if it is still off
+(Caching, Configuration), and remaking any QR codes or print made before launch.
 
 ### 1zt. Finished copy: Jacob's own answers are in; the last asks (opened 2026-11-09, rewritten 2026-12-12)
 
@@ -237,7 +233,7 @@ who comes (no head count), three new FAQ items on Plan your visit (preaching, ho
 studies) with the affiliation in "What kind of church", requests read aloud only in certain
 circumstances (Prayer, Privacy), and the Kids and Youth ages. The public address followed on 2026-12-12:
 jacob@firstauburn.org, set in Site settings by `scripts/content/public-email.mjs` and forwarded with pastor@ (1zz2).
-Launch gate, still open (the pastor's own share of it is Studio Home's "Your setup checklist", `docs/agent/studio-home-cards.md`; the services he and the web studio hold are listed in the "Church accounts" tool, `docs/agent/studio-accounts.md`; at launch flip Google Analytics to `connected` in `src/config/accounts.ts`):
+Still open with him (what stops the launch is what `npm run launch:check` prints; his own share of it is Studio Home's "Your setup checklist", `docs/agent/studio-home-cards.md`; the services he and the web studio hold are listed in the "Church accounts" tool, `docs/agent/studio-accounts.md`):
 
 - **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
   (Home's Meet Pastor Jacob is a short version of his story; Life Groups is the name he gave Sunday
@@ -426,7 +422,7 @@ Studio's Live preview, so the new body size and type are there too; check it onc
 
 ### 1za. GA4 events and the Report: switched on, counting from launch (opened 2026-11-06)
 
-**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left for launch day:** the tag fires only on the address in `astro.config.mjs` `site`, so after the launch PR read GA4 Realtime in a real browser (a page view, a Give click, a directions click, a sermon press), then set the repo variable `PUBLIC_BOARD_REPORT` to `true` and redeploy (it is off because the Report reads a period with no page views as a failed Google query and shows an error), submit the sitemap in Search Console, and correct `firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
+**Done 2026-12-12:** GA4 property and stream, Search Console domain property, service account on both, the stored privacy copy, `PUBLIC_GA_ID`, and studio-status (site data, events, site card, monthly report). The ids are in `docs/agent/analytics.md`, "This site". **Left:** steps 7 and 8 of "Launch day" in `RUNBOOK.md`. The tag fires only on the address in `astro.config.mjs` `site`, so nothing is counted before then, and the Report stays off because it reads a period with no page views as a failed Google query.
 
 ### 1z. Card 136: Search Console on Home (opened 2026-10-19)
 
@@ -597,8 +593,8 @@ launch with nothing to remove by hand. It is noindexed, out of the sitemap and t
     visit. They say 3.5, his own words; the map makes it about 2.4.
   - The church's Facebook Page: once he has taken the limit off, look at it in a private browser window, then turn off
     "Facebook asks people to log in first" in Church facts.
-- The stock examples behind the "Photo needed" boxes (`public/shot-examples/`) can go at launch: nothing reads them
-  then.
+- The stock examples behind the "Photo needed" boxes (`public/shot-examples/`) can go after launch: nothing reads
+  them then.
 
 **Nice to have from Jacob** (taken off his list on 2027-01-01 so that it stays short; none of it holds up launch):
 

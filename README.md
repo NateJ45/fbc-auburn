@@ -4,7 +4,7 @@ The website for First Baptist Church of Auburn (Hamilton, Ohio): a simple, welco
 
 - **For Claude sessions:** see `CLAUDE.md`.
 - **Stack:** Astro 7, Sanity v7 (Studio embedded at `/studio`) and a Cloudflare Worker, forked from `ncs-astro-sanity-starter` on 2026-10-17.
-- **Status:** designed and built, not launched. The church is reviewing draft content (marked `[Placeholder: ...]` in the CMS) before the site goes live.
+- **Status:** designed and built, in review with the church, not launched. `npm run launch:check` says what is left; the day itself is `RUNBOOK.md`.
 
 ## What exists
 
@@ -13,7 +13,7 @@ The website for First Baptist Church of Auburn (Hamilton, Ohio): a simple, welco
 | Sanity project     | `wdpzvn6m`, dataset `production` (public read: never store personal data in it) |
 | Cloudflare Worker  | `fbc-auburn`                                                                    |
 | Pre-launch address | https://fbc-auburn.nathanjnixon86.workers.dev                                   |
-| Production domain  | not chosen yet                                                                  |
+| Production domain  | https://firstauburn.org (attached, hidden from Google until launch)             |
 
 ## Run it
 

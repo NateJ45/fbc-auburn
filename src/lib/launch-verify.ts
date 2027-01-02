@@ -69,7 +69,8 @@ export function pageProblems(a: Answer, domain: string): string[] {
   for (const [found, say] of [
     // Visitors do not see these before launch (the site opens with the notes off), so "holds".
     [/Photo needed|yours goes here/i, 'still holds the notes for Jacob or a "photo needed" box'],
-    [/Stand-in photograph/i, 'shows a stock photo, labelled "Stand-in photograph"'],
+    [/Stand-in photograph/i, 'shows a stand-in, labelled "Stand-in photograph"'],
+    [/\/shot-examples\//i, 'still shows an example picture of other people'],
     [/\bdata-sample-tag\b/i, 'lists something made up (a "Sample" tag)'],
   ] as const)
     if (found.test(words)) bad.push(say);

@@ -106,7 +106,7 @@ test('the feeds and calendars a page links to are found, and have to name the ch
   assert.match(feed('', 404).join(), /answers 404/);
 });
 
-test('a private note, a photo box, a stock photo and a sample are each caught', () => {
+test('a private note, a photo box, a stand-in, an example and a sample are each caught', () => {
   const see = (body: string) => wrong({ html: html({ body }) });
   assert.match(
     see('<p>Mail it to [Jacob: which address?]</p>').join(),
@@ -114,7 +114,8 @@ test('a private note, a photo box, a stock photo and a sample are each caught', 
   );
   assert.match(see('<p>&#91;Photo: the porch]</p>').join(), /private note/);
   assert.match(see('<p>Photo needed</p>').join(), /"photo needed" box/);
-  assert.match(see('<figcaption>Stand-in photograph</figcaption>').join(), /stock photo/);
+  assert.match(see('<figcaption>Stand-in photograph</figcaption>').join(), /shows a stand-in/);
+  assert.match(see('<img src="/shot-examples/nursery.webp" alt="">').join(), /example picture/);
   assert.match(see('<span class="x" data-sample-tag>Sample</span>').join(), /something made up/);
 });
 

@@ -271,7 +271,7 @@ export function siteLines(files: Files, vars: Variables, privacy: string): SiteL
       'after',
       'The Report in the Studio is off until Google has counted its first visits.',
       'The repository on GitHub > Settings > Variables > PUBLIC_BOARD_REPORT',
-      'The morning after launch, turn it on: docs/agent/analytics.md, "The Report".',
+      'The morning after launch, turn it on: RUNBOOK.md, "Launch day", step 8.',
     );
   return lines;
 }
