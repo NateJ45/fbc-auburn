@@ -154,7 +154,9 @@ test('the Report only reads events the map can send', () => {
 
 test('the Report starts on launch day, not on a deploy day', () => {
   const text = readFileSync(new URL('../config/board.ts', import.meta.url), 'utf8');
-  assert.match(text, /firstMonth: '2026-12'/);
-  assert.match(text, /since: \{ all: '2026-12-12' \}/);
+  // Before launch the day Google's property was made; `npm run launch` puts the launch day in.
+  const since = text.match(/since: \{ all: '(\d{4}-\d{2}-\d{2})' \}/)?.[1] ?? '';
+  assert.ok(since >= '2026-12-12', `since.all is ${since}`);
+  assert.match(text, new RegExp(`firstMonth: '${since.slice(0, 7)}'`));
   assert.match(text, /timeZone: 'America\/New_York'/);
 });

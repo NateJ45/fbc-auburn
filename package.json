@@ -25,6 +25,7 @@
     "seed": "node scripts/seed-core.mjs",
     "parity": "node scripts/page-parity.mjs",
     "cutover": "node scripts/cutover.mjs",
+    "launch:check": "node --experimental-strip-types scripts/launch.mjs check",
     "sync-check": "node scripts/sync-check.mjs",
     "check:look": "node --experimental-strip-types scripts/check-studio-look.mjs",
     "ports:next": "node scripts/next-port-card.mjs",
