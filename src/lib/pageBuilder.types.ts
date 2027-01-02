@@ -499,6 +499,7 @@ export interface ProjectedDownloadsSection {
 
 /** The Contact page's form settings, read into the Contact form block by its GROQ arm. */
 export interface ContactFormSettings {
+  formHeading?: string | null;
   formIntroNote?: string | null;
   formProjectTypeOptions?: string[] | null;
   formLocationOptions?: string[] | null;

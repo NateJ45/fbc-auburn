@@ -116,6 +116,7 @@ export const COLLECTION_SECTION_ARMS = `
     _type == "contactFormSection" => {
       ...,
       "settings": *[_type == "contactPage"][0]{
+        formHeading,
         formIntroNote,
         formProjectTypeOptions, formLocationOptions, formBudgetOptions,
         formTimelineOptions, formSourceOptions,

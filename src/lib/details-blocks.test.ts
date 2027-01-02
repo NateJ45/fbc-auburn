@@ -17,6 +17,8 @@ import {
   travelUnit,
   visitAnswerRows,
   withoutEmptyDetails,
+  mapTown,
+  waySteps,
 } from './details-blocks.ts';
 
 const photo = { asset: { _ref: 'image-abc-10x10-jpg' }, alt: 'x' };
@@ -117,6 +119,39 @@ describe('empty blocks', () => {
   it('the panel button reads Get in touch by default', () => {
     assert.equal(panelButtonLabel(''), 'Get in touch');
     assert.equal(panelButtonLabel('Write to us'), 'Write to us');
+  });
+});
+
+describe('mapTown', () => {
+  const TOWNS = ['oxford', 'hamilton', 'fairfield'];
+  it('finds the town however it is written', () => {
+    assert.equal(mapTown('Hamilton', TOWNS), 'hamilton');
+    assert.equal(mapTown('from Oxford, on 27', TOWNS), 'oxford');
+  });
+  it('draws no line for a town that is not on the map', () => {
+    assert.equal(mapTown('Ross', TOWNS), undefined);
+    assert.equal(mapTown('', TOWNS), undefined);
+  });
+});
+
+describe('waySteps', () => {
+  it('takes a line for each turn', () => {
+    assert.deepEqual(waySteps('Take 129 west.\n\n  Turn right at the light. \nOn the left.'), [
+      'Take 129 west.',
+      'Turn right at the light.',
+      'On the left.',
+    ]);
+  });
+  it('cuts one pasted paragraph at its sentences, not at a decimal', () => {
+    assert.deepEqual(waySteps('Take 27 south. Turn right. The church is 3.5 miles on the left.'), [
+      'Take 27 south.',
+      'Turn right.',
+      'The church is 3.5 miles on the left.',
+    ]);
+  });
+  it('has nothing to draw without words', () => {
+    assert.deepEqual(waySteps(undefined), []);
+    assert.deepEqual(waySteps(' \n '), []);
   });
 });
 

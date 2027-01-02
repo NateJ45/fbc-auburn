@@ -234,6 +234,15 @@
   color: var(--foreground);
 }
 
+/* What went wrong is read by whoever mistyped it, and often that is someone who reads best a size up:
+   every form says it at the reading size, in the same weight (2027-01-02, it was 15px). */
+.cb-error,
+form p.text-destructive {
+  font-size: var(--fs-button);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+}
+
 /* A phone number never breaks over two lines. */
 :is(.form-trouble, .cb-error, [data-cb-unavailable]) a[href^='tel:'] {
   white-space: nowrap;

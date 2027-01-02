@@ -50,7 +50,6 @@ import type { CtaTarget } from '@/lib/church-cta-href';
 import { namedTimes, sundayIcs, thisSunday } from '@/lib/church-facts';
 import { churchDataNow } from '@/lib/church-feeds';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
-import Sill from '@/components/Sill.astro';
 import WhereNext from '@/components/WhereNext.astro';
 import SundayBar from '@/components/church/SundayBar.astro';
 import SundayChange from '@/components/church/SundayChange.astro';
@@ -233,19 +232,17 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
 <footer class="site-footer bg-muted text-foreground">
   {/* FBC Auburn footer, compact since 2026-10-24 (it was 1,523px on desktop, 1.7 screens: a
       display-size tagline, a building sketch and a full-width brick "Auburn" signature, all gone).
-      1. The sill: a band of the mark's bricks across the top edge.
-      2. Left: the mark, the two next steps (the closing invite on pages with no band of their own)
+      1. Left: the mark, the two next steps (the closing invite on pages with no band of their own)
          and the link rows (Sanity footer columns; Get in touch only when filled). Right: the live
          This Sunday panel: date, times, address, Directions, all from Church facts.
-      3. A slim bottom bar.
-      Under the sill, the verse: one line of scripture in big type that slides across as the
+      2. A slim bottom bar.
+      Above them, the verse: one line of scripture in big type that slides across as the
       reader scrolls into the footer (src/scripts/flow.ts; at rest, or with reduced motion, it
       simply wraps).
       The scene (the building sketch on its lawn, 2026-11-09) came out on 2026-12-13 to keep the
       footer short.
       The whole footer is ink: .site-footer redefines the colour tokens (src/styles/auburn.css),
       so the starter's link grid below turns light-on-ink without touching its classes. */}
-  <Sill class="site-footer__sill" />
 
   {/* Where next (2026-10-24): three big rows so no page is a dead end (WhereNext.astro). */}
   <WhereNext path={path} />
