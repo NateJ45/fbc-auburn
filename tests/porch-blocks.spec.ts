@@ -209,11 +209,10 @@ test.describe('porch page openers, group 3', () => {
   });
 });
 
-// Group 4 (2026-12-13): About (the band of years), What we believe (the reading column), Ministries
+// Group 4 (2026-12-13): What we believe (the reading column), Ministries
 // (tabs by stage), Sermons (the shelf), News and notes (the ledger), Christmas (the cards) and Plan
 // your visit (the widening photo).
 const TYPES4 = [
-  'yearsBandSection',
   'gospelColumnSection',
   'stageTabsSection',
   'sermonShelfSection',
@@ -223,33 +222,6 @@ const TYPES4 = [
 ];
 
 test.describe('porch page openers, group 4', () => {
-  test('About: the band lights one year at a time on a computer, a list on a phone', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    // ?still: on a desktop with a mouse the band runs sideways (tests/years-sideways.spec.ts); the
-    // lit column is what a computer gets without that (no scroll timelines, a touch screen, ?still).
-    await openWall(page, '?still');
-    const band = block(page, 'yearsBandSection');
-    await expect(band).toHaveClass(/is-band/);
-    await expect(band.locator('.yb-span')).toContainText('1957');
-    await expect(band.locator('.yb-span')).toContainText('1987');
-    const track = band.locator('[data-years-track]');
-    const box = await track.evaluate((t) => {
-      const r = t.getBoundingClientRect();
-      return { top: r.top + window.scrollY, height: r.height };
-    });
-    await page.evaluate((y) => window.scrollTo(0, y), box.top + 10);
-    await expect(band.locator('[data-year][aria-current="step"]')).toContainText('1957');
-    await page.evaluate((y) => window.scrollTo(0, y), box.top + box.height - 950);
-    await expect(band.locator('[data-year][aria-current="step"]')).toContainText('1987');
-    await expect(band.locator('[data-year].is-lit .yb-year__story')).toBeVisible();
-
-    await page.setViewportSize({ width: 375, height: 800 });
-    await expect(band).not.toHaveClass(/is-band/);
-    for (const s of await band.locator('.yb-year__story').all()) await expect(s).toBeVisible();
-  });
-
   test('What we believe: the column holds the line that matters most and who said it', async ({
     page,
   }) => {
@@ -348,11 +320,8 @@ test.describe('porch page openers, group 4', () => {
     expect((btn?.y ?? 0) + (btn?.height ?? 0)).toBeLessThanOrEqual(band?.y ?? 0);
   });
 
-  test('without JavaScript every year, stage and sermon shows', async ({ browser }) => {
+  test('without JavaScript every stage and sermon shows', async ({ browser }) => {
     const page = await noScript(browser);
-    const band = block(page, 'yearsBandSection');
-    await expect(band).not.toHaveClass(/is-band/);
-    for (const s of await band.locator('.yb-year__story').all()) await expect(s).toBeVisible();
     const st = block(page, 'stageTabsSection');
     await expect(st.locator('[data-stage-tabs]')).toBeHidden();
     for (const p of await st.locator('[data-stage-panel]').all()) await expect(p).toBeVisible();
@@ -363,7 +332,7 @@ test.describe('porch page openers, group 4', () => {
   });
 
   for (const width of [375, 1280]) {
-    test(`axe finds nothing in the seven blocks at ${width}px`, async ({ page }) => {
+    test(`axe finds nothing in the six blocks at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await openWall(page);
       let axe = new AxeBuilder({ page });
