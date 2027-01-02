@@ -16,7 +16,8 @@
 // same way a dated notice comes down (inDateWindow in church-blocks.ts).
 // =============================================================================
 
-import { plain, type ChurchAddress } from './church-facts.ts';
+import type { ChurchAddress } from './church-facts.ts';
+import { plain } from './plain.ts';
 import { CHURCH_TIME_ZONE, dateLabel, dayName, timeLabel, timeRange } from './church-calendar.ts';
 import { isoDay } from './church-blocks.ts';
 import { buildIcs } from './ics.ts';
