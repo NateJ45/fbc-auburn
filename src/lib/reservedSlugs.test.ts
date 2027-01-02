@@ -76,6 +76,8 @@ test('every reserved slug is a route this repo serves, a scaffolded one, or a bu
     // The newsletter's link pages and archive (src/pages/email/, src/pages/newsletter/, card 127).
     'email',
     'newsletter',
+    // The pastor's review page, built only before launch (src/pages/review/[...review].astro).
+    'review',
   ]);
   // Not pages: two are emitted by the build, one is the asset directory.
   const artefacts = new Set(['sitemap-index.xml', 'og', '_astro']);
