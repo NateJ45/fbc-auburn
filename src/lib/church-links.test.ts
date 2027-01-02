@@ -31,7 +31,7 @@ test('a filled box gives its address; the prayer token is the site’s own page'
   assert.equal(fillLink('{giving}', FULL), 'https://give.tithe.ly/?formId=abc');
   assert.equal(fillLink('{prayer}', FULL), '/prayer/');
   assert.equal(fillLink('{calendar}', FULL), '/events/');
-  assert.equal(fillLink('{watch}', FULL), 'https://www.facebook.com/x/live');
+  assert.equal(fillLink('{watch}', FULL), '/sermons/#live', 'the site’s own watch panel');
 });
 
 test('a blank box falls back to the site’s own page and warns', () => {

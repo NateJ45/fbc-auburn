@@ -7,12 +7,15 @@
 // column per way with its stone icon, so it reads as the church's own and not a row of boxes.
 // Each way ends in one action (UX upgrade, PR D, 2026-12-06): Plan your visit, Get directions (the
 // address's own map link) and Give online, or "Coming soon" with a way to ask while there is no
-// giving link. Nothing here names a provider, an account or an amount.
+// giving link. Online comes first once there is a link (2027-01-01), and says who is paid and who
+// handles the card: an older member had never heard of the giving service. Nothing here names an
+// account or an amount.
 import ChurchBand from './ChurchBand.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { streamedService } from '@/lib/church-blocks';
+import { givingLine } from '@/lib/give';
 import { site } from '@/data/site';
 import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
 import type { ProjectedGivingSection } from '@/lib/churchBlocks.types';
@@ -39,7 +42,25 @@ const askHref = '/contact/?topic=question&about=Giving';
   label="Ways to give"
 >
   <ul class="cb-board" role="list" data-n={address ? 3 : 2}>
-    <li class="cb-board__cell">
+    {facts.givingUrl && (
+      <li class="cb-board__cell">
+        <StoneIcon name="giving-hand" size={88} />
+        <Title class="cb-title">Online</Title>
+        <p>{givingLine(site.name, facts.givingUrl)}</p>
+        <div class="cb-actions cb-way__action">
+          <a
+            class="btn-auburn btn-auburn--secondary press-tactile"
+            href={facts.givingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Give online<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </li>
+    )}
+    {/* "By check or cash" in the Give opener lands here (GivingLedgerBlock). */}
+    <li class="cb-board__cell" id="check-or-cash">
       <StoneIcon name="praying-hands" size={88} />
       <Title class="cb-title">On a Sunday</Title>
       <p>
@@ -91,37 +112,21 @@ const askHref = '/contact/?topic=question&about=Giving';
         </div>
       </li>
     )}
-    <li class="cb-board__cell">
-      <StoneIcon name="giving-hand" size={88} />
-      <Title class="cb-title">Online</Title>
-      {facts.givingUrl ? (
-        <>
-          <p>Give through the church’s secure giving page.</p>
-          <div class="cb-actions cb-way__action">
-            <a
-              class="btn-auburn btn-auburn--secondary press-tactile"
-              href={facts.givingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Give online<span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          </div>
-        </>
-      ) : (
-        <>
-          <p>
-            <span class="cb-soon">Coming soon</span> Online giving is being set up. Until then, give
-            on a Sunday or by mail.
-          </p>
-          <div class="cb-actions cb-way__action">
-            <a class="btn-auburn btn-auburn--secondary press-tactile" href={askHref}>
-              Ask about another way
-            </a>
-          </div>
-        </>
-      )}
-    </li>
+    {!facts.givingUrl && (
+      <li class="cb-board__cell">
+        <StoneIcon name="giving-hand" size={88} />
+        <Title class="cb-title">Online</Title>
+        <p>
+          <span class="cb-soon">Coming soon</span> Online giving is being set up. Until then, give
+          on a Sunday or by mail.
+        </p>
+        <div class="cb-actions cb-way__action">
+          <a class="btn-auburn btn-auburn--secondary press-tactile" href={askHref}>
+            Ask about another way
+          </a>
+        </div>
+      </li>
+    )}
   </ul>
   {block.textToGive && <p class="cb-after">{block.textToGive}</p>}
 </ChurchBand>

@@ -30,7 +30,11 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
   (LSB).
 - **Giving** (2026-12-12): `givingUrl` (the Tithely giving page, "Online giving link (Tithely)")
-  sits on the Church facts tab in `churchFacts.ts` and resolve through `resolveChurchFacts` like every fact.
+  sits on the Church facts tab in `churchFacts.ts` and resolves through `resolveChurchFacts` like every fact.
+  Since 2027-01-01 every Give link (header, menu, footer) opens the site's own `/give/`, and only that
+  page's "Give online" buttons open Tithely: two people trying the site met a payment page headed by a
+  service they had never heard of, and missed the page that explains checks. `src/lib/give.ts` writes the
+  line beside the button (who is paid, and who handles the card).
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
@@ -211,16 +215,21 @@ Facebook now and gets better by itself once the YouTube channel id is filled in.
 
 - **Where to watch** is Church facts `liveUrl`: the Live stream link, else the YouTube channel's
   `/live` page once `youtubeChannelId` is set, else the Facebook page from Social links
-  (`liveVia` says which, for the words). Footer, Livestream block, the This Sunday card, the menu
-  and the banner all use it.
+  (`liveVia` says which, for the words). **Every "Watch live" on the site opens our own panel first**
+  (2027-01-01, `WATCH_PATH`, `/sermons/#live`: footer, Livestream block, the This Sunday card, the
+  menu, the banner, `{watch}` links), because Facebook shows a signed-out visitor "This content isn't
+  available". The panel (`WatchCinemaBlock.astro`) leads with the day and time, says what to do then,
+  and links every place worship streams (`watchPlaces(facts)`: the live link, then TikTok from Social
+  links). Its note that Facebook asks for a log-in follows the Church facts box "Facebook asks people to
+  log in first" (`facebookNeedsLogin`): untick it once the church's Page is open to everyone.
 - **The Live now banner** (`LiveBanner.astro`, in `BaseLayout` above the header on every page) is
   built hidden. `src/lib/live-client.ts` shows it from 5 minutes before worship (the last Sunday
   gathering) to 80 minutes after, on the church's clock (`src/lib/live-service.ts`). The same
-  script shows Home's "Live now" tag on the watch card, points that card at the stream, and turns
-  the phone menu's "Watch live on Facebook" row into "Live now" (via `window.__churchLive` and the
+  script shows Home's "Live now" tag on the watch card, points that card at the watch panel, and turns
+  the phone menu's "Watch live on Sunday" row into "Live now" (via `window.__churchLive` and the
   `church:live` event). Contract: `[data-live-show]` is shown while live, `a[data-live-link]` goes
   to the stream while live, the first `[data-live-start]` carries the settings.
-- **The This Sunday card** says "Can't be there? Watch live on Facebook at 11:00." With a YouTube
+- **The This Sunday card** says "Can't be there? Watch live at 11:00." With a YouTube
   channel it names the coming Sunday's scheduled stream instead ("Watch "<title>" live on
   YouTube"), read from the channel feed at build time (`upcomingStream` in `church-video.ts`: a
   zero-view upload published in the week ending on that Sunday; two different titles name none).

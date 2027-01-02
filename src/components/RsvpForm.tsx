@@ -35,6 +35,8 @@ interface Props {
   maxParty: number;
   /** Closed at build time already (the server decides again). */
   closedAtBuild?: boolean;
+  /** Who to phone when a reply will not send (Church facts). */
+  reach?: { label: string; display: string; tel: string } | null;
   /** Where to send people when RSVPs are off: usually the contact page. */
   contactHref?: string;
   idPrefix?: string;
@@ -90,6 +92,7 @@ export default function RsvpForm({
   questions,
   maxParty,
   closedAtBuild = false,
+  reach = null,
   contactHref = '/contact/',
   idPrefix = 'rsvp',
   classes,
@@ -100,6 +103,9 @@ export default function RsvpForm({
   const [seatsLeft, setSeatsLeft] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  // True when the trouble is the sending, not an answer: what they typed is safe, and there is a phone.
+  const [unsent, setUnsent] = useState(false);
+  const doneRef = useRef<HTMLDivElement | null>(null);
   const [result, setResult] = useState<{ status: string; emailed: boolean } | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
   const renderedAt = useRef(Date.now());
@@ -136,8 +142,16 @@ export default function RsvpForm({
     };
   }, [eventKey, closedAtBuild]);
 
+  // The thank-you is shorter than the form, so bring it to the eye and give it focus.
+  useEffect(() => {
+    if (phase !== 'done') return;
+    doneRef.current?.focus({ preventScroll: true });
+    doneRef.current?.scrollIntoView({ block: 'center' });
+  }, [phase]);
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setUnsent(false);
     const data = new FormData(e.currentTarget);
     const answers: Record<string, string> = {};
     questions.forEach((q, i) => {
@@ -197,6 +211,7 @@ export default function RsvpForm({
       if (body.full) return setPhase('full');
       if (body.closed) return setPhase('closed');
       setErrors(body.errors ?? {});
+      setUnsent(!body.errors);
       setMessage(
         body.error ??
           (body.errors
@@ -209,7 +224,8 @@ export default function RsvpForm({
         first?.focus();
       });
     } catch {
-      setMessage('Could not reach the website. Check your connection and try again.');
+      setUnsent(true);
+      setMessage('That did not send. Please check your connection and try again in a minute.');
       setPhase('open');
     }
   }
@@ -238,7 +254,7 @@ export default function RsvpForm({
 
   if (phase === 'done' && result) {
     return (
-      <div role="status" aria-live="polite" className={c.done}>
+      <div ref={doneRef} tabIndex={-1} role="status" className={c.done}>
         <p className={c.doneTitle}>
           {result.status === 'waitlist'
             ? 'You are on the waiting list.'
@@ -277,12 +293,6 @@ export default function RsvpForm({
       {seatsLeft === 0 && waitlist && (
         <p className={c.note}>This event is full. Reply below to join the waiting list.</p>
       )}
-      {message && (
-        <div role="alert" className={c.alert}>
-          {message}
-        </div>
-      )}
-
       {/* Honeypot: hidden from people, filled by bots. */}
       <div
         aria-hidden="true"
@@ -430,6 +440,20 @@ export default function RsvpForm({
           </div>
         );
       })}
+
+      {/* Beside the button, where the eye is after pressing it (2027-01-01). */}
+      {message && (
+        <div role="alert" className={c.alert}>
+          {message}
+          {unsent && ' What you wrote is still here.'}
+          {unsent && reach && (
+            <>
+              {' '}
+              You can also call or text {reach.label} at <a href={reach.tel}>{reach.display}</a>.
+            </>
+          )}
+        </div>
+      )}
 
       <button type="submit" disabled={phase === 'sending'} className={c.button}>
         {phase === 'sending'

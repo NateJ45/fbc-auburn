@@ -327,11 +327,15 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     title: rows of where a gift goes with dotted leaders and a small brick tick, never an amount. The
     rows ink in one after another as the card comes into view, then the line nearest the middle of the
     screen is the one in hand (full ink under a thin brick rule) while the others sit back in a muted
-    brown that still reads. The ways to give stay their own block under it.
-  - **Watch cinema** (Watch): one floating brown panel, the heading and a short word over "Live in" and
-    dark tiles counting down (days, hours, minutes) on the church's clock, the Watch live button below,
-    and the latest message big underneath (or the live player while worship is on). Live, the tiles give
-    way to a red-lit "Live now" pill. Without script a "Next live: Sunday 11:00 am" pill stands in.
+    brown that still reads. The opener has the page's red button, "Give online", with one line on who is
+    paid and who handles the card, and "By check or cash" beside it, which goes down to those ways
+    (2027-01-01). The ways to give stay their own block under it.
+  - **Watch cinema** (Sermons): one floating brown panel, the heading and a short word, then a ruled strip
+    for watching from home (`#live`, where every "Watch live" on the site goes): "Sunday at 11:00" and what
+    to do then, dark tiles counting down on the church's clock, and every place worship streams as a quiet
+    link, with a plain note when one of them asks for a log-in. The latest message is big underneath (or
+    the live player while worship is on). Live, the words change to "Live now", the tiles go and the first
+    place turns red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
   - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
     down the left on a dotted gold trail, from 64rem each step is a row over hairlines (the stone, its
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
@@ -390,6 +394,10 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     (44px tall), so it posts like the dropdown did and works without script. Sent, the form gives way
     to a brick ring and tick that draw in (0.4s, eased out, the tick after the ring) over the form's
     own thank-you line; still with reduced motion (`src/styles/form-chips.css`).
+  - **A form answers beside its button (2027-01-01):** sent or not, what happened is said where the person
+    just pressed, and the page moves there if it must. A send that fails keeps every word, says so in
+    plain words in a tinted box edged in red, and gives a phone number. A link that says who the message
+    is for shows as a line over the boxes that can be taken off, never as words in the message box.
   - **The 404 (2026-12-13):** "4, the round mark, 4" set very large in Young Serif sand, the mark
     standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
     soft spring. Then "Off the path", the plain title, the short line, the site search and three

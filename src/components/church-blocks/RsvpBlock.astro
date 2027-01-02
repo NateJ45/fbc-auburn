@@ -14,6 +14,7 @@ import ChurchBand from './ChurchBand.astro';
 import RsvpForm from '@/components/RsvpForm';
 import { eventKey, normalizeRsvpBlock, whenWords } from '@/lib/mail-rsvp';
 import { TIME_ZONE } from '@/lib/newsletter-content';
+import { getChurchFacts } from '@/lib/church-data';
 import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -27,6 +28,13 @@ const ev = normalizeRsvpBlock(block, pageId);
 const key = eventKey(pageId, block._key ?? '');
 const when = whenWords(ev?.startsAt ?? null, TIME_ZONE);
 const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
+// Who to phone when a reply will not send.
+const { pastorPhone } = await getChurchFacts();
+const reach = pastorPhone && {
+  label: pastorPhone.label,
+  display: pastorPhone.display,
+  tel: pastorPhone.tel,
+};
 ---
 
 {ev && key && (
@@ -54,6 +62,7 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
         questions={ev.questions}
         maxParty={ev.maxParty}
         closedAtBuild={closed}
+        reach={reach}
         idPrefix={`${headingId}-rsvp`}
         classes={{
           form: 'cb-form',

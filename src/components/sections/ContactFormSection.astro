@@ -50,7 +50,7 @@ const DEFAULT_VISIT_QUESTIONS = [
     kind: 'select',
     // No prayer option (re-audit 2026-10-26): a prayer request goes to /prayer/, which keeps its own
     // privacy promise; this form's messages are stored (Privacy page).
-    options: ['I am planning to visit', 'A question', 'Something else'],
+    options: ['I am planning to visit', 'Someone needs a visit', 'A question', 'Something else'],
     required: true,
   },
   { label: 'Your message', kind: 'textarea', required: true },
@@ -63,7 +63,6 @@ const questions = (
 ).map((q) =>
   Array.isArray(q.options) ? { ...q, options: q.options.filter((o) => !/pray/i.test(o)) } : q,
 );
-const questionProps = { customFields: questions };
 
 const schedulingLink = page?.schedulingLink;
 const schedulingLinkLabel = page?.schedulingLinkLabel ?? 'Book a time to talk.';
@@ -73,6 +72,21 @@ const availability = page?.availabilityNote ?? siteSettings?.availabilityStatus;
 // each is null until it is filled in, and carries its "To confirm" tag until confirmed.
 const contactFacts = await getChurchFacts();
 const { email, phone, pastorPhone, address, serviceTimes } = contactFacts;
+// Who the form offers when a message will not send or cannot wait: the pastor, else the church.
+const reach = pastorPhone
+  ? { ...pastorPhone, texts: true }
+  : phone
+    ? { label: 'the church', display: phone.display, tel: phone.tel, texts: Boolean(phone.sms) }
+    : null;
+const questionProps = {
+  customFields: questions,
+  reach: reach && {
+    label: reach.label,
+    display: reach.display,
+    tel: reach.tel,
+    texts: reach.texts,
+  },
+};
 // The church's social accounts (2026-10-26), the same list as the footer and the phone menu
 // (Site settings > Social links, src/lib/social-links.ts). Empty draws nothing.
 const socials = resolveSocialLinks(siteSettings, contactFacts.facebookUrl);

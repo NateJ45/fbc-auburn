@@ -1,13 +1,30 @@
-// The Give swap (visitor audit, 2026-10-18): a menu link to the site's Give page goes to the
-// online giving link once one is set (Site settings > Church facts), and nowhere else changes.
+// The Give links (2027-01-01): every one opens the site's own page, and both Give blocks say who is
+// paid and who handles the card.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GIVE_PATH, giveHref } from './give.ts';
+import { readFileSync } from 'node:fs';
+import { GIVE_PATH, givingLine, givingService } from './give.ts';
 
-test('the Give page link swaps to the online giving link only when one is set', () => {
-  assert.equal(giveHref(GIVE_PATH, null), '/give/');
-  assert.equal(giveHref(GIVE_PATH, ''), '/give/');
-  assert.equal(giveHref(GIVE_PATH, 'http://insecure.example'), '/give/', 'https only');
-  assert.equal(giveHref(GIVE_PATH, 'https://give.example.org/fbc'), 'https://give.example.org/fbc');
-  assert.equal(giveHref('/contact/', 'https://give.example.org/fbc'), '/contact/');
+test('the giving service is named only when it is one we know', () => {
+  assert.equal(givingService('https://give.tithe.ly/?formId=abc'), 'Tithe.ly');
+  assert.equal(givingService('https://tithely.com/give'), 'Tithe.ly');
+  assert.equal(givingService('https://nottithe.ly.example.org/'), null);
+  assert.equal(givingService(null), null);
+});
+
+test('the line says who is paid and who handles the card', () => {
+  assert.match(
+    givingLine('Our Church', 'https://give.tithe.ly/x'),
+    /goes to Our Church\. Tithe\.ly,/,
+  );
+  assert.match(
+    givingLine('Our Church', 'https://give.example.org/'),
+    /church’s secure giving page/,
+  );
+});
+
+test('the header and footer never jump past the Give page', () => {
+  assert.equal(GIVE_PATH, '/give/');
+  for (const f of ['../components/Header.astro', '../components/Footer.astro', './siteSettings.ts'])
+    assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /givingUrl\)/, f);
 });

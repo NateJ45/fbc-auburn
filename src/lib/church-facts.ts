@@ -85,6 +85,7 @@ export interface RawChurchFacts {
   socialLinks?: ({ platform?: string | null; url?: string | null } | null)[] | null;
   socialFacebook?: string | null;
   givingUrl?: string | null;
+  facebookNeedsLogin?: boolean | null;
   liveStreamUrl?: string | null;
   officeHours?: string | null;
   serviceTimes?: (RawServiceTime | null)[] | null;
@@ -162,6 +163,13 @@ export interface ChurchFacts {
   email: { display: string; href: string; confirmed: boolean } | null;
   /** The church's Facebook page (Social links), or null. */
   facebookUrl: string | null;
+  /** The TikTok page (Social links), where Sunday worship streams as well, or null. */
+  tiktokUrl: string | null;
+  /**
+   * Facebook asks people to log in before it shows the church's page (true unless switched off in
+   * Church facts): a signed-out visitor sees "This content isn't available right now" (2027-01-01).
+   */
+  facebookLogin: boolean;
   /**
    * Where Sunday is watched live: the Live stream link, else the YouTube channel's live page
    * (once a channel id is set), else the Facebook page, else null (2026-10-24; live-service.ts).
@@ -496,9 +504,13 @@ export function liveVia(url: string | null): 'YouTube' | 'Facebook' | null {
   return null;
 }
 
+function socialFrom(s: RawChurchFacts, platform: string): string | null {
+  const row = (s.socialLinks ?? []).find((l) => plain(l?.platform) === platform && l?.url);
+  return httpsUrl(row?.url);
+}
+
 function facebookFrom(s: RawChurchFacts): string | null {
-  const row = (s.socialLinks ?? []).find((l) => plain(l?.platform) === 'Facebook' && l?.url);
-  return httpsUrl(row?.url) ?? httpsUrl(s.socialFacebook);
+  return socialFrom(s, 'Facebook') ?? httpsUrl(s.socialFacebook);
 }
 
 /** Digits for a tel: link, with the US country code. */
@@ -608,6 +620,8 @@ export function resolveChurchFacts(raw?: RawChurchFacts | null): ChurchFacts {
       ? { display: email, href: `mailto:${plain(email)}`, confirmed: s.emailConfirmed === true }
       : null,
     facebookUrl,
+    tiktokUrl: socialFrom(s, 'TikTok'),
+    facebookLogin: s.facebookNeedsLogin !== false,
     liveUrl,
     liveVia: liveVia(liveUrl),
     givingUrl: httpsUrl(s.givingUrl),

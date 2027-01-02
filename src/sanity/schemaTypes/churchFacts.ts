@@ -401,8 +401,17 @@ export const churchFactsFields = [
     type: 'url',
     group: 'church',
     description:
-      'Where people watch on Sunday, like the church’s Facebook live videos page. Shown on Watch, in the footer, on the This Sunday card and in the Live now banner that appears at the top of every page during Sunday worship. Leave empty to use the YouTube channel below (once it is set), else the Facebook link from Social links.',
+      'Where people watch on Sunday, like the church’s Facebook live videos page. Every "Watch live" on the site opens the panel at the top of Sermons, and that panel links here, and to TikTok from Social links. Leave empty to use the YouTube channel below (once it is set), else the Facebook link from Social links.',
     validation: (Rule) => Rule.uri({ scheme: ['https'] }),
+  }),
+  defineField({
+    name: 'facebookNeedsLogin',
+    title: 'Facebook asks people to log in first',
+    type: 'boolean',
+    group: 'church',
+    initialValue: true,
+    description:
+      'On: the site says so beside the Facebook link. Turn it off once someone who is not logged in to Facebook can open the church’s page. Check in a private browser window.',
   }),
   // Section library (2026-10-18): the "Contact details" block shows these lines.
   defineField({
@@ -439,7 +448,7 @@ export const churchFactsFields = [
     type: 'url',
     group: 'church',
     description:
-      'The church’s Tithely giving page. When it is set, every "Give" link goes straight there. Leave empty and Give opens the site’s own page about giving on Sunday or by mail. Links can use {giving}.',
+      'The church’s Tithely giving page. The Give page’s "Give online" button opens it. Leave empty and the Give page says online giving is coming. Links can use {giving}.',
     validation: (Rule) => Rule.uri({ scheme: ['https'] }),
   }),
 ];

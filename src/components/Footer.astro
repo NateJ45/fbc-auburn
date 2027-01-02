@@ -33,7 +33,8 @@ import { IconBrandFacebook, IconPlayerPlay } from '@tabler/icons-react';
 import { resolveSocialLinks, socialLabel, type SocialLink } from '@/lib/social-links';
 import { socialIcon } from '@/lib/social-icons';
 import { HandHeart, Mail, Phone } from 'lucide-react';
-import { GIVE_PATH, giveHref } from '@/lib/give';
+import { GIVE_PATH } from '@/lib/give';
+import { WATCH_PATH } from '@/lib/live-service';
 import CopyEmailButton from '@/components/CopyEmailButton.astro';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import { getAllProjects, getNavPages, type CoreProjectCard } from '@/lib/queries';
@@ -147,7 +148,7 @@ const latestProjects = allProjects.slice(0, 3);
 // FBC Auburn, board E (2026-10-17): the ink footer's brand row. The mark with the tagline, then
 // Sundays, Find us and Follow, all from Site settings (facts derived, never typed).
 const footerFacts = await getChurchFacts();
-const footerGive = giveHref(GIVE_PATH, footerFacts.givingUrl);
+const footerGive = GIVE_PATH;
 const footerSundays = footerFacts.serviceTimes.filter((t) => t.dayIndex === 0);
 const footerSundaysConfirmed = footerSundays.every((t) => t.confirmed);
 const footerAddress = footerFacts.address;
@@ -648,13 +649,11 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
               {liveUrl && (
                 <p>
                   <a
-                    href={liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={WATCH_PATH}
                     class="inline-flex min-h-[44px] items-center gap-xs text-link transition-colors hover:text-primary-dark"
                   >
                     <IconPlayerPlay size={14} stroke={1.75} aria-hidden="true" />
-                    Watch live on Sunday<span class="sr-only"> (opens in a new tab)</span>
+                    Watch live on Sunday
                   </a>
                 </p>
               )}
@@ -766,9 +765,9 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
     {/* The LSB's licence asks for this notice on every page that quotes it (2026-12-12). */}
     <div class="sf-bottom__scripture mx-auto max-w-content px-l">
       <p>
-        Scripture quotations taken from the (LSB®) Legacy Standard Bible®, Copyright © 2021 by The
-        Lockman Foundation. Used by permission. All rights reserved. Managed in partnership with
-        Three Sixteen Publishing Inc.{' '}
+        Verses on this website: Scripture quotations taken from the (LSB®) Legacy Standard Bible®,
+        Copyright © 2021 by The Lockman Foundation. Used by permission. All rights reserved. Managed
+        in partnership with Three Sixteen Publishing Inc.{' '}
         <a href="https://www.lsbible.org" target="_blank" rel="noopener noreferrer">
           LSBible.org
         </a>{' '}

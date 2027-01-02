@@ -25,6 +25,38 @@
 import { CHURCH_TIME_ZONE } from './church-calendar.ts';
 import { thisSunday, type ChurchFacts } from './church-facts.ts';
 
+/**
+ * The site's own watch panel, at the top of Sermons (2027-01-01). Every "Watch live" on the site goes
+ * here, never straight to Facebook: Facebook shows people who are not logged in "This content isn't
+ * available right now", and a link that ends there reads as a church that has closed. The panel says
+ * when to watch, offers every place worship streams, and says who will ask for a log-in.
+ */
+export const WATCH_PATH = '/sermons/#live';
+
+/** A place Sunday worship streams, for the panel's links. */
+export interface WatchPlace {
+  name: string;
+  href: string;
+  /** It will ask the visitor to log in first. */
+  login: boolean;
+}
+
+/** Where worship streams, best first: the live stream link (or the Facebook page), then TikTok. */
+export function watchPlaces(
+  facts: Pick<ChurchFacts, 'liveUrl' | 'liveVia' | 'tiktokUrl' | 'facebookLogin'>,
+): WatchPlace[] {
+  const places: WatchPlace[] = [];
+  if (facts.liveUrl)
+    places.push({
+      name: facts.liveVia ?? 'The live stream',
+      href: facts.liveUrl,
+      login: facts.liveVia === 'Facebook' && facts.facebookLogin,
+    });
+  if (facts.tiktokUrl && facts.tiktokUrl !== facts.liveUrl)
+    places.push({ name: 'TikTok', href: facts.tiktokUrl, login: false });
+  return places;
+}
+
 /** "Live now" starts this many minutes before worship... */
 export const LIVE_LEAD_MINUTES = 5;
 /** ...and lasts this long after it starts (the hour plus the time a service runs over). */
@@ -38,7 +70,7 @@ export const STATUS_FRESH_MS = 150_000;
 
 /** What the pages carry for the browser: everything live-client.ts needs, derived at build. */
 export interface WatchLive {
-  /** Where the stream is watched (Church facts liveUrl). */
+  /** The site's own watch panel (WATCH_PATH); a live YouTube video replaces it while on air. */
   href: string;
   /** 'YouTube', 'Facebook' or null, for the words. */
   via: 'YouTube' | 'Facebook' | null;
@@ -77,7 +109,7 @@ export function watchLive(
 ): WatchLive | null {
   if (!facts.liveUrl) return null;
   return {
-    href: facts.liveUrl,
+    href: WATCH_PATH,
     via: facts.liveVia,
     start: worshipStart(facts),
     check: Boolean(facts.youtubeChannelId),

@@ -131,10 +131,14 @@ const dayShort = (when: string) => (/^(Today|Tomorrow)$/.test(when) ? when : whe
     {live && streamHref && (
       <p class="hb-sunday__watch">
         Can&rsquo;t be there?{' '}
-        <a href={streamHref} target="_blank" rel="noopener noreferrer" data-live-link={streamHref}>
+        <a
+          href={streamHref}
+          target={stream ? '_blank' : undefined}
+          rel={stream ? 'noopener noreferrer' : undefined}
+          data-live-link={streamHref}
+        >
           {stream ? <>Watch &ldquo;{stream.title}&rdquo; live</> : 'Watch live'}
-          {live.via ? ` on ${live.via}` : ''}
-          <span class="sr-only"> (opens in a new tab)</span>
+          {stream && <span class="sr-only"> (opens in a new tab)</span>}
         </a>
         {liveAt && ` at ${liveAt}`}.
       </p>
