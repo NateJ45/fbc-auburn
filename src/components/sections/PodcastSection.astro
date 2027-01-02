@@ -10,6 +10,7 @@
 // build's own (it read as a stranger's "workers.dev" link to the older member who tried the site).
 // Without script the address is a plain link.
 import '@/styles/porch.css';
+import CopyButton from '@/components/CopyButton.astro';
 import { getAllSermons, getSermonsPage } from '@/lib/collection-queries';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
   headingId: string;
 }
 const { heading, intro, headingId } = Astro.props;
+const addressId = `${headingId}-address`;
 const [page, sermons] = await Promise.all([getSermonsPage(), getAllSermons()]);
 const hasAudio = sermons.some((s) => s.title && s.slug && s.audio?.url);
 const apps = [
@@ -62,19 +64,15 @@ const apps = [
             this and paste it in:
           </p>
           <p class="po-address">
-            <a href="/sermons/podcast.xml" data-feed-address>
+            <a href="/sermons/podcast.xml" id={addressId} data-feed-address>
               The podcast’s address
             </a>
           </p>
-          <button
-            type="button"
+          <CopyButton
             class="btn-auburn btn-auburn--secondary press-tactile"
-            data-feed-copy
-            hidden
-          >
-            Copy the address
-          </button>
-          <p class="sr-only" aria-live="polite" data-feed-said />
+            label="Copy the address"
+            from={addressId}
+          />
         </div>
       </div>
     </div>
@@ -82,28 +80,15 @@ const apps = [
 )}
 
 <script>
-  // Print the feed's whole address, as the visitor's own browser knows it, and copy it on a press.
+  // Print the feed's whole address, as the visitor's own browser knows it. The button beside it
+  // copies the same one with its https:// (CopyButton.astro).
   function showFeedAddress() {
     for (const box of document.querySelectorAll<HTMLElement>('.po-copy')) {
       const a = box.querySelector<HTMLAnchorElement>('[data-feed-address]');
-      const button = box.querySelector<HTMLButtonElement>('[data-feed-copy]');
-      const said = box.querySelector<HTMLElement>('[data-feed-said]');
       if (!a) continue;
       a.textContent = a.href.replace(/^https?:\/\//, '');
-      if (!button || !navigator.clipboard) continue;
-      const words = button.textContent;
-      button.hidden = false;
-      button.onclick = async () => {
-        let done = 'Copied';
-        try {
-          await navigator.clipboard.writeText(a.href);
-        } catch {
-          done = 'Press and hold the address to copy it';
-        }
-        button.textContent = done;
-        if (said) said.textContent = done;
-        setTimeout(() => (button.textContent = words), 2500);
-      };
+      const button = box.querySelector<HTMLElement>('[data-copy-words]');
+      if (button) button.dataset.copyWords = a.href;
     }
   }
   document.addEventListener('astro:page-load', showFeedAddress);
