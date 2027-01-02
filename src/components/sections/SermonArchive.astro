@@ -23,11 +23,11 @@ const { heading, headingId } = Astro.props;
 const list = sortSermons((await getAllSermons()).filter((s) => s.title && s.slug));
 const filters = sermonFilters(list);
 const PAGE = 12;
-// A sermon whose title is only a `[Jacob: ...]` ask is the pre-launch example (the clean view hides
-// it, ClientNotes.astro). With nothing else, the page is empty to a visitor, so the warm empty state
-// shows (UX upgrade PR E, 2026-12-06) and the list around the example hides in the clean view.
-const real = list.filter((s) => !/^\s*\[Jacob:/i.test(String(s.title)));
-const nothingYet = real.length === 0;
+// Nothing posted yet: the warm empty state (UX upgrade PR E, 2026-12-06). An example sermon named
+// by a private note never reaches this list (src/lib/unfinished.ts).
+const nothingYet = list.length === 0;
+// The podcast part of the page shows once there is a recording (PodcastSection.astro).
+const hasAudio = list.some((s) => s.audio?.url);
 ---
 
 {nothingYet && (
@@ -48,27 +48,24 @@ const nothingYet = real.length === 0;
 )}
 
 {list.length > 0 && (
-  <section
-    class="bg-background"
-    aria-labelledby={nothingYet ? undefined : headingId}
-    aria-label={nothingYet ? 'Example sermon' : undefined}
-    data-sermon-archive
-    data-placeholder-only={nothingYet ? '' : undefined}
-  >
+  <section class="bg-background" aria-labelledby={headingId} data-sermon-archive>
     <div class="mx-auto max-w-content px-m py-section-lg">
       <div class="c-head">
-        <h2
-          id={nothingYet ? undefined : headingId}
-          class="font-display text-h2 auburn-h2 leading-tight"
-        >
+        <h2 id={headingId} class="font-display text-h2 auburn-h2 leading-tight">
           {heading || 'Every sermon'}
         </h2>
         <p class="c-intro">
-          Newest first. Listen in the car?{' '}
-          <a class="c-link" href="#sermons-podcast">
-            Subscribe to the podcast
-          </a>
-          .
+          Newest first.
+          {hasAudio && (
+            <>
+              {' '}
+              Listen in the car?{' '}
+              <a class="c-link" href="#sermons-podcast">
+                Subscribe to the podcast
+              </a>
+              .
+            </>
+          )}
         </p>
       </div>
       {/* The filters show once there is a choice to make: two or more series, preachers or
