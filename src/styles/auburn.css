@@ -417,6 +417,8 @@ h6 {
   font-size: var(--fs-button);
   font-weight: 600;
   line-height: 1.2;
+  text-align: center; /* a long label on a phone runs to two lines */
+  text-wrap: balance;
   text-decoration: none;
   transition:
     background-color 160ms ease,
