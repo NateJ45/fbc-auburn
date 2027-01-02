@@ -118,7 +118,7 @@ html:has([data-sticky-chip][data-chip-visible]) {
 
   /* Text, Familjen Grotesk. Tailwind's text-xs / text-sm / text-base read the same values, so a
      utility and a stylesheet can no longer disagree (they were 12 / 14 / 16 against 13 / 15 / 18). */
-  --fs-tag: 0.8125rem; /* 13px: eyebrows, tags, pills, captions, "To confirm" */
+  --fs-tag: 0.875rem; /* 14px (13px until 2027-01-02): eyebrows, tags, pills, captions, "To confirm" */
   --fs-small: 0.9375rem; /* 15px: meta lines, labels, footnotes, the footer's small print */
   --fs-body: 1.125rem; /* 18px: all reading text, card bodies, list items (DESIGN.md minimum) */
   --fs-lead: clamp(1.1875rem, 1.1rem + 0.3vw, 1.3125rem); /* 19 to 21px: a page or band intro */

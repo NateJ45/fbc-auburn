@@ -224,7 +224,7 @@ line height or hex colour in the porch styles.
   title `--fs-h3` 24 to 32px; card title `--fs-title` 24px; row title `--fs-title-sm` 20px; numerals
   `--fs-numeral` 28 to 36px; intro `--fs-lead` 19 to 21px; body `--fs-body` 18px; button
   `--fs-button` 17px; action link and control label `--fs-action` 16px; meta `--fs-small` 15px;
-  eyebrow and tag `--fs-tag` 13px. Leading: page title 1.05, H2 1.1, titles 1.2, a verse or a
+  eyebrow and tag `--fs-tag` 14px (13px until 2027-01-02; most of the church is near or past retirement). Leading: page title 1.05, H2 1.1, titles 1.2, a verse or a
   two-line label 1.4, reading text 1.6. Measure: 60 to 72 characters (porch ledes cap at 50ch, cards
   at their column).
 - **Colour.** Ink `#2B130B` for reading text, muted `#6B5246` for meta and ledes, brick `#8E3519` for
