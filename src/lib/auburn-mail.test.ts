@@ -248,7 +248,7 @@ describe('the preview wall', () => {
       listName: 'the newsletter',
       timeZone: 'America/New_York',
     });
-    assert.equal(list.length, 10);
+    assert.equal(list.length, 11);
     for (const e of list) {
       assert.ok(e.subject && e.text.length > 40, e.id);
       assert.ok(preheader(e.html).length > 5, `${e.id} has a preview line`);
