@@ -21,6 +21,9 @@ change; older ones in `changelog.md`).
 Nothing on the site says it, so a friend invited to Wednesday dinner is told when and where but not
 which door. Jacob types it once: `Pages`, `You’re invited`, the field `Wednesday night: which door to
 use`. The line `How to find us` in Church facts is empty too, and would show on both friend pages.
+Asked on `/review/` since 2027-01-02, in the same question as the Wednesday Bible study room
+(`wednesday-door` in `src/data/review.ts`). When he answers, the door goes in that field and the room on
+Ministries.
 
 ### 1zz8. Apply the big statement to About and Plan your visit (opened 2026-12-13)
 
