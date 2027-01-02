@@ -22,7 +22,7 @@ import { REVIEW } from './review.ts';
 import { site } from './site.ts';
 
 /** THE SWITCH. On while the church is reviewing the pre-launch site (workers.dev). */
-export const CLIENT_NOTES_ON = true;
+export const CLIENT_NOTES_ON = false;
 
 /** What the pill calls the person it is for: "For Jacob". */
 export const CLIENT_NAME = 'Jacob';

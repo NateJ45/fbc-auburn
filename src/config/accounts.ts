@@ -113,8 +113,7 @@ export const ACCOUNTS: AccountDef[] = [
     does: 'Count visitors and show how people find the website. The numbers appear in the Report.',
     icon: 'analytics',
     holder: 'Your web studio',
-    base: 'not-set-up',
-    note: 'Switched on when the website launches.',
+    base: 'connected',
     openUrl: 'https://analytics.google.com',
   },
   {
