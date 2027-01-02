@@ -1522,7 +1522,8 @@ const yearMark = defineArrayMember({
       name: 'year',
       title: 'Year',
       type: 'string',
-      description: 'Like "1959".',
+      description:
+        'Like "1959". The brick drawing goes by this: a year it has no picture for keeps the one before.',
       validation: (R) => R.required().max(12),
     }),
     defineField({
@@ -1536,7 +1537,12 @@ const yearMark = defineArrayMember({
       title: 'The story (optional)',
       type: 'text',
       rows: 4,
-      validation: (R) => R.max(1200),
+      validation: (R) => [
+        R.max(1200),
+        R.max(680).warning(
+          'Over 680 letters there is no room for it beside the drawing, so the whole history reads as a plain list. Two years with a shorter story each work better.',
+        ),
+      ],
     }),
   ],
   preview: {
@@ -1546,18 +1552,18 @@ const yearMark = defineArrayMember({
 
 export const yearsBandSection = defineType({
   name: 'yearsBandSection',
-  title: 'About: the band of years',
+  title: 'About: our history in brick',
   type: 'object',
   icon: ClockIcon,
   description:
-    'Opens an about page: the title and a photo, then the church’s years in a band. On a computer the band stays put while each year lights in turn; on a phone the years read as a list.',
+    'The church’s years with one brick drawing that is built as people read: the first home, the rented building, the acre, the church, the hall, the ten acres. On a phone the finished drawing shows once, with the years as a list. The drawing is made for this church’s own story; the words are yours to change.',
   fields: [
     smallLineField(),
     defineField({
       name: 'heading',
       title: 'Heading',
       type: 'string',
-      description: 'Like "About us".',
+      description: 'Like "How our church was built".',
       validation: (R) => R.required().max(60),
     }),
     defineField({
@@ -1567,28 +1573,34 @@ export const yearsBandSection = defineType({
       rows: 2,
       validation: (R) => R.max(240),
     }),
-    imageWithAlt({ name: 'image', title: 'Photo (optional)' }),
     defineField({
       name: 'years',
       title: 'The years',
       type: 'array',
-      description: 'Oldest first. The band’s two ends are the first and last year here.',
+      description: 'Oldest first.',
       of: [yearMark],
       validation: (R) => R.max(16),
     }),
     defineField({
       name: 'closing',
-      title: 'A closing paragraph under the years (optional)',
+      title: 'Today: the closing words (optional)',
       type: 'text',
       rows: 4,
-      validation: (R) => R.max(1200),
+      description:
+        'Shown last, under "Today", beside the church as it stands now. Left empty, the history ends on its last year.',
+      validation: (R) => [
+        R.max(1200),
+        R.max(680).warning(
+          'Over 680 letters there is no room for it beside the drawing, so the whole history reads as a plain list.',
+        ),
+      ],
     }),
   ],
   preview: {
     select: { title: 'heading', years: 'years' },
     prepare: ({ title, years }) => ({
-      title: title || 'About us',
-      subtitle: `Band of years, ${Array.isArray(years) ? years.length : 0} years`,
+      title: title || 'Our history',
+      subtitle: `History in brick, ${Array.isArray(years) ? years.length : 0} years`,
     }),
   },
 });

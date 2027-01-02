@@ -3254,44 +3254,61 @@ h2:is(
   margin-bottom: var(--pad-panel);
 }
 
-/* ── About: the band of years ─────────────────────────────────────────────────────────────── */
-.yb-photo {
-  margin: 0 0 var(--space-7);
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--porch-soft);
+/* ── About: our history, built as you read it ─────────────────────────────────────────────────
+   One drawing (src/lib/history-scene.ts) placed part by part in drawing units: --u is one unit on
+   the page, and --see, --cx and --z say how much of it is in view, around what, and how close.
+   First the version everyone can have: the finished drawing once, edge to edge, then the years as a
+   plain list. Below it, the pinned stage for a computer's window. */
+.yb-track {
+  --see: 1190; /* units across the window: from the red cross to the far end of the hall */
+  --still-cx: 1322;
 }
-.yb-photo__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
-.yb-span {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: var(--fs-title-sm);
-  color: var(--porch-brick);
-}
-.yb-span__rule {
-  flex: 1;
-  height: 1px;
-  background: var(--porch-line);
-}
-.yb-rail {
+.yb-scene {
   position: relative;
+  container-type: inline-size;
+  aspect-ratio: var(--see) / 590;
+  overflow: hidden;
+  overflow: clip;
+}
+.yb-world {
+  --u: calc(100cqw / var(--see));
+  position: absolute;
+  left: 0;
+  bottom: calc(33 * var(--u));
+  width: 0;
+  height: 0;
+  transform: translateX(50cqw) translateX(calc(var(--still-cx) * -1 * var(--u)));
+  transform-origin: 0 100%;
+}
+.yb-part {
+  display: none;
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  bottom: calc((var(--y) + 36) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  max-width: none;
+}
+.yb-part.is-today {
+  display: block;
+}
+.yb-road {
+  --u: calc(100cqw / var(--see));
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(36 * var(--u));
+  background: 0 0 / calc(1400 * var(--u)) 100% repeat-x;
+}
+.yb-dates {
+  display: none;
 }
 .yb-years {
-  margin: 0;
-  padding: 0;
+  margin: var(--pad-panel) auto 0;
+  padding: 0 var(--gutter);
+  max-width: var(--container-content);
   list-style: none;
-}
-.yb-marker {
-  display: none;
 }
 .yb-year {
   display: grid;
@@ -3300,205 +3317,228 @@ h2:is(
   padding: var(--space-4) 0;
   border-top: 1px solid var(--porch-line);
 }
-.yb-year__num {
-  font-family: var(--font-display);
-  font-size: var(--fs-title-sm);
-  line-height: var(--lh-title);
-  color: var(--porch-brick);
-}
-.yb-year__title {
-  margin: 0 0 var(--space-1);
+.yb-year__head {
+  display: contents;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--fs-title-sm);
   line-height: var(--lh-title);
 }
+.yb-year__num {
+  color: var(--porch-brick);
+}
 .yb-year__text {
+  grid-column: 2;
   margin: 0;
+  max-width: 62ch;
   line-height: var(--lh-body);
   color: var(--porch-muted);
 }
-.yb-closing {
-  max-width: 62ch;
-  margin-top: var(--pad-panel);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+.yb-year__text p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
 }
-.yb-closing p {
-  margin: 0 0 1em;
+.yb-year__text p + p {
+  margin-top: 1em;
 }
-/* From 64rem with JavaScript: the stage pins and the years light one by one. The track is as tall
-   as the years need; the stage holds the photo, the column of years and the lit year's story. */
+@media (min-width: 48rem) {
+  .yb-track {
+    --see: 1500;
+    --still-cx: 1300;
+  }
+}
 @media (min-width: 64rem) {
-  .porch-years.is-band .yb-track {
-    /* Capped in pixels too, so a very tall window (or a full-page screenshot) does not stretch it. */
-    height: min(calc(var(--yb-count) * 34vh + 78vh), calc(var(--yb-count) * 300px + 700px));
+  /* The land opens out as far as the window does. */
+  .yb-track {
+    --see: 2080;
+    --still-cx: 1290;
   }
-  .porch-years.is-band .yb-stage {
-    position: sticky;
-    top: calc(72px + 2rem);
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-12);
-    align-items: start;
-    min-height: min(560px, 70vh);
+  .yb-years {
+    columns: 2;
+    column-gap: var(--space-block);
   }
-  .porch-years.is-band .yb-photo {
-    margin: 0;
-  }
-  .porch-years.is-band .yb-photo__img {
-    aspect-ratio: 4 / 5;
-    max-height: min(68vh, 640px);
-  }
-  .porch-years.is-band .yb-rail {
-    padding-left: var(--space-4);
-  }
-  .porch-years.is-band .yb-years {
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-  }
-  .porch-years.is-band .yb-marker {
-    display: block;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 3px;
-    height: 1.6rem;
-    border-radius: 2px;
-    background: var(--porch-brick);
-    transition: transform 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
-  }
-  .porch-years.is-band .yb-year {
-    display: contents;
-  }
-  .porch-years.is-band .yb-year__num {
-    grid-column: 1;
-    padding: var(--space-1) 0;
-    color: var(--porch-muted);
-    transition: color 0.25s ease;
-  }
-  .porch-years.is-band .yb-year.is-lit .yb-year__num {
-    color: var(--porch-brick);
-  }
-  /* Every story sits in the one cell beside the years; only the lit one shows. */
-  .porch-years.is-band .yb-year__story {
-    grid-column: 2;
-    grid-row: 1 / span var(--yb-count);
-    align-self: start;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease,
-      visibility 0.3s;
-  }
-  .porch-years.is-band .yb-year.is-lit .yb-year__story {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
-  .porch-years.is-band .yb-year__title {
-    font-size: var(--fs-h3);
-  }
-  .porch-years.is-band .yb-year__text {
-    font-size: var(--fs-body);
-    max-width: 40ch;
+  .yb-year {
+    break-inside: avoid;
   }
 }
 
-/* The sideways band (2026-12-13; Details, Red Dot: https://www.details.so/inspo/reddottours-e71a16).
-   On a computer with a mouse, with motion allowed and a browser that has scroll timelines, the
-   stage pins under the header for the height of the track and its strip (the photo, then one panel
-   a year) travels sideways as the page scrolls down. Nothing listens to the wheel: the track's own
-   view timeline (--yb) drives a transform, so the page scrolls exactly as it always does and only
-   its progress through the track is turned into sideways travel. The strip is clipped by the stage
-   (overflow: clip, which never scrolls), so nothing on the page can scroll sideways. The years stay
-   one ordered list in the document, read in order; YearsBandBlock's script makes each panel a tab
-   stop and scrolls the page to the point where a focused panel sits in the middle. Phones, tablets
-   (a coarse pointer), reduced motion, ?still, no JS and browsers without scroll timelines never match
-   this and keep the band above (the lit column from 64rem, the plain list below it). */
-@supports (animation-timeline: view()) {
-  @media (min-width: 64rem) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
-    html.motion .porch-years[data-sideways] .yb-track {
-      /* One window to pin in, then half a window of scrolling for each year. */
-      height: calc(100vh - var(--header-clear) + var(--yb-count) * 50vh);
-      view-timeline: --yb block;
-      view-timeline-inset: var(--header-clear) 0;
-    }
-    html.motion .porch-years[data-sideways] .yb-stage {
-      position: sticky;
-      top: var(--header-clear);
-      display: flex;
-      align-items: center;
-      height: calc(100vh - var(--header-clear));
-      overflow: clip;
-      container-type: inline-size;
-    }
-    html.motion .porch-years[data-sideways] .yb-strip {
-      display: flex;
-      align-items: center;
-      gap: var(--space-block);
-      width: max-content;
-      padding-block: var(--space-6);
-      animation: yb-travel linear both;
-      animation-timeline: --yb;
-      animation-range: contain 0% contain 100%;
-      will-change: transform;
-    }
-    html.motion .porch-years[data-sideways] .yb-photo {
-      flex: none;
-      margin: 0;
-      height: calc(100vh - var(--header-clear) - 2 * var(--space-block));
-      aspect-ratio: 4 / 5;
-    }
-    html.motion .porch-years[data-sideways] .yb-photo__img {
-      height: 100%;
-      aspect-ratio: auto;
-    }
-    html.motion .porch-years[data-sideways] .yb-band {
-      flex: none;
-    }
-    html.motion .porch-years[data-sideways] .yb-span {
-      margin-bottom: var(--space-block);
-    }
-    html.motion .porch-years[data-sideways] .yb-years {
-      display: flex;
-      gap: var(--space-block);
-    }
-    html.motion .porch-years[data-sideways] .yb-year {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      width: 30vw;
-      padding: var(--space-6) 0 0;
-      border-top: 1px solid var(--porch-line);
-    }
-    html.motion .porch-years[data-sideways] .yb-year:focus-visible {
-      outline: 2px solid var(--porch-brick);
-      outline-offset: var(--space-2);
-    }
-    html.motion .porch-years[data-sideways] .yb-year__num {
-      font-size: var(--fs-page-title);
-      line-height: var(--leading-headline-tight);
-    }
-    html.motion .porch-years[data-sideways] .yb-year__title {
-      font-size: var(--fs-h3);
-    }
-    html.motion .porch-years[data-sideways] .yb-year__text {
-      font-size: var(--fs-body);
-      max-width: 40ch;
-    }
+/* The pinned stage: a computer's window with room for the longest year beside the drawing, and only
+   when motion is allowed (html.motion is off for reduced motion and ?still). The script reads
+   --yb-pinned, so this is the one place that decides. */
+@media screen and (min-width: 64rem) and (min-height: 45rem),
+  screen and (min-width: 80rem) and (min-height: 40rem) {
+  html.motion .yb-pins {
+    --yb-pinned: 1;
+    /* One window to pin in, then a short stretch of scrolling for each stop. */
+    height: calc(100vh - var(--header-clear) + var(--stops) * min(38vh, 22rem));
+  }
+  html.motion .yb-pins .yb-stage {
+    --side: max(var(--gutter), calc((100cqw - var(--container-content)) / 2 + var(--gutter)));
+    --dates: 5rem; /* the row of dates and the space round it */
+    position: sticky;
+    top: var(--header-clear);
+    height: calc(100vh - var(--header-clear));
+    container-type: size;
+  }
+  html.motion .yb-pins .yb-scene {
+    position: absolute;
+    inset: 0 0 var(--dates);
+    aspect-ratio: auto;
+  }
+  html.motion .yb-pins :is(.yb-world, .yb-road) {
+    /* As wide as the window asks, but never taller than it has: the steeple always clears the top. */
+    --u: min(0.0757cqw, (100cqh - 5rem) / 570);
+  }
+  /* The point of the drawing at --cx sits three quarters of the way across, clear of the words. */
+  html.motion .yb-pins .yb-world {
+    transform: translateX(76cqw) scale(var(--z)) translateX(calc(var(--cx) * -1 * var(--u)));
+    transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  /* The road keeps its size while the view moves in and out, and slides along with it. */
+  html.motion .yb-pins .yb-road {
+    width: calc(100cqw + 1200 * var(--u));
+    transform: translateX(calc((150 - var(--cx) * var(--z)) * var(--u)));
+    transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  /* The drawing fades out on the left, for the words. When the land opens out, the fade slides off
+     and it runs the whole width. (A fade and not a sheet of paper over it: the page's ground has a
+     grain, and a plain patch of it shows.) */
+  html.motion .yb-pins .yb-view {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(90deg, transparent 22%, black 28%);
+    mask-size: 200% 100%;
+    mask-repeat: no-repeat;
+    mask-position: 0 0;
+    transition: mask-position 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  html.motion .yb-pins .is-open .yb-view {
+    mask-position: 100% 0;
+  }
+  /* The parts: brick goes up course by course, the rest is set in place. */
+  html.motion .yb-pins .yb-part {
+    display: block;
+  }
+  html.motion .yb-pins .yb-part:not(.is-land, .is-up) {
+    opacity: 0;
+    translate: 0 -0.6rem;
+    transition: opacity 0.2s ease var(--stay, 0s);
+  }
+  html.motion .yb-pins .is-laid:not(.is-up) {
+    translate: none;
+    clip-path: inset(100% 0 0);
+  }
+  html.motion .yb-pins .yb-part.is-up {
+    transition:
+      opacity 0.4s ease var(--wait, 0.2s),
+      translate 0.5s ease-out var(--wait, 0.2s);
+  }
+  html.motion .yb-pins .is-laid.is-up {
+    clip-path: inset(0);
+    transition: clip-path max(0.4s, 0.045s * var(--courses)) steps(var(--courses)) var(--wait, 0.2s);
+  }
+  html.motion .yb-pins .yb-part.is-quick {
+    transition-delay: 0s;
+    transition-duration: 0.3s;
+  }
+
+  /* One year's words at a time, in one place. */
+  html.motion .yb-pins .yb-years {
+    position: absolute;
+    top: clamp(var(--space-4), 12cqh - 3rem, 6rem);
+    left: var(--side);
+    display: grid;
+    width: min(34rem, calc(44cqw - var(--side)));
+    margin: 0;
+    padding: 0;
+  }
+  html.motion .yb-pins .yb-year {
+    grid-area: 1 / 1;
+    display: block;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    translate: 0 0.5rem;
+    pointer-events: none;
+    transition:
+      opacity 0.15s ease,
+      translate 0s 0.15s;
+  }
+  html.motion .yb-pins .yb-year.is-now {
+    opacity: 1;
+    translate: none;
+    pointer-events: auto;
+    transition:
+      opacity 0.4s ease 0.15s,
+      translate 0.5s ease-out 0.15s;
+  }
+  html.motion .yb-pins .yb-year__head {
+    display: block;
+    margin: 0;
+  }
+  html.motion .yb-pins .yb-year__num {
+    display: block;
+    /* off-scale: the year is the picture's caption, sized to the window's height */
+    font-size: clamp(3.5rem, 13cqh, 6rem);
+    line-height: 1; /* off-scale: one line of figures, never wraps */
+  }
+  html.motion .yb-pins .yb-year__title {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--fs-h3);
+  }
+  html.motion .yb-pins .yb-year__text {
+    margin-top: var(--space-3);
+    font-size: var(--fs-body);
+  }
+
+  /* The dates: one course of bricks along the bottom, each a button. Laid ones are behind you. */
+  html.motion .yb-pins .yb-dates {
+    position: absolute;
+    right: var(--side);
+    bottom: var(--space-4);
+    left: var(--side);
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-1);
   }
 }
-@keyframes yb-travel {
-  from {
-    transform: translateX(0);
+/* A short window: the longest year still ends above the road. */
+@media screen and (max-height: 46rem), screen and (max-width: 79.99rem) and (max-height: 52rem) {
+  html.motion .yb-pins .yb-year__text {
+    font-size: var(--fs-button);
+    line-height: var(--lh-snug);
   }
-  /* The strip's own width less the stage's (100cqw): its last panel ends at the stage's edge. */
-  to {
-    transform: translateX(calc(100cqw - 100%));
-  }
+}
+.yb-date {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--porch-clay);
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  line-height: 1;
+  color: var(--porch-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.yb-date.is-past {
+  border-color: var(--porch-sand);
+  background: var(--porch-sand);
+}
+.yb-date:hover {
+  border-color: var(--porch-brick);
+}
+.yb-date[aria-current] {
+  border-color: var(--porch-brick);
+  background: var(--porch-brick);
+  color: var(--porch-on-dark);
 }
 
 /* ── What we believe: the reading column ──────────────────────────────────────────────────── */
@@ -4193,9 +4233,6 @@ a.st-link:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .porch-years .yb-marker,
-  .porch-years .yb-year__story,
-  .porch-years .yb-year__num,
   .st-pill,
   .st-tab,
   .porch-stages.is-tabbed .st-panel {

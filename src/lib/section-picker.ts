@@ -168,9 +168,9 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     words: ['bulletin', 'order of service', 'sunday', 'program', 'news', 'download'],
   },
   yearsBandSection: {
-    name: 'About: the band of years',
-    useFor: 'A photo, then the church’s years in a band that lights one year at a time.',
-    words: ['about', 'history', 'story', 'years', 'timeline', 'founded'],
+    name: 'About: our history in brick',
+    useFor: 'The church’s years, with one brick drawing that is built as people read.',
+    words: ['about', 'history', 'story', 'years', 'timeline', 'founded', 'drawing', 'building'],
   },
   gospelColumnSection: {
     name: 'What we believe: the reading column',
