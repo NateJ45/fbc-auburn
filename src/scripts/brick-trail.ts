@@ -24,7 +24,7 @@ const STEP = 16;
 const TAKEN =
   'h1, h2, h3, h4, p, li, a, button, label, input, textarea, select, blockquote, figcaption, ' +
   'img, video, iframe, canvas, table, form, details, hr, dl, [data-object], ' +
-  '.surface-feature, .surface-brick, .itp__grid';
+  '.surface-feature, .surface-brick';
 /** Courses in the shortest stretch worth drawing. */
 const SHORTEST = 9;
 /** The narrowest page with room for a path, in CSS pixels (48rem; motion.ts asks the same). */

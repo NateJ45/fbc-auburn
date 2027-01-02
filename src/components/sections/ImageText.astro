@@ -97,7 +97,7 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
     class:list={[bg, 'itp', imageFirst ? 'itp--media-left' : 'itp--media-right']}
     aria-labelledby={heading ? headingId : undefined}
   >
-    <div class="itp__grid" data-reveal>
+    <div class="itp__grid" data-reveal data-object>
       <div class:list={['itp__media', wayIn && 'itp__media--drawn']}>
         {wayIn ? (
           <ChurchWayIn front={wayFront} back={wayBack} />
