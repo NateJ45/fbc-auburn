@@ -316,6 +316,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     laid on each rule as it arrives. The heading and the page's one button stay beside the rows from 64rem.
     An answer is a fact a parent can act on ("In front, then up the ramp."), never a slogan. On Home it rises
     over the hero on the cream ground.
+  - **Where your kids will be** (Plan your visit, 2027-01-01): hour by hour, the time in Young Serif, what
+    happens, where (in brick red) and who is with them, each with the church cut open and the floor the
+    children are on laid in brick. Days stand side by side under a course of brick from 64rem; on a phone
+    each hour is a row with its drawing at the left. What the church has not said is left out, never guessed.
+  - **The church opened up** (Home, 2027-01-01): a doll's-house drawing with a room for each time in the week,
+    standing on a stone that carries the day, time and name. It stands in where a photograph of children
+    would need releases. The people and bricks are shared with the drawing above (`church-drawing.ts`).
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
     brick red on one side, a photo or, with no photo yet, the stop's brick drawing alone (no empty
     photo-sized box since 2027-01-01) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a

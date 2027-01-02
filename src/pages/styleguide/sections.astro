@@ -1564,6 +1564,52 @@ const SECTIONS: Record<string, unknown>[] = [
   // Six blocks scouted from Details (2026-12-14). Every minute, quote, name and line below is SAMPLE
   // text for the thumbnail; the church types the real ones (a block with none draws nothing).
   {
+    _type: 'childrenTimesSection',
+    _key: 'bb-children-times',
+    heading: 'Where your kids will be',
+    intro: 'Sample words only. The church writes its own on Plan your visit.',
+    rows: [
+      {
+        _key: 'k1',
+        _type: 'childrenTime',
+        gathering: 'sunday-school',
+        title: 'Sample class, for every age',
+        floor: 'down',
+        where: 'Downstairs, on the lower level',
+        who: 'Ask for a sample leader',
+      },
+      {
+        _key: 'k2',
+        _type: 'childrenTime',
+        gathering: 'worship',
+        title: 'Worship, together',
+        floor: 'up',
+        where: 'In the sanctuary, with you',
+        body: 'A sample line about crayons and wiggles.',
+      },
+      {
+        _key: 'k3',
+        _type: 'childrenTime',
+        when: 'After worship',
+        title: 'Sample time for the youngest',
+        floor: 'down',
+        where: 'Downstairs, on the lower level',
+        who: 'With two sample leaders',
+      },
+      {
+        _key: 'k4',
+        _type: 'childrenTime',
+        gathering: 'youth',
+        title: 'Dinner, then Bible study',
+        who: 'With a sample leader',
+        body: 'A sample line about how the evening runs.',
+      },
+    ],
+    promise: 'A sample sentence on how children are kept safe.',
+    handover: 'A sample sentence on dropping off and picking up.',
+    cta: { label: 'Tell us you are coming', linkType: 'external', href: '/plan-your-visit/' },
+  },
+  {
     _type: 'visitAnswersSection',
     _key: 'bb-visit-answers',
     heading: 'What to know before Sunday',
@@ -1810,6 +1856,16 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
     heading: 'A photo beside a navy panel',
     body: [para('ip1', 'A short paragraph on the navy, with one button under it.')],
     image: image('The front doors on a Sunday morning'),
+    cta: cta('Find out more'),
+  },
+  // The church opened up, with the week's times in its rooms (2027-01-01).
+  {
+    _type: 'imageTextSection',
+    _key: 'bb-imagetext-rooms',
+    art: 'rooms',
+    imageSide: 'left',
+    heading: 'The church opened up',
+    body: [para('ir1', 'A room for each time in the week. The times come from Church facts.')],
     cta: cta('Find out more'),
   },
 ];
