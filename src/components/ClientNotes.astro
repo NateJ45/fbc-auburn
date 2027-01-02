@@ -30,6 +30,8 @@
 import { CLIENT_NOTES_ACTIVE, CLIENT_NAME, MARKERS, notesFor } from '@/data/client-notes';
 import { shotsForPage } from '@/data/shot-list';
 import { markerPattern } from '@/lib/client-notes';
+import { REVIEW_PATH } from '@/lib/review';
+import ReviewBar from '@/components/review/ReviewBar.astro';
 
 // The page's own notes, then one per photo on its shot list (src/data/shot-list.ts), in the order
 // the "Photo needed" boxes appear on the page.
@@ -59,9 +61,11 @@ const pattern = markerPattern(MARKERS);
         <span>Hides the yellow notes and photo requests on every page.</span>
       </p>
       <p class="fj__lede">
-        This is a preview. Anything <mark class="fj-mark">in yellow brackets</mark> is placeholder
-        wording we wrote to show the idea, and each "Photo needed" box names a photo we would love
-        from you. Here is what we need for this page:
+        This is a preview. Anything <mark class="fj-mark">in yellow brackets</mark> is an example
+        for you to replace, and each "Photo needed" box names a photo we would love from you. The
+        quickest way to answer everything is{' '}
+        <a href={REVIEW_PATH}>one page that takes about ten minutes</a>. Here is what we need for
+        this page:
       </p>
       {notes.length > 0 ? (
         <ol class="fj__list">
@@ -73,7 +77,7 @@ const pattern = markerPattern(MARKERS);
           ))}
         </ol>
       ) : (
-        <p class="fj__none">Nothing for this page yet. If anything here looks wrong, tell us.</p>
+        <p class="fj__none">Nothing for this page. If anything here looks wrong, tell us.</p>
       )}
     </div>
   </details>
@@ -84,107 +88,23 @@ const pattern = markerPattern(MARKERS);
   </button>
 )}
 
+{CLIENT_NOTES_ACTIVE && <ReviewBar />}
+
 {CLIENT_NOTES_ACTIVE && <script>
-  // Highlight placeholder wording: any "[Jacob: ...]", "[Placeholder: ...]" or "[Photo: ...]"
-  // in the page's text, wherever it came from (Studio content or a component), as a <mark>.
-  // The pattern arrives on the pill's data-markers (MARKERS in src/data/client-notes.ts).
+  // Two things here are fetched only when they are needed, because a visitor never sees either: the
+  // yellow highlighter, and the bar on a page he opened from /review/ (at the end). Keep it so: this
+  // script is on every page, and tests/page-weight.spec.ts counts it.
+  //
+  // The highlighter (src/scripts/note-marks.ts) draws any "[Jacob: ...]", "[Placeholder: ...]" or
+  // "[Photo: ...]" in the page's text as a note. Published pages have none (src/lib/unfinished.ts
+  // cuts them, and the build stops on one), so it is asked for only if one turns up. The pattern
+  // arrives on the pill's data-markers (MARKERS in src/data/client-notes.ts).
   const source = document.querySelector<HTMLElement>('.fj')?.dataset.markers;
-  const RE = source ? new RegExp(source, 'g') : null;
   const OPEN = source ? new RegExp(source.replace(/\\b.*$/, '\\b')) : null;
   const mark = () => {
-    if (!RE || !OPEN) return;
-    const root = document.querySelector('main') ?? document.body;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const hits: Text[] = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const t = n as Text;
-      // An island not yet hydrated (astro-island[ssr]) is left alone: changing its text before
-      // React hydrates made it throw error #418 and render twice (audit 2026-10-25, DEV-L2). It is
-      // marked once it has hydrated (the observer below watches the ssr attribute go).
-      if (t.parentElement?.closest('mark, script, style, .fj, astro-island[ssr]')) continue;
-      RE.lastIndex = 0;
-      if (RE.test(t.data)) hits.push(t);
-    }
-    for (const t of hits) {
-      const frag = document.createDocumentFragment();
-      let last = 0;
-      RE.lastIndex = 0;
-      for (let m = RE.exec(t.data); m; m = RE.exec(t.data)) {
-        frag.append(t.data.slice(last, m.index));
-        // The mark keeps the same words; its brackets and label sit in their own spans so the
-        // clean view can drop them, and an ask (anything but a Placeholder draft) is flagged so
-        // the clean view can drop it whole.
-        const el = document.createElement('mark');
-        const open = /^\[([A-Za-z ]+):\s*/.exec(m[0]);
-        const isDraft = open?.[1] === 'Placeholder';
-        el.className = isDraft ? 'fj-mark' : 'fj-mark fj-mark--ask';
-        if (open && m[0].endsWith(']')) {
-          const edge = (text: string) => {
-            const span = document.createElement('span');
-            span.className = 'fj-edge';
-            span.textContent = text;
-            return span;
-          };
-          el.append(edge(open[0]), m[0].slice(open[0].length, -1), edge(']'));
-        } else {
-          el.textContent = m[0];
-        }
-        frag.append(el);
-        last = m.index + m[0].length;
-      }
-      frag.append(t.data.slice(last));
-      t.replaceWith(frag);
-    }
-    // A placeholder that runs across a link or a line break is split over several text nodes, so
-    // the pass above cannot see both brackets: highlight the whole paragraph, item or heading.
-    root.querySelectorAll<HTMLElement>('p, li, dd, h1, h2, h3, h4, blockquote').forEach((el) => {
-      if (el.closest('.fj, astro-island[ssr]') || el.classList.contains('fj-block')) return;
-      if (!OPEN.test(el.textContent ?? '')) return;
-      if (el.querySelector('.fj-mark')) return;
-      el.classList.add('fj-block');
-      // Its opening "[Placeholder: " and closing "]" get the same spans as a mark's, so the clean
-      // view can drop them here too (the simple case: one draft filling the element).
-      const texts: Text[] = [];
-      const inner = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let n = inner.nextNode(); n; n = inner.nextNode()) texts.push(n as Text);
-      const wrap = (t: Text) => {
-        const span = document.createElement('span');
-        span.className = 'fj-edge';
-        t.replaceWith(span);
-        span.append(t);
-      };
-      const first = texts[0];
-      const start = first ? /^\s*\[Placeholder:\s*/.exec(first.data) : null;
-      if (!first || !start) return;
-      const afterStart = first.splitText(start[0].length);
-      wrap(first);
-      const last = texts.length > 1 ? texts[texts.length - 1] : afterStart;
-      const close = last.data.lastIndexOf(']');
-      if (close >= 0 && last.data.slice(close + 1).trim() === '') wrap(last.splitText(close));
-    });
-    // A paragraph, item or note that holds nothing but asks is flagged, so the clean view does not
-    // leave an empty gap where it stood.
-    root.querySelectorAll<HTMLElement>('.fj-mark--ask').forEach((ask) => {
-      const box = ask.parentElement;
-      if (!box || box.classList.contains('fj-askonly')) return;
-      const rest = [...box.childNodes].some(
-        (n) =>
-          !(n instanceof HTMLElement && n.classList.contains('fj-mark--ask')) &&
-          (n.textContent ?? '').trim() !== '',
-      );
-      if (!rest) box.classList.add('fj-askonly');
-    });
-    // A heading whose words are nothing but asks (an example sermon titled "[Jacob: ...]") would
-    // be left as an empty heading, which screen readers announce and axe flags (2026-12-06, once
-    // the clean view became the default). Its whole list item or card goes instead, or the
-    // heading alone when it stands by itself.
-    root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((h) => {
-      if (!h.querySelector('.fj-mark--ask')) return;
-      const copy = h.cloneNode(true) as HTMLElement;
-      copy.querySelectorAll('.fj-mark--ask').forEach((m) => m.remove());
-      if ((copy.textContent ?? '').trim() !== '') return;
-      (h.closest<HTMLElement>('li, article') ?? h).classList.add('fj-askonly');
-    });
+    const words = (document.querySelector('main') ?? document.body).textContent ?? '';
+    if (!source || !OPEN?.test(words)) return;
+    void import('@/scripts/note-marks').then((m) => m.markNotes(source, OPEN));
   };
   // The clean view: since 2026-12-06 it is the DEFAULT, so a visitor to the preview sees the site,
   // not the to-do list. The notes come up from a ?notes=1 (or ?clean=0) link, or "Show notes" once
@@ -251,6 +171,18 @@ const pattern = markerPattern(MARKERS);
     attributes: true,
     attributeFilter: ['ssr'],
   });
+  // The bar on a page he opened from /review/. A visitor has no such trip in his tab (the name is
+  // `trip` in review/review-store.ts), so this check is all of the review that a visitor downloads.
+  const bar = () => {
+    try {
+      if (!sessionStorage.getItem('review-back')) return;
+    } catch {
+      return;
+    }
+    void import('./review/review-bar').then((m) => m.mountBar());
+  };
+  bar();
+  document.addEventListener('astro:page-load', bar);
 </script>}
 
 <style is:global>
