@@ -1,3 +1,4 @@
+// scaffold-file: porch-pages
 // The drawn path on Next steps: stops in order, on the path, and no name over another name or off the sheet.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';

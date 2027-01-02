@@ -1,4 +1,5 @@
 // Safe to edit by hand
+// scaffold-file: porch-pages
 // The drawn path on Next steps (src/components/porch/PathToTheDoor.astro): one brick path that winds up to the
 // church door, with a stop for each step. It is straight runs joined by half circles, so where a stop or a
 // person stands is plain arithmetic, and the page as it is built and the script that walks along it agree.
