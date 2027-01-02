@@ -258,12 +258,13 @@ where is what people scroll down for. On Home the three "Where next" rows step a
 carries its own Other ways in band.
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the
-building sketch and a full-width brick "Auburn" signature. Now: the brick sill; on the left the mark,
-the Give button and the link rows in one row of columns, Contact a little wider (two columns on a
-phone); then the close (2026-12-12): "This Sunday" with the date and street, the service times set
-big in Young Serif (up to 4.25rem since 2026-12-13, was 9.5rem), the Wednesday times, Directions,
-phone and calendar link, on every page; then the slim bottom bar. The building sketch scene
-(2026-11-09 to 2026-12-13) came out to keep the footer short: about 900px at 1280, was 1,300; about 1,230 at 375, was 1,670. The buttons stay because Home, Contact,
+building sketch and a full-width brick "Auburn" signature. Now, on every page: the close (2026-12-12),
+"This Sunday" and "Wednesdays" side by side with their four times in one size of Young Serif (up to
+4.25rem) and a hairline between the days, over the street, Directions, phone and calendar link, beside a
+square photo of the building (2027-01-02; Wednesday is one line of text until 1024px); the mark and the
+Give button; the link columns in one row, Contact a little wider (two columns on a phone); then the slim
+bottom bar. The building sketch scene
+(2026-11-09 to 2026-12-13) came out to keep the footer short: about 960px at 1280, was 1,300; about 1,370 at 375, was 1,670. The buttons stay because Home, Contact,
 Give, Sermons, Bulletin and Privacy end with no closing band of their own.
 
 ## Elevation

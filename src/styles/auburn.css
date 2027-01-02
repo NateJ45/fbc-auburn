@@ -1954,6 +1954,7 @@ html:has(.auburn-menu[open]) {
 }
 .sf-bottom__inner p {
   margin: 0;
+  text-wrap: pretty;
 }
 .sf-bottom__dot {
   margin: 0 8px;
@@ -2858,15 +2859,6 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-  }
-}
-/* Between 961 and 1279 the four groups share the left column with the panel: 16px links. */
-@media (min-width: 961px) and (max-width: 1279px) {
-  .site-footer__links > nav ul a {
-    font-size: 1rem;
-  }
-  .sf-top {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
 }
 
