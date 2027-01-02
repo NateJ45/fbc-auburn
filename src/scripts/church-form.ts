@@ -3,7 +3,9 @@
 // block, src/components/builder-blocks/PrayerNoteBlock.astro, draws the same form as a handwritten
 // note and posts it the same way). Wires every form[data-cb-form] on the page: asks /api/form/
 // whether forms can be delivered yet, checks the answers in the browser, posts them and shows the
-// thank-you or the "please email us instead" note.
+// thank-you or the "please email us instead" note. A send that fails (no signal, a server that is
+// down) never takes the form or the visitor's words away (2027-01-01): it says so beside the button
+// and shows the same note, with the phone and the email, under the form.
 //
 // form[data-auto-anonymous] (the Prayer note): the name and email lines are optional; with both left
 // empty the request is sent without a name, as if "Send this without my name" were ticked.
@@ -36,7 +38,24 @@ function wireForms() {
     const id = form.dataset.formId ?? '';
     const renderedAt = Date.now();
 
+    // Has the visitor typed anything yet? Then the form stays, whatever happens.
+    const typed = () =>
+      [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')].some(
+        (el) => /^(text|email|tel|textarea)$/.test(el.type) && el.name !== 'company' && el.value,
+      );
+    const notSent = (message: string) => {
+      if (formError) {
+        formError.textContent = `${message} What you wrote is still here.`;
+        formError.hidden = false;
+        formError.scrollIntoView({ block: 'nearest' });
+      }
+      const lead = unavailable?.querySelector('[data-cb-off-lead]');
+      if (lead) lead.textContent = 'Or get in touch directly:';
+      show(unavailable, true);
+    };
+
     const switchToFallback = () => {
+      if (typed()) return notSent('This form cannot send just now.');
       show(form, false);
       show(unavailable, true);
       // One note at a time (site audit, 2026-10-25): with the form off, the prayer privacy note
@@ -181,9 +200,9 @@ function wireForms() {
         }
         if (body.unavailable || res.status === 404 || res.status === 405) return switchToFallback();
         if (body.errors) return showErrors(body.errors);
-        showErrors({ form: body.error ?? 'Sorry, that did not send. Please try again.' });
+        notSent(body.error ?? 'That did not send. Please try again in a minute.');
       } catch {
-        switchToFallback();
+        notSent('That did not send. Please check your connection and try again in a minute.');
       } finally {
         if (button) button.disabled = false;
       }

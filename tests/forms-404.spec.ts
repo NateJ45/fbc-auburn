@@ -170,7 +170,75 @@ test.describe('chip-first forms', () => {
     const done = write.getByRole('status').filter({ hasText: 'on its way' });
     await expect(done).toBeVisible();
     await expect(done.locator('.form-sent__tick')).toHaveCount(1);
+    // The form was long and the thank-you is short: it takes focus, in view.
+    await expect(done).toBeFocused();
+    await expect(done).toBeInViewport();
     expect(message).toContain(choice);
+  });
+
+  // 2027-01-01: "About For Pastor Jacob: " used to be typed into the message box, and a message that
+  // did not send said so at the top of the form, off the screen.
+  test('the Contact form: who it is for is a line, and a failed send is answered by the button', async ({
+    page,
+  }) => {
+    const sent: string[] = [];
+    let up = false;
+    await page.route('**/api/contact/**', (r) => {
+      if (!up) return r.abort();
+      sent.push((r.request().postDataJSON() as { message?: string }).message ?? '');
+      return r.fulfill({ contentType: 'application/json', body: '{"ok":true,"success":true}' });
+    });
+    await page.goto('/contact/?topic=question&about=For%20Pastor%20Jacob', {
+      waitUntil: 'domcontentloaded',
+    });
+    const write = page.locator('#write');
+    await write.scrollIntoViewIfNeeded();
+    await expect(write.locator('.form-about')).toContainText('For: Pastor Jacob');
+    const box = write.locator('textarea').last();
+    await expect(box).toHaveValue('');
+    const first = write.locator('fieldset.chip-field').first().getByRole('radio').first();
+    if (await first.count()) await first.check();
+    await write.getByLabel(/^Name/).fill('Test visitor');
+    await write.getByLabel(/^Email/).fill('test@example.org');
+    await box.fill('Hello there.');
+    const button = write.getByRole('button', { name: 'Send message' });
+    await button.click();
+
+    const trouble = write.getByRole('alert').filter({ hasText: 'did not send' });
+    await expect(trouble).toBeInViewport();
+    await expect(trouble).toContainText('What you wrote is still here');
+    const [a, b] = [await trouble.boundingBox(), await button.boundingBox()];
+    expect(Math.abs(b!.y - (a!.y + a!.height))).toBeLessThan(60);
+    await expect(box).toHaveValue('Hello there.');
+
+    up = true;
+    await button.click();
+    await expect(write.getByRole('status').filter({ hasText: 'on its way' })).toBeVisible();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].split('\n')[0]).toBe('For: Pastor Jacob');
+  });
+
+  test('the Contact form keeps what was typed before its script woke up', async ({ page }) => {
+    // A slow phone: the form's own script arrives late.
+    let wake = () => {};
+    const asleep = new Promise<void>((done) => (wake = done));
+    await page.route(/\/ContactForm\.(tsx|[\w-]+\.js)/, async (r) => {
+      await asleep;
+      await r.continue();
+    });
+    await page.goto('/contact/', { waitUntil: 'domcontentloaded' });
+    const write = page.locator('#write');
+    await write.scrollIntoViewIfNeeded();
+    const chip = write.locator('fieldset.chip-field').first().getByRole('radio').first();
+    await write.getByLabel(/^Name/).fill('Test visitor');
+    await write.locator('textarea').last().fill('Hello there.');
+    if (await chip.count()) await chip.check();
+    wake();
+    await expect(write.locator('astro-island[ssr]')).toHaveCount(0);
+    await write.getByLabel(/^Email/).fill('test@example.org');
+    await expect(write.getByLabel(/^Name/)).toHaveValue('Test visitor');
+    await expect(write.locator('textarea').last()).toHaveValue('Hello there.');
+    if (await chip.count()) await expect(chip).toBeChecked();
   });
 
   for (const width of [375, 1280]) {

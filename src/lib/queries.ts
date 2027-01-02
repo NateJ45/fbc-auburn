@@ -427,6 +427,7 @@ export const SITE_SETTINGS_PROJECTION = `{
     pastorPhoneLabel,
     emailConfirmed,
     givingUrl,
+    facebookNeedsLogin,
     liveStreamUrl,
     officeHours,
     foundedYear,
