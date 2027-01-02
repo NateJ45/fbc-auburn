@@ -2530,47 +2530,71 @@
   }
 }
 
-/* ══ Noticeboard ═══════════════════════════════════════════════════════════════════════════════ */
+/* ══ Events: the calendar (2026-12-13, drawn again 2027-01-02) ═════════════════════════════════════
+   The week is a wall with a brick for each day (WallDay.astro), the month a grid to press, and what
+   comes after is a list by month (ComingUp.astro). One bar over both views. */
 .nb-board {
   margin-top: var(--space-8);
 }
-.nb-lede--quiet {
-  margin-top: var(--space-3);
-  font-size: var(--fs-body);
-  color: var(--porch-ink);
-}
-/* The brick that marks a day: outlined for what happens every week, solid for something extra. */
-.nb-mark {
-  display: inline-block;
-  flex: none;
-  width: 16px;
-  height: 7px;
-  border: 1.5px solid var(--porch-brick);
-  border-radius: 1px;
-  background: var(--porch-brick);
-}
-.nb-mark--week {
-  background: transparent;
-}
-/* Above the board: List or Month (two buttons that share one pill, the chosen one filled brown),
-   and the key to the two bricks. */
-.nb-tools {
+.nb-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-  min-height: 55px;
-  margin-bottom: var(--space-5);
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
 }
+.nb-bar__label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-title);
+}
+.nb-steps {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.nb-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--porch-line);
+  border-radius: 50%;
+  background: var(--porch-on-dark);
+  color: var(--porch-ink);
+  cursor: pointer;
+}
+.nb-step svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.nb-step:hover:not(:disabled) {
+  border-color: var(--porch-brick);
+}
+.nb-step:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--porch-clay);
+  cursor: default;
+}
+/* Week or Month: two buttons that share one pill, the chosen one filled brown. Over the bar on a
+   phone, at its end from 48rem. */
 .nb-view {
-  display: inline-flex;
+  display: flex;
+  flex: 1 0 100%;
+  order: -1;
   padding: var(--space-1);
   border: 1.5px solid var(--porch-line);
   border-radius: var(--radius-pill);
   background: var(--porch-on-dark);
 }
 .nb-view__btn {
+  flex: 1;
   min-width: 5.5rem;
   min-height: 44px;
   padding: 0 var(--space-4);
@@ -2593,149 +2617,281 @@
   background: var(--porch-brown);
   color: var(--porch-on-dark);
 }
-.nb-key {
+/* Both need script, which draws them at once. Until it has they are out of sight but keep their
+   room, so nothing under them moves; with script off they are not there. */
+.porch-board:not(.is-live) :is(.nb-view, .nb-steps) {
+  display: none;
+}
+@media (scripting: enabled) {
+  .porch-board:not(.is-live) :is(.nb-view, .nb-steps) {
+    display: flex;
+    visibility: hidden;
+  }
+}
+.nb-none {
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  color: var(--porch-muted);
+}
+
+/* The wall. Phone first: a day with something on takes the whole width, its drawing standing on its
+   brick and its words under it, and the quiet days between share a course. */
+.wk {
+  --art: 138px;
+  --brick: 60px;
+  --course: 28px;
+  container: wk / inline-size;
+}
+.wk-days {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
+  gap: var(--space-8) var(--space-1);
   margin: 0;
-  font-size: var(--fs-small);
+  padding: 0;
+  list-style: none;
 }
-.nb-key__item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.wk-day {
+  flex: 1 1 0;
+  min-width: 60px;
 }
-/* The week strip and the month share their bar: the label between two arrows. */
-.nb-strip {
-  margin-bottom: var(--space-6);
+.wk-day.is-on {
+  flex: 1 0 100%;
+  min-width: 0;
 }
-.nb-strip__bar {
+/* At most two drawings. The second wraps out of sight when the brick is too short for both. */
+.wk-art {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  height: var(--art);
+  overflow: hidden;
+}
+.wk-pic {
+  flex: 1 1 146px;
+  height: var(--art);
+  object-fit: contain;
+  object-position: left bottom;
+}
+.wk-brick {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-.nb-strip__label {
+  height: var(--brick);
   margin: 0;
+  padding: 0 var(--space-4);
+  border-radius: 2px;
+  background:
+    linear-gradient(rgb(142 53 25 / 0.72), rgb(142 53 25 / 0.72)),
+    url('../assets/textures/print-flecks.svg') 0 0 / 64px 44px,
+    var(--porch-brick);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.2);
+  color: var(--porch-on-dark);
   font-family: var(--font-display);
-  font-size: var(--fs-title-sm);
-}
-.nb-strip__step {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--porch-line);
-  border-radius: 50%;
-  background: var(--porch-on-dark);
-  color: var(--porch-ink);
+  font-weight: 400;
   font-size: var(--fs-title);
   line-height: 1;
-  cursor: pointer;
 }
-.nb-strip__step:hover:not(:disabled) {
-  border-color: var(--porch-brick);
-}
-.nb-strip__step:disabled {
-  border-color: transparent;
-  background: transparent;
-  color: var(--porch-muted);
-  cursor: default;
-}
-.nb-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-2);
-  min-height: 76px;
-}
-/* A day, in the strip or the month. One with something on is a paper tile to press; the rest are
-   plain numbers, at a strength that can still be read. */
-.nb-day,
-.nb-cell {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--space-1);
-  width: 100%;
-  padding: var(--space-1) 0;
-  border: 1.5px solid var(--porch-line);
-  border-radius: var(--radius-card);
-  background: var(--porch-on-dark);
-  color: var(--porch-ink);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background 0.2s,
-    color 0.2s;
-}
-.nb-day {
-  min-height: 76px;
-}
-.nb-cell {
-  min-height: 48px;
-}
-.nb-day:disabled,
-.nb-cell:disabled {
-  border-color: transparent;
-  background: transparent;
-  color: var(--porch-muted);
-  cursor: default;
-}
-.nb-day__wd {
-  font-size: var(--fs-tag);
+.wk-dt {
+  font-family: var(--font-body);
+  font-size: var(--fs-action);
   font-weight: 600;
-  color: var(--porch-muted);
+  white-space: nowrap;
 }
-.nb-day b,
-.nb-cell b {
+.wk-day:not(.is-on) .wk-brick {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0;
+  background:
+    url('../assets/textures/print-flecks.svg') 0 0 / 64px 44px,
+    color-mix(in srgb, var(--porch-sand) 34%, var(--porch-ground));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--porch-clay) 55%, transparent);
+  color: var(--porch-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.wk-day:not(.is-on) .wk-dt {
+  font-family: var(--font-display);
+  font-size: var(--fs-title-sm);
+  font-weight: 400;
+}
+/* "Today" stands in for the day's name, which a screen reader still hears. */
+.is-today .wk-wd {
+  display: none;
+}
+.wk-words {
   display: grid;
-  place-items: center;
-  min-width: 1.75em;
-  border-radius: var(--radius-pill);
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+}
+.wk-item + .wk-item {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--porch-line);
+}
+.wk-name {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--fs-title-sm);
+  line-height: var(--lh-title);
+}
+.wk-name__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--porch-clay);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.wk-name__link:hover {
+  text-decoration-color: var(--porch-brick);
+}
+.wk-slots,
+.wk-links {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wk-slots {
+  display: grid;
+  gap: var(--space-2);
+}
+.wk-slot {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: var(--space-2);
   line-height: var(--lh-snug);
 }
-.nb-day.is-today b,
-.nb-cell.is-today b {
-  box-shadow: inset 0 0 0 2px currentColor;
+.wk-slot__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.nb-marks {
+.wk-slot__note,
+.wk-when {
+  color: var(--porch-muted);
+}
+.wk-when {
+  margin: var(--space-1) 0 0;
+  line-height: var(--lh-snug);
+}
+.wk-change {
+  margin: var(--space-1) 0 0;
+  color: var(--porch-ink);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+}
+.wk-links {
   display: flex;
-  gap: var(--space-1);
-  min-height: 7px;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
 }
-.nb-marks .nb-mark {
+.wk-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--porch-brick);
+  font-size: var(--fs-action);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.wk-link:hover {
+  text-decoration-thickness: 2.5px;
+}
+/* The plus of "Add this event" (AddEvent.astro), on a link that adds straight away. */
+.wk-link--add::before {
+  content: '';
+  flex: none;
   width: 12px;
+  height: 12px;
+  margin-right: var(--space-2);
+  background:
+    linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
 }
-.nb-day:hover:not(:disabled),
-.nb-cell:hover:not(:disabled) {
-  border-color: var(--porch-brick);
+.wk-add {
+  color: var(--porch-brick);
 }
-.nb-day[aria-pressed='true'],
-.nb-cell[aria-pressed='true'] {
-  border-color: var(--porch-brown);
-  background: var(--porch-brown);
-  color: var(--porch-on-dark);
+/* Wider, a day's words stand beside its brick. */
+@container wk (width >= 36rem) {
+  .wk-days {
+    row-gap: var(--space-7);
+  }
+  .wk-day.is-on {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-8);
+  }
+  .wk-words {
+    grid-area: 1 / 2 / -1;
+    align-self: end;
+    padding-top: 0;
+  }
 }
-.nb-day[aria-pressed='true'] .nb-day__wd {
-  color: var(--porch-sand);
+/* On a full-width page the whole week is one wall, with a plain course under the days, and a day with
+   more on has a longer brick. A week with five days or more on stays a list: there is no room. */
+@container wk (width >= 64rem) {
+  .wk-days:not(
+    :has(
+      .is-on:not([hidden])
+        ~ .is-on:not([hidden])
+        ~ .is-on:not([hidden])
+        ~ .is-on:not([hidden])
+        ~ .is-on:not([hidden])
+    )
+  ) {
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: calc(var(--art) + var(--brick) + var(--space-1)) 0 auto;
+      height: var(--course);
+      background:
+        repeating-linear-gradient(90deg, transparent 0 118px, var(--porch-ground) 118px 123px) -57px
+          0,
+        url('../assets/textures/print-flecks.svg') 0 0 / 64px 44px,
+        color-mix(in srgb, var(--porch-sand) 60%, var(--porch-ground));
+    }
+    .wk-day {
+      flex: 0 0 72px;
+      padding-top: var(--art);
+    }
+    .wk-day.is-on {
+      display: block;
+      flex: calc(0.5 + 0.5 * var(--n, 1)) 1 0;
+      padding-top: 0;
+    }
+    .wk-brick {
+      font-size: var(--fs-title-sm);
+    }
+    .wk-words {
+      padding: calc(var(--course) + var(--space-1) + var(--space-5)) var(--space-4) 0 0;
+    }
+  }
+  .wk {
+    --art: 158px;
+  }
 }
-[aria-pressed='true'] .nb-mark {
-  border-color: var(--porch-sand);
-  background: var(--porch-sand);
+/* The drawings are set down on their bricks one after another, in the week and each time it turns. */
+html.motion .wk-art {
+  animation: wk-stand 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) calc(var(--i, 0) * 70ms) both;
 }
-[aria-pressed='true'] .nb-mark--week {
-  background: transparent;
+@keyframes wk-stand {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+  }
 }
-:is(.nb-day, .nb-cell, .nb-strip__step, .nb-view__btn):focus-visible {
-  outline: 3px solid var(--ring, var(--porch-brick));
-  outline-offset: 2px;
-}
-/* The month: seven equal columns that shrink to fit 320px. */
+
+/* The month: seven equal columns that shrink to fit 320px. The brick that marks a day is outlined for
+   what happens every week and solid for something extra; the key under the grid says so. */
 .nb-month {
   max-width: 44rem;
   margin-bottom: var(--space-5);
@@ -2756,216 +2912,206 @@
 .nb-grid__table td {
   padding: 0;
 }
-/* The board: ruled lines in three columns from 48rem, stacked on a phone. */
-.nb-cols {
-  display: none;
-}
-.nb-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--porch-ink);
-  isolation: isolate;
-}
-/* The date leads each row: the weekday small, the day in display numerals, the month small. */
-.nb-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  gap: var(--space-2) var(--space-4);
-  align-items: start;
-  padding: var(--space-5) 0;
-  border-bottom: 1px solid var(--porch-line);
-}
-/* Without script each weekly gathering shows once, not for every week ahead. */
-.nb-row[hidden],
-.porch-board:not(.is-live) .nb-row.is-repeat {
-  display: none;
-}
-.nb-row::before {
-  content: '';
-  position: absolute;
-  inset: 0 -12px;
-  z-index: -1;
-  background: var(--porch-soft);
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-}
-.nb-row:hover::before,
-.nb-row:focus-within::before {
-  opacity: 1;
-  transition-duration: 0s;
-}
-.nb-row p {
-  margin: 0;
-}
-.nb-row__date {
-  grid-row: span 2;
+/* A day with something on is a paper tile to press; the rest are plain numbers, at a strength that
+   can still be read. */
+.nb-cell {
   display: grid;
   justify-items: center;
-  align-content: start;
-  line-height: var(--lh-heading);
-  color: var(--porch-brick);
+  align-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-1) 0;
+  border: 1.5px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-on-dark);
+  color: var(--porch-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
 }
-.nb-row__wd,
-.nb-row__mo {
-  font-size: var(--fs-tag);
-  font-weight: 600;
+.nb-cell:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--porch-muted);
+  cursor: default;
 }
-.nb-row__day {
+.nb-cell b {
+  display: grid;
+  place-items: center;
+  min-width: 1.75em;
+  border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--fs-numeral);
-  line-height: 1;
-  color: var(--porch-ink);
-}
-/* The brick hangs in a column of its own, so the times line up under the name. */
-.nb-row__what {
-  display: grid;
-  grid-template-columns: var(--space-4) minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--space-2) var(--space-3);
-}
-.nb-row__what > :not(.nb-mark) {
-  grid-column: 2;
-}
-.nb-row__what > .nb-mark {
-  align-self: center;
-}
-.nb-row__title {
-  font-family: var(--font-display);
   font-size: var(--fs-title-sm);
-  line-height: var(--lh-title);
-}
-.nb-row__change {
-  font-weight: 600;
-}
-.nb-row__link {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--porch-clay);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-}
-.nb-row__link:hover {
-  text-decoration-color: var(--porch-brick);
-}
-.nb-row__add {
-  color: var(--porch-brick);
-}
-.nb-row__where,
-.nb-slot__note {
-  color: var(--porch-muted);
-}
-/* Under the words when it has no column of its own (a phone, and the month's sheet). */
-.nb-row__where {
-  padding-left: calc(var(--space-4) + var(--space-3));
-}
-.nb-slots {
-  list-style: none;
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-}
-.nb-slot {
   line-height: var(--lh-snug);
 }
-.nb-slot__time {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.nb-cell.is-today b {
+  box-shadow: inset 0 0 0 2px currentColor;
 }
-.nb-none {
-  margin: 0;
-  padding: 0 0 var(--space-4);
-  color: var(--porch-muted);
+.nb-mark {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 7px;
+  border: 1.5px solid var(--porch-brick);
+  border-radius: 1px;
+  background: var(--porch-brick);
 }
-/* A pinned day: its rows lift into paper cards. */
-.nb-row.is-pinned {
-  margin-block: var(--space-2);
-  padding: var(--pad-card);
-  border: 1px solid var(--porch-line);
-  border-left: 4px solid var(--porch-brick);
-  border-radius: var(--radius-card);
-  background: var(--porch-paper);
-  animation: nb-pin 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
+.nb-mark--week {
+  background: transparent;
 }
-.nb-row.is-pinned::before {
-  display: none;
+.nb-marks {
+  display: flex;
+  gap: var(--space-1);
+  min-height: 7px;
 }
-@keyframes nb-pin {
-  from {
-    translate: 0 -6px;
-    rotate: -0.6deg;
-  }
+.nb-marks .nb-mark {
+  width: 12px;
 }
-/* Month view: the day pressed, on a sheet of its own. Its heading holds the date, so the rows lead
-   with their names. */
-.nb-sheet__day {
-  margin: 0 0 var(--space-4);
-  font-family: var(--font-display);
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
+.nb-cell:hover:not(:disabled) {
+  border-color: var(--porch-brick);
 }
+.nb-cell[aria-pressed='true'] {
+  border-color: var(--porch-brown);
+  background: var(--porch-brown);
+  color: var(--porch-on-dark);
+}
+.nb-cell[aria-pressed='true'] .nb-mark {
+  border-color: var(--porch-sand);
+  background: var(--porch-sand);
+}
+.nb-cell[aria-pressed='true'] .nb-mark--week {
+  background: transparent;
+}
+.nb-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: var(--space-3) var(--space-1) 0;
+  font-size: var(--fs-small);
+}
+.nb-key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+:is(.nb-cell, .nb-step, .nb-view__btn, .wk-link, .wk-name__link):focus-visible {
+  outline: 3px solid var(--ring, var(--porch-brick));
+  outline-offset: 2px;
+}
+/* The day pressed, on a sheet of its own. */
 .is-month .nb-sheet {
   padding: var(--pad-card);
   border: 1px solid var(--porch-line);
   border-radius: var(--radius-card);
   background: var(--porch-paper);
 }
-.is-month .nb-rows {
-  border-top: 0;
+.is-month .nb-none {
+  padding: 0;
 }
-.is-month .nb-row {
-  grid-template-columns: minmax(0, 1fr);
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--porch-line);
-  border-bottom: 0;
+
+/* Coming up. The drawing stands on the row's line: beside "Add this event" on a phone, in a column of
+   its own from 48rem. */
+.cu {
+  margin-top: var(--spacing-section-md);
 }
-.is-month .nb-row__date,
-.is-month .nb-row::before {
-  display: none;
+.cu-title {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
 }
-/* The control and the strip need script, which draws them at once. Until it has they are out of
-   sight but keep their room, so nothing under them moves; with script off they are not there. */
-.porch-board:not(.is-live) :is(.nb-view, .nb-strip) {
-  display: none;
+.cu-month + .cu-month {
+  margin-top: var(--space-10);
 }
-@media (scripting: enabled) {
-  .porch-board:not(.is-live) .nb-view {
-    display: inline-flex;
-    visibility: hidden;
-  }
-  .porch-board:not(.is-live) .nb-strip {
-    display: block;
-    visibility: hidden;
-  }
+.cu-month__name {
+  margin: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--porch-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+.cu-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cu-row {
+  --pic: 116px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-bottom: 1px solid var(--porch-line);
+}
+.cu-date {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--porch-brick);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1;
+}
+.cu-date b {
+  color: var(--porch-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-numeral);
+  line-height: 1;
+}
+.cu-what {
+  padding-bottom: var(--space-4);
+}
+.cu-line {
+  margin: var(--space-2) 0 0;
+  max-width: 54ch;
+}
+.cu-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: var(--space-5);
+  min-height: 72px;
+  padding-right: calc(var(--pic) + var(--space-2));
+}
+.cu-pic {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--pic);
+  height: auto;
+}
+.cu-none {
+  max-width: 44rem;
+  padding: var(--pad-card);
+  border: 1.5px dashed var(--porch-clay);
+  border-radius: var(--radius-card);
+}
+.cu-none p {
+  margin: 0;
+}
+.nb-subscribe {
+  margin-top: var(--spacing-section-md);
 }
 @media (width >= 48rem) {
-  .porch-board:not(.is-month) .nb-slot {
-    display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
-    gap: var(--space-3);
+  .nb-steps {
+    margin-left: 0;
   }
-  .porch-board:not(.is-month) .nb-cols {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
-    gap: var(--space-6);
-    padding-bottom: var(--space-2);
-    font-size: var(--fs-tag);
-    font-weight: 600;
-    color: var(--porch-muted);
-  }
-  .porch-board:not(.is-month) .nb-row {
-    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
-    gap: var(--space-6);
-  }
-  .porch-board:not(.is-month) .nb-row__where {
-    padding-left: 0;
-  }
-  .nb-row__date {
-    grid-row: auto;
+  .nb-view {
+    flex: none;
+    order: 0;
+    margin-left: auto;
   }
   .nb-marks .nb-mark {
     width: 16px;
@@ -2973,37 +3119,54 @@
   .nb-cell {
     min-height: 68px;
   }
+  .cu-month {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: var(--space-8);
+    border-top: 1px solid var(--porch-ink);
+  }
+  .cu-month + .cu-month {
+    margin-top: var(--space-12);
+  }
+  .cu-month__name {
+    padding: var(--space-5) 0 0;
+    border: 0;
+    font-size: var(--fs-h3);
+  }
+  .cu-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 210px;
+    column-gap: var(--space-6);
+  }
+  .cu-what {
+    padding-bottom: var(--space-5);
+  }
+  .cu-ways {
+    min-height: 0;
+    padding-right: 0;
+  }
+  .cu-pic {
+    position: static;
+    align-self: end;
+    width: 210px;
+  }
 }
 @media (width >= 64rem) {
-  /* The day's sheet beside the grid, and the whole calendar under it. */
+  /* The day's sheet beside the grid. */
   .is-month .nb-split {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    grid-template-rows: auto 1fr;
-    gap: var(--space-7) var(--space-8);
+    gap: var(--space-8);
     align-items: start;
   }
   .is-month .nb-month {
-    grid-row: span 2;
     max-width: none;
     margin-bottom: 0;
-  }
-  .is-month .nb-subscribe {
-    margin-top: 0;
   }
   .is-month .nb-sheet {
     padding: var(--pad-panel);
   }
   .nb-cell {
     min-height: 84px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nb-row::before {
-    transition: none;
-  }
-  .nb-row.is-pinned {
-    animation: none;
   }
 }
 
@@ -3178,10 +3341,6 @@
     transition: none;
   }
 }
-.nb-subscribe {
-  margin-top: var(--space-7);
-}
-
 /* ══ Group 4 (2026-12-13): About, What we believe, Ministries, Sermons, News and notes, Christmas,
    Plan your visit ════════════════════════════════════════════════════════════════════════════════
    The same ground, eyebrow and serif titles as the groups above; phone first, widened at 48rem and

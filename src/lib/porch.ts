@@ -424,12 +424,25 @@ const eventCount = (n: number) => (n === 1 ? '1 event' : `${n} events`);
 
 /**
  * What a screen reader hears for a day on the Events calendar: "Sunday, January 3: every week at
- * 9:45 and 11:00 am, and 1 event". `weekly` is the day's own line (gatheringDays), or ''.
+ * 9:45 and 11:00 am, and 1 event". `weekly` is the day's own line (gatheringDays), or ''; `off` is
+ * how many of its events are cancelled.
  */
-export function boardDaySaid(day: IsoDay, today: IsoDay, weekly: string, events: number): string {
+export function boardDaySaid(
+  day: IsoDay,
+  today: IsoDay,
+  weekly: string,
+  events: number,
+  off = 0,
+): string {
   const name = `${dayName(day)}, ${dateLabel(day)}${day === today ? ', today' : ''}`;
   if (day < today) return `${name}: past`;
-  const on = [weekly, events > 0 ? eventCount(events) : ''].filter(Boolean).join(', and ');
+  const on = [
+    weekly,
+    events > 0 ? eventCount(events) : '',
+    off > 0 ? `${eventCount(off)} cancelled` : '',
+  ]
+    .filter(Boolean)
+    .join(', and ');
   return `${name}: ${on || 'nothing on'}`;
 }
 

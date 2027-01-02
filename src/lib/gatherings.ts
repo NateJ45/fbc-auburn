@@ -2,8 +2,9 @@
 // =============================================================================
 // Every week: the church's regular gatherings as one list (audit 2026-10-25)
 // =============================================================================
-// Pure: no fetch, no clock (callers pass `now`). Used by the Events page's "Every week" list
-// (src/components/church/EveryWeekList.astro), the per-gathering calendar files
+// Pure: no fetch, no clock (callers pass `now`). Used by the Events page's week
+// (src/components/builder-blocks/NoticeboardBlock.astro), the "Every week" list
+// (src/components/church/EveryWeekList.astro), the calendar files of a gathering or a day
 // (src/pages/calendar/[key].ics.ts) and the Find your place hub's card anchors
 // (src/components/sections/FindYourPlace.astro), so a gathering on Events can link to the card
 // that describes it on Ministries.
@@ -213,6 +214,36 @@ export function gatheringIcs(
 ): string | null {
   const events = gatheringIcsEvents(facts, key, now, siteUrl);
   return events.length ? buildIcs({ prodId: '-//fbc-auburn//gatherings//EN', now, events }) : null;
+}
+
+/**
+ * Everything the church does on one weekday, in one file: "Add every Wednesday to my calendar" on the
+ * Events page (2027-01-02). Null while none of its times is confirmed. Sunday's has been /sunday.ics
+ * since 2026 (sundayIcs in church-facts.ts), so weekdayIcsHref keeps that one.
+ */
+export function weekdayIcs(
+  facts: IcsFacts,
+  dayIndex: number,
+  now: Date,
+  siteUrl: string,
+): string | null {
+  const events = facts.serviceTimes
+    .filter((s) => s.dayIndex === dayIndex)
+    .flatMap((s) => gatheringIcsEvents(facts, s.key, now, siteUrl));
+  return events.length ? buildIcs({ prodId: '-//fbc-auburn//gatherings//EN', now, events }) : null;
+}
+
+/** "every-wednesday": the day's name in /calendar/<key>.ics. */
+export const weekdayKey = (dayIndex: number): string =>
+  `every-${DAY_NAMES[dayIndex].toLowerCase()}`;
+
+/** Where a weekday's calendar file is, or null while none of its times is confirmed. */
+export function weekdayIcsHref(
+  facts: Pick<ChurchFacts, 'serviceTimes'>,
+  dayIndex: number,
+): string | null {
+  if (!facts.serviceTimes.some((s) => s.dayIndex === dayIndex && s.confirmed)) return null;
+  return dayIndex === 0 ? '/sunday.ics' : `/calendar/${weekdayKey(dayIndex)}.ics`;
 }
 
 type IcsFacts = Pick<ChurchFacts, 'serviceTimes' | 'address'> &

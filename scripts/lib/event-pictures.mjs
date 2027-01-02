@@ -512,12 +512,12 @@ export function communion() {
   // The plate and the loaf.
   p.along({ from: [150, y], to: [246, y], t: 6, l: 32, deck: IRON });
   p.lay({ shape: dome(198, y + 7.4, 38, 34), h: 11.2, l: 24, j: 2, deck: CLAY });
-  for (const x of [182, 197, 212])
+  for (const x of [179, 193, 207])
     p.piece('M+', [
-      [x, y + 26],
-      [x + 4, y + 25],
-      [x + 9, y + 36],
-      [x + 5, y + 37],
+      [x, y + 20],
+      [x + 4, y + 19],
+      [x + 9, y + 30],
+      [x + 5, y + 31],
     ]);
   return p;
 }

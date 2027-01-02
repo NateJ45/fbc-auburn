@@ -429,6 +429,10 @@ describe('the Events calendar says what a day holds', () => {
       boardDaySaid('2027-01-24', today, usual, 2),
       'Sunday, January 24: every week at 9:45 and 11:00 am, and 2 events',
     );
+    assert.equal(
+      boardDaySaid('2027-01-09', today, '', 0, 1),
+      'Saturday, January 9: 1 event cancelled',
+    );
   });
   it('today, a day gone by and an empty day', () => {
     assert.equal(boardDaySaid(today, today, '', 0), 'Friday, January 1, today: nothing on');

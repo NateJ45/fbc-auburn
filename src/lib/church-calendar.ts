@@ -243,6 +243,8 @@ export interface WeeklyItem {
 /** A dated row: one event, or a run of the same event on consecutive weeks. */
 export interface DatedItem {
   key: string;
+  /** The event it is a date of (CalendarEvent.uid). */
+  uid: string;
   title: string;
   location: string;
   description: string;
@@ -370,21 +372,47 @@ export function whatsOn(events: CalendarEvent[], now: Date, horizonDays = HORIZO
 
   const items = runs(dated);
   dedupeKeys(items);
+  return { today, weekly, months: byMonth(items, today), count: items.length };
+}
 
-  const monthMap = new Map<string, DatedItem[]>();
+/** Dated rows under their months; the year is said only when they run into another one. */
+function byMonth(items: DatedItem[], today: IsoDay): MonthGroup[] {
+  const months = new Map<string, DatedItem[]>();
   for (const it of items) {
     const k = it.date.slice(0, 7);
-    if (!monthMap.has(k)) monthMap.set(k, []);
-    monthMap.get(k)!.push(it);
+    if (!months.has(k)) months.set(k, []);
+    months.get(k)!.push(it);
   }
-  const thisYear = today.slice(0, 4);
-  const allThisYear = [...monthMap.keys()].every((k) => k.startsWith(thisYear));
-  const months = [...monthMap.entries()].map(([key, list]) => ({
+  const allThisYear = [...months.keys()].every((k) => k.startsWith(today.slice(0, 4)));
+  return [...months.entries()].map(([key, list]) => ({
     key,
     label: monthLabel(key, !allThisYear),
     items: list,
   }));
-  return { today, weekly, months, count: items.length };
+}
+
+/**
+ * "Coming up" under the week on the Events page (2027-01-02): what is on from `from`, by month. An
+ * event that repeats is there once, on its next date, with its rule said beside it (repeatSaid), so
+ * a monthly breakfast is one line and not six. One held every week is left to the week itself.
+ */
+export function comingUp(
+  events: CalendarEvent[],
+  today: IsoDay,
+  from: IsoDay,
+  horizonDays = HORIZON_DAYS,
+): MonthGroup[] {
+  const live = events.filter((e) => !e.cancelled && !isStandingWeekly(e, today));
+  const seen = new Set<string>();
+  const next = occurrences(live, from, addDays(today, horizonDays)).filter((o) => {
+    // One that started before is in the week already.
+    if (o.date < from || seen.has(o.uid)) return false;
+    seen.add(o.uid);
+    return true;
+  });
+  const items = runs(next);
+  dedupeKeys(items);
+  return byMonth(items, today);
 }
 
 /** Collapse the same event on consecutive weeks (same weekday and time) into one row. */
@@ -410,6 +438,7 @@ function runs(list: Occurrence[]): DatedItem[] {
     for (const r of isRun ? run : [o]) used.add(r);
     out.push({
       key: datedKey(o.title, o.date),
+      uid: o.uid,
       title: o.title,
       location: o.location,
       description: o.description,
@@ -504,6 +533,29 @@ export function whenLine(it: Pick<DatedItem, 'date' | 'through' | 'allDayDays'>)
     return `${dateLabel(it.date)} to ${dateLabel(last)}`;
   }
   return `${dayName(it.date)}, ${dateLabel(it.date)}`;
+}
+
+const list = (names: string[]) =>
+  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+const nthOf = (n: number) =>
+  `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
+
+/** How an event repeats, in words: "Second Tuesday of every month". '' for a one-off. */
+export function repeatSaid(ev: Pick<CalendarEvent, 'recurrence' | 'date'>): string {
+  const r = ev.recurrence;
+  if (!r || (r.freq !== 'WEEKLY' && r.freq !== 'MONTHLY')) return '';
+  const until = r.until ? `, until ${dateLabel(r.until)}` : '';
+  if (r.freq === 'WEEKLY') {
+    const days = list((r.byDay.length ? r.byDay : [weekday(ev.date)]).map((d) => DAY_NAMES[d]));
+    if (r.interval === 1) return `Every ${days}${until}`;
+    return `${r.interval === 2 ? `Every other ${days}` : `${days}, every ${r.interval} weeks`}${until}`;
+  }
+  const on = r.byDayOrdinal[0];
+  const which = on
+    ? `${['Last', 'First', 'Second', 'Third', 'Fourth'][Math.max(0, on.nth)]} ${DAY_NAMES[on.day]}`
+    : `The ${nthOf(dayOfMonth(ev.date))}`;
+  if (r.interval === 1) return `${which} of every month${until}`;
+  return `${which}, every ${r.interval === 2 ? 'other month' : `${r.interval} months`}${until}`;
 }
 
 // ── Home ────────────────────────────────────────────────────────────────────

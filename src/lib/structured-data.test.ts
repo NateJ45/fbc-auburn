@@ -6,6 +6,7 @@ import type { DatedItem } from './church-calendar.ts';
 
 const row = (over: Partial<DatedItem>): DatedItem => ({
   key: 'k',
+  uid: 'u',
   title: 'Trunk or treat',
   location: '',
   description: '',

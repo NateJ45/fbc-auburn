@@ -1,58 +1,55 @@
 ---
 // Safe to edit by hand
 // scaffold-file: porch-pages
-// Events: the noticeboard (noticeboardSection, 2026-12-13): the Events page in "Letters from the
-// porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over": a
-// church noticeboard of pinned cards, and B's week strip you scrub through). Two things go on it:
+// Events: the calendar (noticeboardSection, 2026-12-13; drawn again 2027-01-02). Two things go on it:
 // what happens every week, from Church facts (gatheringDays, with any "different Sunday" made), and
 // the events typed in the Studio (loadChurchEvents). This block holds words only.
 //
-// An outlined brick marks a day the church meets every week, a solid one an extra event. Until
-// 2027-01-01 only the events were marked, so every Sunday read "nothing on", and two people who had
-// never seen the site took the month to mean there was no church on Sunday.
+// THE WEEK is a wall with a brick for each of the next seven days, so the next Sunday is always in the
+// first view: what is on that day is drawn standing on its brick, and its times and links hang under it
+// (porch/WallDay.astro, src/lib/week-wall.ts). It used to be a strip of days over a list, and the page
+// then said the same week a second time under "Every week". The arrows step a week, six ahead.
+// THE MONTH is the grid, an outlined brick for a day the church meets every week and a solid one for
+// something extra; press a marked day and the same day of the wall shows beside it (under it on a phone).
+// COMING UP is everything after the seven days, by month (porch/ComingUp.astro).
 //
-// LIST is a strip of the next seven days over their rows, so the next Sunday is always in the first
-// view; press a day and its rows are pinned up as paper cards. MONTH is the month's grid; press a marked day and its times show on a
-// sheet beside it (under it on a phone). Both are drawn in the browser from today's date on the
-// church's clock. Without script the control, strip and grid stay hidden: each weekly gathering
-// shows once and every event to the end of the last month shows.
+// Every day is in the page; the script only says which ones show, from today's date on the church's
+// clock. Without script the week the page was built on shows, and Coming up under it holds the rest.
 //
-// Borrowed, not copied: a ruled list whose row gets a soft band under the pointer (Details:
-// Populous's portfolio list); today's date in a filled pill (Mobbin: Clockwise's calendar header); a
-// month to press with the day's detail beside it (Details: Calendly,
+// Borrowed, not copied: a month to press with the day's detail beside it (Details: Calendly,
 // https://www.details.so/inspo/calendly-b1fafb); outlined beside filled blocks for two kinds of day
 // (Mobbin: Superhuman Mail, https://mobbin.com/screens/4a5d7011-78f8-4b2d-9fc1-0e67ad6e3f4a).
 //
-// A row with its own event page opens the quick panel over the page (EventPanel, the same as Home's
+// An event with its own page opens the quick panel over the page (EventPanel, the same as Home's
 // Coming up; docs/agent/modals.md), and Back closes it. When this block opens the page it draws the
 // page's h1. Logic: src/lib/porch.ts and src/lib/gatherings.ts. Styles: src/styles/porch.css.
 import '@/styles/porch.css';
 import SubscribeButtons from '@/components/church-blocks/SubscribeButtons.astro';
-import NotConfirmed from '@/components/church/NotConfirmed.astro';
-import SampleTag from '@/components/church/SampleTag.astro';
-import AddEvent from '@/components/porch/AddEvent.astro';
+import ComingUp from '@/components/porch/ComingUp.astro';
 import EventPanel from '@/components/porch/EventPanel.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
+import WallDay from '@/components/porch/WallDay.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
 import {
   addDays,
   churchClock,
-  dayShort,
-  dayOfMonth,
-  monthShort,
+  comingUp,
   occurrences,
+  repeatSaid,
   timeRange,
   weekday,
   whenLine,
   type CalendarEvent,
+  type DatedItem,
   type Occurrence,
 } from '@/lib/church-calendar';
-import { plain } from '@/lib/church-facts';
-import { gatheringDays, type GatheringDay } from '@/lib/gatherings';
+import { gatheringDays, weekdayIcsHref } from '@/lib/gatherings';
+import { ministriesHub } from '@/lib/ministries-hub';
 import { monthEnd } from '@/lib/porch';
 import { modalHash } from '@/lib/porch-modal';
 import { addEventLinks, toCalendarEvents, type SanityEventDoc } from '@/lib/sanity-events';
+import { dayLinks, wallDays } from '@/lib/week-wall';
 import { site } from '@/data/site';
 import type { ProjectedNoticeboardSection } from '@/lib/builderBlocks.types';
 
@@ -64,14 +61,15 @@ interface Props {
 }
 const { block, headingId, opens = false } = Astro.props;
 const Heading = opens ? 'h1' : 'h2';
-/** How far ahead the strip looks: six weeks. The rows run to the end of the month that ends in. */
+const Week = opens ? 'h2' : 'h3';
+/** How far ahead the week steps: six weeks. The month runs to the end of the one that ends in. */
 const WEEKS = 6;
 const now = churchDataNow();
 const today = churchClock(now).date;
 const lastDay = monthEnd(addDays(today, WEEKS * 7 - 1));
 
 // The styleguide wall with no events in the dataset (CI's snapshot has none) borrows the local
-// fixture's events, moved into the coming weeks, so the strip has something to pin. Never on a page.
+// fixture's events, moved into the coming weeks, so the week has something to show. Never on a page.
 async function wallEvents(): Promise<CalendarEvent[] | null> {
   if (!Astro.url.pathname.startsWith('/styleguide/')) return null;
   const docs = (await import('../../../tests/fixtures/church-events.json'))
@@ -86,37 +84,43 @@ async function wallEvents(): Promise<CalendarEvent[] | null> {
 }
 
 const facts = await getChurchFacts();
-const events = (await loadChurchEvents()) ?? (await wallEvents());
-const dated = events ? occurrences(events, today, lastDay) : [];
+const events = (await loadChurchEvents()) ?? (await wallEvents()) ?? [];
+const days = wallDays(
+  gatheringDays(facts, today, lastDay),
+  occurrences(events, today, lastDay, { includeCancelled: true }),
+  today,
+  lastDay,
+);
+const months = comingUp(events, today, addDays(today, 7));
+const meets = days.some((d) => d.week);
+const extras = days.some((d) => d.events.some((ev) => !ev.cancelled));
+// Where each weekly day leads: its cards on the page that holds the Ministries hub.
+const { cards, path } = await ministriesHub();
 
-// One list, by day and then by time. `repeat` is a weekly gathering already listed once, as usual.
-interface BoardRow {
-  date: string;
-  start: number;
-  week?: GatheringDay;
-  repeat?: boolean;
-  ev?: Occurrence;
-}
-const listed = new Set<number>();
-const rows: BoardRow[] = [
-  ...gatheringDays(facts, today, lastDay).map((week) => {
-    const repeat = !week.change && listed.has(weekday(week.date));
-    if (!week.change) listed.add(weekday(week.date));
-    return { date: week.date, start: week.start, week, repeat };
-  }),
-  ...dated.map((ev) => ({ date: ev.date, start: ev.startMinutes ?? -1, ev })),
-].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
-
-// Each event page's sign-up, for the quick panel.
-const signupOf = new Map((events ?? []).map((e) => [e.href, e.signup ?? null]));
-const panelId = (i: number) => `pm-event-${headingId}-nb${i}`;
-const whenOf = (date: string, allDayDays = 1) => whenLine({ date, allDayDays, through: null });
-const timeOf = (ev: Occurrence) =>
-  ev.allDayDays > 1
-    ? `${whenOf(ev.date, ev.allDayDays)}, all day`
-    : timeRange(ev.startMinutes, ev.durationMinutes);
+const byUid = new Map(events.map((e) => [e.uid, e]));
 const church = facts.address?.confirmed ? facts.address.oneLine : '';
-const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
+type Listed = Occurrence | DatedItem;
+const addOf = (it: Listed) => addEventLinks(it, site.url, church);
+const signupOf = (it: Listed) => byUid.get(it.uid)?.signup ?? null;
+const repeatOf = (it: DatedItem) => {
+  const ev = byUid.get(it.uid);
+  return ev ? repeatSaid(ev) : '';
+};
+
+// One quick panel for each date an event is listed on, wherever it is listed.
+const keyOf = (it: Listed) => `${it.uid}|${it.date}`;
+const listed = new Map<string, { it: Listed; id: string }>();
+for (const it of [
+  ...days.flatMap((d) => d.events.filter((ev) => !ev.cancelled)),
+  ...months.flatMap((m) => m.items),
+]) {
+  if (it.href && !listed.has(keyOf(it)))
+    listed.set(keyOf(it), { it, id: `pm-event-${headingId}-nb${listed.size}` });
+}
+const panelOf = (it: Listed) => {
+  const held = listed.get(keyOf(it));
+  return held ? { id: held.id, hash: modalHash('event', `${it.href}-${it.date}`) } : null;
+};
 ---
 
 <section
@@ -138,178 +142,114 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
         {block.heading}
       </Heading>
       {block.intro && <p class="nb-lede">{block.intro}</p>}
-      {dated.length === 0 && block.emptyText && (
-        <p class="nb-lede nb-lede--quiet">{block.emptyText}</p>
-      )}
     </header>
 
-    {rows.length > 0 && (
-      <div class="nb-board">
-        <div class="nb-tools">
-          <div class="nb-view" role="group" aria-label="Show the calendar as" data-board-view>
-            <button type="button" class="nb-view__btn" data-view="list" aria-pressed="true">
-              List
+    {(meets || extras) && (
+      <div class="nb-board" data-flow="off">
+        <div class="nb-bar">
+          <Week class="nb-bar__label" data-board-label aria-live="polite">
+            Next seven days
+          </Week>
+          <div class="nb-steps">
+            <button type="button" class="nb-step" data-board-prev disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.5 6 8.5 12l6 6" />
+              </svg>
+              <span class="sr-only">Earlier week</span>
+            </button>
+            <button type="button" class="nb-step" data-board-next>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9.5 6 6 6-6 6" />
+              </svg>
+              <span class="sr-only">Later week</span>
+            </button>
+          </div>
+          <div class="nb-view" role="group" aria-label="Show the calendar by" data-board-view>
+            <button type="button" class="nb-view__btn" data-view="week" aria-pressed="true">
+              Week
             </button>
             <button type="button" class="nb-view__btn" data-view="month" aria-pressed="false">
               Month
             </button>
           </div>
-          {listed.size > 0 && dated.length > 0 && (
-            <p class="nb-key">
-              <span class="nb-key__item">
-                <i class="nb-mark nb-mark--week" aria-hidden="true" />
-                Every week
-              </span>
-              <span class="nb-key__item">
-                <i class="nb-mark" aria-hidden="true" />
-                Something extra
-              </span>
-            </p>
-          )}
-        </div>
-
-        <div class="nb-strip" data-board-strip>
-          <div class="nb-strip__bar">
-            <button type="button" class="nb-strip__step" data-board-prev disabled>
-              <span aria-hidden="true">‹</span>
-              <span class="sr-only">Earlier week</span>
-            </button>
-            <p class="nb-strip__label" data-board-label aria-live="polite">
-              Next seven days
-            </p>
-            <button type="button" class="nb-strip__step" data-board-next>
-              <span aria-hidden="true">›</span>
-              <span class="sr-only">Later week</span>
-            </button>
-          </div>
-          <div class="nb-days" role="group" aria-label="Pin up a day" data-board-days />
         </div>
 
         <div class="nb-split">
           <div class="nb-month" data-board-month hidden>
-            <div class="nb-strip__bar">
-              <button type="button" class="nb-strip__step" data-month-prev>
-                <span aria-hidden="true">‹</span>
-                <span class="sr-only">Earlier month</span>
-              </button>
-              <p class="nb-strip__label" data-month-label aria-live="polite" />
-              <button type="button" class="nb-strip__step" data-month-next>
-                <span aria-hidden="true">›</span>
-                <span class="sr-only">Later month</span>
-              </button>
-            </div>
             <div class="nb-grid" data-month-grid />
+            {meets && extras && (
+              <p class="nb-key">
+                <span class="nb-key__item">
+                  <i class="nb-mark nb-mark--week" aria-hidden="true" />
+                  Every week
+                </span>
+                <span class="nb-key__item">
+                  <i class="nb-mark" aria-hidden="true" />
+                  Something extra
+                </span>
+              </p>
+            )}
           </div>
 
           <div class="nb-sheet" data-board-sheet>
-            <p class="nb-sheet__day" data-month-day aria-live="polite" hidden />
             <p class="nb-none" data-board-quiet hidden>
               Nothing is on in the next seven days, so here is the first week with something.
             </p>
-            <div class="nb-cols" aria-hidden="true">
-              <span>Date</span>
-              <span>What</span>
-              <span>Where</span>
+            <div class="wk">
+              <ol class="wk-days" role="list">
+                {days.map((day, i) => (
+                  <WallDay
+                    day={day}
+                    level={opens ? 3 : 4}
+                    at={i % 7}
+                    hidden={i > 6}
+                    links={day.week ? dayLinks(day.week, cards, path) : []}
+                    ics={day.week ? weekdayIcsHref(facts, weekday(day.date)) : null}
+                    panelOf={panelOf}
+                    addOf={addOf}
+                  />
+                ))}
+              </ol>
             </div>
-            <ul class="nb-rows" role="list">
-              {rows.map(({ date, week, repeat, ev }, i) => (
-                <li
-                  class:list={['nb-row', week && 'nb-row--weekly', repeat && 'is-repeat']}
-                  data-board-row
-                  data-date={date}
-                  data-until={addDays(date, (ev?.allDayDays ?? 1) - 1)}
-                  data-weekly={week?.said}
-                >
-                  <p class="nb-row__date">
-                    <span class="sr-only">{whenOf(date, ev?.allDayDays)}</span>
-                    <span class="nb-row__wd" aria-hidden="true">
-                      {dayShort(date)}
-                    </span>
-                    <b class="nb-row__day" aria-hidden="true">
-                      {dayOfMonth(date)}
-                    </b>
-                    <span class="nb-row__mo" aria-hidden="true">
-                      {monthShort(date)}
-                    </span>
-                  </p>
-                  {week && (
-                    <div class="nb-row__what">
-                      <i class="nb-mark nb-mark--week" aria-hidden="true" />
-                      <p class="nb-row__title">{week.title}</p>
-                      {week.change && <p class="nb-row__change">{week.change}</p>}
-                      {week.slots.length > 0 && (
-                        <ul class="nb-slots" role="list">
-                          {week.slots.map((s) => (
-                            <li class="nb-slot">
-                              <b class="nb-slot__time">{s.timeLabel}</b>{' '}
-                              <span>
-                                {s.what}
-                                {s.note && <span class="nb-slot__note">, {s.note}</span>}
-                                <NotConfirmed confirmed={s.confirmed} />
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-                  {ev && (
-                    <div class="nb-row__what">
-                      <i class="nb-mark" aria-hidden="true" />
-                      <p class="nb-row__title">
-                        {ev.href ? (
-                          <a
-                            class="nb-row__link"
-                            href={ev.href}
-                            data-porch-open={panelId(i)}
-                            data-porch-hash={modalHash('event', `${ev.href}-${ev.date}`)}
-                            data-cursor-label="Open"
-                            aria-haspopup="dialog"
-                          >
-                            {ev.title}
-                          </a>
-                        ) : (
-                          ev.title
-                        )}
-                        <SampleTag sample={ev.sample} />
-                      </p>
-                      <p class="nb-row__time">{timeOf(ev)}</p>
-                      <AddEvent class="nb-row__add" title={ev.title} links={addOf(ev)} />
-                    </div>
-                  )}
-                  <p class="nb-row__where">
-                    <span class="sr-only">Where: </span>
-                    {plain(ev?.location) || 'At the church'}
-                  </p>
-                  {ev?.href && (
-                    <EventPanel
-                      id={panelId(i)}
-                      title={ev.title}
-                      when={whenOf(ev.date, ev.allDayDays)}
-                      time={timeRange(ev.startMinutes, ev.durationMinutes)}
-                      where={ev.location}
-                      description={ev.description}
-                      href={ev.href}
-                      signup={signupOf.get(ev.href)}
-                      sample={ev.sample}
-                      add={addOf(ev)}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
             <p class="nb-none" data-board-none hidden>
               Nothing is on the calendar for this week yet.
             </p>
           </div>
-
-          <div class="nb-subscribe">
-            <SubscribeButtons weekly />
-          </div>
         </div>
       </div>
     )}
-    {dated.some((ev) => ev.href) && <PorchModals />}
+
+    <ComingUp
+      id={`${headingId}-coming-up`}
+      level={opens ? 2 : 3}
+      months={months}
+      emptyText={block.emptyText}
+      facebookUrl={facts.facebookUrl}
+      repeatOf={repeatOf}
+      signupOf={signupOf}
+      panelOf={panelOf}
+      addOf={addOf}
+    />
+
+    <div class="nb-subscribe">
+      <SubscribeButtons weekly />
+    </div>
+
+    {[...listed.values()].map(({ it, id }) => (
+      <EventPanel
+        id={id}
+        title={it.title}
+        when={whenLine({ through: null, ...it })}
+        time={timeRange(it.startMinutes, it.durationMinutes)}
+        where={it.location}
+        description={it.description}
+        href={it.href!}
+        signup={signupOf(it)}
+        sample={it.sample}
+        add={addOf(it)}
+      />
+    ))}
+    {listed.size > 0 && <PorchModals />}
   </div>
 </section>
 
@@ -326,34 +266,28 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
   import {
     addDays,
     churchClock,
-    dateLabel,
     dayName,
     dayOfMonth,
     dayShort,
     monthLabel,
   } from '@/lib/church-calendar';
 
-  // The strip and the month, built in the browser from today's date on the church's clock (the page
-  // itself is built once a day), so "today" and "this week" are always right.
+  // Which days of the wall show, worked out in the browser from today's date on the church's clock
+  // (the page itself is built once a day), so "today" and "the next seven days" are always right.
   function runBoards() {
     for (const root of document.querySelectorAll<HTMLElement>('[data-board]')) {
       const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`);
-      const strip = find('board-strip');
-      const days = find('board-days');
-      const monthEl = find('board-month');
-      const grid = find('month-grid');
-      const sheet = find('board-sheet');
-      if (!strip || !days || !monthEl || !grid || !sheet || root.dataset.boardReady) continue;
-      root.dataset.boardReady = '1';
-      root.classList.add('is-live');
-
       const label = find('board-label');
       const prev = find<HTMLButtonElement>('board-prev');
       const next = find<HTMLButtonElement>('board-next');
-      const monthName = find('month-label');
-      const mPrev = find<HTMLButtonElement>('month-prev');
-      const mNext = find<HTMLButtonElement>('month-next');
-      const dayHead = find('month-day');
+      const monthEl = find('board-month');
+      const grid = find('month-grid');
+      const sheet = find('board-sheet');
+      if (!label || !prev || !next || !monthEl || !grid || !sheet || root.dataset.boardReady) {
+        continue;
+      }
+      root.dataset.boardReady = '1';
+      root.classList.add('is-live');
       const quiet = find('board-quiet');
       const none = find('board-none');
       const viewBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
@@ -362,94 +296,75 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
       const today = churchClock(new Date()).date;
       const firstMonth = monthKeyOf(today);
       const lastMonth = monthKeyOf(addDays(today, weeks * 7 - 1));
+      const days = new Map(
+        [...root.querySelectorAll<HTMLElement>('[data-board-day]')].map((el) => [
+          el.dataset.boardDay ?? '',
+          el,
+        ]),
+      );
+      const isOn = (d: string) => days.get(d)?.classList.contains('is-on') ?? false;
+      days.get(today)?.querySelector('[data-day-today]')?.removeAttribute('hidden');
+      days.get(today)?.classList.add('is-today');
 
-      const rows = [...root.querySelectorAll<HTMLElement>('[data-board-row]')].map((el) => ({
-        el,
-        from: el.dataset.date ?? '',
-        to: el.dataset.until ?? el.dataset.date ?? '',
-        weekly: el.dataset.weekly,
-      }));
-      /** What is on, by day, from today. An event over several days is on for each of them. */
-      const on = new Map<string, { weekly: string; events: number }>();
-      for (const r of rows) {
-        for (let d = r.from < today ? today : r.from; d <= r.to; d = addDays(d, 1)) {
-          const held = on.get(d) ?? { weekly: '', events: 0 };
-          if (r.weekly === undefined) held.events++;
-          else held.weekly = r.weekly;
-          on.set(d, held);
-        }
-      }
-
-      let view: 'list' | 'month' = 'list';
+      let view: 'week' | 'month' = 'week';
       // Open on the first week with something on: the first one, unless the church has no weekly
       // gatherings set.
       const firstBusy = Math.max(
         0,
-        Array.from({ length: weeks }, (_, i) => i).findIndex((i) =>
-          boardWeek(today, i).some((d) => on.has(d)),
-        ),
+        Array.from({ length: weeks }, (_, i) => i).findIndex((i) => boardWeek(today, i).some(isOn)),
       );
       let offset = firstBusy;
-      let pinned: string | null = null;
       let month = firstMonth;
       let picked: string | null = null;
 
       const paint = () => {
         const monthly = view === 'month';
         const week = boardWeek(today, offset);
-        let shown = 0;
-        for (const { el, from, to } of rows) {
-          const covers = (d: string | null) => d !== null && d >= from && d <= to;
-          const show = monthly ? covers(picked) : week.some(covers);
-          el.hidden = !show;
-          if (show) shown++;
-          el.classList.toggle('is-pinned', !monthly && show && covers(pinned));
+        const shown = monthly ? (picked ? [picked] : []) : week;
+        for (const [d, el] of days) {
+          const at = shown.indexOf(d);
+          el.hidden = at < 0;
+          el.style.setProperty('--i', String(Math.max(0, at)));
         }
         root.classList.toggle('is-month', monthly);
-        strip.hidden = monthly;
         monthEl.hidden = !monthly;
         for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.view === view));
-        for (const b of root.querySelectorAll<HTMLButtonElement>('[data-day]')) {
-          b.setAttribute('aria-pressed', String(b.dataset.day === (monthly ? picked : pinned)));
+        for (const b of grid.querySelectorAll<HTMLButtonElement>('[data-day]')) {
+          b.setAttribute('aria-pressed', String(b.dataset.day === picked));
         }
-        if (none) none.hidden = monthly || shown > 0;
+        if (none) {
+          none.hidden = shown.some(isOn);
+          none.textContent = `Nothing is on the calendar for this ${view} yet.`;
+        }
         if (quiet) quiet.hidden = monthly || firstBusy === 0 || offset !== firstBusy;
-        if (label) label.textContent = boardWeekLabel(offset, week[0]);
-        if (prev) prev.disabled = offset <= 0;
-        if (next) next.disabled = offset >= weeks - 1;
-        if (monthName) monthName.textContent = monthLabel(month, true);
-        if (mPrev) mPrev.disabled = month <= firstMonth;
-        if (mNext) mNext.disabled = month >= lastMonth;
-        if (dayHead) {
-          dayHead.hidden = !monthly;
-          dayHead.textContent = picked
-            ? `${dayName(picked)}, ${dateLabel(picked)}`
-            : 'Nothing is on the calendar this month yet.';
+        // One bar for both views: its name and its arrows are the week's, or the month's.
+        label.textContent = monthly ? monthLabel(month, true) : boardWeekLabel(offset, week[0]);
+        prev.disabled = monthly ? month <= firstMonth : offset <= 0;
+        next.disabled = monthly ? month >= lastMonth : offset >= weeks - 1;
+        for (const [b, way] of [
+          [prev, 'Earlier'],
+          [next, 'Later'],
+        ] as const) {
+          const said = b.querySelector('.sr-only');
+          if (said) said.textContent = `${way} ${view}`;
         }
       };
 
-      /** Bring what a press changed into view when it is off the screen (a phone's month). */
-      const reveal = (el?: HTMLElement) =>
-        el?.scrollIntoView({
-          block: 'nearest',
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        });
-
-      /** One day, in the strip or the month. Only a day with something on can be pressed. */
-      const dayButton = (d: string, kind: 'nb-day' | 'nb-cell', press: () => void) => {
-        const held = on.get(d);
+      /** One day of the month. Only a day with something on can be pressed. */
+      const cell = (d: string) => {
+        const { weekly = '', events = '0', off = '0' } = days.get(d)?.dataset ?? {};
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = kind;
+        b.className = 'nb-cell';
         b.dataset.day = d;
-        b.disabled = !held;
-        b.classList.toggle('has-weekly', Boolean(held?.weekly));
-        b.classList.toggle('has-events', Boolean(held?.events));
+        b.disabled = !isOn(d);
+        b.classList.toggle('has-weekly', Boolean(weekly));
+        b.classList.toggle('has-events', events !== '0');
         if (d === today) {
           b.classList.add('is-today');
           b.setAttribute('aria-current', 'date');
         }
-        // The visible "Sun 3" is hidden from screen readers, which hear the whole day instead: the
+        // The visible number is hidden from screen readers, which hear the whole day instead: the
         // name comes from the content, so it can never disagree with a label.
         const add = (tag: string, cls: string, text = '') => {
           const el = document.createElement(tag);
@@ -459,31 +374,27 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
           b.append(el);
           return el;
         };
-        if (kind === 'nb-day') add('span', 'nb-day__wd', dayShort(d));
         add('b', '', String(dayOfMonth(d)));
         const marks = add('span', 'nb-marks');
-        for (const cls of [held?.weekly && 'nb-mark nb-mark--week', held?.events && 'nb-mark']) {
+        for (const cls of [weekly && 'nb-mark nb-mark--week', events !== '0' && 'nb-mark']) {
           if (cls) marks.append(Object.assign(document.createElement('i'), { className: cls }));
         }
-        add('span', 'sr-only', boardDaySaid(d, today, held?.weekly ?? '', held?.events ?? 0));
-        b.addEventListener('click', press);
+        add('span', 'sr-only', boardDaySaid(d, today, weekly, Number(events), Number(off)));
+        b.addEventListener('click', () => {
+          picked = d;
+          paint();
+          // Under the month on a phone, so bring it into view.
+          sheet.scrollIntoView({
+            block: 'nearest',
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          });
+        });
         return b;
       };
 
-      const buildDays = () =>
-        days.replaceChildren(
-          ...boardWeek(today, offset).map((d) =>
-            dayButton(d, 'nb-day', () => {
-              pinned = pinned === d ? null : d;
-              paint();
-              if (pinned) reveal(rows.find((r) => r.el.classList.contains('is-pinned'))?.el);
-            }),
-          ),
-        );
-
       const buildMonth = () => {
         // Today if something is on, else the month's first day with something on.
-        picked = [...on.keys()].filter((d) => d.startsWith(month)).sort()[0] ?? null;
+        picked = [...days.keys()].find((d) => d >= today && d.startsWith(month) && isOn(d)) ?? null;
         const table = document.createElement('table');
         table.className = 'nb-grid__table';
         const head = table.createTHead().insertRow();
@@ -499,57 +410,34 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
           const tr = body.insertRow();
           for (const d of week) {
             const td = tr.insertCell();
-            if (!d) continue;
-            td.append(
-              dayButton(d, 'nb-cell', () => {
-                picked = d;
-                paint();
-                reveal(sheet);
-              }),
-            );
+            if (d) td.append(cell(d));
           }
         }
         grid.replaceChildren(table);
       };
 
-      const setView = (to: 'list' | 'month') => {
-        view = to;
-        pinned = null;
-        if (to === 'month') buildMonth();
-        paint();
-      };
       for (const b of viewBtns) {
-        b.addEventListener('click', () => setView(b.dataset.view === 'month' ? 'month' : 'list'));
+        b.addEventListener('click', () => {
+          view = b.dataset.view === 'month' ? 'month' : 'week';
+          if (view === 'month') buildMonth();
+          paint();
+        });
       }
-
       // A step that reaches the end turns its button off, so the keyboard moves to the other one.
-      const steps = (
-        back: HTMLButtonElement | null,
-        ahead: HTMLButtonElement | null,
-        move: (n: number) => void,
-      ) => {
-        back?.addEventListener('click', () => {
-          move(-1);
-          if (back.disabled) ahead?.focus();
-        });
-        ahead?.addEventListener('click', () => {
-          move(1);
-          if (ahead.disabled) back?.focus();
-        });
+      const step = (by: 1 | -1) => {
+        if (view === 'month') {
+          month = shiftMonth(month, by);
+          buildMonth();
+        } else {
+          offset = Math.min(weeks - 1, Math.max(0, offset + by));
+        }
+        paint();
+        if (by < 0 && prev.disabled) next.focus();
+        if (by > 0 && next.disabled) prev.focus();
       };
-      steps(prev, next, (n) => {
-        offset = Math.min(weeks - 1, Math.max(0, offset + n));
-        pinned = null;
-        buildDays();
-        paint();
-      });
-      steps(mPrev, mNext, (n) => {
-        month = shiftMonth(month, n);
-        buildMonth();
-        paint();
-      });
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
 
-      buildDays();
       paint();
     }
   }

@@ -1,0 +1,126 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Coming up" on the Events page (2027-01-02): what is on after the seven days of the wall, under the
+// names of their months, so nobody has to step through weeks to find out. An event that repeats has one
+// row, on its next date, with its rule in words (comingUp and repeatSaid in church-calendar.ts). The
+// drawing stands on the row's line, picked from the title (src/lib/event-picture.ts).
+//
+// With nothing planned it says so, in the church's own words (the block's "When nothing is on" line),
+// and points to the Facebook page, where the church posts first.
+//
+// Patterns, not copies: dates under large month names at the left with a small picture per row
+// (Mobbin: HoneyBook's events page), and the date at one side of a ruled row with its picture at the
+// other (Details: GKC).
+import BrickPicture from '@/components/BrickPicture.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
+import AddEvent from '@/components/porch/AddEvent.astro';
+import {
+  dayOfMonth,
+  dayShort,
+  timeRange,
+  whenLine,
+  type DatedItem,
+  type MonthGroup,
+} from '@/lib/church-calendar';
+import { eventPicture } from '@/lib/event-picture';
+import { newTab } from '@/lib/new-tab';
+import type { AddEventLinks } from '@/lib/sanity-events';
+
+interface Props {
+  id: string;
+  /** The heading level of "Coming up". */
+  level: 2 | 3;
+  months: MonthGroup[];
+  emptyText?: string | null;
+  facebookUrl?: string | null;
+  /** How the event repeats, in words, or ''. */
+  repeatOf: (it: DatedItem) => string;
+  signupOf: (it: DatedItem) => string | null;
+  panelOf: (it: DatedItem) => { id: string; hash: string } | null;
+  addOf: (it: DatedItem) => AddEventLinks | null;
+}
+const { id, level, months, emptyText, facebookUrl, repeatOf, signupOf, panelOf, addOf } =
+  Astro.props;
+const Title = `h${level}` as 'h2' | 'h3';
+const Month = `h${level + 1}` as 'h3' | 'h4';
+const Name = `h${level + 2}` as 'h4' | 'h5';
+---
+
+<div class="cu" role="group" aria-labelledby={id}>
+  <Title {id} class="cu-title">
+    Coming up
+  </Title>
+  {months.length === 0 ? (
+    <div class="cu-none">
+      <p>{emptyText || 'Nothing else is on the calendar yet.'}</p>
+      {facebookUrl && (
+        <a class="wk-link" href={facebookUrl} {...newTab(facebookUrl)}>
+          Our Facebook page
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  ) : (
+    months.map((m) => (
+      <div class="cu-month">
+        <Month class="cu-month__name">{m.label}</Month>
+        <ul class="cu-rows" role="list">
+          {m.items.map((it) => {
+            const panel = panelOf(it);
+            const signup = signupOf(it);
+            const repeats = repeatOf(it);
+            return (
+              <li class="cu-row">
+                <p class="cu-date">
+                  <span class="sr-only">{whenLine(it)}</span>
+                  <span aria-hidden="true">{dayShort(it.date)}</span>
+                  <b aria-hidden="true">{dayOfMonth(it.date)}</b>
+                </p>
+                <div class="cu-what">
+                  <Name class="wk-name">
+                    {it.href && panel ? (
+                      <a
+                        class="wk-name__link"
+                        href={it.href}
+                        data-porch-open={panel.id}
+                        data-porch-hash={panel.hash}
+                        data-cursor-label="Open"
+                        aria-haspopup="dialog"
+                      >
+                        {it.title}
+                      </a>
+                    ) : (
+                      it.title
+                    )}
+                    <SampleTag sample={it.sample} />
+                  </Name>
+                  <p class="wk-when">
+                    {[
+                      it.allDayDays > 1 || it.through ? whenLine(it) : '',
+                      timeRange(it.startMinutes, it.durationMinutes),
+                      it.location,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                  {repeats && <p class="wk-when">{repeats}</p>}
+                  {it.description && <p class="cu-line">{it.description}</p>}
+                  <div class="cu-ways">
+                    {signup && (
+                      <a class="wk-link" href={signup} {...newTab(signup)}>
+                        Sign up<span class="sr-only"> for {it.title}</span>
+                      </a>
+                    )}
+                    <AddEvent class="wk-add" title={it.title} links={addOf(it)} />
+                  </div>
+                </div>
+                <BrickPicture name={eventPicture(it.title)} class="cu-pic" />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  )}
+</div>

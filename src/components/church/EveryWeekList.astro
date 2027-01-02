@@ -1,8 +1,9 @@
 ---
 // Safe to edit by hand
-// "Every week" on the Events page (audit 2026-10-25): each regular gathering once, Sunday first,
-// from Site settings > Church facts > Service times, the same rows Home's "This week" merges by
-// day, so the two pages never disagree (src/lib/gatherings.ts, docs/agent/church-data.md).
+// "Every week" (audit 2026-10-25): each regular gathering once, Sunday first, from Site settings >
+// Church facts > Service times, the same rows Home's "This week" merges by day, so the two pages never
+// disagree (src/lib/gatherings.ts, docs/agent/church-data.md). The Events page had it under its
+// calendar until 2027-01-02, when the week there took over its links.
 //
 // Each row: the day and time, the gathering and its note (the "To confirm" tag while the time is
 // unconfirmed), then up to two links: the Ministries card that describes it (found by name on the
@@ -13,15 +14,8 @@
 // Only the list: the section around it (heading, band) is ThisWeekSection's.
 import NotConfirmed from './NotConfirmed.astro';
 import { getChurchFacts } from '@/lib/church-data';
-import { sanityFetch } from '@/lib/sanity';
-import {
-  everyWeek,
-  matchMinistry,
-  ministryCards,
-  pluralDay,
-  type FypShape,
-} from '@/lib/gatherings';
-import { withTrailingSlash } from '@/lib/href';
+import { everyWeek, matchMinistry, pluralDay } from '@/lib/gatherings';
+import { ministriesHub } from '@/lib/ministries-hub';
 
 interface Props {
   class?: string;
@@ -30,17 +24,7 @@ const { class: className = '' } = Astro.props;
 const facts = await getChurchFacts();
 const rows = everyWeek(facts);
 
-// The page that holds the Ministries hub, and its card names.
-const hub = await sanityFetch<{ slug?: string; groups?: FypShape[] } | null>(
-  `*[_type == "page" && defined(slug.current) && count(pageBuilder[_type == "findYourPlaceSection"]) > 0 && !(_id in path("drafts.**"))] | order(_updatedAt desc)[0]{
-    "slug": slug.current,
-    "groups": pageBuilder[_type == "findYourPlaceSection"][0].groups[]{ title, "cards": cards[]{ title } }
-  }`,
-  {},
-  null,
-);
-const cards = hub?.slug ? ministryCards(hub.groups ?? []) : [];
-const hubPath = withTrailingSlash(`/${hub?.slug ?? ''}`) ?? '/';
+const { cards, path: hubPath } = await ministriesHub();
 
 const linkFor = (label: string, dayIndex: number) => {
   const card = matchMinistry(label, cards);

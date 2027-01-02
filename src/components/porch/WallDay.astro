@@ -1,0 +1,156 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// One day on the Events page's wall (2027-01-02, src/lib/week-wall.ts): its brick with the name and
+// the date, the drawing of what is on standing on the brick, and the words under it. A day with
+// nothing on is a small pale brick, so the week keeps its shape and nobody reads a blank. The same day
+// is used by the week and by the month's sheet: NoticeboardBlock's script only says which ones show.
+import BrickPicture from '@/components/BrickPicture.astro';
+import NotConfirmed from '@/components/church/NotConfirmed.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
+import AddEvent from '@/components/porch/AddEvent.astro';
+import {
+  dateLabel,
+  dayName,
+  dayOfMonth,
+  dayShort,
+  monthShort,
+  timeRange,
+} from '@/lib/church-calendar';
+import type { AddEventLinks } from '@/lib/sanity-events';
+import type { DayLink, WallDay, WallEvent } from '@/lib/week-wall';
+
+interface Props {
+  day: WallDay;
+  /** The heading level of the day; what is on it is one lower. */
+  level: 3 | 4;
+  /** Its place in the week, left to right: the drawings are set down in that order. */
+  at: number;
+  /** Not one of the seven days the page was built on. */
+  hidden: boolean;
+  /** Where the day's weekly gatherings lead, and the file that adds them to a calendar. */
+  links: DayLink[];
+  ics: string | null;
+  /** The quick panel of an event, and the links that add it to a calendar. */
+  panelOf: (ev: WallEvent) => { id: string; hash: string } | null;
+  addOf: (ev: WallEvent) => AddEventLinks | null;
+}
+const { day, level, at, hidden, links, ics, panelOf, addOf } = Astro.props;
+const { date, week, events, art } = day;
+const things = (week ? 1 : 0) + events.length;
+const extra = events.filter((ev) => !ev.cancelled).length;
+const Brick = things > 0 ? (`h${level}` as const) : 'p';
+const Name = `h${level + 1}` as 'h4' | 'h5';
+const whenOf = (ev: WallEvent) =>
+  [
+    ev.allDayDays > 1 ? `Day ${ev.day} of ${ev.allDayDays}` : '',
+    timeRange(ev.startMinutes, ev.durationMinutes),
+    ev.location,
+  ]
+    .filter(Boolean)
+    .join(', ');
+---
+
+<li
+  class:list={['wk-day', things > 0 && 'is-on']}
+  style={`--i: ${at}${things > 1 ? `; --n: ${things}` : ''}`}
+  data-board-day={date}
+  data-weekly={week?.said}
+  data-events={extra || undefined}
+  data-off={events.length - extra || undefined}
+  {hidden}
+>
+  {art.length > 0 && (
+    <div class="wk-art">
+      {art.map((name) => (
+        <BrickPicture {name} loading={hidden ? 'lazy' : 'eager'} class="wk-pic" />
+      ))}
+    </div>
+  )}
+  <Brick class="wk-brick">
+    <span class="wk-today" data-day-today hidden>
+      Today<span class="sr-only">, </span>
+    </span>
+    <span class="sr-only">
+      {`${dayName(date)}, ${dateLabel(date)}${things > 0 ? '' : ': nothing on'}`}
+    </span>
+    <span class="wk-wd" aria-hidden="true">
+      {things > 0 ? dayName(date) : dayShort(date)}
+    </span>
+    <span class="wk-dt" aria-hidden="true">
+      {things > 0 ? `${monthShort(date)} ${dayOfMonth(date)}` : dayOfMonth(date)}
+    </span>
+  </Brick>
+  {things > 0 && (
+    <div class="wk-words">
+      {week && (
+        <div class="wk-item">
+          <Name class="wk-name">{week.change ? 'Different this week' : week.title}</Name>
+          {week.change && <p class="wk-change">{week.change}</p>}
+          {week.slots.length > 0 && (
+            <ul class="wk-slots" role="list">
+              {week.slots.map((s) => (
+                <li class="wk-slot">
+                  <b class="wk-slot__time">{s.timeLabel}</b>{' '}
+                  <span>
+                    {s.what}
+                    {s.note && <span class="wk-slot__note">, {s.note}</span>}
+                    <NotConfirmed confirmed={s.confirmed} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(links.length > 0 || ics) && (
+            <ul class="wk-links" role="list">
+              {links.map((l) => (
+                <li>
+                  <a class="wk-link" href={l.href}>
+                    {l.text}
+                  </a>
+                </li>
+              ))}
+              {ics && (
+                <li>
+                  <a class="wk-link wk-link--add" href={ics} download>
+                    Add every {dayName(date)} to my calendar
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+      )}
+      {events.map((ev) => {
+        const panel = panelOf(ev);
+        return (
+          <div class="wk-item">
+            <Name class="wk-name">
+              {ev.cancelled ? (
+                <s>{ev.title}</s>
+              ) : ev.href && panel ? (
+                <a
+                  class="wk-name__link"
+                  href={ev.href}
+                  data-porch-open={panel.id}
+                  data-porch-hash={panel.hash}
+                  data-cursor-label="Open"
+                  aria-haspopup="dialog"
+                >
+                  {ev.title}
+                </a>
+              ) : (
+                ev.title
+              )}
+              <SampleTag sample={ev.sample} />
+            </Name>
+            <p class:list={['wk-when', ev.cancelled && 'wk-change']}>
+              {ev.cancelled ? 'Cancelled' : whenOf(ev)}
+            </p>
+            {!ev.cancelled && <AddEvent class="wk-add" title={ev.title} links={addOf(ev)} />}
+          </div>
+        );
+      })}
+    </div>
+  )}
+</li>
