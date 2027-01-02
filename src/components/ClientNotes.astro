@@ -21,6 +21,10 @@
 // "Show notes" button brings everything back. Nothing changes for visitors after launch: the whole
 // layer is off then.
 //
+// Since 2027-01-01 a bracketed note is cut out of published content before any page sees it
+// (src/lib/unfinished.ts), so the yellow highlighting is for the Studio's preview; on the site the
+// questions for the pastor live in this layer's list alone.
+//
 // A <details> element, so it opens without JavaScript; the highlighter is a few lines that wrap the
 // bracketed text in <mark>. Neither is indexed by site search.
 import { CLIENT_NOTES_ACTIVE, CLIENT_NAME, MARKERS, notesFor } from '@/data/client-notes';

@@ -17,6 +17,7 @@ import { sanityFetch } from './sanity';
 import { sectionsProjection } from './queries';
 import { SERMON_FIELDS, SERIES_FIELDS, DOWNLOAD_FIELDS } from './collection-arms';
 import type { DownloadDoc, SeriesDoc, SermonDoc } from './sermons';
+import { FINISHED } from './unfinished';
 
 const IMG = `{ ..., asset->, "alt": coalesce(alt, asset->altText, "") }`;
 
@@ -84,7 +85,7 @@ export function getAllSermons(): Promise<SermonDoc[]> {
   sermonsShared ??= fixture().then(async (f) => {
     if (f) return f.sermons;
     const list = await sanityFetch<SermonDoc>(
-      `*[_type == "sermon" && defined(slug.current)] | order(date desc)${SERMON_FIELDS}`,
+      `*[_type == "sermon" && ${FINISHED} && defined(slug.current)] | order(date desc)${SERMON_FIELDS}`,
       {},
       [],
     );

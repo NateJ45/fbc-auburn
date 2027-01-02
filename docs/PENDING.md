@@ -227,9 +227,12 @@ Launch gate, still open (the pastor's own share of it is Studio Home's "Your set
 - **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
   (Home's Meet Pastor Jacob is a short version of his story; Life Groups is the name he gave Sunday
   School).
-- **`[Jacob:` text left (three):** the Christmas page's two time asks (Christmas Eve time and
-  Christmas Sunday plans), and the example sermon (`sermon-placeholder`; he will upload sermons
-  downloaded from TikTok until a YouTube channel exists).
+- **`[Jacob:` text left (two documents, hidden from visitors since 2027-01-01):** the Christmas page's
+  time ask, and the example sermon (`sermon-placeholder`; he will upload sermons downloaded from
+  TikTok until a YouTube channel exists). Both still show in the Studio. Delete the example once a
+  real sermon is posted.
+- **The check payee ask in `GivingBlock.astro`** is the one bracketed line still in the code; when it
+  goes, empty `KNOWN` in `scripts/check-private-notes.mjs`.
 - **Still to come from him:** how online giving works (settled: Tithely),
   photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
   bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2).

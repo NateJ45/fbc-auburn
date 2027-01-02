@@ -7,9 +7,9 @@
 // (porch.ts, seriesPills) and the count beside the list's heading. A pill hides the rows of other
 // series, keeps the choice in the address (?series=gospel-of-mark) so it can be shared, and a
 // polite live region says how many show. Without JavaScript the pills stay hidden and every sermon
-// shows. The sermons come from Sermons in the Studio; this block holds only its words. A sermon
-// whose title is only a `[Jacob: ...]` ask is the pre-launch example and does not count, so before
-// the first real sermon the block shows its waiting line instead.
+// shows. The sermons come from Sermons in the Studio; this block holds only its words. An example
+// sermon named by a private note never gets here (src/lib/unfinished.ts), so before the first real
+// sermon the block shows its waiting line instead.
 //
 // Borrowed, not copied:
 //   - Details, Zypsy: the latest featured large, then pill filters over a two-column list.
@@ -50,8 +50,7 @@ const Heading = opens ? 'h1' : 'h2';
 const Sub = opens ? 'h2' : 'h3';
 const Item = opens ? 'h3' : 'h4';
 
-const isExample = (s: SermonDoc) => /^\s*\[Jacob:/i.test(String(s.title));
-let list = sortSermons((await getAllSermons()).filter((s) => s.title && s.slug && !isExample(s)));
+let list = sortSermons((await getAllSermons()).filter((s) => s.title && s.slug));
 // The styleguide wall borrows the local example sermons (tests/fixtures/collections.json) when the
 // dataset has too few to show the list. Never on a page.
 if (list.length < 2 && Astro.url.pathname.startsWith('/styleguide/')) {
