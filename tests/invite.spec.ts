@@ -79,6 +79,9 @@ test.describe('the member’s phone', () => {
     await openMaker(page);
     await page.getByRole('button', { name: 'Print four to a page' }).click();
     await expect(page.locator('.im-sheet img')).toHaveCount(4);
+    // The page listens for the end of printing only once the four pictures are decoded: this class goes
+    // on right before the print window opens, so an "afterprint" sent sooner went unheard (2027-01-02).
+    await expect(page.locator('html')).toHaveClass(/im-printing/);
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect(page.locator('.im-sheet')).toHaveCount(0);
   });

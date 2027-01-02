@@ -358,12 +358,12 @@ const { entries } = Astro.props;
     window.addEventListener('resize', onResize, { passive: true });
 
     // Slide the current chip into the row's view, without moving the page (rule 5: the page's
-    // scroll stays the browser's own; this only scrolls the row sideways).
+    // scroll stays the browser's own; this only scrolls the row sideways). Back above the first
+    // heading there is no current chip, and the row goes back to its start.
     const showChip = (id: string) => {
       if (!bar || bar.scrollWidth <= bar.clientWidth) return;
-      const chip = bar.querySelector<HTMLElement>(`[data-otp-link="${CSS.escape(id)}"]`);
-      if (!chip) return;
-      const left = chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2;
+      const chip = id && bar.querySelector<HTMLElement>(`[data-otp-link="${CSS.escape(id)}"]`);
+      const left = chip ? chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2 : 0;
       bar.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
     };
 

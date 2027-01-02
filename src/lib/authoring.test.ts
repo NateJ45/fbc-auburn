@@ -370,7 +370,7 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   photoGrowSection: { before: 80, after: 80 },
   visitAnswersSection: { heading: 60, intro: 200 },
   childrenTimesSection: { heading: 60, intro: 260, promise: 200, handover: 260 },
-  childrenTime: { when: 24, title: 50, where: 60, who: 90, body: 200 },
+  childrenTime: { when: 24, title: 50, where: 60, who: 90, body: 200, linkLabel: 60 },
   visitAnswer: { question: 40, answer: 60, detail: 200 },
   travelTimeSection: { eyebrow: 40 },
   travelStop: { place: 40 },

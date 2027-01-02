@@ -45,7 +45,8 @@ const facts = await getChurchFacts();
 const { email, phone, pastorPhone } = facts;
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
 const fid = (s: string) => `${headingId}-${s}`;
-const who = form?.recipientName || 'the church office';
+// There are no office hours, so an unnamed recipient is "the church", never an office.
+const who = form?.recipientName || 'the church';
 const person = block.person;
 const initials = (person?.name ?? '')
   .split(/\s+/)

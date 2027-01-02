@@ -63,7 +63,8 @@
   --porch-live: #ff6a4d; /* the live dot */
   --porch-live-edge: #e9896f; /* the live pill's border */
   --porch-open: #3f7d47; /* the open-now dot */
-  --porch-candle: #e0b65f; /* the gold dashes of the stone path's trail */
+  --porch-candle: #e0b65f; /* candle gold: the lit windows and the invitation */
+  --porch-laid: #dfcab8; /* the bricks of the Next steps path, before you have walked them */
   color: var(--porch-ink);
   position: relative;
 }
@@ -1170,6 +1171,7 @@
   line-height: var(--lh-title);
 }
 .pl-rows {
+  container: ledger / inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1189,6 +1191,7 @@
   font-family: var(--font-display);
   font-size: var(--fs-title-sm);
   line-height: var(--lh-title);
+  text-wrap: balance;
 }
 .pl-row__dots {
   flex: 1;
@@ -1196,6 +1199,16 @@
   border-bottom: 2px dotted var(--porch-dots);
   translate: 0 -4px;
   transform-origin: left;
+}
+/* On a narrow card the titles run to two lines, and a leader beside two lines is a stray row of dots
+   (2027-01-02): there the titles have its room, and the tick stands at the end of the line. */
+@container ledger (width < 26rem) {
+  .pl-row__dots {
+    display: none;
+  }
+  .pl-row__tick {
+    margin-left: auto;
+  }
 }
 .pl-row__tick {
   flex: none;
@@ -1707,12 +1720,16 @@
   outline-offset: 3px;
 }
 
-/* The path. Phone: the stone on the left, its number, title and words beside it, a course of bricks
-   running down from each stone to the next (pale gold dashes until 2027-01-02). */
+/* The path, up close: the bricks and the numbered stops of the drawing beside the heading
+   (PathToTheDoor.astro), running down the left from the first step to the church. Each length is laid in
+   whole bricks (`round`), however tall its step is, and the stops hide where two lengths meet. A second
+   length lies over the first in brick red, and shows once the answer you pressed is further on. */
 .pt-path {
-  position: relative;
+  --stop: 44px;
+  --bricks: 14px;
+  --laid: var(--porch-laid);
   list-style: none;
-  margin: var(--space-10) 0 0;
+  margin: var(--space-12) 0 0;
   padding: 0;
   display: grid;
   gap: var(--space-10);
@@ -1720,67 +1737,78 @@
 .pt-stone {
   position: relative;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: var(--stop) minmax(0, 1fr) 64px;
   grid-template-areas:
-    'mark lead'
-    'mark more';
+    'stop lead icon'
+    'stop more more';
   column-gap: var(--space-4);
   align-items: start;
 }
-.pt-stone:not(:last-child)::before {
+.pt-stone::before,
+.pt-stone::after {
   content: '';
   position: absolute;
-  left: 34px;
-  top: 92px;
-  bottom: -32px;
-  width: 8px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(var(--porch-brick) 0 22px, transparent 22px 26px);
-  opacity: 0.85;
+  top: calc(var(--row, 0px) + var(--stop) / 2);
+  bottom: calc(-1 * (var(--space-10) + var(--stop) / 2));
+  left: calc((var(--stop) - var(--bricks)) / 2);
+  width: var(--bricks);
+  background: linear-gradient(transparent 3px, var(--laid) 3px) 0 0 / 100% 27px round;
 }
-.pt-mark {
-  grid-area: mark;
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: 76px;
-  transition: translate 0.4s ease;
+.pt-stone:last-child::before,
+.pt-stone:last-child::after {
+  bottom: 0;
 }
-.pt-icon {
+/* With no closing line there is nowhere further to go. */
+.pt-path:last-child .pt-stone:last-child::before {
+  display: none;
+}
+.pt-stone::after {
+  --laid: var(--porch-brick);
+  clip-path: inset(0 0 100%);
+  transition: clip-path 0.35s ease-in-out;
+}
+.pt-stone.is-past::after {
+  clip-path: inset(0);
+  transition-delay: calc(var(--i) * 180ms);
+}
+.pt-n {
+  grid-area: stop;
   position: relative;
   z-index: 1;
-  width: 72px;
-  height: 72px;
+  display: grid;
+  place-items: center;
+  width: var(--stop);
+  height: var(--stop);
+  margin: 0;
+  border: 3px solid var(--porch-brown);
+  border-radius: 50%;
+  background: var(--porch-paper);
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  line-height: 1;
+  color: var(--porch-brown);
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+}
+.pt-icon {
+  grid-area: icon;
+  width: 100%;
+  height: auto;
+  margin-top: calc(-1 * var(--space-3)); /* its middle level with the stop and the title */
   transition:
     scale 0.35s,
     filter 0.35s,
     opacity 0.35s;
 }
-.pt-step {
-  position: absolute;
-  left: 50%;
-  top: 56px;
-  width: 76px;
-  height: auto;
-  translate: -50% 0;
-}
 .pt-lead {
   grid-area: lead;
-  padding-top: var(--space-1);
+  padding-top: var(--space-2);
 }
 .pt-more {
   grid-area: more;
-}
-.pt-n {
-  display: inline-block;
-  margin: 0 0 var(--space-2);
-  padding: 1px var(--space-2);
-  border: 1px solid var(--porch-line);
-  border-radius: var(--radius-tag);
-  font-size: var(--fs-tag);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--porch-muted);
+  padding-top: var(--space-2);
 }
 .pt-here {
   display: inline-block;
@@ -1796,11 +1824,12 @@
   display: none;
 }
 .pt-stone__title {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--fs-title);
   line-height: var(--lh-title);
+  text-wrap: balance;
 }
 .pt-body {
   margin: 0;
@@ -1830,8 +1859,9 @@
   outline-offset: 3px;
   border-radius: 2px;
 }
-/* A chip pressed (Details: Ruul): the step in hand stays sharp, its stone a little larger; the rest
-   sit back, their words in the muted brown that still reads, their stones paled. */
+/* A chip pressed (Details: Ruul): the step in hand stays sharp, its picture a little larger; the rest
+   sit back, their words in the muted brown that still reads, their pictures paled. The stops change as
+   they do in the drawing: behind you brick red, where you are brown. */
 .porch-path.is-choosing .pt-stone:not(.is-lit) .pt-stone__title,
 .porch-path.is-choosing .pt-stone:not(.is-lit) .pt-body {
   color: var(--porch-muted);
@@ -1840,33 +1870,65 @@
   opacity: 0.45;
   filter: grayscale(0.7);
 }
-.porch-path.is-choosing .pt-stone:not(.is-lit) .pt-step {
-  opacity: 0.45;
-}
 .pt-stone.is-lit .pt-icon {
   scale: 1.12;
 }
-.pt-stone.is-lit .pt-n {
-  border-color: var(--porch-brick);
-  color: var(--porch-brick);
+.pt-stone:is(.is-past, .is-lit) .pt-n {
+  color: var(--porch-on-dark);
 }
+.pt-stone.is-past .pt-n {
+  border-color: var(--porch-brick);
+  background: var(--porch-brick);
+}
+.pt-stone.is-lit .pt-n {
+  background: var(--porch-brown);
+}
+
+/* Where it leads: after the last step the path turns and runs along to the church, which stands on it. */
 .pt-end {
+  --stop: 44px;
+  --bricks: 14px;
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin: var(--space-12) 0 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-16) 0 var(--bricks) calc(var(--stop) + var(--space-4));
   font-family: var(--font-display);
   font-size: var(--text-h2);
   line-height: var(--lh-title);
+  text-wrap: balance;
+}
+.pt-end::before,
+.pt-end::after {
+  content: '';
+  position: absolute;
+  left: calc((var(--stop) - var(--bricks)) / 2);
+  bottom: 0;
+}
+.pt-end::before {
+  top: 0;
+  width: var(--bricks);
+  background: linear-gradient(transparent 3px, var(--porch-laid) 3px) 0 0 / 100% 27px round;
+}
+.pt-end::after {
+  right: 0;
+  height: var(--bricks);
+  margin-left: var(--bricks);
+  background: linear-gradient(to right, transparent 3px, var(--porch-laid) 3px) 0 0 / 27px 100%
+    round;
+}
+.pt-end span {
+  padding-bottom: var(--space-4);
 }
 .pt-end img {
   flex: none;
-  width: 72px;
+  width: 96px;
   height: auto;
 }
 
-/* From 64rem: numbered two-column rows over hairlines (Details: Ruul). The stone track on the left
-   winds: every other stone steps 44px across, and the trail between them bends with it. */
+/* From 64rem: numbered rows over hairlines (Details: Ruul), the path down their left. */
 @media (min-width: 64rem) {
   /* The question on the left, the path it asks about on the right (PathToTheDoor.astro). */
   .pt-top {
@@ -1879,68 +1941,39 @@
     margin-top: var(--space-10);
   }
   .pt-path {
-    margin-top: var(--space-12);
+    --stop: 52px;
+    --bricks: 18px;
     gap: 0;
   }
   .pt-stone {
-    grid-template-columns: 180px minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas: 'mark lead more';
-    column-gap: var(--space-block);
+    --row: var(--space-10);
+    grid-template-columns: var(--stop) 104px minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: 'stop icon lead more';
+    column-gap: var(--space-10);
     padding-block: var(--space-10);
-    border-top: 1px solid var(--porch-line);
-  }
-  .pt-stone:last-child {
-    border-bottom: 1px solid var(--porch-line);
-  }
-  .pt-mark {
-    width: 120px;
-  }
-  .pt-stone:nth-child(even) .pt-mark {
-    translate: 52px 0;
   }
   .pt-icon {
-    width: 92px;
-    height: 92px;
-  }
-  .pt-step {
-    top: 70px;
-    width: 120px;
-  }
-  /* The trail: from under this stone down to the next, leaning the way the next one steps. */
-  .pt-stone:not(:last-child)::before {
-    left: 56px;
-    top: 128px;
-    bottom: -40px;
-    width: 8px;
-    transform-origin: top;
-    rotate: -9deg;
-  }
-  .pt-stone:nth-child(even):not(:last-child)::before {
-    left: 108px;
-    rotate: 9deg;
-  }
-  .pt-lead {
-    padding-top: var(--space-2);
+    margin-top: 0;
   }
   .pt-stone__title {
     font-size: var(--fs-h3);
-  }
-  .pt-more {
-    padding-top: var(--space-3);
   }
   .pt-body {
     font-size: var(--fs-body);
   }
   .pt-end {
-    margin-top: var(--space-12);
-    /* off-scale: the end card clears the stone column (180px wide), then the block gap */
-    padding-left: calc(180px + var(--space-block));
+    --stop: 52px;
+    --bricks: 18px;
+  }
+  .pt-end img {
+    width: 150px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pt-mark,
+  .pt-n,
   .pt-icon,
   .pt-chip,
+  .pt-stone::after,
   .pt-stone__title,
   .pt-body {
     transition: none;
@@ -4684,6 +4717,18 @@ a.stage-link:focus-visible {
   line-height: var(--lh-body);
   color: var(--porch-muted);
   text-wrap: pretty;
+}
+.kid-time__ask {
+  display: inline-block;
+  padding-block: var(--space-2); /* the 44px target, with the line's own height */
+  color: var(--porch-brick);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.kid-time__ask:hover {
+  color: var(--porch-ink);
 }
 @media (min-width: 40rem) {
   .kid-time {

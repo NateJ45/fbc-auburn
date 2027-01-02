@@ -1,29 +1,25 @@
 ---
 // Safe to edit by hand
 // scaffold-file: porch-pages
-// Next steps: a path of stones (stonePathSection, 2026-12-13): the Next steps page in "Letters from
-// the porch", group 2 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over":
-// a stepping-stone path, one stone per step, and B's "Where are you?" picker). Each step is a stone
-// (its stone icon, src/lib/stone-icons.ts, standing on one of the mark's gold stepping stones), its
-// title, a few sentences and a link. On a phone the stones run down the left with a trail of small
-// stones between them; from 64rem each step is a row, the stone, then its number and title, then its
-// words, the stones stepping from side to side down the trail so the path winds.
+// Next steps: one path of bricks with a stop for each step (stonePathSection, 2026-12-13): the Next steps
+// page in "Letters from the porch", group 2 (docs/design-directions/2026-12-13-inner-pages/README.md).
+// Beside the heading, from 64rem, the whole path is drawn up to the church door and somebody walks along it
+// to the answer you press (PathToTheDoor.astro, 2027-01-02). Under it is the same path up close: it runs
+// down the left with the same numbered stops, each step has its brick picture (src/lib/stone-icons.ts), its
+// title, a few sentences and a link, and after the last one the path turns along to the church itself.
+// Until 2027-01-02 each picture stood on a flat red stone, and nothing tied the steps to the drawing.
 //
-// "Where are you?": one chip per stone that has a `whereLabel` ("I have trusted Jesus" lights Be
-// baptized). Tapping a chip lights that stone (a "Start here" tag, aria-current="step"), dims the
-// rest, scrolls it gently into view and presses the chip (aria-pressed); tapping it again clears.
-// Without script the chooser stays hidden and every stone is lit. The path ends on the closing line.
+// "Where are you?": one chip per step that has a `whereLabel` ("I have trusted Jesus" lights Be
+// baptized). Tapping a chip lights that step (a "Start here" tag, aria-current="step"), turns the bricks
+// before it red, lets the rest sit back, scrolls it gently into view and presses the chip (aria-pressed);
+// tapping it again clears. Without script the chooser stays hidden and every step is lit.
 // Borrowed, not copied (2026-12-13): numbered two-column rows where the step in hand is sharp and
 // the rest sit back (Details: Ruul's How it works; here the chooser, not the scroll, decides which
-// step is in hand, and the faded rows keep a readable brown, never a ghost); each number in a small
-// box (Mobbin: Runway's 01 Kickoff tags); stones stepping side to side down a trail (Mobbin:
-// ClickUp's step path).
-// When this block opens the page it draws the page's h1 and the stones' titles are h2.
-// Beside the heading, from 64rem, the same path is drawn up to the church door and somebody walks along it to the answer
-// you press (PathToTheDoor.astro, 2027-01-02).
+// step is in hand, and the faded rows keep a readable brown, never a ghost).
+// When this block opens the page it draws the page's h1 and the steps' titles are h2.
 // Logic: src/lib/porch.ts (pathStones). Styles: src/styles/porch.css.
 import '@/styles/porch.css';
-import { stoneIconSrc, stoneSrcs } from '@/components/motion/stones';
+import { stoneIconSrc } from '@/components/motion/stones';
 import PathToTheDoor from '@/components/porch/PathToTheDoor.astro';
 import { pathStones } from '@/lib/porch';
 import { withTrailingSlash } from '@/lib/href';
@@ -41,7 +37,7 @@ const Heading = opens ? 'h1' : 'h2';
 const StoneHeading = opens ? 'h2' : 'h3';
 const stones = pathStones(block.stones);
 const icons = await Promise.all(stones.map((s) => stoneIconSrc(s.stone.icon)));
-const steps = await stoneSrcs();
+const church = await stoneIconSrc('church');
 const chips = stones.filter((s) => s.where);
 const idOf = (key: string) => `${headingId}-${key}`;
 ---
@@ -51,6 +47,7 @@ const idOf = (key: string) => `${headingId}-${key}`;
     class="porch-path"
     data-builder-block="stonePathSection"
     data-path
+    data-no-bgpath
     aria-labelledby={headingId}
   >
     <div class="pt-in">
@@ -99,19 +96,16 @@ const idOf = (key: string) => `${headingId}-${key}`;
       <ol class="pt-path" role="list" style={`--n: ${stones.length}`}>
         {stones.map((s, i) => (
           <li class="pt-stone" id={idOf(s.key)} data-path-stone={s.key} style={`--i: ${i}`}>
-            <span class="pt-mark" aria-hidden="true">
-              <img class="pt-step" src={steps[i % 3]} alt="" width="120" height="49" />
-              {icons[i] && (
-                <img class="pt-icon" src={icons[i]} alt="" width="84" height="84" loading="lazy" />
-              )}
-            </span>
+            <p class="pt-n" aria-hidden="true">
+              {i + 1}
+            </p>
+            {icons[i] && (
+              <img class="pt-icon" src={icons[i]} alt="" width="112" height="112" loading="lazy" />
+            )}
             <div class="pt-lead">
               <span class="pt-here" data-path-here hidden>
                 Start here
               </span>
-              <p class="pt-n" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </p>
               <StoneHeading class="pt-stone__title">{s.stone.title}</StoneHeading>
             </div>
             <div class="pt-more">
@@ -129,8 +123,8 @@ const idOf = (key: string) => `${headingId}-${key}`;
 
       {block.endHeading && (
         <p class="pt-end">
-          <img src={steps[stones.length % 3]} alt="" width="72" height="29" aria-hidden="true" />
-          {block.endHeading}
+          <span>{block.endHeading}</span>
+          {church && <img src={church} alt="" width="150" height="150" loading="lazy" />}
         </p>
       )}
     </div>
@@ -198,16 +192,18 @@ const idOf = (key: string) => `${headingId}-${key}`;
           s.classList.toggle('is-here', i === stop);
         });
         for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.pathChip === key));
-        for (const s of stones) {
-          const lit = s.dataset.pathStone === key;
+        const step = stones.findIndex((s) => s.dataset.pathStone === key);
+        stones.forEach((s, i) => {
+          const lit = i === step;
+          s.classList.toggle('is-past', i < step);
           s.classList.toggle('is-lit', lit);
           if (lit) s.setAttribute('aria-current', 'step');
           else s.removeAttribute('aria-current');
           const here = s.querySelector<HTMLElement>('[data-path-here]');
           if (here) here.hidden = !lit;
-        }
+        });
         // Beside the drawing the walk is watched first; then the page goes to the step's own words.
-        const words = stones.find((s) => s.dataset.pathStone === key);
+        const words = stones[step];
         walkTo(stop < 0 ? 0 : Number(stops[stop].dataset.along), () =>
           words?.scrollIntoView({
             behavior: still ? 'auto' : 'smooth',

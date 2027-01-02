@@ -223,7 +223,7 @@ const span = (block, s) => `${K(block)}.children${K(s)}.text`;
 const PB = (k) => `pageBuilder${K(k)}`;
 
 const NURSERY_ROW =
-  'There is no standing nursery, because some Sundays there are no little ones. Tell us you are coming, and a background-checked adult will look after them, or keep them with you.';
+  'There is no standing nursery, because some Sundays there are no little ones. Tell us you are coming, and two background-checked adults will look after them, or keep them with you.';
 const SAFETY =
   'Every adult who works with children is background-checked, and there are always two adults in the room. Questions? Ask Pastor Jacob or Kassaundra.';
 
@@ -235,7 +235,7 @@ const plannerRows = (blockKey) => ({
   [`${PB(blockKey)}.rows${K('pl-nursery')}.note`]: NURSERY_ROW,
   [`${PB(blockKey)}.rows${K('pl-kids')}.title`]: 'Kids during Life Groups',
   [`${PB(blockKey)}.rows${K('pl-kids')}.note`]:
-    'When children come, a background-checked adult looks after them in the lower level.',
+    'When children come, two background-checked adults look after them in the lower level.',
   [`${PB(blockKey)}.rows${K('pl-teen')}.title`]: 'Teens',
   [`${PB(blockKey)}.rows${K('pl-teen')}.note`]: 'Teens are welcome in Life Groups with the adults.',
   [`${PB(blockKey)}.rows${K('pl-worship')}.note`]:
@@ -305,7 +305,7 @@ const SETS = {
       'Turn in from Hamilton-Scipio Road and park in the lot in front of the church.',
     [`${PB('pyv-walk')}.stops${K('stop4')}.title`]: 'Kids stay with you, or with a helper',
     [`${PB('pyv-walk')}.stops${K('stop4')}.body`]:
-      'Children are welcome in worship, with a basket of crayons and coloring pages. If you would like a hand with little ones, tell us and a background-checked adult will look after them.',
+      'Children are welcome in worship, with a basket of crayons and coloring pages. If you would like a hand with little ones, tell us and two background-checked adults will look after them.',
     [`${PB('pyv-walk')}.stops${K('stop5')}.body`]:
       'Sit wherever you like. We sing newer songs and two hymns with the piano, pray, and hear a sermon of about 40 minutes.',
     [`${PB('pyv-kids')}.body`]: [
@@ -321,7 +321,7 @@ const SETS = {
       ),
     ],
     [`${PB('pyv-kids-ages')}.cards${K('age-nursery')}.body`]:
-      'There is no standing nursery. When little ones come, a background-checked adult is ready to care for them, or they can stay with you.',
+      'There is no standing nursery. When little ones come, two background-checked adults are ready to care for them, or they can stay with you.',
     [`${PB('pyv-kids-ages')}.cards${K('age-children')}.body`]:
       'Wednesday Night Kids: dinner at 6:00, Bible study at 6:30 and home at 7:00, with food, fun and friends. Every Christmas they put on a program for the whole church.',
     [`${PB('pyv-kids-ages')}.cards${K('age-children')}.note`]: 'Wednesday nights',
