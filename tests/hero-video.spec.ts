@@ -5,11 +5,13 @@
 //   - reduced motion: the still photo, and no <video> at all (nothing is downloaded);
 //   - otherwise: the photo paints first and is the clip's poster, the clip is muted, has no
 //     controls and takes no clicks, and the Pause button is a real, keyboard-reachable toggle;
-//   - Home before launch: the shot request's stock example clip plays the same way (reduced motion: still);
+//   - Home before launch: the shot request's stock example clip plays the same way (reduced motion:
+//     still). After launch those tests skip, and one checks that no example is left on Home;
 //   - phones get the 640px copy and never request the full clip; a slow link keeps the still.
 // Playback itself is not asserted: Playwright's browsers differ on H.264.
 import { test, expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
+import { CLIENT_NOTES_ACTIVE } from '../src/data/client-notes';
 
 const ROUTE = '/styleguide/home-hero/';
 const FIXTURE = join(process.cwd(), 'tests', 'visual', 'fixtures', 'layout-hero.jpg');
@@ -111,7 +113,16 @@ test.describe('by default', () => {
 
 // Before launch Home has no uploaded clip, so the hero's shot request plays its stock example
 // (shot-list.ts, hero-pews.mp4) over the example photo, by the same rules as a real upload.
+const LAUNCHED = 'Launched: Home asks for no photo, so it shows no example.';
+
+test('Home after launch shows none of the stock examples', async ({ page }) => {
+  test.skip(CLIENT_NOTES_ACTIVE, 'Before launch the example is what Home shows.');
+  await page.goto('/', { waitUntil: 'load' });
+  expect(await page.content()).not.toContain('/shot-examples/');
+});
+
 test.describe('Home before launch', () => {
+  test.skip(!CLIENT_NOTES_ACTIVE, LAUNCHED);
   test.use({ reducedMotion: 'no-preference' });
 
   test('plays the example clip over the example photo, with the Pause button', async ({ page }) => {
@@ -132,6 +143,7 @@ test.describe('Home before launch', () => {
 // Phones get the small copy (2026-10-26): about 270 KB at 640px, not the 1 MB 1280px clip. The
 // script picks it before building the <video>, so the big file is never requested.
 test.describe('Home before launch, on a phone', () => {
+  test.skip(!CLIENT_NOTES_ACTIVE, LAUNCHED);
   test.use({ reducedMotion: 'no-preference', viewport: { width: 375, height: 812 } });
 
   test('plays the phone copy and never asks for the full clip', async ({ page }) => {
@@ -165,6 +177,7 @@ test.describe('Home before launch, on a phone', () => {
 });
 
 test.describe('Home before launch, reduced motion', () => {
+  test.skip(!CLIENT_NOTES_ACTIVE, LAUNCHED);
   test.use({ reducedMotion: 'reduce' });
 
   test('keeps the example photo and adds no video', async ({ page }) => {

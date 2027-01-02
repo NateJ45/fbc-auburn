@@ -27,7 +27,6 @@ import {
   CODE_PATHS,
   LAUNCH_DOMAIN,
   changesLeft,
-  currentDomain,
   isLaunched,
   siteLines,
 } from '../src/lib/launch-site.ts';
@@ -472,7 +471,6 @@ async function verify() {
   const given = args.find((a) => !a.startsWith('--')) ?? `https://${LAUNCH_DOMAIN}`;
   const base = new URL(given.includes('://') ? given : `https://${given}`).origin;
   const real = base === `https://${LAUNCH_DOMAIN}`;
-  const review = `https://${currentDomain(readFiles())}`;
   let wrong = 0;
   const good = (s) => say(wrap(s, '  ok     '));
   const bad = (s) => {
@@ -525,7 +523,8 @@ async function verify() {
 
   const pictures = await Promise.all(
     [...images].map(async (u) => {
-      const r = await get(base + new URL(u).pathname);
+      const at = new URL(u);
+      const r = await get(at.host === LAUNCH_DOMAIN ? base + at.pathname : u);
       const fine = r.status === 200 && /^image\//.test(r.headers.get('content-type') ?? '');
       return fine ? '' : `The picture shown when a link is texted does not load: ${u}`;
     }),
@@ -594,9 +593,7 @@ async function verify() {
         )
       : bold(real ? 'It is launched.' : 'This copy is ready to launch.'),
   );
-  if (!wrong && real) say('Now send one real message through Contact, and watch it arrive.');
-  if (review !== base && !real && !isLaunched(readFiles()))
-    say('(The code in this folder has not been switched.)');
+  if (!wrong && real) say('Next, tell Google: RUNBOOK.md, "Launch day", step 7.');
   say();
   if (wrong) process.exitCode = 1;
 }

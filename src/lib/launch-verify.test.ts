@@ -44,7 +44,7 @@ test('the review address is caught wherever it is left', () => {
   );
   assert.match(
     wrong({ html: html({ image: `${review}/og/give.png` }) }).join(),
-    /share picture at https:\/\/fbc-auburn/,
+    /shows a picture from https:\/\/fbc-auburn/,
   );
   // What Google reads about the church is in a script.
   const body = `<script type="application/ld+json">{"url":"${review}/"}</script>`;
@@ -77,6 +77,13 @@ test('the share picture is read whatever order the tag is written in', () => {
   const tag = '<meta content="https://firstauburn.org/a.png" property="og:image">';
   assert.equal(shareImage(tag), 'https://firstauburn.org/a.png');
   assert.equal(shareImage('<p>none</p>'), '');
+  assert.match(wrong({ html: html({ image: '' }) }).join(), /no picture to show/);
+});
+
+test('a post may share its own photo, straight from the picture library', () => {
+  const image = 'https://cdn.sanity.io/images/x/production/a.jpg?w=1200&amp;h=630';
+  assert.deepEqual(wrong({ html: html({ image }) }), []);
+  assert.equal(shareImage(html({ image })), image.replace('&amp;', '&'));
 });
 
 test('robots.txt must let Google in and point to the page list', () => {

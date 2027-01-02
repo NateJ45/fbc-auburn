@@ -128,6 +128,18 @@ test('cancelled events, drafts and put-away ones are not the church’s own', ()
   assert.equal(ownEvents(docs).length, 0);
 });
 
+test('with no message yet, the line quotes what the Sermons page tells a visitor', () => {
+  const sermons = {
+    _id: 'sermonsPage',
+    _type: 'sermonsPage',
+    pageBuilder: [{ _type: 'watchCinemaSection', fallback: 'Come back on Monday.' }],
+  };
+  const docs = [...finished().filter((d) => d._id !== 's'), sermons];
+  const [line] = churchLines(docs, pictures);
+  assert.equal(line.name, 'sermons');
+  assert.match(line.where, /tells visitors: "Come back on Monday\."/);
+});
+
 test('open questions are counted, and one is "is"', () => {
   assert.deepEqual(names(finished(), 1), ['questions']);
   assert.match(churchLines(finished(), pictures, 1)[0].what, /^1 question for Jacob is still/);
@@ -137,7 +149,7 @@ test('open questions are counted, and one is "is"', () => {
 test('every line says what, where and what to do, in plain sentences', () => {
   for (const l of churchLines([{ _id: 'homePage', _type: 'homePage' }], pictures, 2)) {
     for (const s of [l.what, l.where, l.todo]) {
-      assert.match(s, /\.$/, s);
+      assert.match(s, /\.[")]?$/, s);
       assert.doesNotMatch(s, /—/, s);
     }
   }

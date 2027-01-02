@@ -22,8 +22,12 @@ function attr(html: string, tag: RegExp, name: string): string {
   return found.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? '';
 }
 
+/** The picture shown when a link to the page is texted, or ''. */
 export const shareImage = (html: string): string =>
-  attr(html, /<meta\b[^>]*property="og:image"[^>]*>/i, 'content');
+  attr(html, /<meta\b[^>]*property="og:image"[^>]*>/i, 'content').replaceAll('&amp;', '&');
+
+/** A page's own photo (a post, an event) is served by the picture library, which is right too. */
+const LIBRARY = 'https://cdn.sanity.io/';
 
 /** What is wrong with a page that should be open to everybody at `https://<domain>`. */
 export function pageProblems(a: Answer, domain: string): string[] {
@@ -36,8 +40,9 @@ export function pageProblems(a: Answer, domain: string): string[] {
   const canonical = attr(a.html, /<link\b[^>]*rel="canonical"[^>]*>/i, 'href');
   if (canonical !== own) bad.push(`gives its address as ${canonical || 'nothing'}, not ${own}`);
   const image = shareImage(a.html);
-  if (!image.startsWith(`https://${domain}/`))
-    bad.push(`has a share picture at ${image || 'no address'}`);
+  if (!image) bad.push('has no picture to show when its link is texted');
+  else if (!image.startsWith(`https://${domain}/`) && !image.startsWith(LIBRARY))
+    bad.push(`shows a picture from ${image} when its link is texted`);
   // The words a visitor can read: no scripts, no styles, no comments.
   const words = a.html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, ' ');
   const note = words.match(NOTE)?.[0];

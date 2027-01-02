@@ -101,6 +101,15 @@ export function pageOf(d: Doc): { name: string; path: string } | null {
   return folder && slug ? { name: text(d.title) || slug, path: `${folder}${slug}/` } : null;
 }
 
+/** What a page tells a visitor while there is no message to play, in its own words. */
+const wordsWithoutMessage = (docs: Doc[], page: string): string => {
+  const blocks = docs.find((d) => d._type === page)?.pageBuilder;
+  const words = (Array.isArray(blocks) ? (blocks as Doc[]) : [])
+    .filter((b) => b.hidden !== true)
+    .map((b) => text(b.fallback));
+  return words.find(Boolean) ?? '';
+};
+
 /** Walk everything inside a document, telling `see` which block of the page each thing is in. */
 function walk(v: unknown, see: (v: unknown, block: Doc | null) => void, block: Doc | null = null) {
   see(v, block);
@@ -251,14 +260,16 @@ export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): La
       '/journal/, which is empty once the samples go.',
       'One short post from Jacob on the day ("Our new website is here") is enough.',
     );
-  if (!ownSermons(docs).length)
+  if (!ownSermons(docs).length) {
+    const words = wordsWithoutMessage(docs, 'sermonsPage');
     add(
       'sermons',
       false,
       'No message has been posted yet.',
-      '/sermons/, which says how to watch on Sunday and that messages will be posted there.',
-      'Jacob posts the first one in the Studio. The example sermon can go then; visitors never see it.',
+      words ? `/sermons/, which tells visitors: "${words}"` : '/sermons/, which says how to watch.',
+      `Jacob posts the first one in the Studio.${words ? ' Until then, change those words: Studio > Sermons page > "When there is no video yet".' : ''}`,
     );
+  }
   const bare = withoutPhoto(leaders(docs));
   if (bare.length)
     add(
