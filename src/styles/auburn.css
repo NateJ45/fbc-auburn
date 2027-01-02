@@ -58,7 +58,7 @@ html {
    at each breakpoint (73px under 768, 77px at 768, 86px at 1024, 99px from 1280) plus about
    12px; they are constants because the bar never grows past them. Bottom padding is added only
    while the bar or chip is actually showing. The same clearance is the token --header-clear
-   (2026-12-13), which anything pinned under the header reads (About's sideways band of years). */
+   (2026-12-13), which anything pinned under the header reads (About's history). */
 :root {
   --header-clear: 5.75rem;
 }
