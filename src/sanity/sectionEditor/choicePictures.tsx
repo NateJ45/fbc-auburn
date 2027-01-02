@@ -314,6 +314,12 @@ export const CHOICE_PICTURES: Record<string, Drawings> = {
         <Words x={60} y={22} w={48} button />
       </Frame>
     ),
+    whole: () => (
+      <Frame>
+        <Photo x={8} y={18} w={48} h={40} r={2} />
+        <Words x={62} y={22} w={48} button />
+      </Frame>
+    ),
     panel: () => (
       <Frame>
         <Photo x={0.5} y={0.5} w={60} h={H - 1} r={6} />

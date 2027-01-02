@@ -1850,6 +1850,7 @@ export type StageTabsSection = {
     | 'broken-chain'
     | 'cup-and-loaf'
     | 'church'
+    | 'home'
     | 'clouds-and-light'
     | 'backpack'
     | 'chalkboard'
@@ -1895,6 +1896,7 @@ export type GospelColumnSection = {
     | 'broken-chain'
     | 'cup-and-loaf'
     | 'church'
+    | 'home'
     | 'clouds-and-light'
     | 'backpack'
     | 'chalkboard'
@@ -2104,6 +2106,7 @@ export type StonePathSection = {
       | 'broken-chain'
       | 'cup-and-loaf'
       | 'church'
+      | 'home'
       | 'clouds-and-light'
       | 'backpack'
       | 'chalkboard'
@@ -3245,6 +3248,7 @@ export type FindYourPlaceSection = {
         | 'broken-chain'
         | 'cup-and-loaf'
         | 'church'
+        | 'home'
         | 'clouds-and-light'
         | 'backpack'
         | 'chalkboard'
@@ -3293,6 +3297,7 @@ export type IconCardsSection = {
       | 'broken-chain'
       | 'cup-and-loaf'
       | 'church'
+      | 'home'
       | 'clouds-and-light'
       | 'backpack'
       | 'chalkboard'
@@ -3447,7 +3452,7 @@ export type ImageTextSection = {
     _type: 'image';
   };
   imageSide?: 'left' | 'right';
-  layout?: 'split' | 'panel';
+  layout?: 'split' | 'whole' | 'panel';
   eyebrow?: string;
   heading?: string;
   body?: Array<{
@@ -3539,6 +3544,7 @@ export type HeroSection = {
     | 'broken-chain'
     | 'cup-and-loaf'
     | 'church'
+    | 'home'
     | 'clouds-and-light'
     | 'backpack'
     | 'chalkboard'

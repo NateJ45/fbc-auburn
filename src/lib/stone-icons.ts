@@ -24,6 +24,7 @@ export const STONE_ICONS = [
   { title: 'Broken chain (salvation)', value: 'broken-chain' },
   { title: "Cup and loaf (baptism and the Lord's Supper)", value: 'cup-and-loaf' },
   { title: 'Church (the church)', value: 'church' },
+  { title: 'House', value: 'home' },
   { title: 'Clouds and light (Jesus will return)', value: 'clouds-and-light' },
   // Ministries
   { title: 'Backpack (youth)', value: 'backpack' },

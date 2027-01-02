@@ -58,7 +58,7 @@ were brick-filled letters, and the 404 headline and the sermon art with no pictu
 
 Update 2026-10-17, the bold home pass: Home carries a full-height ribbon of stones in the four
 mark colours (`StoneRibbon.astro`, `src/scripts/ribbon.ts`) on a plain white page with no tinted
-bands or dividers, a photo hero on Home with the welcome set over it in white (2026-10-23), and photos (stock stand-ins until the photo
+bands or dividers, a photo hero on Home with the welcome set over it in white (2026-10-23), and photos (the church’s own; a slot without one draws a brick drawing, 2027-01-01, until the photo
 session). Decision: `docs/design-directions/2026-10-17-fbc-auburn/README.md`.
 
 Update 2026-12-13, the full-screen Home hero (Nathan; reference: the Crestview media hub's public hero).

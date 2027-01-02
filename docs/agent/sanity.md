@@ -562,8 +562,9 @@ wall checks `tests/builder-blocks.spec.ts`.
   time is confirmed. Its button is the navy one, never the page's red. Own cream band, no look,
   `SELF_CONTAINED_TYPES`; `who` is in `NON_STEGA_FIELDS`. Scaffold capability `planner`. Home's copy is
   written by `scripts/content/home-classic.mjs`.
-- **Image + text, Layout** (`imageTextSection.layout`, 2026-11-21): "Side by side" (the default; unset
-  means it) or "Panel": the photo fills one half edge to edge and the words sit on the Feature navy in the
+- **Image + text, Layout** (`imageTextSection.layout`, 2026-11-21): "Side by side", the photo cut to the
+  roofline (the default; unset means it); "the whole photo" (2027-01-01), the same split with nothing cut, for
+  a picture with words in it; or "Panel": the photo fills one half edge to edge and the words sit on the Feature navy in the
   other, equal heights, no gap; below 1024px the photo stacks above. Photos only (hidden for a drawing or no
   picture). Options and `imageTextLayout()` in `src/lib/layout-variants.ts`; `layout` is in
   `NON_STEGA_FIELDS` (rule 8b). The button draws as the white outline on the navy.
