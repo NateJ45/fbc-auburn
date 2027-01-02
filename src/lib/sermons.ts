@@ -433,6 +433,8 @@ export interface PersonDoc {
   role?: string | null;
   group?: { _id?: string; title?: string | null; order?: number | null } | null;
   photo?: { asset?: unknown } | null;
+  /** The small brick picture that stands in for a photo on Leadership (src/lib/people.ts). */
+  art?: string | null;
   bio?: string | null;
   /** "Their story": plain paragraphs (2026-12-13). A card with a story or a photo opens it. */
   story?: { _type?: string; children?: { text?: string | null }[] | null }[] | null;

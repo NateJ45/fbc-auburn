@@ -19,6 +19,8 @@ edit them there. The schema, the guides, the Quick update tile and the `astro.co
   another website. "For now" is a 302 (the default), "For good" a 301, with an optional last day.
   The build writes `/x` and `/x/` at the top of `dist/client/_redirects` and skips clashes, which
   the Studio flags first. Full rules: `docs/agent/seo.md`, "Short links".
+  The word is public the moment the link is, so the Studio refuses one that reads as a house number or a
+  phone number (`src/lib/short-address-privacy.ts`); `public-data-policy.json` counts on that.
 - **QR codes**: SVG and PNG. A short link's code holds the short address and a page's code holds
   its full address on `site.url`. The library is `qrcode-generator` (MIT, no dependencies),
   imported lazily by the action only. Detail: `docs/agent/seo.md`, "QR codes".

@@ -12,7 +12,7 @@
 //
 // The component is src/components/builder-blocks/TextShowcaseBlock.astro; styles in porch.css.
 
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 
 /** The longest statement the Studio allows. A big statement is a sentence or two, not a paragraph. */
 export const SHOWCASE_MAX = 200;

@@ -7,13 +7,14 @@
    gradient instead of starting and stopping at an edge; a dark band (the Feature and
    Brick looks) floats as a rounded panel on the ground instead of running edge to edge;
    the page lifts off the brown footer instead of meeting the brick sill; and the faint
-   stone path runs behind the whole inner page (motion.ts, laid from BoardPageHead).
+   brick path runs behind the whole inner page (brick-trail.ts, asked for by BoardPageHead).
    References: the Markopolo and Beside v3 landing pages (saaspo.com/pages). Decision and
    mockups: docs/design-directions/2026-12-13-inner-pages/ (README, "The flow rule").
 
-   Scope: the board pages (Home's `.hb` and every inner page with a `.board-head`), the
-   same scope board.css uses. Every selector starts with `html` so it outranks board.css,
-   which components import and which can therefore land after this file in the bundle.
+   Scope: Home (`.hb`), every page with a page head (`.board-head`) and, since 2027-01-02, every
+   page with a section break (`.board-rule-wrap`), so a page that opens with a porch block follows
+   the rule too. Every selector starts with `html` so it outranks board.css, which components
+   import and which can therefore land after this file in the bundle.
    Light only (rule 3). No colour field on any block (rule 9): this re-paints surfaces the
    cadence already chose; it adds none.
    ============================================================================= */
@@ -26,7 +27,7 @@
 }
 
 /* ---- 1. One ground: the section breaks paint nothing ------------------------------------- */
-html main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap {
+html main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .board-rule-wrap {
   background: transparent;
 }
 
@@ -36,8 +37,8 @@ html main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap {
    ground. The words sit in the band's padding-free middle, so their contrast is the tint's.
    A band gets extra room top and bottom so the fade happens in empty space, never under text. */
 html
-  main:is(:has(.board-head), :has(> .hb))
-  section:is(.bg-muted, .surface-stone):not(.final-cta--light, .itp) {
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
+  section:is(.bg-muted, .surface-stone, .porch-kids):not(.final-cta--light, .itp) {
   background-color: transparent;
   background-image: linear-gradient(
     to bottom,
@@ -51,11 +52,19 @@ html
   --flow-tint: var(--muted);
   padding-block: calc(var(--flow-fade) * 0.5);
 }
+/* The children's hours on Plan your visit carry their own padding, so the fade is added to it. */
+html
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
+  section.porch-kids:not(.final-cta--light, .itp) {
+  padding-block: calc(var(--spacing-section-md) + var(--flow-fade) * 0.5);
+}
 
 /* ---- 3. Dark bands float as panels --------------------------------------------------------
    The Feature (brown) and Brick (auburn) looks become rounded panels, inset from the window by
    the page gutter and no wider than the content column, so the cream runs round them. */
-html main:is(:has(.board-head), :has(> .hb)) section:is(.surface-feature, .surface-brick) {
+html
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
+  section:is(.surface-feature, .surface-brick) {
   width: min(var(--container-content, 80rem), 100% - 2 * var(--flow-panel-gutter));
   margin-inline: auto;
   border-radius: var(--flow-panel-radius);
@@ -63,13 +72,13 @@ html main:is(:has(.board-head), :has(> .hb)) section:is(.surface-feature, .surfa
 }
 /* A panel needs air above and below it, which a flush band never did. */
 html
-  main:is(:has(.board-head), :has(> .hb))
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
   .board-rule-wrap
   + section:is(.surface-feature, .surface-brick) {
   margin-top: 8px;
 }
 html
-  main:is(:has(.board-head), :has(> .hb))
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
   section:is(.surface-feature, .surface-brick)
   + .board-rule-wrap {
   padding-top: clamp(32px, 5vw, 64px);
@@ -77,11 +86,11 @@ html
 
 /* The photo-and-panel band (ImageText, layout panel: .itp) floats the same way: the photo half and
    the brown half together become one rounded panel, with the ground round it. */
-html main:is(:has(.board-head), :has(> .hb)) section.itp {
+html main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) section.itp {
   background: transparent;
   padding-block: clamp(16px, 3vw, 40px);
 }
-html main:is(:has(.board-head), :has(> .hb)) section.itp .itp__grid {
+html main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) section.itp .itp__grid {
   width: min(var(--container-content, 80rem), 100% - 2 * var(--flow-panel-gutter));
   margin-inline: auto;
   border-radius: var(--flow-panel-radius);
@@ -105,7 +114,7 @@ html main:is(:has(.board-head), :has(> .hb)) section.itp .itp__grid {
     html .site-footer {
       view-timeline: --foot block;
     }
-    /* The sheet: opaque (the ground, with the page grain the body paints under it), above the
+    /* The sheet: opaque (the ground, and nothing else: no paper grain, auburn.css), above the
        footer. */
     html main#main {
       position: relative;
@@ -114,16 +123,6 @@ html main:is(:has(.board-head), :has(> .hb)) section.itp .itp__grid {
       animation: foot-lift linear both;
       animation-timeline: --foot;
       animation-range: entry 0% entry 70%;
-    }
-    html main#main::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.04;
-      background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-      background-size: 220px 220px;
     }
     /* The brown the page's corners round over: a screen of it reaching up behind the page's
        end, so the narrowing never shows the ground. */
@@ -168,24 +167,11 @@ html main:is(:has(.board-head), :has(> .hb)) section.itp .itp__grid {
   }
 }
 
-/* ---- 5. The stone path, back on the inner pages -------------------------------------------
-   board.css hid it there (its stones drifted under body text). motion.ts now steers every
-   stone clear of words and controls, so it runs behind the whole page and is what links one
-   section to the next. Home keeps it off: its photo hero and ribbon are its thread. */
-html main:has(.board-head) > svg.bgpath {
-  display: block;
-}
-/* Fainter than on the Walk (0.45 there): behind a whole page it is a hint of a path, not confetti. */
-html main:has(.board-head) > svg.bgpath .bgstone.in {
-  opacity: 0.16;
-}
-
 @media print {
   html main#main {
     animation: none;
     clip-path: none;
   }
-  html main#main::after,
   html .site-footer::before {
     display: none;
   }

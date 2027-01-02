@@ -1,6 +1,6 @@
 // FBC Auburn only (not a canonical copy): the "Letters from the porch" groups 3 and 4 page openers on the
-// /styleguide/sections/ wall (2026-12-13): Leadership (a face opens that person's note), Pastoral
-// care (one answer open at a time), Events (the week strip pins a day) and Bulletin (the tri-fold's
+// /styleguide/sections/ wall (2026-12-13): Leadership (a line for everyone, with a photo or a brick
+// drawing, and a long note that opens where it is), Pastoral care (one answer open at a time), Events (the week strip pins a day) and Bulletin (the tri-fold's
 // corners, and the order line lit on a Sunday morning). Each works by keyboard, shows everything
 // without JavaScript, has no axe findings at 375 and 1280 and does not scroll sideways at 320.
 import { test, expect } from './fixtures';
@@ -38,27 +38,39 @@ async function noScript(browser: Browser): Promise<Page> {
 const block = (page: Page, type: string) => page.locator(`[data-builder-block="${type}"]`).first();
 
 test.describe('porch page openers, group 3', () => {
-  test('Leadership: a face opens its note, Esc closes it and focus goes back', async ({ page }) => {
+  test('Leadership: a line for everyone, and only a long note has more to open', async ({
+    page,
+  }) => {
     await openWall(page);
     const letter = block(page, 'leaderLetterSection');
     await expect(letter.locator('.ll-sign__name')).toHaveText('Jacob Wysong');
-    // With script the notes wait behind their faces.
-    await expect(letter.locator('[data-letter-note]').first()).toBeHidden();
-    const face = letter.getByRole('button', { name: 'Read Tim’s note' });
-    await face.focus();
+    // The title comes before the person who writes, on a phone too.
+    const order = await letter.evaluate((el) =>
+      [...el.querySelectorAll('.ll-title, .ll-from__name, .ll-paper')].map((x) => x.classList[0]),
+    );
+    expect(order).toEqual(['ll-title', 'll-from__name', 'll-paper']);
+    // He has the top of the page, so he is not listed again.
+    const rows = letter.locator('[data-person-row]');
+    await expect(rows.getByRole('heading')).toHaveText([
+      'Dr. Roger Sheldon',
+      'Brother Tim Wisecup',
+      'Karen York',
+      'Mary Jones',
+    ]);
+    // A photo and a drawing share one place.
+    await expect(rows.nth(1).getByRole('img', { name: 'Brother Tim Wisecup' })).toBeVisible();
+    await expect(rows.nth(2).locator('.ll-row__pic img')).toHaveAttribute('alt', '');
+    await expect(rows.nth(2).locator('.ll-row__pic img')).toHaveAttribute('src', /piano/);
+    // A short note is simply there; a long one shows its first sentence and opens by keyboard.
+    await expect(rows.nth(1).locator('details')).toHaveCount(0);
+    await expect(rows.nth(1)).toContainText('Ask Tim about Life Groups');
+    const more = rows.nth(3).locator('summary');
+    await expect(rows.nth(3).getByText('She keeps crayons')).toBeHidden();
+    await more.focus();
     await page.keyboard.press('Enter');
-    const panel = letter.getByRole('dialog');
-    await expect(panel).toBeVisible();
-    await expect(panel.locator('[data-letter-name]')).toHaveText('Brother Tim Wisecup');
-    await expect(panel).toContainText('Ask Tim about Life Groups');
-    await page.keyboard.press('Escape');
-    await expect(panel).toBeHidden();
-    await expect(face).toBeFocused();
-    // The close button does the same.
-    await face.click();
-    await panel.getByRole('button', { name: 'Close' }).click();
-    await expect(panel).toBeHidden();
-    await expect(face).toBeFocused();
+    await expect(rows.nth(3).getByText('She keeps crayons')).toBeVisible();
+    await expect(rows.nth(3).getByText('A second paragraph')).toBeVisible();
+    await expect(more).toBeFocused();
   });
 
   test('Pastoral care: one answer open at a time, the first to start', async ({ page }) => {
@@ -159,8 +171,9 @@ test.describe('porch page openers, group 3', () => {
   test('without JavaScript every note, answer, event and panel shows', async ({ browser }) => {
     const page = await noScript(browser);
     const letter = block(page, 'leaderLetterSection');
-    await expect(letter.locator('[data-letter-open]').first()).toBeHidden();
-    await expect(letter.locator('[data-letter-note]').first()).toBeVisible();
+    await expect(letter.getByText('Ask Tim about Life Groups')).toBeVisible();
+    await letter.getByText('More about Mary').click();
+    await expect(letter.getByText('She keeps crayons')).toBeVisible();
     const care = block(page, 'careChooserSection');
     await expect(care.locator('[data-care-row]').first()).toBeHidden();
     for (const a of await care.locator('[data-care-answer]').all()) await expect(a).toBeVisible();
@@ -184,12 +197,10 @@ test.describe('porch page openers, group 3', () => {
     });
   }
 
-  test('axe finds nothing with a note open', async ({ page }) => {
+  test('axe finds nothing with a long note open', async ({ page }) => {
     await openWall(page);
-    const letter = block(page, 'leaderLetterSection');
-    await letter.getByRole('button', { name: 'Read Jacob’s note' }).click();
-    await expect(letter.getByRole('dialog')).toBeVisible();
-    const results = await new AxeBuilder({ page }).include('[data-letter-panel]').analyze();
+    await block(page, 'leaderLetterSection').getByText('More about Mary').click();
+    const results = await new AxeBuilder({ page }).include('.ll-roster').analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });
 

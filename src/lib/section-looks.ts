@@ -23,9 +23,8 @@
 // FBC AUBURN (2026-10-18). The inner pages sit on a white board where every
 // Standard band is white and a BoardRule separates sections (src/styles/
 // board.css), so the starter's Quiet look (always the plain page) would look
-// exactly like Standard here and is left out. In its place is Stone: the pale
-// tint the church's sky panels use (flat since 2026-10-27; it was pale blue
-// brick). Feature is the church's deep blue (--auburn-deep).
+// exactly like Standard here and is left out. In its place is Stone: a soft
+// sand tint (flat since 2026-10-27). Feature is the church's dark brown.
 // =============================================================================
 
 import type { SurfaceValue } from './surfaces.ts';
@@ -56,13 +55,13 @@ export const SECTION_LOOKS: LookOption[] = [
   {
     value: 'feature',
     title: 'Feature',
-    hint: 'The church blue with white text. Use it once or twice a page, for the part that matters most.',
+    hint: 'Dark brown with white words. Use it once or twice a page, for the part that matters most.',
     surface: 'feature',
   },
   {
     value: 'stone',
     title: 'Stone',
-    hint: 'A pale blue band of stepping stones, with dark text. A gentle way to set a section apart.',
+    hint: 'A soft sand band with dark words. A gentle way to set a section apart.',
     surface: 'stone',
   },
   // 2026-12-12 (content-led design): the second band, brick red, for a big quote or a verse.
@@ -78,7 +77,7 @@ export const SECTION_LOOKS: LookOption[] = [
   {
     value: 'bricks',
     title: 'Brick wall',
-    hint: 'The church blue brick wall with the cards as numbered cream stones. Once a page, for something told in steps, like the good news.',
+    hint: 'A brick wall. Cards lie on it as numbered cream stones; words in columns become the bricks. Once a page.',
     surface: 'feature',
   },
 ];
@@ -90,6 +89,8 @@ export const LOOK_BY_VALUE: Record<string, LookOption> = Object.fromEntries(
 const ALL: SectionLook[] = ['standard', 'feature', 'stone'];
 // The cards block's own look set: Stone, or the numbered brick wall (2026-11-19).
 const CARDS: SectionLook[] = ['standard', 'stone', 'bricks'];
+// Text in columns also takes the brick wall (2027-01-02): each column is one big brick in it.
+const COLUMNS: SectionLook[] = ['standard', 'feature', 'stone', 'bricks'];
 // The quote block also takes the brick band (2026-12-12): words only, so nothing gets swallowed.
 const QUOTE: SectionLook[] = ['standard', 'feature', 'brick', 'stone'];
 // Blocks whose cards or buttons are drawn on the white board: Stone sets them apart on pale tiles,
@@ -114,7 +115,7 @@ export const LOOKS_BY_TYPE: Record<string, SectionLook[]> = {
   videoSection: ALL,
   // 2026-10-26, the event and holiday page pass: the builder blocks and three church blocks an
   // event page stacks (builderSections.ts, churchSections.ts, auburnSections.ts).
-  columnsSection: ALL,
+  columnsSection: COLUMNS,
   scheduleSection: ALL,
   iconCardsSection: CARDS,
   buttonRowSection: STONE_ONLY,
