@@ -1,0 +1,144 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// "Where are you?" drawn (2027-01-02), beside the heading of Next steps on a computer, where half the first screen stood
+// empty. One brick path winds up to the church door with a stop for each step, and someone stands at its near end.
+// Choosing an answer walks them to that stop and the bricks behind them turn red. A stop can be pressed too.
+// It is the same choice the answers give in words, so screen readers skip it; on a phone it is left out, because there
+// the steps themselves run down a path of bricks.
+// Where everything stands: src/lib/path-drawing.ts. The walking: the script in StonePathBlock.astro.
+import { stoneIconSrc } from '@/components/motion/stones';
+import { person } from '@/lib/church-drawing';
+import { CHURCH, PATH_D, PATH_LENGTH, nameLines, pointAt, stopsAlong } from '@/lib/path-drawing';
+
+interface Props {
+  id: string;
+  steps: { key: string; title: string }[];
+}
+const { id, steps } = Astro.props;
+const church = await stoneIconSrc('church');
+const who = person(0, 0, true, 2.1);
+const start = pointAt(0);
+const stops = stopsAlong(steps.length).map((along, i) => {
+  const at = pointAt(along);
+  const lines = nameLines(steps[i].title);
+  const side = at.bend === 'left' ? 28 : at.bend === 'right' ? -28 : 0;
+  return {
+    ...steps[i],
+    along,
+    at,
+    lines,
+    x: at.x + side,
+    y: side ? at.y + 6 - (lines.length - 1) * 10.5 : at.y + 41,
+    anchor: at.bend === 'left' ? 'start' : at.bend === 'right' ? 'end' : 'middle',
+  };
+});
+---
+
+<svg class="walkup" viewBox="0 -66 640 482" aria-hidden="true" focusable="false" data-path-drawing>
+  <mask id={`${id}-walked`} maskUnits="userSpaceOnUse" x="0" y="-66" width="640" height="482">
+    <path
+      class="walkup__walked"
+      d={PATH_D}
+      stroke-dasharray={PATH_LENGTH}
+      stroke-dashoffset={PATH_LENGTH}
+      data-path-walked
+    />
+  </mask>
+  {church && (
+    <image href={church} x={CHURCH.x} y={CHURCH.y} width={CHURCH.size} height={CHURCH.size} />
+  )}
+  <path class="walkup__bricks" d={PATH_D} />
+  <path class="walkup__bricks is-laid" d={PATH_D} mask={`url(#${id}-walked)`} />
+  {stops.map((s, i) => (
+    <g class="walkup__stop" data-path-stop={s.key} data-along={s.along}>
+      <circle r="20" cx={s.at.x} cy={s.at.y} />
+      <text class="walkup__n" x={s.at.x} y={s.at.y + 6.5}>
+        {i + 1}
+      </text>
+      <text class="walkup__name" x={s.x} y={s.y} text-anchor={s.anchor}>
+        {s.lines.map((line, n) => (
+          <tspan x={s.x} dy={n ? 21 : 0}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  ))}
+  <g class="walkup__who" data-path-who transform={`translate(${start.x} ${start.y - 9})`}>
+    <path d={who.body}></path>
+    <circle cx={who.cx} cy={who.cy} r={who.r}></circle>
+  </g>
+</svg>
+
+<style>
+  .walkup {
+    display: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  @media (min-width: 64rem) {
+    .walkup {
+      display: block;
+    }
+  }
+  .walkup__bricks {
+    fill: none;
+    stroke: #dfcab8;
+    stroke-width: 16;
+    stroke-dasharray: 24 3;
+  }
+  .walkup__bricks.is-laid {
+    stroke: #8e3519;
+  }
+  .walkup__walked {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 30;
+  }
+  .walkup__stop circle {
+    fill: #fffdf9;
+    stroke: #33170e;
+    stroke-width: 3.5;
+    transition: fill 0.25s;
+  }
+  .walkup__n,
+  .walkup__name {
+    fill: #33170e;
+    font-family: var(--font-display);
+    font-size: 19px;
+  }
+  .walkup__n {
+    font-size: 17px;
+    text-anchor: middle;
+  }
+  .walkup__stop.is-past circle {
+    fill: #8e3519;
+    stroke: #8e3519;
+  }
+  .walkup__stop.is-here circle {
+    fill: #33170e;
+  }
+  .walkup__stop:is(.is-past, .is-here) .walkup__n {
+    fill: #ffffff;
+  }
+  .walkup__stop.is-here .walkup__name {
+    fill: #8e3519;
+  }
+  .walkup__who {
+    fill: #33170e;
+  }
+  /* Only once the script is there to walk does a stop look like something to press. */
+  :global([data-path-ready]) .walkup__stop {
+    cursor: pointer;
+  }
+  :global([data-path-ready]) .walkup__stop:not(.is-past, .is-here):hover circle {
+    fill: #f1ddcb;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .walkup__stop circle {
+      transition: none;
+    }
+  }
+</style>
