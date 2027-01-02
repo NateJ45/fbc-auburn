@@ -2202,15 +2202,17 @@
   .ll-row__shelf {
     grid-template: 'pic who words' auto / 12.5rem 6fr 5fr;
     column-gap: var(--space-10);
-    align-items: center;
+    /* What they do and what they say about it end on one line, as a printed directory sets them. */
+    align-items: last baseline;
     padding-top: var(--space-6);
   }
   .ll-row__pic {
     align-self: end;
     margin-top: 0;
   }
-  .ll-row__who {
-    padding-bottom: var(--space-4);
+  .ll-row__who,
+  .ll-row__words {
+    padding-block: 0 var(--space-7);
   }
   .ll-row__pic--photo {
     width: 9rem;
