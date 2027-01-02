@@ -2771,6 +2771,7 @@ export type RsvpSection = {
       _key: string;
     } & FormQuestion
   >;
+  recipient?: string;
   confirmationNote?: string;
   hidden?: boolean;
 };
