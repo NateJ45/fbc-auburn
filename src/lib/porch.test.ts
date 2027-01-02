@@ -30,12 +30,10 @@ import {
   spineTime,
   weekStartOf,
   christmasServices,
-  litIndex,
   longDate,
   nextTab,
   seriesPills,
   yearMarks,
-  yearSpan,
   type SpineService,
 } from './porch.ts';
 
@@ -364,7 +362,7 @@ describe('Group 3: the bulletin line happening now', () => {
 });
 
 describe('group 4 page openers', () => {
-  it('keeps years with a year and a title, and spans the first to the last', () => {
+  it('keeps years with a year and a title', () => {
     const marks = yearMarks([
       { _key: 'a', year: '1957', title: 'A burden on one heart', text: 'x' },
       { _key: 'b', year: '', title: 'No year' },
@@ -374,16 +372,6 @@ describe('group 4 page openers', () => {
       marks.map((m) => m.year),
       ['1957', '1987'],
     );
-    assert.equal(yearSpan(marks), '1957 to 1987');
-    assert.equal(yearSpan(marks.slice(0, 1)), '1957');
-    assert.equal(yearSpan([]), '');
-  });
-
-  it('lights the last marker past the line, else the first', () => {
-    assert.equal(litIndex([100, 300, 500], 50), 0);
-    assert.equal(litIndex([100, 300, 500], 320), 1);
-    assert.equal(litIndex([100, 300, 500], 900), 2);
-    assert.equal(litIndex([], 10), -1);
   });
 
   it('moves the pill tabs with the arrow keys, wrapping, and Home and End', () => {

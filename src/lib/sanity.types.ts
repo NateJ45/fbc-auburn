@@ -1918,14 +1918,6 @@ export type YearsBandSection = {
   eyebrow?: string;
   heading?: string;
   intro?: string;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: 'image';
-  };
   years?: Array<{
     year?: string;
     title?: string;
