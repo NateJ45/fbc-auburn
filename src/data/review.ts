@@ -86,7 +86,7 @@ export const REVIEW: ReviewContent = {
         {
           path: '/sermons/',
           name: 'Sermons',
-          line: 'Past messages and the Sunday stream. The sermon there now is an example.',
+          line: 'How to watch on Sunday, and past messages once the first one goes up.',
         },
         {
           path: '/events/',
@@ -202,7 +202,7 @@ export const REVIEW: ReviewContent = {
       pages: ['/sermons/'],
       label: 'The first sermon',
       ask: 'Which sermon should go up first?',
-      why: 'It replaces the example. Paste a link to the video, or tell me the date and the passage.',
+      why: 'The Sermons page is waiting for its first one. Paste a link to the video, or tell me the date and the passage.',
       box: 'A link, or the date and the passage',
     },
     {

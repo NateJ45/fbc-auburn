@@ -6,9 +6,11 @@
 // "[Jacob: ...]" placeholders goes with it). It also goes quiet by itself once src/data/site.ts
 // holds the real domain, and src/lib/client-notes.test.ts fails until the switch is turned off.
 //
-// The notes ARE the review page's questions (2027-01-01): one list, in src/data/review.ts, shown one at
-// a time on /review/ and page by page here. Photos are not listed here: the shot
-// list (src/data/shot-list.ts) adds one note per "Photo needed" box on the page.
+// The notes ARE the review page's questions (2027-01-01): one list, in src/data/review.ts, shown one
+// at a time on /review/ and page by page here. A question for him is written there, never in square
+// brackets in a page's own words: those brackets were public (src/lib/unfinished.ts cuts them, and
+// the build stops on one). Photos are not listed here: the shot list (src/data/shot-list.ts) adds
+// one note per "Photo needed" box on the page.
 //
 // Since 2026-12-06 the pill and the highlights are hidden by default (the clean view), so anyone
 // opening the preview sees the site as a visitor would. Send Jacob a link ending ?notes=1 to see

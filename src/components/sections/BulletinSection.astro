@@ -23,7 +23,7 @@ const { postedWhen, earlierHeading, headingId } = Astro.props;
 const bulletins = await getBulletins();
 const now = churchDataNow();
 const { bulletin, thisWeek } = bulletinToShow(bulletins, now);
-// Empty: no line.
+// Empty: no line. The question for the pastor is in the review notes (src/data/client-notes.ts).
 const when = (postedWhen ?? '').trim().replace(/\.$/, '');
 const nextLine = when ? `A new bulletin goes up each week, ${when}.` : '';
 const earlier = currentDownloads(

@@ -3,9 +3,10 @@
 // GROQ for the sermon, people and downloads collections (FBC Auburn, 2026-10-18)
 // =============================================================================
 // Field lists and the page-builder arms for the four collection-fed blocks.
-// Kept in a file with NO imports so src/lib/queries.ts (which splices the arms
-// into SECTION_ARMS) and src/lib/collection-queries.ts (the route queries,
-// which import queries.ts) can both use it without an import cycle.
+// Kept in a file with no imports of its own but unfinished.ts (which has none),
+// so src/lib/queries.ts (which splices the arms into SECTION_ARMS) and
+// src/lib/collection-queries.ts (the route queries, which import queries.ts)
+// can both use it without an import cycle.
 //
 // Expiry, the category filter's "all", sorting by derived dates and the limits
 // are applied in src/lib/sermons.ts, not here, so they are unit-tested; the
@@ -14,6 +15,8 @@
 //
 // NOTE: no backticks in comments inside the template literals below.
 // =============================================================================
+
+import { FINISHED } from './unfinished';
 
 const IMG = `{ ..., asset->, "alt": coalesce(alt, asset->altText, "") }`;
 const FILE = `{
@@ -51,9 +54,9 @@ export const SERIES_FIELDS = `{
   book,
   description,
   art${IMG},
-  "firstDate": *[_type == "sermon" && references(^._id) && defined(slug.current)] | order(date asc)[0].date,
-  "lastDate": *[_type == "sermon" && references(^._id) && defined(slug.current)] | order(date desc)[0].date,
-  "count": count(*[_type == "sermon" && references(^._id) && defined(slug.current)])
+  "firstDate": *[_type == "sermon" && ${FINISHED} && references(^._id) && defined(slug.current)] | order(date asc)[0].date,
+  "lastDate": *[_type == "sermon" && ${FINISHED} && references(^._id) && defined(slug.current)] | order(date desc)[0].date,
+  "count": count(*[_type == "sermon" && ${FINISHED} && references(^._id) && defined(slug.current)])
 }`;
 
 /**
@@ -84,7 +87,7 @@ export const DOWNLOAD_FIELDS = `{
   "file": file${FILE}
 }`;
 
-const NEWEST_SERMON = `*[_type == "sermon" && defined(slug.current)] | order(date desc)[0]${SERMON_FIELDS}`;
+const NEWEST_SERMON = `*[_type == "sermon" && ${FINISHED} && defined(slug.current)] | order(date desc)[0]${SERMON_FIELDS}`;
 
 /** Spliced into the watchSection arm: the newest sermon, for the Watch card. */
 export const LATEST_SERMON_FIELD = `"latestSermon": ${NEWEST_SERMON}`;

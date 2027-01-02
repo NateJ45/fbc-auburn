@@ -245,8 +245,9 @@ a Live stream link or a YouTube channel id).
 - `/sermons/` opens with the Watch band (no ghost word any more), then "Every sermon" as soon as there is one, newest
   first: date, title, passage, preacher, series, length (the sermon's optional `minutes` field, which also feeds the
   podcast's duration). The series, preacher and book menus appear only when a menu has two or more options, and the
-  tally only when there is a choice or a second page. "Listen on the go" and a "Subscribe to the podcast" link are
-  always there; before the first MP3 a `[Jacob: ...]` line asks for one.
+  tally only when there is a choice or a second page. "Listen on the go" shows once a sermon has an MP3 (2027-01-01;
+  an empty podcast is a promise the page cannot keep). Its feed address is the one the visitor is on, read in the
+  browser, so it is right on the review address and after launch.
 - A sermon with no picture, series picture or YouTube thumbnail gets the stones art (`SermonArt.astro`) with the
   church sketch faint in cream and the series, else the book, else its own title. `shapes.css` used to paint the
   Watch band's art beige over that ground; the tint now skips `.c-art--blank`.
@@ -260,8 +261,9 @@ a Live stream link or a YouTube channel id).
   `(min-width: 64rem) and (hover: hover) and (scripting: enabled)`, the cards everywhere else (phones, tablets,
   touch, no JS, browsers without `scripting`). No inline script, so the CSP hash list is unchanged. The CI snapshot
   has no series, so `tests/series-preview.spec.ts` runs on the three-series fixture on `/styleguide/sections/`.
-- Each sermon page lists Passage, Preacher, Series and Length; before launch a missing one shows a `[Jacob: ...]`
-  line in its place (`CLIENT_NOTES_ON`). YouTube plays in place; Facebook opens Facebook.
+- Each sermon page lists Passage, Preacher, Series and Length; a missing one leaves its row out. YouTube plays in
+  place; Facebook opens Facebook. An example sermon titled with a `[Jacob: ...]` note has no page and is in no list
+  (`src/lib/unfinished.ts`, [private notes](content-pages.md)).
 - `/bulletin/` shows `bulletinToShow` (`src/lib/sermons.ts`): the newest current Bulletin, else the newest one even
   if it has come down, labelled "Last week's bulletin" when it is more than six days old, with a line saying when
   the next goes up (the block's "When a new bulletin goes up" field since 2026-10-26, when /bulletin/ became a Studio page; empty shows the ask before launch, nothing after).

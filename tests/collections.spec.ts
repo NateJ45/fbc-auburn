@@ -25,10 +25,11 @@ test.describe('Sermons', () => {
     else await expect(page.locator('[data-sermon-filters]')).toBeHidden();
     if ((await rows.count()) > 12)
       await expect(page.locator('[data-sermon-count]')).toContainText(/sermon/);
-    // The podcast is always findable, and the ghost word is gone.
-    await expect(
-      page.getByRole('link', { name: 'Subscribe to the podcast' }).first(),
-    ).toBeVisible();
+    // The podcast is findable once a sermon has a recording, and the ghost word is gone.
+    if ((await page.locator('#sermons-podcast').count()) > 0)
+      await expect(
+        page.getByRole('link', { name: 'Subscribe to the podcast' }).first(),
+      ).toBeVisible();
     await expect(page.locator('.watch-band__ghost')).toHaveCount(0);
   });
 

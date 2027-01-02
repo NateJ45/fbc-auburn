@@ -87,10 +87,8 @@ test.describe('Sermons and Bulletin: the warm empty states', () => {
     await page.goto('/sermons/', { waitUntil: 'domcontentloaded' });
     await settle(page);
     const empty = page.locator('[data-sermon-empty]');
-    // The dataset's only sermon is the pre-launch example, which the clean view hides.
     test.skip((await empty.count()) === 0, 'real sermons are posted: no empty state to see');
     await expect(empty.locator('[data-empty-watch]')).toContainText(/Watch live Sundays at \d/);
-    await expect(page.locator('[data-placeholder-only]')).toBeHidden();
   });
 
   test('/bulletin/ with nothing posted says the same, with the ask-the-office line', async ({
