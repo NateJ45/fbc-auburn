@@ -151,16 +151,18 @@ export function mountReview(root: HTMLElement) {
 
     const left = one('[data-rv-left]');
     if (left) {
-      const blank = [
-        p.pages < p.pagesTotal && many(p.pagesTotal - p.pages, 'page'),
-        p.questions < p.questionsTotal && many(p.questionsTotal - p.questions, 'question'),
-      ].filter(Boolean);
+      const pages = p.pagesTotal - p.pages;
+      const questions = p.questionsTotal - p.questions;
+      const blank = [pages && many(pages, 'page'), questions && many(questions, 'question')].filter(
+        Boolean,
+      );
+      const single = pages + questions === 1;
       left.hidden = blank.length === 0;
       const back = document.createElement('a');
       back.href = nextStop(REVIEW, state);
-      back.textContent = 'Go back to them';
+      back.textContent = single ? 'Go back to it' : 'Go back to them';
       left.replaceChildren(
-        `Still blank: ${blank.join(' and ')}. You can send what you have, and the email says which are left. `,
+        `Still blank: ${blank.join(' and ')}. You can send what you have, and the email says which ${single ? 'one' : 'are left'}. `,
         back,
       );
     }
