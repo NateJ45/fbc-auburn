@@ -12,14 +12,17 @@
 // week" merges by day, so the two pages cannot disagree (docs/agent/church-data.md).
 import {
   addDays,
+  changeSummary,
   churchNow,
+  dayPlan,
   gatheringExceptions,
   plain,
+  timesPhrase,
   weekdayOf,
   type ChurchFacts,
   type ServiceTime,
 } from './church-facts.ts';
-import { buildIcs, type IcsWeekday } from './ics.ts';
+import { buildIcs, type IcsEvent, type IcsWeekday } from './ics.ts';
 
 /** "Kids and youth" -> "kids-and-youth". */
 export function slugify(title?: string | null): string {
@@ -114,6 +117,75 @@ export const pluralDay = (dayIndex: number): string => PLURAL_DAYS[dayIndex] ?? 
 export const everyWeek = (facts: Pick<ChurchFacts, 'serviceTimes'>): ServiceTime[] =>
   [...facts.serviceTimes].sort((a, b) => a.dayIndex - b.dayIndex || a.minutes - b.minutes);
 
+const DAY_NAMES = PLURAL_DAYS.map((d) => d.slice(0, -1));
+
+/** "Sunday and Wednesday": the days the church meets every week, for a line of copy. */
+export function gatheringDayNames(facts: Pick<ChurchFacts, 'serviceTimes'>): string {
+  const days = [...new Set(everyWeek(facts).map((s) => s.dayIndex))].map((d) => DAY_NAMES[d]);
+  return days.length <= 1
+    ? (days[0] ?? '')
+    : `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}`;
+}
+
+/** One gathering on a day's row of the Events calendar. */
+export interface GatheringSlot {
+  /** "9:45 am" */
+  timeLabel: string;
+  what: string;
+  /** "about an hour", or ''. */
+  note: string;
+  confirmed: boolean;
+}
+
+/** A day the church meets on its weekly rhythm, for the Events calendar (2027-01-01). */
+export interface GatheringDay {
+  date: string;
+  /** Minutes after midnight the first one starts, so the day's rows sort by time. */
+  start: number;
+  /** "Every Sunday"; plain "Sunday" on a day that is not as usual. */
+  title: string;
+  /** What meets, by time. Empty when nothing does. */
+  slots: GatheringSlot[];
+  /** What is different that day ("Worship at 10:30 am instead of 11:00 am."), or ''. */
+  change: string;
+  /** The day in a few words for a screen reader: "every week at 9:45 and 11:00 am". */
+  said: string;
+}
+
+/**
+ * Every day from `from` to `to` (both included) that the church meets as it does every week, with
+ * any "A different Sunday" entry for the date made. Until 2027-01-01 the Events calendar held only
+ * the dated events, so every Sunday read "nothing on".
+ */
+export function gatheringDays(
+  facts: Pick<ChurchFacts, 'serviceTimes'> & Partial<Pick<ChurchFacts, 'timeChanges'>>,
+  from: string,
+  to: string,
+): GatheringDay[] {
+  const out: GatheringDay[] = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const plan = dayPlan(facts, date);
+    if (plan.services.length === 0 && plan.cancelled.length === 0) continue;
+    const day = DAY_NAMES[weekdayOf(date)];
+    const change = plan.changed ? changeSummary(plan) : '';
+    const times = timesPhrase(plan.services.map((s) => s.minutes));
+    out.push({
+      date,
+      start: Math.min(...[...plan.services, ...plan.cancelled].map((s) => s.minutes)),
+      title: plan.changed ? day : `Every ${day}`,
+      slots: plan.services.map((s) => ({
+        timeLabel: s.timeLabel,
+        what: plain(s.label),
+        note: plain(s.note),
+        confirmed: s.confirmed,
+      })),
+      change,
+      said: plan.changed ? change.replace(/\.$/, '') : `every week at ${times}`,
+    });
+  }
+  return out;
+}
+
 /** The next date (YYYY-MM-DD) a weekday falls on, today included. */
 export function nextDateFor(dayIndex: number, now: Date): string {
   const today = churchNow(now).date;
@@ -134,14 +206,30 @@ const BYDAY: IcsWeekday[] = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
  * no other. Past dates and dates before the file's start are left out.
  */
 export function gatheringIcs(
-  facts: Pick<ChurchFacts, 'serviceTimes' | 'address'> &
-    Partial<Pick<ChurchFacts, 'timeChanges'>> & { title?: string },
+  facts: IcsFacts,
   key: string,
   now: Date,
   siteUrl: string,
 ): string | null {
+  const events = gatheringIcsEvents(facts, key, now, siteUrl);
+  return events.length ? buildIcs({ prodId: '-//fbc-auburn//gatherings//EN', now, events }) : null;
+}
+
+type IcsFacts = Pick<ChurchFacts, 'serviceTimes' | 'address'> &
+  Partial<Pick<ChurchFacts, 'timeChanges'>> & { title?: string };
+
+/**
+ * The same gathering as calendar entries: its own file above, and the whole church calendar
+ * (/events.ics), which carries every confirmed one beside the dated events (2027-01-01).
+ */
+export function gatheringIcsEvents(
+  facts: IcsFacts,
+  key: string,
+  now: Date,
+  siteUrl: string,
+): IcsEvent[] {
   const s = facts.serviceTimes.find((x) => x.key === key);
-  if (!s || !s.confirmed) return null;
+  if (!s || !s.confirmed) return [];
   const host = siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   const name = facts.title ? plain(facts.title) : 'Church';
   const start = nextDateFor(s.dayIndex, now);
@@ -160,25 +248,21 @@ export function gatheringIcs(
   const { skip, moved } = gatheringExceptions(facts, key, now);
   const movedOn = moved.filter((m) => m.date >= start);
   const cancelledOn = skip.filter((d) => d >= start && !moved.some((m) => m.date === d));
-  return buildIcs({
-    prodId: '-//fbc-auburn//gatherings//EN',
-    now,
-    events: [
-      {
-        uid,
-        start: at(start, s.minutes),
-        duration: 'PT1H',
-        rrule: { freq: 'WEEKLY', byDay: [BYDAY[s.dayIndex]] },
-        ...(cancelledOn.length ? { exdate: cancelledOn.map((d) => at(d, s.minutes)) } : {}),
-        ...words,
-      },
-      ...movedOn.map((m) => ({
-        uid,
-        recurrenceId: at(m.date, s.minutes),
-        start: at(m.date, m.minutes),
-        duration: 'PT1H',
-        ...words,
-      })),
-    ],
-  });
+  return [
+    {
+      uid,
+      start: at(start, s.minutes),
+      duration: 'PT1H',
+      rrule: { freq: 'WEEKLY', byDay: [BYDAY[s.dayIndex]] },
+      ...(cancelledOn.length ? { exdate: cancelledOn.map((d) => at(d, s.minutes)) } : {}),
+      ...words,
+    },
+    ...movedOn.map((m) => ({
+      uid,
+      recurrenceId: at(m.date, s.minutes),
+      start: at(m.date, m.minutes),
+      duration: 'PT1H',
+      ...words,
+    })),
+  ];
 }

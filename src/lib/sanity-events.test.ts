@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { buildIcs } from './ics.ts';
 import { occurrences, whatsOn } from './church-calendar.ts';
 import {
+  addEventLinks,
   eventsIcs,
   hasUpcoming,
   rruleText,
@@ -144,4 +145,47 @@ test('the calendar file: zone, rule, skipped date, page link; cancelled left out
 test('rrule text for a plain weekly event names its weekday', () => {
   const ev = toCalendarEvent(doc({ start: '2027-01-12T23:00:00Z', repeats: 'weekly' }))!;
   assert.equal(rruleText(ev.recurrence!, ev.date), 'FREQ=WEEKLY;BYDAY=TU');
+});
+
+// "Add this event" (2027-01-01): one event, never the whole calendar.
+test('addEventLinks: Google gets the date on the row, filled in, and the file sits beside the page', () => {
+  const ev = toCalendarEvent(
+    doc({ end: '2027-01-16T01:00:00Z', location: 'Fellowship Hall', summary: 'Bring a chair.' }),
+  )!;
+  const links = addEventLinks({ ...ev, date: '2027-01-15' }, 'https://example.org')!;
+  assert.equal(links.file, '/events/fall-festival.ics');
+  const g = new URL(links.google);
+  assert.equal(g.origin + g.pathname, 'https://calendar.google.com/calendar/render');
+  assert.equal(g.searchParams.get('action'), 'TEMPLATE');
+  assert.equal(g.searchParams.get('text'), 'Fall festival');
+  assert.equal(g.searchParams.get('dates'), '20270115T180000/20270115T200000');
+  assert.equal(g.searchParams.get('ctz'), 'America/New_York');
+  assert.equal(g.searchParams.get('location'), 'Fellowship Hall');
+  assert.match(
+    g.searchParams.get('details')!,
+    /^Bring a chair\.\n\nhttps:\/\/example\.org\/events\//,
+  );
+});
+
+test('addEventLinks: no end is an hour, past midnight rolls over, all day has no times', () => {
+  const dates = (over: Partial<SanityEventDoc>) =>
+    new URL(
+      addEventLinks(toCalendarEvent(doc(over))!, 'https://example.org')!.google,
+    ).searchParams.get('dates');
+  assert.equal(dates({}), '20270115T180000/20270115T190000');
+  assert.equal(
+    dates({ start: '2027-01-16T04:30:00Z', end: '2027-01-16T06:00:00Z' }),
+    '20270115T233000/20270116T010000',
+  );
+  assert.equal(dates({ allDay: true, days: 2 }), '20270115/20270117');
+});
+
+test('addEventLinks: none for a sample, a cancelled event, or one with no page', () => {
+  const site = 'https://example.org';
+  assert.equal(addEventLinks(toCalendarEvent(doc({ _id: 'sample-x' }))!, site), null);
+  assert.equal(addEventLinks(toCalendarEvent(doc({ cancelled: true }))!, site), null);
+  assert.equal(addEventLinks(toCalendarEvent(doc({ slug: null }))!, site), null);
+  // The church's own address fills in when the event names no place.
+  const g = addEventLinks(toCalendarEvent(doc({}))!, site, '1 Main St')!.google;
+  assert.equal(new URL(g).searchParams.get('location'), '1 Main St');
 });

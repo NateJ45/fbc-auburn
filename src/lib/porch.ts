@@ -15,7 +15,14 @@
 
 import { plain } from './church-facts.ts';
 export { CHURCH_TIME_ZONE } from './church-calendar.ts';
-import { addDays, weekday, type IsoDay } from './church-calendar.ts';
+import {
+  addDays,
+  dateLabel,
+  dayName,
+  dayOfMonth,
+  weekday,
+  type IsoDay,
+} from './church-calendar.ts';
 
 // ── Prayer note ─────────────────────────────────────────────────────────────
 
@@ -401,39 +408,45 @@ export function careAnswers(answers: CareAnswerIn[] | null | undefined): CareAns
     }));
 }
 
-// Events: the noticeboard's week strip. Weeks start on Sunday, like the church's.
+// Events: the noticeboard's strip of seven days. It runs from today, not from a Sunday: on a Friday
+// a Sunday-to-Saturday "This week" had nothing left on it but Saturday, and hid the next Sunday
+// behind an arrow (2027-01-01). The month view keeps whole Sunday-first weeks.
 
 /** The Sunday that starts the week holding `day`. */
 export function weekStartOf(day: IsoDay): IsoDay {
   return addDays(day, -weekday(day));
 }
 
-/** The seven days of the week `offset` weeks after the one holding `today`. */
+/** Seven days, `offset` weeks on from today: always one of every weekday, so always a Sunday. */
 export function boardWeek(today: IsoDay, offset = 0): IsoDay[] {
-  const start = addDays(weekStartOf(today), offset * 7);
-  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  return Array.from({ length: 7 }, (_, i) => addDays(today, offset * 7 + i));
 }
 
-/** "This week", "Next week", or "Week of December 27" for the strip's label. */
+/** "The next seven days", then the days themselves: "January 8 to 14", "January 29 to February 4". */
 export function boardWeekLabel(offset: number, start: IsoDay): string {
-  if (offset === 0) return 'This week';
-  if (offset === 1) return 'Next week';
-  const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  return `Week of ${months[Number(start.slice(5, 7)) - 1]} ${Number(start.slice(8, 10))}`;
+  if (offset === 0) return 'The next seven days';
+  const end = addDays(start, 6);
+  const sameMonth = monthKeyOf(start) === monthKeyOf(end);
+  return `${dateLabel(start)} to ${sameMonth ? dayOfMonth(end) : dateLabel(end)}`;
 }
+
+/** "1 event", "2 events". */
+const eventCount = (n: number) => (n === 1 ? '1 event' : `${n} events`);
+
+/**
+ * What a screen reader hears for a day on the Events calendar: "Sunday, January 3: every week at
+ * 9:45 and 11:00 am, and 1 event". `weekly` is the day's own line (gatheringDays), or ''.
+ */
+export function boardDaySaid(day: IsoDay, today: IsoDay, weekly: string, events: number): string {
+  const name = `${dayName(day)}, ${dateLabel(day)}${day === today ? ', today' : ''}`;
+  if (day < today) return `${name}: past`;
+  const on = [weekly, events > 0 ? eventCount(events) : ''].filter(Boolean).join(', and ');
+  return `${name}: ${on || 'nothing on'}`;
+}
+
+/** The last day of the month holding `day`. */
+export const monthEnd = (day: IsoDay): IsoDay =>
+  addDays(`${shiftMonth(monthKeyOf(day), 1)}-01`, -1);
 
 // Events: the noticeboard's month view (2026-12-14). A month is a 'YYYY-MM' key; its grid is whole
 // Sunday-to-Saturday weeks, the days outside the month null.

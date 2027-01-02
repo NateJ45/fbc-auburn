@@ -2442,19 +2442,78 @@
 .nb-board {
   margin-top: var(--space-8);
 }
-.nb-empty {
-  margin: var(--space-7) 0 0;
-  max-width: 56ch;
-  padding: var(--pad-card);
-  background: var(--porch-paper);
-  border: 1px solid var(--porch-line);
-  border-radius: var(--radius-card);
-  line-height: var(--lh-body);
+.nb-lede--quiet {
+  margin-top: var(--space-3);
+  font-size: var(--fs-body);
+  color: var(--porch-ink);
 }
-/* The week strip: the label between two arrows, then seven day buttons. */
-.nb-strip[hidden] {
-  display: none;
+/* The brick that marks a day: outlined for what happens every week, solid for something extra. */
+.nb-mark {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 7px;
+  border: 1.5px solid var(--porch-brick);
+  border-radius: 1px;
+  background: var(--porch-brick);
 }
+.nb-mark--week {
+  background: transparent;
+}
+/* Above the board: List or Month (two buttons that share one pill, the chosen one filled brown),
+   and the key to the two bricks. */
+.nb-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  min-height: 55px;
+  margin-bottom: var(--space-5);
+}
+.nb-view {
+  display: inline-flex;
+  padding: var(--space-1);
+  border: 1.5px solid var(--porch-line);
+  border-radius: var(--radius-pill);
+  background: var(--porch-on-dark);
+}
+.nb-view__btn {
+  min-width: 5.5rem;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--porch-ink);
+  font: inherit;
+  font-size: var(--fs-action);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.nb-view__btn:hover:not([aria-pressed='true']) {
+  background: var(--porch-soft);
+}
+.nb-view__btn[aria-pressed='true'] {
+  background: var(--porch-brown);
+  color: var(--porch-on-dark);
+}
+.nb-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  font-size: var(--fs-small);
+}
+.nb-key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* The week strip and the month share their bar: the label between two arrows. */
 .nb-strip {
   margin-bottom: var(--space-6);
 }
@@ -2487,21 +2546,27 @@
   border-color: var(--porch-brick);
 }
 .nb-strip__step:disabled {
-  opacity: 0.45;
+  border-color: transparent;
+  background: transparent;
+  color: var(--porch-muted);
   cursor: default;
 }
 .nb-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-2);
+  min-height: 76px;
 }
-.nb-day {
-  position: relative;
+/* A day, in the strip or the month. One with something on is a paper tile to press; the rest are
+   plain numbers, at a strength that can still be read. */
+.nb-day,
+.nb-cell {
   display: grid;
   justify-items: center;
-  gap: 2px;
-  min-height: 64px;
-  padding: var(--space-2) 2px var(--space-3);
+  align-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1) 0;
   border: 1.5px solid var(--porch-line);
   border-radius: var(--radius-card);
   background: var(--porch-on-dark);
@@ -2513,40 +2578,53 @@
     background 0.2s,
     color 0.2s;
 }
+.nb-day {
+  min-height: 76px;
+}
+.nb-cell {
+  min-height: 48px;
+}
+.nb-day:disabled,
+.nb-cell:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--porch-muted);
+  cursor: default;
+}
 .nb-day__wd {
   font-size: var(--fs-tag);
   font-weight: 600;
   color: var(--porch-muted);
 }
-.nb-day b {
+.nb-day b,
+.nb-cell b {
+  display: grid;
+  place-items: center;
+  min-width: 1.75em;
+  border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--fs-title-sm);
-  line-height: var(--lh-heading);
+  line-height: var(--lh-snug);
 }
-.nb-day i {
-  position: absolute;
-  bottom: 6px;
-  width: 14px;
-  height: 5px;
-  border-radius: 1px;
-  background: transparent;
+.nb-day.is-today b,
+.nb-cell.is-today b {
+  box-shadow: inset 0 0 0 2px currentColor;
 }
-.nb-day.has-events i {
-  background: var(--porch-brick);
+.nb-marks {
+  display: flex;
+  gap: 3px;
+  min-height: 7px;
 }
-.nb-day.is-today b {
-  display: grid;
-  place-items: center;
-  min-width: 2em;
-  border-radius: var(--radius-pill);
-  background: var(--porch-brick);
-  color: var(--porch-on-dark);
+.nb-marks .nb-mark {
+  width: 12px;
 }
-.nb-day:hover:not(:disabled) {
+.nb-day:hover:not(:disabled),
+.nb-cell:hover:not(:disabled) {
   border-color: var(--porch-brick);
 }
-.nb-day[aria-pressed='true'] {
+.nb-day[aria-pressed='true'],
+.nb-cell[aria-pressed='true'] {
   border-color: var(--porch-brown);
   background: var(--porch-brown);
   color: var(--porch-on-dark);
@@ -2554,17 +2632,37 @@
 .nb-day[aria-pressed='true'] .nb-day__wd {
   color: var(--porch-sand);
 }
-.nb-day[aria-pressed='true'] i {
+[aria-pressed='true'] .nb-mark {
+  border-color: var(--porch-sand);
   background: var(--porch-sand);
 }
-.nb-day:disabled {
-  opacity: 0.5;
-  cursor: default;
+[aria-pressed='true'] .nb-mark--week {
+  background: transparent;
 }
-.nb-day:focus-visible,
-.nb-strip__step:focus-visible {
+:is(.nb-day, .nb-cell, .nb-strip__step, .nb-view__btn):focus-visible {
   outline: 3px solid var(--ring, var(--porch-brick));
   outline-offset: 2px;
+}
+/* The month: seven equal columns that shrink to fit 320px. */
+.nb-month {
+  max-width: 44rem;
+  margin-bottom: var(--space-5);
+}
+.nb-grid__table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--space-1);
+}
+.nb-grid__table th {
+  padding: var(--space-1) 0;
+  font-size: var(--fs-tag);
+  font-weight: 600;
+  color: var(--porch-muted);
+  text-align: center;
+}
+.nb-grid__table td {
+  padding: 0;
 }
 /* The board: ruled lines in three columns from 48rem, stacked on a phone. */
 .nb-cols {
@@ -2577,17 +2675,19 @@
   border-top: 1px solid var(--porch-ink);
   isolation: isolate;
 }
+/* The date leads each row: the weekday small, the day in display numerals, the month small. */
 .nb-row {
   position: relative;
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4) 0;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: start;
+  padding: var(--space-5) 0;
   border-bottom: 1px solid var(--porch-line);
-  transition:
-    opacity 0.3s,
-    background 0.3s;
 }
-.nb-row[hidden] {
+/* Without script each weekly gathering shows once, not for every week ahead. */
+.nb-row[hidden],
+.porch-board:not(.is-live) .nb-row.is-repeat {
   display: none;
 }
 .nb-row::before {
@@ -2607,13 +2707,6 @@
 .nb-row p {
   margin: 0;
 }
-/* The date column (2026-12-14): the weekday small, the day in display numerals, the month small,
-   stacked on a brick-edged tab's worth of space. On a phone the date sits left of the words. */
-.nb-row {
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  column-gap: var(--space-4);
-  align-items: start;
-}
 .nb-row__date {
   grid-row: span 2;
   display: grid;
@@ -2626,8 +2719,6 @@
 .nb-row__mo {
   font-size: var(--fs-tag);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .nb-row__day {
   font-family: var(--font-display);
@@ -2636,58 +2727,69 @@
   line-height: 1;
   color: var(--porch-ink);
 }
+/* The brick hangs in a column of its own, so the times line up under the name. */
 .nb-row__what {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: 16px minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2) var(--space-3);
+}
+.nb-row__what > :not(.nb-mark) {
+  grid-column: 2;
+}
+.nb-row__what > .nb-mark {
+  align-self: center;
 }
 .nb-row__title {
   font-family: var(--font-display);
   font-size: var(--fs-title-sm);
   line-height: var(--lh-title);
 }
-.nb-row__time {
-  font-size: var(--fs-small);
-  color: var(--porch-muted);
+.nb-row__change {
+  font-weight: 600;
 }
 .nb-row__link {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--porch-line);
+  text-decoration-color: var(--porch-clay);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
 .nb-row__link:hover {
   text-decoration-color: var(--porch-brick);
 }
-.nb-row__where {
+.nb-row__add {
+  color: var(--porch-brick);
+}
+.nb-row__where,
+.nb-slot__note {
   color: var(--porch-muted);
-  font-size: var(--fs-small);
 }
-@media (min-width: 48rem) {
-  .nb-cols {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
-    gap: var(--space-6);
-    padding-bottom: var(--space-2);
-    font-size: var(--fs-tag);
-    font-weight: 600;
-    color: var(--porch-muted);
-  }
-  .nb-row {
-    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
-    gap: var(--space-6);
-    align-items: center;
-  }
-  .nb-row__date {
-    grid-row: auto;
-  }
-  .nb-row__where {
-    font-size: var(--fs-body);
-  }
+/* Under the words when it has no column of its own (a phone, and the month's sheet). */
+.nb-row__where {
+  padding-left: calc(16px + var(--space-3));
 }
-/* A pinned day: its rows lift into paper cards with a date tab; the rest of the week sits back. */
-.porch-board.is-pinning .nb-row:not(.is-pinned) {
-  opacity: 0.5;
+.nb-slots {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
 }
+.nb-slot {
+  line-height: var(--lh-snug);
+}
+.nb-slot__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nb-none {
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  color: var(--porch-muted);
+}
+/* A pinned day: its rows lift into paper cards. */
 .nb-row.is-pinned {
   margin-block: var(--space-2);
   padding: var(--pad-card);
@@ -2706,178 +2808,102 @@
     rotate: -0.6deg;
   }
 }
+/* Month view: the day pressed, on a sheet of its own. Its heading holds the date, so the rows lead
+   with their names. */
+.nb-sheet__day {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+.is-month .nb-sheet {
+  padding: var(--pad-card);
+  border: 1px solid var(--porch-line);
+  border-radius: var(--radius-card);
+  background: var(--porch-paper);
+}
+.is-month .nb-rows {
+  border-top: 0;
+}
+.is-month .nb-row {
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--porch-line);
+  border-bottom: 0;
+}
+.is-month .nb-row__date,
+.is-month .nb-row::before {
+  display: none;
+}
+/* The bar above waits for script, which draws it at once: hold its room, so the rows never jump. */
+@media (scripting: enabled) {
+  .porch-board:not(.is-live) .nb-split {
+    padding-top: calc(44px + var(--space-3) + 76px + var(--space-6));
+  }
+}
+@media (width >= 48rem) {
+  .porch-board:not(.is-month) .nb-slot {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .porch-board:not(.is-month) .nb-cols {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
+    gap: var(--space-6);
+    padding-bottom: var(--space-2);
+    font-size: var(--fs-tag);
+    font-weight: 600;
+    color: var(--porch-muted);
+  }
+  .porch-board:not(.is-month) .nb-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 14rem);
+    gap: var(--space-6);
+  }
+  .porch-board:not(.is-month) .nb-row__where {
+    padding-left: 0;
+  }
+  .nb-row__date {
+    grid-row: auto;
+  }
+  .nb-marks .nb-mark {
+    width: 16px;
+  }
+  .nb-cell {
+    min-height: 68px;
+  }
+}
+@media (width >= 64rem) {
+  /* The day's sheet beside the grid, and the whole calendar under it. */
+  .is-month .nb-split {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-7) var(--space-8);
+    align-items: start;
+  }
+  .is-month .nb-month {
+    grid-row: span 2;
+    max-width: none;
+    margin-bottom: 0;
+  }
+  .is-month .nb-subscribe {
+    margin-top: 0;
+  }
+  .is-month .nb-sheet {
+    padding: var(--pad-panel);
+  }
+  .nb-cell {
+    min-height: 84px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .nb-row,
   .nb-row::before {
     transition: none;
   }
   .nb-row.is-pinned {
     animation: none;
   }
-}
-.nb-none {
-  margin: 0;
-  padding: var(--space-5) 0;
-  color: var(--porch-muted);
-}
-.nb-none[hidden] {
-  display: none;
-}
-
-/* The List / Month control: two buttons that share one pill, the chosen one filled brown. */
-.nb-view[hidden],
-.nb-month[hidden] {
-  display: none;
-}
-.nb-view {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-.nb-view__label {
-  margin: 0;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--porch-muted);
-}
-.nb-view__group {
-  display: inline-flex;
-  padding: var(--space-1);
-  border: 1.5px solid var(--porch-line);
-  border-radius: var(--radius-pill);
-  background: var(--porch-on-dark);
-}
-.nb-view__btn {
-  min-width: 5rem;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--porch-ink);
-  font: inherit;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.nb-view__btn:hover:not([aria-pressed='true']) {
-  background: var(--porch-soft);
-}
-.nb-view__btn[aria-pressed='true'] {
-  background: var(--porch-brown);
-  color: var(--porch-on-dark);
-}
-.nb-view__btn:focus-visible {
-  outline: 3px solid var(--ring, var(--porch-brick));
-  outline-offset: 2px;
-}
-/* The month grid: seven equal columns that shrink to fit 320px (the day number and a dot only). */
-.nb-month {
-  max-width: 44rem;
-  margin-bottom: var(--space-6);
-}
-.nb-grid__table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: var(--space-1);
-}
-.nb-grid__table th {
-  padding: var(--space-1) 0;
-  font-size: var(--fs-tag);
-  font-weight: 600;
-  color: var(--porch-muted);
-  text-align: center;
-}
-.nb-grid__table td {
-  padding: 0;
-}
-.nb-cell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-card);
-  background: transparent;
-  color: var(--porch-ink);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background 0.2s,
-    color 0.2s;
-}
-.nb-cell b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-small);
-  line-height: 1;
-}
-.nb-cell i {
-  position: absolute;
-  bottom: 5px;
-  width: 14px;
-  height: 5px;
-  border-radius: 1px;
-  background: transparent;
-}
-.nb-cell.has-events {
-  border-color: var(--porch-line);
-  background: var(--porch-on-dark);
-}
-.nb-cell.has-events i {
-  background: var(--porch-brick);
-}
-.nb-cell:disabled {
-  color: var(--porch-muted);
-  cursor: default;
-}
-.nb-cell.is-today b {
-  display: grid;
-  place-items: center;
-  min-width: 2em;
-  border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 2px var(--porch-brick);
-}
-.nb-cell:hover:not(:disabled) {
-  border-color: var(--porch-brick);
-}
-.nb-cell[aria-pressed='true'] {
-  border-color: var(--porch-brown);
-  background: var(--porch-brown);
-  color: var(--porch-on-dark);
-}
-.nb-cell[aria-pressed='true'] i {
-  background: var(--porch-sand);
-}
-.nb-cell:focus-visible {
-  outline: 3px solid var(--ring, var(--porch-brick));
-  outline-offset: 2px;
-}
-@media (min-width: 48rem) {
-  .nb-cell {
-    min-height: 64px;
-  }
-  .nb-cell b {
-    font-size: var(--fs-title-sm);
-  }
-}
-.nb-month__hint {
-  margin: var(--space-3) 0 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-title-sm);
-}
-/* Month view: the day's events sit beneath the grid with no column heads. */
-.porch-board.is-month .nb-cols {
-  display: none;
 }
 
 /* ══ Folded bulletin ═══════════════════════════════════════════════════════════════════════════ */

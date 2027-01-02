@@ -4,8 +4,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  boardDaySaid,
   boardWeek,
   boardWeekLabel,
+  monthEnd,
   monthGrid,
   monthKeyOf,
   shiftMonth,
@@ -304,24 +306,24 @@ describe('Group 3: care answers', () => {
 });
 
 describe('Group 3: noticeboard weeks', () => {
-  it('weeks start on Sunday', () => {
+  it('runs from today, so the next Sunday is always on it', () => {
     assert.equal(weekStartOf('2026-12-16'), '2026-12-13'); // a Wednesday
     assert.equal(weekStartOf('2026-12-13'), '2026-12-13'); // a Sunday
-    assert.deepEqual(boardWeek('2026-12-16'), [
-      '2026-12-13',
-      '2026-12-14',
-      '2026-12-15',
-      '2026-12-16',
-      '2026-12-17',
-      '2026-12-18',
-      '2026-12-19',
+    assert.deepEqual(boardWeek('2027-01-01'), [
+      '2027-01-01', // a Friday
+      '2027-01-02',
+      '2027-01-03', // the next Sunday
+      '2027-01-04',
+      '2027-01-05',
+      '2027-01-06',
+      '2027-01-07',
     ]);
-    assert.equal(boardWeek('2026-12-30', 1)[0], '2027-01-03');
+    assert.equal(boardWeek('2026-12-30', 1)[0], '2027-01-06');
   });
   it('labels the week', () => {
-    assert.equal(boardWeekLabel(0, '2026-12-13'), 'This week');
-    assert.equal(boardWeekLabel(1, '2026-12-20'), 'Next week');
-    assert.equal(boardWeekLabel(2, '2026-12-27'), 'Week of December 27');
+    assert.equal(boardWeekLabel(0, '2027-01-01'), 'The next seven days');
+    assert.equal(boardWeekLabel(1, '2027-01-08'), 'January 8 to 14');
+    assert.equal(boardWeekLabel(4, '2027-01-29'), 'January 29 to February 4');
   });
 });
 
@@ -428,5 +430,30 @@ describe('group 4 page openers', () => {
       ],
     );
     assert.equal(longDate('2026-12-24'), 'December 24');
+  });
+});
+
+describe('the Events calendar says what a day holds', () => {
+  const today = '2027-01-01';
+  const usual = 'every week at 9:45 and 11:00 am';
+  it('the weekly gatherings, the extras, or both', () => {
+    assert.equal(
+      boardDaySaid('2027-01-03', today, usual, 0),
+      'Sunday, January 3: every week at 9:45 and 11:00 am',
+    );
+    assert.equal(boardDaySaid('2027-01-02', today, '', 1), 'Saturday, January 2: 1 event');
+    assert.equal(
+      boardDaySaid('2027-01-24', today, usual, 2),
+      'Sunday, January 24: every week at 9:45 and 11:00 am, and 2 events',
+    );
+  });
+  it('today, a day gone by and an empty day', () => {
+    assert.equal(boardDaySaid(today, today, '', 0), 'Friday, January 1, today: nothing on');
+    assert.equal(boardDaySaid('2026-12-27', today, usual, 0), 'Sunday, December 27: past');
+  });
+  it('knows the end of a month, leap years and December included', () => {
+    assert.equal(monthEnd('2027-02-03'), '2027-02-28');
+    assert.equal(monthEnd('2028-02-03'), '2028-02-29');
+    assert.equal(monthEnd('2026-12-31'), '2026-12-31');
   });
 });
