@@ -265,7 +265,8 @@ the units itself, so an editor's new section moves like the rest: a list of sele
 `SKIP` list for things with their own motion (the stone `.reveal`s, `.mark-build`, the hero photo,
 the background path). `data-flow="off"` opts a subtree out; `data-flow="lines"` or
 `data-flow-item` opts something in. One IntersectionObserver (bottom margin -12%) starts each unit
-once; units arriving together are staggered in document order, and on full pages the first screen waits 80ms so
+once; its first report also starts what already stands in that bottom strip, so a button there never waits for a scroll (2027-01-01);
+units arriving together are staggered in document order, and on full pages the first screen waits 80ms so
 it rises with the page. The observer starts once the fonts are in or 600ms have passed, whichever
 comes first; headings split only on the real fonts (a heading whose font is still loading fades up
 whole), live preview never splits (click-to-edit reads the text nodes), and a heading whose link
