@@ -102,15 +102,15 @@ const hasRoadmap = roadmapSteps.length > 0;
 ---
 
 <section
-  id="write"
   aria-labelledby="write-to-us"
   class:list={[
     'mx-auto grid max-w-content grid-cols-1 gap-section-md px-m py-section-lg',
     sidebar && 'lg:grid-cols-3',
   ]}
 >
-  {/* Form column */}
-  <div class:list={[sidebar ? 'lg:col-span-2' : 'cf-pair']}>
+  {/* Form column. The jump name is here and not on the section: on a phone the side card comes
+      first, and "Write to us" landed on that. */}
+  <div id="write" class:list={[sidebar ? 'lg:col-span-2' : 'cf-pair']}>
     {/* The form's own name (2027-01-02): the "Write to us" door and every link that fills in part of
         the form land here, and a small grey line was all there was to say where that is. */}
     <h2 id="write-to-us" class="mb-xs font-display text-h2 auburn-h2 leading-tight">

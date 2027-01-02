@@ -213,10 +213,10 @@ stillness on What we believe and Prayer. `flow.ts` sets `html[data-flow]` on eve
 - **full** when `<main>` holds a `[data-flow-full]` (HomeBoard's root and the 404's section). Everything in
   the table above runs, quicker than before: fade-ups 600ms and 16px (were 1s and 28px), heading lines
   800ms and 80ms apart (1.15s, 110ms), photos 900ms from a 1.06 zoom (1.4s, 1.12), the Sunday card
-  800ms from 32px (1.1s, 64px), 60ms stagger (90ms). The brick laying (the stepped markers, the
-  sill, the mark build, the brick-letter titles) and the footer verse slide run only here.
+  800ms from 32px (1.1s, 64px), 60ms stagger (90ms). The brick laying (the stepped markers,
+  the mark build, the brick-letter titles) and the footer verse slide run only here.
 - **calm** everywhere else: every unit is one rise and fade, **900ms and 14px** (2026-12-12, the content-led design), 40ms apart; nothing is
-  split into lines, zoomed, drifted or laid; the markers, the sill and the mark (About) show already
+  split into lines, zoomed, drifted or laid; the markers and the mark (About) show already
   laid; the footer verse wraps and rests; the first screen shows as it is at every width (no hold, no
   font wait), so a page's main content (the Sermons video on a laptop) never looks missing on arrival.
   The sketch's draw-in on Plan your visit and the stone `.reveal`s keep their own scroll-scrubbed motion.
@@ -306,7 +306,7 @@ squashed, settles).
   slots to run the line and the next starts one slot later, so courses rack back like a wall
   going up. A faint copy of the letters (`.bl-ghost`, `opacity="0"` at rest) shows while it is
   laid, like a chalk line. The share card (unit `px`) keeps the flat markup.
-- The sill (`Sill.astro`) and the stepped section markers (`SectionLabel`, the only marker since
+- The stepped section markers (`SectionLabel`, the only marker since
   2026-10-25: `BoardRule` is whitespace now) have one path per brick, so each brick gets the
   tap in turn; `src/lib/brick-lay.ts` works out the turns from the paths (a face and its rim
   share one).

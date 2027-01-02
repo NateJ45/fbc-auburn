@@ -1807,40 +1807,13 @@ html:has(.auburn-menu[open]) {
 .site-footer a {
   color: #ffffff;
 }
-/* ---- Footer (2026-10-18): a doorstep. The sill across the top edge, the closing invitation beside
+/* ---- Footer (2026-10-18): a doorstep. The closing invitation beside
    a live This Sunday panel, a directory of big serif links, the mosaic signature running off the
    bottom, a slim bottom bar. Footer.astro has the map of it. ---- */
 .site-footer {
   position: relative;
 }
-/* The sill straddles the top edge, half over the section above: the step up to the door. */
-.sill {
-  position: relative;
-  z-index: 2;
-  height: 64px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.sill svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.site-footer__sill {
-  margin-top: -32px;
-}
-html.motion .sill.is-armed:not(.is-laid) .sill-brick {
-  opacity: 0;
-}
-/* Laid like a mason lays them (2026-10-24): bottom course left to right, then back along the top,
-   each brick set down with a small tap (brick-set in src/styles/flow.css; turns from
-   src/lib/brick-lay.ts via --lay). */
-html.motion .sill.is-laid .sill-brick {
-  animation: brick-set 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--lay, var(--i)) * 26ms);
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
+/* The bricks along the bottom of the menu, set down one by one as it opens. */
 @keyframes sill-lay {
   from {
     opacity: 0;
@@ -1849,12 +1822,6 @@ html.motion .sill.is-laid .sill-brick {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sill .sill-brick {
-    animation: none !important;
-    opacity: 1 !important;
   }
 }
 
@@ -2710,16 +2677,10 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
    The menu became four groups (New here, Get involved, This week, Reach us) and the footer columns
    follow it. Measured at 375 before this pass: 1,047 to 1,553px, about two screens.
    Phones: the groups in a tight 2 by 2 grid (36px rows), Contact across the full width under them,
-   the church's name and Give on one row, a shorter sill and a slimmer bottom bar.
+   the church's name and Give on one row, and a slimmer bottom bar.
    Wide, with the This Sunday panel: the groups in as many columns as fit beside it (four at 1280).
    Wide, without it: one column per group plus Contact (five), so the width is used. */
 @media (max-width: 767px) {
-  .site-footer .sill {
-    height: 44px;
-  }
-  .site-footer__sill {
-    margin-top: -22px;
-  }
   .sf-top {
     gap: 20px;
     padding-top: 22px;
