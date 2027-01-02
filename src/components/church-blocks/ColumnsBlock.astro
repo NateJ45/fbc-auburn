@@ -2,11 +2,20 @@
 // Safe to edit by hand
 // Text in two to five columns, each with an optional heading. Stacks on a phone; four and five
 // go two-across on a tablet and take the full row from 64rem.
+//
+// Two more ways to draw it (2027-01-02, the About page):
+// - A small brick drawing over each column (`art`, src/lib/brick-pictures.ts). They stand side by
+//   side on one pavement, so a row of them is a street; below 48rem you walk down it sideways,
+//   the next one already in sight.
+// - The Brick wall look: each column is one big brick in a wall, laid in running bond, two to a
+//   course; one left over at the end is a long brick, the course everything else stands on.
 import ChurchBand from './ChurchBand.astro';
 import type { CadenceSurface } from '@/lib/surfaces';
 import PortableText from '@/components/PortableText';
 import type { ProjectedColumnsSection } from '@/lib/churchBlocks.types';
 import type { PortableTextBlock } from '@portabletext/types';
+import { brickPicture, wallBrick } from '@/lib/brick-pictures';
+import { resolveLook } from '@/lib/section-looks';
 
 interface Props {
   block: ProjectedColumnsSection;
@@ -18,6 +27,16 @@ const cols = (block.textColumns ?? []).filter(
   (c) => c?.heading || (Array.isArray(c?.body) && c.body.length > 0),
 );
 const Title = block.heading ? 'h3' : 'h2';
+const wall = resolveLook('columnsSection', block.look) === 'bricks';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/brand/pictures/*.svg', {
+  eager: true,
+});
+const pictures = cols.map((c) => {
+  const name = brickPicture(c.art);
+  return name ? files[`../../assets/brand/pictures/${name}.svg`].default : null;
+});
+const street = !wall && pictures.some(Boolean);
 ---
 
 {cols.length > 0 && (
@@ -29,13 +48,49 @@ const Title = block.heading ? 'h3' : 'h2';
     surface={surface}
     label="Text in columns"
   >
-    <div class:list={['cb-grid', `cb-grid--${Math.min(Math.max(cols.length, 2), 5)}`]}>
-      {cols.map((c) => (
-        <div class="cb-col">
-          {c.heading && <Title class="cb-title">{c.heading}</Title>}
-          <PortableText value={(c.body ?? []) as PortableTextBlock[]} className="cb-prose" />
-        </div>
-      ))}
-    </div>
+    {wall ? (
+      <div class="cb-wall">
+        {cols.map((c, i) => {
+          const b = wallBrick(i, cols.length);
+          return (
+            <div
+              class:list={['cb-wall__brick', b.long && 'cb-wall__brick--long']}
+              data-stub={b.stub?.side}
+              style={`--col: ${b.col}; --row: ${b.row}${b.stub ? `; --stub: ${b.stub.share}` : ''}`}
+            >
+              {c.heading && <Title class="cb-title">{c.heading}</Title>}
+              <PortableText value={(c.body ?? []) as PortableTextBlock[]} className="cb-prose" />
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      <div
+        class:list={[
+          'cb-grid',
+          `cb-grid--${Math.min(Math.max(cols.length, 2), 5)}`,
+          street && 'cb-street',
+        ]}
+        {...(street && {
+          role: 'group',
+          tabindex: 0,
+          'aria-label': `${block.heading ?? 'Text in columns'}, ${cols.length} parts`,
+        })}
+      >
+        {cols.map((c, i) => (
+          <div class="cb-col" style={street ? `--i: ${i}` : undefined}>
+            {street && (
+              <div class="cb-street__pic">
+                {pictures[i] && (
+                  <img src={pictures[i]!.src} alt="" width="308" height="184" loading="lazy" />
+                )}
+              </div>
+            )}
+            {c.heading && <Title class="cb-title">{c.heading}</Title>}
+            <PortableText value={(c.body ?? []) as PortableTextBlock[]} className="cb-prose" />
+          </div>
+        ))}
+      </div>
+    )}
   </ChurchBand>
 )}

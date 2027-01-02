@@ -147,7 +147,9 @@ export interface ProjectedContactCardSection extends Base {
 
 export interface ProjectedColumnsSection extends Base {
   _type: 'columnsSection';
-  textColumns?: { _key: string; heading?: string; body?: Blocks }[];
+  look?: string;
+  /** `art`: one of the small brick pictures (src/lib/brick-pictures.ts). */
+  textColumns?: { _key: string; heading?: string; art?: string; body?: Blocks }[];
 }
 
 export interface ProjectedPhotoSection {

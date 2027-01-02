@@ -493,6 +493,8 @@ export const quoteSection = defineType({
       description:
         'A few words about who said it. Example: "Church member since 1998" or "John 3:16".',
     }),
+    // 2027-01-02: somewhere to go next, for example the pastor's own page.
+    defineField({ name: 'cta', title: 'Button (optional)', type: 'ctaBlock' }),
     lookField('quoteSection'),
   ],
   preview: {

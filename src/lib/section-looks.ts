@@ -90,6 +90,8 @@ export const LOOK_BY_VALUE: Record<string, LookOption> = Object.fromEntries(
 const ALL: SectionLook[] = ['standard', 'feature', 'stone'];
 // The cards block's own look set: Stone, or the numbered brick wall (2026-11-19).
 const CARDS: SectionLook[] = ['standard', 'stone', 'bricks'];
+// Text in columns also takes the brick wall (2027-01-02): each column is one big brick in it.
+const COLUMNS: SectionLook[] = ['standard', 'feature', 'stone', 'bricks'];
 // The quote block also takes the brick band (2026-12-12): words only, so nothing gets swallowed.
 const QUOTE: SectionLook[] = ['standard', 'feature', 'brick', 'stone'];
 // Blocks whose cards or buttons are drawn on the white board: Stone sets them apart on pale tiles,
@@ -114,7 +116,7 @@ export const LOOKS_BY_TYPE: Record<string, SectionLook[]> = {
   videoSection: ALL,
   // 2026-10-26, the event and holiday page pass: the builder blocks and three church blocks an
   // event page stacks (builderSections.ts, churchSections.ts, auburnSections.ts).
-  columnsSection: ALL,
+  columnsSection: COLUMNS,
   scheduleSection: ALL,
   iconCardsSection: CARDS,
   buttonRowSection: STONE_ONLY,

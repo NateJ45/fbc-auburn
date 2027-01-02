@@ -103,6 +103,10 @@ const SECTION_ARMS = `
       extraImages[]${IMAGE_PROJECTION},
       cta${CTA_PROJECTION}
     },
+    _type == "quoteSection" => {
+      ...,
+      cta${CTA_PROJECTION}
+    },
     _type == "gallerySection" => {
       ...,
       images[]${IMAGE_PROJECTION}
