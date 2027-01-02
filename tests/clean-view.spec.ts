@@ -58,6 +58,25 @@ test.describe('clean view', () => {
     await expect(page.locator('.shot').first()).toBeVisible();
   });
 
+  // Published pages hold no bracketed note (src/lib/unfinished.ts), so the highlighter is fetched only
+  // if one turns up. This one turns up after the page has loaded, as an island's words would.
+  test('a bracketed note that turns up is drawn as a note, and a visitor never sees it', async ({
+    page,
+  }) => {
+    await page.goto('/privacy/?notes=1', { waitUntil: 'load' });
+    test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
+    const words = page.locator('main p:not(.hb-label)').first();
+    await words.evaluate((p) => {
+      p.textContent = 'Doors open at nine [Jacob: is that right?][Placeholder: and coffee is on].';
+    });
+    await expect(words.locator('.fj-mark--ask')).toBeVisible();
+    await expect(words.locator('.fj-edge').first()).toBeVisible();
+    await page.locator('details.fj summary').click();
+    await page.locator('[data-clean-view="on"]').click();
+    await expect(words).toHaveText('Doors open at nine and coffee is on.', { useInnerText: true });
+    expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
+  });
+
   test('a ?notes=1 link opens the notes, and they follow to the next page', async ({ page }) => {
     await page.goto('/?notes=1', { waitUntil: 'load' });
     test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
