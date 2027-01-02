@@ -271,7 +271,7 @@ export const REVIEW: ReviewContent = {
       pages: ['/sermons/', '/'],
       label: 'The church’s Facebook Page',
       ask: 'Can you let everybody see the church’s Facebook Page?',
-      why: 'Only people logged in to Facebook can see it, so “Watch live” stops everyone else. It is usually a country or age limit: on the Page, open Settings, then “Followers and public content”.',
+      why: 'Only people logged in can watch there. It is usually a country or age limit, in the Page’s settings under “Followers and public content”.',
       options: [
         { value: 'done', label: 'Done, I took the limit off' },
         { value: 'none', label: 'I looked, and there is no limit' },

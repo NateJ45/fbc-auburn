@@ -578,6 +578,10 @@ launch with nothing to remove by hand. It is noindexed, out of the sitemap and t
   `src/lib/review.test.ts` and `tests/review.spec.ts`.
 - **When his email comes:** put each answer on the site, then delete its question from `src/data/review.ts`. An
   answer saved on his phone for a question that is gone is simply dropped.
+  - Miles from the light by the BP: the number is in all three answers under "Which way are you coming?" on Plan your
+    visit. They say 3.5, his own words; the map makes it about 2.4.
+  - The church's Facebook Page: once he has taken the limit off, look at it in a private browser window, then turn off
+    "Facebook asks people to log in first" in Church facts.
 - The stock examples behind the "Photo needed" boxes (`public/shot-examples/`) can go at launch: nothing reads them
   then.
 
