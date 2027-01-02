@@ -696,10 +696,8 @@ html .site-search-dialog {
   background: var(--muted);
 }
 
-/* ---- Header, board E (2026-10-17): the lockup at 84px from 1280px (64px below that and once the page
-   scrolls), a compact frosted-white bar when scrolled, and on Home at desktop the Sunday note in
-   the logo slot until the hero's own lockup passes under the bar (data-past, set on the server
-   in Header.astro). ---- */
+/* ---- Header (2026-10-17): a smaller lockup below 1280px and once the page scrolls, and a compact
+   frosted-white bar when scrolled. ---- */
 .site-header__logo {
   height: 44px;
 }
@@ -707,20 +705,6 @@ html .site-search-dialog {
   transition:
     transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.3s ease;
-}
-/* Home below 1280px: the round mark alone until the hero lockup passes under the bar. */
-.site-header__mark {
-  display: none;
-  width: auto;
-  height: 56px;
-}
-@media (max-width: 1279px) {
-  .site-header[data-home]:not([data-past]) .site-header__logo {
-    display: none;
-  }
-  .site-header[data-home]:not([data-past]) .site-header__mark {
-    display: block;
-  }
 }
 /* 84px once the bar has room for it beside the four menu links and the two buttons. */
 @media (min-width: 1280px) {
@@ -823,72 +807,10 @@ html .site-search-dialog {
 .site-header__brand > * {
   grid-area: 1 / 1;
 }
-.site-header__note {
-  display: none;
-}
-/* From 1280px: below that the note crowds the four menu links, so the logo shows instead. */
-@media (min-width: 1280px) {
-  .site-header[data-home] .site-header__note {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin: 0;
-    font-size: var(--fs-small);
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums lining-nums;
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s;
-  }
-  .site-header__note-times {
-    font-size: var(--fs-tag);
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--heading-solid);
-  }
-  .site-header__note-where {
-    color: var(--muted-foreground);
-  }
-  .site-header__note a {
-    font-weight: 600;
-    color: var(--link);
-    text-underline-offset: 3px;
-  }
-  .site-header[data-home][data-past] .site-header__note {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(6px);
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s linear 0.35s;
-  }
-  .site-header[data-home] .site-header__logo-link {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s linear 0.35s;
-  }
-  .site-header[data-home][data-past] .site-header__logo-link {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .site-header,
   .site-header__row,
-  .site-header__logo,
-  .site-header__note,
-  .site-header__logo-link {
+  .site-header__logo {
     transition: none !important;
   }
 }
@@ -1076,7 +998,9 @@ html .site-search-dialog {
   display: none;
 }
 /* The word beside the glass wherever the bar has room (2027-01-01): an older member looked straight
-   past the icon alone. The three gaps between the menu and the buttons close up to make the room. */
+   past the icon alone. The gaps between the menu and the buttons close up to make the room, at every
+   width: the row stops growing at 1320px, so a wide screen has no more of it than a laptop, and the
+   menu used to touch the logo from 1440px up (2027-01-02). */
 @media (min-width: 1280px) {
   .search-pill {
     gap: 0.4rem;
@@ -1088,7 +1012,7 @@ html .site-search-dialog {
     display: inline;
   }
 }
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 1280px) {
   .site-header .site-header__nav {
     gap: 1.5rem;
   }

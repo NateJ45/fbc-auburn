@@ -118,6 +118,31 @@ html[data-hero-under] .site-header[data-home][data-over-hero] {
 html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__stripe {
   opacity: 0;
 }
+/* Once the page has moved, the hero's words pass under the see-through bar: on a phone scrolled back
+   up, and at every width with motion off, "Come as you are." ran straight through the logo and the
+   menu. From then on the bar has the hero's own dark behind it, which fades out just below, so the
+   words go in under it (2027-01-02). Not on a computer with motion on: there the hero is pinned and
+   its words have lifted away before they get that far. */
+html[data-hero-under] .site-header[data-home][data-over-hero]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(43 19 11 / 0), var(--hero-dark, #2b130b) 48px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+html[data-hero-under] .site-header[data-home][data-over-hero][data-scrolled]::before {
+  opacity: 1;
+}
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html[data-hero-under] .site-header[data-home][data-over-hero][data-scrolled]::before {
+      opacity: 0;
+    }
+  }
+}
 html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__row {
   border-color: transparent;
 }
@@ -140,8 +165,7 @@ html[data-hero-under]
   .site-nav
   > .site-nav__group
   > summary,
-html[data-hero-under] .site-header[data-home][data-over-hero] .site-nav > a,
-html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__note {
+html[data-hero-under] .site-header[data-home][data-over-hero] .site-nav > a {
   color: #ffffff;
 }
 html[data-hero-under] .site-header[data-home][data-over-hero] .site-header__nav > .bg-border-soft {
