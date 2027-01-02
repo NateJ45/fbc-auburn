@@ -40,6 +40,7 @@ export const SECTION_GROUPS = {
     'mapSection',
     'contactCardSection',
     'plannerSection',
+    'visitAnswersSection',
     'travelTimeSection',
   ],
   'Page openers': [

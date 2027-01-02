@@ -1,0 +1,92 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// What to know before Sunday (visitAnswersSection, 2027-01-01): the handful of things a parent checks
+// on Saturday night (the kids, when, how long, parking, clothes, who meets you), each as a question, a
+// short answer set large, and one plain line. Nothing opens or closes: every answer is in view.
+//
+// The heading and its button stand on the left from 64rem, the ruled answers run on the right; on a
+// phone they stack. Each row carries one brick on its rule, laid as the row comes into view ("you
+// also, as living stones, are being built up", 1 Peter 2:5): CSS scroll timeline only, every brick in
+// place under reduced motion and in a browser without the feature.
+//
+// TYPED ONCE. The answers live on Plan your visit. Put this block anywhere else with no answers and it
+// shows that page's (the query in src/lib/queries.ts), so Home never says something different. The
+// "When is it?" row is drawn from Church facts, never typed. With no answers at all the block draws
+// nothing (drawsNothing, src/lib/details-blocks.ts).
+//
+// Pattern: heading beside ruled questions (Mobbin: metic.; Details: TOBACCO Theater), without their
+// accordion, because these answers are shorter than the tap it takes to open one.
+import '@/styles/porch.css';
+import CtaLink from '@/components/CtaLink.astro';
+import SundayChange from '@/components/church/SundayChange.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import { namedTimes, sundayLineServices } from '@/lib/church-facts';
+import { churchDataNow } from '@/lib/church-feeds';
+import { visitAnswerRows } from '@/lib/details-blocks';
+import type { ProjectedVisitAnswersSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedVisitAnswersSection;
+  headingId?: string;
+  primaryVariant?: 'primary' | 'navy';
+}
+const { block, headingId, primaryVariant = 'navy' } = Astro.props;
+
+const facts = await getChurchFacts();
+// The coming Sunday's times when that week is different, with the change said under them.
+const { services: sundays, sunday } = sundayLineServices(facts, churchDataNow());
+const address = facts.address;
+const rows = visitAnswerRows(block, {
+  times: namedTimes(sundays, 'Sundays'),
+  place: address?.lines[0] ?? '',
+  // "about an hour": the note on the worship time in Church facts.
+  length: sundays.find((s) => /worship/i.test(s.label))?.note ?? '',
+});
+---
+
+{rows.length > 0 && (
+  <section
+    class="porch-answers"
+    data-builder-block="visitAnswersSection"
+    aria-labelledby={block.heading ? headingId : undefined}
+  >
+    <div class="va-in">
+      <div class="va-head">
+        {block.heading && (
+          <h2 id={headingId} class="va-title">
+            {block.heading}
+          </h2>
+        )}
+        {block.intro && <p class="va-lede">{block.intro}</p>}
+        {block.cta && (
+          <p class="va-cta">
+            <CtaLink cta={block.cta} variant={primaryVariant} />
+          </p>
+        )}
+      </div>
+      <dl class="va-rows">
+        {rows.map((r) => (
+          <div class="va-row">
+            <dt class="va-q">{r.question}</dt>
+            <dd class="va-a">
+              <span class="va-answer">{r.answer}</span>
+              {r.detail && <span class="va-detail">{r.detail}</span>}
+              {r.when && <SundayChange sunday={sunday} class="va-detail" />}
+              {r.when && address && (
+                <span class="va-maps">
+                  <a href={address.mapsUrl} rel="noopener" target="_blank">
+                    Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
+                  </a>
+                  <a href={address.appleMapsUrl} rel="noopener" target="_blank">
+                    Apple Maps<span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+)}

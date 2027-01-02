@@ -13,6 +13,7 @@ import {
   STACK_MAX,
   TRAVEL_MAX,
   travelUnit,
+  visitAnswerRows,
   withoutEmptyDetails,
 } from './details-blocks.ts';
 
@@ -63,6 +64,31 @@ describe('cards and photos', () => {
   it('a gallery photo needs a picture, and at most sixteen', () => {
     assert.equal(drawablePhotos([{ alt: 'no asset' }, null]).length, 0);
     assert.equal(drawablePhotos(Array.from({ length: 30 }, () => photo)).length, GALLERY_MAX);
+  });
+});
+
+describe('what to know before Sunday', () => {
+  const kids = { question: 'What about my kids?', answer: 'They are welcome.' };
+  const park = { question: 'Where do I park?', answer: 'In front.', detail: ' The lot. ' };
+  const facts = { times: 'Worship 11:00', place: '1 Main St' };
+  it('puts the times second, after the answer about children', () => {
+    const rows = visitAnswerRows({ rows: [kids, park] }, facts);
+    assert.deepEqual(
+      rows.map((r) => r.question),
+      ['What about my kids?', 'When is it?', 'Where do I park?'],
+    );
+    assert.equal(rows[1].answer, 'Worship 11:00');
+    assert.match(rows[1].detail, /1 Main St/);
+    assert.equal(rows[1].when, true);
+  });
+  it('leaves the times out when switched off or when none are on file', () => {
+    assert.equal(visitAnswerRows({ rows: [kids], showTimes: false }, facts).length, 1);
+    assert.equal(visitAnswerRows({ rows: [kids] }, { times: '', place: '' }).length, 1);
+  });
+  it('drops a half-written answer, and draws nothing without one whole answer', () => {
+    assert.equal(visitAnswerRows({ rows: [{ question: 'Only asked' }] }, facts).length, 0);
+    assert.equal(drawsNothing({ _type: 'visitAnswersSection', rows: null }), true);
+    assert.equal(drawsNothing({ _type: 'visitAnswersSection', rows: [kids] }), false);
   });
 });
 

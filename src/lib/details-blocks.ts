@@ -143,12 +143,63 @@ export function drawsNothing(block: { _type?: string; [k: string]: unknown } | n
       return drawablePhotos(block.images).length === 0;
     case 'contactPanelSection':
       return !block.form;
+    case 'visitAnswersSection':
+      return visitAnswerRows(block as Parameters<typeof visitAnswerRows>[0]).length === 0;
     default:
       return false;
   }
 }
 
-/** Drop every empty block of these six kinds, leaving the rest as they were. */
+export const ANSWERS_MAX = 8;
+export const ANSWER_QUESTION_MAX = 40;
+export const ANSWER_MAX = 60;
+export const ANSWER_DETAIL_MAX = 200;
+
+export interface VisitAnswer {
+  question: string;
+  answer: string;
+  detail: string;
+  /** The row drawn from Church facts: the block adds Directions and any changed Sunday to it. */
+  when?: boolean;
+}
+
+/**
+ * The rows "What to know before Sunday" draws: the typed ones with both a question and an answer,
+ * and, unless it is switched off, "When is it?" from Church facts as the second row (the first is
+ * the one a family looks for). No typed rows, no block: the times alone are in every footer.
+ */
+export function visitAnswerRows(
+  block: {
+    rows?: { question?: string | null; answer?: string | null; detail?: string | null }[] | null;
+    showTimes?: boolean | null;
+  },
+  facts: { times: string; place: string; length?: string } = { times: '', place: '' },
+): VisitAnswer[] {
+  const rows: VisitAnswer[] = (block.rows ?? [])
+    .map((r) => ({
+      question: plain(r.question),
+      answer: plain(r.answer),
+      detail: plain(r.detail),
+    }))
+    .filter((r) => r.question && r.answer)
+    .slice(0, ANSWERS_MAX);
+  if (rows.length && block.showTimes !== false && facts.times) {
+    rows.splice(1, 0, {
+      question: 'When is it?',
+      answer: facts.times,
+      detail: [
+        facts.place && `Every Sunday morning at ${facts.place}.`,
+        facts.length && `Worship is ${facts.length}.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      when: true,
+    });
+  }
+  return rows;
+}
+
+/** Drop every empty block of these kinds, leaving the rest as they were. */
 export function withoutEmptyDetails<T extends { _type?: string }>(sections: T[]): T[] {
   return sections.filter((s) => !drawsNothing(s as { _type?: string }));
 }

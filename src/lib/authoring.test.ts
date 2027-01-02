@@ -368,6 +368,8 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   christmasService: { title: 60, note: 160 },
   textShowcaseSection: { eyebrow: 40, statement: 200 },
   photoGrowSection: { before: 80, after: 80 },
+  visitAnswersSection: { heading: 60, intro: 200 },
+  visitAnswer: { question: 40, answer: 60, detail: 200 },
   travelTimeSection: { eyebrow: 40 },
   travelStop: { place: 40 },
   stackedCardsSection: { eyebrow: 40 },

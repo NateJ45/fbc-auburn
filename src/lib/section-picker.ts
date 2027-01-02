@@ -208,6 +208,11 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'One sentence from the page set very large, inking in word by word as you scroll.',
     words: ['statement', 'mission', 'welcome', 'large', 'words', 'saying', 'quote'],
   },
+  visitAnswersSection: {
+    name: 'What to know before Sunday',
+    useFor: 'Short answers a first-time family looks for: kids, times, parking, clothes.',
+    words: ['visit', 'first time', 'kids', 'family', 'parking', 'wear', 'questions', 'expect'],
+  },
   photoGrowSection: {
     name: 'Photo that opens wide',
     useFor: 'A small photo between two big lines that grows to the full width as you scroll.',
@@ -714,6 +719,7 @@ export const PAGE_RULES: PageRule[] = [
       'walkSection',
       'sundaySpineSection', // scaffold: porch-pages
       'plannerSection',
+      'visitAnswersSection', // scaffold: porch-pages
       'travelTimeSection', // scaffold: porch-pages
       'accordionSection',
       'contactCardSection',

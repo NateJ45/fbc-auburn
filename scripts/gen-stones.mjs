@@ -4,7 +4,7 @@
 // build never runs the generators.
 //
 //   src/components/home/stones.generated.ts   the wide and phone stone paths, the section marker
-//   src/assets/textures/tile-wall.svg             the red brick wall: the slab behind a picture
+//   src/assets/textures/tile-wall.svg             the red brick wall: the slab behind a picture, the Brick wall look
 //                                             (shapes.css) and the Bible verse panel; also copied
 //                                             to public/textures/ for the Studio's featured panels
 //   src/assets/textures/tile-navy.svg             the share cards' ground (scripts/lib/og-card.mjs)

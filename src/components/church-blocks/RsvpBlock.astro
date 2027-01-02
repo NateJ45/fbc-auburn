@@ -41,7 +41,8 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
   >
     <div class="cb-form-wrap" data-rsvp={key}>
       <p class="cb-form-note rsvp-party" data-rsvp-party hidden></p>
-      {(when || ev.where || block.heading) && (
+      {/* A date or a place, led by the event's name; the name alone would only repeat the heading. */}
+      {(when || ev.where) && (
         <p class="cb-form-note" style="max-width: 40rem; margin-bottom: 1.25rem">
           {[block.heading ? ev.name : '', when, ev.where].filter(Boolean).join('. ')}.
         </p>

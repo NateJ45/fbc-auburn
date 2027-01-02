@@ -141,9 +141,14 @@ const hid = (key: string) => `home-${key}`;
 
 {/* data-flow-full: Home keeps the full flow layer (brick laying, line-by-line headings); other pages only fade (src/scripts/flow.ts). */}
 <div class="hb" data-flow-full>
-  {rows.map((r) =>
+  {rows.map((r, i) =>
     r.kind === 'other' ? (
-      <SectionRenderer sections={[r.block]} idPrefix={hid(r.key)} {editDoc} />
+      <SectionRenderer
+        sections={[r.block]}
+        idPrefix={hid(r.key)}
+        openRule={rows[i - 1]?.kind !== 'hero'}
+        {editDoc}
+      />
     ) : (
       <Wrap {...wrapAttrs(r.key)}>
         {r.kind === 'hero' ? (

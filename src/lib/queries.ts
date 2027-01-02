@@ -233,6 +233,15 @@ const SECTION_ARMS = `
     },
     // Six blocks from Details (2026-12-14): their photos, the cards' links and the panel's form.
     _type == "photoGrowSection" => { ..., image${IMAGE_PROJECTION} },
+    // What to know before Sunday: typed once, on Plan your visit; empty anywhere else shows those.
+    _type == "visitAnswersSection" => {
+      ..., cta${CTA_PROJECTION},
+      "rows": select(
+        count(rows) > 0 => rows,
+        *[_type == "page" && slug.current == "plan-your-visit"][0]
+          .pageBuilder[_type == "visitAnswersSection" && count(rows) > 0][0].rows
+      )
+    },
     _type == "stackedCardsSection" => {
       ..., cards[]{ ..., image${IMAGE_PROJECTION}, link${CTA_PROJECTION} }
     },

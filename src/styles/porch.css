@@ -29,6 +29,7 @@
 .porch-widen,
 .porch-showcase,
 .porch-grow,
+.porch-answers,
 .porch-travel,
 .porch-stack,
 .porch-pew,
@@ -4093,6 +4094,18 @@ a.st-link:focus-visible {
     padding-bottom: var(--space-14);
   }
 }
+@media not (min-width: 64rem) {
+  .porch-widen .times-band-wrap {
+    margin-top: var(--space-6);
+  }
+}
+/* No times band: the next section's own space is enough under the buttons. */
+.porch-widen:not(:has(.times-band-wrap)) {
+  padding-bottom: var(--space-6);
+}
+.porch-widen:not(:has(.times-band-wrap)) .wh-in {
+  padding-bottom: 0;
+}
 
 /* ══ Big statement (textShowcaseSection, 2026-12-13) ═════════════════════════════════════════════
    One of the church's own lines set very large on the page's ground. From 64rem the small line and
@@ -4284,6 +4297,143 @@ a.st-link:focus-visible {
   }
   to {
     transform: scale(1);
+  }
+}
+
+/* ── What to know before Sunday ──────────────────────────────────────────────────────────────── */
+/* A first-time family's questions, all answered in view. The heading stands beside the ruled rows
+   from 64rem. One brick sits on each rule and is laid from the right as its row comes in; the words
+   never wait for it. */
+.porch-answers {
+  background: var(--porch-ground);
+  color: var(--porch-ink);
+  padding-block: var(--spacing-section-md);
+}
+.va-in {
+  display: grid;
+  gap: var(--pad-panel);
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.va-title {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+.va-lede {
+  margin: var(--space-4) 0 0;
+  max-width: 40ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
+.va-cta {
+  margin: var(--space-5) 0 0;
+}
+.va-rows {
+  margin: 0;
+}
+.va-row {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--porch-line);
+}
+.va-row:last-child {
+  border-bottom: 1px solid var(--porch-line);
+}
+/* The brick, the house marker's size, centred on the rule. */
+.va-row::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 27px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--porch-brick);
+}
+.va-q {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--porch-muted);
+}
+.va-a {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.va-answer {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+.va-detail {
+  max-width: 56ch;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
+.va-maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+.va-maps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--porch-brick);
+  text-underline-offset: 0.25em;
+}
+.va-maps a:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 3px;
+}
+@media (min-width: 40rem) {
+  .va-row {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--space-5);
+    align-items: baseline;
+  }
+}
+@media (min-width: 64rem) {
+  .va-in {
+    grid-template-columns: 4fr 7fr;
+    column-gap: var(--pad-panel);
+  }
+  /* The heading and its button stay beside the answers while they pass. */
+  .va-head {
+    position: sticky;
+    top: 7.5rem;
+    align-self: start;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .va-row::before {
+      animation: va-lay linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+@keyframes va-lay {
+  from {
+    transform: translateX(72px);
+  }
+  to {
+    transform: none;
   }
 }
 
