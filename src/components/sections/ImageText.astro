@@ -10,6 +10,7 @@ import MarkBuild from '@/components/motion/MarkBuild.astro';
 import BaptismGraphic from '@/components/motion/BaptismGraphic.astro';
 import BuildingSketch from '@/components/church/BuildingSketch.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
+import ChurchRooms from '@/components/porch/ChurchRooms.astro';
 import { isPortraitSlot, shotFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { imageTextLayout } from '@/lib/layout-variants';
@@ -23,7 +24,7 @@ import { getImage } from 'astro:assets';
 
 interface Props {
   /** FBC Auburn: a photo, or one of the church's drawings with its scroll motion. */
-  art?: 'photo' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
   image?: any;
   imageSide?: 'left' | 'right';
   eyebrow?: string;
@@ -73,6 +74,9 @@ const shot =
 // list) opens in brick courses as it scrolls in, the flow layer's portrait unit (2026-11-09).
 const portrait =
   art === 'photo' && isPortraitSlot(Astro.url.pathname, splitStega(heading ?? '').cleaned);
+// A few words under the photo (2027-01-02), never under a request for one or a stand-in's place.
+const caption =
+  art === 'photo' && !shot && image?.asset ? (image as { caption?: string }).caption?.trim() : '';
 const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebrow ? 'mt-m' : ''}`;
 ---
 
@@ -186,7 +190,9 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
       data-reveal
     >
       <div class:list={[imageFirst ? 'lg:order-1' : 'lg:order-2']}>
-        {art === 'mark' ? (
+        {art === 'rooms' ? (
+          <ChurchRooms />
+        ) : art === 'mark' ? (
           <div class="auburn-art">
             <MarkBuild class="auburn-art__mark" />
           </div>
@@ -232,6 +238,7 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
             />
           </div>
         )}
+        {caption && <p class="photo-caption">{caption}</p>}
       </div>
 
       <div class:list={[imageFirst ? 'lg:order-2' : 'lg:order-1']}>

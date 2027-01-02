@@ -108,6 +108,7 @@ export const site = {
       ['prayer request', 'pray for me', 'prayer'],
       ['contact', 'get in touch', 'phone', 'email', 'office'],
       ['directions', 'address', 'location', 'parking', 'map'],
+      ['walker', 'wheelchair', 'ramp', 'accessible', 'accessibility', 'disabled', 'step-free'],
       ['wedding', 'marriage'],
       ['funeral', 'memorial'],
       ['join', 'membership', 'become a member'],

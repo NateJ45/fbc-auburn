@@ -464,6 +464,9 @@ export type PrivatePage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -1545,6 +1548,9 @@ export type SectionPreset = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -1675,6 +1681,27 @@ export type TravelTimeSection = {
     _type: 'travelStop';
     _key: string;
   }>;
+  hidden?: boolean;
+};
+
+export type ChildrenTimesSection = {
+  _type: 'childrenTimesSection';
+  heading?: string;
+  intro?: string;
+  rows?: Array<{
+    gathering?: 'sunday-school' | 'worship' | 'youth' | 'wednesday';
+    when?: string;
+    title?: string;
+    floor?: 'up' | 'down';
+    where?: string;
+    who?: string;
+    body?: string;
+    _type: 'childrenTime';
+    _key: string;
+  }>;
+  promise?: string;
+  handover?: string;
+  cta?: CtaBlock;
   hidden?: boolean;
 };
 
@@ -3471,13 +3498,14 @@ export type GallerySection = {
 
 export type ImageTextSection = {
   _type: 'imageTextSection';
-  art?: 'photo' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
+    caption?: string;
     _type: 'image';
   };
   imageSide?: 'left' | 'right';
@@ -3517,6 +3545,7 @@ export type ImageTextSection = {
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
+    caption?: string;
     _type: 'image';
     _key: string;
   }>;
@@ -3868,6 +3897,9 @@ export type PrivacyPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -4167,6 +4199,9 @@ export type PrivacyPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -4423,6 +4458,9 @@ export type Page = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -4876,6 +4914,9 @@ export type SermonsPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -5155,6 +5196,9 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -5545,6 +5589,9 @@ export type JournalPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -5834,6 +5881,9 @@ export type JournalPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -6088,6 +6138,9 @@ export type ContactPage = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -6407,6 +6460,9 @@ export type ContactPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -6701,6 +6757,9 @@ export type FaqPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -6955,6 +7014,9 @@ export type AboutPage = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -7320,6 +7382,9 @@ export type HomePage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -7682,6 +7747,7 @@ export type AllSanitySchemaTypes =
   | PewNotesSection
   | StackedCardsSection
   | TravelTimeSection
+  | ChildrenTimesSection
   | VisitAnswersSection
   | PhotoGrowSection
   | TextShowcaseSection

@@ -3,7 +3,8 @@
 // Board E's "Who we are": a photo mosaic with a green note panel, drawn from a Home "Image + text"
 // block. Eyebrow is the section label, Heading the panel's title, Text the note (Pastor Jacob's
 // welcome, in his own words), "Signed by" its signature, the button a link beside it. Image is
-// the big photo; "Two more photos" sit under the panel. Rounded 20px frames, not stone crops
+// the big photo; "Two more photos" sit under the panel. Each photo's caption (2027-01-02) stands under
+// it, all three on one line on a wide screen. Rounded 20px frames, not stone crops
 // (Nathan rejected those on 2026-10-17).
 //
 // STAND-IN PHOTOS. A photo whose Sanity asset came from Unsplash (asset.source.name) carries a
@@ -39,6 +40,8 @@ const small = [0, 1]
 const portrait = block.signedPhoto?.asset ? block.signedPhoto : null;
 // The grid adapts to how many photos there are (data-big, data-small), so one photo, two, or none
 // still make a whole picture with no empty tiles (home-board.css).
+const caption = (img: ProjectedImage | null | undefined) =>
+  (img as { caption?: string } | null | undefined)?.caption?.trim() || null;
 const isStandIn = (img: ProjectedImage | null | undefined) =>
   (img?.asset as { source?: { name?: string } } | null | undefined)?.source?.name === 'unsplash';
 ---
@@ -49,18 +52,23 @@ const isStandIn = (img: ProjectedImage | null | undefined) =>
     <div class="hb-mosaic" data-big={big || bigShot ? 'yes' : 'no'} data-small={small.length}>
       {bigShot ? (
         <figure class="hb-ph hb-ph--big">
-          <ShotRequest shot={bigShot} class="shot--fill" />
+          <div class="hb-ph__frame">
+            <ShotRequest shot={bigShot} class="shot--fill" />
+          </div>
         </figure>
       ) : (
         big && (
           <figure class="hb-ph hb-ph--big">
-            <SanityImage
-              source={big as never}
-              width={1200}
-              sizes="(max-width: 960px) 100vw, 50vw"
-              quality={70}
-            />
-            {isStandIn(big) && <figcaption>Stand-in photograph</figcaption>}
+            <div class="hb-ph__frame">
+              <SanityImage
+                source={big as never}
+                width={1200}
+                sizes="(max-width: 960px) 100vw, 50vw"
+                quality={70}
+              />
+              {isStandIn(big) && <span class="hb-ph__standin">Stand-in photograph</span>}
+            </div>
+            {caption(big) && <figcaption>{caption(big)}</figcaption>}
           </figure>
         )
       )}
@@ -96,19 +104,22 @@ const isStandIn = (img: ProjectedImage | null | undefined) =>
       </div>
       {small.map(({ img, shot }) => (
         <figure class="hb-ph">
-          {shot ? (
-            <ShotRequest shot={shot} class="shot--fill" />
-          ) : (
-            <>
-              <SanityImage
-                source={img as never}
-                width={700}
-                sizes="(max-width: 960px) 50vw, 25vw"
-                quality={70}
-              />
-              {isStandIn(img) && <figcaption>Stand-in photograph</figcaption>}
-            </>
-          )}
+          <div class="hb-ph__frame">
+            {shot ? (
+              <ShotRequest shot={shot} class="shot--fill" />
+            ) : (
+              <>
+                <SanityImage
+                  source={img as never}
+                  width={700}
+                  sizes="(max-width: 960px) 50vw, 25vw"
+                  quality={70}
+                />
+                {isStandIn(img) && <span class="hb-ph__standin">Stand-in photograph</span>}
+              </>
+            )}
+          </div>
+          {!shot && caption(img) && <figcaption>{caption(img)}</figcaption>}
         </figure>
       ))}
     </div>

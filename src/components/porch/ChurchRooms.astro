@@ -1,0 +1,220 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// The church opened like a doll's house: one room for each time in the week, with the people in it,
+// standing on a stone that carries the day, the time and the name (Image and text, "The church opened
+// up, with the week's times"). It replaced two small drawings at the foot of an empty house shape on
+// Home's "Bring the kids" (2027-01-01). The times come from Church facts (weekRooms,
+// src/lib/details-blocks.ts); the drawing says nothing the words under it do not, so only the words
+// are read out.
+import NotConfirmed from '@/components/church/NotConfirmed.astro';
+import { getChurchFacts } from '@/lib/church-data';
+import { mortar, person } from '@/lib/church-drawing';
+import { weekRooms } from '@/lib/details-blocks';
+
+const facts = await getChurchFacts();
+const rooms = weekRooms(facts.serviceTimes);
+
+// The house is 360 wide with walls at 14 and 346; the rooms share what is between them.
+const WALL = 14;
+const INSIDE = 360 - 2 * WALL;
+const TOP = 104;
+const ROOM = 100;
+const width = INSIDE / Math.max(rooms.length, 1);
+const mid = width / 2;
+const at = (dx: number, grown: boolean, y = ROOM) => person(mid + dx, y, grown, 1.55);
+// In the pew and at the table people sit, the children a little higher so they can see.
+const people = {
+  class: [at(-38, true), at(-17, false), at(0, false), at(17, false), at(38, true)],
+  worship: [at(-31, true, 97), at(-9, false, 89), at(8, false, 89), at(30, true, 97)],
+  table: [at(-33, true, 80), at(-11, false, 80), at(8, false, 80), at(31, true, 80)],
+};
+---
+
+{rooms.length > 0 && (
+  <div class="church-rooms">
+    <svg viewBox="0 0 360 204" aria-hidden="true" focusable="false">
+      <path class="cr-wall cr-line" d="M170 46V31L180 4l10 27v15z" />
+      <path class="cr-wall" d="M14 104L180 40l166 64v102H14z" />
+      <circle class="cr-pane cr-thin" cx="180" cy="77" r="14" />
+      <path class="cr-thin" d="M180 63v28M166 77h28" />
+      {rooms.map((r, i) => (
+        <g transform={`translate(${(WALL + i * width).toFixed(2)} ${TOP})`}>
+          <path class="cr-brick" d={`M0 0h${width.toFixed(2)}v${ROOM}H0z`} />
+          <path class="cr-mortar" d={mortar(width, ROOM, 12.5, 28)} />
+          {r.room === 'class' && (
+            <>
+              <path class="cr-board" d={`M${mid - 24} 14h48v27h-48z`} />
+              <g class="cr-chalk" transform={`translate(${mid - 15} 21)`}>
+                <path d="M0 12L4 1l4 11M1.5 8.5h5M12 1v11h3.4a3 3 0 0 0 0-6H12M15 6a2.5 2.5 0 0 0 0-5h-3M30 3.4a5 5.6 0 1 0 0 6.6" />
+              </g>
+            </>
+          )}
+          {r.room === 'worship' && <path class="cr-cross" d={`M${mid} 12v36M${mid - 11} 23h22`} />}
+          {r.room === 'table' && (
+            <>
+              <path class="cr-night" d={`M${mid + 4} 12h32v26h-32z`} />
+              <path
+                class="cr-moon"
+                d={`M${mid + 23} 17a7.5 7.5 0 1 0 6.4 11.6a8 8 0 0 1-6.4-11.6z`}
+              />
+              <path class="cr-lamp" d={`M${mid - 22} 0v15`} />
+              <path class="cr-moon" d={`M${mid - 33} 26a11 11 0 0 1 22 0z`} />
+            </>
+          )}
+          {people[r.room].map((p) => (
+            <>
+              <path class="cr-person" d={p.body} />
+              <circle class="cr-person" cx={p.cx} cy={p.cy} r={p.r} />
+            </>
+          ))}
+          {r.room === 'worship' && <path class="cr-pew" d={`M${mid - 46} 84h92v16h-92z`} />}
+          {r.room === 'table' && (
+            <>
+              <path class="cr-table" d={`M${mid - 46} 78h92v6h-5v16h-5V84h-72v16h-5V84h-5z`} />
+              <path
+                class="cr-bowl"
+                d={[-42, -21, 19].map((x) => `M${mid + x - 5} 72h10a5 6 0 0 1-10 0z`).join('')}
+              />
+            </>
+          )}
+        </g>
+      ))}
+      <path
+        class="cr-line"
+        d={`M14 100v104M346 100v104M14 ${TOP}h${INSIDE}${rooms
+          .slice(1)
+          .map((_, i) => `M${(WALL + (i + 1) * width).toFixed(2)} ${TOP}v${ROOM}`)
+          .join('')}`}
+      />
+      <path class="cr-roof" d="M6 108L180 41l174 67" />
+    </svg>
+    <ul role="list">
+      {rooms.map((r) => (
+        <li>
+          <span class="church-rooms__day">{r.day}</span>
+          <span class="church-rooms__time">
+            {r.clock}
+            <NotConfirmed confirmed={r.confirmed} />
+          </span>
+          <span>{r.name}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .church-rooms {
+    --cr-ink: var(--auburn-deep);
+    --cr-paper: #fffdf8;
+    --cr-sand: #f1e8de;
+    --cr-candle: #e7b65c;
+    max-width: 34rem; /* off-scale: a tablet's column is far wider than the drawing needs */
+    margin-inline: auto;
+  }
+  .church-rooms svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .church-rooms ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-4) 3.9% var(--space-5);
+    list-style: none;
+    border-top: 5px solid var(--cr-ink);
+    background: var(--cr-sand);
+  }
+  .church-rooms li {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    text-wrap: balance;
+  }
+  .church-rooms__day {
+    font-weight: 700;
+    color: var(--auburn-red);
+  }
+  .church-rooms__time {
+    margin-block: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: 1;
+    color: var(--cr-ink);
+  }
+  .cr-wall {
+    fill: var(--cr-paper);
+  }
+  .cr-pane {
+    fill: var(--cr-candle);
+  }
+  .cr-thin {
+    stroke: var(--cr-ink);
+    stroke-width: 2.6;
+  }
+  .cr-brick {
+    fill: var(--auburn-red);
+  }
+  .cr-mortar {
+    fill: none;
+    stroke: var(--auburn-gold);
+    stroke-width: 1.1;
+    opacity: 0.6;
+  }
+  .cr-person,
+  .cr-table {
+    fill: var(--cr-paper);
+  }
+  .cr-board,
+  .cr-night {
+    fill: var(--cr-ink);
+    stroke: var(--cr-sand);
+    stroke-width: 2.4;
+  }
+  .cr-chalk {
+    fill: none;
+    stroke: var(--cr-paper);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cr-cross {
+    stroke: var(--cr-paper);
+    stroke-width: 5;
+  }
+  .cr-moon,
+  .cr-bowl {
+    fill: var(--cr-candle);
+  }
+  .cr-lamp {
+    stroke: var(--cr-ink);
+    stroke-width: 2;
+  }
+  .cr-pew {
+    fill: var(--auburn-red-dark);
+  }
+  .cr-line {
+    fill-opacity: 1;
+    stroke: var(--cr-ink);
+    stroke-width: 4.5;
+    stroke-linejoin: round;
+  }
+  path.cr-line:not(.cr-wall),
+  .cr-roof {
+    fill: none;
+  }
+  .cr-roof {
+    stroke: var(--cr-ink);
+    stroke-width: 9;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+</style>

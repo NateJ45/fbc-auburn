@@ -347,9 +347,12 @@ main:is(:has(.board-head), :has(> .hb)) > svg.bgpath {
     > :last-child {
     margin-bottom: 0;
   }
-  main:is(:has(.board-head), :has(> .hb)) .split .mt-l > .btn-auburn:only-child {
-    width: 100%;
-    justify-content: center;
+  /* Full width on a phone only: across a tablet it read as an empty box (2027-01-02). */
+  @media (max-width: 639.98px) {
+    main:is(:has(.board-head), :has(> .hb)) .split .mt-l > .btn-auburn:only-child {
+      width: 100%;
+      justify-content: center;
+    }
   }
   /* A picture slot with no photo yet: a 160px strip with the mark on the left edge, not a 335 x 252
      box around a 125px mark in its middle. */

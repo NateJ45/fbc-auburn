@@ -30,6 +30,7 @@
 .porch-showcase,
 .porch-grow,
 .porch-answers,
+.porch-kids,
 .porch-travel,
 .porch-stack,
 .porch-pew,
@@ -4592,6 +4593,237 @@ a.st-link:focus-visible {
   to {
     transform: none;
   }
+}
+
+/* ── Where your kids will be ─────────────────────────────────────────────────────────────────── */
+/* A parent's first question, hour by hour. Each hour has the church cut open with the floor the
+   children are on laid in brick (ChurchFloors.astro). The days stand side by side from 64rem, each
+   under its own course of brick; on a phone an hour is a row, its drawing on the left. */
+.porch-kids {
+  background: var(--porch-soft);
+  color: var(--porch-ink);
+  padding-block: var(--spacing-section-md);
+}
+.kid-in {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.kid-head {
+  display: grid;
+  gap: var(--space-4);
+}
+.kid-title {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+.kid-lede {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
+.kid-days {
+  display: grid;
+  gap: var(--space-8);
+}
+.kid-day__name {
+  margin: 0;
+  padding-bottom: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  color: var(--porch-brick);
+}
+.kid-times {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--porch-line);
+}
+.kid-time {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr); /* off-scale: the drawing's width on a phone */
+  gap: var(--space-2) var(--space-4);
+  align-items: start;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--porch-line);
+}
+.kid-time__words {
+  display: grid;
+  gap: var(--space-1);
+}
+.kid-time__words p {
+  margin: 0;
+}
+.kid-time__clock {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-title);
+}
+.kid-time__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+.kid-time__where {
+  font-weight: 600;
+  line-height: var(--lh-body);
+  color: var(--porch-brick);
+}
+/* The longer words run the full width under the drawing on a phone, and beside it from 40rem. */
+.kid-time__more {
+  grid-column: 1 / -1;
+}
+.kid-time__more p {
+  max-width: 48ch;
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+  text-wrap: pretty;
+}
+@media (min-width: 40rem) {
+  .kid-time {
+    gap: var(--space-1) var(--space-6);
+    grid-template-columns: 8rem minmax(0, 1fr); /* off-scale: the drawing's width on a tablet */
+  }
+  .kid-time__church {
+    grid-row: 1 / span 2;
+  }
+  .kid-time__more {
+    grid-column: 2;
+  }
+}
+.kid-foot {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+.kid-foot__words {
+  display: grid;
+  gap: var(--space-3);
+}
+.kid-foot__words p {
+  margin: 0;
+  max-width: 60ch;
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+.kid-promise {
+  font-weight: 600;
+}
+@media (min-width: 64rem) {
+  .kid-head {
+    grid-template-columns: 5fr 6fr;
+    gap: var(--pad-panel);
+    align-items: end;
+  }
+  .kid-days {
+    display: flex;
+    gap: var(--space-8);
+  }
+  .kid-day {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    flex: var(--n) 1 0;
+  }
+  .kid-times {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: var(--space-8);
+    padding-top: calc(var(--space-6) + var(--space-3));
+    border: 0;
+    background: var(--brick-course) top / 100% 12px no-repeat;
+  }
+  .kid-time {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-1);
+    padding: 0;
+    border: 0;
+  }
+  .kid-time__church {
+    grid-row: auto;
+    max-width: 11rem; /* off-scale: the drawing's width on a computer */
+    margin-bottom: var(--space-4);
+  }
+  .kid-time__more {
+    grid-column: 1;
+  }
+  .kid-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--porch-line);
+  }
+}
+/* The drawing. */
+.church-floors {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cf-ground {
+  fill: var(--porch-line);
+}
+.cf-wall,
+.cf-gable,
+.cf-spire {
+  fill: var(--porch-paper);
+}
+.cf-spire {
+  stroke: var(--porch-brown);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.cf-lit {
+  fill: var(--porch-brick);
+}
+.cf-joint {
+  fill: none;
+  stroke: var(--porch-clay);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+.cf-person {
+  fill: var(--porch-paper);
+}
+.cf-windows {
+  fill: none;
+  stroke: var(--porch-dots);
+  stroke-width: 1.6;
+}
+.church-floors[data-night] .cf-windows {
+  fill: var(--porch-candle);
+  stroke: var(--porch-brown);
+}
+.church-floors[data-night] :is(.cf-wall, .cf-gable) {
+  fill: var(--porch-brown-mid);
+}
+.cf-sky {
+  fill: var(--porch-candle);
+}
+.cf-line,
+.cf-roof {
+  fill: none;
+  stroke: var(--porch-brown);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cf-roof {
+  stroke-width: 5;
 }
 
 /* ── Travel times ────────────────────────────────────────────────────────────────────────────── */

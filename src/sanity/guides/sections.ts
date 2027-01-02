@@ -41,6 +41,7 @@ export const SECTION_GROUPS = {
     'contactCardSection',
     'plannerSection',
     'visitAnswersSection',
+    'childrenTimesSection',
     'travelTimeSection',
   ],
   'Page openers': [
