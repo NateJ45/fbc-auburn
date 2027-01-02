@@ -53,6 +53,14 @@
   border-radius: inherit;
 }
 
+/* The whole photo (ImageText.astro `layout: 'whole'`): its own shape, nothing cut, on the slab. */
+.shape-whole {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-inner);
+}
+
 /* ---- Image + text, panel layout (2026-11-21, ImageText.astro `layout: 'panel'`) -------------
    The photo fills one half edge to edge, the words sit on the navy panel in the other, equal
    heights, no gap. Phones and tablets: the photo (4:3) stacks above the panel. The panel's

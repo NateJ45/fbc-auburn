@@ -24,7 +24,7 @@ const nothingMarked = (page: import('@playwright/test').Page) =>
     return {
       marks: [
         ...document.querySelectorAll(
-          '.fj-edge, .fj-mark--ask, .shot__note, .shot--tag, [data-not-confirmed], [data-unconfirmed]',
+          '.fj-edge, .fj-mark--ask, .shot__note, .shot--tag, .shot__example, .shot__body, [data-not-confirmed], [data-unconfirmed]',
         ),
       ].filter(seen).length,
       brackets: /\[(Placeholder|Jacob):/.test(document.querySelector('main')?.innerText ?? ''),
@@ -43,6 +43,19 @@ test.describe('clean view', () => {
     await expect(page.locator('details.fj')).toBeHidden();
     await expect(page.locator('.fj-back')).toBeHidden();
     expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
+  });
+
+  // 2027-01-01: a stock photo (a stranger, somebody else's classroom) or a "Photo needed" box never
+  // stands in for this church in front of a visitor. The slot draws a brick drawing instead.
+  test('a visitor sees a brick drawing where a photo is missing, never the stock example', async ({
+    page,
+  }) => {
+    await page.goto('/ministries/', { waitUntil: 'load' });
+    test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
+    expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
+    await expect(page.locator('.fyp-card__pic .stone-icon').first()).toBeVisible();
+    await page.goto('/ministries/?notes=1', { waitUntil: 'load' });
+    await expect(page.locator('.shot').first()).toBeVisible();
   });
 
   test('a ?notes=1 link opens the notes, and they follow to the next page', async ({ page }) => {

@@ -16,12 +16,20 @@ test.describe('rows instead of card stacks', () => {
     await settle(page);
     const cards = page.locator('[data-fyp-card]');
     expect(await cards.count()).toBeGreaterThan(8);
-    const tallest = await cards.evaluateAll((els) =>
-      Math.max(...els.map((e) => e.getBoundingClientRect().height)),
-    );
-    expect(tallest).toBeLessThan(110);
-    // The picture and the "More" disclosure are for wider screens; each row still has its link.
-    await expect(page.locator('.fyp-card__pic').first()).toBeHidden();
+    const tallestIn = (sel: string) =>
+      page
+        .locator(sel)
+        .evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().height)));
+    const [first, later] = [
+      '[data-fyp-group]:first-of-type',
+      '[data-fyp-group] ~ [data-fyp-group]',
+    ];
+    expect(await tallestIn(`${later} [data-fyp-card]`)).toBeLessThan(110);
+    // The group the page leads with reads in full, each row beside its drawing (2027-01-01); the
+    // rest keep one short line. "More" is for wider screens; each row still has its link.
+    expect(await tallestIn(`${first} [data-fyp-card]`)).toBeLessThan(300);
+    await expect(page.locator(`${first} .fyp-card__pic`).first()).toBeVisible();
+    await expect(page.locator(`${later} .fyp-card__pic`).first()).toBeHidden();
     await expect(page.locator('.fyp-card__link').first()).toBeVisible();
     // 5,500px until 2026-12-12, when "Serving our neighbors" became Pastor Jacob's own text
     // (about 1,390px at 390px wide, some 530px more). 6,200px until the content-led design of the

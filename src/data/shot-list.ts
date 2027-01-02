@@ -25,6 +25,7 @@
 import { CLIENT_NOTES_ACTIVE } from './client-notes.ts';
 import { publicPath } from '../lib/page-path.ts';
 import { splitStega } from '../lib/preview-stega.ts';
+import type { StoneIconName } from '../lib/stone-icons.ts';
 
 /**
  * Uploaded files named like this are stand-ins: `fbca-fb-*` Facebook photos and `stand-in-*` uploads.
@@ -48,6 +49,8 @@ export interface Shot {
    * subject. Never shipped at launch: it goes with the placeholder.
    */
   example?: { file: string; credit: string; note?: 'end' };
+  /** The brick drawings a visitor sees until the photo arrives; unset takes the example's (EXAMPLE_DRAWING). */
+  drawing?: readonly StoneIconName[];
   /**
    * A short silent clip shown instead of the example photo (the Last Sunday card, the Home hero).
    * `phone`: a 640px copy sits beside it as `<file>-640.mp4` (2026-10-26, the Home hero's phone
@@ -63,6 +66,29 @@ export interface Shot {
 }
 
 /** The public path of an example's photo, video (.mp4) or video poster. */
+/**
+ * What a visitor sees in a slot that is still waiting for its photo (2027-01-01): one or two of the
+ * church's own brick drawings, side by side on a brick ledge (one in a small slot). Keyed by the
+ * example they stand in for; a shot's own `drawing` wins. The stock example shows only with the
+ * notes on, because a stranger, or a stranger's classroom, would read as this church's own.
+ */
+export const EXAMPLE_DRAWING: Record<string, readonly StoneIconName[]> = {
+  'after-service': ['plate', 'coffee'],
+  baptism: ['dove'],
+  'bible-study': ['bible', 'coffee'],
+  'church-family': ['church'],
+  'food-pantry': ['grocery-bag', 'giving-hand'],
+  'front-door': ['open-door', 'handshake'],
+  'news-cover': ['bible'],
+  nursery: ['blocks', 'backpack'],
+  'pastor-portrait': ['church'],
+  preaching: ['bible', 'cross'],
+  'road-sign': ['map-pin', 'church'],
+  'worship-wide': ['church'],
+};
+export const shotDrawings = (shot: Shot): readonly StoneIconName[] =>
+  shot.drawing ?? (shot.example && EXAMPLE_DRAWING[shot.example.file]) ?? ['church'];
+
 export const exampleSrc = (file: string, ext: 'webp' | 'mp4' = 'webp') =>
   `/shot-examples/${file}.${ext}`;
 
@@ -201,6 +227,7 @@ const SHOTS: Record<string, Shot[]> = {
         'The room set up, with toys or a lesson out. No children’s faces unless their parents have signed a release.',
       orientation: 'landscape',
       example: { file: 'nursery', credit: 'Atikah Akhtar on Unsplash' },
+      drawing: ['chalkboard', 'blocks'],
     },
   ],
   '/plan-your-visit/|Getting in and getting around': [
