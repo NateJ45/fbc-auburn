@@ -10,7 +10,8 @@
 // removed on 2026-12-12, when the church stopped using an outside calendar and its events moved
 // into the Studio (docs/agent/events.md).
 
-export const CHURCH_TIME_ZONE = 'America/New_York';
+import { CHURCH_TIME_ZONE } from './church-clock.ts';
+export { CHURCH_TIME_ZONE };
 
 /** A day on the church's calendar, "YYYY-MM-DD". */
 export type IsoDay = string;

@@ -19,7 +19,9 @@
 // countdown and Live-now scripts correct it in the visitor's browser.
 // =============================================================================
 
-import { churchNow, plain, type ServiceTime } from './church-facts.ts';
+import { churchNow } from './church-clock.ts';
+import type { ServiceTime } from './church-facts.ts';
+import { plain } from './plain.ts';
 import { addDays, daysBetween, timeLabel } from './church-calendar.ts';
 
 /** A YYYY-MM-DD, or '' when the value is not one. Accepts a datetime and keeps its date. */

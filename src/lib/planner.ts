@@ -16,7 +16,7 @@
 // stega-encoded. `who` and `startTime` are on NON_STEGA_FIELDS (rule 8b) as well.
 // =============================================================================
 
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 import { minutesOf } from './builder-blocks.ts';
 
 /** Who a row is for. `everyone` rows always show; the others follow their chip. */

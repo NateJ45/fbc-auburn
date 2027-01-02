@@ -9,7 +9,7 @@
 // Both field names are on NON_STEGA_FIELDS (src/lib/cms-preview.ts, rule 8b), and every value is
 // still cleaned with plain() here, because this also runs on the live site, where that list does
 // not exist.
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 
 export interface FypTag {
   /** The stored value ("kids"). */
