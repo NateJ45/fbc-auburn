@@ -16,6 +16,14 @@ sequence).
 
 ## Queued work
 
+### 1zz10. Home's opening: the film, or the church at dusk (opened 2027-01-02, Nathan chooses)
+
+Home still opens on the stock photo and film. The drawing of the church at dusk is built and off. It needs
+no photograph, so it also settles the first line of `npm run launch:check`. To switch it on: Studio > Home >
+Opening banner > Pictures > `What is behind the welcome?`. When it is on, refresh
+`ci/sanity-snapshot.ndjson.gz` with the rest of the launch content; `tests/hero-video.spec.ts` already steps
+aside for Home's film once the drawing is there. Close this when Nathan has picked.
+
 ### 1zz9. Invitations: which door people use on a Wednesday night (opened 2027-01-02)
 
 Nothing on the site says it, so a friend invited to Wednesday dinner is told when and where but not

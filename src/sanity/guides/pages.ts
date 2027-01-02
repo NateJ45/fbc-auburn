@@ -194,6 +194,17 @@ export const pageGuides: Guide[] = [
         '`This week` and `Watch` sit side by side when one follows the other.',
       ),
       fold(
+        'Choose what is behind the welcome',
+        steps(
+          'Open the `Opening banner` and go to `Pictures`.',
+          'Under `What is behind the welcome?` pick a photo or a film, or the church at dusk.',
+          'Press `Publish`.',
+        ),
+        p(
+          'The church at dusk is a drawing of your building with its lights on. Each lit window is one of the groups on your Ministries page. Your photo and films stay saved, so you can change back.',
+        ),
+      ),
+      fold(
         'Change the moving picture behind the welcome',
         steps(
           'Make a clip 15 to 30 seconds long: wide, silent, an .mp4 file under 3 MB.',
