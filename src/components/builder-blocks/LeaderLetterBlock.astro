@@ -8,8 +8,8 @@
 // it his letter on paper, with a stamp, signed, with a P.S. and one button.
 //
 // THE PEOPLE. Portraits of one size, and under each the name, the role and what to ask them about
-// (the note on their person card). The heading takes whatever room the portraits leave in its row, so
-// every row is full whether five people have a picture or eleven (--s2, --s3, --s4 below).
+// (the note on their person card). The heading takes the room the portraits leave in its row, so the
+// rows are full whether six people have a picture or eleven (headingSpans, src/lib/people.ts).
 //
 // UNTIL A PORTRAIT ARRIVES there is no picture at all: no drawing, no empty tile, no initials, and
 // never a stranger's face beside a real name (Nathan, 2027-01-02). The name set large between thin
@@ -93,7 +93,7 @@ const names = people.filter((p) => !portraitOf(p));
                 photo={writerPhoto}
                 name={person.name}
                 width={1040}
-                sizes="(min-width: 64rem) 34rem, 100vw"
+                sizes="(min-width: 64rem) 34rem, (min-width: 40rem) 46vw, 100vw"
                 first={opens}
               />
             )}
@@ -169,7 +169,7 @@ const names = people.filter((p) => !portraitOf(p));
                   photo={photo}
                   name={p.name}
                   width={720}
-                  sizes="(min-width: 75rem) 19rem, (min-width: 48rem) 31vw, (min-width: 30rem) 46vw, 40vw"
+                  sizes="(min-width: 82.5rem) 19rem, (min-width: 60rem) 22vw, (min-width: 48rem) 19vw, 40vw"
                 />
                 <div class="ll-face__words">
                   <NameHeading class="ll-face__name">{p.name}</NameHeading>

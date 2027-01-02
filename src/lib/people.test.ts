@@ -26,18 +26,20 @@ describe('headingSpans (the heading fills the row the portraits start)', () => {
     headingSpans(n)
       .split(';')
       .map((rule) => Number(rule.split(':')[1]));
-  it('leaves no row short, two, three or four across', () => {
-    for (let n = 1; n <= 12; n++) {
-      spans(n).forEach((span, i) => {
-        const cols = i + 2;
-        assert.equal((n + span) % cols, 0, `${n} portraits, ${cols} across`);
-        assert.ok(span >= 1 && span <= cols);
-      });
+  it('leaves no row short, two or four across', () => {
+    for (let n = 1; n <= 16; n++) {
+      const [two, four] = spans(n);
+      assert.equal((n + two) % 2, 0, `${n} portraits, two across`);
+      if (n % 4 !== 1) assert.equal((n + four) % 4, 0, `${n} portraits, four across`);
     }
   });
   it('gives seven one cell beside them, and eight a row above them', () => {
-    assert.equal(headingSpans(7), '--h2:1;--h3:2;--h4:1');
-    assert.equal(headingSpans(8), '--h2:2;--h3:1;--h4:4');
+    assert.equal(headingSpans(7), '--h2:1;--h4:1');
+    assert.equal(headingSpans(8), '--h2:2;--h4:4');
+  });
+  it('never leaves one face alone at the far end of the heading', () => {
+    assert.equal(headingSpans(1), '--h2:1;--h4:1');
+    assert.equal(headingSpans(5), '--h2:1;--h4:1');
   });
 });
 

@@ -2009,9 +2009,14 @@
   display: grid;
   gap: var(--space-8);
 }
-/* Who is writing: a large portrait once there is one, then the name. */
+/* Who is writing: a large portrait once there is one, then the name. Until then the name stands under a
+   thin rule, as everybody else's does in the directory below. */
 .ll-from {
   margin-top: var(--space-6);
+}
+.ll-top:not(.ll-top--face) .ll-from {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--porch-brown);
 }
 /* Every portrait is one shape, 4 by 5, whatever shape the photo was. */
 .ll-pic {
@@ -2044,6 +2049,25 @@
   margin: var(--space-3) 0 0;
   max-width: 44ch;
 }
+/* On a tablet a portrait across the page would be taller than the screen: his name stands beside it. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .ll-top--face .ll-from {
+    display: grid;
+    grid-template: 'pic who' 1fr 'pic note' auto / 5fr 6fr;
+    column-gap: var(--space-8);
+  }
+  .ll-top--face .ll-pic {
+    grid-area: pic;
+    margin: 0;
+  }
+  .ll-top--face .ll-from__who {
+    grid-area: who;
+    align-self: end;
+  }
+  .ll-top--face .ll-from__note {
+    grid-area: note;
+  }
+}
 @media (min-width: 64rem) {
   .ll-top--letter {
     grid-template-columns: 5fr 7fr;
@@ -2055,7 +2079,7 @@
   }
 }
 /* Without a portrait the column is short, and stays in sight while the letter is read. */
-@media (min-width: 64rem) and (min-height: 48rem) {
+@media (min-width: 64rem) and (min-height: 34rem) {
   .ll-top:not(.ll-top--face) .ll-side {
     position: sticky;
     top: calc(var(--header-clear) + var(--space-5));
@@ -2149,9 +2173,9 @@
   margin-top: var(--space-6);
 }
 
-/* The people. Portraits of one size, and the heading takes the cells they leave over (--h2, --h3 and
-   --h4 from headingSpans(), src/lib/people.ts), so every row is full. Whoever has no portrait yet is a
-   line in the directory under them: the name set large between thin rules, and no picture at all. */
+/* The people. Portraits of one size, and the heading takes the cells they leave over (--h2 and --h4
+   from headingSpans(), src/lib/people.ts), so the rows are full. Whoever has no portrait yet is a line
+   in the directory under them: the name set large between thin rules, and no picture at all. */
 .ll-people {
   --cols: 1;
   display: grid;
@@ -2172,7 +2196,7 @@
   display: contents;
   list-style: none;
 }
-/* On a phone the face is at the left and what to ask them about at the right. */
+/* On a phone and a tablet the face is at the left and what to ask them about at the right. */
 .ll-face {
   display: grid;
   grid-template-columns: 2fr 3fr;
@@ -2205,23 +2229,10 @@
 .ll-name__name {
   font-size: var(--fs-h3);
 }
-@media (min-width: 30rem) {
+@media (min-width: 48rem) {
   .ll-people--faces {
     --cols: 2;
     --head: var(--h2);
-  }
-  .ll-face {
-    display: block;
-  }
-  .ll-face__words {
-    margin-top: var(--space-4);
-  }
-}
-@media (min-width: 48rem) {
-  .ll-people--faces {
-    --cols: 3;
-    --head: var(--h3);
-    row-gap: var(--space-12);
   }
   .ll-name {
     display: grid;
@@ -2234,17 +2245,28 @@
     margin-top: 0;
   }
 }
-@media (min-width: 75rem) {
+@media (min-width: 60rem) {
   .ll-people {
     --cols: 4;
     --head: 1;
-    column-gap: var(--space-8);
+    row-gap: var(--space-12);
   }
   .ll-people--faces {
     --head: var(--h4);
   }
+  .ll-face {
+    display: block;
+  }
+  .ll-face__words {
+    margin-top: var(--space-4);
+  }
   .ll-people:not(.ll-people--faces) .ll-names {
     grid-column: 2 / -1;
+  }
+}
+@media (min-width: 75rem) {
+  .ll-people {
+    column-gap: var(--space-8);
   }
 }
 /* More about them: what is under it opens where it is. */

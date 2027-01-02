@@ -1193,15 +1193,15 @@ export const stonePathSection = defineType({
 // ── Letters from the porch, group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ──
 // Same family again: each opens its page (h1 when first), draws its own ground, logic in porch.ts.
 
-// Leadership: a letter from the pastor, signed, then everyone who serves, a line each (2026-12-13;
-// a directory that needs no photographs since 2027-01-02).
+// Leadership: a letter from the pastor, signed, then everyone who serves (2026-12-13; portraits of one
+// size, and names set well until there are any, since 2027-01-02).
 export const leaderLetterSection = defineType({
   name: 'leaderLetterSection',
   title: 'Leadership: a letter and the people',
   type: 'object',
   icon: LeadersIcon,
   description:
-    'A letter from the pastor, then everyone who serves, a line each: their name, their role and the note from their person card. Until someone has a photo, a small brick drawing of what they do stands beside their name. Add a photo to their person card and it takes the drawing’s place.',
+    'A letter from the pastor with his portrait beside it, then everyone who serves: a portrait, their name, their role and the note from their person card. Whoever has no photo yet is a name in a list under the portraits. Add a photo to their person card and they move up.',
   fields: [
     smallLineField(),
     defineField({
@@ -1217,7 +1217,7 @@ export const leaderLetterSection = defineType({
       type: 'reference',
       to: [{ type: 'person' }],
       description:
-        'Their name, role and note stand beside the letter, with their photo once they have one (a brick mailbox until then). They are not listed again among the people below.',
+        'Their name, role and note stand beside the letter, under a large portrait once their person card has a photo. They are not listed again among the people below.',
     }),
     defineField({
       name: 'letter',
@@ -1265,7 +1265,7 @@ export const leaderLetterSection = defineType({
       type: 'array',
       of: [{ type: 'reference', to: [{ type: 'person' }] }],
       description:
-        'In the order they should appear. Everything on their line comes from their person card: change it there and it changes here. A long note shows its first sentence and opens when tapped.',
+        'In the order they should appear. Those with a photo come first, in this order, and the others follow as names. Everything shown comes from their person card: change it there and it changes here. A long note shows its first sentence and opens when tapped.',
       validation: (R) => R.max(16),
     }),
   ],

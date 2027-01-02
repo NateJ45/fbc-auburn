@@ -55,12 +55,13 @@ export function portraitOf(person?: { photo?: unknown } | null): PortraitPhoto |
 }
 
 /**
- * How many columns the heading takes in front of `count` portraits, for a grid two, three and four
- * wide: whatever they leave over, so no row ends in a gap. Seven portraits four wide leave one cell,
- * five leave three, and eight leave none, so there the heading has a row of its own.
+ * How many columns the heading takes in front of `count` portraits, two and four across: what they
+ * leave over, so the rows are full. Seven portraits leave one cell of four, six leave two, and eight
+ * leave none, so there the heading has a row to itself. One or five would leave it three cells and a
+ * single face far off at the end, so there it takes one and the gap comes last instead.
  */
 export function headingSpans(count: number): string {
-  return [2, 3, 4].map((cols) => `--h${cols}:${cols - (count % cols)}`).join(';');
+  return `--h2:${2 - (count % 2)};--h4:${[4, 1, 2, 1][count % 4]}`;
 }
 
 /** A note up to this long shows whole. A longer one shows its first sentence and opens the rest. */
