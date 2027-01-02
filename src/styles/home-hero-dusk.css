@@ -72,7 +72,10 @@ html[data-hero-under]:has(.hb-hero--dusk)
   top: 100%;
   background: linear-gradient(to bottom, #2c130a 0, #1d0c06 7rem, #160904 22rem);
 }
-.hb-dusk .cw {
+/* Three names deep, so these win over the building's own sizes (ChurchWindows.astro) whichever sheet
+   loads last: in the built site its sheet does, and on a short screen the church came down over the
+   words (2027-01-02, found by home-dusk.spec.ts on GitHub). */
+.hb-hero .hb-dusk .cw {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -80,7 +83,8 @@ html[data-hero-under]:has(.hb-hero--dusk)
   height: min(100cqh, 56cqw);
   aspect-ratio: 860 / 444;
 }
-.hb-dusk .cw > svg {
+.hb-hero .hb-dusk .cw > svg {
+  width: 100%;
   height: 100%;
 }
 
@@ -112,7 +116,7 @@ html[data-hero-under]:has(.hb-hero--dusk)
   html:not([data-hero-under]) .hb-dusk {
     min-height: min(74vw, 26rem);
   }
-  .hb-dusk .cw {
+  .hb-hero .hb-dusk .cw {
     left: 50%;
     height: min(100cqh, 61cqw, 24rem);
     translate: -50% 0;

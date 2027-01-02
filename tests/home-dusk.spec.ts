@@ -69,11 +69,13 @@ test.describe('the light comes on once, and the words stand still', () => {
         .getAnimations({ subtree: true })
         .filter((a) => a.timeline instanceof DocumentTimeline);
       const where = () =>
-        [...hero.querySelectorAll('.hb-h1, .hb-lede, .hb-actions > a, .hb-hero__card')].map((e) => {
-          const r = e.getBoundingClientRect();
-          const o = getComputedStyle(e).opacity;
-          return [r.left, r.top, r.width, r.height].map(Math.round).join(' ') + ' ' + o;
-        });
+        [...hero.querySelectorAll('.hb-h1, .hb-intro, .hb-actions > a, .hb-hero__card')].map(
+          (e) => {
+            const r = e.getBoundingClientRect();
+            const o = getComputedStyle(e).opacity;
+            return [r.left, r.top, r.width, r.height].map(Math.round).join(' ') + ' ' + o;
+          },
+        );
       const ends = timed.map((a) => Number(a.effect!.getComputedTiming().endTime));
       for (const a of timed) {
         a.pause();
@@ -83,7 +85,7 @@ test.describe('the light comes on once, and the words stand still', () => {
       for (const a of timed) a.finish();
       return { first, last: where(), longest: Math.max(0, ...ends) };
     });
-    expect(seen.first.length).toBeGreaterThanOrEqual(4);
+    expect(seen.first.length).toBeGreaterThanOrEqual(5);
     expect(seen.last).toEqual(seen.first);
     expect(seen.first.every((s) => s.endsWith(' 1'))).toBe(true);
     expect(seen.longest).toBeLessThanOrEqual(1500);
@@ -113,11 +115,11 @@ const SCREENS = [
   [1920, 1080],
 ] as const;
 
-/** The least contrast between each line of the welcome and the picture actually painted behind it. */
-async function worstContrast(page: Page): Promise<number> {
+/** The least contrast between each line of the welcome and the picture actually painted behind it, and where it is. */
+async function worstContrast(page: Page): Promise<{ ratio: number; where: string }> {
   const lines = await page.evaluate(() => {
     const copy = document.querySelector('.hb-hero__copy')!;
-    const out: { color: string; box: number[] }[] = [];
+    const out: { words: string; color: string; box: number[] }[] = [];
     const words = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
       const at = words.currentNode.parentElement!;
@@ -125,7 +127,11 @@ async function worstContrast(page: Page): Promise<number> {
       const text = document.createRange();
       text.selectNodeContents(words.currentNode);
       for (const r of text.getClientRects())
-        out.push({ color: getComputedStyle(at).color, box: [r.left, r.top, r.right, r.bottom] });
+        out.push({
+          words: words.currentNode.textContent.trim().slice(0, 30),
+          color: getComputedStyle(at).color,
+          box: [r.left, r.top, r.right, r.bottom],
+        });
     }
     // The picture alone is painted for the measuring.
     const away = document.createElement('style');
@@ -142,15 +148,18 @@ async function worstContrast(page: Page): Promise<number> {
     v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4;
   const light = ([r, g, b]: number[]) =>
     0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-  let worst = Infinity;
-  for (const { color, box } of lines) {
+  const worst = { ratio: Infinity, where: '' };
+  for (const { words, color, box } of lines) {
     const ink = light(color.match(/[\d.]+/g)!.map(Number));
     for (let y = Math.max(0, Math.floor(box[1])); y < Math.min(info.height, box[3]); y++)
       for (let x = Math.max(0, Math.floor(box[0])); x < Math.min(info.width, box[2]); x++) {
         const i = (y * info.width + x) * 3;
         const ground = light([data[i], data[i + 1], data[i + 2]]);
         const ratio = (Math.max(ink, ground) + 0.05) / (Math.min(ink, ground) + 0.05);
-        if (ratio < worst) worst = ratio;
+        if (ratio < worst.ratio) {
+          worst.ratio = ratio;
+          worst.where = `"${words}" (${box.map(Math.round)}) at ${x},${y} on rgb ${[...data.subarray(i, i + 3)]}`;
+        }
       }
   }
   return worst;
@@ -169,6 +178,7 @@ for (const [width, height] of SCREENS) {
       return {
         bar: box('.site-header').bottom,
         tip: box('.hb-dusk .cw > svg').top,
+        building: Object.values(box('.hb-dusk').toJSON()).map(Number).map(Math.round).join(' '),
         button: box('.hb-actions > a').bottom,
         over: document.documentElement.scrollWidth - window.innerWidth,
       };
@@ -176,6 +186,7 @@ for (const [width, height] of SCREENS) {
     expect(at.tip).toBeGreaterThanOrEqual(at.bar);
     expect(at.button).toBeLessThanOrEqual(height);
     expect(at.over).toBeLessThanOrEqual(0);
-    expect(await worstContrast(page)).toBeGreaterThanOrEqual(4.5);
+    const { ratio, where } = await worstContrast(page);
+    expect(ratio, `${where}; the building ${at.building}`).toBeGreaterThanOrEqual(4.5);
   });
 }
