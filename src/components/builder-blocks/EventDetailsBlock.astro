@@ -19,6 +19,8 @@
 import SanityImage from '@/components/SanityImage.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
+import AddEvent from '@/components/porch/AddEvent.astro';
+import type { AddEventLinks } from '@/lib/sanity-events';
 import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow } from '@/lib/church-feeds';
 import { churchToday } from '@/lib/church-blocks';
@@ -48,6 +50,8 @@ interface Props {
   now?: Date;
   /** A sample event (src/lib/sample-content.ts): no calendar file and no structured data. */
   sample?: boolean;
+  /** An event with its own page: the links that add it (addEventLinks), in place of the file here. */
+  add?: AddEventLinks | null;
 }
 const {
   block,
@@ -58,6 +62,7 @@ const {
   now = churchDataNow(),
   heading,
   sample = false,
+  add = null,
 } = Astro.props;
 
 const rows = upcomingOccurrences(block.occurrences, churchToday(now));
@@ -194,7 +199,7 @@ const ld = calendarEventsJsonLd(
           )}
           {(ics || place) && (
             <p class="ev__links">
-              {ics && (
+              {!add && ics && (
                 <a class="ev__link hit-44" href={icsHref(ics)} download={icsFileName(title)}>
                   Add to my calendar
                 </a>
@@ -211,6 +216,7 @@ const ld = calendarEventsJsonLd(
               )}
             </p>
           )}
+          {add && <AddEvent class="ev__add" title={title} links={add} />}
         </div>
       </div>
     </div>

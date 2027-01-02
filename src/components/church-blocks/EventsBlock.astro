@@ -34,6 +34,7 @@ import EventPanel from '@/components/porch/EventPanel.astro';
 import SampleTag from '@/components/church/SampleTag.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
 import { modalHash } from '@/lib/porch-modal';
+import { addEventLinks } from '@/lib/sanity-events';
 
 interface Props {
   block: ProjectedEventsSection;
@@ -123,6 +124,11 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 href={r.href}
                 signup={signupOf.get(r.href)}
                 sample={r.sample}
+                add={addEventLinks(
+                  r,
+                  site.url,
+                  facts.address?.confirmed ? facts.address.oneLine : '',
+                )}
               />
             )}
           </li>
