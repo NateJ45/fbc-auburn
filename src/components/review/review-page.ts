@@ -184,6 +184,13 @@ export function mountReview(root: HTMLElement) {
     return [...ROWS.slice(from), ...ROWS.slice(0, from)].find((r) => !pageDone(state, r.path))
       ?.path;
   };
+  /** After an answer: on to the next page that needs one or, when none does, the button below. */
+  const onward = (path: string) => {
+    const next = nextRow(path);
+    if (next) return openRow(next, 'on');
+    for (const row of all<HTMLDetailsElement>('[data-rv-page]')) row.open = false;
+    one('[data-rv-next]')?.focus({ preventScroll: true });
+  };
 
   const show = (moved: boolean) => {
     let stop = location.hash.slice(1);
@@ -289,8 +296,7 @@ export function mountReview(root: HTMLElement) {
         if (state.pages[path]?.good) delete state.pages[path];
         else state.pages[path] = { good: true };
         changed();
-        const next = state.pages[path] && nextRow(path);
-        if (next) openRow(next, 'on');
+        if (state.pages[path]) onward(path);
       } else if (row && el.closest('summary')) {
         // Opening a row closes the one above it, which can carry this one off the screen.
         requestAnimationFrame(() => {
@@ -309,8 +315,7 @@ export function mountReview(root: HTMLElement) {
         // An empty box is no change at all, so it closes and he can choose again.
         if (!pageDone(state, path)) delete state.pages[path];
         changed();
-        const next = state.pages[path] && nextRow(path);
-        if (next) openRow(next, 'on');
+        if (state.pages[path]) onward(path);
       } else if (el.closest('[data-rv-share]')) {
         const message = photoMessage(REVIEW);
         if (navigator.share) {

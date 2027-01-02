@@ -2,7 +2,7 @@ import { test, expect, type Page } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import { CLIENT_NOTES_ACTIVE } from '../src/data/client-notes';
 import { REVIEW } from '../src/data/review';
-import { reviewRows } from '../src/lib/review';
+import { reviewRows, UNSURE, type ReviewState } from '../src/lib/review';
 import { settle } from './helpers';
 
 // =============================================================================
@@ -22,6 +22,14 @@ const first = REVIEW.questions[0]!;
 const step = (page: Page, id: string) => page.locator(`[data-rv-step="${id}"]`);
 const row = (page: Page, path: string) => page.locator(`[data-rv-page="${path}"]`);
 const count = (page: Page) => page.locator('[data-rv-count]');
+const good = (rows: typeof ROWS) => Object.fromEntries(rows.map((r) => [r.path, { good: true }]));
+
+/** Puts answers on the phone, as if he had given them on an earlier visit. */
+const saved = (page: Page, state: Partial<ReviewState>) =>
+  page.evaluate((s) => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith('-review-v1'))!;
+    localStorage.setItem(key, JSON.stringify(s));
+  }, state);
 
 test.use({ viewport: { width: 375, height: 740 } });
 
@@ -86,19 +94,28 @@ test.describe('before launch', () => {
     await expect(row(page, belief.path)).toContainText('Approved');
   });
 
+  test('after the last page, the button to the questions takes over', async ({ page }) => {
+    const last = ROWS.at(-1)!;
+    await page.goto('/review/');
+    await saved(page, { pages: good(ROWS.slice(0, -1)) });
+    await page.goto('/review/#pages');
+    await page.reload();
+    const onward = page.locator('[data-rv-next]');
+    await expect(onward).toHaveText('Skip to the questions');
+    await row(page, last.path).getByRole('button', { name: 'Change something' }).click();
+    await row(page, last.path).getByLabel('What should change?').fill('One word');
+    await row(page, last.path).getByRole('button', { name: 'Keep this' }).click();
+    await expect(row(page, last.path)).not.toHaveAttribute('open', '');
+    await expect(onward).toHaveText('On to the questions');
+    await expect(onward).toBeFocused();
+  });
+
   test('closing the tab half way loses nothing, and Carry on goes to the next thing', async ({
     page,
     context,
   }) => {
     await page.goto('/review/');
-    await page.evaluate(
-      (paths) => {
-        const pages = Object.fromEntries(paths.map((p) => [p, { good: true }]));
-        const key = Object.keys(localStorage).find((k) => k.endsWith('-review-v1'))!;
-        localStorage.setItem(key, JSON.stringify({ pages }));
-      },
-      ROWS.map((r) => r.path),
-    );
+    await saved(page, { pages: good(ROWS) });
     await page.goto('/review/#q-stairs');
     await page.reload();
     await page.getByLabel('About how many').fill('12');
@@ -122,15 +139,10 @@ test.describe('before launch', () => {
     const bricks = page.locator('[data-rv-brick]');
     const laid = page.locator('[data-rv-brick][data-laid]');
     await expect(laid).toHaveCount(0);
-    await page.evaluate(
-      ([paths, ids]) => {
-        const pages = Object.fromEntries(paths!.map((p) => [p, { good: true }]));
-        const answers = Object.fromEntries(ids!.map((id) => [id, { pick: 'unsure' }]));
-        const key = Object.keys(localStorage).find((k) => k.endsWith('-review-v1'))!;
-        localStorage.setItem(key, JSON.stringify({ pages, answers }));
-      },
-      [ROWS.map((r) => r.path), REVIEW.questions.map((q) => q.id)],
-    );
+    await saved(page, {
+      pages: good(ROWS),
+      answers: Object.fromEntries(REVIEW.questions.map((q) => [q.id, { pick: UNSURE }])),
+    });
     await page.reload();
     const all = await bricks.count();
     expect(await laid.count()).toBeGreaterThan(all / 2);
