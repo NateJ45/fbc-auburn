@@ -483,6 +483,9 @@ body:has([data-review]) > :not(#main) {
   margin-block: var(--space-3);
 }
 .rv-left a {
+  display: block; /* its own line, tall enough for a thumb */
+  width: fit-content;
+  padding-block: 0.75rem;
   color: var(--link);
   font-weight: 600;
   text-decoration: underline;

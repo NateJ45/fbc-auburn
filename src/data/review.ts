@@ -138,8 +138,8 @@ export const REVIEW: ReviewContent = {
       pages: ['/plan-your-visit/', '/ministries/'],
       label: 'Little ones during worship',
       ask: 'When a helper looks after little ones during worship, where are they?',
-      why: 'And how do parents drop children off and pick them up, then and at 9:45? The site already says each helper is background-checked and there are always two.',
-      box: 'The room, and how drop-off and pick-up work',
+      why: 'And how do drop-off and pick-up work, then and at 9:45?',
+      box: 'The room, drop-off and pick-up',
     },
     {
       id: 'stairs',
@@ -170,8 +170,8 @@ export const REVIEW: ReviewContent = {
       id: 'miles',
       pages: ['/plan-your-visit/'],
       label: 'Miles from the light by the BP',
-      ask: 'Is it 3.5 miles from the light by the BP to the church, or about 2.4?',
-      why: 'Your directions say 3.5 and the map makes it about 2.4. You drive it every week, so you will know.',
+      ask: 'Is it 3.5 miles from the light by the BP, or about 2.4?',
+      why: 'Your directions say 3.5, the map about 2.4. You drive it every week.',
       options: [
         { value: 'his', label: '3.5 is right' },
         { value: 'map', label: 'It is about 2.4' },
