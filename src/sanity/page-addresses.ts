@@ -39,6 +39,7 @@ export const PAGE_ROUTES: Record<string, (slug: string) => string> = {
  */
 export const NOT_FOR_LINKS: Record<string, string> = {
   '/search/*': 'Search is one page, with no page per document.',
+  '/come/wednesday/': 'Opened from a Wednesday invitation, not from the website.',
   '/review/':
     'The pastor’s own review page. It is only there until launch, so nothing may link to it.',
   '/review/*':

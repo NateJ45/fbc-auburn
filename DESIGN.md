@@ -441,6 +441,12 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   Serif. Colours: brick `#8E3519`, ink `#2B130B`, cream `#FBF6EF`. On a dark ground the mark's own
   cream disc is its plate (the footer).
   Horizontal lockup in the header; Auburn-led lockup where the place name should lead.
+- **The church itself** (2027-01-02): one drawing of the building, brick by brick, for anything that goes out into the
+  world with its name on it: the invitation card and the friend's page. Steeple, porch, ramp, road sign and red
+  cross, standing on a brown road that carries the facts. Two lights: morning on the cream ground, and evening on
+  `--porch-night` with the windows and doors lit in candle gold, for a Wednesday. The words stand in the sky, in
+  Young Serif; a person's name is brick in the morning and gold in the evening. Never crop the steeple, never set
+  words over the bricks, and never add people to it (`scripts/lib/church-scene.mjs`).
 - Stone icons (2026-10-24, round 25: every icon is drawn in brick courses, like the Ministries set, so the older pebble
   mosaic is gone; 2026-10-23: printed like the brick, rugged and lived in: chipped edges, a darker rim in each tile's colour, grain and white flecks, baked by `scripts/print-icons.mjs` from the masters in `brand/icons/`) for the Sunday facts and the main entry points (clock, map pin, coffee, Bible,
   praying hands, giving hand); one size per page, never mixed with line icons.

@@ -540,6 +540,15 @@ export const WELCOME: WelcomeConfig = {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2027-01-02',
+    title: 'People can invite a friend',
+    items: [
+      'Invite a friend is a new page. Someone picks this Sunday or Wednesday night, adds their first name if they like, and texts the card to a friend from their own phone.',
+      'The friend opens a page that starts with the name of the person who asked, then says when, where, which door and what to expect.',
+      'The words are yours to change. "Change the invitation people send" in the Site Guide shows where.',
+    ],
+  },
+  {
     date: '2026-12-19',
     title: 'See your pages, and watch them go live',
     items: [
