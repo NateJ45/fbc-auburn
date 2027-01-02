@@ -2782,10 +2782,11 @@ export type ColumnsSection = {
       _type: 'block';
       _key: string;
     }>;
+    art?: 'coats' | 'gifts' | 'movie' | 'cross-and-sign';
     _type: 'textColumn';
     _key: string;
   }>;
-  look?: 'standard' | 'feature' | 'stone';
+  look?: 'standard' | 'feature' | 'stone' | 'bricks';
   hidden?: boolean;
 };
 
@@ -3411,6 +3412,7 @@ export type QuoteSection = {
   after?: string;
   attribution?: string;
   detail?: string;
+  cta?: CtaBlock;
   look?: 'standard' | 'feature' | 'stone' | 'brick';
   hidden?: boolean;
 };

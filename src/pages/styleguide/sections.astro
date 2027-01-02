@@ -191,6 +191,15 @@ const SECTIONS: Record<string, unknown>[] = [
     attribution: 'A happy visitor',
     detail: 'Since 2020',
   },
+  // 2027-01-02: a signed quote with words under it and a button is a spread on a wide screen.
+  {
+    _type: 'quoteSection',
+    _key: 'quote-spread',
+    quote: 'Everybody here knows your name by the second week.',
+    after: 'A few sentences that follow the quote, in the same voice, and say a little more.',
+    attribution: 'A church member',
+    cta: { label: 'Meet the people who serve', linkType: 'external', externalUrl: '/leadership/' },
+  },
   {
     _type: 'quoteSection',
     _key: 'quote-brick',
@@ -872,6 +881,62 @@ const SECTIONS: Record<string, unknown>[] = [
         body: [para('c3p', 'A few sentences in the third column.')],
       },
     ],
+  },
+  // 2027-01-02: a brick drawing over each column, standing on one pavement.
+  {
+    _type: 'columnsSection',
+    _key: 'cb-columns-street',
+    heading: 'Text in columns, with drawings',
+    textColumns: [
+      {
+        _key: 's1',
+        _type: 'textColumn',
+        heading: 'Coats, food and a longer heading',
+        art: 'coats',
+        body: [para('s1p', 'A sentence under the first drawing.')],
+      },
+      {
+        _key: 's2',
+        _type: 'textColumn',
+        heading: 'Gifts',
+        art: 'gifts',
+        body: [para('s2p', 'A sentence under the second drawing, a little longer than the first.')],
+      },
+      {
+        _key: 's3',
+        _type: 'textColumn',
+        heading: 'A movie on the lawn',
+        art: 'movie',
+        body: [para('s3p', 'A sentence under the third drawing.')],
+      },
+      {
+        _key: 's4',
+        _type: 'textColumn',
+        heading: 'The cross and the sign',
+        art: 'cross-and-sign',
+        body: [para('s4p', 'A sentence under the fourth drawing.')],
+      },
+    ],
+  },
+  // 2027-01-02: the Brick wall look, each column one brick, a fifth one long.
+  {
+    _type: 'columnsSection',
+    _key: 'cb-columns-wall',
+    look: 'bricks',
+    heading: 'Text in columns, as a brick wall',
+    intro: 'One line under the heading.',
+    textColumns: [
+      ['w1', 'Spring', 'A few words about the spring.'],
+      ['w2', 'Summer', 'A few more words, enough of them to run on to a second line of the brick.'],
+      ['w3', 'Fall', 'A few words about the fall.'],
+      ['w4', 'Winter', 'A few words about the winter.'],
+      ['w5', 'Every week', 'What happens every week, all year round.'],
+    ].map(([key, heading, text]) => ({
+      _key: key,
+      _type: 'textColumn',
+      heading,
+      body: [para(`${key}p`, text)],
+    })),
   },
   {
     _type: 'photoSection',

@@ -70,8 +70,8 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
   },
   columnsSection: {
     name: 'Text in columns',
-    useFor: 'Two to five short columns of words side by side.',
-    words: ['columns', 'side by side', 'three'],
+    useFor: 'Two to five short columns of words, with a small brick drawing over each if you like.',
+    words: ['columns', 'side by side', 'three', 'drawing', 'bricks', 'through the year'],
   },
   buttonRowSection: {
     name: 'Row of buttons',

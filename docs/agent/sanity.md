@@ -577,6 +577,10 @@ wall checks `tests/builder-blocks.spec.ts`.
   stone icons, Row of buttons, Cards with photos and Event details (Standard, Stone: their navy buttons and cards
   would vanish on Feature). `section-fields.test.ts` now reads `auburnSections.ts`, `churchSections.ts` and
   `builderSections.ts` too. `SectionRenderer` hands a look-enabled block its real surface (`blockSurface`).
+- **Text in columns, two more ways** (2027-01-02, `ColumnsBlock.astro`, `src/lib/brick-pictures.ts`): a small brick
+  drawing over each column (`art`), all standing on one pavement, a row you walk along sideways on a phone; and the
+  Brick wall look, each column one big brick in running bond with plain bricks filling the courses. A new drawing is a
+  function in `scripts/lib/brick-pictures.mjs`, `npm run gen:pictures`, and a line in `BRICK_PICTURES`.
 - Rule 8b: `heroStyle`, `startTime` and `endTime` are in `NON_STEGA_FIELDS`.
 
 ## Authoring kit (moved from CLAUDE.md)

@@ -23,9 +23,8 @@
 // FBC AUBURN (2026-10-18). The inner pages sit on a white board where every
 // Standard band is white and a BoardRule separates sections (src/styles/
 // board.css), so the starter's Quiet look (always the plain page) would look
-// exactly like Standard here and is left out. In its place is Stone: the pale
-// tint the church's sky panels use (flat since 2026-10-27; it was pale blue
-// brick). Feature is the church's deep blue (--auburn-deep).
+// exactly like Standard here and is left out. In its place is Stone: a soft
+// sand tint (flat since 2026-10-27). Feature is the church's dark brown.
 // =============================================================================
 
 import type { SurfaceValue } from './surfaces.ts';
@@ -56,13 +55,13 @@ export const SECTION_LOOKS: LookOption[] = [
   {
     value: 'feature',
     title: 'Feature',
-    hint: 'The church blue with white text. Use it once or twice a page, for the part that matters most.',
+    hint: 'Dark brown with white words. Use it once or twice a page, for the part that matters most.',
     surface: 'feature',
   },
   {
     value: 'stone',
     title: 'Stone',
-    hint: 'A pale blue band of stepping stones, with dark text. A gentle way to set a section apart.',
+    hint: 'A soft sand band with dark words. A gentle way to set a section apart.',
     surface: 'stone',
   },
   // 2026-12-12 (content-led design): the second band, brick red, for a big quote or a verse.
@@ -78,7 +77,7 @@ export const SECTION_LOOKS: LookOption[] = [
   {
     value: 'bricks',
     title: 'Brick wall',
-    hint: 'The church blue brick wall with the cards as numbered cream stones. Once a page, for something told in steps, like the good news.',
+    hint: 'A brick wall. Cards lie on it as numbered cream stones; words in columns become the bricks. Once a page.',
     surface: 'feature',
   },
 ];

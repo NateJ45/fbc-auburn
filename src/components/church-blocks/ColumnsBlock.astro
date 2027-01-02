@@ -92,5 +92,19 @@ const street = !wall && pictures.some(Boolean);
         ))}
       </div>
     )}
+    {street && <script>
+      // The street is a stop for the Tab key only while it scrolls (a phone). On a wide screen all
+      // of it is in view, so there is nothing to stop for.
+      const stops = () => {
+        for (const row of document.querySelectorAll<HTMLElement>('.cb-street')) {
+          // The pavement hangs over the end of the row, so scrollWidth alone always says yes.
+          const scrolls = getComputedStyle(row).overflowX === 'auto';
+          if (scrolls && row.scrollWidth > row.clientWidth + 1) row.setAttribute('tabindex', '0');
+          else row.removeAttribute('tabindex');
+        }
+      };
+      document.addEventListener('astro:page-load', stops);
+      addEventListener('resize', stops);
+    </script>}
   </ChurchBand>
 )}
