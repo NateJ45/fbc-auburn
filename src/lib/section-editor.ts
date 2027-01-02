@@ -225,6 +225,7 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'capacity',
     'waitlist',
     'maxParty',
+    'recipient',
     'questions',
     'goal',
     'raised',

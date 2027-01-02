@@ -50,6 +50,7 @@ export const peopleGuides: Guide[] = [
       steps(
         'In the `Inbox`, choose `RSVPs`.',
         'Each event shows how many are coming. Click a reply to read it.',
+        'Each reply is also emailed, so you can press Reply and answer it. To change who gets it, open the page with the RSVP section and set `Who hears about replies`; left empty, it goes where the Contact page messages go.',
         'Press `Spreadsheet` for a list that opens in Excel or Google Sheets.',
       ),
       p('[Take sign-ups for an event](guide:tell-about-an-event#Take sign-ups).'),
