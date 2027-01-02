@@ -395,6 +395,8 @@ export interface ProjectedFypGroup {
   _type?: 'fypGroup';
   title?: string;
   line?: string;
+  /** Who stands in the group's window in the page head (WINDOW_SCENES, src/lib/church-front.ts). */
+  windowScene?: string;
   cards?: ProjectedFypCard[];
 }
 export interface ProjectedFindYourPlaceSection {

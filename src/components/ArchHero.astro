@@ -22,6 +22,7 @@ import BoardPageHead from '@/components/home/BoardPageHead.astro';
 // The full mark as a raster (brand/logo/mark.svg is about 300 KB of grain).
 import markLight from '@/assets/brand/mark-print.png';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import type { GroupWindow } from '@/lib/church-front';
 import type { ComponentProps } from 'astro/types';
 
 type Cta = ComponentProps<typeof CtaLink>['cta'];
@@ -45,6 +46,8 @@ interface Props {
   showTimes?: boolean;
   /** The one-red-button rule (audit 2026-10-25). */
   primaryVariant?: 'primary' | 'navy';
+  /** Inner pages: the church with a window for each of these groups (BoardPageHead). */
+  groups?: GroupWindow[];
 }
 
 const {
@@ -61,6 +64,7 @@ const {
   headingAccent,
   showTimes = false,
   primaryVariant = 'primary',
+  groups,
 } = Astro.props as Props;
 
 const masthead = size === 'tall';
@@ -101,6 +105,7 @@ const mark =
     {headingAccent}
     {showTimes}
     {primaryVariant}
+    {groups}
   />
 ) : (
   <section
