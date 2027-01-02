@@ -213,7 +213,14 @@ function isGroupActive(items: { href: string }[]) {
 }
 ---
 
-<header class="site-header bg-background" data-home={isHome ? '' : undefined}>
+{/* Over Home's opening the bar has no ground of its own. data-contrast-media has tests/contrast.spec.ts
+    look at what is painted behind its words. With no picture in the opening it read the page's cream,
+    and called white on the opening's dark brown a failure (the launch rehearsal, 2027-01-02). */}
+<header
+  class="site-header bg-background"
+  data-home={isHome ? '' : undefined}
+  data-contrast-media={isHome ? '' : undefined}
+>
   {/* Brand accent stripe — same visual signature used at the top of the
       mobile menu drawer. Visible on every viewport. */}
   <div class="site-header__stripe h-1 bg-primary" aria-hidden="true"></div>
