@@ -1,0 +1,331 @@
+---
+// Foundation, edit with care
+// The review page (/review/): five steps, one at a time, on a phone held in one hand.
+//
+//   start      what this is, and the four steps with how far along each one is
+//   pages      every page of the site: Open, Looks good, or Change something
+//   questions  one question to a screen, the quickest answer first, "Not sure yet" always there
+//   photos     the ten pictures that matter most, ticked as they go into the shared folder
+//   send       approve the design, read the email, open it
+//
+// Progress is the site's own picture (ReviewProgress.astro): here the church's mark, laid brick by
+// brick. What is asked comes from the site's own src/data/review.ts; the rules (what is kept, what
+// the email says) are in src/lib/review.ts; review-page.ts moves between the steps and keeps the
+// answers on the phone.
+//
+// Every step is in the HTML, so with JavaScript off the whole page reads top to bottom. The address
+// carries the step (#pages, #q-logo, #send), so the phone's own Back button works between them.
+// References: Headspace and 5 Minute Journal (Mobbin: one question, big rows, one button at the
+// thumb), Fluid Glass (Details: ruled rows, option buttons over a large box).
+import { Image } from 'astro:assets';
+import logo from '@/assets/logo-light.svg';
+import { REVIEW } from '@/data/review';
+import { exampleSrc } from '@/data/shot-list';
+import { DESIGN_CHOICES, UNSURE, emptyState, progress, reviewRows } from '@/lib/review';
+import ReviewProgress from './ReviewProgress.astro';
+import '@/styles/review.css';
+
+const { pagesTotal, questionsTotal, total } = progress(REVIEW, emptyState());
+const rows = reviewRows(REVIEW);
+const steps = [
+  { id: 'pages', title: 'Look at each page', count: pagesTotal },
+  { id: 'questions', title: 'Answer a few questions', count: questionsTotal },
+  { id: 'photos', title: 'Photos we would love', count: REVIEW.photos.length },
+  { id: 'send', title: `Send it all to ${REVIEW.to.name}`, count: 1 },
+];
+const numberOf = (path: string) => rows.findIndex((r) => r.path === path) + 1;
+---
+
+<div class="rv" data-review data-at="start" data-no-heading-link data-flow="off">
+  <h1 class="sr-only">Look over your website</h1>
+  <header class="rv-top">
+    <a class="rv-home" href="#start" aria-label="Back to the start">
+      <ReviewProgress />
+    </a>
+    <p class="rv-count">
+      <strong data-rv-count>{total} things to do, and a brick for each</strong>
+      <small data-rv-kept>Saved on this phone</small>
+    </p>
+    <nav class="rv-side" aria-label="The four steps">
+      <ol>
+        {steps.map((s) => (
+          <li>
+            <a href={`#${s.id}`} data-rv-step-link={s.id}>
+              <span>{s.title}</span>
+              <small data-rv-tally={s.id} />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </header>
+
+  <div class="rv-main">
+    <section class="rv-step" data-rv-step="start" aria-labelledby="rv-start">
+      <h2
+        id="rv-start"
+        class="rv-h1"
+        tabindex="-1"
+        data-rv-hello={`Welcome back, ${REVIEW.greeting}.`}
+      >
+        {REVIEW.greeting}, your website is ready to look over.
+      </h2>
+      <p class="rv-lead" data-rv-again hidden>
+        Everything you said is still here, just as you left it. Carry on where you stopped.
+      </p>
+      <p class="rv-lead" data-rv-first>
+        Look at each page, answer what only you can, then send it all to {REVIEW.to.name} in one
+        email. It takes about {REVIEW.minutes} minutes, and your answers are kept on this{' '}
+        <span data-rv-device>phone</span>, so you can stop and finish later in the week.
+      </p>
+      <p class="rv-warn" data-rv-nokeep hidden>
+        This browser is not keeping your answers. Open this page in Safari or Chrome, or finish in
+        one go.
+      </p>
+      <noscript>
+        <p class="rv-warn">
+          This page needs JavaScript to keep your answers. You can also write to me at{' '}
+          <a href={`mailto:${REVIEW.to.email}`}>{REVIEW.to.email}</a>.
+        </p>
+      </noscript>
+    </section>
+
+    <section class="rv-step" data-rv-step="pages" aria-labelledby="rv-pages">
+      <h2 id="rv-pages" class="rv-h2" tabindex="-1">
+        Look at each page
+      </h2>
+      <p class="rv-lead">
+        Open a page and read it as a newcomer would. Then say whether it is right.
+      </p>
+      {REVIEW.pages.map((group) => (
+        <>
+          <h3 class="rv-group">{group.title}</h3>
+          <ul class="rv-pages">
+            {group.pages.map((p) => (
+              <li>
+                <details class="rv-page" name="rv-pages" data-rv-page={p.path}>
+                  <summary>
+                    <span class="rv-page__brick" aria-hidden="true" />
+                    <span class="rv-page__name">{p.name}</span>
+                    <small class="rv-page__said" data-rv-said />
+                  </summary>
+                  <div class="rv-page__in">
+                    <p class="rv-page__line">{p.line}</p>
+                    <a
+                      class="btn-auburn btn-auburn--navy rv-open"
+                      href={p.path}
+                      data-rv-open={p.path}
+                      data-astro-reload
+                    >
+                      Open<span class="sr-only"> {p.name}</span>
+                    </a>
+                    <div class="rv-pair" role="group" aria-label={`Is ${p.name} right?`}>
+                      <button type="button" class="rv-pick" data-rv-good aria-pressed="false">
+                        {p.good ?? 'Looks good'}
+                      </button>
+                      <button type="button" class="rv-pick" data-rv-change aria-pressed="false">
+                        Change something
+                      </button>
+                    </div>
+                    <div class="rv-box" data-rv-box hidden>
+                      <label for={`rv-p${numberOf(p.path)}`}>What should change?</label>
+                      <textarea id={`rv-p${numberOf(p.path)}`} rows="3" maxlength="5000" />
+                      <button type="button" class="btn-auburn btn-auburn--navy" data-rv-keep>
+                        Keep this
+                      </button>
+                    </div>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
+    </section>
+
+    <section class="rv-step" data-rv-step="questions" aria-label="Questions only you can answer">
+      {REVIEW.questions.map((q, i) => (
+        <fieldset class="rv-q" data-rv-q={q.id}>
+          <legend>
+            <small class="rv-q__n">
+              Question {i + 1} of {questionsTotal}
+            </small>
+            <span class="rv-h2" tabindex="-1" data-rv-focus>
+              {q.ask}
+            </span>
+          </legend>
+          <p class="rv-lead">{q.why}</p>
+          {q.picture === 'logo' && (
+            <div class="rv-logo">
+              <Image src={logo} alt={`The logo of ${REVIEW.siteLabel}`} width={420} height={130} />
+            </div>
+          )}
+          {q.see && (
+            <p class="rv-see">
+              <a href={q.see.path} data-rv-open={q.see.path} data-astro-reload>
+                {q.see.label}
+              </a>
+            </p>
+          )}
+          {!q.options && (
+            <div class="rv-box">
+              <label for={`rv-${q.id}`}>{q.box}</label>
+              {q.short === 'number' ? (
+                <input
+                  id={`rv-${q.id}`}
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="60"
+                  autocomplete="off"
+                  data-rv-words
+                />
+              ) : (
+                <textarea id={`rv-${q.id}`} rows="4" maxlength="5000" data-rv-words />
+              )}
+            </div>
+          )}
+          <div class="rv-opts">
+            {(q.options ?? []).map((o) => (
+              <>
+                <label class="rv-opt">
+                  <input type="radio" name={q.id} value={o.value} />
+                  <span>{o.label}</span>
+                </label>
+                {o.box && (
+                  <div class="rv-box" data-rv-for={o.value} hidden>
+                    <label for={`rv-${q.id}-${o.value}`}>{o.box}</label>
+                    <textarea
+                      id={`rv-${q.id}-${o.value}`}
+                      rows="3"
+                      maxlength="5000"
+                      data-rv-words
+                    />
+                  </div>
+                )}
+              </>
+            ))}
+            <label class="rv-opt rv-opt--quiet">
+              <input type={q.options ? 'radio' : 'checkbox'} name={q.id} value={UNSURE} />
+              <span>Not sure yet</span>
+            </label>
+          </div>
+        </fieldset>
+      ))}
+    </section>
+
+    <section class="rv-step" data-rv-step="photos" aria-labelledby="rv-photos">
+      <h2 id="rv-photos" class="rv-h2" tabindex="-1">
+        Photos we would love
+      </h2>
+      <p class="rv-lead">
+        These ten matter most, and a phone is fine. Add them to the folder {REVIEW.to.name} shared
+        with you, and tick each one as it goes in. None of it holds up the website.
+      </p>
+      <p>
+        <button type="button" class="btn-auburn btn-auburn--secondary" data-rv-share>
+          Pass this list on
+        </button>
+        <span class="rv-note" role="status" data-rv-shared />
+      </p>
+      <p class="rv-hint">The small pictures are only examples.</p>
+      <ul class="rv-photos">
+        {REVIEW.photos.map((p) => (
+          <li>
+            <label class="rv-photo">
+              <input type="checkbox" data-rv-photo={p.id} />
+              {p.example && (
+                <img
+                  src={exampleSrc(`${p.example}-480`)}
+                  alt=""
+                  width="480"
+                  height="320"
+                  loading="lazy"
+                />
+              )}
+              <span class="rv-photo__t">{p.title}</span>
+              <span class="rv-photo__u">For: {p.use}</span>
+              <span class="rv-photo__h">{p.how}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="rv-step" data-rv-step="send" aria-labelledby="rv-send">
+      <h2 id="rv-send" class="rv-h2" tabindex="-1">
+        Do you approve the design?
+      </h2>
+      <p class="rv-lead">
+        The look of it: the colors, the lettering, the pictures and the way the pages are laid out.
+        Words can still change any time.
+      </p>
+      <div class="rv-opts" role="radiogroup" aria-labelledby="rv-send">
+        {DESIGN_CHOICES.map((c) => (
+          <label class="rv-opt">
+            <input type="radio" name="design" value={c.value} />
+            <span>{c.label}</span>
+          </label>
+        ))}
+      </div>
+
+      <div class="rv-last">
+        <h3 class="rv-h3">Send it all to {REVIEW.to.name}</h3>
+        <p>
+          “Open my email” writes an email with every answer in it. Nothing is sent until you press
+          Send there.
+        </p>
+        <p class="rv-left" data-rv-left hidden />
+        <div class="rv-more">
+          <details class="rv-read">
+            <summary>Read the email first</summary>
+            <pre data-rv-email tabindex="0" />
+          </details>
+          <button type="button" class="btn-auburn btn-auburn--secondary" data-rv-copy>
+            Copy my answers
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="rv-foot" data-rv-foot hidden>
+    <p class="rv-foot__say" role="status" data-rv-sent />
+    <a class="btn-auburn btn-auburn--secondary" href="#start" data-rv-back>
+      Back
+    </a>
+    <a class="btn-auburn btn-auburn--navy" href="#pages" data-rv-next>
+      Start
+    </a>
+    <a
+      class="btn-auburn btn-auburn--primary"
+      href={`mailto:${REVIEW.to.email}`}
+      data-rv-send
+      hidden
+    >
+      Open my email
+    </a>
+  </div>
+
+  {/* After the button, so that on the first screen nothing lies over the list (styles/review.css). */}
+  <ol class="rv-plan">
+    {steps.map((s, i) => (
+      <li>
+        <a href={`#${s.id}`}>
+          <span class="rv-plan__n">{i + 1}</span>
+          <span class="rv-plan__t">{s.title}</span>
+          <small data-rv-tally={s.id}>{s.id === 'send' ? 'One email' : s.count}</small>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  import { mountReview } from './review-page';
+  const start = () => {
+    const root = document.querySelector<HTMLElement>('[data-review]');
+    if (root) mountReview(root);
+  };
+  start();
+  document.addEventListener('astro:page-load', start);
+</script>

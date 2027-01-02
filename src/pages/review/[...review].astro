@@ -1,0 +1,33 @@
+---
+// Foundation, edit with care
+// /review/: the page where the pastor looks over the site, answers what only he can, and approves
+// the design (2027-01-01). What it asks is in src/data/review.ts; how it looks is
+// src/components/review/ReviewPage.astro; its rules are in src/lib/review.ts.
+//
+// A rest route only so it can build NOTHING after launch, like /search/: reviewPaths() gives one
+// path while the review layer draws (CLIENT_NOTES_ACTIVE) and none once it does not, so the address
+// is then the site's ordinary "page not found". src/lib/review.test.ts pins that, and
+// tests/review.spec.ts checks the built site either way.
+//
+// Out of Google (noindex), the sitemap (astro.config.mjs) and the site search (noindex does both).
+// No menu links here; only the "For Jacob" notes do.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ReviewPage from '@/components/review/ReviewPage.astro';
+import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
+import { REVIEW } from '@/data/review';
+import { getSiteSettings } from '@/lib/queries';
+import { reviewPaths } from '@/lib/review';
+
+export const getStaticPaths = () => reviewPaths(CLIENT_NOTES_ACTIVE);
+
+const siteSettings = await getSiteSettings();
+---
+
+<BaseLayout
+  title="Look over your website"
+  description={`The pages to look at and the questions to answer before the ${REVIEW.siteLabel} website opens.`}
+  {siteSettings}
+  noindex
+>
+  <ReviewPage />
+</BaseLayout>

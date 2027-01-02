@@ -53,6 +53,8 @@ export const RESERVED_SLUGS = new Set([
   // The email backbone (card 127): the newsletter's link pages and its archive.
   'email',
   'newsletter',
+  // The pastor's review page, only built before launch (src/pages/review/).
+  'review',
 ]);
 
 /** Returns true when a slug collides with a built-in route. */
