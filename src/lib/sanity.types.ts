@@ -464,6 +464,9 @@ export type PrivatePage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -1539,6 +1542,9 @@ export type SectionPreset = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -1639,6 +1645,27 @@ export type TravelTimeSection = {
     _type: 'travelStop';
     _key: string;
   }>;
+  hidden?: boolean;
+};
+
+export type ChildrenTimesSection = {
+  _type: 'childrenTimesSection';
+  heading?: string;
+  intro?: string;
+  rows?: Array<{
+    gathering?: 'sunday-school' | 'worship' | 'youth' | 'wednesday';
+    when?: string;
+    title?: string;
+    floor?: 'up' | 'down';
+    where?: string;
+    who?: string;
+    body?: string;
+    _type: 'childrenTime';
+    _key: string;
+  }>;
+  promise?: string;
+  handover?: string;
+  cta?: CtaBlock;
   hidden?: boolean;
 };
 
@@ -3840,6 +3867,9 @@ export type PrivacyPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -4133,6 +4163,9 @@ export type PrivacyPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -4383,6 +4416,9 @@ export type Page = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -4830,6 +4866,9 @@ export type SermonsPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -5103,6 +5142,9 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -5487,6 +5529,9 @@ export type JournalPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -5770,6 +5815,9 @@ export type JournalPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -6018,6 +6066,9 @@ export type ContactPage = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -6331,6 +6382,9 @@ export type ContactPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -6619,6 +6673,9 @@ export type FaqPage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -6867,6 +6924,9 @@ export type AboutPage = {
     | ({
         _key: string;
       } & VisitAnswersSection)
+    | ({
+        _key: string;
+      } & ChildrenTimesSection)
     | ({
         _key: string;
       } & TravelTimeSection)
@@ -7226,6 +7286,9 @@ export type HomePage = {
       } & VisitAnswersSection)
     | ({
         _key: string;
+      } & ChildrenTimesSection)
+    | ({
+        _key: string;
       } & TravelTimeSection)
     | ({
         _key: string;
@@ -7581,6 +7644,7 @@ export type AllSanitySchemaTypes =
   | StackedCardsSection
   | TravelTimeSection
   | VisitAnswersSection
+  | ChildrenTimesSection
   | PhotoGrowSection
   | TextShowcaseSection
   | WideningHeroSection
