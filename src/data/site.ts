@@ -21,8 +21,8 @@ function slugify(s: string): string {
 // from `name` at module load time — they are never rewritten by the script and
 // can never go stale across reskins.
 const _name = 'First Baptist Church of Auburn';
-// Pre-launch: the workers.dev address until the church's own domain is chosen.
-const _domain = 'fbc-auburn.nathanjnixon86.workers.dev';
+// The church's own address since launch. `npm run launch` (RUNBOOK.md) put it here.
+const _domain = 'firstauburn.org';
 const _slug = slugify(_name);
 
 export const site = {

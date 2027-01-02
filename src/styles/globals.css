@@ -1216,7 +1216,7 @@ body::before {
 
   /* Print-only header + footer injected into every page. */
   body::after {
-    content: 'First Baptist Church of Auburn · fbc-auburn.nathanjnixon86.workers.dev';
+    content: 'First Baptist Church of Auburn · firstauburn.org';
     display: block;
     margin-top: 0.5in;
     padding-top: 0.25in;
