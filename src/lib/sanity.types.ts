@@ -6121,6 +6121,7 @@ export type ContactPage = {
     _type: 'image';
   };
   heroScriptAccent?: string;
+  formHeading?: string;
   formIntroNote?: string;
   formProjectTypeOptions?: Array<string>;
   formLocationOptions?: Array<string>;
