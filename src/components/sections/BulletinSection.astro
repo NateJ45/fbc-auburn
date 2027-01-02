@@ -61,15 +61,15 @@ const earlier = currentDownloads(
     ) : (
       <WatchLiveLine title="The first bulletin is not up yet.">
         <p class="empty-watch__more">
-          Check back on Sunday morning, or{' '}
+          {nextLine || 'Check back soon.'} Need something before then?{' '}
           <a class="c-link" href="/contact/?topic=question&about=The%20bulletin">
-            ask the church office
+            Ask the church
           </a>
           .
         </p>
       </WatchLiveLine>
     )}
-    {(!bulletin || !thisWeek) && nextLine && <p class="c-meta mt-m">{nextLine}</p>}
+    {bulletin && !thisWeek && nextLine && <p class="c-meta mt-m">{nextLine}</p>}
     {earlier.length > 0 && (
       <>
         <h2 id={headingId} class="font-display text-h2 auburn-h2 leading-tight mt-section-md mb-m">

@@ -1208,6 +1208,7 @@ html:not([data-clean-view]) .pc-in:has(> [data-slot-closes]) .pc-by {
   line-height: var(--lh-title);
 }
 .pl-rows {
+  container: ledger / inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1227,6 +1228,7 @@ html:not([data-clean-view]) .pc-in:has(> [data-slot-closes]) .pc-by {
   font-family: var(--font-display);
   font-size: var(--fs-title-sm);
   line-height: var(--lh-title);
+  text-wrap: balance;
 }
 .pl-row__dots {
   flex: 1;
@@ -1234,6 +1236,16 @@ html:not([data-clean-view]) .pc-in:has(> [data-slot-closes]) .pc-by {
   border-bottom: 2px dotted var(--porch-dots);
   translate: 0 -4px;
   transform-origin: left;
+}
+/* On a narrow card the titles run to two lines, and a leader beside two lines is a stray row of dots
+   (2027-01-02): there the titles have its room, and the tick stands at the end of the line. */
+@container ledger (width < 26rem) {
+  .pl-row__dots {
+    display: none;
+  }
+  .pl-row__tick {
+    margin-left: auto;
+  }
 }
 .pl-row__tick {
   flex: none;

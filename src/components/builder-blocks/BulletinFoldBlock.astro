@@ -145,13 +145,12 @@ const idOf = (key: string) => `${headingId}-${key}`;
                 <div class="bf-front">
                   <p class="bf-front__name">The first bulletin is not up yet.</p>
                   <p class="bf-note">
-                    Check back on Sunday morning, or{' '}
+                    {nextLine || 'Check back soon.'} Need something before then?{' '}
                     <a class="bf-link" href="/contact/?topic=question&about=The%20bulletin">
-                      ask the church office
+                      Ask the church
                     </a>
                     .
                   </p>
-                  {nextLine && <p class="bf-note">{nextLine}</p>}
                 </div>
               ))}
 
