@@ -1,0 +1,246 @@
+---
+// Safe to edit by hand
+// The church at dusk, behind the welcome on Home (2027-01-02). It is one of the two answers to "What
+// is behind the welcome?" in the Studio (the other is a photo or a film), and it needs no picture of
+// anybody: the church's own building with a light on for each group, and the light from its open door
+// falling across the lot to "Come as you are."
+//
+// The building is the one on Ministries (porch/ChurchWindows.astro), the same groups in the same
+// windows, in evening colors. This file adds what is around it: the sky, the far trees, the light,
+// the doors, and a grown-up and a child on their way in.
+//
+// As the page opens the windows come on one after another, the doors open and the light reaches the
+// words: about a second and a half, once. The words and the buttons are there from the first paint and
+// never move. No script; with reduced motion, without animation and in print everything is simply on.
+//
+// How it stands in the hero (the ground line right above the words at every width, the steeple below
+// the menu): src/styles/home-hero-dusk.css.
+import ChurchWindows from '@/components/porch/ChurchWindows.astro';
+import { person } from '@/lib/church-drawing';
+import { FRONT, treeline, type GroupWindow } from '@/lib/church-front';
+import '@/styles/home-hero-dusk.css';
+
+interface Props {
+  rooms: GroupWindow[];
+}
+const { rooms } = Astro.props;
+
+const { door, floor, ground } = FRONT;
+/** The far trees are one stretch, set down again and again until they reach both edges of any screen. */
+const STRETCH = 1200;
+const along = [-3, -2, -1, 0, 1, 2, 3, 4];
+/** Long flat clouds over the last of the light: [x, y, length, height], low ones first. */
+const cloud = ([x, y, w, h]: number[]) =>
+  `M${x} ${y}c${w * 0.22} ${-h} ${w * 0.72} ${-h * 1.1} ${w} 0c${-w * 0.3} ${h * 0.5} ${-w * 0.78} ${h * 0.45} ${-w} 0z`;
+const clouds = {
+  low: [
+    [-1240, 306, 520, 8],
+    [-560, 288, 430, 7],
+    [470, 300, 560, 8],
+    [1120, 282, 520, 9],
+    [1830, 304, 560, 8],
+  ],
+  mid: [
+    [-900, 226, 560, 13],
+    [-210, 204, 380, 11],
+    [690, 214, 600, 13],
+    [1440, 188, 640, 14],
+  ],
+  high: [
+    [-1180, 128, 640, 15],
+    [-330, 92, 560, 14],
+    [560, 112, 720, 16],
+    [1560, 84, 680, 15],
+  ],
+};
+/** The light: as wide as the doorway, then the steps, then wider and wider over the lot. */
+const REACH = 900;
+const spread = (half: number, out: number) =>
+  `M${door - half} ${ground}h${2 * half}L${door + half + out} ${ground + REACH}H${door - half - out}z`;
+const parent = person(door - 17, ground + 10, true, 2.9);
+const child = person(door + 16, ground + 10, false, 2.9);
+/** A long shadow on the lot, leaning away from the door. */
+const shadow = (x: number, half: number, length: number) => {
+  const lean = (x - door) * (length / 62);
+  return `M${x - half} ${ground + 10}h${2 * half}l${lean + half} ${length}h${-4 * half}z`;
+};
+---
+
+<div class="hb-dusk" aria-hidden="true">
+  <ChurchWindows groups={rooms} picture>
+    <g slot="behind">
+      <defs>
+        <path id="dusk-far" d={treeline(STRETCH, 11, 14, 38)}></path>
+        <path id="dusk-near" d={treeline(STRETCH, 29, 7, 22)}></path>
+        <linearGradient
+          id="dusk-light"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1={ground}
+          x2="0"
+          y2={ground + REACH}
+        >
+          <stop offset="0" stop-color="#ffc566" stop-opacity="0.3"></stop>
+          <stop offset="0.3" stop-color="#ffc566" stop-opacity="0.19"></stop>
+          <stop offset="0.85" stop-color="#ffc566" stop-opacity="0"></stop>
+        </linearGradient>
+        <linearGradient
+          id="dusk-shadow"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1={ground + 10}
+          x2="0"
+          y2={ground + 190}
+        >
+          <stop offset="0" stop-color="#1b0b05" stop-opacity="0.9"></stop>
+          <stop offset="1" stop-color="#1b0b05" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      {Object.entries(clouds).map(([height, list]) => (
+        <path class={`dusk-cloud dusk-cloud--${height}`} d={list.map(cloud).join('')} />
+      ))}
+      {along.map((n) => (
+        <use class="dusk-far" href="#dusk-far" x={n * STRETCH - 260} />
+      ))}
+      {along.map((n) => (
+        <use class="dusk-near" href="#dusk-near" x={n * STRETCH} />
+      ))}
+    </g>
+
+    <g slot="front">
+      <g class="dusk-light">
+        <path
+          class="dusk-steps"
+          d={`M${door - 29} ${floor}h58L${door + 56} ${ground}h-112z`}
+        ></path>
+        <path fill="url(#dusk-light)" d={spread(56, 470)}></path>
+        <path fill="url(#dusk-light)" d={spread(40, 210)}></path>
+        <path fill="url(#dusk-shadow)" d={shadow(door - 17, 15, 180)}></path>
+        <path fill="url(#dusk-shadow)" d={shadow(door + 16, 11, 180)}></path>
+      </g>
+      {[-1, 1].map((side) => (
+        <path
+          class={`dusk-door dusk-door--${side < 0 ? 'left' : 'right'}`}
+          d={`M${door} 244h${side * 29}v${floor - 244}h${side * -29}z`}
+        />
+      ))}
+      <g class="dusk-folk">
+        <path class="dusk-hands" d={`M${door - 6} ${ground - 15}l12 2`}></path>
+        <path d={parent.body}></path>
+        <circle cx={parent.cx} cy={parent.cy} r={parent.r}></circle>
+        <path d={child.body}></path>
+        <circle cx={child.cx} cy={child.cy} r={child.r}></circle>
+      </g>
+    </g>
+  </ChurchWindows>
+</div>
+
+<style>
+  /* ---- The building's evening colors. Everything inside a lit window keeps its own. ---- */
+  .hb-dusk :global(.cw) {
+    --cw-ink: #1d0c06;
+    --cw-paper: #f3dcc0;
+    --cw-candle: #ffc566;
+    --cw-trim: #a5866f;
+    --cw-brick: #64260f;
+    --cw-brick-front: #7a3016;
+    --cw-porch: #42170a;
+    --cw-tile: #3c1a0e;
+    --cw-boards: #86695a;
+    --cw-joints: #8d4a2f;
+    --cw-hedge: #3d160a;
+    --cw-trunks: #2b1008;
+    --cw-leaf-1: #331208;
+    --cw-leaf-2: #57220f;
+    --cw-leaf-3: #43190b;
+    --cw-leaf-4: #6f3a22;
+    --cw-leaf-5: #7a5326;
+    /* Six windows in well under a second, then the doors. */
+    --cw-slow: 260ms;
+    --cw-first: 120ms;
+    --cw-next: 105ms;
+  }
+  .dusk-cloud--low {
+    fill: #f0b26a;
+    opacity: 0.45;
+  }
+  .dusk-cloud--mid {
+    fill: #b5603a;
+    opacity: 0.45;
+  }
+  .dusk-cloud--high {
+    fill: #7a3820;
+    opacity: 0.45;
+  }
+  .dusk-far {
+    fill: #6b2f17;
+  }
+  .dusk-near {
+    fill: #35130a;
+  }
+  .dusk-steps {
+    fill: #ffc566;
+    opacity: 0.62;
+  }
+  .dusk-folk {
+    fill: #1d0c06;
+  }
+  .dusk-hands {
+    stroke: #1d0c06;
+    stroke-width: 6.5;
+    stroke-linecap: round;
+  }
+  /* Shut, the doors are a little darker than the wall. They are open unless they are opening. */
+  .dusk-door {
+    fill: #7d6352;
+    stroke: #1d0c06;
+    stroke-width: 2;
+    transform: scaleX(0);
+    transform-box: fill-box;
+  }
+  .dusk-door--left {
+    transform-origin: 0 50%;
+  }
+  .dusk-door--right {
+    transform-origin: 100% 50%;
+  }
+  .dusk-light {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  .hb-dusk :global(.cw-leaf) {
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+  }
+  .hb-dusk :global(.cw-leaf + .cw-leaf) {
+    transform-origin: 0 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dusk-door {
+      animation: dusk-open 170ms ease-in 800ms backwards;
+    }
+    .hb-dusk :global(.cw-leaf) {
+      animation: dusk-swing 170ms ease-out 970ms backwards;
+    }
+    .dusk-light {
+      animation: dusk-reach 560ms cubic-bezier(0.2, 0.7, 0.3, 1) 880ms backwards;
+    }
+  }
+  @keyframes dusk-open {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes dusk-swing {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes dusk-reach {
+    from {
+      opacity: 0;
+      transform: scale(0.1);
+    }
+  }
+</style>

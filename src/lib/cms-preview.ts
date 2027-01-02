@@ -105,6 +105,8 @@ const NON_STEGA_FIELDS = new Set([
   'art',
   // 2027-01-02: the drawing beside an Invitation band's words (src/lib/end-scene.ts).
   'drawing',
+  // 2027-01-02: what is behind Home's welcome, a photo or film or the drawn church (HomeHero.astro).
+  'scene',
   'businessModel',
   // FBC Auburn, 2026-10-26: a short link's "Where does it go?" and "For now, or for good?".
   'linkKind',

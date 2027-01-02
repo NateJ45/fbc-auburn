@@ -1,0 +1,71 @@
+---
+// Safe to edit by hand
+//
+// HOME WITH THE CHURCH AT DUSK BEHIND THE WELCOME (2027-01-02): Home's hero drawn by the real HomeBoard
+// with FIXED words and "What is behind the welcome?" set to the drawing (ChurchAtDusk.astro), so
+// tests/home-dusk.spec.ts can check it whichever choice the church has made in the Studio. A photo and a
+// film are set too, on purpose: with the drawing chosen neither may be shown or downloaded. The lit
+// windows are the real Ministries page's groups. A section follows the hero, as on Home, for the hand-off.
+// Its twin with the film is /styleguide/home-hero/. Like the other walls: noindex, out of the sitemap
+// ('/styleguide' is filtered in astro.config.mjs) and under a reserved slug.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeBoard from '@/components/home/HomeBoard.astro';
+import { site } from '@/data/site';
+import { getSiteSettings } from '@/lib/queries';
+
+const hero = {
+  _type: 'heroSection',
+  _key: 'hero',
+  scene: 'dusk',
+  eyebrow: 'First Baptist Church of',
+  headline: 'Auburn',
+  welcome: 'Come as you are.',
+  subhead:
+    'Here at First Baptist Church of Auburn, everyone is family and loves the Lord. Come as you are, open the Bible with us, and you will not stay a stranger for long.',
+  backgroundImage: {
+    _type: 'image',
+    alt: '',
+    asset: {
+      _type: 'reference',
+      _ref: 'image-0123456789abcdef0123456789abcdef01234567-1600x900-jpg',
+    },
+  },
+  backgroundVideo: { url: '/shot-examples/sermon.mp4', mimeType: 'video/mp4' },
+  primaryCta: {
+    _type: 'ctaBlock',
+    label: 'Plan your first visit',
+    linkType: 'external',
+    externalUrl: '/plan-your-visit/',
+  },
+  secondaryCta: {
+    _type: 'ctaBlock',
+    label: 'Watch a sermon',
+    linkType: 'external',
+    externalUrl: '/sermons/',
+  },
+};
+const next = {
+  _type: 'richTextSection',
+  _key: 'next',
+  heading: 'The section after it',
+  body: [
+    {
+      _type: 'block',
+      _key: 'p',
+      style: 'normal',
+      markDefs: [],
+      children: [{ _type: 'span', _key: 's', text: 'It rises over the church.', marks: [] }],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Home with the church at dusk | ${site.name}`}
+  description="Fixed-words Home hero with the church at dusk. Not for visitors."
+  noindex
+  home
+  siteSettings={await getSiteSettings()}
+>
+  <HomeBoard sections={[hero, next]} />
+</BaseLayout>

@@ -6,6 +6,8 @@ import {
   WINDOWS_MIN,
   groupWindows,
   leaves,
+  roomsAtDusk,
+  treeline,
   windowsAt,
 } from './church-front.ts';
 
@@ -80,4 +82,32 @@ test('a tree is the same tree in every build, and keeps only the leaves that can
     tree(() => false),
     ['', '', '', '', ''],
   );
+});
+
+test('at dusk every lit room is a group the church has, in the same window as on Ministries', () => {
+  const groups = SIX.map((t) => group(t, { windowScene: 'coffee' }));
+  assert.deepEqual(roomsAtDusk(groups), groupWindows(groups));
+  // No group is made up: with none to show, the lights are on and nobody is in the windows.
+  for (const none of [null, [], [group('Kids')]]) {
+    const rooms = roomsAtDusk(none);
+    assert.equal(rooms.length, 6);
+    assert.ok(rooms.every((r) => r.scene === 'empty' && r.title === ''));
+  }
+});
+
+test('the far trees come out the length they were asked for, so the next length joins on', () => {
+  for (const [width, seed] of [
+    [430, 5],
+    [860, 11],
+    [700, 3],
+  ]) {
+    const path = treeline(width, seed, 16, 34);
+    assert.equal(path, treeline(width, seed, 16, 34));
+    const crowns = [...path.matchAll(/a[\d.]+ (\d+) 0 0 1 (\d+) 0/g)];
+    assert.equal(
+      crowns.reduce((sum, [, , w]) => sum + Number(w), 0),
+      width,
+    );
+    assert.ok(crowns.every(([, h, w]) => Number(h) >= 16 && Number(h) <= 34 && Number(w) >= 20));
+  }
 });

@@ -72,6 +72,8 @@ interface Props {
   ogCard?: Partial<CardRequest>;
   /** False on a page that already shows the footer's photo of the building (src/lib/page-pictures.ts). */
   footerPhoto?: boolean;
+  /** A styleguide page that stands for Home: it gets Home's header, which lies over the hero. */
+  home?: boolean;
 }
 
 const {
@@ -87,6 +89,7 @@ const {
   searchType = 'page',
   ogCard = {},
   footerPhoto = true,
+  home = false,
 } = Astro.props as Props;
 
 // Visitor search (PORTS.md card 126). With search on, <main> carries
@@ -420,7 +423,7 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
       </div>
     )}
 
-    <Header siteSettings={siteSettings} />
+    <Header siteSettings={siteSettings} home={home} />
 
     {/* Site search (cards 122 and 126). With search on, an indexable page's
         <main> carries data-pagefind-body (main content only) and its type as a

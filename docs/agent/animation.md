@@ -76,6 +76,23 @@ The first slide stays the eager `fetchpriority="high"` LCP image; the rest lazy-
 
 ---
 
+## Home's church at dusk (FBC Auburn, 2027-01-02)
+
+When Home's opening banner is set to the church at dusk (`home/ChurchAtDusk.astro`), the page opens with the lights
+coming on. CSS only, once, and over in 1,440 ms at the latest:
+
+| When (ms)    | What                                                                           |
+| ------------ | ------------------------------------------------------------------------------ |
+| 120 to 905   | Six windows, 105 apart, each over 260 (`--cw-first`, `--cw-next`, `--cw-slow`) |
+| 800 to 1,140 | The doors open                                                                 |
+| 880 to 1,440 | The light grows from the doorsill across the lot and the words                 |
+
+- The words and the buttons stand still from the first paint: the hero carries `data-flow="off"`, which
+  `flow.css` and `flow.ts` leave alone. `tests/home-dusk.spec.ts` compares their places at the first and last moment.
+- Every animation fills backwards only, so with reduced motion, or in a browser that runs none, everything is on.
+- As the page moves on, the words lift and fade and the evening goes darker, and the church stays where it is
+  (a CSS scroll timeline, from 961px, like the photo hero's).
+
 ## Home hero video (FBC Auburn, 2026-10-25)
 
 Home's hero (`src/components/home/HomeHero.astro`, not the starter's `HeroBackground`) can play

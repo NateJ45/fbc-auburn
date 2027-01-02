@@ -3631,6 +3631,7 @@ export type HeroSection = {
   showTimes?: boolean;
   welcome?: string;
   subhead?: string;
+  scene?: 'photo' | 'dusk';
   backgroundImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;

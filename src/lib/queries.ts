@@ -861,6 +861,21 @@ export async function getPage(slug: string) {
   );
 }
 
+/** The groups on the Ministries page, in order: Home's church at dusk has a light on for each
+ *  (ChurchAtDusk.astro), so the two drawings are one building. */
+export async function getMinistryGroups(): Promise<
+  { title?: string; windowScene?: string; cards?: { title?: string }[] }[]
+> {
+  const groups = await sanityFetch(
+    `*[_type == "page" && slug.current == "ministries" && archived != true][0]
+      .pageBuilder[_type == "findYourPlaceSection" && hidden != true][0]
+      .groups[]{ title, windowScene, cards[]{ title } }`,
+    {},
+    [],
+  );
+  return groups ?? [];
+}
+
 // Slugs of every published custom page, for getStaticPaths in [slug].astro.
 //
 // `archived != true`, never `archived == false`: a page made before the archive
