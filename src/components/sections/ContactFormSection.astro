@@ -355,6 +355,20 @@ const hasRoadmap = roadmapSteps.length > 0;
       <ContactSocials links={socials} id="contact-social-phone" />
     </div>
   )}
+  {/* A link that fills in part of the form opens at the form (2027-01-02): ?topic=, ?about= and
+      ?visit= are what ContactForm.tsx reads, and on a phone the form is two screens down the page. The
+      address gets the #write it was missing, so the browser does the scrolling, at once and with focus
+      left alone. Back keeps its place: by then the address has its #. The router reads its own entry
+      back (a # change empties it). Prayers are on their way to /prayer/ (contact.astro). */}
+  <script is:inline>
+    (() => {
+      const asks = /[?&](topic|about|visit)=/i.test(location.search);
+      if (!asks || location.hash || /[?&]topic=pray/i.test(location.search)) return;
+      const entry = history.state;
+      location.replace('#write');
+      if (entry) history.replaceState(entry, '');
+    })();
+  </script>
 </section>
 
 <style>
