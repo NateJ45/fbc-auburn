@@ -892,6 +892,11 @@ export async function getAllPageSlugs(): Promise<string[]> {
   return list.map((p) => p.slug).filter(buildableAddress);
 }
 
+/** Is "Invite a friend" on the website? Every link to it asks first, so archiving the page takes its
+ *  links with it. */
+export const inviteIsOn = async (): Promise<boolean> =>
+  (await getAllPageSlugs()).includes('invite');
+
 // Custom pages flagged to appear in the main nav and/or footer. Header.astro
 // and Footer.astro can inject these alongside the built-in links.
 //

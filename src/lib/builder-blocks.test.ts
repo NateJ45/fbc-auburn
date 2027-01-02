@@ -97,6 +97,13 @@ describe('eventPlace', () => {
     assert.equal(p?.atChurch, false);
     assert.match(p!.mapsUrl, /query=Hamilton%20Park%2C%20123%20Main%20St$/);
   });
+  it('sends people to the church for a room in this building, not to any hall of that name', () => {
+    const p = eventPlace('Fellowship Hall', CHURCH);
+    assert.deepEqual(p?.lines, ['Fellowship Hall', ...CHURCH.lines]);
+    assert.equal(p?.mapsUrl, CHURCH.mapsUrl);
+    assert.equal(p?.oneLine, `Fellowship Hall, ${CHURCH.oneLine}`);
+    assert.equal(eventPlace('Fellowship Hall', { ...CHURCH, confirmed: false })?.oneLine, '');
+  });
   it('falls back to the church address, left out of the calendar while unconfirmed', () => {
     assert.equal(eventPlace('', CHURCH)?.oneLine, CHURCH.oneLine);
     const unconfirmed = eventPlace(null, { ...CHURCH, confirmed: false });

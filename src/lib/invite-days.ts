@@ -21,6 +21,7 @@ import {
   clockLabel,
   dayPlan,
   dayTitle,
+  inThisBuilding,
   monthDay,
   plain,
   weekdayOf,
@@ -176,11 +177,6 @@ const slim = ({ day, time, starts, over, plan, usual }: InviteDay): InviteDay =>
   usual,
 });
 
-/** Words typed as an event's place that mean a room in this building, so the church's address still
- *  goes under them. Anything else typed there is somewhere else, and its own words stand alone. */
-const ROOM =
-  /^(the )?(fellowship hall|sanctuary|auditorium|basement|lower level|kitchen|parking lot|front lawn|lawn|classrooms?|church)$/i;
-
 /** The slug of an event's own page: "/events/vbs/" is "vbs". */
 const eventSlug = (href: string): string => href.replace(/\/+$/, '').split('/').pop() ?? '';
 
@@ -196,10 +192,10 @@ export type EventDate = Pick<
 const EVENING_FROM = 18 * 60;
 
 /** Where an event is, line by line: a room in this building has the church's own lines under it. */
-export function eventPlace(location: string | null | undefined, church: string[]): string[] {
+export function placeLines(location: string | null | undefined, church: string[]): string[] {
   const where = plain(location);
   if (!where) return church;
-  return ROOM.test(where) ? [where, ...church] : where.split(/\r?\n/);
+  return inThisBuilding(where) ? [where, ...church] : where.split(/\r?\n/);
 }
 
 export function eventDay(ev: EventDate): InviteDay {
@@ -278,7 +274,7 @@ export function inviteChoices(opts: {
       lead: typed(w.eventCard, INVITE_WORDS.eventCard),
       title: plain(ev.title),
       words: typed(w.eventWords, INVITE_WORDS.eventWords),
-      place: eventPlace(ev.location, place),
+      place: placeLines(ev.location, place),
       days: [eventDay(ev)],
     });
   }
