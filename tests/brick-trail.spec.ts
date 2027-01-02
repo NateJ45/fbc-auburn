@@ -30,7 +30,7 @@ const onWords = (page: Page) =>
 for (const [path, width] of [
   ['/ministries/', 1280],
   ['/what-we-believe/', 1280],
-  ['/ministries/', 375],
+  ['/ministries/', 768],
 ] as const) {
   test(`${path} at ${width}: the brick path goes round the words`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -48,11 +48,18 @@ for (const [path, width] of [
   });
 }
 
-test('a page that does not ask for the path never fetches its script', async ({ page }) => {
-  const asked: string[] = [];
-  page.on('request', (r) => asked.push(r.url()));
-  await page.goto('/give/');
-  await page.waitForTimeout(2500);
-  expect(asked.filter((u) => u.includes('brick-trail'))).toEqual([]);
-  await expect(page.locator('main > svg.bgpath')).toHaveCount(0);
-});
+// Search is built in code, so it asks for no path whatever the content is; a phone has no room.
+for (const [what, path, width] of [
+  ['a page that does not ask for the path', '/search/', 1280],
+  ['a phone', '/ministries/', 375],
+] as const) {
+  test(`${what} never fetches its script`, async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(r.url()));
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    await page.waitForTimeout(2500);
+    expect(asked.filter((u) => u.includes('brick-trail'))).toEqual([]);
+    await expect(page.locator('main > svg.bgpath')).toHaveCount(0);
+  });
+}

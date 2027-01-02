@@ -9,7 +9,7 @@
 // free squares, a gentle curve and the long S it has always had. Where there is no free way through
 // it simply passes under, and comes out on the other side. A glimpse shorter than nine courses is
 // left out (a patch of brick is not a path), and each stretch starts and ends ragged, like a path
-// still being laid.
+// still being laid. A phone has no room beside its words, so it gets none.
 //
 // Nothing here follows the pointer or runs by itself. Each stretch fades in just ahead of the
 // reader; reduced motion, ?still and print have it finished or not at all (motion.css, print.css).
@@ -27,6 +27,13 @@ const TAKEN =
   '.surface-feature, .surface-brick, .itp__grid';
 /** Courses in the shortest stretch worth drawing. */
 const SHORTEST = 9;
+/** The narrowest page with room for a path, in CSS pixels (48rem; motion.ts asks the same). */
+const ROOM = 768;
+/** A brick's length (across the path), a course's depth (along it), the joint, and the width. */
+const brick = 36;
+const course = 15;
+const joint = 4;
+const half = (2.5 * (brick + joint) - joint) / 2;
 
 /** Lays the path and keeps it ahead of the reader. Returns a function that takes it all away. */
 export function brickTrail(main: HTMLElement, still: boolean): () => void {
@@ -43,12 +50,11 @@ export function brickTrail(main: HTMLElement, still: boolean): () => void {
     const W = main.offsetWidth;
     const H = main.offsetHeight;
     if (!W || !H) return;
-    const narrow = W < 560;
-    const brick = narrow ? 24 : 36; // a brick's length, across the path
-    const course = narrow ? 11 : 15; // a course's depth, along the path
-    const joint = narrow ? 3 : 4;
-    const bricks = narrow ? 2 : 2.5; // across
-    const half = (bricks * (brick + joint) - joint) / 2;
+    if (W < ROOM) {
+      main.querySelector(':scope > svg.bgpath')?.remove();
+      stretches = [];
+      return;
+    }
 
     // 1. Read the page. Every read comes before any write.
     const box = main.getBoundingClientRect();
