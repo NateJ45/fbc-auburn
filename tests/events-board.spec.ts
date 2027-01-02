@@ -324,3 +324,82 @@ test.describe('Events: the week, the month, what is coming up, the quick panel',
     });
   }
 });
+
+// The content the checks use has no events, so no event page is built for them: the day it shows
+// (EventDay.astro) stands on the wall four times over instead.
+test.describe('An event on its own page: its day', () => {
+  const day = (page: Page, title: string) =>
+    page.locator('[data-event-days]').getByRole('region', { name: title });
+
+  test('one date has its drawing, its brick, the time, the place and what to do', async ({
+    page,
+  }) => {
+    await openWall(page);
+    const one = day(page, 'Church supper');
+    await expect(one.getByRole('heading', { level: 2 })).toHaveText(
+      /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}$/,
+    );
+    await expect(one.locator('img')).toHaveCount(1);
+    await expect(one.locator('.evp-time')).toHaveText(/^\d{1,2}:\d\d to \d{1,2}:\d\d [ap]m$/);
+    await expect(one.getByText('The shelter at the park')).toBeVisible();
+    await expect(one.getByRole('link', { name: 'Sign up' })).toBeVisible();
+    await expect(one.getByRole('link', { name: /^Directions/ })).toHaveAttribute('href', /shelter/);
+    await one.locator('[data-add-event] summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(one.getByRole('link', { name: 'Apple Calendar or Outlook' })).toHaveAttribute(
+      'href',
+      '/events/church-supper.ics',
+    );
+  });
+
+  test('a repeating event lists the dates after the next one', async ({ page }) => {
+    await openWall(page);
+    const monthly = day(page, 'Ladies Bible study');
+    const later = monthly.getByRole('list', { name: 'And after that' }).getByRole('listitem');
+    await expect(later).toHaveCount(5);
+    await expect(later.first()).toHaveText(/^[A-Z][a-z]{2} \d{1,2}$/);
+    await expect(monthly.locator('.evp-repeats')).toHaveText(
+      /^(First|Second|Third|Fourth|Last) [A-Z][a-z]+day of every month$/,
+    );
+    await expect(monthly.getByRole('link', { name: 'Sign up' })).toHaveCount(0);
+  });
+
+  test('five days are five bricks, read out as first to last', async ({ page }) => {
+    await openWall(page);
+    const five = day(page, 'Vacation Bible School');
+    await expect(five.locator('.wk-brick')).toHaveCount(5);
+    const word = '[A-Z][a-z]+day, [A-Z][a-z]+ \\d{1,2}';
+    await expect(
+      five.getByRole('heading', { name: new RegExp(`^${word} to ${word}$`) }),
+    ).toHaveCount(1);
+    await expect(five.locator('.evp-time')).toHaveText(
+      /^[A-Z][a-z]+ \d{1,2} to ([A-Z][a-z]+ )?\d{1,2}$/,
+    );
+  });
+
+  test('a cancelled event says so, with nothing to draw and nothing to press', async ({ page }) => {
+    await openWall(page);
+    const off = day(page, 'Spring workday');
+    await expect(off.locator('.evp-time')).toHaveText('Cancelled');
+    await expect(off.locator('img')).toHaveCount(0);
+    await expect(off.getByRole('link')).toHaveCount(0);
+    await expect(off.locator('summary')).toHaveCount(0);
+  });
+
+  for (const width of [320, 1280]) {
+    test(`axe finds nothing and nothing runs off the page at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openWall(page);
+      const days = page.locator('[data-event-days]');
+      await days.scrollIntoViewIfNeeded();
+      const wide = await days.evaluate((root) =>
+        [...root.querySelectorAll('*')]
+          .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
+          .map((el) => el.className),
+      );
+      expect(wide).toEqual([]);
+      const r = await new AxeBuilder({ page }).include('[data-event-days]').analyze();
+      expect(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    });
+  }
+});

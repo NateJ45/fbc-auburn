@@ -60,6 +60,13 @@ describe('calendarEventsJsonLd', () => {
     assert.equal(e.location.name, 'The park');
     assert.equal(e.location.address, undefined);
   });
+  it('says so when the church has called it off', () => {
+    const [on, off] = JSON.parse(
+      calendarEventsJsonLd([row({}), { ...row({ key: 'k2' }), cancelled: true }], opts)!,
+    )['@graph'];
+    assert.equal(on.eventStatus, 'https://schema.org/EventScheduled');
+    assert.equal(off.eventStatus, 'https://schema.org/EventCancelled');
+  });
   it('an all-day event is dates only', () => {
     const [e] = JSON.parse(
       calendarEventsJsonLd(

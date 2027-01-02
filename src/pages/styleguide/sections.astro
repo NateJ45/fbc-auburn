@@ -24,12 +24,17 @@
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
+import EventDay from '@/components/porch/EventDay.astro';
 import { site } from '@/data/site';
+import { eventPlace } from '@/lib/builder-blocks';
+import { repeatSaid } from '@/lib/church-calendar';
+import { getChurchFacts } from '@/lib/church-data';
 import { FIXTURE_FORMS } from '@/lib/church-form-fixtures';
 import { FIXTURE_RSVP_BLOCK } from '@/lib/mail-fixtures';
 import { churchDataNow } from '@/lib/church-feeds';
 import { addDays, churchNow } from '@/lib/church-facts';
 import { INVITE_WORDS, WELCOME_WORDS } from '@/lib/invite';
+import { addEventLinks, toCalendarEvent, upcomingDates } from '@/lib/sanity-events';
 
 /** A church day `n` days from the build (negative: before it). */
 const SOON = (n: number) => addDays(churchNow(churchDataNow()).date, n);
@@ -2097,6 +2102,57 @@ const WINDOW_CHECKS: Record<string, unknown>[] = [
     })),
   },
 ];
+
+// The day of an event on its own page (EventDay.astro, 2027-01-02), which no section draws: one date,
+// one that comes back every month, one of five days, and one the church has called off.
+const wallNow = churchDataNow();
+const wallChurch = (await getChurchFacts()).address;
+const EVENT_DAYS = [
+  {
+    _id: 'day-one',
+    title: 'Church supper',
+    slug: 'church-supper',
+    start: `${SOON(9)}T22:00:00Z`,
+    end: `${SOON(9)}T23:30:00Z`,
+    location: 'The shelter at the park',
+    signupUrl: '#',
+  },
+  {
+    _id: 'day-monthly',
+    title: 'Ladies Bible study',
+    slug: 'ladies-bible-study',
+    start: `${SOON(4)}T15:00:00Z`,
+    end: `${SOON(4)}T16:30:00Z`,
+    repeats: 'monthlyWeekday',
+  },
+  {
+    _id: 'day-five',
+    title: 'Vacation Bible School',
+    slug: 'vacation-bible-school',
+    start: `${SOON(20)}T17:00:00Z`,
+    allDay: true,
+    days: 5,
+  },
+  {
+    _id: 'day-off',
+    title: 'Spring workday',
+    slug: 'spring-workday',
+    start: `${SOON(12)}T17:00:00Z`,
+    end: `${SOON(12)}T19:00:00Z`,
+    cancelled: true,
+  },
+].map((doc) => {
+  const ev = toCalendarEvent(doc)!;
+  const dates = upcomingDates(ev, wallNow);
+  return {
+    title: doc.title,
+    dates,
+    repeats: repeatSaid(ev),
+    place: eventPlace(doc.location, wallChurch),
+    signup: doc.signupUrl,
+    add: addEventLinks(dates[0], site.url, ''),
+  };
+});
 ---
 
 <BaseLayout
@@ -2121,4 +2177,20 @@ const WINDOW_CHECKS: Record<string, unknown>[] = [
   <div data-window-checks>
     <SectionRenderer sections={WINDOW_CHECKS} idPrefix="fx-windows" />
   </div>
+  <div class="porch-event wall-days" data-event-days>
+    {EVENT_DAYS.map(({ title, ...day }) => (
+      <section aria-label={title}>
+        <EventDay {...day} />
+      </section>
+    ))}
+  </div>
 </BaseLayout>
+
+<style>
+  .wall-days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-12) var(--space-8);
+    padding: var(--spacing-section-md) var(--gutter);
+  }
+</style>

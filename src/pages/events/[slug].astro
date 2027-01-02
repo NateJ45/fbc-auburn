@@ -182,7 +182,7 @@ const cardLines = eventKicker(dates[0], doc.location, facts, open ? '' : kicker)
         <SampleNote {sample} kind="event" />
         {open && <InvitedBy />}
       </div>
-      <EventDay {dates} repeats={repeatSaid(ev)} {place} {signup} {add} headingId="event-when" />
+      <EventDay {dates} repeats={repeatSaid(ev)} {place} {signup} {add} />
       <div class="evp-more">
         {photo && (
           <SanityImage

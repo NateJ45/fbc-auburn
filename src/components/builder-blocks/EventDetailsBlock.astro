@@ -19,8 +19,6 @@
 import SanityImage from '@/components/SanityImage.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
-import AddEvent from '@/components/porch/AddEvent.astro';
-import type { AddEventLinks } from '@/lib/sanity-events';
 import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow } from '@/lib/church-feeds';
 import { churchToday } from '@/lib/church-blocks';
@@ -42,17 +40,11 @@ import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
 
 interface Props {
   block: ProjectedEventDetailsSection;
-  /** The heading to show, when it is not the event's name (an event page, which names it above). */
-  heading?: string;
   surface?: CadenceSurface;
   headingId: string;
   primaryVariant?: 'primary' | 'navy';
   isFirst?: boolean;
   now?: Date;
-  /** A sample event (src/lib/sample-content.ts): no calendar file and no structured data. */
-  sample?: boolean;
-  /** An event with its own page: the links that add it (addEventLinks), in place of the file here. */
-  add?: AddEventLinks | null;
 }
 const {
   block,
@@ -61,9 +53,6 @@ const {
   primaryVariant = 'navy',
   isFirst = false,
   now = churchDataNow(),
-  heading,
-  sample = false,
-  add = null,
 } = Astro.props;
 
 const rows = upcomingOccurrences(block.occurrences, churchToday(now));
@@ -74,7 +63,7 @@ const photo = block.image?.asset ? block.image : null;
 const host = new URL(site.url).host;
 const pageUrl = new URL(Astro.url.pathname, site.url).href;
 const ics =
-  block.showCalendar === false || sample
+  block.showCalendar === false
     ? ''
     : eventIcs({
         title,
@@ -92,6 +81,7 @@ const button = block.button?.label ? block.button : null;
 const ld = calendarEventsJsonLd(
   rows.map((r) => ({
     key: r.key,
+    uid: r.key,
     title: r.label ? `${title}: ${r.label}` : title,
     location: place && !place.atChurch ? place.oneLine : '',
     description: plain(block.note),
@@ -101,7 +91,6 @@ const ld = calendarEventsJsonLd(
     allDayDays: 1,
     through: null,
     times: 1,
-    sample,
   })),
   {
     organizerId: `${site.url}/#business`,
@@ -143,7 +132,7 @@ const ld = calendarEventsJsonLd(
       {/* Grid areas place the three (builder-blocks.css): with a photo the card sits under the
           words beside the photo; without one it takes the narrow track. */}
       <div class="ev__words">
-        <SectionHeading eyebrow={block.eyebrow} headline={heading ?? title} headingId={headingId} />
+        <SectionHeading eyebrow={block.eyebrow} headline={title} headingId={headingId} />
         {block.note && <p class="ev__note">{block.note}</p>}
       </div>
 
@@ -198,7 +187,7 @@ const ld = calendarEventsJsonLd(
           )}
           {(ics || place) && (
             <p class="ev__links">
-              {!add && ics && (
+              {ics && (
                 <a class="ev__link hit-44" href={icsHref(ics)} download={icsFileName(title)}>
                   Add to my calendar
                 </a>
@@ -215,7 +204,6 @@ const ld = calendarEventsJsonLd(
               )}
             </p>
           )}
-          {add && <AddEvent class="ev__add" title={title} links={add} />}
         </div>
       </div>
     </div>
