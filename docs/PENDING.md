@@ -192,7 +192,7 @@ build time), canonicals point at workers.dev, and `public/_headers` sends `X-Rob
 
 **Launch, in one PR:** `_domain` in `src/data/site.ts`, `site` in `astro.config.mjs`, `domain` in
 `brand/brand.config.json` and the print footer line in `globals.css` all become `firstauburn.org`;
-`CLIENT_NOTES_ON` goes false (`client-notes.test.ts` fails until it does); delete the two firstauburn.org noindex
+`CLIENT_NOTES_ON` goes false (`client-notes.test.ts` fails until it does), which also takes `/review/` away; delete the two firstauburn.org noindex
 rules in `public/_headers`; fix the shot-list tests that assume a pre-launch address; set the `SITE_URL` repo variable
 to `https://firstauburn.org` (uptime and live-watch). After it: the analytics launch-day checks (1za: GA4 Realtime, the
 sitemap in Search Console, the Report dates),
@@ -564,14 +564,36 @@ At launch, `CLIENT_NOTES_ON` false turns every box off: a slot whose stand-in wa
 stand-in again, so delete or replace those first (the Facebook ones are `fbca-fb-*` uploads). Not covered:
 the round signer portrait in Who we are (hidden while empty; same photo as Meet Pastor Jacob).
 
-### 1x. The preview for Jacob (2026-10-23)
+### 1x. The review page for Jacob: send it, then put his answers in (opened 2026-10-23, rebuilt 2027-01-01)
 
-**Blocker: Jacob's answers.** Every page carries marked placeholder copy ("[Placeholder: ...]" drafts and
-"[Jacob: ...]" asks, highlighted yellow) and a "For Jacob" notes pill listing what we need
-(`src/data/client-notes.ts`, `src/components/ClientNotes.astro`). Since 2026-10-24 every photo slot shows a
-"Photo needed" shot request instead of its stand-in (1x, the shot list, above). At launch: replace every bracket, set `CLIENT_NOTES_ON` to false, delete `public/shot-examples/` (nothing reads it then), and grep the
-dataset for "[Placeholder" and "[Jacob" (none may remain). The contact form cannot deliver until
-Web3Forms or D1 and email are set up (`docs/agent/` and OPERATIONS "Email").
+**Waiting on Jacob.** `/review/` is one page that takes about ten minutes on a phone: he looks at each page, answers
+15 short questions, sees the ten photos that matter most, approves the design, and sends Nathan one email with all of
+it. It is built only while the review layer is on (`CLIENT_NOTES_ACTIVE`), so it is a normal "page not found" after
+launch with nothing to remove by hand. It is noindexed, out of the sitemap and the site search, and no menu links to it.
+
+- The questions, pages and photos are in `src/data/review.ts`; the "For Jacob" notes read the same list. The rules
+  (what is saved, what the email says, when the page is gone) are in `src/lib/review.ts`, tested in
+  `src/lib/review.test.ts` and `tests/review.spec.ts`.
+- **When his email comes:** put each answer on the site, then delete its question from `src/data/review.ts`. An
+  answer saved on his phone for a question that is gone is simply dropped.
+  - Miles from the light by the BP: the number is in all three answers under "Which way are you coming?" on Plan your
+    visit. They say 3.5, his own words; the map makes it about 2.4.
+  - The church's Facebook Page: once he has taken the limit off, look at it in a private browser window, then turn off
+    "Facebook asks people to log in first" in Church facts.
+- The stock examples behind the "Photo needed" boxes (`public/shot-examples/`) can go at launch: nothing reads them
+  then.
+
+**Nice to have from Jacob** (taken off his list on 2027-01-01 so that it stays short; none of it holds up launch):
+
+- The verse in the footer, Hebrews 13:8: he sees it on every page, and can ask for another.
+- The church's WhatsApp link, if he wants it on the site (1zu).
+- A sound recording of each Sunday's message: the Podcast part of Sermons appears with the first one.
+- A YouTube channel for the church, in place of or beside Facebook.
+- A half-minute video of him saying hello, for Plan your visit.
+- Two or three quotes from members, with their yes (1zt5).
+- Which ministry cards belong under which filter (1zt2).
+- A few words from each leader about themselves, beyond what their cards say.
+- Who writes the news posts.
 
 Belief icons (2026-10-24): What we believe's nine cards carry stone icons (eight new ones, `crown` to
 `clouds-and-light` in `src/lib/stone-icons.ts`, set by `scripts/content/belief-icons.mjs`). Doctrine is

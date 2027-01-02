@@ -16,8 +16,8 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
   the King James wording the posts quote, and practice the posts do not show (the invitation, who
   takes the Lord's Supper, joining) is written the usual Southern Baptist way. What we believe and
   those practice lines read as settled, so they must not launch until Jacob has approved them
-  (`docs/PENDING.md` 1zt). **A fact no post gives is asked for, never guessed** (in the review notes,
-  `src/data/client-notes.ts`, or as a `[Jacob: ...]` note in the Studio, which visitors never see; below):
+  (`docs/PENDING.md` 1zt). **A fact no post gives is asked for, never guessed** (on the review page,
+  `src/data/review.ts`, or as a `[Jacob: ...]` note in the Studio, which visitors never see; below):
   the child safety sentence, the nursery, access inside the building, office hours and email, who
   counts the offering, the budget vote, a music team, leaders' names. **No bracket survives launch.**
   The sources read are listed in the studio's private notes, not here.
@@ -122,6 +122,5 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
 - **Give** (a Studio page since 2026-10-26, `page-give`): How gifts are cared for, as a text
   section: giving as worship, the Cooperative Program, and two asks (counting and statements, the
   budget vote). Answer them in the section before launch, or remove them.
-  Each page's asks are also in its "For Jacob" pill (`src/data/client-notes.ts`; hidden by default since 2026-12-06, open it with a `?notes=1` link); photo slots are in
-  Each page's asks are also in its "For Jacob" pill (`src/data/client-notes.ts`); photo slots are in
+  Each page's asks are also in its "For Jacob" pill (hidden by default since 2026-12-06, open it with a `?notes=1` link); photo slots are in
   `src/data/shot-list.ts`, keyed by the heading, so a renamed heading needs its key renamed too.
