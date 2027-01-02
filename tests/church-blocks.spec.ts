@@ -134,6 +134,38 @@ test.describe('church section library', () => {
     await expect(live.locator('iframe')).toHaveCount(1);
   });
 
+  test('Give: the address for the envelope is copied, or selected when it cannot be', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const held = window as unknown as { copied?: string; refuse?: boolean };
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (words: string) => {
+            if (held.refuse) throw new Error('not allowed');
+            held.copied = words;
+          },
+        },
+      });
+    });
+    await page.goto(WALL);
+    const mail = page.locator('[data-church-block="givingSection"] li', {
+      has: page.locator('address'),
+    });
+    const address = (await mail.first().locator('address').innerText()).trim();
+    const copy = mail.first().getByRole('button', { name: 'Copy the address' });
+    await copy.click();
+    await expect(mail.first().getByRole('button')).toHaveText('Copied');
+    expect(await page.evaluate(() => (window as unknown as { copied?: string }).copied)).toBe(
+      address,
+    );
+    await expect(copy).toBeVisible({ timeout: 5000 });
+    await page.evaluate(() => ((window as unknown as { refuse?: boolean }).refuse = true));
+    await copy.click();
+    await expect(mail.first().getByRole('button')).toHaveText('Press and hold to copy it');
+    expect((await page.evaluate(() => getSelection()?.toString() ?? '')).trim()).toBe(address);
+  });
+
   test('the form checks required answers, then sends', async ({ page }) => {
     await openWall(page);
     const form = block(page, 'formSection');
