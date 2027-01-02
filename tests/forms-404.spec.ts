@@ -187,7 +187,12 @@ test.describe('chip-first forms', () => {
       await page.goto('/contact/?topic=question&about=Music', { waitUntil: 'load' });
       await settle(page);
       expect(Math.abs(await formTop(page))).toBeLessThan(120);
-      await expect(page.locator('#write').getByLabel(/^Name/)).toBeInViewport();
+      // Its own name and its first question, whatever the editor has put first.
+      const form = page.locator('#write');
+      await expect(form.getByRole('heading').first()).toBeInViewport();
+      await expect(
+        form.locator('form').locator('input:not([tabindex="-1"]), textarea').first(),
+      ).toBeInViewport();
       expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
     });
 

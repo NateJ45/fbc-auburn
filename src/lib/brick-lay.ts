@@ -1,6 +1,6 @@
 // Safe to edit by hand
 // The order a mason would lay a small set of bricks (2026-10-24): bottom course first, left to
-// right, then back right to left on the course above, and so on. Used by the sill and the
+// right, then back right to left on the course above, and so on. Used by the
 // stepped section markers, whose bricks are generated paths (src/components/home/
 // stones.generated.ts); the laying itself is CSS (src/styles/flow.css "Brick laid by brick").
 //
