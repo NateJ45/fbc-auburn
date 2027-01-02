@@ -1074,6 +1074,21 @@
   line-height: var(--lh-body);
   color: var(--porch-muted);
 }
+/* Give online first, and the way down to giving by check, on the page's first screen. */
+.pl-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  margin-top: var(--space-6);
+}
+.pl-act__note {
+  flex: 1 0 100%;
+  max-width: 44ch;
+  margin: 0;
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
 .pl-verse {
   margin: var(--space-7) 0 0;
   max-width: 40ch;
@@ -1270,13 +1285,6 @@
   display: grid;
   gap: var(--space-4);
 }
-@media (min-width: 64rem) {
-  .pw-head {
-    grid-template-columns: 7fr 5fr;
-    gap: var(--space-block);
-    align-items: end;
-  }
-}
 .pw-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1287,7 +1295,7 @@
   text-wrap: balance;
 }
 .pw-lede {
-  margin: 0;
+  margin: var(--space-4) 0 0;
   max-width: 44ch;
   font-size: var(--fs-lead);
   line-height: var(--lh-body);
@@ -1415,13 +1423,89 @@
   background: rgb(227 191 166 / 0.16);
   font-size: var(--fs-small);
 }
-/* Details (The Art of Documentary): the countdown as dark tiles, two digits a unit, the button
-   below. Shown by script only; without it the "Next live" pill stands in. */
-.pw-count {
-  margin-top: var(--space-6);
+/* Watching from home (2027-01-01): when, then what to do, then the places. Quiet links between
+   Sundays; the first turns red while worship is on (WatchCinemaBlock's script). The countdown as
+   dark tiles, two digits a unit, is from Details (The Art of Documentary); the script shows it. */
+.pw-when {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  padding-block: var(--space-6);
+  border-block: 1px solid rgb(227 191 166 / 0.28);
+  scroll-margin-top: 7rem; /* off-scale: clears the fixed header */
 }
-.pw-count .pw-live[hidden],
-.pw-tiles[hidden] {
+/* A tablet or a laptop: when beside how long until then, and the places in a row under both. A wide
+   screen: all three side by side. */
+@media (min-width: 48rem) {
+  .pw-when {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-6) var(--space-block);
+    align-items: center;
+  }
+  .pw-when__go {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .pw-when__go .pw-actions {
+    flex: none;
+  }
+  .pw-when__go .pw-when__note {
+    margin-top: 0;
+  }
+}
+@media (min-width: 90rem) {
+  .pw-when {
+    grid-template-columns: minmax(0, 5fr) auto minmax(0, 5fr);
+  }
+  .pw-when__go {
+    grid-column: auto;
+    display: block;
+  }
+  .pw-when__go .pw-when__note {
+    margin-top: var(--space-4);
+  }
+}
+.pw-when__q {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--fs-small);
+  color: var(--porch-clay);
+}
+.pw-when__time {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-title);
+  color: var(--porch-on-dark);
+}
+.pw-when__how,
+.pw-when__note {
+  max-width: 42ch;
+  margin: var(--space-3) 0 0;
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+  color: var(--porch-sand);
+}
+.pw-when__note {
+  margin-top: var(--space-4);
+}
+.pw-place {
+  border: 1px solid rgb(227 191 166 / 0.5);
+  background: none;
+  color: var(--porch-on-dark);
+}
+@media (hover: hover) {
+  .pw-place:hover {
+    background: rgb(227 191 166 / 0.14);
+  }
+}
+.pw-when .pw-actions {
+  margin-top: 0;
+}
+.pw-when [hidden] {
   display: none;
 }
 .pw-tiles__q {
@@ -1432,8 +1516,7 @@
 }
 .pw-tiles__row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 @media (min-width: 48rem) {
   .pw-tiles__row {
@@ -1453,8 +1536,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 54px;
+  width: 34px;
+  height: 46px;
   border-radius: var(--radius-card);
   background: var(--porch-night);
   font-family: var(--font-display);

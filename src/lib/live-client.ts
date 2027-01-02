@@ -47,7 +47,8 @@ function apply(state: { live: boolean; href?: string }): void {
       a.dataset.offTarget = a.getAttribute('target') ?? '';
     }
     const href = state.live ? (state.href ?? a.dataset.liveLink) : a.dataset.offHref;
-    const target = state.live ? '_blank' : a.dataset.offTarget;
+    // A new tab only for another site: the site's own watch panel opens here.
+    const target = state.live && /^https?:/i.test(href ?? '') ? '_blank' : a.dataset.offTarget;
     if (href && a.getAttribute('href') !== href) a.setAttribute('href', href);
     if (target) {
       a.target = target;

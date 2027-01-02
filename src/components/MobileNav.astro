@@ -216,7 +216,7 @@ const groupId = (label: string) => `menu-group-${label.replace(/\W+/g, '-').toLo
                 {/* The compact card's watch row shows only while worship is live (script below). */}
                 {watch && (
                   <p class="auburn-menu__watch" data-menu-live-only hidden>
-                    <a href={watch.href} target="_blank" rel="noopener noreferrer" data-menu-watch>
+                    <a href={watch.href} data-menu-watch>
                       <span class="auburn-menu__live-dot" aria-hidden="true" />
                       <span data-menu-watch-label>Live now: watch the service</span>
                       <span class="sr-only"> (opens in a new tab)</span>
@@ -357,7 +357,7 @@ const groupId = (label: string) => `menu-group-${label.replace(/\W+/g, '-').toLo
             )}
             {watch && (
               <p class="auburn-menu__watch">
-                <a href={watch.href} target="_blank" rel="noopener noreferrer" data-menu-watch>
+                <a href={watch.href} data-menu-watch>
                   <span class="auburn-menu__live-dot" aria-hidden="true" />
                   <span data-menu-watch-label data-off-label={watch.label}>
                     {watch.label}

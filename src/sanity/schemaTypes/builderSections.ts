@@ -984,7 +984,7 @@ export const givingLedgerSection = defineType({
   type: 'object',
   icon: BookIcon,
   description:
-    'The heading, a few words and a verse beside a paper ledger of where a gift goes, written in words (no amounts). The lines ink in one by one.',
+    'The heading, a few words, the Give online button and a verse beside a paper ledger of where a gift goes, written in words (no amounts). The button comes from the giving link in Church facts.',
   fields: [
     smallLineField(),
     defineField({
@@ -1054,7 +1054,7 @@ export const watchCinemaSection = defineType({
   type: 'object',
   icon: PlayIcon,
   description:
-    'A dark panel with the heading, a live pill that counts down to Sunday worship, the Watch live button and the latest message, big. The times and links come from Church facts.',
+    'A dark panel with the heading, when to watch on Sunday with a countdown and the links to Facebook and TikTok, and the latest message, big. The times and links come from Church facts.',
   fields: [
     smallLineField(),
     defineField({

@@ -41,15 +41,8 @@ const live = usual && start !== null ? { ...usual, start } : null;
       <span class="live-banner__more">
         Sunday worship is streaming{live.via ? ` on ${live.via}` : ''}.
       </span>{' '}
-      <a
-        class="live-banner__link"
-        href={live.href}
-        data-live-link={live.href}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a class="live-banner__link" href={live.href} data-live-link={live.href}>
         {watchLabel(null)}
-        <span class="sr-only"> (opens in a new tab)</span>
       </a>
     </p>
   </div>

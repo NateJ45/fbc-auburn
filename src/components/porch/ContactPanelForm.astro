@@ -182,7 +182,7 @@ const anonymousOk = Boolean(form.askForContact && form.allowAnonymous);
       </form>
       <FormSent id={fid('sent')} class="pm-form__done" message={form.successMessage} />
       <div class="pm-form__off" data-cb-unavailable hidden>
-        <p>
+        <p data-cb-off-lead>
           This form is not switched on yet, so please get in touch directly
           {email || phone ? ':' : '.'}
         </p>
