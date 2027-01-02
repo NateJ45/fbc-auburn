@@ -17,7 +17,6 @@ import { getChurchFacts } from '@/lib/church-data';
 import { streamedService } from '@/lib/church-blocks';
 import { givingLine } from '@/lib/give';
 import { site } from '@/data/site';
-import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
 import type { ProjectedGivingSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -86,11 +85,9 @@ const askHref = '/contact/?topic=question&about=Giving';
         <StoneIcon name="map-pin" size={88} />
         <Title class="cb-title">By mail</Title>
         <p>
-          Make a check out to {site.name}{' '}
-          {/* Pre-launch: the payee is our guess until Jacob confirms it (src/data/client-notes.ts). It came
-              with the Give page when that page became a Studio page (2026-10-26). */}
-          {CLIENT_NOTES_ACTIVE && '[Jacob: is this the name checks should be made out to?] '}
-          and mail it to:
+          {/* The payee is our guess until Jacob confirms it: the question is in the pre-launch notes
+              (src/data/client-notes.ts), never in the sentence a visitor reads. */}
+          Make a check out to {site.name} and mail it to:
         </p>
         <address class="cb-address">
           {site.name}

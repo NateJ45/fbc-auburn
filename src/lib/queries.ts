@@ -224,7 +224,6 @@ const SECTION_ARMS = `
       ..., person->{ name, role, photo${IMAGE_PROJECTION} }, "people": people[]->${PERSON_FIELDS}
     },
     // Group 4: the photos (About, Christmas, Plan your visit) and the buttons.
-    _type == "yearsBandSection" => { ..., image${IMAGE_PROJECTION} },
     _type == "christmasCardsSection" => {
       ..., image${IMAGE_PROJECTION}, images[]${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}
     },

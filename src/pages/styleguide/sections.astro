@@ -1441,35 +1441,42 @@ const SECTIONS: Record<string, unknown>[] = [
   {
     _type: 'yearsBandSection',
     _key: 'bb-years-band',
-    eyebrow: 'Our church',
-    heading: 'About us',
-    intro: 'A Southern Baptist church in the hamlet of Auburn, Ross Township, since 1959.',
-    image: image('The red brick church building with its white steeple'),
+    eyebrow: 'Our story',
+    heading: 'How our church was built',
+    // The church's own words, the longest year and the full closing, so tests/history-scene.spec.ts
+    // measures the fit that matters.
     years: [
       {
         _key: 'y1',
         _type: 'yearMark',
         year: '1957',
         title: 'A burden on one heart',
-        text: 'The first prayers for a church in Auburn.',
+        text: 'The story of First Baptist Church of Auburn began in 1957 with a burden on the heart of Reasha Staton to see a Baptist church established in the Auburn community. She approached Rev. Venon Tally, pastor of Woods-Station Baptist Church, with that desire, and what began as a vision soon became a growing ministry. Woods-Station Baptist Church held a two-week Vacation Bible School in Auburn, enrolling 90 children. Each evening, revival services were held with approximately 60 people in attendance. Following Vacation Bible School, prayer meetings continued in the Staton home, laying a spiritual foundation for the church that was to come.',
       },
       {
         _key: 'y2',
         _type: 'yearMark',
-        year: '1958',
-        title: 'A rented building',
-        text: 'The mission meets in a rented building.',
+        year: '1960',
+        title: 'One acre',
+        text: 'In 1960, James Hoover generously donated one acre of land upon which the church still stands today.',
       },
       {
         _key: 'y3',
         _type: 'yearMark',
-        year: '1959',
-        title: 'Incorporated',
-        text: 'On February 4, 1959, the mission was officially incorporated.',
+        year: '1963',
+        title: 'The first service',
+        text: 'Construction of the basement began in March 1961, and on May 8, 1963, the first worship service was held in our present auditorium.',
       },
-      { _key: 'y4', _type: 'yearMark', year: '1987', title: 'Ten acres', text: 'Room to grow.' },
+      {
+        _key: 'y4',
+        _type: 'yearMark',
+        year: '1987',
+        title: 'Ten acres',
+        text: 'In 1987, additional land was purchased, expanding the church grounds to the beautiful ten-acre property we enjoy today.',
+      },
     ],
-    closing: 'A closing paragraph sits under the years.',
+    closing:
+      'Throughout our history, nineteen pastors have faithfully served the congregation of First Baptist Church of Auburn. Generations of believers have worshiped, prayed, served, and proclaimed the Gospel of Jesus Christ within these walls. Over the years, several men have answered God’s call to ministry and gone out from this congregation to serve as pastors and missionaries.\n\nWhat began with the burden of one faithful believer, a Vacation Bible School, and prayer meetings in a home has become a lasting testimony to the faithfulness of God. While much has changed since 1957, our purpose remains the same: to know Christ, to make Him known, and to glorify God.',
   },
   {
     _type: 'gospelColumnSection',
