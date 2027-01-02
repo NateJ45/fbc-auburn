@@ -267,14 +267,13 @@ export interface ProjectedBulletinFoldSection {
   earlierHeading?: string;
 }
 
-/** Group 4, About: the band of years. */
+/** About: our history in brick (until 2027-01-02, the band of years). */
 export interface ProjectedYearsBandSection {
   _type: 'yearsBandSection';
   _key: string;
   eyebrow?: string;
   heading?: string;
   intro?: string;
-  image?: ProjectedImage | null;
   years?: { _key: string; year?: string | null; title?: string | null; text?: string | null }[];
   closing?: string;
 }

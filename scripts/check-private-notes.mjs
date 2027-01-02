@@ -23,10 +23,7 @@ const SKIP = /^(studio|pagefind)(\/|$)/;
  * page is named in the log, so its entry can come out.
  * @type {string[]}
  */
-export const KNOWN = [
-  // The check payee question in GivingBlock.astro, which another change is editing today.
-  '[Jacob: is this the name checks should be made out to?',
-];
+export const KNOWN = [];
 
 /** Every private note in a page's source, as { file, note }. */
 export function notesIn(file, source) {
