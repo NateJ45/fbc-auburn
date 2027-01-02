@@ -18,16 +18,15 @@ const READ = /\.(html|xml|txt|ics|json|webmanifest|md)$/i;
 const SKIP = /^(studio|pagefind)(\/|$)/;
 
 /**
- * Notes we know about and are taking out elsewhere: page -> how many. Empty is the goal. A page
- * listed here that is clean again is named in the log, so the entry can come out.
- * @type {Record<string, number>}
+ * Notes we know about and are taking out elsewhere, by how they start: the same note is let through
+ * on any page that draws it, and nothing else is. Empty is the goal. One that is gone from every
+ * page is named in the log, so its entry can come out.
+ * @type {string[]}
  */
-export const KNOWN = {
-  // The check payee question in GivingBlock.astro, which another change is editing today. The
-  // styleguide draws the same block.
-  'give/index.html': 1,
-  'styleguide/sections/index.html': 1,
-};
+export const KNOWN = [
+  // The check payee question in GivingBlock.astro, which another change is editing today.
+  '[Jacob: is this the name checks should be made out to?',
+];
 
 /** Every private note in a page's source, as { file, note }. */
 export function notesIn(file, source) {
@@ -38,13 +37,11 @@ export function notesIn(file, source) {
   return [...source.matchAll(re)].map((m) => ({ file, note: m[0].trim() }));
 }
 
-/** What is wrong, given the notes found per page and the ones already known. */
+/** What is wrong, given the notes found and the ones already known. */
 export function problems(found, known = KNOWN) {
-  const byFile = new Map();
-  for (const f of found) byFile.set(f.file, [...(byFile.get(f.file) ?? []), f.note]);
-  return [...byFile].flatMap(([file, notes]) =>
-    notes.length > (known[file] ?? 0) ? notes.map((n) => `${file}: ${n}`) : [],
-  );
+  return found
+    .filter((f) => !known.some((k) => f.note.startsWith(k)))
+    .map((f) => `${f.file}: ${f.note}`);
 }
 
 function* walk(dir, base = dir) {
@@ -75,8 +72,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.error('[notes] Take the words out, or see src/lib/unfinished.ts.');
     process.exit(1);
   }
-  const stale = Object.keys(KNOWN).filter((file) => !found.some((f) => f.file === file));
-  if (stale.length) console.log(`[notes] clean again, take out of KNOWN: ${stale.join(', ')}`);
+  const gone = KNOWN.filter((k) => !found.some((f) => f.note.startsWith(k)));
+  if (gone.length) console.log(`[notes] gone now, take out of KNOWN: ${gone.join(', ')}`);
   const waiting = found.length ? ` (${found.length} known and on its way out)` : '';
   console.log(`[notes] ${read} pages and feeds read, no new private note${waiting}`);
 }

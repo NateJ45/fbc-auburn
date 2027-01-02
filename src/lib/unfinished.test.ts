@@ -96,17 +96,13 @@ test('the build check finds a note in a page title, a feed or an escaped one, an
     found.map((f) => f.file),
     ['sermons/x/index.html', 'rss.xml'],
   );
-  assert.equal(problems(found, {}).length, 2);
-  assert.match(problems(found, {})[0], /^sermons\/x\/index\.html: \[Jacob: an example/);
-  // One already known is let through once, not twice.
-  assert.deepEqual(
-    problems(notesIn('give/index.html', '[Jacob: a]'), { 'give/index.html': 1 }),
-    [],
-  );
-  assert.equal(
-    problems(notesIn('give/index.html', '[Jacob: a] [Jacob: b]'), { 'give/index.html': 1 }).length,
-    2,
-  );
+  assert.equal(problems(found, []).length, 2);
+  assert.match(problems(found, [])[0], /^sermons\/x\/index\.html: \[Jacob: an example/);
+  // One already known is let through wherever it is drawn; any other note beside it is not.
+  const give = notesIn('give/index.html', '[Jacob: is this right?] [Jacob: and this?]');
+  assert.deepEqual(problems(give, ['[Jacob: is this right?']), [
+    'give/index.html: [Jacob: and this?',
+  ]);
 });
 
 test('the build runs the check', () => {

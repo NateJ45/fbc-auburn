@@ -28,7 +28,7 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
   list, page, feed, sitemap and share card. The Studio preview still shows them, and the launch list still counts
   them. A query that counts or takes the newest must add `FINISHED` to its filter. Never write a bracketed ask in a
   component. `scripts/check-private-notes.mjs`, near the end of `npm run build`, reads every built page and feed
-  and stops the build on one that got through (its `KNOWN` list is for one being taken out elsewhere).
+  and stops the build on one that got through (its `KNOWN` list names, by its words, one being taken out elsewhere).
 - **Facts are never typed.** Times, the address and the phone come from Church facts through
   blocks: the Sunday times band (`heroSection.showTimes`), Contact details (`contactCardSection`),
   Map and directions (`mapSection`), This Sunday. The Plan your visit walk keeps two loose times

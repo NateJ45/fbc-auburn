@@ -232,7 +232,7 @@ Launch gate, still open (the pastor's own share of it is Studio Home's "Your set
   TikTok until a YouTube channel exists). Both still show in the Studio. Delete the example once a
   real sermon is posted.
 - **The check payee ask in `GivingBlock.astro`** is the one bracketed line still in the code; when it
-  goes, empty `KNOWN` in `scripts/check-private-notes.mjs` (Give, and the styleguide's copy of it).
+  goes, empty `KNOWN` in `scripts/check-private-notes.mjs`.
 - **Still to come from him:** how online giving works (settled: Tithely),
   photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
   bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2).
