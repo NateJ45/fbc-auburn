@@ -32,9 +32,12 @@ const saved = (page: Page, state: Partial<ReviewState>) =>
     localStorage.setItem(key, JSON.stringify(s));
   }, state);
 
-/** On to another page by a link in the site's own footer, so through its page changes. */
+/**
+ * On to another page by a link in the site's own footer, so through its page changes. By Enter, not by
+ * a press: pictures still arriving can move the footer between the aim and the click.
+ */
 async function wander(page: Page, path: string) {
-  await page.locator(`.site-footer a[href="${path}"]:visible`).first().click();
+  await page.locator(`.site-footer a[href="${path}"]:visible`).first().press('Enter');
   await page.waitForURL((url) => url.pathname === path);
 }
 
@@ -263,13 +266,13 @@ test.describe('before launch', () => {
     await page.waitForURL((url) => url.pathname === ROWS[0]!.path);
     const bar = page.locator('.rvb');
     await expect(bar).toContainText(ROWS[0]!.name);
-    for (const path of ['/about/', '/contact/']) {
+    for (const path of ['/about/', '/give/']) {
       await wander(page, path);
       await expect(bar).toBeVisible();
       await expect(bar).toContainText(ROWS.find((r) => r.path === path)!.name);
     }
     await bar.getByRole('link', { name: 'Looks good' }).click();
-    await expect(row(page, '/contact/')).toContainText('Looks good');
+    await expect(row(page, '/give/')).toContainText('Looks good');
   });
 
   test('it can all be done from a keyboard, and nothing moves when motion is turned down', async ({
