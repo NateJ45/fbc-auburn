@@ -427,6 +427,8 @@ export interface Notice {
   name: string;
   email?: string;
   fields: NoticeField[];
+  /** One sentence that says it all, above the address. */
+  lead?: string;
   /** For the reply's subject line. */
   replySubject: string;
   preheader: string;
@@ -478,6 +480,7 @@ export function renderNotice(n: Notice): { html: string; text: string } {
     preheader: n.preheader,
     siteName: n.siteName,
     body: [
+      n.lead ? para(n.lead) : '',
       reach.length
         ? `<p class="a-ink" style="${P}">${reach.join('<br>')}</p>`
         : para('There is no email or phone number, so there is no way to write back.'),
@@ -490,6 +493,7 @@ export function renderNotice(n: Notice): { html: string; text: string } {
 
   const text = joinText([
     n.label,
+    n.lead,
     [
       `From: ${title}`,
       email ? `Email: ${email}` : '',
