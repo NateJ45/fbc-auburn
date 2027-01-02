@@ -358,8 +358,8 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     text a visitor came to read never waits at reduced opacity.
   - **Giving ledger** (Give): the why on the left (heading, a short word, a verse) and a paper ledger
     card on the right, a second sheet tucked behind it, a red margin rule and a double rule under its
-    title: rows of where a gift goes with dotted leaders and a small brick tick, never an amount. The
-    rows ink in one after another as the card comes into view, then the line nearest the middle of the
+    title: rows of where a gift goes with dotted leaders and a small brick tick, never an amount (no
+    leaders on a narrow card, where titles run to two lines). The rows ink in one after another as the card comes into view, then the line nearest the middle of the
     screen is the one in hand (full ink under a thin brick rule) while the others sit back in a muted
     brown that still reads. The opener has the page's red button, "Give online", with one line on who is
     paid and who handles the card, and "By check or cash" beside it, which goes down to those ways
