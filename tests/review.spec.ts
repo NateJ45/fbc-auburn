@@ -78,7 +78,10 @@ test.describe('before launch', () => {
     await expect(count(page)).toHaveText(/^1 of /);
     await page.keyboard.type('The van, too');
     await expect(count(page)).toHaveText(/^2 of /);
-    await row(page, belief.path).locator('summary').click();
+    await row(page, visit.path).getByRole('button', { name: 'Keep this' }).click();
+    await expect(row(page, belief.path)).toHaveAttribute('open', '');
+    await expect(row(page, visit.path)).not.toHaveAttribute('open', '');
+    await expect(page.locator('[data-rv-next]')).toHaveText('Skip to the questions');
     await row(page, belief.path).getByRole('button', { name: belief.good! }).click();
     await expect(row(page, belief.path)).toContainText('Approved');
   });

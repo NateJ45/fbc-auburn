@@ -571,7 +571,7 @@ the round signer portrait in Who we are (hidden while empty; same photo as Meet 
 ### 1x. The review page for Jacob: send it, then put his answers in (opened 2026-10-23, rebuilt 2027-01-01)
 
 **Waiting on Jacob.** `/review/` is one page that takes about ten minutes on a phone: he looks at each page, answers
-14 short questions, sees the ten photos that matter most, approves the design, and sends Nathan one email with all of
+15 short questions, sees the ten photos that matter most, approves the design, and sends Nathan one email with all of
 it. It is built only while the review layer is on (`CLIENT_NOTES_ACTIVE`), so it is a normal "page not found" after
 launch with nothing to remove by hand. It is noindexed, out of the sitemap and the site search, and no menu links to it.
 

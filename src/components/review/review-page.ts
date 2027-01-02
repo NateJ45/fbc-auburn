@@ -72,6 +72,12 @@ export function mountReview(root: HTMLElement) {
     text('[data-rv-kept]', kept ? `Saved on this ${device}` : 'This browser will not save it');
   };
 
+  /** One loud button to a screen: solid when it is the next thing to press, an outline when not. */
+  const loud = (button: HTMLElement | null, yes: boolean, colour = 'navy') => {
+    button?.classList.toggle(`btn-auburn--${colour}`, yes);
+    button?.classList.toggle('btn-auburn--secondary', !yes);
+  };
+
   // ---- What the page shows for the answers so far ----------------------------------------------
   const paint = () => {
     const p = progress(REVIEW, state);
@@ -108,6 +114,7 @@ export function mountReview(root: HTMLElement) {
       one('[data-rv-change]', row)?.setAttribute('aria-pressed', String(change !== undefined));
       const box = one('[data-rv-box]', row);
       if (box) box.hidden = change === undefined;
+      loud(one('[data-rv-open]', row), change === undefined);
       const area = one<HTMLTextAreaElement>('textarea', row);
       if (area && change !== undefined && area.value !== change) area.value = change;
       const said = one('[data-rv-said]', row);
@@ -215,13 +222,11 @@ export function mountReview(root: HTMLElement) {
           ? begun
             ? 'Carry on'
             : 'Start'
-          : step === 'pages'
-            ? 'On to the questions'
-            : to === 'photos'
-              ? 'On to the photos'
-              : step === 'photos'
-                ? 'Last step'
-                : 'Next';
+          : to === 'photos'
+            ? 'On to the photos'
+            : step === 'photos'
+              ? 'Last step'
+              : 'Next';
     }
 
     ready();
@@ -242,18 +247,18 @@ export function mountReview(root: HTMLElement) {
         : one(`[data-rv-step="${step}"] [tabindex="-1"]`);
     heading?.focus({ preventScroll: true });
   };
-  /** One loud button to a screen: Next is quiet until this step has its answer. */
+  /** Next is quiet until this step has its answer, and says so when it would leave pages unseen. */
   const ready = () => {
     const stop = root.querySelector<HTMLElement>('[data-rv-q]:not([hidden])')?.dataset.rvQ;
     const q = root.dataset.at === 'questions' && REVIEW.questions.find((x) => x.id === stop);
     const wait =
       root.dataset.at === 'pages' ? Boolean(nextRow('')) : q ? !questionDone(state, q) : false;
     const next = one('[data-rv-next]');
-    next?.classList.toggle('btn-auburn--navy', !wait);
-    next?.classList.toggle('btn-auburn--secondary', wait);
-    const send = one('[data-rv-send]');
-    send?.classList.toggle('btn-auburn--primary', Boolean(state.design));
-    send?.classList.toggle('btn-auburn--secondary', !state.design);
+    loud(next, !wait);
+    if (next && root.dataset.at === 'pages') {
+      next.textContent = wait ? 'Skip to the questions' : 'On to the questions';
+    }
+    loud(one('[data-rv-send]'), Boolean(state.design), 'primary');
   };
   const allGood = () => Object.fromEntries(ROWS.map((r) => [r.path, { good: true as const }]));
 
@@ -295,7 +300,16 @@ export function mountReview(root: HTMLElement) {
         if (state.pages[path]?.change !== undefined) delete state.pages[path];
         else state.pages[path] = { change: area?.value ?? '' };
         changed();
-        if (state.pages[path]) area?.focus();
+        if (state.pages[path]) {
+          one('[data-rv-box]', row)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+          area?.focus({ preventScroll: true });
+        }
+      } else if (row && el.closest('[data-rv-keep]')) {
+        // An empty box is no change at all, so it closes and he can choose again.
+        if (!pageDone(state, path)) delete state.pages[path];
+        changed();
+        const next = state.pages[path] && nextRow(path);
+        if (next) openRow(next, 'on');
       } else if (el.closest('[data-rv-share]')) {
         const message = photoMessage(REVIEW);
         if (navigator.share) {

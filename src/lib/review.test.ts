@@ -188,7 +188,7 @@ test('the email reads well to somebody who has never seen the page', () => {
   assert.match(body, /- What is coming up: Men's breakfast, Jan 9, 8 am; Youth night, Jan 13/);
   assert.match(body, /LOOK GOOD\nHome, What we believe \(approved, word for word\)/);
   assert.match(body, /NOT SURE YET\nGiving funds/);
-  assert.match(body, /STILL TO COME\nPlan your visit page, /);
+  assert.match(body, /STILL TO COME\nPages: Plan your visit, .+\nQuestions: Children at 9:45, /);
   assert.match(body, /PHOTOS NOW IN THE SHARED FOLDER\n- The front door/);
   assert.match(body, /\n\nJacob$/);
   assert.doesNotMatch(body, /undefined|\[object|\n\n\n/);

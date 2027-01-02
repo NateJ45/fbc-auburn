@@ -293,9 +293,12 @@ export function composeEmail(
     ),
     part(
       'Still to come',
-      [...unseen.map((p) => `${p.name} page`), ...open.map((q) => q.label)].length
-        ? [[...unseen.map((p) => `${p.name} page`), ...open.map((q) => q.label)].join(', ')]
-        : [],
+      [
+        unseen.length > 0 &&
+          `Pages: ${unseen.length === rows.length ? 'all of them' : unseen.map((p) => p.name).join(', ')}`,
+        open.length > 0 &&
+          `Questions: ${open.length === content.questions.length ? 'all of them' : open.map((q) => q.label).join(', ')}`,
+      ].filter((line) => line !== false),
     ),
     part(
       'Photos now in the shared folder',

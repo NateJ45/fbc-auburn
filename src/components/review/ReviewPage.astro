@@ -141,6 +141,9 @@ const numberOf = (path: string) => rows.findIndex((r) => r.path === path) + 1;
                     <div class="rv-box" data-rv-box hidden>
                       <label for={`rv-p${numberOf(p.path)}`}>What should change?</label>
                       <textarea id={`rv-p${numberOf(p.path)}`} rows="3" maxlength="5000" />
+                      <button type="button" class="btn-auburn btn-auburn--navy" data-rv-keep>
+                        Keep this
+                      </button>
                     </div>
                   </div>
                 </details>
