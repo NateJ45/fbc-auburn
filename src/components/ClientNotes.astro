@@ -26,6 +26,8 @@
 import { CLIENT_NOTES_ACTIVE, CLIENT_NAME, MARKERS, notesFor } from '@/data/client-notes';
 import { shotsForPage } from '@/data/shot-list';
 import { markerPattern } from '@/lib/client-notes';
+import { REVIEW_PATH } from '@/lib/review';
+import ReviewBar from '@/components/review/ReviewBar.astro';
 
 // The page's own notes, then one per photo on its shot list (src/data/shot-list.ts), in the order
 // the "Photo needed" boxes appear on the page.
@@ -55,9 +57,11 @@ const pattern = markerPattern(MARKERS);
         <span>Hides the yellow notes and photo requests on every page.</span>
       </p>
       <p class="fj__lede">
-        This is a preview. Anything <mark class="fj-mark">in yellow brackets</mark> is placeholder
-        wording we wrote to show the idea, and each "Photo needed" box names a photo we would love
-        from you. Here is what we need for this page:
+        This is a preview. Anything <mark class="fj-mark">in yellow brackets</mark> is an example
+        for you to replace, and each "Photo needed" box names a photo we would love from you. The
+        quickest way to answer everything is{' '}
+        <a href={REVIEW_PATH}>one page that takes about ten minutes</a>. Here is what we need for
+        this page:
       </p>
       {notes.length > 0 ? (
         <ol class="fj__list">
@@ -69,7 +73,7 @@ const pattern = markerPattern(MARKERS);
           ))}
         </ol>
       ) : (
-        <p class="fj__none">Nothing for this page yet. If anything here looks wrong, tell us.</p>
+        <p class="fj__none">Nothing for this page. If anything here looks wrong, tell us.</p>
       )}
     </div>
   </details>
@@ -79,6 +83,8 @@ const pattern = markerPattern(MARKERS);
     Show notes
   </button>
 )}
+
+{CLIENT_NOTES_ACTIVE && <ReviewBar />}
 
 {CLIENT_NOTES_ACTIVE && <script>
   // Highlight placeholder wording: any "[Jacob: ...]", "[Placeholder: ...]" or "[Photo: ...]"

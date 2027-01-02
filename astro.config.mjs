@@ -260,6 +260,10 @@ for (const path of await cmsQuery(
   if (typeof path === 'string') hiddenPagePaths.add(path);
 }
 
+// The review page (/review/, src/data/review.ts) is for the pastor alone: noindex, and out of the
+// sitemap too. After launch it is not built at all.
+hiddenPagePaths.add('/review');
+
 // The commit this build came from, for /build-info.json (Studio kit, PORTS.md
 // card 106). Read HERE, in Node, because the route prerenders inside workerd,
 // where process.env.GITHUB_SHA is not visible (the deployed file said

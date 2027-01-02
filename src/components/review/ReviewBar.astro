@@ -1,0 +1,119 @@
+---
+// Foundation, edit with care
+// While the client is looking a page over, a bar at the foot of it asks the one question the review
+// page asks: does this look right? It answers there and then, and takes them back to their place in
+// the list. It shows only in a tab that opened the page from /review/, and it is not in the built
+// site at all after launch (ClientNotes.astro draws it while CLIENT_NOTES_ACTIVE is on).
+import { REVIEW } from '@/data/review';
+import { publicPath } from '@/lib/page-path';
+import { REVIEW_PATH, reviewRows } from '@/lib/review';
+import '@/styles/review-bar.css';
+
+const path = publicPath(Astro.url.pathname);
+const row = reviewRows(REVIEW).find((p) => p.path === path);
+---
+
+{path !== REVIEW_PATH && (
+  <section
+    class="rvb"
+    data-review-bar={row?.path ?? ''}
+    data-pagefind-ignore="all"
+    aria-label="Your review"
+    hidden
+  >
+    <p class="rvb__name">
+      {row ? row.name : 'This page is not on your list'}
+      <span data-rvb-said />
+    </p>
+    {row && (
+      <div class="rvb__box" data-rvb-box hidden>
+        <label for="rvb-words">What should change on this page?</label>
+        <textarea id="rvb-words" rows="3" maxlength="5000" />
+      </div>
+    )}
+    <div class="rvb__row">
+      <a class="rvb__btn" href={`${REVIEW_PATH}#pages`} data-rvb-back data-astro-reload>
+        <span data-rvb-back-words>Back to your list</span>
+      </a>
+      {row && (
+        <>
+          <button
+            type="button"
+            class="rvb__btn"
+            data-rvb-change
+            aria-expanded="false"
+            aria-controls="rvb-words"
+          >
+            Change something
+          </button>
+          <a
+            class="rvb__btn rvb__btn--yes"
+            href={`${REVIEW_PATH}#pages`}
+            data-rvb-back
+            data-rvb-good
+            data-astro-reload
+          >
+            {row.good ?? 'Looks good'}
+          </a>
+        </>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  import { REVIEW_PATH } from '@/lib/review';
+  import { load, save, trip } from './review-store';
+
+  function mountBar() {
+    const bar = document.querySelector<HTMLElement>('[data-review-bar]');
+    const back = trip.get('back');
+    document.documentElement.toggleAttribute('data-reviewing', Boolean(bar && back));
+    if (!bar || !back || bar.dataset.ready !== undefined) return;
+    bar.dataset.ready = '';
+    bar.hidden = false;
+    const path = bar.dataset.reviewBar ?? '';
+    const find = <T extends HTMLElement>(sel: string) => bar.querySelector<T>(sel);
+    for (const a of bar.querySelectorAll<HTMLAnchorElement>('[data-rvb-back]')) {
+      a.href = REVIEW_PATH + back;
+    }
+    if (!path) return;
+    // He may have wandered here from another page, so this is now the page the list returns to.
+    trip.set('page', path);
+
+    const box = find('[data-rvb-box]');
+    const area = find<HTMLTextAreaElement>('textarea');
+    const change = find('[data-rvb-change]');
+    const words = find('[data-rvb-back-words]');
+    const open = (yes: boolean) => {
+      if (box) box.hidden = !yes;
+      change?.setAttribute('aria-expanded', String(yes));
+      bar.toggleAttribute('data-writing', yes);
+      if (words) words.textContent = yes ? 'Keep this and go back' : 'Back to your list';
+    };
+    const answer = load().pages[path];
+    const said = find('[data-rvb-said]');
+    if (said && answer?.good) said.textContent = ': you said it looks good';
+    if (area && answer?.change) {
+      area.value = answer.change;
+      open(true);
+    }
+
+    change?.addEventListener('click', () => {
+      open(true);
+      area?.focus();
+    });
+    area?.addEventListener('input', () => {
+      const state = load();
+      state.pages[path] = { change: area.value };
+      save(state);
+    });
+    find('[data-rvb-good]')?.addEventListener('click', () => {
+      const state = load();
+      state.pages[path] = { good: true };
+      save(state);
+    });
+  }
+  mountBar();
+  document.addEventListener('astro:page-load', mountBar);
+</script>
