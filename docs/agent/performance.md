@@ -117,6 +117,7 @@ If a new dependency pushes a budget, that's a discussion before merging. Some ar
 | Slot                       | Display max        | SanityImage props                                                              | Notes                                                   |
 | -------------------------- | ------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
 | Home hero (full-bleed)     | viewport           | `width={2400} sizes="100vw" loading="eager" fetchpriority="high" quality={70}` | LCP element                                             |
+| The opening on a phone     | 9:16 of the photo  | `OpeningPhoto.astro`: a `<source>` cut by the image server (`phone-cut.ts`)    | FBC Auburn, 2027-01-02. "100vw" stretched it 4x         |
 | Portfolio/Journal cover    | ~896px             | `width={1800} sizes="(min-width: 920px) 896px, 100vw" loading="eager"`         | Capped at `max-w-4xl`                                   |
 | Project gallery thumbnail  | viewport-dependent | `width={900} quality={75}` (via `urlFor`)                                      | Lightbox loads larger on tap                            |
 | Project gallery fullscreen | viewport           | passed to `yet-another-react-lightbox` directly                                |                                                         |

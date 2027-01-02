@@ -125,7 +125,7 @@ export type ProjectedHeroSection = { _key: string } & Omit<
   'backgroundImage' | 'backgroundVideo' | 'backgroundVideoPhone' | 'primaryCta' | 'secondaryCta'
 > & {
     backgroundImage?: ProjectedImage | null;
-    /** Home only (2026-10-25): the clip, projected in SECTION_ARMS. */
+    /** The clip over the photo (2026-10-25; every page since 2027-01-02), projected in SECTION_ARMS. */
     backgroundVideo?: ProjectedClip | null;
     /** Home only (2026-10-26): the phone copy, played under 768px. */
     backgroundVideoPhone?: ProjectedClip | null;
@@ -403,7 +403,7 @@ export interface ProjectedFypGroup {
   _type?: 'fypGroup';
   title?: string;
   line?: string;
-  /** Who stands in the group's window in the page head (WINDOW_SCENES, src/lib/church-front.ts). */
+  /** Who stands in the group's window in Home's evening drawing (WINDOW_SCENES, src/lib/church-front.ts). */
   windowScene?: string;
   cards?: ProjectedFypCard[];
 }

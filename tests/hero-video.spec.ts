@@ -8,7 +8,8 @@
 //   - Home before launch: the shot request's stock example clip plays the same way (reduced motion:
 //     still) with a small label that says it is a stand-in. After launch those tests skip, and one
 //     checks that no example is left on Home;
-//   - phones get the 640px copy and never request the full clip; a slow link keeps the still.
+//   - phones get the 640px copy and never request the full clip; a slow link keeps the still;
+//   - phones get a tall cut of the photo, sharp enough for a 3x screen, and only that one file.
 // Playback itself is not asserted: Playwright's browsers differ on H.264.
 import { test, expect, type Page } from '@playwright/test';
 import { join } from 'node:path';
@@ -33,6 +34,31 @@ test.describe('with reduced motion', () => {
     await page.waitForTimeout(500);
     await expect(page.locator('.hb-hero video')).toHaveCount(0);
     await expect(page.locator('[data-hero-video-toggle]')).toBeHidden();
+  });
+});
+
+// A phone used to get the whole wide photo at the width of its screen and stretch it over the tall
+// opening, so it looked soft (2027-01-02, src/lib/phone-cut.ts).
+test.describe('on a phone with a sharp screen', () => {
+  test.use({
+    reducedMotion: 'reduce',
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+  });
+
+  test('the photo is a tall cut as sharp as the photo has, and the only copy fetched', async ({
+    page,
+  }) => {
+    const asked: URL[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('01234567-')) asked.push(new URL(r.url()));
+    });
+    await load(page);
+    await expect(page.locator('.hb-photo img')).toBeVisible();
+    expect(asked, 'one copy of the photo').toHaveLength(1);
+    const size = asked[0]!.searchParams;
+    // The photo is 2400 by 1195: the cut has its whole height, so nothing sharper can be sent.
+    expect([size.get('w'), size.get('h')]).toEqual(['672', '1195']);
   });
 });
 

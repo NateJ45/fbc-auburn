@@ -1751,7 +1751,7 @@ const SECTIONS: Record<string, unknown>[] = [
         _type: 'childrenTime',
         gathering: 'sunday-school',
         title: 'Sample class, for every age',
-        floor: 'down',
+        photo: image('Sample picture of a class around a table'),
         where: 'Downstairs, on the lower level',
         who: 'Ask for a sample leader',
       },
@@ -1760,7 +1760,7 @@ const SECTIONS: Record<string, unknown>[] = [
         _type: 'childrenTime',
         gathering: 'worship',
         title: 'Worship, together',
-        floor: 'up',
+        photo: image('Sample picture of people in worship'),
         where: 'In the sanctuary, with you',
         body: 'A sample line about crayons and wiggles.',
       },
@@ -1769,7 +1769,7 @@ const SECTIONS: Record<string, unknown>[] = [
         _type: 'childrenTime',
         when: 'After worship',
         title: 'Sample time for the youngest',
-        floor: 'down',
+        photo: image('Sample picture of a craft table'),
         where: 'Downstairs, on the lower level',
         who: 'With two sample leaders',
       },
@@ -1778,6 +1778,7 @@ const SECTIONS: Record<string, unknown>[] = [
         _type: 'childrenTime',
         gathering: 'youth',
         title: 'Dinner, then Bible study',
+        photo: image('Sample picture of a shared meal'),
         who: 'With a sample leader',
         body: 'A sample line about how the evening runs.',
         linkLabel: 'Need a ride? A sample link',
@@ -2060,45 +2061,6 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
     cta: cta('Find out more'),
   },
 ];
-
-// The church with a window for each group (ChurchWindows.astro, 2027-01-02): an opener with no photo
-// and no icon, over a Find your place with one group for each thing a window can hold. The names are
-// not the ones above, so no two groups on this page share an anchor.
-const WINDOW_CHECKS: Record<string, unknown>[] = [
-  {
-    _type: 'heroSection',
-    _key: 'windows-opener',
-    headline: 'A light on for everyone',
-    subhead: 'Choose a window, and the page goes to that group.',
-  },
-  {
-    _type: 'findYourPlaceSection',
-    _key: 'windows-groups',
-    groups: (
-      [
-        ['Newcomers', 'coffee'],
-        ['All together', 'table'],
-        ['Small ones', 'children'],
-        ['Grown up', 'bible'],
-        ['Lend a hand', 'box'],
-        ['In hard times', 'heart'],
-      ] as const
-    ).map(([title, windowScene], i) => ({
-      _key: `w${i}`,
-      _type: 'fypGroup' as const,
-      title,
-      windowScene,
-      cards: [
-        {
-          _key: `w${i}c`,
-          _type: 'fypCard' as const,
-          title: `${title}, on Sundays`,
-          body: 'One line about what happens there.',
-        },
-      ],
-    })),
-  },
-];
 ---
 
 <BaseLayout
@@ -2119,8 +2081,5 @@ const WINDOW_CHECKS: Record<string, unknown>[] = [
   </div>
   <div data-embed-guard-checks>
     <SectionRenderer sections={GUARD_CHECKS} idPrefix="fx-guard" />
-  </div>
-  <div data-window-checks>
-    <SectionRenderer sections={WINDOW_CHECKS} idPrefix="fx-windows" />
   </div>
 </BaseLayout>

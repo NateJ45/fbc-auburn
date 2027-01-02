@@ -98,7 +98,8 @@ coming on. CSS only, once, and over in 1,440 ms at the latest:
 Home's hero (`src/components/home/HomeHero.astro`, not the starter's `HeroBackground`) can play
 a short silent clip: Studio > Home > Page layout > Opening banner > **Background video**. The rules:
 
-- The photo is drawn first and stays the LCP. After the `load` event the hero's script builds a
+- The photo is drawn first and stays the LCP. After the `load` event the player
+  (`src/scripts/clip-player.ts`, one for every clip since 2027-01-02) builds a
   `<video muted playsinline loop preload="none">` with the photo's `currentSrc` as the
   poster, puts it over the photo and under `.hb-photo__shade` (so the words keep their contrast),
   starts it with `play()` (no `autoplay` attribute, so the Pause choice and the off-screen pause
@@ -124,6 +125,12 @@ a short silent clip: Studio > Home > Page layout > Opening banner > **Background
   clip. The choice is made once, so turning a tablet does not swap the clip mid-play. Measured on
   Home at 375px, 1.6 Mbps / 150 ms, CPU 4x: 1,000 KB of video before, 267 KB after, LCP unchanged
   (about 2.55 s, the poster image).
+- **Clips on other pages (2027-01-02).** A picture slot (`PhotoSlot.astro`: the times in "Where your kids will
+  be", the photo beside an inner page's title) and the inner pages' "Photo behind the words" take a clip by the
+  same rules. One further down the page is fetched only when it is about 200px from the screen. All the clips
+  on a page share one answer: pausing one pauses them all, here and on the next visit. The button is
+  `PauseClip.astro`, 44px, at the foot of the picture in a slot; it brings the player with it, so a page without
+  a clip loads neither.
 - `tests/hero-video.spec.ts` drives `/styleguide/home-hero/` (fixed data). Playback itself is not
   asserted, since Playwright's browsers differ on H.264.
 

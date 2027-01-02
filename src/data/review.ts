@@ -306,7 +306,7 @@ export const REVIEW: ReviewContent = {
     {
       id: 'worship',
       title: 'Sunday worship, from the back',
-      use: 'Home, close to the top',
+      use: 'the top of Home',
       how: 'The whole room singing. Phone sideways.',
       example: 'worship-wide',
     },

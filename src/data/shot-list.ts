@@ -197,13 +197,45 @@ const SHOTS: Record<string, Shot[]> = {
       example: { file: 'preaching', credit: 'adrianna geo on Unsplash' },
     },
   ],
-  '/plan-your-visit/|Your kids': [
+  // The top of Ministries (2027-01-02): a photo or a short clip where a drawing of the church was.
+  '/ministries/|hero': [
     {
-      title: 'The nursery or children’s room, ready for Sunday',
+      title: 'The table on a Wednesday night',
       detail:
-        'The room set up, with toys or a lesson out. No children’s faces unless their parents have signed a release.',
+        'A full table at the free dinner, people passing food and talking, taken from one end. Ask before you share a face, and no child’s face without a signed form. A clip of 5 to 10 seconds from the same spot works too.',
+      orientation: 'landscape',
+      example: { file: 'after-service', credit: 'Connor Olson on Unsplash' },
+    },
+  ],
+  // Where your kids will be (2027-01-02): one photo or short clip for each time, in the order of the rows.
+  '/plan-your-visit/|Where your kids will be': [
+    {
+      title: 'A Life Group around the table',
+      detail:
+        'Open Bibles on the lower level at 9:45, children among the grown-ups. Hands and backs are enough: no child’s face without a signed form.',
+      orientation: 'landscape',
+      example: { file: 'bible-study', credit: 'Mitchell Leach on Unsplash' },
+    },
+    {
+      title: 'A family in the pew',
+      detail:
+        'Taken from the row behind during a song, or the crayons and coloring pages on the seat. No child’s face without a signed form.',
+      orientation: 'landscape',
+      example: { file: 'worship-wide', credit: 'Natalya Ukolova on Unsplash' },
+    },
+    {
+      title: 'The children’s room, ready for Sunday',
+      detail:
+        'The room with crayons, paper and toys out, or small hands at work on the table. No child’s face without a signed form.',
       orientation: 'landscape',
       example: { file: 'nursery', credit: 'Atikah Akhtar on Unsplash' },
+    },
+    {
+      title: 'The dinner table on a Wednesday night',
+      detail:
+        'Plates out and people sitting down together, from the end of the table. Ask before you share a face, and no child’s face without a signed form.',
+      orientation: 'landscape',
+      example: { file: 'after-service', credit: 'Connor Olson on Unsplash' },
     },
   ],
   '/plan-your-visit/|Getting in and getting around': [
@@ -353,7 +385,10 @@ export function shotsForPage(path: string): Shot[] {
 
 /** The request for a stand-in in a slot the list does not name: its own heading says what it is. */
 const unlisted = (heading: string | undefined): Shot => ({
-  title: heading?.trim() || 'A photograph for this place',
+  title:
+    heading === 'hero'
+      ? 'The photograph at the top of this page'
+      : heading?.trim() || 'A photograph for this place',
   detail: 'A photograph of your own goes here when you have one.',
   orientation: 'landscape',
 });
@@ -377,6 +412,22 @@ export function shotFor(
   if (isStandInPhoto(img)) return shot ?? unlisted(heading);
   const hasPhoto = Boolean((img as { asset?: unknown } | null | undefined)?.asset);
   return hasPhoto ? null : (shot ?? null);
+}
+
+/**
+ * What a picture slot has to show (PhotoSlot.astro): the request it still waits on, if any, and
+ * whether there is a picture to draw at all. When there is not, the slot closes.
+ */
+export function slotFor(
+  path: string,
+  heading: string | undefined,
+  index: number,
+  img: unknown,
+  active: boolean = CLIENT_NOTES_ACTIVE,
+): { shot: Shot | null; drawn: boolean } {
+  const shot = shotFor(path, heading, index, img, active);
+  const hasPhoto = Boolean((img as { asset?: unknown } | null | undefined)?.asset);
+  return { shot, drawn: shot ? standInFor(shot, img) !== null : hasPhoto };
 }
 
 /**

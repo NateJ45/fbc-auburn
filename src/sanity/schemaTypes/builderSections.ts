@@ -56,7 +56,6 @@ import {
   STACK_TEXT_MAX,
   STACK_TITLE_MAX,
   ANSWERS_MAX,
-  CHILD_FLOORS,
   CHILD_GATHERINGS,
   CHILD_TIMES_MAX,
   ANSWER_DETAIL_MAX,
@@ -70,6 +69,7 @@ import {
 } from '../../lib/details-blocks';
 // scaffold:end
 import { imageWithAlt } from './_imageWithAlt';
+import { clipField } from './_videoFields';
 import { lookField } from './_appearanceFields';
 import { TIME_OPTIONS } from '../../lib/builder-blocks';
 import {
@@ -2200,14 +2200,16 @@ const childrenTime = defineArrayMember({
       description: 'Like "Life Groups, for every age".',
       validation: (R) => R.required().max(50),
     }),
-    defineField({
-      name: 'floor',
-      title: 'Which floor are the children on?',
-      type: 'string',
+    imageWithAlt({
+      name: 'photo',
+      title: 'Photo',
       description:
-        'The small drawing of the church lights this floor. Leave it empty if it changes.',
-      options: { list: CHILD_FLOORS, layout: 'radio' },
+        'What a parent would see at this time. No child’s face without a signed form: rooms, hands, backs and tables. Until yours is in, the page shows a stand-in with a small label.',
     }),
+    clipField('photo'),
+    // Which floor a small drawing lit, until photographs took its place (2027-01-02). Out of sight, and
+    // still declared so the Studio does not report the answers saved under it as unknown.
+    defineField({ name: 'floor', title: 'Floor (not shown)', type: 'string', hidden: true }),
     defineField({
       name: 'where',
       title: 'Where, in words',
@@ -2244,8 +2246,15 @@ const childrenTime = defineArrayMember({
     ),
   ],
   preview: {
-    select: { title: 'title', gathering: 'gathering', when: 'when', where: 'where' },
-    prepare: ({ title, gathering, when, where }) => ({
+    select: {
+      title: 'title',
+      gathering: 'gathering',
+      when: 'when',
+      where: 'where',
+      media: 'photo',
+    },
+    prepare: ({ title, gathering, when, where, media }) => ({
+      media,
       title: title || 'Time',
       subtitle: [CHILD_GATHERINGS.find((g) => g.value === gathering)?.title ?? when, where]
         .filter(Boolean)
@@ -2260,7 +2269,7 @@ export const childrenTimesSection = defineType({
   type: 'object',
   icon: UsersIcon,
   description:
-    'For parents: where the children are at each time, on which floor of the church, and who is with them. Each time has a small drawing of the church with that floor lit. Times come from Church facts.',
+    'For parents: where the children are at each time and who is with them, each with a photo or a short video. Times come from Church facts.',
   fields: [
     defineField({
       name: 'heading',

@@ -570,15 +570,17 @@ The shots wanted:
   group or Bible study, landscape); Last Sunday (Jacob preaching, seen from the pews, landscape); Meet
   Pastor Jacob (head and shoulders, upright).
 - About, Who we are: the church family together on the steps after a service, landscape.
-- Plan your visit: the nursery or children's room ready for Sunday (no children's faces without signed
-  releases); the walk from the car park to the front door; the road sign from a car.
+- Plan your visit: one for each time in "Where your kids will be" (a Life Group round the table, a family in
+  the pew, the children's room ready for Sunday, the Wednesday dinner table; no children's faces without
+  signed releases); the walk from the car park to the front door; the road sign from a car.
+- Ministries, the top of the page: the table on a Wednesday night, people passing food and talking, landscape.
 - Ministries, Serving our neighbours: volunteers at the food pantry.
 - What we believe, Baptism: a baptism with the family's say-so, or the empty baptistry.
 - Leadership: Jacob, head and shoulders (the Home photo works).
 - News and notes: a post's stand-in cover asks for "a photo that goes with this post" (optional).
 
-At launch, `CLIENT_NOTES_ON` false turns every box off: a slot whose stand-in was never replaced shows the
-stand-in again, so delete or replace those first (the Facebook ones are `fbca-fb-*` uploads). Not covered:
+At launch, `CLIENT_NOTES_ON` false turns every box off, and no stand-in is drawn anywhere: a slot that was never
+filled closes and its words stand alone (`src/lib/stand-in.ts`, 2027-01-02). Not covered:
 the round signer portrait in Who we are (hidden while empty; same photo as Meet Pastor Jacob).
 
 ### 1x. The review page for Jacob: send it, then put his answers in (opened 2026-10-23, rebuilt 2027-01-01)

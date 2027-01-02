@@ -1,0 +1,101 @@
+---
+// Safe to edit by hand
+// One picture slot that takes a photograph or a short silent clip (2027-01-02): the times in "Where
+// your kids will be" and the photo beside a page's title. The block gives it a shape (`class`) and
+// says which slot of the shot list it is (`heading`, `index`); this decides what fills it
+// (src/lib/stand-in.ts):
+//   1. the church's own photograph;
+//   2. until then a stand-in, the one saved in the Studio or the shot's example, with its small label;
+//   3. nothing at all, not even the frame, when there is neither (after launch).
+// The circle the editor drags onto a face keeps that face in the frame (src/lib/photo-focus.ts).
+// A clip lies over the photograph, which shows first and is all that some visitors get (reduced
+// motion, data saver, a slow connection, print), so a clip with no photograph under it is not drawn.
+// Its player, with the Pause button, is Home's (src/scripts/clip-player.ts).
+import '@/styles/clip.css';
+import PauseClip from '@/components/PauseClip.astro';
+import SanityImage from '@/components/SanityImage.astro';
+import ShotRequest from '@/components/ShotRequest.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
+import { slotFor } from '@/data/shot-list';
+import { heroVideoSource } from '@/lib/hero-video';
+import { aimAt } from '@/lib/photo-focus';
+import { splitStega } from '@/lib/preview-stega';
+import { isStandInClip } from '@/lib/stand-in';
+import type { ProjectedClip, SanityImageObject } from '@/lib/pageBuilder.types';
+
+interface Props {
+  photo?: SanityImageObject | null;
+  clip?: ProjectedClip | null;
+  /** The slot's place in the shot list: the block's heading ('hero' for a page's opening) and number. */
+  heading?: string;
+  index?: number;
+  /** The widest it is drawn, and the `sizes` of its frame. */
+  width: number;
+  sizes: string;
+  /** The frame's shape, width over height: [the narrowest, the widest] across the screen sizes. */
+  shape: [number, number];
+  /** The page's first picture: load it eagerly, at high priority. */
+  priority?: boolean;
+  /** A small picture: the yellow note on it names the photo and leaves out how to take it. */
+  small?: boolean;
+  class?: string;
+}
+const {
+  photo,
+  clip,
+  heading = '',
+  index = 0,
+  width,
+  sizes,
+  shape,
+  priority = false,
+  small = false,
+  class: className,
+} = Astro.props;
+
+const saved = photo?.asset ? aimAt(photo, ...shape) : null;
+const { shot, drawn } = slotFor(Astro.url.pathname, splitStega(heading).cleaned, index, saved);
+// The address, cleaned of preview markers so it is a real one in the draft preview too.
+const film = drawn
+  ? heroVideoSource({ url: splitStega(clip?.url ?? '').cleaned, mimeType: clip?.mimeType })
+  : null;
+const filmStandsIn = film !== null && isStandInClip(clip);
+---
+
+{drawn && (
+  <div
+    class:list={['photo-slot', className]}
+    data-hero-video={film?.url}
+    data-hero-video-type={film?.type}
+    data-own-clip={film && !filmStandsIn ? '' : undefined}
+  >
+    {shot ? (
+      <ShotRequest
+        {shot}
+        picture={saved}
+        class="shot--fill"
+        {priority}
+        clip={filmStandsIn}
+        inLink={small}
+      />
+    ) : (
+      <>
+        <SanityImage
+          source={saved}
+          {width}
+          {sizes}
+          quality={70}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : undefined}
+        />
+        {filmStandsIn && (
+          <StandInLabel
+            title={heading === 'hero' ? 'The video at the top of this page' : heading}
+            clip
+          />
+        )}
+      </>
+    )}
+    {film && <PauseClip />}
+  </div>
+)}

@@ -10,22 +10,20 @@
 // already carries the mark or the baptism drawing further down, in which case `quiet` sets it in
 // plain Young Serif. SectionRenderer works that out from the page's blocks.
 //
-// A page photo (Sanity "Background image") sits beside the words cut to the gable, on the split's
-// narrow track; a stone icon, when chosen, takes that place instead of a photo, large and
-// right-aligned to the container edge, centred on the title block (audit 2026-10-25, GD-H5). A page
-// with a Find your place section and neither of those gets the church itself, with a window for each
-// group (ChurchWindows.astro, 2027-01-02).
+// A page photo (Sanity "Background photo", with "Background video" over it if there is one) sits beside
+// the words, large and cut to the gable. A page on the shot list shows a stand-in there until its own
+// photo is in (PhotoSlot.astro). With no photo a stone icon, when chosen, takes that place, large and
+// right-aligned to the container edge, centred on the title block (audit 2026-10-25, GD-H5).
 import '@/styles/board.css';
-import SanityImage from '@/components/SanityImage.astro';
+import PhotoSlot from '@/components/PhotoSlot.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import StoneHeading from '@/components/StoneHeading.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
 import SectionLabel from './SectionLabel.astro';
 import TimesBand from '@/components/church/TimesBand.astro';
-import ChurchWindows from '@/components/porch/ChurchWindows.astro';
+import { slotFor } from '@/data/shot-list';
 import { splitHeadingAccent } from '@/lib/heading-accent';
-import type { GroupWindow } from '@/lib/church-front';
-import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import type { ProjectedClip, SanityImageObject } from '@/lib/pageBuilder.types';
 import type { ComponentProps } from 'astro/types';
 
 type Cta = ComponentProps<typeof CtaLink>['cta'];
@@ -35,6 +33,8 @@ interface Props {
   headline: string;
   subhead?: string;
   image?: SanityImageObject | null;
+  /** A short silent clip over the photo. */
+  clip?: ProjectedClip | null;
   primaryCta?: Cta | null;
   secondaryCta?: Cta | null;
   headingId: string;
@@ -49,14 +49,13 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
   /** A collection item (a sermon): its title runs long, so it is capped at 64px, not 88. */
   detail?: boolean;
-  /** The page's groups, one for each window of the church (groupWindows, src/lib/church-front.ts). */
-  groups?: GroupWindow[];
 }
 const {
   eyebrow,
   headline,
   subhead,
   image,
+  clip,
   primaryCta,
   secondaryCta,
   headingId,
@@ -66,13 +65,13 @@ const {
   showTimes = false,
   primaryVariant = 'primary',
   detail = false,
-  groups = [],
 } = Astro.props as Props;
 // The quiet (plain Young Serif) title takes the accent as a coloured span; the brick title draws it.
 const split = splitHeadingAccent(headline, headingAccent);
-const hasImage = !!image?.asset;
+// The photo, or the stand-in for it; an example from the shot list never takes a chosen icon's place.
+const hasImage =
+  image?.asset || !icon ? slotFor(Astro.url.pathname, 'hero', 0, image).drawn : false;
 const side = hasImage || !!icon;
-const church = !side && groups.length > 0;
 // The flow rule (2026-12-13): data-bgpath-page asks for the faint brick path behind the page, on every
 // inner page and not only those with a Walk or a Steps rail (src/scripts/brick-trail.ts).
 ---
@@ -87,8 +86,7 @@ const church = !side && groups.length > 0;
     class:list={[
       'board-head__inner',
       side && 'board-head__inner--side',
-      !hasImage && icon && 'board-head__inner--icon',
-      church && 'board-head__inner--church',
+      side && (hasImage ? 'board-head__inner--photo' : 'board-head__inner--icon'),
     ]}
   >
     <div class="board-head__copy">
@@ -119,20 +117,19 @@ const church = !side && groups.length > 0;
       )}
     </div>
     {hasImage ? (
-      <div class="board-head__photo">
-        <SanityImage
-          source={image}
-          width={720}
-          sizes="(min-width: 60rem) 36vw, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          quality={70}
-        />
-      </div>
+      <PhotoSlot
+        photo={image}
+        {clip}
+        heading="hero"
+        width={1000}
+        sizes="(min-width: 60rem) 48vw, 100vw"
+        shape={[1.5, 1.5]}
+        priority
+        class="board-head__photo"
+      />
     ) : (
       icon && <StoneIcon name={icon} size={240} loading="eager" class="board-head__icon" />
     )}
-    {church && <ChurchWindows {groups} />}
   </div>
   {showTimes && <TimesBand />}
 </section>

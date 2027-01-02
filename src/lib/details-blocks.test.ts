@@ -172,9 +172,10 @@ describe('childrenDays', () => {
   it('takes the time and the day from Church facts, and keeps typed words under the day above', () => {
     const days = childrenDays(
       [
-        { gathering: 'sunday-school', title: 'Life Groups', floor: 'down' },
-        { gathering: 'worship', title: 'Worship', floor: 'up' },
-        { when: 'After worship', title: 'Kids', floor: 'down' },
+        { gathering: 'sunday-school', title: 'Life Groups', photo: { asset: { _id: 'a' } } },
+        { gathering: 'worship', title: 'Worship' },
+        { when: 'After worship' },
+        { when: 'After worship', title: 'Kids', clip: { url: 'https://cdn.sanity.io/x.mp4' } },
         { gathering: 'youth', title: 'Dinner' },
       ],
       WEEK,
@@ -186,13 +187,14 @@ describe('childrenDays', () => {
         ['Wednesday night', ['6:00']],
       ],
     );
+    // Its picture, and its place in the shot list: a row with no title is not drawn and not counted.
     assert.deepEqual(
-      days.flatMap((d) => d.times.map((t) => [t.floor, t.night])),
+      days.flatMap((d) => d.times.map((t) => [t.index, Boolean(t.photo), Boolean(t.clip)])),
       [
-        ['down', false],
-        ['up', false],
-        ['down', false],
-        [null, true],
+        [0, true, false],
+        [1, false, false],
+        [2, false, true],
+        [3, false, false],
       ],
     );
   });

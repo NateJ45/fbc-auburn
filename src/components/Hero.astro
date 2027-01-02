@@ -32,8 +32,7 @@ interface CtaBlock {
   openInNewTab?: boolean;
 }
 
-import type { SanityImageObject } from '@/lib/pageBuilder.types';
-import type { GroupWindow } from '@/lib/church-front';
+import type { ProjectedClip, SanityImageObject } from '@/lib/pageBuilder.types';
 
 interface Props {
   eyebrow?: string;
@@ -84,8 +83,8 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
   /** FBC Auburn (2026-10-26): 'photo' draws Home's photo hero when there is a photo; else the arch. */
   heroStyle?: string | null;
-  /** FBC Auburn (2027-01-02): a window of the drawn church for each of these groups (BoardPageHead). */
-  groups?: GroupWindow[];
+  /** FBC Auburn (2027-01-02): a short silent clip over an inner page's photo (src/scripts/clip-player.ts). */
+  backgroundVideo?: ProjectedClip | null;
 }
 
 const {
@@ -107,7 +106,7 @@ const {
   quiet = false,
   primaryVariant = 'primary',
   heroStyle,
-  groups,
+  backgroundVideo,
 } = Astro.props as Props;
 
 const heroVariant = variant ?? layout.hero;
@@ -273,6 +272,7 @@ const wrapperHeight =
     headline={headline}
     subhead={subhead}
     image={effectiveImages[0]}
+    clip={backgroundVideo}
     primaryCta={primaryCta}
     secondaryCta={secondaryCta}
     headingId={headingId}
@@ -284,6 +284,7 @@ const wrapperHeight =
     headline={headline}
     subhead={subhead}
     image={effectiveImages[0] ?? null}
+    clip={backgroundVideo}
     primaryCta={primaryCta}
     secondaryCta={secondaryCta}
     headingId={headingId}
@@ -293,7 +294,6 @@ const wrapperHeight =
     headingAccent={headingAccent}
     showTimes={showTimes}
     primaryVariant={primaryVariant}
-    groups={groups}
   />
 ) : hasImage ? (
   <section

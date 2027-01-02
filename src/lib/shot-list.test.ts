@@ -67,6 +67,40 @@ test('a stand-in in an unlisted slot is asked about by its heading, so it is nev
   assert.ok(shotFor('/', undefined, 0, unsplash)?.title);
 });
 
+test('a picture slot draws the church’s photo, else a stand-in, and closes when there is neither', () => {
+  const slot = (img: unknown, active: boolean, heading = 'Where your kids will be', index = 2) => {
+    const { shot, drawn } = shots.slotFor('/plan-your-visit/', heading, index, img, active);
+    return [Boolean(shot), drawn];
+  };
+  // Before launch: [is a photo still asked for, is there a picture to draw].
+  assert.deepEqual(slot(null, true), [true, true], 'the example');
+  assert.deepEqual(slot(standIn, true), [true, true], 'the one saved in the Studio');
+  assert.deepEqual(slot(own, true), [false, true]);
+  // A fifth time is not on the list: nothing to show until somebody adds a picture.
+  assert.deepEqual(slot(null, true, undefined, 4), [false, false]);
+  assert.deepEqual(slot(standIn, true, undefined, 4), [true, true], 'never unlabelled');
+  // After launch the stand-ins are gone from every answer (withoutStandIns), so the slot closes.
+  assert.deepEqual(slot(null, false), [false, false]);
+  assert.deepEqual(slot(own, false), [false, true]);
+});
+
+test('each time in "Where your kids will be" and the top of Ministries has a shot and an example', () => {
+  for (let i = 0; i < 4; i++) {
+    const shot = shotFor('/plan-your-visit/', 'Where your kids will be', i, null);
+    assert.match(
+      shot?.detail ?? '',
+      /No child’s face without a signed form|no child’s face without a signed form/,
+    );
+    assert.ok(standInFor(shot!, null));
+  }
+  assert.ok(standInFor(shotFor('/ministries/', 'hero', 0, null)!, null));
+  // A page whose opening is not on the list is named for what it is, not for the slot's own name.
+  assert.equal(
+    shotFor('/beliefs/', 'hero', 0, standIn)?.title,
+    'The photograph at the top of this page',
+  );
+});
+
 test('a stand-in saved in the Studio comes before the example, and a person has neither', () => {
   const kids = shotFor('/ministries/', 'Kids', 0, null)!;
   assert.equal(standInFor(kids, standIn), 'saved');

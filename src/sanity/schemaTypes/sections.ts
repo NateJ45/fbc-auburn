@@ -12,13 +12,7 @@
 // blocks a page-builder array accepts. Use it everywhere a pageBuilder array is
 // defined so every builder offers the same library.
 
-import {
-  defineType,
-  defineField,
-  defineArrayMember,
-  type ArrayOptions,
-  type ValidationContext,
-} from 'sanity';
+import { defineType, defineField, defineArrayMember, type ArrayOptions } from 'sanity';
 import { BlockElementIcon } from '@sanity/icons/BlockElement';
 import { ImageIcon } from '@sanity/icons/Image';
 import { ImagesIcon } from '@sanity/icons/Images';
@@ -42,12 +36,7 @@ import {
   type EmbedWords,
 } from '../../lib/embed-providers';
 import { site } from '../../data/site';
-import {
-  FAST_START_MESSAGE,
-  HERO_VIDEO_ACCEPT,
-  checkFastStart,
-  heroVideoProblem,
-} from '../../lib/hero-video';
+import { HERO_VIDEO_ACCEPT } from '../../lib/hero-video';
 import { SyncIcon } from '@sanity/icons/Sync';
 import {
   columnsField,
@@ -77,31 +66,8 @@ import { CHURCH_INSERT_GROUPS, churchSectionSchemas } from './churchSections';
 // FBC Auburn: the event and holiday page blocks (builderSections.ts, 2026-10-26)
 import { BUILDER_INSERT_GROUPS, builderSectionSchemas } from './builderSections';
 import { imageMember, imageWithAlt } from './_imageWithAlt';
+import { heroVideoCheck, needsPhoto } from './_videoFields';
 import { sectionThumbnailPath } from '../../lib/section-picker';
-
-// The hero video checks, shared by the main clip and the phone copy (2026-10-25/26): an error for a
-// type the hero cannot play, a warning over the size budget, and a warning when an .mp4 is not
-// saved for fast start (reads the first 64 KB of the upload). Rules in src/lib/hero-video.ts.
-const heroVideoCheck =
-  (kind: 'main' | 'phone') =>
-  async (value: { asset?: { _ref?: string } } | undefined, context: ValidationContext) => {
-    const ref = value?.asset?._ref;
-    if (!ref) return true;
-    const asset = await context
-      .getClient({ apiVersion: '2024-01-01' })
-      .fetch<{ url?: string; mimeType?: string; size?: number } | null>(
-        '*[_id == $id][0]{ url, mimeType, size }',
-        { id: ref },
-      );
-    const problem = heroVideoProblem(asset, kind);
-    if (problem?.level === 'error') return problem.message;
-    const slowStart =
-      asset?.url && asset.mimeType === 'video/mp4'
-        ? (await checkFastStart(asset.url)) === false
-        : false;
-    const warnings = [problem?.message, slowStart ? FAST_START_MESSAGE : undefined].filter(Boolean);
-    return warnings.length ? { message: warnings.join(' '), level: 'warning' as const } : true;
-  };
 
 // Short rich-text body: paragraphs, bold/italic, links, simple headings/lists.
 const proseBody = (name = 'body', title = 'Text') =>
@@ -153,8 +119,8 @@ type HeroContext = { document?: { _type?: string }; parent?: { scene?: string } 
 /** Home with the drawn church chosen: the photo is put away. */
 const duskOnHome = ({ document, parent }: HeroContext) =>
   document?._type === 'homePage' && parent?.scene === 'dusk';
-/** The two film boxes: Home only, and not while the drawn church is chosen. */
-const noFilmHere = (at: HeroContext) => at.document?._type !== 'homePage' || duskOnHome(at);
+/** The phone copy of the film: Home only, and not while the drawn church is chosen. */
+const noPhoneFilmHere = (at: HeroContext) => at.document?._type !== 'homePage' || duskOnHome(at);
 
 export const heroSection = defineType({
   name: 'heroSection',
@@ -165,7 +131,7 @@ export const heroSection = defineType({
     // FBC Auburn: the big stone icon above an inner page's title (ArchHero.astro).
     stoneIconField(
       'Stone icon above the title (optional)',
-      'Inner pages show one large stone icon above the title. A page with Find your place groups draws the church there instead, with a window for each group: leave this and the photo empty to keep it.',
+      'Inner pages show one large stone icon beside the title. A background photo takes its place.',
     ),
     defineField({ name: 'eyebrow', title: 'Small line above the heading', type: 'string' }),
     defineField({
@@ -218,6 +184,8 @@ export const heroSection = defineType({
     imageWithAlt({
       name: 'backgroundImage',
       title: 'Background photo (optional)',
+      description:
+        'The large photo at the top of the page. People together are best, like a full table on a Wednesday night. No child’s face without a signed form: rooms, hands, backs and tables.',
       hidden: duskOnHome,
     }),
     // FBC Auburn (2026-10-26): an inner page's opener can take Home's photo treatment (the photo
@@ -241,16 +209,20 @@ export const heroSection = defineType({
     // FBC Auburn Home (2026-10-25, PENDING 1zt): a short silent clip behind the welcome words
     // (HomeHero.astro). The background photo above is its poster and what shows when the clip does
     // not play (reduced motion, Save-Data, a slow connection, print). Rules: src/lib/hero-video.ts.
+    // On every page since 2027-01-02, over the photo at the top (PhotoSlot.astro, PageHeroPhoto.astro).
     // The phone copy below it (2026-10-26) plays under 768px: Sanity does not transcode files.
     defineField({
       name: 'backgroundVideo',
-      title: 'Background video (Home only, optional)',
+      title: 'Background video (optional)',
       type: 'file',
       description:
-        'A short clip of church life that plays silently behind the welcome words. Best: 15 to 30 seconds, landscape (phone held sideways), steady, no sound, an .mp4 under 3 MB (720p is plenty), exported with "Fast start" or "Web optimized" turned on so it starts playing straight away. Keep the background photo too: it shows first, and it is all some visitors see. Add the phone video below as well, so phones get a small copy.',
+        'A short clip of church life that plays silently over the background photo. Best: 5 to 10 seconds (15 to 30 on Home), landscape (phone held sideways), steady, no sound, an .mp4 under 3 MB (720p is plenty), exported with "Fast start" or "Web optimized" turned on so it starts playing straight away. Keep the background photo too: it shows first, and it is all some visitors see. On Home, add the phone video below as well, so phones get a small copy. No child’s face without a signed form.',
       options: { accept: HERO_VIDEO_ACCEPT },
-      hidden: noFilmHere,
-      validation: (R) => R.custom(heroVideoCheck('main')),
+      hidden: duskOnHome,
+      validation: (R) => [
+        R.custom(needsPhoto('backgroundImage')),
+        R.custom(heroVideoCheck('main')),
+      ],
     }),
     defineField({
       name: 'backgroundVideoPhone',
@@ -259,7 +231,7 @@ export const heroSection = defineType({
       description:
         'A small copy of the same clip for phones, so a visitor on a phone signal is not waiting on the big file. Export the clip again at 640 pixels wide (in HandBrake, CapCut or your editor, set the width or resolution to 640), no sound, 15 to 20 seconds, with "Fast start" or "Web optimized" turned on. It should come out under 1 MB, usually a few hundred KB. Phones play the main video if this is empty.',
       options: { accept: HERO_VIDEO_ACCEPT },
-      hidden: noFilmHere,
+      hidden: noPhoneFilmHere,
       validation: (R) => R.custom(heroVideoCheck('phone')),
     }),
     defineField({ name: 'primaryCta', title: 'Main button', type: 'ctaBlock' }),

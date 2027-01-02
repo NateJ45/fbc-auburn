@@ -46,17 +46,16 @@ test('however many groups there are, no window touches another, a corner or the 
   }
 });
 
-test('a window goes to its group, by the anchor the section gives it', () => {
+test('each group has its window, in the order of the page', () => {
   const windows = groupWindows([
     group('Kids & youth', { windowScene: 'children' }),
     group('Care'),
     group('Care'),
   ]);
-  assert.deepEqual(windows, [
-    { id: 'kids-and-youth', title: 'Kids & youth', scene: 'children' },
-    { id: 'care', title: 'Care', scene: 'people' },
-    { id: 'care-2', title: 'Care', scene: 'people' },
-  ]);
+  assert.deepEqual(
+    windows.map((w) => w.scene),
+    ['children', 'people', 'people'],
+  );
 });
 
 test('no church when the groups do not fit it, and two people in a window nobody has chosen for', () => {
@@ -84,14 +83,14 @@ test('a tree is the same tree in every build, and keeps only the leaves that can
   );
 });
 
-test('at dusk every lit room is a group the church has, in the same window as on Ministries', () => {
+test('at dusk every lit room is a group the church has', () => {
   const groups = SIX.map((t) => group(t, { windowScene: 'coffee' }));
   assert.deepEqual(roomsAtDusk(groups), groupWindows(groups));
   // No group is made up: with none to show, the lights are on and nobody is in the windows.
   for (const none of [null, [], [group('Kids')]]) {
     const rooms = roomsAtDusk(none);
     assert.equal(rooms.length, 6);
-    assert.ok(rooms.every((r) => r.scene === 'empty' && r.title === ''));
+    assert.ok(rooms.every((r) => r.scene === 'empty'));
   }
 });
 
