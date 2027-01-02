@@ -184,15 +184,25 @@ export const REVIEW: ReviewContent = {
       ],
     },
     {
-      id: 'wednesday-room',
+      // Two facts in one question, on purpose: the email to him says fifteen. The door comes first
+      // because a Wednesday invitation leaves it out until he says (docs/PENDING.md, 1zz9).
+      id: 'wednesday-door',
       pages: ['/ministries/'],
-      label: 'The Wednesday Bible study room',
-      ask: 'Which room is the Wednesday Bible study in?',
+      label: 'Wednesday night, the door and the room',
+      ask: 'Which door do people use on a Wednesday night, and which room is Bible study in?',
       why: 'So that a newcomer can walk straight in.',
       options: [
-        { value: 'hall', label: 'The fellowship hall' },
-        { value: 'sanctuary', label: 'The sanctuary' },
-        { value: 'other', label: 'Another room', box: 'Which room?' },
+        {
+          value: 'front',
+          label: 'The front doors, up the ramp',
+          box: 'Which room is Bible study in?',
+        },
+        {
+          value: 'basement',
+          label: 'The basement door, around the back',
+          box: 'Which room is Bible study in?',
+        },
+        { value: 'other', label: 'Another door', box: 'Which door, and which room?' },
       ],
     },
     {

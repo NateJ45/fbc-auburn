@@ -1,24 +1,57 @@
 // Safe to edit by hand
-// What a short link's word must never be (2027-01-02). The word after firstauburn.org/ is published
-// the moment the link is, so the Studio refuses one that reads as somebody's house number or phone
-// number. public-data-policy.json counts on this: it lets the personal-data check pass over the field.
-// The shape of the word (letters, numbers, dashes) is short-links.ts, which every site shares.
+// A short link is public the moment it is published: firstauburn.org/<word> is an address anybody
+// can open. So its box refuses a word that reads as somebody's house or telephone number. The
+// Studio asks this before the shape rules in short-links.ts (the starter's file), so the editor
+// hears the reason that matters first. public-data-policy.json lets the personal-data check pass
+// the field because of this rule: if this one goes, that entry goes too.
 import { normalizeShortAddress } from './short-links.ts';
 
-/** "513-863-3500", with or without the area code or a leading 1. */
-const PHONE = /^(?:\d{7}|1?\d{10})$/;
-/** A number, a name and a kind of street: "4241-hamilton-scipio-road". Not "12-days-of-christmas". */
-const HOUSE =
-  /^\d{1,6}[a-z]?(?:-[a-z0-9]+)+-(?:road|rd|street|st|avenue|ave|lane|ln|drive|dr|court|ct|circle|cir|boulevard|blvd|pike|way|place|pl|terrace|ter|trail|trl|highway|hwy)$/;
+/** The last word of a street's name, in full and as people shorten it. */
+const STREET_WORDS = new Set([
+  'road',
+  'rd',
+  'street',
+  'st',
+  'avenue',
+  'ave',
+  'lane',
+  'ln',
+  'drive',
+  'dr',
+  'court',
+  'ct',
+  'pike',
+  'way',
+  'circle',
+  'boulevard',
+  'blvd',
+  'place',
+  'trail',
+  'highway',
+  'hwy',
+]);
 
-/** What is wrong with the word, in the editor's words, or null. */
-export function privateInShortAddress(raw: unknown): string | null {
-  const word = normalizeShortAddress(raw);
-  if (PHONE.test(word.replace(/-/g, ''))) {
-    return 'That reads as a phone number, and a short link is public. Use a word, like "call".';
+/** A telephone number without its area code has seven digits; "vbs-2027" has four. */
+const PHONE_DIGITS = 7;
+
+const INSTEAD = 'Anybody can open a short address, so use a word instead, like "visit".';
+
+/**
+ * What is wrong when a short address reads as a street address or a telephone number, in the
+ * editor's words, or null. A number at the front and a street word at the end is a house: "2027-vbs"
+ * and "food-drive" are fine, and a drive named for its year is fine as "food-drive-2027".
+ */
+export function privateAddressProblem(raw: unknown): string | null {
+  const words = normalizeShortAddress(raw)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (words.length === 0) return null;
+  // "12a" is a house number too.
+  if (/^\d+[a-z]?$/.test(words[0]) && STREET_WORDS.has(words[words.length - 1])) {
+    return `That reads like a street address. ${INSTEAD}`;
   }
-  if (HOUSE.test(word)) {
-    return 'That reads as a street address, and a short link is public. Use a word, like "directions".';
+  if (words.join('').replace(/\D/g, '').length >= PHONE_DIGITS) {
+    return `That reads like a phone number. ${INSTEAD}`;
   }
   return null;
 }

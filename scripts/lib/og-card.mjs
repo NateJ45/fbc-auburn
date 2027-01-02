@@ -15,7 +15,8 @@
 //
 //   title   the page title, from data (Sanity), never hard-coded. Up to about 70 characters reads
 //           well: the type steps down from 104px to 50px and wraps to four lines at most.
-//   kicker  optional small line above the title (a date, "Sermon series", "News and notes"). Lines
+//   kicker  optional small line above the title (a date, "Sermon series", "News and notes"), left
+//           out when it only says the title again (Ministries read "Ministries, Ministries"). Lines
 //           after the first are FACTS and stand on the road: when, then where
 //           ('\nSundays 9:45 and 11:00 am\n4241 Hamilton-Scipio Road, Hamilton'). src/lib/share-card.ts
 //           writes them, and a "when" of 6 pm or later draws the evening card with the lights on.
@@ -121,9 +122,10 @@ const isEvening = (when) => {
 export function cardHtml({ title, kicker, home = false, brand = {}, mark }) {
   brand = { ...DEFAULT_BRAND, ...brand };
   title = cleanText(title);
-  const [small = '', when = '', where = ''] = String(kicker ?? '')
+  const [label = '', when = '', where = ''] = String(kicker ?? '')
     .split('\n')
     .map(cleanText);
+  const small = label.toLowerCase() === title.toLowerCase() ? '' : label;
   const light = isEvening(when) ? 'evening' : 'morning';
   const c = LIGHT[light];
   const road = when ? ROAD_H.facts : ROAD_H.plain;

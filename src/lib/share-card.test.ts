@@ -70,6 +70,12 @@ test('the card sets the lines on the road, and turns to evening from six', () =>
   assert.match(morning, /background:#FBF6EF/);
   // A page with no time of its own says the town.
   assert.match(cardHtml({ title: 'About' }), /<div class="where">Hamilton, Ohio<\/div>/);
+  // A page whose own label is its title says it once.
+  assert.doesNotMatch(cardHtml({ title: 'Ministries', kicker: 'ministries ' }), /class="kicker"/);
+  assert.match(
+    cardHtml({ title: 'Sermons', kicker: 'Sunday by Sunday' }),
+    /<div class="kicker">Sunday by Sunday<\/div>/,
+  );
   // Nobody's title is ever read as code.
   assert.doesNotMatch(cardHtml({ title: '<img src=x>' }), /<img src=x>/);
 });
