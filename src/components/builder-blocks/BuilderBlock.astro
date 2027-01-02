@@ -36,6 +36,7 @@ import WideningHeroBlock from './WideningHeroBlock.astro';
 import TextShowcaseBlock from './TextShowcaseBlock.astro';
 import PhotoGrowBlock from './PhotoGrowBlock.astro';
 import VisitAnswersBlock from './VisitAnswersBlock.astro';
+import ChildrenTimesBlock from './ChildrenTimesBlock.astro';
 import TravelTimeBlock from './TravelTimeBlock.astro';
 import StackedCardsBlock from './StackedCardsBlock.astro';
 import PewNotesBlock from './PewNotesBlock.astro';
@@ -162,6 +163,9 @@ b._type === 'textShowcaseSection' ? (
 ) : // scaffold-branch: porch-pages
 b._type === 'visitAnswersSection' ? (
   <VisitAnswersBlock block={b} headingId={headingId} primaryVariant={primaryVariant} />
+) : // scaffold-branch: porch-pages
+b._type === 'childrenTimesSection' ? (
+  <ChildrenTimesBlock block={b} headingId={headingId} />
 ) : // scaffold-branch: porch-pages
 b._type === 'photoGrowSection' ? (
   <PhotoGrowBlock block={b} />

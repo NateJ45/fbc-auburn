@@ -146,6 +146,9 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'years',
     'stages',
     'services',
+    // Under the list (Children, by time of day)
+    'promise',
+    'handover',
   ],
   pictures: [
     'image',

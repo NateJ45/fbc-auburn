@@ -84,6 +84,7 @@ export const SELF_CONTAINED_TYPES = new Set([
   'textShowcaseSection',
   // Six blocks from Details (2026-12-14) draw their own ground the same way.
   'visitAnswersSection',
+  'childrenTimesSection',
   'photoGrowSection',
   'travelTimeSection',
   'stackedCardsSection',
