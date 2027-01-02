@@ -255,6 +255,13 @@ export class Part {
     return this;
   }
 
+  /** Puts another part into this one, moved and scaled, so a drawing can be used again small. */
+  place(part, { x = 0, y = 0, k = 1 } = {}) {
+    const move = (pts) => pts.map(([a, b]) => [a * k + x, b * k + y]);
+    for (const b of part.bricks) this.bricks.push({ ...b, pts: move(b.pts) });
+    return this.back(...part.backs.map(move));
+  }
+
   box() {
     const xs = this.bricks.flatMap((b) => b.pts.map((p) => p[0]));
     const ys = this.bricks.flatMap((b) => b.pts.map((p) => p[1]));
