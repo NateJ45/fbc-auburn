@@ -263,7 +263,7 @@ export function ledgerRows(rows: LedgerRowIn[] | null | undefined): LedgerRow[] 
 
 // ── Watch cinema ────────────────────────────────────────────────────────────
 // Watch (group 2): the live pill counts down to worship. `weekMinutes` is minutes since Sunday
-// 00:00 on the church's clock (live-service.ts weekMinutesIn); `start` is worship's start on
+// 00:00 on the church's clock (live-clock.ts weekMinutesIn); `start` is worship's start on
 // Sunday (worshipStart), so in week minutes it is the same number.
 
 /** Minutes in a week. */
