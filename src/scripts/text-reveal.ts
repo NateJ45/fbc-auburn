@@ -37,7 +37,7 @@ const RISE_MS = 1000;
 
 /** Marks the verse and gospel paragraphs a text section holds (no markup can tag those). */
 function findUntagged(main: HTMLElement) {
-  for (const p of main.querySelectorAll<HTMLElement>('.text-columns__body p, .prose p')) {
+  for (const p of main.querySelectorAll<HTMLElement>('[data-text-body] p, .prose p')) {
     if (p.dataset.textReveal || !looksLikeVerse(p.textContent)) continue;
     p.dataset.textReveal = 'verse';
     const next = p.nextElementSibling as HTMLElement | null;

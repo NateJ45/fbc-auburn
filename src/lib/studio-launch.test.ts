@@ -81,6 +81,22 @@ describe('launchItems', () => {
     ];
     assert.equal(byId(hero('image-a'), 'home-photo').done, false);
     assert.equal(byId(hero('image-b'), 'home-photo').done, true);
+    assert.match(byId(hero('image-b'), 'home-photo').detail, /^Your own photo/);
+  });
+
+  it('the drawing of the church, or no picture at all, also closes the top of the home page', () => {
+    const home = (hero: Doc): Doc[] => [
+      { _id: 'image-a', _type: 'sanity.imageAsset', source: { name: 'unsplash' } },
+      {
+        _id: 'homePage',
+        _type: 'homePage',
+        pageBuilder: [{ _type: 'heroSection', ...hero }],
+      },
+    ];
+    const dusk = { scene: 'dusk', backgroundImage: { asset: { _ref: 'image-a' } } };
+    assert.equal(byId(home(dusk), 'home-photo').done, true);
+    assert.match(byId(home(dusk), 'home-photo').detail, /^The drawing of your church/);
+    assert.equal(byId(home({}), 'home-photo').done, true);
   });
 
   it('the questions stay open until none is left, and open an email', () => {

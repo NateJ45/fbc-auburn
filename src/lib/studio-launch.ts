@@ -24,14 +24,15 @@
 import { REVIEW } from '../data/review.ts';
 import {
   bulletins,
+  homeTop,
   leaders,
   ownEvents,
   ownPosts,
   ownSermons,
   plural,
   samples,
-  stockOnTop,
   withoutPhoto,
+  type HomeTop,
   type Picture,
 } from './launch-church.ts';
 import { PLACEHOLDER_PATTERN } from './studio-ready.ts';
@@ -79,10 +80,19 @@ export const LAUNCH_QUERY = `*[(
   _type in ["event", "journalEntry", "sermon", "person", "download", "homePage"]
   || (_type == "page" && slug.current == "christmas")
   || _id == "siteSettings"
-  || (_type == "sanity.imageAsset" && (source.name == "unsplash" || originalFilename match "stand-in*" || originalFilename match "fbca-fb*"))
+  || (_type in ["sanity.imageAsset", "sanity.fileAsset"] && (source.name == "unsplash" || originalFilename match "stand-in*" || originalFilename match "fbca-fb*"))
 ) && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]`;
 
 const SITE = 'siteSettings';
+
+/** Where the top of the home page stands. Any answer but the stand-in will do for opening day. */
+const TOP_NOW: Record<HomeTop['shows'], string> = {
+  stock: 'A stand-in is there now. It comes down before the website opens.',
+  photo: 'Your own photo is there.',
+  clip: 'Your own clip is there.',
+  dusk: 'The drawing of your church is there. A photo can take its place any time.',
+  nothing: 'No picture is there. A photo can go there any time.',
+};
 
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const nameOf = (d: Doc): string =>
@@ -112,7 +122,7 @@ export function launchItems(
   questions: number = REVIEW.questions.length,
 ): LaunchItem[] {
   const published = docs.filter((d) => typeof d._id === 'string' && !d._id.startsWith('drafts.'));
-  const pictures = published.filter((d) => d._type === 'sanity.imageAsset') as unknown as Picture[];
+  const pictures = published.filter((d) => /^sanity\.(image|file)Asset$/.test(text(d._type)));
   const items: LaunchItem[] = [];
   /** What is there now is made up, and will not be there when the website opens. */
   const madeUp = (type: string) => {
@@ -123,15 +133,13 @@ export function launchItems(
   };
 
   // --- 1. The top of the home page -------------------------------------------
-  const standIn = stockOnTop(published, pictures) !== undefined;
+  const top = homeTop(published, pictures as unknown as Picture[]).shows;
   items.push({
     id: 'home-photo',
     title: 'Send a photo for the top of the home page',
     why: 'It is the first thing a visitor sees, so it should be your church and your people.',
-    detail: standIn
-      ? 'A stand-in is there now. It comes down before the website opens.'
-      : 'No stand-in is left there.',
-    done: !standIn,
+    detail: TOP_NOW[top],
+    done: top !== 'stock',
     target: { doc: 'homePage', field: 'pageBuilder' },
     type: 'homePage',
   });
