@@ -364,7 +364,7 @@ export function churchLines(
       'leaders',
       false,
       `${plural(bare.length, 'leader')} ${bare.length === 1 ? 'has' : 'have'} no photo.`,
-      '/leadership/ shows a drawing or their initials until a photo comes.',
+      '/leadership/ shows a small brick drawing where each photo would be.',
       'Jacob sends the photos, with a yes from each person in them.',
     );
   if (!bulletins(docs).length)
