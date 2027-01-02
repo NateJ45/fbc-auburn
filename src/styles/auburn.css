@@ -919,6 +919,15 @@ html .site-search-dialog {
     aspect-ratio: 4 / 4.2;
   }
 }
+/* A few words under a photo (Image + text, 2027-01-02). */
+.photo-caption {
+  max-width: 48ch;
+  margin-top: 0.75rem;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
 /* Section H2s in the everyday colour, deep sky. */
 .auburn-h2 {
   color: var(--heading-solid);

@@ -569,6 +569,9 @@ wall checks `tests/builder-blocks.spec.ts`.
   time is confirmed. Its button is the navy one, never the page's red. Own cream band, no look,
   `SELF_CONTAINED_TYPES`; `who` is in `NON_STEGA_FIELDS`. Scaffold capability `planner`. Home's copy is
   written by `scripts/content/home-classic.mjs`.
+- **Image + text, captions** (`image.caption`, and on each of Home's two extra photos, 2027-01-02): a few words under
+  the photo for someone who was not there. Say only what the church has said about the picture. Under about 90 letters
+  (a warning past 110); the Panel layout shows none.
 - **Image + text, the church opened up** (`art: 'rooms'`, 2027-01-01): a drawing of the church like a doll's house, a
   room for each Sunday gathering and the first one of a weeknight, with the day, time and name under each. Nothing is
   typed: it reads Church facts (`weekRooms` in `details-blocks.ts`, drawn by `ChurchRooms.astro`). Home's "Bring the

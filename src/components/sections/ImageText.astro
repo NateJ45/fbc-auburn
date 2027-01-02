@@ -74,6 +74,9 @@ const shot =
 // list) opens in brick courses as it scrolls in, the flow layer's portrait unit (2026-11-09).
 const portrait =
   art === 'photo' && isPortraitSlot(Astro.url.pathname, splitStega(heading ?? '').cleaned);
+// A few words under the photo (2027-01-02), never under a request for one or a stand-in's place.
+const caption =
+  art === 'photo' && !shot && image?.asset ? (image as { caption?: string }).caption?.trim() : '';
 const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebrow ? 'mt-m' : ''}`;
 ---
 
@@ -235,6 +238,7 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
             />
           </div>
         )}
+        {caption && <p class="photo-caption">{caption}</p>}
       </div>
 
       <div class:list={[imageFirst ? 'lg:order-2' : 'lg:order-1']}>

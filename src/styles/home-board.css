@@ -572,16 +572,34 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   /* At least 250px, and taller when the note needs it: a long welcome must never slide under the
-     photos (Home audit, 2026-10-17). */
-  grid-auto-rows: minmax(250px, auto);
+     photos (Home audit, 2026-10-17). The third row is the captions' (2027-01-02), so the photos end
+     on one line and their captions start on one line, however long each is. */
+  grid-template-rows: repeat(2, minmax(250px, auto)) auto;
   gap: 12px;
 }
+/* A photo and its caption: two rows of the mosaic, shared through a subgrid. */
 .hb-ph {
-  position: relative;
+  display: grid;
+  grid-row: 2 / span 2;
+  grid-template-rows: subgrid;
   margin: 0;
+}
+.hb-ph__frame {
+  position: relative;
+  grid-row: 1;
   overflow: hidden;
   border-radius: var(--hb-radius);
   background: #f6e3d6;
+}
+.hb-ph--big .hb-ph__frame {
+  grid-row: 1 / span 2;
+}
+.hb-ph figcaption {
+  max-width: 48ch;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--hb-muted);
+  text-wrap: balance;
 }
 .hb-ph img {
   position: absolute;
@@ -590,7 +608,7 @@
   height: 100%;
   object-fit: cover;
 }
-.hb-ph figcaption {
+.hb-ph__standin {
   position: absolute;
   left: 14px;
   bottom: 12px;
@@ -604,7 +622,7 @@
 }
 .hb-ph--big {
   grid-column: span 2;
-  grid-row: span 2;
+  grid-row: 1 / span 3;
 }
 /* Fewer photos, no holes. The full set is the big photo (2x2), the note (2x1) and two small
    photos under the note. With one small photo it takes both columns; with none the note stands
@@ -613,7 +631,7 @@
   grid-column: span 2;
 }
 .hb-mosaic[data-big='yes'][data-small='0'] .hb-note {
-  grid-row: span 2;
+  grid-row: 1 / span 2;
 }
 .hb-mosaic[data-big='no'] .hb-note {
   grid-column: 1 / -1;
@@ -848,15 +866,37 @@
   }
   .hb-mosaic {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(170px, auto);
+    grid-template-rows: none;
+    gap: 20px 12px;
+  }
+  /* One column: each photo keeps its own shape and its caption hangs under it. */
+  .hb-ph,
+  .hb-ph--big {
+    grid-row: auto;
+    grid-template-rows: none;
+    align-content: start;
+    gap: 8px;
+  }
+  .hb-ph .hb-ph__frame {
+    grid-row: auto;
+    aspect-ratio: 1;
+  }
+  .hb-ph--big .hb-ph__frame {
+    aspect-ratio: 4 / 3;
+  }
+  @media (min-width: 40rem) {
+    .hb-ph .hb-ph__frame {
+      aspect-ratio: 3 / 2;
+    }
+    .hb-ph--big .hb-ph__frame {
+      aspect-ratio: 2;
+    }
   }
   .hb-ph--big,
-  .hb-note {
+  .hb-note,
+  .hb-mosaic[data-big='yes'][data-small='0'] .hb-note {
     grid-column: span 2;
-  }
-  .hb-ph--big {
-    grid-row: span 1;
-    min-height: 240px;
+    grid-row: auto;
   }
   .hb-ways,
   .hb-ways[data-count] {

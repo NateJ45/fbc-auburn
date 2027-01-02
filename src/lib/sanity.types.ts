@@ -3477,6 +3477,7 @@ export type ImageTextSection = {
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
+    caption?: string;
     _type: 'image';
   };
   imageSide?: 'left' | 'right';
@@ -3516,6 +3517,7 @@ export type ImageTextSection = {
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
+    caption?: string;
     _type: 'image';
     _key: string;
   }>;
