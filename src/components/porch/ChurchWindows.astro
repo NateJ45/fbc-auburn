@@ -166,7 +166,7 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
 ---
 
 {groups.length > 0 && (
-  <nav class="cw" aria-label="Choose a group">
+  <nav class="cw" aria-label="Choose a group" data-no-bgpath>
     <svg
       viewBox={`0 ${FRONT.top} ${FRONT.width} ${ground + 8 - FRONT.top}`}
       aria-hidden="true"
@@ -339,6 +339,7 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
       line-height: var(--lh-snug);
     }
     .cw a {
+      display: inline-block;
       color: var(--cw-ink);
       text-decoration: underline;
       text-decoration-color: color-mix(in srgb, var(--auburn-red) 45%, transparent);
@@ -355,14 +356,6 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
       color: var(--auburn-red);
       text-decoration-color: currentColor;
       text-decoration-thickness: 2px;
-    }
-    .cw a:focus-visible {
-      outline: none;
-    }
-    .cw a:focus-visible::after {
-      outline: 3px solid var(--ring);
-      outline-offset: 2px;
-      border-radius: var(--radius-sm, 4px);
     }
   }
 
