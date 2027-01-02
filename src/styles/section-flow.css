@@ -100,9 +100,6 @@ html main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) section.itp
    over a dark backing; the footer grid from -8vw and 0.25 opacity). Here it is CSS scroll
    timelines on the footer's own view timeline, no library. Without scroll timelines, or with
    reduced motion, the page simply meets the footer. */
-html .site-footer__sill {
-  display: none;
-}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html body {

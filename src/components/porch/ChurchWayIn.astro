@@ -1,0 +1,188 @@
+---
+// Safe to edit by hand
+// The two ways in, for anyone who would rather not take steps (Image and text, "The church opened up,
+// with the ramp and the door at the back", 2027-01-02): the ramp to the front doors and worship, the
+// steps inside, and the level door at the back to the lower floor. A sketch, not a plan of the
+// building. It shows what the words beside it say, so only the two lines under it are read out, and
+// those are typed in the Studio.
+import { mortar, person, rider, walker } from '@/lib/church-drawing';
+
+interface Props {
+  front?: string;
+  back?: string;
+}
+const { front, back } = Astro.props;
+
+// The building stands between two walls, the upper floor at FLOOR and the lower one at BASE. The lot
+// in front is at LOT, and the one behind is level with the lower floor.
+const [LEFT, RIGHT, EAVES, FLOOR, BASE, LOT] = [156, 406, 98, 180, 264, 228];
+const WIDE = RIGHT - LEFT;
+const ramp = (x: number) => LOT - ((x - 20) * (LOT - FLOOR)) / 112;
+const pew = [-34, -11, 9, 33].map((dx, i) =>
+  person(300 + dx, i % 3 ? 161 : 168, i % 3 === 0, 1.35),
+);
+const table = [-30, -9, 10, 31].map((dx, i) => person(282 + dx, 246, i % 3 === 0, 1.3));
+const steps = Array.from({ length: 6 }, () => `h10v${(BASE - FLOOR) / 6}`).join('');
+const posts = [28, 49, 70, 91, 112].map((x) => `M${x} ${ramp(x).toFixed(1)}v-32`).join('');
+---
+
+<div class="way-in">
+  <svg viewBox="0 0 490 300" aria-hidden="true" focusable="false">
+    <path class="wi-earth" d={`M0 ${LOT}H${LEFT}V${BASE}H490v${300 - BASE}H0z`} />
+    <path class="wi-wall wi-line" d="M271 43V29l10-26 10 26v14z" />
+    <path class="wi-wall" d={`M${LEFT} ${EAVES}L281 38l125 60z`} />
+    <circle class="wi-pane wi-thin" cx="281" cy="73" r="12" />
+    <path class="wi-thin" d="M281 61v24M269 73h24" />
+    {[EAVES, FLOOR].map((y) => (
+      <g transform={`translate(${LEFT} ${y})`}>
+        <path class="wi-brick" d={`M0 0h${WIDE}v${(y === FLOOR ? BASE : FLOOR) - y}H0z`} />
+        <path class="wi-mortar" d={mortar(WIDE, (y === FLOOR ? BASE : FLOOR) - y, 12, 28)} />
+      </g>
+    ))}
+    <path class="wi-cross" d="M300 106v30M291 115h18" />
+    {[...pew, ...table].map((p) => (
+      <>
+        <path class="wi-person" d={p.body} />
+        <circle class="wi-person" cx={p.cx} cy={p.cy} r={p.r} />
+      </>
+    ))}
+    <path class="wi-pew" d={`M256 158h90v${FLOOR - 158}h-90z`} />
+    <path
+      class="wi-person"
+      d={`M240 244h84v5h-4v${BASE - 249}h-5v-${BASE - 249}h-66v${BASE - 249}h-5v-${BASE - 249}h-4z`}
+    />
+    <path class="wi-well" d={`M${LEFT + 20} ${FLOOR}${steps}H${LEFT + 20}z`} />
+    <path class="wi-line" d={`M${LEFT} ${FLOOR}h20${steps}`} />
+    <path class="wi-line" d={`M${LEFT + 62} ${FLOOR}H${RIGHT}`} />
+    <path class="wi-wall wi-thin" d={`M350 ${BASE}v-52h30v52z`} />
+    <path
+      class="wi-sign"
+      d="M365 223a4 4 0 1 0 .01 0zM359 236a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v10h-2.500v9h-7v-9H359z"
+    />
+    <path
+      class="wi-line"
+      d={`M${LEFT} ${EAVES}v${FLOOR - 50 - EAVES}M${LEFT} ${FLOOR}v${BASE - FLOOR}M${RIGHT} ${EAVES}v${BASE - 52 - EAVES}`}
+    />
+    <path class="wi-line" d={`M0 ${LOT}h${LEFT}M${LEFT} ${BASE}h${490 - LEFT}`} />
+    <path
+      class="wi-door wi-thin"
+      d={`M${LEFT} ${FLOOR}v-50l-17 7v43zM${RIGHT} ${BASE}v-52l17 7v45z`}
+    />
+    <path class="wi-wall wi-line" d={`M20 ${LOT}L132 ${FLOOR}h24v${LOT - FLOOR}z`} />
+    <path class="wi-roof" d={`M143 105L281 39l138 66`} />
+    <path
+      class="wi-rail"
+      d={`${posts}M28 ${(ramp(28) - 32).toFixed(1)}L132 ${FLOOR - 32}V${FLOOR}`}
+    />
+    {[walker(66, ramp(66)), rider(452, BASE)].map((d) => (
+      <g class="wi-guest" set:html={d} />
+    ))}
+  </svg>
+  {(front || back) && (
+    <ul role="list">
+      <li>{front}</li>
+      <li>{back}</li>
+    </ul>
+  )}
+</div>
+
+<style>
+  .way-in {
+    --cr-ink: var(--auburn-deep);
+    --cr-paper: #fffdf8;
+    width: 100%;
+    max-width: 40rem; /* off-scale: wider than this the people are larger than the words beside them */
+    margin-inline: auto;
+  }
+  .way-in svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .way-in ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    margin: 0;
+    padding: var(--space-4) 0 0;
+    list-style: none;
+    font-weight: 700;
+    line-height: var(--lh-snug);
+    color: var(--cr-ink);
+  }
+  .way-in li:last-child {
+    text-align: end;
+  }
+  .wi-earth {
+    fill: #ddcab7;
+  }
+  .wi-wall {
+    fill: var(--cr-paper);
+  }
+  .wi-pane {
+    fill: #e7b65c;
+  }
+  .wi-thin {
+    stroke: var(--cr-ink);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+  .wi-brick {
+    fill: var(--auburn-red);
+  }
+  .wi-mortar {
+    fill: none;
+    stroke: var(--auburn-gold);
+    stroke-width: 1.1;
+    opacity: 0.6;
+  }
+  .wi-person {
+    fill: var(--cr-paper);
+  }
+  .wi-pew,
+  .wi-well {
+    fill: var(--auburn-red-dark);
+  }
+  .wi-cross {
+    stroke: var(--cr-paper);
+    stroke-width: 4.5;
+  }
+  .wi-sign {
+    fill: var(--cr-ink);
+  }
+  .wi-door {
+    fill: #e7b65c;
+  }
+  .wi-line {
+    stroke: var(--cr-ink);
+    stroke-width: 4.5;
+    stroke-linejoin: round;
+  }
+  path.wi-line:not(.wi-wall),
+  .wi-roof,
+  .wi-rail {
+    fill: none;
+  }
+  .wi-roof {
+    stroke: var(--cr-ink);
+    stroke-width: 9;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .wi-rail {
+    stroke: color-mix(in srgb, var(--cr-ink) 55%, var(--cr-paper));
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wi-guest :global(.fill) {
+    fill: var(--auburn-red);
+  }
+  .wi-guest :global(.line) {
+    fill: none;
+    stroke: var(--cr-ink);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

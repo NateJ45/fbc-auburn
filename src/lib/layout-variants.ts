@@ -162,6 +162,8 @@ export const IMAGE_TEXT_LAYOUT_OPTIONS: Array<{ title: string; value: ImageTextL
 
 /** The layout an image + text block renders: anything but a known value is the standard split. */
 export function imageTextLayout(value: unknown, art?: string | null): ImageTextLayout {
+  // The drawing of the ways in fills a panel too; every other drawing keeps its own shape.
+  if (art === 'way-in') return value === 'panel' ? 'panel' : 'split';
   if ((art ?? 'photo') !== 'photo') return 'split';
   return value === 'panel' || value === 'whole' ? value : IMAGE_TEXT_LAYOUT_FALLBACK;
 }

@@ -118,7 +118,7 @@ html:has([data-sticky-chip][data-chip-visible]) {
 
   /* Text, Familjen Grotesk. Tailwind's text-xs / text-sm / text-base read the same values, so a
      utility and a stylesheet can no longer disagree (they were 12 / 14 / 16 against 13 / 15 / 18). */
-  --fs-tag: 0.8125rem; /* 13px: eyebrows, tags, pills, captions, "To confirm" */
+  --fs-tag: 0.875rem; /* 14px (13px until 2027-01-02): eyebrows, tags, pills, captions, "To confirm" */
   --fs-small: 0.9375rem; /* 15px: meta lines, labels, footnotes, the footer's small print */
   --fs-body: 1.125rem; /* 18px: all reading text, card bodies, list items (DESIGN.md minimum) */
   --fs-lead: clamp(1.1875rem, 1.1rem + 0.3vw, 1.3125rem); /* 19 to 21px: a page or band intro */
@@ -417,6 +417,8 @@ h6 {
   font-size: var(--fs-button);
   font-weight: 600;
   line-height: 1.2;
+  text-align: center; /* a long label on a phone runs to two lines */
+  text-wrap: balance;
   text-decoration: none;
   transition:
     background-color 160ms ease,
@@ -692,10 +694,8 @@ html .site-search-dialog {
   background: var(--muted);
 }
 
-/* ---- Header, board E (2026-10-17): the lockup at 84px from 1280px (64px below that and once the page
-   scrolls), a compact frosted-white bar when scrolled, and on Home at desktop the Sunday note in
-   the logo slot until the hero's own lockup passes under the bar (data-past, set on the server
-   in Header.astro). ---- */
+/* ---- Header (2026-10-17): a smaller lockup below 1280px and once the page scrolls, and a compact
+   frosted-white bar when scrolled. ---- */
 .site-header__logo {
   height: 44px;
 }
@@ -703,20 +703,6 @@ html .site-search-dialog {
   transition:
     transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.3s ease;
-}
-/* Home below 1280px: the round mark alone until the hero lockup passes under the bar. */
-.site-header__mark {
-  display: none;
-  width: auto;
-  height: 56px;
-}
-@media (max-width: 1279px) {
-  .site-header[data-home]:not([data-past]) .site-header__logo {
-    display: none;
-  }
-  .site-header[data-home]:not([data-past]) .site-header__mark {
-    display: block;
-  }
 }
 /* 84px once the bar has room for it beside the four menu links and the two buttons. */
 @media (min-width: 1280px) {
@@ -819,72 +805,10 @@ html .site-search-dialog {
 .site-header__brand > * {
   grid-area: 1 / 1;
 }
-.site-header__note {
-  display: none;
-}
-/* From 1280px: below that the note crowds the four menu links, so the logo shows instead. */
-@media (min-width: 1280px) {
-  .site-header[data-home] .site-header__note {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin: 0;
-    font-size: var(--fs-small);
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums lining-nums;
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s;
-  }
-  .site-header__note-times {
-    font-size: var(--fs-tag);
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--heading-solid);
-  }
-  .site-header__note-where {
-    color: var(--muted-foreground);
-  }
-  .site-header__note a {
-    font-weight: 600;
-    color: var(--link);
-    text-underline-offset: 3px;
-  }
-  .site-header[data-home][data-past] .site-header__note {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(6px);
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s linear 0.35s;
-  }
-  .site-header[data-home] .site-header__logo-link {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s linear 0.35s;
-  }
-  .site-header[data-home][data-past] .site-header__logo-link {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease,
-      visibility 0s;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .site-header,
   .site-header__row,
-  .site-header__logo,
-  .site-header__note,
-  .site-header__logo-link {
+  .site-header__logo {
     transition: none !important;
   }
 }
@@ -929,53 +853,6 @@ html .site-search-dialog {
 /* Section H2s in the everyday colour, deep sky. */
 .auburn-h2 {
   color: var(--heading-solid);
-}
-
-/* ---- The light close (FinalCta without a photo): the mark, then the invitation. ---- */
-.final-cta--light {
-  border-top: 1px solid var(--border);
-}
-.final-cta__mark {
-  width: clamp(120px, 16vw, 180px);
-  height: auto;
-  margin-bottom: 1.6rem;
-}
-.final-cta__h2 {
-  font-size: var(--text-h2);
-  max-width: 40rem;
-  margin-inline: auto;
-}
-/* The page endings (site audit, 2026-10-25): less ground under the button. The footer's sill sits
-   half over this band, so 32px of it is the sill's; the rest is air above it. */
-.final-cta--light > div {
-  padding-bottom: clamp(64px, 7vw, 96px);
-}
-/* Phones (phone polish, 2026-10-24): the close was the only centred block on Watch, Events, FAQ,
-   the journal and a post. It sits on the 20px gutter like everything above it, the mark smaller and
-   on the left, the button full width like the Home hero's, and about 40px above the mark instead of
-   88px. A close straight under a section rule keeps the rule's 28px (board.css). */
-@media (max-width: 767px) {
-  .final-cta--light > div {
-    padding-top: 40px;
-    padding-inline: 20px;
-    text-align: left;
-  }
-  .final-cta--light .final-cta__mark {
-    width: 96px;
-    margin: 0 0 1.25rem;
-  }
-  .final-cta--light .final-cta__h2,
-  .final-cta--light p {
-    margin-inline: 0;
-  }
-  .final-cta--light .flex {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .final-cta--light .btn-auburn {
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 /* ---- Stone divider (SectionDivider "ornament"): three stepping stones, the last one higher. ---- */
@@ -1119,7 +996,9 @@ html .site-search-dialog {
   display: none;
 }
 /* The word beside the glass wherever the bar has room (2027-01-01): an older member looked straight
-   past the icon alone. The three gaps between the menu and the buttons close up to make the room. */
+   past the icon alone. The gaps between the menu and the buttons close up to make the room, at every
+   width: the row stops growing at 1320px, so a wide screen has no more of it than a laptop, and the
+   menu used to touch the logo from 1440px up (2027-01-02). */
 @media (min-width: 1280px) {
   .search-pill {
     gap: 0.4rem;
@@ -1131,7 +1010,7 @@ html .site-search-dialog {
     display: inline;
   }
 }
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 1280px) {
   .site-header .site-header__nav {
     gap: 1.5rem;
   }
@@ -1715,17 +1594,13 @@ html:has(.auburn-menu[open]) {
   background: var(--muted);
 }
 
-/* The sill along the bottom of the sheet, edge to edge. */
+/* The sill along the bottom of the sheet, edge to edge. A cached picture (npm run gen:stones) that is
+   fetched the first time the menu opens: drawn in the page, it was 25 KB of every page (2027-01-02). */
 .auburn-menu__sill {
   flex: none;
   height: 56px;
   margin-top: auto;
-  overflow: hidden;
-}
-.auburn-menu__sill svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  background: url('../assets/textures/sill.svg') center / cover no-repeat;
 }
 
 /* Coming in: the rows rise one after another (12px, 300ms, 40ms apart), the card and the contact
@@ -1740,11 +1615,8 @@ html:has(.auburn-menu[open]) {
     animation: menu-rise 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(60ms + var(--i, 0) * 40ms);
   }
-  .auburn-menu[open] .auburn-menu__sill .sill-brick {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: sill-lay 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(260ms + var(--i) * 5ms);
+  .auburn-menu[open] .auburn-menu__sill {
+    animation: sill-lay 700ms steps(20) 260ms backwards;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1803,54 +1675,16 @@ html:has(.auburn-menu[open]) {
 .site-footer a {
   color: #ffffff;
 }
-/* ---- Footer (2026-10-18): a doorstep. The sill across the top edge, the closing invitation beside
+/* ---- Footer (2026-10-18): a doorstep. The closing invitation beside
    a live This Sunday panel, a directory of big serif links, the mosaic signature running off the
    bottom, a slim bottom bar. Footer.astro has the map of it. ---- */
 .site-footer {
   position: relative;
 }
-/* The sill straddles the top edge, half over the section above: the step up to the door. */
-.sill {
-  position: relative;
-  z-index: 2;
-  height: 64px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.sill svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.site-footer__sill {
-  margin-top: -32px;
-}
-html.motion .sill.is-armed:not(.is-laid) .sill-brick {
-  opacity: 0;
-}
-/* Laid like a mason lays them (2026-10-24): bottom course left to right, then back along the top,
-   each brick set down with a small tap (brick-set in src/styles/flow.css; turns from
-   src/lib/brick-lay.ts via --lay). */
-html.motion .sill.is-laid .sill-brick {
-  animation: brick-set 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--lay, var(--i)) * 26ms);
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
+/* The bricks along the bottom of the menu, set down from left to right as it opens. */
 @keyframes sill-lay {
   from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.5);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sill .sill-brick {
-    animation: none !important;
-    opacity: 1 !important;
+    clip-path: inset(0 100% 0 0);
   }
 }
 
@@ -1919,7 +1753,7 @@ html.motion .sill.is-laid .sill-brick {
    flowing ragged across the width. The Contact rows take the last column (or the full width once
    there is no room). The starter's column markup is unchanged; only its layout is. */
 .site-footer__links {
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); /* four across a tablet */
   gap: 24px 28px;
   border-top: 1px solid #4a2a1e;
 }
@@ -1983,6 +1817,7 @@ html.motion .sill.is-laid .sill-brick {
 }
 .sf-bottom__inner p {
   margin: 0;
+  text-wrap: pretty;
 }
 .sf-bottom__dot {
   margin: 0 8px;
@@ -2012,6 +1847,7 @@ html.motion .sill.is-laid .sill-brick {
 .sf-bottom__links a {
   display: inline-flex;
   align-items: center;
+  gap: 0.35em; /* "Back to top" and its arrow */
   min-height: 44px;
   color: #d5dae3 !important;
   text-underline-offset: 3px;
@@ -2049,8 +1885,7 @@ html.motion .sill.is-laid .sill-brick {
     margin-block: 6px;
   }
   /* The phone row: the number, Text and the "To confirm" tag about 12px apart, the tag kept with
-     Text if the row has to wrap (at 320 the tag fell to a line of its own). The dot between the
-     number and Text goes: the spacing does its job. */
+     Text if the row has to wrap (at 320 the tag fell to a line of its own). */
   .sf-touch__phone {
     display: flex;
     flex-wrap: wrap;
@@ -2061,9 +1896,6 @@ html.motion .sill.is-laid .sill-brick {
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-  }
-  .sf-touch__text > [aria-hidden='true'] {
-    display: none;
   }
   .sf-touch__text a {
     justify-content: flex-start;
@@ -2191,10 +2023,23 @@ html.motion .sill.is-laid .sill-brick {
   .sf-top .sf-touch__rows {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .sf-top .sf-touch__phone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .sf-top .sf-touch__phone > .block {
+    flex-basis: 100%;
+    margin-top: 6px !important;
   }
   /* Mouse-sized rows, like the link columns beside them. */
   .sf-top .sf-touch__rows a {
+    display: inline-flex;
+    align-items: center;
     min-height: 32px !important;
   }
   .sf-top .sf-touch__social {
@@ -2223,8 +2068,8 @@ html.motion .sill.is-laid .sill-brick {
   gap: 8px clamp(32px, 5vw, 64px);
   margin: 8px 0 0;
 }
-/* A phone keeps the two times side by side, each label wrapping under its own numeral. */
-@media (max-width: 767px) {
+/* Up to a tablet the two times stay side by side, each label wrapping under its own numeral. */
+@media (max-width: 1023px) {
   .sf-close__times {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2253,10 +2098,102 @@ html.motion .sill.is-laid .sill-brick {
     font-size: clamp(2.25rem, 11vw, 3.25rem);
   }
 }
-.sf-close__week {
-  margin: 12px 0 0;
+/* Wednesday keeps to one line until there is room for it beside Sunday (2027-01-02). */
+.sf-close__mid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  margin-top: 12px;
   font-size: var(--fs-lead);
   color: #ffffff;
+}
+.sf-close__mid .sf-close__when {
+  font-weight: inherit;
+}
+.sf-close__mid .sf-close__when::after {
+  content: ':';
+}
+.sf-close__mid .sf-close__times {
+  display: flex;
+  gap: 0 0.3em;
+  margin: 0;
+}
+.sf-close__mid .sf-close__times > div {
+  flex-direction: row;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.sf-close__mid .sf-close__times > div:not(:last-child)::after {
+  content: '·';
+}
+.sf-close__mid .sf-close__times :is(dt, dd) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+/* The address has a line of its own over the links until they fit beside it. */
+@media (max-width: 1023px) {
+  .sf-close__links > span {
+    flex-basis: 100%;
+  }
+}
+/* On a computer the four times stand in a row, a hairline between the two days, and the address and
+   links come down to the foot of the photo. */
+@media (min-width: 64rem) {
+  .sf-close__wrap:has(> .sf-photo) {
+    align-items: stretch !important;
+  }
+  .sf-close__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .sf-close__days {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sf-close__days > * {
+    padding-inline-end: 24px;
+  }
+  .sf-close__days > .sf-close__mid {
+    display: block;
+    margin: 0;
+    padding-inline: clamp(28px, 3.5vw, 48px) 0;
+    border-inline-start: 1px solid #4a2a1e;
+    font-size: inherit;
+    color: inherit;
+  }
+  .sf-close__mid .sf-close__when {
+    font-weight: 700;
+  }
+  .sf-close__mid .sf-close__when::after,
+  .sf-close__mid .sf-close__times > div:not(:last-child)::after {
+    content: none;
+  }
+  .sf-close__days .sf-close__times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px 20px;
+    margin-top: 12px;
+  }
+  .sf-close__days .sf-close__times > div {
+    flex-direction: column;
+    gap: 4px;
+    white-space: normal;
+  }
+  .sf-close__days .sf-close__times dt {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 4.4vw, 4.25rem);
+    line-height: 1;
+    color: #ffffff;
+  }
+  .sf-close__days .sf-close__times dd {
+    font-size: var(--fs-body);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
 }
 .sf-close__findus {
   margin: 8px 0 0;
@@ -2266,6 +2203,7 @@ html.motion .sill.is-laid .sill-brick {
 .sf-close__links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 24px;
   margin: 8px 0 0;
 }
@@ -2291,7 +2229,7 @@ html.motion .sill.is-laid .sill-brick {
   .sf-close {
     padding-block: 28px 24px;
   }
-  .sf-close__week {
+  .sf-close__mid {
     margin-top: 8px;
     font-size: var(--fs-body);
   }
@@ -2512,7 +2450,13 @@ html.motion .sill.is-laid .sill-brick {
   .sf-touch__rows {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, max-content));
+    align-items: end;
     gap: 0 32px;
+  }
+  .sf-touch__rows a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .sf-touch__rows > * {
     margin: 0 !important;
@@ -2697,25 +2641,15 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
   color: var(--heading-solid);
   font-size: clamp(1.875rem, 1.7rem + 0.4vw, 2rem);
 }
-/* The closing band's H2 is navy on every page, a journal post's too (GD-H6). */
-.final-cta--light .final-cta__h2 {
-  color: var(--heading-solid);
-}
 
 /* ---- The footer, four groups and one phone screen (re-audit 2026-10-26) ----------------------
    The menu became four groups (New here, Get involved, This week, Reach us) and the footer columns
    follow it. Measured at 375 before this pass: 1,047 to 1,553px, about two screens.
    Phones: the groups in a tight 2 by 2 grid (36px rows), Contact across the full width under them,
-   the church's name and Give on one row, a shorter sill and a slimmer bottom bar.
+   the church's name and Give on one row, and a slimmer bottom bar.
    Wide, with the This Sunday panel: the groups in as many columns as fit beside it (four at 1280).
    Wide, without it: one column per group plus Contact (five), so the width is used. */
 @media (max-width: 767px) {
-  .site-footer .sill {
-    height: 44px;
-  }
-  .site-footer__sill {
-    margin-top: -22px;
-  }
   .sf-top {
     gap: 20px;
     padding-top: 22px;
@@ -2784,15 +2718,6 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-  }
-}
-/* Between 961 and 1279 the four groups share the left column with the panel: 16px links. */
-@media (min-width: 961px) and (max-width: 1279px) {
-  .site-footer__links > nav ul a {
-    font-size: 1rem;
-  }
-  .sf-top {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
 }
 

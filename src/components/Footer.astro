@@ -47,10 +47,9 @@ import markAsset from '@/assets/brand/fbc-auburn-icon-white.svg';
 import { urlFor } from '@/lib/sanity';
 import { getChurchFacts } from '@/lib/church-data';
 import type { CtaTarget } from '@/lib/church-cta-href';
-import { namedTimes, sundayIcs, thisSunday } from '@/lib/church-facts';
+import { shortLabel, sundayIcs, thisSunday, timeSlots } from '@/lib/church-facts';
 import { churchDataNow } from '@/lib/church-feeds';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
-import Sill from '@/components/Sill.astro';
 import WhereNext from '@/components/WhereNext.astro';
 import SundayBar from '@/components/church/SundayBar.astro';
 import SundayChange from '@/components/church/SundayChange.astro';
@@ -68,6 +67,8 @@ interface NewsletterConfig {
 }
 
 interface Props {
+  /** False when the page already shows this photo. */
+  photo?: boolean;
   siteSettings?:
     | (RawChromeSettings & {
         title?: string;
@@ -90,7 +91,7 @@ interface Props {
     | null;
 }
 
-const { siteSettings } = Astro.props as Props;
+const { siteSettings, photo = true } = Astro.props as Props;
 
 // The chrome (footer columns, the small-print row, the social switch) resolves
 // through one shared helper (see src/lib/siteSettings.ts) so the footer can't
@@ -192,19 +193,13 @@ const verseRef = siteSettings?.footerVerse?.text?.trim()
   : 'Hebrews 13:8 (LSB)';
 // The closing Sunday times and the calendar link, from the same facts as Home's card.
 const sunday = thisSunday(footerFacts, churchDataNow());
-// The midweek line under them, from the same Church facts; nothing when there is none.
-// It names its day once, in front ("Wednesdays: Children and youth 6:00 · Bible study 6:30"); the
-// line used to open "Children and youth 6:00" right under the Sunday times, as if that were Sunday.
-const midweekTimes = namedTimes(
-  footerFacts.serviceTimes.filter((t) => t.dayIndex === 3),
-  'Wednesdays',
-);
-const midweekLine =
-  midweekTimes && !midweekTimes.startsWith('Wednesdays')
-    ? `Wednesdays: ${midweekTimes.replaceAll('Wednesday ', '')}`
-    : midweekTimes;
-// A time stays with the two words before it, so a phone never leaves "6:30" alone on a line.
-const midweek = midweekLine?.replace(/(\S+) (\S+) (\d{1,2}:\d{2})/g, '$1\u00A0$2\u00A0$3');
+// Wednesday beside it, from the same Church facts; nothing when there is none. It is the evening the
+// building is fullest of children, so on a computer its times stand as big as Sunday's (2027-01-02); a
+// phone keeps them to one line.
+const midweek = timeSlots(footerFacts.serviceTimes.filter((t) => t.dayIndex === 3)).map((slot) => ({
+  time: slot.timeLabel.replace(/ pm$/, ''),
+  label: slot.labels.map(shortLabel).join(' and '),
+}));
 const hasCalendar =
   sundayIcs({ ...footerFacts, title: site.name }, churchDataNow(), site.url) !== null;
 
@@ -213,19 +208,25 @@ const hasCalendar =
 // since December 2026), so nothing is uploaded or typed here: no photo set, no photo drawn.
 // A tall 4:5 crop of the square; phones skip it (the footer stays short).
 const photoRef = siteSettings?.menuPhoto?.asset?._ref ?? siteSettings?.menuPhoto?.asset?._id;
-const footerPhoto = photoRef
-  ? {
-      src: urlFor(siteSettings?.menuPhoto).width(360).height(450).fit('crop').auto('format').url(),
-      src2x: urlFor(siteSettings?.menuPhoto)
-        .width(720)
-        .height(900)
-        .fit('crop')
-        .auto('format')
-        .url(),
-      alt:
-        siteSettings?.menuPhoto?.alt?.trim() || 'The red brick church with its white front porch',
-    }
-  : null;
+const footerPhoto =
+  photo && photoRef
+    ? {
+        src: urlFor(siteSettings?.menuPhoto)
+          .width(360)
+          .height(450)
+          .fit('crop')
+          .auto('format')
+          .url(),
+        src2x: urlFor(siteSettings?.menuPhoto)
+          .width(720)
+          .height(900)
+          .fit('crop')
+          .auto('format')
+          .url(),
+        alt:
+          siteSettings?.menuPhoto?.alt?.trim() || 'The red brick church with its white front porch',
+      }
+    : null;
 // The slow line (idea 13): only Site settings' own tagline, never invented copy. None, no line.
 const marqueeText = siteSettings?.tagline?.trim() || '';
 ---
@@ -233,19 +234,17 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
 <footer class="site-footer bg-muted text-foreground">
   {/* FBC Auburn footer, compact since 2026-10-24 (it was 1,523px on desktop, 1.7 screens: a
       display-size tagline, a building sketch and a full-width brick "Auburn" signature, all gone).
-      1. The sill: a band of the mark's bricks across the top edge.
-      2. Left: the mark, the two next steps (the closing invite on pages with no band of their own)
+      1. Left: the mark, the two next steps (the closing invite on pages with no band of their own)
          and the link rows (Sanity footer columns; Get in touch only when filled). Right: the live
          This Sunday panel: date, times, address, Directions, all from Church facts.
-      3. A slim bottom bar.
-      Under the sill, the verse: one line of scripture in big type that slides across as the
+      2. A slim bottom bar.
+      Above them, the verse: one line of scripture in big type that slides across as the
       reader scrolls into the footer (src/scripts/flow.ts; at rest, or with reduced motion, it
       simply wraps).
       The scene (the building sketch on its lawn, 2026-11-09) came out on 2026-12-13 to keep the
       footer short.
       The whole footer is ink: .site-footer redefines the colour tokens (src/styles/auburn.css),
       so the starter's link grid below turns light-on-ink without touching its classes. */}
-  <Sill class="site-footer__sill" />
 
   {/* Where next (2026-10-24): three big rows so no page is a dead end (WhereNext.astro). */}
   <WhereNext path={path} />
@@ -287,27 +286,43 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
           </figure>
         )}
         <div class="sf-close__body">
-          <p class="sf-close__when" id="sf-close-title">
-            {sunday.isToday ? 'Today' : 'This Sunday'},{' '}
-            <time datetime={sunday.date}>{sunday.dateLabel.replace(/^Sunday, /, '')}</time>
-            {footerAddress && ` at ${footerAddress.street}`}
-            <NotConfirmed confirmed={sunday.confirmed} label="Times to confirm" />
-          </p>
-          <dl class="sf-close__times">
-            {sunday.services.map((s) => (
-              <div>
-                <dt>{s.timeLabel.replace(/ am$/, '')}</dt>
-                <dd>{s.label}</dd>
+          <div class="sf-close__days">
+            <div>
+              <p class="sf-close__when" id="sf-close-title">
+                {sunday.isToday ? 'Today' : 'This Sunday'},{' '}
+                <time datetime={sunday.date}>{sunday.dateLabel.replace(/^Sunday, /, '')}</time>
+                <NotConfirmed confirmed={sunday.confirmed} label="Times to confirm" />
+              </p>
+              <dl class="sf-close__times">
+                {sunday.services.map((s) => (
+                  <div>
+                    <dt>{s.timeLabel.replace(/ am$/, '')}</dt>
+                    <dd>{s.label}</dd>
+                  </div>
+                ))}
+              </dl>
+              {/* A different Sunday (2026-10-26): the times above are that date's. */}
+              <SundayChange sunday={sunday} size="compact" />
+            </div>
+            {midweek.length > 0 && (
+              <div class="sf-close__mid">
+                <p class="sf-close__when">Wednesdays</p>
+                <dl class="sf-close__times">
+                  {midweek.map((m) => (
+                    <div>
+                      <dt>{m.time}</dt>
+                      <dd>{m.label}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-            ))}
-          </dl>
-          {/* A different Sunday (2026-10-26): the times above are that date's. */}
-          <SundayChange sunday={sunday} size="compact" />
-          {midweek && <p class="sf-close__week">{midweek}</p>}
+            )}
+          </div>
           {footerAddress && (
-            <>
+            <div>
               {footerAddress.findUs && <p class="sf-close__findus">{footerAddress.findUs}</p>}
               <p class="sf-close__links">
+                <span>{footerAddress.street}</span>
                 <a href={footerAddress.mapsUrl} rel="noopener" target="_blank">
                   Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
                 </a>
@@ -318,7 +333,7 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
                   </a>
                 )}
               </p>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -610,7 +625,6 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
                     {phone.sms && (
                       <>
                         {' '}
-                        <span aria-hidden="true">·</span>{' '}
                         <a
                           href={phone.sms}
                           class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-link transition-colors hover:text-primary-dark"
@@ -637,7 +651,6 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
                   </a>
                   <span class="sf-touch__text">
                     {' '}
-                    <span aria-hidden="true">·</span>{' '}
                     <a
                       href={pastorPhone.sms}
                       class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-link transition-colors hover:text-primary-dark"

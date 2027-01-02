@@ -20,6 +20,9 @@ const events = (n: number): Doc[] =>
 function ready(): Doc[] {
   return [
     ...events(FIRST_EVENTS),
+    { _id: 'homePage', _type: 'homePage', pageBuilder: [{ _type: 'heroSection' }] },
+    { _id: 'n1', _type: 'journalEntry', title: 'Our new website is here' },
+    { _id: 's1', _type: 'sermon', title: 'John 3' },
     { _id: 'p1', _type: 'person', name: 'Jacob', photo: { asset: { _ref: 'image-x' } } },
     { _id: 'd1', _type: 'download', title: 'Bulletin', category: 'bulletin' },
     { _id: 'xmas', _type: 'page', title: 'Christmas', slug: { current: 'christmas' } },
@@ -28,12 +31,12 @@ function ready(): Doc[] {
 
 const ALL_TICKS = ['funds', 'releases', 'inbox'];
 const byId = (docs: Doc[], id: string, ticked: string[] = []) =>
-  launchItems(docs, ticked).find((i) => i.id === id)!;
+  launchItems(docs, ticked, 0).find((i) => i.id === id)!;
 
 describe('launchItems', () => {
-  it('has six items, all done on a finished site with everything ticked', () => {
-    const items = launchItems(ready(), ALL_TICKS);
-    assert.equal(items.length, 6);
+  it('has ten items, all done on a finished site with everything ticked', () => {
+    const items = launchItems(ready(), ALL_TICKS, 0);
+    assert.equal(items.length, 10);
     assert.deepEqual(
       items.filter((i) => !i.done).map((i) => i.id),
       [],
@@ -45,6 +48,46 @@ describe('launchItems', () => {
     assert.equal(byId(events(4), 'events').done, false);
     assert.equal(byId(events(4), 'events').detail, '4 of 5 added.');
     assert.equal(byId(events(5), 'events').done, true);
+  });
+
+  it('a sample never counts as one of his own, and the row says it comes down', () => {
+    const made = (type: string, n: number): Doc[] =>
+      Array.from({ length: n }, (_, i) => ({
+        _id: `sample-${type}-${i}`,
+        _type: type,
+        title: 'x',
+      }));
+    const docs = [...made('event', 6), ...made('journalEntry', 1)];
+    const first = byId(docs, 'events');
+    assert.equal(first.done, false);
+    assert.equal(
+      first.detail,
+      '0 of 5 added. The 6 there now are samples, and they come down before the website opens.',
+    );
+    const news = byId(docs, 'news');
+    assert.equal(news.done, false);
+    assert.match(news.detail, /The 1 there now is a sample, and it comes down/);
+    assert.equal(byId([...docs, ...events(5)], 'events').done, true);
+  });
+
+  it('the top of the home page is open while a stock photo is there', () => {
+    const hero = (ref: string): Doc[] => [
+      { _id: 'image-a', _type: 'sanity.imageAsset', source: { name: 'unsplash' } },
+      {
+        _id: 'homePage',
+        _type: 'homePage',
+        pageBuilder: [{ _type: 'heroSection', backgroundImage: { asset: { _ref: ref } } }],
+      },
+    ];
+    assert.equal(byId(hero('image-a'), 'home-photo').done, false);
+    assert.equal(byId(hero('image-b'), 'home-photo').done, true);
+  });
+
+  it('the questions stay open until none is left, and open an email', () => {
+    const item = launchItems([], [], 2).find((i) => i.id === 'questions')!;
+    assert.equal(item.done, false);
+    assert.match(item.detail, /^2 questions still open/);
+    assert.ok(item.ask && !item.target);
   });
 
   it('cancelled and untitled events and drafts do not count', () => {
@@ -98,6 +141,11 @@ describe('launchItems', () => {
     assert.equal(byId(ready(), 'christmas').done, true);
   });
 
+  it('Christmas Eve is left out while the Christmas page is put away', () => {
+    const docs = ready().map((d) => (d._id === 'xmas' ? { ...d, archived: true } : d));
+    assert.equal(byId(docs, 'christmas'), undefined);
+  });
+
   it('an empty dataset leaves the card showing', () => {
     const items = launchItems([]);
     assert.equal(launchProgress(items).complete, false);
@@ -107,11 +155,13 @@ describe('launchItems', () => {
 
 describe('launchProgress', () => {
   it('counts done items and rounds the percent', () => {
-    const p = launchProgress(launchItems(ready(), ['funds']));
-    assert.equal(p.total, 6);
-    assert.equal(p.done, 4);
-    assert.equal(p.percent, 67);
+    const items = launchItems(ready(), ['funds'], 1);
+    const p = launchProgress(items);
+    assert.equal(p.total, 10);
+    assert.equal(p.done, 7);
+    assert.equal(p.percent, 70);
     assert.equal(p.complete, false);
+    assert.equal(launchProgress(items.slice(-3)).percent, 33);
   });
   it('an empty list is not complete', () => {
     assert.equal(launchProgress([]).complete, false);

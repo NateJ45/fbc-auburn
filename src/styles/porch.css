@@ -942,9 +942,18 @@
   box-shadow: none;
 }
 @media (max-width: 63.99rem) {
-  .ps-stop:has(> .ps-pic--drawn) {
-    grid-template-columns: minmax(0, 1fr) 64px;
-    align-items: start;
+  /* The title makes room for the drawing; the words below run the full width (they were squeezed
+     into a column beside it, eight short lines for two sentences). */
+  .ps-stop > .ps-pic--drawn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .ps-stop:has(> .ps-pic--drawn) :is(.ps-time, .ps-stop__title) {
+    padding-right: 80px; /* off-scale: the 64px drawing and its gap */
+  }
+  .ps-stop:has(> .ps-pic--drawn) .ps-stop__title {
+    min-height: 2.4em;
   }
 }
 @media (min-width: 64rem) {
@@ -1644,6 +1653,7 @@
 .pt-lede {
   margin: 0;
   max-width: 48ch;
+  text-wrap: pretty;
   font-size: var(--fs-lead);
   line-height: var(--lh-body);
   color: var(--porch-muted);
@@ -1697,8 +1707,8 @@
   outline-offset: 3px;
 }
 
-/* The path. Phone: the stone on the left, its number, title and words beside it, a trail of small
-   stones running down from each stone to the next. */
+/* The path. Phone: the stone on the left, its number, title and words beside it, a course of bricks
+   running down from each stone to the next (pale gold dashes until 2027-01-02). */
 .pt-path {
   position: relative;
   list-style: none;
@@ -1725,8 +1735,8 @@
   bottom: -32px;
   width: 8px;
   border-radius: 2px;
-  background: repeating-linear-gradient(var(--porch-candle) 0 10px, transparent 10px 18px);
-  opacity: 0.7;
+  background: repeating-linear-gradient(var(--porch-brick) 0 22px, transparent 22px 26px);
+  opacity: 0.85;
 }
 .pt-mark {
   grid-area: mark;
@@ -1795,6 +1805,7 @@
 .pt-body {
   margin: 0;
   max-width: 46ch;
+  text-wrap: pretty;
   color: var(--porch-muted);
   line-height: var(--lh-body);
 }
@@ -1857,6 +1868,13 @@
 /* From 64rem: numbered two-column rows over hairlines (Details: Ruul). The stone track on the left
    winds: every other stone steps 44px across, and the trail between them bends with it. */
 @media (min-width: 64rem) {
+  /* The question on the left, the path it asks about on the right (PathToTheDoor.astro). */
+  .pt-top {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-block);
+    align-items: center;
+  }
   .pt-choose {
     margin-top: var(--space-10);
   }

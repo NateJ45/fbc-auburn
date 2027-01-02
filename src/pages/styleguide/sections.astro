@@ -658,7 +658,7 @@ const SECTIONS: Record<string, unknown>[] = [
   { _type: 'sermonArchiveSection', _key: 'sermon-archive', heading: 'Every sermon' },
   { _type: 'podcastSection', _key: 'podcast', heading: 'Listen on the go' },
   { _type: 'bulletinSection', _key: 'bulletin', postedWhen: 'by Saturday evening' },
-  { _type: 'contactFormSection', _key: 'contact-form', sidebar: true },
+  { _type: 'contactFormSection', _key: 'contact-form', sidebar: false },
   { _type: 'privacyPolicySection', _key: 'privacy-policy', lastUpdated: '2026-10-18' },
   // ── The church section library (churchSections.ts, 2026-10-18) ──
   // Facts-fed blocks (service times, map, giving, contact details, events, calendar buttons,
@@ -669,7 +669,45 @@ const SECTIONS: Record<string, unknown>[] = [
     _type: 'mapSection',
     _key: 'cb-map',
     heading: 'Find us',
+    intro: 'Easy to reach from either side of the river.',
     note: 'Park in the side lot and come in through the glass doors.',
+    ways: [
+      {
+        _key: 'm1',
+        _type: 'mapWay',
+        from: 'Hamilton',
+        steps: 'Take 129 west.\nTurn right at the light.\nThe church is on the left.',
+      },
+      {
+        _key: 'm2',
+        _type: 'mapWay',
+        from: 'Oxford',
+        steps: 'Take 27 south.\nTurn right at the light onto 129.\nThe church is on the left.',
+      },
+    ],
+  },
+  // No ways in: the address and the roads.
+  { _type: 'mapSection', _key: 'cb-map-plain', heading: 'Find us, without ways in' },
+  {
+    _type: 'mapSection',
+    // Towns that are not on the drawn map: their words, and no line.
+    _key: 'cb-map-ways',
+    heading: 'Find us, with ways to drive in',
+    intro: 'Easy to reach from either side of the river.',
+    note: 'Look for the white steeple.',
+    ways: [
+      {
+        _key: 'w1',
+        from: 'Northtown',
+        steps:
+          'Take Main Street south.\nTurn right at the second light.\nThe church is a mile on the left.',
+      },
+      {
+        _key: 'w2',
+        from: 'Southtown',
+        steps: 'Take the bridge north. Turn left at the school. The church is on the right.',
+      },
+    ],
   },
   {
     _type: 'beliefsSection',
@@ -1997,6 +2035,18 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
     image: image('The front doors on a Sunday morning'),
     cta: cta('Find out more'),
   },
+  // The ways in without steps, in the panel layout (2027-01-02).
+  {
+    _type: 'imageTextSection',
+    _key: 'bb-imagetext-way-in',
+    art: 'way-in',
+    layout: 'panel',
+    imageSide: 'left',
+    wayFront: 'In front: up the ramp to worship',
+    wayBack: 'At the back: no steps to the lower floor',
+    heading: 'Getting in and getting around',
+    body: [para('iw1', 'The ramp in front, and the level door at the back of the lot.')],
+  },
   // The church opened up, with the week's times in its rooms (2027-01-01).
   {
     _type: 'imageTextSection',
@@ -2006,6 +2056,45 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
     heading: 'The church opened up',
     body: [para('ir1', 'A room for each time in the week. The times come from Church facts.')],
     cta: cta('Find out more'),
+  },
+];
+
+// The church with a window for each group (ChurchWindows.astro, 2027-01-02): an opener with no photo
+// and no icon, over a Find your place with one group for each thing a window can hold. The names are
+// not the ones above, so no two groups on this page share an anchor.
+const WINDOW_CHECKS: Record<string, unknown>[] = [
+  {
+    _type: 'heroSection',
+    _key: 'windows-opener',
+    headline: 'A light on for everyone',
+    subhead: 'Choose a window, and the page goes to that group.',
+  },
+  {
+    _type: 'findYourPlaceSection',
+    _key: 'windows-groups',
+    groups: (
+      [
+        ['Newcomers', 'coffee'],
+        ['All together', 'table'],
+        ['Small ones', 'children'],
+        ['Grown up', 'bible'],
+        ['Lend a hand', 'box'],
+        ['In hard times', 'heart'],
+      ] as const
+    ).map(([title, windowScene], i) => ({
+      _key: `w${i}`,
+      _type: 'fypGroup' as const,
+      title,
+      windowScene,
+      cards: [
+        {
+          _key: `w${i}c`,
+          _type: 'fypCard' as const,
+          title: `${title}, on Sundays`,
+          body: 'One line about what happens there.',
+        },
+      ],
+    })),
   },
 ];
 ---
@@ -2028,5 +2117,8 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
   </div>
   <div data-embed-guard-checks>
     <SectionRenderer sections={GUARD_CHECKS} idPrefix="fx-guard" />
+  </div>
+  <div data-window-checks>
+    <SectionRenderer sections={WINDOW_CHECKS} idPrefix="fx-windows" />
   </div>
 </BaseLayout>

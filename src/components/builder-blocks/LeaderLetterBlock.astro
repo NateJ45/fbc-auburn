@@ -30,6 +30,7 @@ import BrickPicture from '@/components/BrickPicture.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import { brickPicture } from '@/lib/brick-pictures';
 import { withTrailingSlash } from '@/lib/href';
+import { newTab, opensNewTab } from '@/lib/new-tab';
 import { noteParts, peoplePictures } from '@/lib/people';
 import { firstNameOf, letterParagraphs } from '@/lib/porch';
 import { storyParagraphs } from '@/lib/porch-modal';
@@ -47,8 +48,6 @@ const { block, headingId, opens = false } = Astro.props;
 const Heading = opens ? 'h1' : 'h2';
 const SubHeading = opens ? 'h2' : 'h3';
 const NameHeading = opens ? 'h3' : 'h4';
-const isExternal = (href: string) => /^https?:\/\//.test(href);
-const hrefOf = (href: string) => (isExternal(href) ? href : withTrailingSlash(href));
 const photoOf = (p?: PersonDoc | null) => {
   const photo = p?.photo as SanityImageObject | null | undefined;
   return photo?.asset ? photo : null;
@@ -153,14 +152,9 @@ const rows = people.map((p, i) => {
               {psLink && (
                 <>
                   {' '}
-                  <a
-                    class="ll-link"
-                    href={hrefOf(psLink.href)}
-                    target={isExternal(psLink.href) ? '_blank' : undefined}
-                    rel={isExternal(psLink.href) ? 'noopener noreferrer' : undefined}
-                  >
+                  <a class="ll-link" href={withTrailingSlash(psLink.href)} {...newTab(psLink.href)}>
                     {psLink.label}
-                    {isExternal(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                    {opensNewTab(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
                   </a>
                 </>
               )}
@@ -169,7 +163,7 @@ const rows = people.map((p, i) => {
           {ask && (
             <a
               class="btn-auburn btn-auburn--secondary press-tactile ll-ask"
-              href={hrefOf(ask.href)}
+              href={withTrailingSlash(ask.href)}
             >
               {ask.label}
             </a>

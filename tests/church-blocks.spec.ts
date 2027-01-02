@@ -14,9 +14,6 @@ import type { Page } from '@playwright/test';
 const WALL = '/styleguide/sections/';
 const IMAGE = 'tests/visual/fixtures/layout-hero.jpg';
 
-// How many fixtures a block has on the wall, when it is more than one.
-const COUNT: Record<string, number> = { columnsSection: 3 };
-
 const ALWAYS = [
   'serviceTimesSection',
   'mapSection',
@@ -54,13 +51,17 @@ async function openWall(page: Page, formReady = true): Promise<void> {
   await settle(page);
 }
 
+// Three maps: towns on the drawing, no ways in, and towns the drawing does not have. Three rows of
+// columns: plain, with drawings, and as a brick wall.
+const EXAMPLES: Record<string, number> = { mapSection: 3, columnsSection: 3 };
+
 const block = (page: Page, type: string) => page.locator(`[data-church-block="${type}"]`);
 
 test.describe('church section library', () => {
   test('every block renders on the wall', async ({ page }) => {
     await openWall(page);
     for (const type of ALWAYS) {
-      await expect(block(page, type), type).toHaveCount(COUNT[type] ?? 1);
+      await expect(block(page, type), type).toHaveCount(EXAMPLES[type] ?? 1);
     }
   });
 
@@ -180,6 +181,27 @@ test.describe('church section library', () => {
     const bar = block(page, 'progressSection').getByRole('progressbar');
     await expect(bar).toHaveAttribute('aria-valuenow', '36');
     await expect(block(page, 'progressSection')).toContainText('$18,250');
+  });
+
+  // 2027-01-02: the drawing of the church's own sign beside the Contact form (ChurchSign.astro).
+  test('the sign beside the Contact form answers the choice, and says thank you by name', async ({
+    page,
+  }) => {
+    await page.route('**/api/contact/**', (r) =>
+      r.fulfill({ contentType: 'application/json', body: '{"ok":true,"success":true}' }),
+    );
+    await openWall(page);
+    const form = page.locator('#write');
+    const sign = form.locator('[data-church-sign]');
+    await sign.scrollIntoViewIfNeeded();
+    await expect(sign.locator('.csign__row')).toHaveText(['COME AND', 'SAY HELLO']);
+    await form.getByRole('radio', { name: 'I am planning to visit' }).check();
+    await expect(sign.locator('.csign__row')).toHaveText(['SEE YOU', 'SUNDAY']);
+    await form.getByLabel(/^Name/).fill('Maria Lopez');
+    await form.getByLabel(/^Email/).fill('maria@example.org');
+    await form.getByLabel(/^Your message/).fill('We would love to come.');
+    await form.getByRole('button', { name: 'Send message' }).click();
+    await expect(sign.locator('.csign__row')).toHaveText(['THANK YOU', 'MARIA']);
   });
 
   test('the live stream video loads only when played', async ({ page }) => {

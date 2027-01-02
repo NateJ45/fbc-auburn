@@ -1,0 +1,138 @@
+---
+// Safe to edit by hand
+// The church's sign, drawn (2027-01-02). The real one stands by the road: a name board over a board of
+// letters, on two posts, on a low brick base, with a red cross beside it. Two pages have it.
+//   Beside the Contact form, picking "What is this about?" changes the letters ("See you Sunday"), and
+//   once the message has gone they say thank you with the visitor's first name.
+//   On the page for a link that leads nowhere (404.astro), they answer whatever somebody points at:
+//   any link or box in [data-sign-scope] with data-sign-says={signSays('Welcome home')}.
+// The rules for setting words are in src/lib/church-sign.ts. Decoration: the page itself says
+// everything that matters, so a screen reader skips it. Styles: src/styles/church-sign.css.
+import '@/styles/church-sign.css';
+import { mortar } from '@/lib/church-drawing';
+import { SIGN_REST, SIGN_THANKS, signRows } from '@/lib/church-sign';
+
+interface Props {
+  /** What is up before anything happens. Words that do not fit fall back to SIGN_REST. */
+  says?: string | null;
+  /** The rows for each answer of the form beside it, by the answer's own words (signAnswers). */
+  answers?: Record<string, string[]>;
+  /** What goes up once a message has gone, over the visitor's first name. */
+  thanks?: string | null;
+  /** The line that never changes, as on the real sign: when worship is (signWorship). */
+  always?: string | null;
+}
+const { says, answers = {}, thanks, always } = Astro.props;
+const rest = signRows(says ?? '') ?? signRows(SIGN_REST) ?? [];
+---
+
+<div
+  class="csign"
+  aria-hidden="true"
+  data-church-sign
+  data-now={rest.join('|')}
+  data-words={JSON.stringify(answers)}
+  data-thanks={thanks?.trim() || SIGN_THANKS}
+>
+  <svg class="csign__art" viewBox="0 0 340 300" focusable="false">
+    <path class="csign__cross" d="M20 4h10v288H20zM2 34h46v10H2z"></path>
+    <path class="csign__post" d="M70 40h9v200h-9zM276 40h9v200h-9z"></path>
+    <path class="csign__brick" d="M54 238h246v54H54z"></path>
+    <path
+      class="csign__mortar"
+      transform="translate(54 238)"
+      d={mortar(246, 54, 13.5, 30.75)}
+    ></path>
+    <path class="csign__plaque" d="M156 254h42v22h-42z"></path>
+    <rect class="csign__panel" x="58" y="22" width="238" height="56"></rect>
+    <rect class="csign__panel" x="46" y="90" width="262" height="146"></rect>
+    <path class="csign__track" d="M56 145h242M56 192h242M56 226h242"></path>
+    <path class="csign__ground" d="M0 293h340"></path>
+  </svg>
+  <p class="csign__name">Auburn</p>
+  <p class="csign__rows" data-sign-rows>
+    {rest.map((row) => (
+      <span class="csign__row">{row}</span>
+    ))}
+  </p>
+  {always && <p class="csign__always">{always}</p>}
+</div>
+
+<script>
+  import { signThanks } from '@/lib/church-sign';
+
+  function wire(sign: HTMLElement): void {
+    const scope = sign.closest<HTMLElement>('#write, [data-sign-scope]');
+    const board = sign.querySelector<HTMLElement>('[data-sign-rows]');
+    if (!scope || !board || sign.dataset.wired) return;
+    sign.dataset.wired = 'true';
+    const rest = sign.dataset.now ?? '';
+
+    const put = (rows?: string[] | null): void => {
+      if (!rows || sign.dataset.now === rows.join('|')) return;
+      sign.dataset.now = rows.join('|');
+      let i = 0;
+      board.replaceChildren(
+        ...rows.map((row) => {
+          const line = document.createElement('span');
+          line.className = 'csign__row';
+          for (const letter of row) {
+            const l = document.createElement('span');
+            l.className = 'csign__l';
+            l.style.setProperty('--i', String(i++));
+            l.textContent = letter;
+            line.append(l);
+          }
+          return line;
+        }),
+      );
+    };
+
+    // Whatever is pointed at, or reached with the keyboard, has its words; anything else puts the
+    // first ones back. A move, not "over": scrolling a row under a resting pointer is not pointing.
+    if (scope.querySelector('[data-sign-says]')) {
+      const answer = (e: Event): void => {
+        const on = (e.target as Element).closest('[data-sign-says]');
+        put((on?.getAttribute('data-sign-says') ?? rest).split('|'));
+      };
+      scope.addEventListener('pointermove', answer);
+      scope.addEventListener('focusin', answer);
+      scope.addEventListener('pointerleave', () => put(rest.split('|')));
+      return;
+    }
+
+    const answers = JSON.parse(sign.dataset.words ?? '{}') as Record<string, string[]>;
+    let name = '';
+    const look = (): void => {
+      if (scope.querySelector('.form-sent')) {
+        sign.dataset.sent = 'true';
+        put(signThanks(sign.dataset.thanks ?? '', name));
+      }
+      const on = scope.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      if (on) put(answers[on.value]);
+    };
+    scope.addEventListener('change', look);
+    scope.addEventListener(
+      'submit',
+      () => (name = scope.querySelector<HTMLInputElement>('input[name="name"]')?.value ?? ''),
+      true,
+    );
+    // The form can wake up with an answer already picked (a link, or a message left half written),
+    // and it makes way for a thank you once the message has gone.
+    const form = scope.querySelector('astro-island');
+    if (form)
+      new MutationObserver(() => {
+        look();
+        setTimeout(look, 250);
+      }).observe(form, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['ssr'],
+      });
+  }
+  const start = (): void =>
+    document.querySelectorAll<HTMLElement>('[data-church-sign]').forEach(wire);
+  document.addEventListener('astro:page-load', start);
+  start();
+</script>

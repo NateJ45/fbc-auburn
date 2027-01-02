@@ -12,7 +12,9 @@
 //
 // A page photo (Sanity "Background image") sits beside the words cut to the gable, on the split's
 // narrow track; a stone icon, when chosen, takes that place instead of a photo, large and
-// right-aligned to the container edge, centred on the title block (audit 2026-10-25, GD-H5).
+// right-aligned to the container edge, centred on the title block (audit 2026-10-25, GD-H5). A page
+// with a Find your place section and neither of those gets the church itself, with a window for each
+// group (ChurchWindows.astro, 2027-01-02).
 import '@/styles/board.css';
 import SanityImage from '@/components/SanityImage.astro';
 import CtaLink from '@/components/CtaLink.astro';
@@ -20,7 +22,9 @@ import StoneHeading from '@/components/StoneHeading.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
 import SectionLabel from './SectionLabel.astro';
 import TimesBand from '@/components/church/TimesBand.astro';
+import ChurchWindows from '@/components/porch/ChurchWindows.astro';
 import { splitHeadingAccent } from '@/lib/heading-accent';
+import type { GroupWindow } from '@/lib/church-front';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import type { ComponentProps } from 'astro/types';
 
@@ -45,6 +49,8 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
   /** A collection item (a sermon): its title runs long, so it is capped at 64px, not 88. */
   detail?: boolean;
+  /** The page's groups, one for each window of the church (groupWindows, src/lib/church-front.ts). */
+  groups?: GroupWindow[];
 }
 const {
   eyebrow,
@@ -60,11 +66,13 @@ const {
   showTimes = false,
   primaryVariant = 'primary',
   detail = false,
+  groups = [],
 } = Astro.props as Props;
 // The quiet (plain Young Serif) title takes the accent as a coloured span; the brick title draws it.
 const split = splitHeadingAccent(headline, headingAccent);
 const hasImage = !!image?.asset;
 const side = hasImage || !!icon;
+const church = !side && groups.length > 0;
 // The flow rule (2026-12-13): data-bgpath-page asks for the faint brick path behind the page, on every
 // inner page and not only those with a Walk or a Steps rail (src/scripts/brick-trail.ts).
 ---
@@ -80,6 +88,7 @@ const side = hasImage || !!icon;
       'board-head__inner',
       side && 'board-head__inner--side',
       !hasImage && icon && 'board-head__inner--icon',
+      church && 'board-head__inner--church',
     ]}
   >
     <div class="board-head__copy">
@@ -123,6 +132,7 @@ const side = hasImage || !!icon;
     ) : (
       icon && <StoneIcon name={icon} size={240} loading="eager" class="board-head__icon" />
     )}
+    {church && <ChurchWindows {groups} />}
   </div>
   {showTimes && <TimesBand />}
 </section>

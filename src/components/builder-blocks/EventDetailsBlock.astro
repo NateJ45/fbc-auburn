@@ -35,6 +35,7 @@ import {
   upcomingOccurrences,
 } from '@/lib/builder-blocks';
 import { ctaHref } from '@/lib/church-cta-href';
+import { newTab } from '@/lib/new-tab';
 import { surfaceClass, type CadenceSurface } from '@/lib/surfaces';
 import { site } from '@/data/site';
 import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
@@ -86,7 +87,6 @@ const ics =
         now,
       });
 const button = block.button?.label ? block.button : null;
-const buttonNewTab = button?.openInNewTab || button?.linkType === 'external';
 
 // schema.org Events for search, one per date, at the church's address when no place is typed.
 const ld = calendarEventsJsonLd(
@@ -191,8 +191,7 @@ const ld = calendarEventsJsonLd(
                 'btn-auburn press-tactile',
                 primaryVariant === 'primary' ? 'btn-auburn--primary' : 'ev__ghost',
               ]}
-              target={buttonNewTab ? '_blank' : undefined}
-              rel={buttonNewTab ? 'noopener noreferrer' : undefined}
+              {...newTab(ctaHref(button), button.openInNewTab)}
             >
               {button.label}
             </a>

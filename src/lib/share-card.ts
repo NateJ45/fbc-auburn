@@ -5,9 +5,9 @@
 // A page asks for its card with the family's own { title, kicker } (src/lib/og-card-marker.ts, a PORTABLE
 // file), so the two lines travel under the small line, one to a row, and scripts/lib/og-card.mjs takes
 // them apart again. Pure, so `node --test` can read it (share-card.test.ts).
-import { dayWithTimes, plain } from './church-facts.ts';
+import { dayWithTimes, placeWithAddress, plain } from './church-facts.ts';
 import type { ChurchFacts } from './church-facts.ts';
-import { eventDay, eventPlace, mainSunday } from './invite-days.ts';
+import { eventDay, mainSunday } from './invite-days.ts';
 import type { EventDate } from './invite-days.ts';
 
 type Facts = Pick<ChurchFacts, 'serviceTimes'> & { address?: ChurchFacts['address'] };
@@ -64,10 +64,9 @@ export function eventKicker(
 ): string | undefined {
   if (!date) return cardKicker({ small });
   const { day, time } = eventDay(date);
-  const here = street(facts);
   return cardKicker({
     small,
     when: time ? `${day}, ${time}` : day,
-    where: eventPlace(location, here ? [here] : []).join(', '),
+    where: placeWithAddress(location, street(facts)),
   });
 }

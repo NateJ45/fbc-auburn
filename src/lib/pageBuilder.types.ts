@@ -35,6 +35,7 @@ import type {
 } from './sanity.types';
 import type { DownloadDoc, PersonDoc, SeriesDoc, SermonDoc } from './sermons';
 import type { PortableTextBlock } from '@portabletext/types';
+import type { SignSettings } from './church-sign';
 import type { ChurchPageBlock } from './churchBlocks.types';
 import type { BuilderPageBlock } from './builderBlocks.types';
 
@@ -395,6 +396,8 @@ export interface ProjectedFypGroup {
   _type?: 'fypGroup';
   title?: string;
   line?: string;
+  /** Who stands in the group's window in the page head (WINDOW_SCENES, src/lib/church-front.ts). */
+  windowScene?: string;
   cards?: ProjectedFypCard[];
 }
 export interface ProjectedFindYourPlaceSection {
@@ -499,7 +502,9 @@ export interface ProjectedDownloadsSection {
 
 /** The Contact page's form settings, read into the Contact form block by its GROQ arm. */
 export interface ContactFormSettings {
+  formHeading?: string | null;
   formIntroNote?: string | null;
+  formSign?: SignSettings | null;
   formProjectTypeOptions?: string[] | null;
   formLocationOptions?: string[] | null;
   formBudgetOptions?: string[] | null;

@@ -22,9 +22,10 @@
 
 import { CHURCH_TIME_ZONE, occurrences, type CalendarEvent } from './church-calendar.ts';
 import { churchNow, clockLabel } from './church-clock.ts';
+import { inThisBuilding, placeWithAddress } from './church-place.ts';
 import { plain } from './plain.ts';
 
-export { churchNow, clockLabel, plain };
+export { churchNow, clockLabel, inThisBuilding, placeWithAddress, plain };
 
 export const WEEKDAY_NAMES = [
   'sunday',

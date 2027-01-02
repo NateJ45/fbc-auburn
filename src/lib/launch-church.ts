@@ -1,0 +1,321 @@
+// Safe to edit by hand
+// =============================================================================
+// What the church still has to settle before launch, read from the published content (2027-01-02)
+// =============================================================================
+// One reading for two lists: `npm run launch:check` (scripts/launch.mjs), which Nathan reads, and
+// "Your setup checklist" on Studio Home (studio-launch.ts), which Pastor Jacob reads. Nothing here is
+// a list to keep up to date: every line comes from the documents themselves, and goes when they
+// change. Pure, no Sanity and no network, so launch-church.test.ts can ask it anything.
+//
+// `stops` means the launch command refuses while the line is there, unless Nathan names it with
+// --accept. Keep it for what a visitor would see and be misled by. The rest is worth doing.
+// =============================================================================
+import { isSample } from './sample-content.ts';
+import { isStandInPhoto } from './stand-in.ts';
+import { hasNote, isUnfinishedName } from './unfinished.ts';
+
+export type Doc = Record<string, unknown>;
+
+/** A picture in the content library (a `sanity.imageAsset`), as the check reads it. */
+export interface Picture {
+  _id: string;
+  originalFilename?: string | null;
+  source?: { name?: string | null } | null;
+}
+
+/** One line of the launch check. */
+export interface LaunchLine {
+  /** What `--accept "..."` calls it. */
+  name: string;
+  /** The launch waits for this, unless Nathan accepts it. */
+  stops: boolean;
+  what: string;
+  where: string;
+  /** What to do about it. */
+  todo: string;
+  /** A command to run for it, printed on a line of its own. */
+  run?: string;
+}
+
+const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+const slugOf = (d: Doc): string => text((d.slug as Doc | undefined)?.current ?? d.slug);
+export const plural = (n: number, one: string, many = `${one}s`): string =>
+  `${n} ${n === 1 ? one : many}`;
+const listed = (all: string[]): string =>
+  all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all[all.length - 1]}`;
+
+/** Published, and not put away in the Studio's archive. */
+export const isOnSite = (d: Doc): boolean =>
+  !text(d._id).startsWith('drafts.') && d.archived !== true;
+
+/** An event, post or sermon of the church's own: on the site, named, not a sample, not a note. */
+const isOwn = (type: string) => (d: Doc) =>
+  d._type === type &&
+  isOnSite(d) &&
+  text(d.title) !== '' &&
+  !isUnfinishedName(d.title) &&
+  !isSample(text(d._id));
+
+export const ownEvents = (docs: Doc[]): Doc[] =>
+  docs.filter(isOwn('event')).filter((d) => d.cancelled !== true);
+export const ownPosts = (docs: Doc[]): Doc[] => docs.filter(isOwn('journalEntry'));
+export const ownSermons = (docs: Doc[]): Doc[] => docs.filter(isOwn('sermon'));
+export const samples = (docs: Doc[], type: string): Doc[] =>
+  docs.filter(
+    (d) => d._type === type && isSample(text(d._id)) && !text(d._id).startsWith('drafts.'),
+  );
+export const bulletins = (docs: Doc[]): Doc[] =>
+  docs.filter((d) => d._type === 'download' && d.category === 'bulletin' && isOnSite(d));
+export const leaders = (docs: Doc[]): Doc[] =>
+  docs.filter((d) => d._type === 'person' && isOnSite(d));
+export const withoutPhoto = (people: Doc[]): Doc[] =>
+  people.filter((p) => !(p.photo as Doc | undefined)?.asset);
+/** Pages put away in the Studio's archive: not on the site, so nothing in them can hold it up. */
+export const putAway = (docs: Doc[]): Doc[] =>
+  docs.filter(
+    (d) => d._type === 'page' && d.archived === true && !text(d._id).startsWith('drafts.'),
+  );
+
+const SINGLES: Record<string, [name: string, path: string]> = {
+  homePage: ['Home', '/'],
+  aboutPage: ['About', '/about/'],
+  contactPage: ['Contact', '/contact/'],
+  journalPage: ['News and notes', '/journal/'],
+  sermonsPage: ['Sermons', '/sermons/'],
+  privacyPage: ['Privacy', '/privacy/'],
+  notFoundPage: ['The "page not found" page', '/404/'],
+};
+const FOLDERS: Record<string, string> = {
+  page: '/',
+  event: '/events/',
+  journalEntry: '/journal/',
+  sermon: '/sermons/',
+};
+
+/** The page a document is, or null when it has no page of its own. */
+export function pageOf(d: Doc): { name: string; path: string } | null {
+  const single = SINGLES[text(d._type)];
+  if (single) return { name: single[0], path: single[1] };
+  const folder = FOLDERS[text(d._type)];
+  const slug = slugOf(d);
+  return folder && slug ? { name: text(d.title) || slug, path: `${folder}${slug}/` } : null;
+}
+
+/** Walk everything inside a document, telling `see` which block of the page each thing is in. */
+function walk(v: unknown, see: (v: unknown, block: Doc | null) => void, block: Doc | null = null) {
+  see(v, block);
+  if (Array.isArray(v)) for (const x of v) walk(x, see, block);
+  else if (v && typeof v === 'object') {
+    const here = /Section$/.test(text((v as Doc)._type)) ? (v as Doc) : block;
+    for (const x of Object.values(v)) walk(x, see, here);
+  }
+}
+
+/** Where a picture sits, in words: 'the top of Home'. */
+function placeOf(page: string, block: Doc | null): string {
+  const title = text(block?.heading) || text(block?.title);
+  if (block?._type === 'heroSection') return `the top of ${page}`;
+  return title ? `"${title}" on ${page}` : page;
+}
+
+/** Every stock picture on a page of the site, once for each place it sits. */
+export function stockPhotos(docs: Doc[], pictures: Picture[]) {
+  const stock = new Map(
+    pictures.filter((p) => isStandInPhoto({ asset: p })).map((p) => [p._id, p] as const),
+  );
+  const found: { file: string; page: string; place: string; path: string; block: string }[] = [];
+  for (const d of docs) {
+    const page = pageOf(d);
+    // A sample goes as a whole, its picture with it.
+    if (!page || !isOnSite(d) || isSample(text(d._id))) continue;
+    walk(d, (v, block) => {
+      const ref = text(((v as Doc | null)?.asset as Doc | undefined)?._ref);
+      const pic = stock.get(ref);
+      if (!pic) return;
+      const place = placeOf(page.name, block);
+      if (!found.some((f) => f.place === place))
+        found.push({
+          file: pic.originalFilename ?? ref,
+          page: page.name,
+          place,
+          path: page.path,
+          block: text(block?._type),
+        });
+    });
+  }
+  return found;
+}
+
+/** The stock picture at the top of Home, if it is still there. */
+export const stockOnTop = (docs: Doc[], pictures: Picture[]) =>
+  stockPhotos(docs, pictures).find((s) => s.path === '/' && s.block === 'heroSection');
+
+const SAMPLES_OUT =
+  'node scripts/content/sample-content.mjs --remove ../_backups/fbc-auburn-samples';
+
+/**
+ * The church's list, worst first. `questions` is how many the review page still asks.
+ */
+export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): LaunchLine[] {
+  const lines: LaunchLine[] = [];
+  const add = (
+    name: string,
+    stops: boolean,
+    what: string,
+    where: string,
+    todo: string,
+    run?: string,
+  ) => lines.push({ name, stops, what, where, todo, ...(run ? { run } : {}) });
+
+  for (const s of stockPhotos(docs, pictures)) {
+    // The Last Sunday card is left out of the page until there is a message to play.
+    if (s.block === 'watchSection') {
+      add(
+        'message photo',
+        false,
+        'The first message will have a stock photo behind it.',
+        `${s.place}. Nobody sees it until a message is posted.`,
+        'Put a photo of the sanctuary there before the first message goes up.',
+      );
+      continue;
+    }
+    add(
+      s.path === '/' && s.block === 'heroSection' ? 'home photo' : `photo on ${s.path}`,
+      true,
+      `A stock photo stands in for the church at ${s.place}.`,
+      `${s.page} (${s.path}). A "photo needed" sign covers it today. Launch takes the sign away, and visitors would see the picture with the words "Stand-in photograph" on it.`,
+      "Put the church's own photo or clip there in the Studio, or take the picture out.",
+    );
+  }
+
+  const events = samples(docs, 'event');
+  if (events.length)
+    add(
+      'sample events',
+      true,
+      `${plural(events.length, 'made-up event')} ${events.length === 1 ? 'is' : 'are'} on the calendar.`,
+      `Home, Events and their own pages: ${listed(events.map((d) => text(d.title)))}.`,
+      'On the day, take them down. This saves a copy and shows what would go; --apply does it.',
+      SAMPLES_OUT,
+    );
+  const posts = samples(docs, 'journalEntry');
+  if (posts.length)
+    add(
+      'sample posts',
+      true,
+      `${plural(posts.length, 'made-up post')} ${posts.length === 1 ? 'is' : 'are'} in News and notes.`,
+      `/journal/ and their own pages: ${listed(posts.map((d) => text(d.title)))}.`,
+      events.length
+        ? 'The same command takes the events and the posts down together.'
+        : 'On the day, take them down. This saves a copy and shows what would go; --apply does it.',
+      events.length ? undefined : SAMPLES_OUT,
+    );
+  const rest = docs.filter(
+    (d) => isSample(text(d._id)) && d._type !== 'event' && d._type !== 'journalEntry',
+  );
+  if (rest.length)
+    add(
+      'sample others',
+      true,
+      `${plural(rest.length, 'more made-up thing')} ${rest.length === 1 ? 'is' : 'are'} on the site.`,
+      `${listed(rest.map((d) => text(d.title) || text(d.name) || text(d._id)))}.`,
+      'Delete each one in the Studio on the day.',
+    );
+
+  for (const d of docs) {
+    const page = pageOf(d);
+    const blocks = d.pageBuilder;
+    if (d._type === 'page' && page && isOnSite(d) && !(Array.isArray(blocks) && blocks.length))
+      add(
+        `empty page ${page.path}`,
+        true,
+        `"${page.name}" has nothing on it.`,
+        page.path,
+        'Write it, or put it away: Studio > Pages > the page > Archive.',
+      );
+  }
+
+  if (!ownEvents(docs).length)
+    add(
+      'events',
+      false,
+      "None of the church's own events is on the calendar.",
+      '/events/ still shows every Sunday and Wednesday, so it reads as looked after.',
+      'Jacob adds the first five in the Studio, or sends the name, day, time and place of each.',
+    );
+  if (!ownPosts(docs).length)
+    add(
+      'news',
+      false,
+      'News and notes has no post of its own.',
+      '/journal/, which is empty once the samples go.',
+      'One short post from Jacob on the day ("Our new website is here") is enough.',
+    );
+  if (!ownSermons(docs).length)
+    add(
+      'sermons',
+      false,
+      'No message has been posted yet.',
+      '/sermons/, which says how to watch on Sunday and that messages will be posted there.',
+      'Jacob posts the first one in the Studio. The example sermon can go then; visitors never see it.',
+    );
+  const bare = withoutPhoto(leaders(docs));
+  if (bare.length)
+    add(
+      'leaders',
+      false,
+      `${plural(bare.length, 'leader')} ${bare.length === 1 ? 'has' : 'have'} no photo.`,
+      '/leadership/, which shows their names and what they do.',
+      'Jacob sends the photos, with a yes from each person in them.',
+    );
+  if (!bulletins(docs).length)
+    add(
+      'bulletin',
+      false,
+      'No bulletin has been uploaded yet.',
+      '/bulletin/, which says the first one is not up yet.',
+      "Jacob uploads this week's: Studio > Home > Upload the bulletin.",
+    );
+
+  for (const d of docs) {
+    const page = pageOf(d);
+    // The example sermon is named by its note, so it has no page; the sermons line covers it.
+    if (!page || !isOnSite(d) || isUnfinishedName(d.title)) continue;
+    let notes = 0;
+    walk(d, (v) => {
+      if (typeof v === 'string' && hasNote(v)) notes += 1;
+    });
+    if (notes)
+      add(
+        `notes on ${page.path}`,
+        false,
+        `${plural(notes, 'note')} in square brackets on "${page.name}".`,
+        `${page.path} Visitors do not see ${notes === 1 ? 'it' : 'them'}: the words are left out.`,
+        'Answer it in the Studio and take the brackets away.',
+      );
+  }
+
+  if (questions)
+    add(
+      'questions',
+      false,
+      `${plural(questions, 'question')} for Jacob ${questions === 1 ? 'is' : 'are'} still open.`,
+      '/review/, the page he answers them on. It goes away at launch.',
+      'Put each answer on the site as it comes, then take its question out of src/data/review.ts.',
+    );
+
+  return lines.sort((a, b) => Number(b.stops) - Number(a.stops));
+}
+
+/** What the check looked for and did not find, so a short list is known to be a full one. */
+export function churchOk(docs: Doc[], lines: LaunchLine[]): string[] {
+  const ok: string[] = [];
+  const none = (start: string) => !lines.some((l) => l.name.startsWith(start));
+  if (none('sample ')) ok.push('Nothing made up is on the site');
+  if (none('home photo') && none('photo on')) ok.push('No stock photo is on a page');
+  if (none('empty page')) ok.push('Every page has something on it');
+  if (none('notes on')) ok.push('No page on the site has a note in square brackets left in it');
+  const away = putAway(docs).map((d) => text(d.title));
+  if (away.length) ok.push(`Put away in the Studio, so nobody sees them: ${listed(away)}`);
+  return ok;
+}

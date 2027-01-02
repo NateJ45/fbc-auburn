@@ -10,6 +10,7 @@ import { additionalSectionsField, sectionArrayOptions } from './sections';
 import { CONTACT_SECTION_TYPES } from './richSections';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 import { imageWithAlt } from './_imageWithAlt';
+import { SIGN_REST, SIGN_THANKS, fitsSign } from '../../lib/church-sign';
 
 export const contactPage = defineType({
   name: 'contactPage',
@@ -126,12 +127,79 @@ export const contactPage = defineType({
     }),
 
     defineField({
+      name: 'formHeading',
+      title: 'Heading over the form',
+      type: 'string',
+      group: 'form',
+      placeholder: 'Write to us',
+      description:
+        'Left empty, it says "Write to us". A link that fills in part of the form opens the page here.',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
       name: 'formIntroNote',
       title: 'Note above the form',
       type: 'text',
       rows: 3,
       group: 'form',
       description: 'A line or two above the form, such as how soon someone will reply.',
+    }),
+    // The drawing beside the form (ChurchSign.astro). Words that do not fit are refused here, so
+    // nothing is ever cut short on the sign (src/lib/church-sign.ts).
+    defineField({
+      name: 'formSign',
+      title: 'The church sign beside the form',
+      type: 'object',
+      group: 'form',
+      description:
+        'A drawing of your sign by the road. Its letters change when somebody picks an answer, and say thank you with their first name once the message has gone. Every line can stay empty: the sign has words of its own. On a phone it comes with the thank you.',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({
+          name: 'rest',
+          title: 'Before anybody chooses',
+          type: 'string',
+          placeholder: SIGN_REST,
+          validation: (R) => R.custom(fitsSign),
+        }),
+        defineField({
+          name: 'answers',
+          title: 'When somebody picks an answer',
+          type: 'array',
+          description: 'Only for answers that should say something else than the sign says now.',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'signAnswer',
+              fields: [
+                defineField({
+                  name: 'choice',
+                  title: 'The answer, as it is written on the form',
+                  type: 'string',
+                  validation: (R) => R.required(),
+                }),
+                defineField({
+                  name: 'says',
+                  title: 'The sign says',
+                  type: 'string',
+                  validation: (R) => R.required().custom(fitsSign),
+                }),
+              ],
+              preview: { select: { title: 'says', subtitle: 'choice' } },
+            }),
+          ],
+          validation: (R) => R.max(12),
+        }),
+        defineField({
+          name: 'thanks',
+          title: 'After a message has gone',
+          type: 'string',
+          placeholder: SIGN_THANKS,
+          description: 'Their first name goes up under it.',
+          validation: (R) => R.custom(fitsSign),
+        }),
+        defineField({ name: 'hide', title: 'Leave the sign out', type: 'boolean' }),
+      ],
     }),
     defineField({
       name: 'formProjectTypeOptions',

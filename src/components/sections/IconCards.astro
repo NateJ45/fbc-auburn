@@ -3,6 +3,8 @@
 // Page-builder block (FBC Auburn): cards with stone icons. Borderless and airy, the large stone
 // icon is the hero of each card (DESIGN.md, Direction B's icons). Three across on a wide screen,
 // two on a tablet, one on a phone. A content block: the surface comes from the cadence.
+// No card is left alone at the end of a wide row, and no row stops short (2027-01-02): two cards
+// stand beside their heading, and a count that would leave one over goes four across.
 // A card with a photo (the bold home pass, 2026-10-17) shows a rounded photo in place of the icon,
 // like the Kids / Youth / Adults cards in the Gemini comp.
 // The Brick wall look (2026-11-19, from the fbcbremen.org comparison; src/lib/section-looks.ts):
@@ -64,6 +66,9 @@ const CardTitle = heading ? 'h3' : 'h2';
 // Five or more cards are rows on a phone (UX PR D, 2026-12-06): the icon and the title, with the
 // words behind a "More" disclosure. From 640px the cards are drawn as before.
 const rows = cardsAsRows(cards.length, bricks);
+// Wide screens: see the note at the top.
+const beside = !bricks && !chooser && cards.length === 2 && !!(heading || intro);
+const fourAcross = !bricks && cards.length > 3 && cards.length % 3 === 1;
 // One id per card, so the chooser's links (and anyone else) can land on it.
 const cardId = (title?: string) => {
   const slug = cardHeadingId(title ?? '');
@@ -76,7 +81,10 @@ const cardId = (title?: string) => {
   style={bricks ? `--wall-tile: url('${tileWall}')` : undefined}
   aria-labelledby={heading ? headingId : undefined}
 >
-  <div class="mx-auto max-w-content px-m py-section-lg" data-reveal>
+  <div
+    class:list={['mx-auto max-w-content px-m py-section-lg', beside && 'icon-cards-beside']}
+    data-reveal
+  >
     {(eyebrow || heading || intro) && (
       <div class="icon-cards__head">
         {eyebrow && <p class="arch-hero__eyebrow">{eyebrow}</p>}
@@ -100,7 +108,10 @@ const cardId = (title?: string) => {
         </ul>
       </nav>
     )}
-    <ul class:list={['icon-cards', bricks && 'icon-cards--stones']} role="list">
+    <ul
+      class:list={['icon-cards', bricks && 'icon-cards--stones', fourAcross && 'icon-cards--four']}
+      role="list"
+    >
       {cards.map((card, i) => (
         <li
           id={cardId(card.title)}
@@ -214,6 +225,21 @@ const cardId = (title?: string) => {
   @media (min-width: 64rem) {
     .icon-cards {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .icon-cards--four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .icon-cards-beside {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--gap-open-col);
+      align-items: start;
+    }
+    .icon-cards-beside > .icon-cards__head {
+      margin-bottom: 0;
+    }
+    .icon-cards-beside > .icon-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   /* One height for every icon (2026-10-24): the icons differ in shape, so a fixed width left the
@@ -382,6 +408,7 @@ const cardId = (title?: string) => {
   .icon-card__body {
     color: var(--foreground);
     line-height: 1.6;
+    text-wrap: pretty;
   }
   .icon-card__note {
     margin-top: 0.6rem;

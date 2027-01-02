@@ -24,6 +24,7 @@ export interface ProjectedServiceTimesSection extends Base {
 export interface ProjectedMapSection extends Base {
   _type: 'mapSection';
   note?: string;
+  ways?: { _key: string; from?: string; steps?: string }[];
 }
 
 export interface ProjectedBeliefsSection extends Base {

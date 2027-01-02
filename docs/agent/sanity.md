@@ -54,7 +54,7 @@ All publicly-visible content lives in Sanity, not in code or markdown files. San
 - `faqCategory` — FAQ category documents. `faqItem` has a `categoryRef` field (reference to `faqCategory`) that supersedes the legacy hardcoded `category` string; the frontend coalesces `categoryRef.title` with the legacy field for backwards compatibility.
 - `faqItem` — FAQ questions. Each has a `categoryRef` (reference to `faqCategory`; preferred) and a legacy `category` string field for existing items. Displayed on the FAQ page grouped by category.
 - `philosophyPoint` — value statements, auto-populated by `valuesSection`. Visible numbers (01/02/03) are assigned by render position, not by a stored order field.
-- `ctaBlock` — reusable object type (label + linkType + target) embedded in other schemas.
+- `ctaBlock` — reusable object type (label + linkType + target) embedded in other schemas. Whether the link opens a new tab is never read from `linkType`: `newTab()` in `src/lib/new-tab.ts` says yes only for another website or a ticked "Open in new tab".
 
 All `*Page` singletons have `seoTitle` and `seoDescription` fields.
 
@@ -576,6 +576,20 @@ wall checks `tests/builder-blocks.spec.ts`.
   room for each Sunday gathering and the first one of a weeknight, with the day, time and name under each. Nothing is
   typed: it reads Church facts (`weekRooms` in `details-blocks.ts`, drawn by `ChurchRooms.astro`). Home's "Bring the
   kids" uses it in place of a photograph of children.
+- **Find your place, the church's windows** (`windowScene` on each group, 2027-01-02, `ChurchWindows.astro` and
+  `church-front.ts`): a page whose opening banner has no photo and no stone icon, with three to seven groups on it, draws
+  the church beside its title with a window for each group. "Who is in its window?" picks the people drawn there; left
+  empty, two people stand in it. A photo or an icon on the banner takes the drawing's place.
+- **Invitation band, the drawing beside the words** (`drawing`, 2027-01-02, `EndScene.astro` and `end-scene.ts`): the
+  church door, two people with coffee, or none. Left empty, a button that goes to Contact gets the coffee and any other
+  the door. A background photo takes its place, and hides the choice.
+- **Image + text, the ways in** (`art: 'way-in'`, 2027-01-02, `ChurchWayIn.astro`): the church opened up with the ramp
+  in front, the steps inside and the level door at the back, for anyone with a walker or a wheelchair. The two lines
+  under it are typed (`wayFront`, `wayBack`). It is a sketch, not a plan of the building, and it fills the Panel layout.
+- **Map and directions, ways to drive in** (`mapSection.ways`, 2027-01-02): up to six towns, each with its turns, one to a
+  line. Hamilton, Oxford and Fairfield are on the drawn map, so choosing one lays its route in brick (`mapTown` in
+  `details-blocks.ts`); any other town shows its words alone. The roads are `src/data/church-map.ts`, made by
+  `scripts/church-map.mjs`.
 - **Image + text, Layout** (`imageTextSection.layout`, 2026-11-21): "Side by side", the photo cut to the
   roofline (the default; unset means it); "the whole photo" (2027-01-01), the same split with nothing cut, for
   a picture with words in it; or "Panel": the photo fills one half edge to edge and the words sit on the Feature navy in the

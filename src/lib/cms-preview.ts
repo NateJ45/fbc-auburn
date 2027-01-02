@@ -103,6 +103,8 @@ const NON_STEGA_FIELDS = new Set([
   // FBC Auburn, 2026-10-17: imageTextSection's picture choice (photo, mark or baptism). The
   // stone-icon picker on stepsRailSection's steps is named 'icon', listed below.
   'art',
+  // 2027-01-02: the drawing beside an Invitation band's words (src/lib/end-scene.ts).
+  'drawing',
   'businessModel',
   // FBC Auburn, 2026-10-26: a short link's "Where does it go?" and "For now, or for good?".
   'linkKind',
@@ -229,6 +231,8 @@ const NON_STEGA_FIELDS = new Set([
   // compared to pick a card's chips. They are arrays of strings, so the path ends in an index;
   // the filter below looks at the last NAMED segment for that reason.
   'audience',
+  // FBC Auburn, 2027-01-02: who is drawn in a group's window of the church (ChurchWindows.astro).
+  'windowScene',
   'when',
 ]);
 

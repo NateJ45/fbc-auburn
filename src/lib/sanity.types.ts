@@ -785,6 +785,7 @@ export type NotFoundPage = {
   eyebrow?: string;
   headline?: string;
   body?: string;
+  signWords?: string;
   heroImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -2770,6 +2771,7 @@ export type RsvpSection = {
       _key: string;
     } & FormQuestion
   >;
+  recipient?: string;
   confirmationNote?: string;
   hidden?: boolean;
 };
@@ -3085,6 +3087,12 @@ export type MapSection = {
   heading?: string;
   intro?: string;
   note?: string;
+  ways?: Array<{
+    from?: string;
+    steps?: string;
+    _type: 'mapWay';
+    _key: string;
+  }>;
   hidden?: boolean;
 };
 
@@ -3300,6 +3308,7 @@ export type FindYourPlaceSection = {
   groups?: Array<{
     title?: string;
     line?: string;
+    windowScene?: 'people' | 'children' | 'table' | 'bible' | 'box' | 'heart' | 'coffee';
     cards?: Array<{
       image?: FypCardImage;
       icon?:
@@ -3455,6 +3464,7 @@ export type CtaBandSection = {
     _key: string;
   }>;
   cta?: CtaBlock;
+  drawing?: 'door' | 'coffee' | 'none';
   backgroundImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -3513,7 +3523,7 @@ export type GallerySection = {
 
 export type ImageTextSection = {
   _type: 'imageTextSection';
-  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'way-in' | 'mark' | 'baptism' | 'building' | 'none';
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -3523,6 +3533,8 @@ export type ImageTextSection = {
     caption?: string;
     _type: 'image';
   };
+  wayFront?: string;
+  wayBack?: string;
   imageSide?: 'left' | 'right';
   layout?: 'split' | 'whole' | 'panel';
   eyebrow?: string;
@@ -6226,7 +6238,19 @@ export type ContactPage = {
     _type: 'image';
   };
   heroScriptAccent?: string;
+  formHeading?: string;
   formIntroNote?: string;
+  formSign?: {
+    rest?: string;
+    answers?: Array<{
+      choice?: string;
+      says?: string;
+      _type: 'signAnswer';
+      _key: string;
+    }>;
+    thanks?: string;
+    hide?: boolean;
+  };
   formProjectTypeOptions?: Array<string>;
   formLocationOptions?: Array<string>;
   formBudgetOptions?: Array<string>;

@@ -9,6 +9,7 @@
 import { sanityFetch as rawFetch } from './sanity';
 import type { PopupDoc } from './popup';
 import { buildableAddress } from './web-address';
+import { kept } from './kept';
 import { resolveChurchFacts } from './church-facts';
 import {
   fillLinkTokens,
@@ -25,22 +26,16 @@ import { COLLECTION_SECTION_ARMS, LATEST_SERMON_FIELD, PERSON_FIELDS } from './c
 // as {giving} from Site settings > Church facts (src/lib/church-links.ts). The settings
 // that feed it are read once, unfilled, through the real sanityFetch (src/lib/sanity.ts, PORTABLE
 // and untouched), so the fill never calls itself.
-let _rawSettingsPromise: Promise<Record<string, unknown> | null> | null = null;
-function rawSettings() {
-  _rawSettingsPromise ??= rawFetch<Record<string, unknown> | null>(
+const rawSettings = kept(() =>
+  rawFetch<Record<string, unknown> | null>(
     `*[_type == "siteSettings"][0]${SITE_SETTINGS_PROJECTION}`,
     {},
     null,
-  );
-  return _rawSettingsPromise;
-}
-let _linkValuesPromise: Promise<LinkValues> | null = null;
-function churchLinkValues(): Promise<LinkValues> {
-  _linkValuesPromise ??= rawSettings()
-    .catch(() => null)
-    .then((raw) => linkValues(resolveChurchFacts(raw)));
-  return _linkValuesPromise;
-}
+  ),
+);
+const churchLinkValues = kept(async (): Promise<LinkValues> =>
+  linkValues(resolveChurchFacts(await rawSettings().catch(() => null))),
+);
 const warned = new Set<LinkToken>();
 function warnBlank(token: LinkToken) {
   if (warned.has(token)) return;
@@ -366,11 +361,6 @@ const NAV_LINK_FIELDS = `_key, _type, label, menuLine, linkType, href, externalU
     "pageLine": internalPage->pageBuilder[0].subhead`;
 export const NAV_LINK_PROJECTION = `{ ${NAV_LINK_FIELDS} }`;
 
-// Module-level memoized promise. The first call triggers the actual Sanity
-// fetch; every subsequent call (across all pages in the same build process)
-// returns the same promise, collapsing 11+ per-page calls to one request.
-let _siteSettingsPromise: Promise<any> | null = null;
-
 // Exported so the preview shell (src/layouts/PreviewLayout.astro) fetches the
 // chrome through the SAME projection. Fetching the raw document would leave
 // every dereferenced menu link null in the preview.
@@ -456,30 +446,24 @@ export const SITE_SETTINGS_PROJECTION = `{
     }
   }`;
 
-// Site settings' "Code on every page" (PORTS.md card 121). Its own memoized
+// Site settings' "Code on every page" (PORTS.md card 121). Its own kept
 // query, deliberately NOT in SITE_SETTINGS_PROJECTION: that projection also
 // feeds the preview shell, and this code must never reach the preview or the
 // Studio. BaseLayout calls it only on public routes (isSiteCodeRoute).
-let _siteCodePromise: Promise<{ headCode?: string; bodyEndCode?: string } | null> | null = null;
-
-export async function getSiteCode() {
-  if (_siteCodePromise) return _siteCodePromise;
-  _siteCodePromise = sanityFetch<{ headCode?: string; bodyEndCode?: string } | null>(
+export const getSiteCode = kept(() =>
+  sanityFetch<{ headCode?: string; bodyEndCode?: string } | null>(
     `*[_type == "siteSettings"][0]{ headCode, bodyEndCode }`,
     {},
     null,
-  );
-  return _siteCodePromise;
-}
+  ),
+);
 
-export async function getSiteSettings() {
-  if (_siteSettingsPromise) return _siteSettingsPromise;
-  // The same read the link tokens come from, filled (the menus can hold tokens too).
-  _siteSettingsPromise = Promise.all([rawSettings(), churchLinkValues()]).then(([raw, values]) =>
-    fillLinkTokens(raw, values, warnBlank),
-  );
-  return _siteSettingsPromise;
-}
+// Kept for the whole build: a page asks for the settings from a dozen places. The same read the
+// link tokens come from, filled (the menus can hold tokens too).
+export const getSiteSettings = kept(async (): Promise<any> => {
+  const raw = await rawSettings();
+  return fillLinkTokens(raw, await churchLinkValues(), warnBlank);
+});
 
 // ---- Business info (service areas, travel, availability, geo) -------------
 // Most consumers read these through getSiteSettings (flat names), but pages
@@ -535,9 +519,8 @@ export async function getActiveAnnouncement() {
 // Every popup switched on and not yet ended; src/lib/popup.ts picks the one to show (pickPopup)
 // and the pages it shows on. Read once per build (BaseLayout runs on every page). Null-safe: no
 // popup, no markup, no script.
-let _popupsPromise: Promise<PopupDoc[]> | null = null;
-export function getPopups(): Promise<PopupDoc[]> {
-  _popupsPromise ??= sanityFetch(
+export const getPopups = kept(async (): Promise<PopupDoc[]> => {
+  const popups = await sanityFetch(
     `*[_type == "popup" && enabled == true && (!defined(endDate) || endDate >= $now)]{
       _id, _updatedAt, title, text, button{ label, link }, image${IMAGE_PROJECTION},
       startDate, endDate, where, frequency,
@@ -545,9 +528,9 @@ export function getPopups(): Promise<PopupDoc[]> {
     }`,
     { now: new Date().toISOString() },
     [],
-  ).then((v) => (Array.isArray(v) ? (v as PopupDoc[]) : []));
-  return _popupsPromise;
-}
+  );
+  return Array.isArray(popups) ? (popups as PopupDoc[]) : [];
+});
 
 // ---- Home page ------------------------------------------------------------
 
@@ -660,10 +643,9 @@ export async function getNotFoundPage() {
     eyebrow,
     headline,
     body,
-    heroImage${IMAGE_PROJECTION},
+    signWords,
     primaryCtaLabel, primaryCtaHref,
-    secondaryCtaLabel, secondaryCtaHref,
-    tertiaryCtaLabel, tertiaryCtaHref
+    secondaryCtaLabel, secondaryCtaHref
   }`,
     {},
     null,
@@ -896,6 +878,11 @@ export async function getAllPageSlugs(): Promise<string[]> {
   );
   return list.map((p) => p.slug).filter(buildableAddress);
 }
+
+/** Is "Invite a friend" on the website? Every link to it asks first, so archiving the page takes its
+ *  links with it. */
+export const inviteIsOn = async (): Promise<boolean> =>
+  (await getAllPageSlugs()).includes('invite');
 
 // Custom pages flagged to appear in the main nav and/or footer. Header.astro
 // and Footer.astro can inject these alongside the built-in links.

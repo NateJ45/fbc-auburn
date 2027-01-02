@@ -152,6 +152,37 @@ main:is(:has(.board-head), :has(> .hb)) :where(.max-w-content.px-m, .max-w-conte
   object-position: center;
   justify-self: end;
 }
+/* The church with a window for each group (ChurchWindows.astro, 2027-01-02): beside the title where
+   there is room for its names, under the words on a tablet, and a small picture over the title on a
+   phone, where the names are not drawn. */
+.board-head__inner--church {
+  display: grid;
+  gap: var(--space-8);
+  padding-bottom: var(--space-6);
+}
+@media (max-width: 639px) {
+  .board-head__inner--church {
+    gap: var(--space-5);
+    padding-top: var(--space-4);
+  }
+  .board-head__inner--church > .cw {
+    order: -1;
+    max-width: 22rem;
+  }
+}
+@media (min-width: 1024px) {
+  .board-head__inner--church {
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    align-items: center;
+    padding-top: var(--space-6);
+  }
+}
+@media (min-width: 1240px) {
+  .board-head__inner--church {
+    grid-template-columns: minmax(0, 31rem) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
 /* Phones (2026-10-24): a tighter head, and the stone icon as a small mark at the top right, level
    with the eyebrow, instead of a 112px picture on a row of its own under the title (it took 144px of
    the first screen on nine pages and pushed What we believe's first words below the fold). A photo
@@ -247,49 +278,6 @@ main:has(.board-head)
 .hb > section:is(.bg-background, .bg-muted),
 .hb > .board-rule-wrap {
   background-color: transparent;
-}
-
-/* ---- Closing band: on the ground and the left edge, no second mark (the footer carries it). On a
-   computer the button stands at the other end of the line, so the invitation is one short strip and
-   not a tall half-empty band. Since 2027-01-02 on the pages that open with a porch block too. ---- */
-main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light {
-  border-top: 0;
-  background-color: var(--background);
-}
-main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div {
-  padding-top: 28px;
-  text-align: left;
-}
-main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light .final-cta__mark {
-  display: none;
-}
-main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light p {
-  margin-inline: 0;
-}
-main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light .flex {
-  justify-content: flex-start;
-}
-main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta__h2 {
-  max-width: 22ch;
-  margin-inline: 0;
-  font-size: var(--text-h2);
-  color: var(--heading-solid); /* one H2 colour, navy (audit 2026-10-25, GD-H6) */
-}
-@media (width >= 64rem) {
-  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-16);
-  }
-  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div > * {
-    grid-column: 1;
-  }
-  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div > .flex {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: end;
-    margin-top: 0;
-  }
 }
 
 /* ---- One left edge for narrow columns: a rich text block's centred reading column moves onto the

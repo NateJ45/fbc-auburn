@@ -6,7 +6,7 @@
 // (plain form post to /api/form/), and the redirect back to #<the thank-you> shows it. Nothing here
 // reaches a real endpoint: every post is answered by page.route, the way church-blocks.spec.ts does.
 //
-// 404: "4, the mark, 4", the plain title, the site search and the three ways back; axe at 375 and
+// 404: the church's sign (it answers what is pointed at), the plain title, the site search and the three ways back; axe at 375 and
 // 1280; no sideways scroll at 320.
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
@@ -176,6 +176,62 @@ test.describe('chip-first forms', () => {
     expect(message).toContain(choice);
   });
 
+  // 2027-01-02: a link that fills in part of the form ("Write to the church" on Pastoral care) opened
+  // Contact at the top, and on a phone the form is two screens further down.
+  test.describe('a link that fills in part of the Contact form', () => {
+    test.use({ viewport: { width: 375, height: 812 } });
+    const formTop = (page: Page) =>
+      page.locator('#write').evaluate((el) => el.getBoundingClientRect().top);
+
+    test('opens at the form, and leaves focus alone', async ({ page }) => {
+      await page.goto('/contact/?topic=question&about=Music', { waitUntil: 'load' });
+      await settle(page);
+      expect(Math.abs(await formTop(page))).toBeLessThan(120);
+      // Its own name and its first question, whatever the editor has put first.
+      const form = page.locator('#write');
+      await expect(form.getByRole('heading').first()).toBeInViewport();
+      await expect(
+        form.locator('form').locator('input:not([tabindex="-1"]), textarea').first(),
+      ).toBeInViewport();
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    });
+
+    test('opens at the form when it is followed from another page, and Back finds the place left', async ({
+      page,
+    }) => {
+      await page.goto('/privacy/', { waitUntil: 'load' });
+      const follow = (href: string) =>
+        page.evaluate((to) => {
+          const link = Object.assign(document.createElement('a'), { href: to, textContent: to });
+          document.querySelector('main')!.append(link);
+          link.click();
+        }, href);
+      await follow('/contact/?topic=question');
+      await expect(page).toHaveURL(/\/contact\/\?topic=question#write$/);
+      await settle(page);
+      expect(Math.abs(await formTop(page))).toBeLessThan(120);
+
+      await page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      const left = await formTop(page);
+      await follow('/privacy/');
+      await expect(page).toHaveURL(/\/privacy\/$/);
+      await settle(page);
+      await page.goBack();
+      await expect(page).toHaveURL(/\/contact\//);
+      await expect(page.locator('#write')).toBeVisible();
+      // The form is where it was on the screen, give or take a picture still loading above it.
+      await expect.poll(async () => Math.abs((await formTop(page)) - left)).toBeLessThan(60);
+    });
+
+    test('the Contact page on its own still opens at the top', async ({ page }) => {
+      await page.goto('/contact/', { waitUntil: 'load' });
+      await settle(page);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      expect(new URL(page.url()).hash).toBe('');
+    });
+  });
+
   // 2027-01-01: "About For Pastor Jacob: " used to be typed into the message box, and a message that
   // did not send said so at the top of the form, off the screen.
   test('the Contact form: who it is for is a line, and a failed send is answered by the button', async ({
@@ -256,13 +312,12 @@ test.describe('chip-first forms', () => {
 });
 
 test.describe('the 404 page', () => {
-  test('renders the mark between two fours, the title, the search and three ways back', async ({
-    page,
-  }) => {
+  test('renders the sign, the title, the search and three ways back', async ({ page }) => {
     await page.goto('/404.html', { waitUntil: 'domcontentloaded' });
     const lost = page.locator('[data-page-not-found]');
-    await expect(lost.locator('[data-lost-art]')).toHaveAttribute('aria-hidden', 'true');
-    await expect(lost.locator('.lost__mark')).toBeVisible();
+    const sign = lost.locator('[data-church-sign]');
+    await expect(sign).toHaveAttribute('aria-hidden', 'true');
+    await expect(sign.locator('.csign__row')).toHaveText(['LOST?', 'WE CAN HELP']);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const search = page.getByRole('search');
     await expect(search).toHaveAttribute('action', '/search/');
@@ -272,6 +327,13 @@ test.describe('the 404 page', () => {
     await expect(ways.nth(0)).toHaveAttribute('href', '/plan-your-visit/');
     await expect(ways.nth(1)).toHaveAttribute('href', '/sermons/');
     await expect(ways.nth(2)).toHaveAttribute('href', /^\//);
+    // The sign answers a way back that is pointed at or reached with the keyboard, then goes back.
+    await ways.nth(0).hover();
+    await expect(sign.locator('.csign__row')).toHaveText(['SEE YOU', 'SUNDAY']);
+    await page.getByRole('heading', { level: 1 }).hover();
+    await expect(sign.locator('.csign__row')).toHaveText(['LOST?', 'WE CAN HELP']);
+    await ways.nth(2).focus();
+    await expect(sign.locator('.csign__row')).toHaveText(['WELCOME', 'HOME']);
   });
 
   for (const width of [375, 1280]) {

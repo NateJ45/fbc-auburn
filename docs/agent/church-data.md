@@ -38,8 +38,8 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - The clock (`src/lib/church-clock.ts`: the time zone, `churchNow`, `clockLabel`) is a file of its own that
   `church-facts.ts` passes on, so a browser script that needs only the time of day is not sent the rest. The same
-  for `plain()` (`src/lib/plain.ts`) and for the two windows around worship (`src/lib/live-clock.ts`, which
-  `live-service.ts` passes on). In anything a browser script imports, ask those files, never
+  for `plain()` (`src/lib/plain.ts`), for an event's place (`src/lib/church-place.ts`) and for the two windows
+  around worship (`src/lib/live-clock.ts`, which `live-service.ts` passes on). In anything a browser script imports, ask those files, never
   `church-facts.ts` or a file that reads it: one helper from there brings the calendar's arithmetic with it,
   10 KB on every page. `browser-imports.test.ts` follows every script's imports and names the chain.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
@@ -193,7 +193,7 @@ shows on the This Sunday card and in the footer under the address; empty hides i
 
 ## Drop-in components (`src/components/church/`)
 
-All of them fetch their own data (memoized, one Sanity read per build), take no required props,
+All of them fetch their own data (`kept()` in `src/lib/kept.ts`, one Sanity read per build), take no required props,
 and draw only themselves: the section, heading and band around them belong to the page.
 
 | Component             | Where the mockups put it                                                                    | Draws                                                                                                                                                                    |

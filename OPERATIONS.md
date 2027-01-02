@@ -461,10 +461,14 @@ changes, change `domain` in `brand/brand.config.json` with it.
 | Each form (prayer request and the rest)    | the form's recipient; a prayer's words are never in the subject or preview line |
 | Newsletter "please confirm" and each issue | the reader                                                                      |
 | Event reply: signed up, or waiting list    | the person replying                                                             |
+| Somebody is coming (card 253)              | the section's "Who hears about replies", else the Contact page's address        |
 | "Confirm this address"                     | an address an administrator typed for form messages                             |
 
-The site sends no staff email for an event reply (read them in the Studio's RSVPs tool) and no automatic reply to
-contact or form senders.
+Every event reply, Plan your visit's included, is emailed to the church with Reply-To set to the visitor, subject like
+"Coming Sunday, January 10: Smith, 4 people" (`src/lib/mail-rsvp-host.ts`). It goes to the person picked in the RSVP
+section's **Who hears about replies**, and left empty to the confirmed Contact address in the Studio, else
+`CONTACT_TO`. If it does not send, the reply is still in the RSVPs tool and the reason is in the row's
+`notify_error`. The site sends no automatic reply to contact or form senders.
 
 **1. The database** (skip if the forms already have one):
 
@@ -718,7 +722,7 @@ The items below apply to any project built on this starter. Replace the angle-br
 
 - [ ] Lighthouse: Performance 95+, Accessibility 100, Best Practices 100, SEO 100 on the deployed Cloudflare URL
 - [ ] Contact form test submission reaches the correct inbox
-- [ ] All external links open in a new tab with correct `rel` attributes
+- [ ] Links to other websites open in a new tab with correct `rel` attributes, and none of our own pages do (`src/lib/new-tab.ts` decides, for every block)
 - [ ] Sitemap submitted to Google Search Console
 
 ---

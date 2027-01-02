@@ -1,0 +1,578 @@
+---
+// Safe to edit by hand
+// The church with a light on for each group: the picture beside the title on a page that has a Find
+// your place section (Ministries, 2027-01-02). Every window is its group, named on the ground under it,
+// and pressing either goes to the group. Pointing at one leaves its light on and puts the others out;
+// so does arriving at a group (/ministries/#care). The building is the real one, flattened: four
+// windows along the side, one each side of the porch, the steps, the ramp, the two cellar windows.
+//
+// The drawing is a picture of a choice the page also gives in words (the row of names over the
+// groups), so a phone gets the picture alone. Measurements and tests: src/lib/church-front.ts. Who
+// stands in a window is the group's own choice in the Studio ("Who is in its window").
+// No script. With reduced motion the lights are simply on.
+import { mortar, person } from '@/lib/church-drawing';
+import { FRONT, leaves, windowsAt, type GroupWindow, type WindowScene } from '@/lib/church-front';
+
+interface Props {
+  groups: GroupWindow[];
+}
+const { groups } = Astro.props;
+
+const { left, corner, right, eaves, floor, ground, ridge, door, window: win } = FRONT;
+const middles = windowsAt(groups.length);
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+// ---- The building ----
+const FASCIA = eaves + 5;
+const LEAN = door - corner + 4; // how far the side roof leans to meet the front gable
+const roofAt = (y: number) => 22 + ((FASCIA - y) / (FASCIA - ridge)) * LEAN;
+const shingles = Array.from({ length: 7 }, (_, i) => {
+  const y = FASCIA - 12 * (i + 1);
+  return `M${r1(roofAt(y) + (i % 2 ? 4 : 13))} ${y}h${corner - 30}`;
+}).join('');
+/** Boards across a gable: shorter and shorter toward its peak. */
+const boards = (x: number, peak: number, half: number, base: number, step: number) => {
+  let d = '';
+  for (let y = base - step; y > peak + 12; y -= step) {
+    const reach = (half * (y - peak)) / (base - peak) - 8;
+    if (reach > 4) d += `M${r1(x - reach)} ${y}h${r1(2 * reach)}`;
+  }
+  return d;
+};
+const steeple = door - 62;
+
+// ---- The ramp, from the porch down to the lot ----
+const TOP = door + 62;
+const RUN = 196;
+const rampAt = (x: number) => r1(floor + 4 + ((x - TOP) * (ground - floor - 4)) / RUN);
+const uprights = (count: number, step: number, from: number, height: number) =>
+  Array.from({ length: count }, (_, i) => TOP + from + i * step)
+    .map((x) => `M${x} ${rampAt(x)}v-${height}`)
+    .join('');
+const rail = `${uprights(7, 30, 2, 36)}M${TOP} ${rampAt(TOP) - 36}L${TOP + 182} ${r1(rampAt(TOP + 182) - 36)}`;
+
+// ---- The planting ----
+const tones = ['#702913', '#b5503a', '#8e3519', '#d98f6c', '#e7b65c'];
+const trees = [
+  {
+    trunk:
+      'M771.800 394Q781.400 340 777.300 258Q785.400 340 792.200 394zM778.600 318L745 269M782.700 310L815 261',
+    crown: leaves(
+      [780, ground],
+      1.36,
+      11,
+      [
+        [-26, -98, 34],
+        [22, -104, 38],
+        [0, -126, 30],
+        [-44, -76, 20],
+        [46, -78, 26],
+        [4, -80, 34],
+      ],
+      (x) => x > right - 4,
+    ),
+  },
+  {
+    trunk: 'M78 250Q87 200 83 126Q91 200 97 250zM85 181L54 136M88 173L118 128',
+    crown: leaves(
+      [86, 250],
+      1.24,
+      29,
+      [
+        [-22, -96, 30],
+        [18, -104, 34],
+        [-2, -124, 26],
+        [42, -80, 24],
+        [-40, -74, 20],
+        [2, -78, 30],
+      ],
+      (x, y) => y < FASCIA && x < roofAt(y) + 8,
+    ),
+  },
+];
+const bush = (x: number, w: number, h: number) =>
+  `M${x} ${ground}c${r1(-w * 0.1)} ${r1(-h * 0.5)} ${r1(w * 0.06)} ${r1(-h * 0.95)} ${r1(w * 0.24)} ${r1(-h * 0.82)}` +
+  `c${r1(w * 0.08)} ${r1(-h * 0.4)} ${r1(w * 0.36)} ${r1(-h * 0.4)} ${r1(w * 0.46)} ${r1(-h * 0.08)}` +
+  `c${r1(w * 0.24)} ${r1(-h * 0.16)} ${r1(w * 0.38)} ${r1(h * 0.3)} ${r1(w * 0.3)} ${r1(h * 0.9)}z`;
+const bushes = [bush(52, 64, 31), bush(122, 76, 38), bush(206, 60, 28), bush(270, 66, 34)].join('');
+
+// ---- Who is in a window ----
+// Each scene is drawn in a box 52 wide and 88 high, heads under the sash. `red` is someone in red.
+type Who = [x: number, y: number, grown: boolean, size: number, red?: boolean];
+const people: Record<WindowScene, Who[]> = {
+  people: [
+    [14, 90, true, 2.1],
+    [38, 91, true, 1.95, true],
+  ],
+  children: [
+    [14, 90, false, 2.35],
+    [37, 90, false, 2.75],
+  ],
+  table: [
+    [9, 82, true, 1.7],
+    [43, 82, true, 1.7],
+    [26, 84, false, 2, true],
+  ],
+  bible: [
+    [11, 88, true, 2],
+    [41, 88, true, 2],
+  ],
+  box: [[26, 90, true, 2.15]],
+  heart: [
+    [15, 90, true, 2.1],
+    [37, 91, true, 1.95, true],
+  ],
+  coffee: [
+    [9, 89, true, 2],
+    [43, 89, true, 2],
+  ],
+};
+/** The things in a window, over and around the people: [what it is made of, its shape]. */
+const things: Record<WindowScene, [string, string][]> = {
+  people: [
+    ['line', 'M26 0v9'],
+    ['ink', 'M13 21a13 13 0 0 1 26 0z'],
+  ],
+  children: [
+    ['line', 'M0 8q26 18 52 0'],
+    ['red', 'M7 12l9 3-7 9zM21.500 16.500h9l-4.500 10zM36 15l9-3-2 12z'],
+  ],
+  table: [
+    ['line', 'M26 0v9'],
+    ['ink', 'M13 21a13 13 0 0 1 26 0z'],
+    ['paper', 'M0 76h52v12H0z'],
+    ['line', 'M0 81.500h52'],
+    ['red', 'M6 69h10a5 5.500 0 0 1-10 0zM36 69h10a5 5.500 0 0 1-10 0z'],
+  ],
+  bible: [
+    ['cross', 'M26 7v26M17 16h18'],
+    ['paper', 'M26 73q-7-6-16-3v14q9-3 16 3 7-6 16-3V70q-9-3-16 3z'],
+    ['line', 'M26 73v13'],
+  ],
+  box: [
+    ['line', 'M5 30h42'],
+    ['red', 'M9 19h7v11H9zM28 19h7v11h-7z'],
+    ['paper', 'M18.500 16h7v14h-7zM37 21h7v9h-7zM9 68h34v22H9z'],
+    ['line', 'M9 75h34M26 68v7'],
+  ],
+  heart: [['red', 'M26 20c-3-8-14-6-12 3 1 6 8 9 12 13 4-4 11-7 12-13 2-9-9-11-12-3z']],
+  coffee: [
+    ['steam', 'M22 62c-5-6 5-10 0-17s5-10 0-16M30 62c-5-6 5-10 0-17s5-10 0-16'],
+    ['paper', 'M18 68h15v14a5 5 0 0 1-5 5h-5a5 5 0 0 1-5-5z'],
+    ['cup', 'M33 71.500h2a3.500 3.500 0 0 1 0 8h-2'],
+  ],
+};
+const greeter = person(door + 4, floor + 2, true, 2.5);
+---
+
+{groups.length > 0 && (
+  <nav class="cw" aria-label="Choose a group" data-no-bgpath>
+    <svg
+      viewBox={`0 ${FRONT.top} ${FRONT.width} ${ground + 8 - FRONT.top}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {trees.map((t) => (
+        <>
+          <path class="cw-trunk" d={t.trunk} />
+          {t.crown.map((d, i) => (
+            <path fill={tones[i]} d={d} />
+          ))}
+        </>
+      ))}
+
+      <path
+        class="cw-roof"
+        d={`M22 ${FASCIA}L${22 + LEAN} ${ridge}H${door}L${corner} ${FASCIA}z`}
+      />
+      <path class="cw-shingle" d={shingles} />
+      <path
+        class="cw-wall cw-edge"
+        d={`M${steeple - 23} ${ridge + 9}V60h46v${ridge - 51}zM${steeple - 30} 60h60l-7-9h-46zM${steeple - 18} 51l18-95 18 95z`}
+      />
+      <path
+        class="cw-wall"
+        d={`M${corner} ${eaves}L${door} ${ridge}l${right - door} ${eaves - ridge}z`}
+      />
+      <path class="cw-board" d={boards(door, ridge, (right - corner) / 2, eaves, 11)} />
+      {[
+        { x: left, y: FASCIA, w: corner - left, fill: 'var(--auburn-red)' },
+        { x: corner, y: eaves, w: right - corner, fill: '#98401f' },
+      ].map((w) => (
+        <g transform={`translate(${w.x} ${w.y})`}>
+          <path fill={w.fill} d={`M0 0h${w.w}v${floor - w.y}H0z`} />
+          <path class="cw-mortar" d={mortar(w.w, floor - w.y, 11, 26)} />
+        </g>
+      ))}
+      <path class="cw-wall" d={`M${left} ${floor}H${right}V${ground}H${left}z`} />
+      <path
+        class="cw-lit cw-thin"
+        d={`M${corner - 92} 351h30v22h-30zm15 0v22M${corner - 48} 351h30v22h-30zm15 0v22`}
+      />
+      <path
+        class="cw-edge"
+        d={`M${left} ${FASCIA}V${ground}M${corner} ${eaves}V${ground}M${right} ${eaves}V${ground}M${left} ${floor}H${right}`}
+      />
+      <path class="cw-wall cw-thin" d={`M22 ${FASCIA}H${corner}v7H26z`} />
+      <path
+        class="cw-gable"
+        d={`M${corner - 14} ${eaves + 9}L${door} ${ridge - 1}l${right + 14 - door} ${eaves + 10 - ridge}`}
+      />
+
+      {groups.map((g, i) => (
+        <g class={`cw-win cw-win--${i + 1}`}>
+          <svg
+            x={middles[i] - win.width / 2}
+            y={win.top}
+            width={win.width}
+            height={win.height}
+            viewBox={`0 0 ${win.width} ${win.height}`}
+          >
+            <path class="cw-glass" d={`M0 0h${win.width}v${win.height}H0z`} />
+            <g class="cw-scene">
+              {people[g.scene].map(([x, y, grown, size, red]) => {
+                const p = person(x, y, grown, size);
+                return (
+                  <g class={red ? 'cw-red' : 'cw-ink'}>
+                    <path d={p.body} />
+                    <circle cx={p.cx} cy={p.cy} r={p.r} />
+                  </g>
+                );
+              })}
+              {things[g.scene].map(([kind, d]) => (
+                <path class={`cw-${kind}`} d={d} />
+              ))}
+            </g>
+            <path class="cw-sash" d={`M0 ${win.height / 2}h${win.width}`} />
+          </svg>
+          <path
+            class="cw-frame"
+            d={`M${middles[i] - win.width / 2} ${win.top}h${win.width}v${win.height}h-${win.width}z`}
+          />
+          <path
+            class="cw-wall"
+            d={`M${middles[i] - win.width / 2 - 7} ${win.top + win.height + 1}h${win.width + 14}v7h-${win.width + 14}z`}
+          />
+        </g>
+      ))}
+
+      <path class="cw-shade" d={`M${door - 60} 222h120v${floor - 222}h-120z`} />
+      <path class="cw-lit" d={`M${door - 29} 244h58v${floor - 244}h-58z`} />
+      <g class="cw-ink">
+        <path d={greeter.body} />
+        <circle cx={greeter.cx} cy={greeter.cy} r={greeter.r} />
+        <circle cx={door - 19.5} cy={floor - 37.5} r="4.3" />
+        <path class="cw-arm" d={`M${door - 8} ${floor - 18}l-10-16`} />
+      </g>
+      <path
+        class="cw-wall cw-thin"
+        d={`M${door - 29} 244l-19 6v${floor - 250}h19zM${door + 29} 244l19 6v${floor - 250}h-19zM${door - 66} 216h9v${floor - 216}h-9zM${door + 57} 216h9v${floor - 216}h-9z`}
+      />
+      <path class="cw-knob" d={`M${door - 35} 292v.01M${door + 35} 292v.01`} />
+      <path class="cw-wall" d={`M${door - 74} 218L${door} 167l74 51z`} />
+      <path class="cw-board" d={boards(door, 167, 74, 218, 10)} />
+      <path class="cw-edge" d={`M${door - 74} 218h148`} />
+      <path class="cw-gable" d={`M${door - 77} 220L${door} 166l77 54`} />
+
+      <path class="cw-wall cw-edge" d={`M${door - 70} ${floor}h140v9h-140z`} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path
+          class="cw-wall cw-thin"
+          d={`M${door - 36 - i * 5} ${r1(floor + 9 + i * 10.6)}h${72 + i * 10}v10.600h-${72 + i * 10}z`}
+        />
+      ))}
+      <path class="cw-rail cw-rail--edge" d={rail} />
+      <path class="cw-rail cw-rail--thin" d={uprights(19, 10, 7, 32)} />
+      <path class="cw-rail" d={rail} />
+      <path class="cw-wall cw-edge" d={`M${TOP} ${floor + 4}L${TOP + RUN} ${ground}H${TOP}z`} />
+      <path class="cw-bush" d={bushes} />
+      <path class="cw-ground" d={`M4 ${ground}H852`} />
+    </svg>
+    <ul role="list">
+      {groups.map((g, i) => (
+        <li style={`--x: ${((middles[i] / FRONT.width) * 100).toFixed(2)}%`}>
+          <a href={`#${g.id}`}>{g.title}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .cw {
+    --cw-ink: var(--auburn-deep);
+    --cw-paper: #fffdf8;
+    --cw-candle: #e7b65c;
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+  }
+  .cw > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .cw ul {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The names stand on the ground under their windows once there is room to read them. */
+  @container (min-width: 36rem) {
+    .cw ul {
+      display: block;
+      position: relative;
+      height: 3.25rem;
+    }
+    .cw li {
+      position: absolute;
+      top: var(--space-1);
+      left: var(--x);
+      width: 9.3cqi;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: var(--fs-small);
+      font-weight: 600;
+      line-height: var(--lh-snug);
+    }
+    .cw a {
+      display: inline-block;
+      color: var(--cw-ink);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--auburn-red) 45%, transparent);
+      text-underline-offset: 0.25em;
+      transition: color 200ms ease;
+    }
+    /* The link reaches up over its window, so the window is pressed too. */
+    .cw a::after {
+      content: '';
+      position: absolute;
+      inset: -21.5cqi 0.6cqi 0;
+    }
+    .cw a:is(:hover, :focus-visible) {
+      color: var(--auburn-red);
+      text-decoration-color: currentColor;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* ---- One light on ---- */
+  .cw-glass {
+    fill: var(--cw-glass, var(--cw-candle));
+    transition: fill 200ms ease;
+  }
+  .cw-scene {
+    opacity: var(--cw-seen, 1);
+    transition: opacity 200ms ease;
+  }
+  .cw:has(a:is(:hover, :focus-visible)) .cw-win,
+  :global(html:has(.fyp__group:target)) .cw:not(:has(a:is(:hover, :focus-visible))) .cw-win {
+    --cw-glass: var(--cw-ink);
+    --cw-seen: 0;
+  }
+  .cw:has(li:nth-child(1) a:is(:hover, :focus-visible)) .cw-win--1,
+  .cw:has(li:nth-child(2) a:is(:hover, :focus-visible)) .cw-win--2,
+  .cw:has(li:nth-child(3) a:is(:hover, :focus-visible)) .cw-win--3,
+  .cw:has(li:nth-child(4) a:is(:hover, :focus-visible)) .cw-win--4,
+  .cw:has(li:nth-child(5) a:is(:hover, :focus-visible)) .cw-win--5,
+  .cw:has(li:nth-child(6) a:is(:hover, :focus-visible)) .cw-win--6,
+  .cw:has(li:nth-child(7) a:is(:hover, :focus-visible)) .cw-win--7,
+  :global(html:has(.fyp__group:nth-of-type(1):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--1,
+  :global(html:has(.fyp__group:nth-of-type(2):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--2,
+  :global(html:has(.fyp__group:nth-of-type(3):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--3,
+  :global(html:has(.fyp__group:nth-of-type(4):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--4,
+  :global(html:has(.fyp__group:nth-of-type(5):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--5,
+  :global(html:has(.fyp__group:nth-of-type(6):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--6,
+  :global(html:has(.fyp__group:nth-of-type(7):target))
+    .cw:not(:has(a:is(:hover, :focus-visible)))
+    .cw-win--7 {
+    --cw-glass: var(--cw-candle);
+    --cw-seen: 1;
+  }
+  /* The lights come on along the building, one after another, as the page opens. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cw-glass {
+      animation: cw-on 500ms ease-out backwards;
+    }
+    .cw-scene {
+      animation: cw-in 500ms ease-out backwards;
+    }
+    .cw-win--1 * {
+      animation-delay: 250ms;
+    }
+    .cw-win--2 * {
+      animation-delay: 430ms;
+    }
+    .cw-win--3 * {
+      animation-delay: 610ms;
+    }
+    .cw-win--4 * {
+      animation-delay: 790ms;
+    }
+    .cw-win--5 * {
+      animation-delay: 970ms;
+    }
+    .cw-win--6 * {
+      animation-delay: 1150ms;
+    }
+    .cw-win--7 * {
+      animation-delay: 1330ms;
+    }
+  }
+  @keyframes cw-on {
+    from {
+      fill: var(--cw-ink);
+    }
+  }
+  @keyframes cw-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---- The drawing ---- */
+  .cw-wall,
+  .cw-paper {
+    fill: var(--cw-paper);
+  }
+  .cw-edge,
+  .cw-thin,
+  .cw-gable,
+  .cw-line,
+  .cw-cross,
+  .cw-arm,
+  .cw-knob,
+  .cw-ground {
+    stroke: var(--cw-ink);
+    stroke-width: 3.2;
+    stroke-linejoin: round;
+  }
+  .cw-edge:not(.cw-wall),
+  .cw-gable,
+  .cw-line,
+  .cw-cross,
+  .cw-cup,
+  .cw-steam,
+  .cw-rail,
+  .cw-board,
+  .cw-shingle,
+  .cw-mortar,
+  .cw-frame,
+  .cw-sash,
+  .cw-ground {
+    fill: none;
+  }
+  .cw-thin {
+    stroke-width: 2;
+  }
+  .cw-gable {
+    stroke-width: 7.5;
+    stroke-linecap: round;
+  }
+  .cw-line {
+    stroke-width: 1.5;
+  }
+  .cw-cross {
+    stroke-width: 4;
+  }
+  .cw-arm {
+    stroke-width: 6.5;
+    stroke-linecap: round;
+  }
+  .cw-knob {
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .cw-ground {
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .cw-ink {
+    fill: var(--cw-ink);
+  }
+  .cw-red {
+    fill: var(--auburn-red);
+  }
+  .cw-lit {
+    fill: var(--cw-candle);
+  }
+  .cw-shade {
+    fill: var(--auburn-red-dark);
+  }
+  .cw-roof {
+    fill: var(--cw-ink);
+    stroke: var(--cw-ink);
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+  .cw-shingle {
+    stroke: #7a4b38;
+    stroke-width: 1.5;
+    stroke-dasharray: 15 3;
+  }
+  .cw-board {
+    stroke: #e0d0bf;
+    stroke-width: 1.5;
+  }
+  .cw-mortar {
+    stroke: var(--auburn-gold);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+  .cw-frame,
+  .cw-sash,
+  .cw-steam,
+  .cw-cup {
+    stroke: var(--cw-paper);
+    stroke-width: 6;
+  }
+  .cw-sash {
+    stroke-width: 4;
+  }
+  .cw-steam,
+  .cw-cup {
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  .cw-rail {
+    stroke: var(--cw-paper);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cw-rail--edge {
+    stroke: var(--cw-ink);
+    stroke-width: 7;
+  }
+  .cw-rail--thin {
+    stroke-width: 2;
+  }
+  .cw-bush {
+    fill: var(--auburn-gold);
+    stroke: var(--cw-ink);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+  .cw-trunk {
+    fill: var(--auburn-green);
+    stroke: var(--auburn-green);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

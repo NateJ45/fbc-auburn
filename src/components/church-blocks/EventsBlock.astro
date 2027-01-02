@@ -34,6 +34,7 @@ import type { ProjectedEventsSection } from '@/lib/churchBlocks.types';
 import type { CalendarEvent } from '@/lib/church-calendar';
 import EventPanel from '@/components/porch/EventPanel.astro';
 import SampleTag from '@/components/church/SampleTag.astro';
+import InviteLine from '@/components/church/InviteLine.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
 import { modalHash } from '@/lib/porch-modal';
 import { addEventLinks } from '@/lib/sanity-events';
@@ -159,6 +160,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
         </div>
       </div>
     )}
+    {Astro.url.pathname === '/' && rows.length > 0 && <InviteLine />}
     {rows.some((r) => r.href) && <PorchModals />}
     {block.showSubscribe !== false && <SubscribeButtons />}
     {eventsLd && <script is:inline type="application/ld+json" set:html={eventsLd} />}
