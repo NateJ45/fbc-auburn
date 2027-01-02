@@ -1,5 +1,5 @@
 // Safe to edit by hand
-// The browser half of "Live now" (2026-10-24). The decisions are in live-service.ts, where the
+// The browser half of "Live now" (2026-10-24). The decisions are in live-clock.ts, where the
 // unit tests are; this file only reads the page, asks the clock (and /api/live-status when the
 // church has a YouTube channel), and writes the answer back into the page:
 //
@@ -15,7 +15,7 @@
 // Runs on load, after every View Transitions navigation (astro:page-load) and once a minute, so a
 // page left open at 10:54 turns over at 10:55. Started once per full load by LiveBanner.astro.
 
-import { inCheckWindow, liveState, safeLiveUrl, type ClientLiveStatus } from './live-service';
+import { inCheckWindow, liveState, safeLiveUrl, type ClientLiveStatus } from './live-clock';
 
 declare global {
   interface Window {
