@@ -17,7 +17,8 @@ import LastSunday from '@/components/church/LastSunday.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import SampleTag from '@/components/church/SampleTag.astro';
-import { exampleSrc, shotFor } from '@/data/shot-list';
+import StandInLabel from '@/components/StandInLabel.astro';
+import { exampleSrc, shotFor, standInFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { getChurchFacts } from '@/lib/church-data';
 import { monthDay, thisWeek, weeklyRhythm } from '@/lib/church-facts';
@@ -200,7 +201,15 @@ const showWatch = Boolean(watch) && (inPreview || named);
               >
                 {posterShot && (
                   <>
-                    {posterShot.video ? (
+                    {standInFor(posterShot, poster) === 'saved' ? (
+                      <SanityImage
+                        source={poster as never}
+                        width={900}
+                        sizes="(max-width: 960px) 100vw, 50vw"
+                        alt=""
+                        quality={65}
+                      />
+                    ) : posterShot.video ? (
                       <video
                         class="hb-watch__video"
                         src={exampleSrc(posterShot.video.file, 'mp4')}
@@ -217,6 +226,12 @@ const showWatch = Boolean(watch) && (inPreview || named);
                         <img src={exampleSrc(posterShot.example.file)} alt="" loading="lazy" />
                       )
                     )}
+                    <StandInLabel
+                      title={posterShot.title}
+                      noted
+                      inLink={Boolean(cardHref)}
+                      class="hb-watch__standin"
+                    />
                     <span class="hb-watch__shot">
                       <ShotRequest shot={posterShot} variant="tag" />
                     </span>

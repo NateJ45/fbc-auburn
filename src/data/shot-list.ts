@@ -2,16 +2,15 @@
 // The site's shot list, in the shape of the starter's (PORTS.md card 195): it keeps Auburn's own
 // shots, examples, hero and video helpers, and a stand-in rule widened to the church's Facebook photos.
 // The shot list for Pastor Jacob (2026-10-24): the photo we want in each picture slot on the site.
-// While CLIENT_NOTES_ACTIVE is true, a slot that is empty or still holds a stand-in (a photo from the
-// church's Facebook page or an Unsplash picture) shows a "Photo needed" placeholder that names the
-// shot (src/components/ShotRequest.astro) instead of the stand-in. Upload the church's own photo in
-// the Studio and it shows straight away; at launch CLIENT_NOTES_ACTIVE goes false and every
-// placeholder goes with it (a slot with no photo then falls back to what it showed before).
+// Until the church's own photograph is in a slot, ShotRequest.astro fills it (2027-01-02, the order
+// is in src/lib/stand-in.ts): a stand-in saved in the Studio if there is one, else the shot's example
+// below. A visitor sees the photograph with a small "Stand-in photograph" label. With the notes on
+// (?notes=1) a yellow note on it names the photo Jacob is to take. Upload the church's own photo in
+// the Studio and it shows straight away; at launch CLIENT_NOTES_ACTIVE goes false and every stand-in
+// goes with it, so a slot with nothing of the church's own in it closes.
 //
-// Each shot also carries an example (2026-10-24): a free Unsplash photo (and, for Last Sunday, a
-// Pexels clip) of the same kind of picture, kept in public/shot-examples/. The placeholder shows the
-// example filling the slot with a yellow "Example" note pinned on it, so the page reads as finished
-// while still saying which photo is Jacob's to take. Sources and photographers:
+// Each shot carries its example (2026-10-24): a free Unsplash photo (and, for Last Sunday, a Pexels
+// clip) of the same kind of picture, kept in public/shot-examples/. Sources and photographers:
 // public/shot-examples/CREDITS.md.
 //
 // The same list feeds the "For Jacob" pill (src/data/client-notes.ts), one note per shot, so the
@@ -26,7 +25,6 @@ import { CLIENT_NOTES_ACTIVE } from './client-notes.ts';
 import { publicPath } from '../lib/page-path.ts';
 import { splitStega } from '../lib/preview-stega.ts';
 import { isStandInPhoto } from '../lib/stand-in.ts';
-import type { StoneIconName } from '../lib/stone-icons.ts';
 
 export interface Shot {
   /** The shot, in a few words: what Jacob points the camera at. */
@@ -39,11 +37,9 @@ export interface Shot {
    * A free stock photo of the same kind of shot (2026-10-24), so the slot looks finished and Jacob
    * sees what we mean. `file` is its name in public/shot-examples/ (.webp); `credit` names the
    * photographer; `note: 'end'` pins the note to the right corner when the left one would hide the
-   * subject. Never shipped at launch: it goes with the placeholder.
+   * subject. Never shown after launch.
    */
   example?: { file: string; credit: string; note?: 'end' };
-  /** The brick drawings a visitor sees until the photo arrives; unset takes the example's (EXAMPLE_DRAWING). */
-  drawing?: readonly StoneIconName[];
   /**
    * A short silent clip shown instead of the example photo (the Last Sunday card, the Home hero).
    * `phone`: a 640px copy sits beside it as `<file>-640.mp4` (2026-10-26, the Home hero's phone
@@ -53,35 +49,23 @@ export interface Shot {
   /**
    * The slot holds a person's photo, head and shoulders (2026-11-09). It opens in brick courses as
    * it scrolls in (the flow layer's portrait unit, docs/agent/animation.md), before launch and
-   * after: `isPortraitSlot()` reads it whatever CLIENT_NOTES_ON says.
+   * after: `isPortraitSlot()` reads it whatever CLIENT_NOTES_ON says. It never shows a stand-in
+   * (standInFor), because a stranger beside a real name reads as that person.
    */
   person?: true;
 }
 
-/** The public path of an example's photo, video (.mp4) or video poster. */
 /**
- * What a visitor sees in a slot that is still waiting for its photo (2027-01-01): one or two of the
- * church's own brick drawings, side by side on a brick ledge (one in a small slot). Keyed by the
- * example they stand in for; a shot's own `drawing` wins. The stock example shows only with the
- * notes on, because a stranger, or a stranger's classroom, would read as this church's own.
+ * What stands in for the church's own photograph in a waiting slot: the stand-in `saved` in the
+ * Studio, else the shot's `example`. Null when there is neither, and always for a person: then a
+ * visitor sees no picture and the words take its place.
  */
-export const EXAMPLE_DRAWING: Record<string, readonly StoneIconName[]> = {
-  'after-service': ['plate', 'coffee'],
-  baptism: ['dove'],
-  'bible-study': ['bible', 'coffee'],
-  'church-family': ['church'],
-  'food-pantry': ['grocery-bag', 'giving-hand'],
-  'front-door': ['open-door', 'handshake'],
-  'news-cover': ['bible'],
-  nursery: ['blocks', 'backpack'],
-  'pastor-portrait': ['church'],
-  preaching: ['bible', 'cross'],
-  'road-sign': ['map-pin', 'church'],
-  'worship-wide': ['church'],
-};
-export const shotDrawings = (shot: Shot): readonly StoneIconName[] =>
-  shot.drawing ?? (shot.example && EXAMPLE_DRAWING[shot.example.file]) ?? ['church'];
+export function standInFor(shot: Shot, img: unknown): 'saved' | 'example' | null {
+  if (shot.person) return null;
+  return isStandInPhoto(img) ? 'saved' : shot.example ? 'example' : null;
+}
 
+/** The public path of an example's photo, video (.mp4) or video poster. */
 export const exampleSrc = (file: string, ext: 'webp' | 'mp4' = 'webp') =>
   `/shot-examples/${file}.${ext}`;
 
@@ -220,7 +204,6 @@ const SHOTS: Record<string, Shot[]> = {
         'The room set up, with toys or a lesson out. No children’s faces unless their parents have signed a release.',
       orientation: 'landscape',
       example: { file: 'nursery', credit: 'Atikah Akhtar on Unsplash' },
-      drawing: ['chalkboard', 'blocks'],
     },
   ],
   '/plan-your-visit/|Getting in and getting around': [
@@ -264,6 +247,7 @@ const SHOTS: Record<string, Shot[]> = {
   '/ministries/|Coffee with the pastor': [
     {
       title: 'You with a coffee, ready to talk',
+      person: true,
       detail: 'At a table in the fellowship hall or a local coffee shop. Relaxed, a phone is fine.',
       orientation: 'landscape',
       example: { file: 'pastor-portrait', credit: 'Susmit Sam on Unsplash' },
@@ -341,7 +325,7 @@ const JOURNAL_COVER: Shot = {
 
 // The photo break (photoBreakSection, 2026-11-21): a wide photo across the page. Its photo is
 // required in the Studio, so an empty one only happens between adding the block and picking the
-// photo. Before launch that slot names the shot; after launch an empty photo break draws nothing.
+// photo. Before launch that slot shows the example; after launch an empty photo break draws nothing.
 const PHOTO_BREAK: Shot = {
   title: 'A wide photo of Sunday morning',
   detail:
@@ -367,11 +351,19 @@ export function shotsForPage(path: string): Shot[] {
     .flatMap(([, v]) => v);
 }
 
+/** The request for a stand-in in a slot the list does not name: its own heading says what it is. */
+const unlisted = (heading: string | undefined): Shot => ({
+  title: heading?.trim() || 'A photograph for this place',
+  detail: 'A photograph of your own goes here when you have one.',
+  orientation: 'landscape',
+});
+
 /**
- * The placeholder for one picture slot, or null when the slot should show its photo: after launch,
- * when no shot is listed for it, or when the church's own photo is in it. `heading` must be the
- * plain heading (pass it through splitStega first on preview routes). `active` is for the tests,
- * which ask about both sides of launch day.
+ * The request for one picture slot, or null when the slot has nothing to ask for: after launch, when
+ * the church's own photo is in it, or when it is empty and no shot is listed for it. A stand-in is
+ * always asked about, listed or not, so none is drawn without its label. `heading` must be the plain
+ * heading (pass it through splitStega first on preview routes). `active` is for the tests, which ask
+ * about both sides of launch day.
  */
 export function shotFor(
   path: string,
@@ -379,12 +371,12 @@ export function shotFor(
   index: number,
   img: unknown,
   active: boolean = CLIENT_NOTES_ACTIVE,
-) {
-  if (!active || !heading) return null;
-  const shot = SHOTS[keyOf(path, heading)]?.[index];
-  if (!shot) return null;
+): Shot | null {
+  if (!active) return null;
+  const shot = heading ? SHOTS[keyOf(path, heading)]?.[index] : undefined;
+  if (isStandInPhoto(img)) return shot ?? unlisted(heading);
   const hasPhoto = Boolean((img as { asset?: unknown } | null | undefined)?.asset);
-  return !hasPhoto || isStandInPhoto(img) ? shot : null;
+  return hasPhoto ? null : (shot ?? null);
 }
 
 /**

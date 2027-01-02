@@ -545,7 +545,7 @@ wall checks `tests/builder-blocks.spec.ts`.
   rule). Drawn by `PhotoBreakBlock.astro`: the photo across the whole page, 20rem to 44rem tall, the line
   in Young Serif in white on a navy shade at the page's left edge. It draws its own band, so it has no look
   and is in `SELF_CONTAINED_TYPES`; its line is a `<p>`, not a heading, so the "On this page" index leaves
-  it out. No photo: before launch the slot names the shot (`photoBreakShot()` in `src/data/shot-list.ts`);
+  it out. No photo: before launch a labelled stand-in fills it (`photoBreakShot()` in `src/data/shot-list.ts`);
   after launch it draws nothing. Motion: `docs/agent/animation.md`, "Photo break". Put one between two long
   text sections; `scripts/content/inner-rhythm.mjs` places the first four.
 - **Why I stayed (quotes from members)**, `memberStoriesSection` (2026-12-06, UX PR E), under Media. A heading

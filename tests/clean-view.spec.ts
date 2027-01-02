@@ -5,7 +5,8 @@ import { test, expect } from './fixtures';
 // =============================================================================
 // While the notes layer is on, the clean view hides everything the layer adds: the yellow
 // highlights and their brackets, the "[Jacob: ...]" asks, the "To confirm" tags and the photo
-// request notes. Since 2026-12-06 the clean view is the DEFAULT, with no "Show notes" button, so a
+// request notes. A slot that waits for the church's own photograph shows a stand-in with its small
+// label instead (2027-01-02, src/lib/stand-in.ts). Since 2026-12-06 the clean view is the DEFAULT, with no "Show notes" button, so a
 // visitor to the preview sees the site and not the to-do list. A ?notes=1 link opens the notes; the
 // panel's "See it as a visitor would" (or ?clean=1) chooses the clean view on purpose and brings
 // "Show notes" back. The choice follows the visitor from page to page. Also pinned: with the notes
@@ -24,7 +25,7 @@ const nothingMarked = (page: import('@playwright/test').Page) =>
     return {
       marks: [
         ...document.querySelectorAll(
-          '.fj-edge, .fj-mark--ask, .shot__note, .shot--tag, .shot__example, .shot__body, [data-not-confirmed], [data-unconfirmed]',
+          '.fj-edge, .fj-mark--ask, .shot__note, .shot--tag, .shot__body, [data-not-confirmed], [data-unconfirmed]',
         ),
       ].filter(seen).length,
       brackets: /\[(Placeholder|Jacob):/.test(document.querySelector('main')?.innerText ?? ''),
@@ -45,17 +46,29 @@ test.describe('clean view', () => {
     expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
   });
 
-  // 2027-01-01: a stock photo (a stranger, somebody else's classroom) or a "Photo needed" box never
-  // stands in for this church in front of a visitor. The slot draws a brick drawing instead.
-  test('a visitor sees a brick drawing where a photo is missing, never the stock example', async ({
+  // 2027-01-02: photographs carry the pages, so a slot with none of the church's own shows a stand-in,
+  // and every one of them says so. A person's place shows nobody: a stranger beside a real name reads
+  // as that person.
+  test('a visitor sees a labelled stand-in where a photo is missing, and never one for a person', async ({
     page,
   }) => {
     await page.goto('/ministries/', { waitUntil: 'load' });
     test.skip(!(await layerOn(page)), 'The notes layer is off (launched).');
     expect(await nothingMarked(page)).toEqual({ marks: 0, brackets: false });
-    await expect(page.locator('.fyp-card__pic .stone-icon').first()).toBeVisible();
+    const standIns = page.locator('.shot:has(.shot__example)');
+    expect(await standIns.count()).toBeGreaterThan(0);
+    for (const slot of await standIns.all()) {
+      await expect(slot.locator('.shot__example')).toBeVisible();
+      await expect(slot.locator('[data-stand-in]')).toBeVisible();
+      await expect(slot.locator('[data-stand-in]')).toHaveAttribute('data-stand-in', /\S/);
+    }
+    const pastor = page.locator('.fyp-card', { hasText: 'Coffee with the pastor' });
+    await expect(pastor.locator('img.shot__example')).toHaveCount(0);
+
+    // With the notes open the yellow note says it, and the small label steps aside.
     await page.goto('/ministries/?notes=1', { waitUntil: 'load' });
-    await expect(page.locator('.shot').first()).toBeVisible();
+    await expect(page.locator('.shot__note').first()).toBeVisible();
+    await expect(page.locator('.shot [data-stand-in]').first()).toBeHidden();
   });
 
   // Published pages hold no bracketed note (src/lib/unfinished.ts), so the highlighter is fetched only

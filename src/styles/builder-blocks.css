@@ -620,6 +620,15 @@
 .pbreak__media .shot--fill {
   border-radius: 0;
 }
+/* A stand-in's label goes up to the corner, out of the words' way, low enough to stay inside the
+   frame while the picture behind it drifts (.pbreak__media is taller than the frame). The note that
+   asks for the photo (the notes open) stands where the words do, so they wait. */
+.pbreak .standin {
+  inset: 12% calc(var(--pb-inset) + 12px) auto auto;
+}
+html:not([data-clean-view]) .pbreak--asks :is(.pbreak__shade, .pbreak__words) {
+  display: none;
+}
 .pbreak__shade {
   position: absolute;
   inset: 0;

@@ -113,15 +113,22 @@ export interface ProjectedCtaBlock {
 // overrides only the fields that the projection reshapes.
 // ---------------------------------------------------------------------------
 
+/** An uploaded clip (VIDEO_PROJECTION in queries.ts). */
+export interface ProjectedClip {
+  url?: string | null;
+  mimeType?: string | null;
+  originalFilename?: string | null;
+}
+
 export type ProjectedHeroSection = { _key: string } & Omit<
   _HeroSection,
   'backgroundImage' | 'backgroundVideo' | 'backgroundVideoPhone' | 'primaryCta' | 'secondaryCta'
 > & {
     backgroundImage?: ProjectedImage | null;
-    /** Home only (2026-10-25): the clip's URL and type, projected in SECTION_ARMS. */
-    backgroundVideo?: { url?: string | null; mimeType?: string | null } | null;
+    /** Home only (2026-10-25): the clip, projected in SECTION_ARMS. */
+    backgroundVideo?: ProjectedClip | null;
     /** Home only (2026-10-26): the phone copy, played under 768px. */
-    backgroundVideoPhone?: { url?: string | null; mimeType?: string | null } | null;
+    backgroundVideoPhone?: ProjectedClip | null;
     primaryCta?: ProjectedCtaBlock | null;
     secondaryCta?: ProjectedCtaBlock | null;
   };

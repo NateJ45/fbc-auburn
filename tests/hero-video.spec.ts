@@ -6,7 +6,8 @@
 //   - otherwise: the photo paints first and is the clip's poster, the clip is muted, has no
 //     controls and takes no clicks, and the Pause button is a real, keyboard-reachable toggle;
 //   - Home before launch: the shot request's stock example clip plays the same way (reduced motion:
-//     still). After launch those tests skip, and one checks that no example is left on Home;
+//     still) with a small label that says it is a stand-in. After launch those tests skip, and one
+//     checks that no example is left on Home;
 //   - phones get the 640px copy and never request the full clip; a slow link keeps the still.
 // Playback itself is not asserted: Playwright's browsers differ on H.264.
 import { test, expect, type Page } from '@playwright/test';
@@ -128,20 +129,6 @@ test('Home after launch shows none of the stock examples', async ({ page }) => {
   expect(await page.content()).not.toContain('/shot-examples/');
 });
 
-// Launch refuses a stock photo up here, so the label should never show. If a picture carries it all
-// the same, it is readable and the Menu button under the thumb is free.
-test('the "Stand-in photograph" label sits under the header', async ({ page }) => {
-  test.skip(CLIENT_NOTES_ACTIVE, 'Before launch the example is what Home shows, with no label.');
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 850 });
-    await page.goto('/', { waitUntil: 'load' });
-    const label = page.locator('.hb-hero .hb-standin');
-    if (!(await label.count())) return;
-    const bar = (await page.locator('.site-header').boundingBox())!;
-    expect((await label.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
-  }
-});
-
 test.describe('Home before launch', () => {
   test.skip(!CLIENT_NOTES_ACTIVE, LAUNCHED);
   test.use({ reducedMotion: 'no-preference' });
@@ -158,6 +145,21 @@ test.describe('Home before launch', () => {
     expect(still).toContain('/shot-examples/hero');
     expect(await hero.locator('video').evaluate((v) => (v as HTMLVideoElement).poster)).toBe(still);
     await expect(page.locator('[data-hero-video-toggle]')).toBeVisible();
+  });
+
+  test('the stand-in label is under the header and clear of the Pause button', async ({ page }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      await openHome(page);
+      const label = (await page.locator('.hb-hero [data-stand-in]').boundingBox())!;
+      const bar = (await page.locator('.site-header').boundingBox())!;
+      const pause = (await page.locator('[data-hero-video-toggle]').boundingBox())!;
+      expect(label.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+      expect(
+        label.y >= pause.y + pause.height || label.y + label.height <= pause.y,
+        `at ${width}px the label and the button stand in one row`,
+      ).toBe(true);
+    }
   });
 });
 

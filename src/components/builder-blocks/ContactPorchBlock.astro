@@ -22,7 +22,7 @@ import SanityImage from '@/components/SanityImage.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { CHURCH_TIME_ZONE, porchDoors } from '@/lib/porch';
-import { contactPortraitShot } from '@/data/shot-list';
+import { contactPortraitShot, standInFor } from '@/data/shot-list';
 import type { ProjectedContactPorchSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -40,34 +40,38 @@ const doors = porchDoors(facts, writeHref);
 const person = block.person;
 const photo = block.image?.asset ? block.image : person?.photo?.asset ? person.photo : null;
 const shot = contactPortraitShot(photo);
+// No portrait yet: a visitor gets the name, the role and the ways in, and no picture at all.
+const closes = shot ? !standInFor(shot, photo) : !photo;
 const portraitAlt =
   (photo as { alt?: string } | null)?.alt || (person?.name ? `${person.name}` : '');
 ---
 
 <section class="porch-contact" data-builder-block="contactPorchSection" aria-labelledby={headingId}>
   <div class="pc-in">
-    <div class:list={['pc-portrait', !photo && !shot && 'pc-portrait--empty']}>
-      {shot ? (
-        <ShotRequest shot={shot} class="shot--fill" priority={opens} />
-      ) : photo ? (
-        <SanityImage
-          source={photo}
-          width={760}
-          height={1000}
-          sizes="(min-width: 64rem) 30rem, 92vw"
-          alt={portraitAlt}
-          loading={opens ? 'eager' : 'lazy'}
-          fetchpriority={opens ? 'high' : undefined}
-          class="pc-photo"
-        />
-      ) : null}
-      {person?.name && (
-        <p class="pc-tag">
-          <b>{person.name}</b>
-          {person.role && <span>{person.role}</span>}
-        </p>
-      )}
-    </div>
+    {(shot || photo) && (
+      <div class="pc-portrait" data-slot-closes={closes ? '' : undefined}>
+        {shot ? (
+          <ShotRequest shot={shot} picture={photo} class="shot--fill" priority={opens} />
+        ) : (
+          <SanityImage
+            source={photo}
+            width={760}
+            height={1000}
+            sizes="(min-width: 64rem) 30rem, 92vw"
+            alt={portraitAlt}
+            loading={opens ? 'eager' : 'lazy'}
+            fetchpriority={opens ? 'high' : undefined}
+            class="pc-photo"
+          />
+        )}
+        {person?.name && (
+          <p class="pc-tag">
+            <b>{person.name}</b>
+            {person.role && <span>{person.role}</span>}
+          </p>
+        )}
+      </div>
+    )}
 
     <div class="pc-say">
       {block.eyebrow && (
@@ -80,6 +84,12 @@ const portraitAlt =
         {block.heading}
       </Heading>
       {block.intro && <p class="pc-lede">{block.intro}</p>}
+      {closes && person?.name && (
+        <p class="pc-by">
+          <b>{person.name}</b>
+          {person.role && <span>{person.role}</span>}
+        </p>
+      )}
       {block.answerLine && (
         <p class="pc-clock" data-porch-clock data-zone={CHURCH_TIME_ZONE}>
           <i aria-hidden="true" />

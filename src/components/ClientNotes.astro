@@ -16,10 +16,11 @@
 // link): "See it as a visitor would" in the panel hides everything this layer
 // adds, so the pastor can see the site, not the to-do list. Drafts in "[Placeholder: ...]" read as
 // plain words without their brackets, "[Jacob: ...]" asks and the "To confirm" tags go, and each
-// "Example photo" note goes with its example, and the slot shows a brick drawing (2027-01-01). It is `html[data-clean-view]`, kept for the
-// browser tab (sessionStorage) and set from a link with `?clean=1` (`?clean=0` clears it); a small
-// "Show notes" button brings everything back. Nothing changes for visitors after launch: the whole
-// layer is off then.
+// "Photo needed" note goes: the photograph under it stays, with its small "Stand-in photograph" label
+// (2027-01-02, src/lib/stand-in.ts). It is `html[data-clean-view]`, kept for the browser tab
+// (sessionStorage) and set from a link with `?clean=1` (`?clean=0` clears it); a small "Show notes"
+// button brings everything back. Nothing changes for visitors after launch: the whole layer is off
+// then.
 //
 // Since 2027-01-01 a bracketed note is cut out of published content before any page sees it
 // (src/lib/unfinished.ts), so the yellow highlighting is for the Studio's preview; on the site the

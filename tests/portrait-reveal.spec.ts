@@ -1,5 +1,5 @@
 // Safe to edit by hand
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // =============================================================================
 // Portraits open in brick courses (flow layer, 2026-11-09)
@@ -10,12 +10,12 @@ import { test, expect, type Page } from '@playwright/test';
 // no JavaScript the photo is simply there, with no mask and no flow class, from the first frame;
 // with motion on it is armed below the fold, reveals once, and hands back its plain markup; one
 // already on the first screen is left alone like every other unit.
-// In the committed snapshot, Home's "Meet Pastor Jacob" sits far below the fold and the
-// leadership page's "Jacob Wysong" sits on the first screen.
+// It runs on /styleguide/modals/, whose people cards are fixed. Until 2027-01-02 it ran on Home and
+// Leadership, where the only portraits were the "Photo needed" boxes: those go at launch, so the
+// rehearsal of launch day found nothing to test.
 // =============================================================================
 
-const HOME = '/';
-const LEADERSHIP = '/leadership/';
+const ROUTE = '/styleguide/modals/';
 const PORTRAIT = '[data-flow-portrait]';
 
 async function portraitState(page: Page) {
@@ -38,7 +38,7 @@ test.describe('Portrait reveal, motion on', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test('armed below the fold, revealed once on arrival, then plain', async ({ page }) => {
-    await page.goto(HOME, { waitUntil: 'load' });
+    await page.goto(ROUTE, { waitUntil: 'load' });
     const portrait = page.locator(PORTRAIT).first();
     // Armed (held in its first frame, every course empty) while it waits below the fold.
     await expect.poll(async () => (await portraitState(page)).armed).toBe(true);
@@ -59,12 +59,11 @@ test.describe('Portrait reveal, motion on', () => {
   });
 
   test('a portrait on the first screen is left as it is', async ({ page }) => {
-    // The Leadership people cards (UX PR E) sit above Jacob's photo, so on a phone-sized window
-    // it starts below the fold; a tall window keeps the premise: it is on the first screen.
-    // Eight cards since 2026-12-12 (Jacob and the seven leaders he named) put it at about 2,180px.
-    await page.setViewportSize({ width: 375, height: 2600 });
-    await page.goto(LEADERSHIP, { waitUntil: 'load' });
-    await expect(page.locator(PORTRAIT)).not.toHaveCount(0);
+    // The cards sit well down the page, so the window is made tall enough to open on them.
+    await page.goto(ROUTE, { waitUntil: 'load' });
+    const box = (await page.locator(PORTRAIT).first().boundingBox())!;
+    await page.setViewportSize({ width: 375, height: Math.ceil(box.y + box.height) + 200 });
+    await page.reload({ waitUntil: 'load' });
     await page.waitForTimeout(700);
     const s = await portraitState(page);
     expect(s.motion).toBe(true);
@@ -73,34 +72,32 @@ test.describe('Portrait reveal, motion on', () => {
   });
 });
 
-for (const route of [HOME, LEADERSHIP]) {
-  test.describe(`Portrait reveal, reduced motion, ${route}`, () => {
-    test.use({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+test.describe('Portrait reveal, reduced motion', () => {
+  test.use({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
 
-    test('the photo is at rest at once: no mask, no flow class', async ({ page }) => {
-      await page.goto(route, { waitUntil: 'domcontentloaded' });
-      const s = await portraitState(page);
-      expect(s.motion).toBe(false);
-      expect(s.armed).toBe(false);
-      expect(s.flowOn).toBeNull();
-      expect(s.mask).toBe('none');
-      expect(s.opacity).toBe(1);
-    });
+  test('the photo is at rest at once: no mask, no flow class', async ({ page }) => {
+    await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
+    const s = await portraitState(page);
+    expect(s.motion).toBe(false);
+    expect(s.armed).toBe(false);
+    expect(s.flowOn).toBeNull();
+    expect(s.mask).toBe('none');
+    expect(s.opacity).toBe(1);
   });
+});
 
-  test.describe(`Portrait reveal, no JavaScript, ${route}`, () => {
-    test.use({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
+test.describe('Portrait reveal, no JavaScript', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
 
-    test('the photo is visible with JS off', async ({ page }) => {
-      await page.goto(route, { waitUntil: 'domcontentloaded' });
-      const portrait = page.locator(PORTRAIT).first();
-      await portrait.scrollIntoViewIfNeeded();
-      await expect(portrait).toBeVisible();
-      const s = await portraitState(page);
-      expect(s.motion).toBe(false);
-      expect(s.armed).toBe(false);
-      expect(s.mask).toBe('none');
-      expect(s.opacity).toBe(1);
-    });
+  test('the photo is visible with JS off', async ({ page }) => {
+    await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
+    const portrait = page.locator(PORTRAIT).first();
+    await portrait.scrollIntoViewIfNeeded();
+    await expect(portrait).toBeVisible();
+    const s = await portraitState(page);
+    expect(s.motion).toBe(false);
+    expect(s.armed).toBe(false);
+    expect(s.mask).toBe('none');
+    expect(s.opacity).toBe(1);
   });
-}
+});

@@ -17,6 +17,7 @@
 // The main button is the page's red one when SectionRenderer hands it the red (drawsRed),
 // otherwise a white outline on the navy card.
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
 import AddEvent from '@/components/porch/AddEvent.astro';
@@ -136,6 +137,7 @@ const ld = calendarEventsJsonLd(
               fetchpriority={isFirst ? 'high' : undefined}
               class="auburn-arch shape-gable h-auto w-full object-cover"
             />
+            <StandInLabel of={photo} title={heading ?? title} />
           </div>
         </div>
       )}

@@ -14,6 +14,7 @@
 // The arched photo is the LCP element, so it loads eagerly with high priority.
 import { getImage } from 'astro:assets';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import StoneHeading from '@/components/StoneHeading.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
@@ -141,6 +142,7 @@ const mark =
             fetchpriority="high"
             quality={70}
           />
+          <StandInLabel of={image} title={headline} />
         </div>
       ) : (
         <div class="arch-hero__arch arch-hero__arch--mark" aria-hidden="true">

@@ -11,6 +11,7 @@ import PhotoHero from '@/components/PhotoHero.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import { ctaHref, type CtaTarget } from '@/lib/church-cta-href';
 import { newTab } from '@/lib/new-tab';
+import { isStandInPhoto } from '@/lib/stand-in';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 
 interface Props {
@@ -34,12 +35,14 @@ const {
   headingId,
   primaryVariant = 'primary',
 } = Astro.props;
-
-const standIn =
-  (image?.asset as { source?: { name?: string } } | null | undefined)?.source?.name === 'unsplash';
 ---
 
-<PhotoHero headingId={headingId} photo class="hb-hero--page" standIn={standIn}>
+<PhotoHero
+  headingId={headingId}
+  photo
+  class="hb-hero--page"
+  standIn={isStandInPhoto(image) ? headline : null}
+>
   <SanityImage
     slot="media"
     source={image}

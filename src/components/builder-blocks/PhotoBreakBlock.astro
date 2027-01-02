@@ -12,7 +12,7 @@
 // else the band is the settled full-bleed state. No script. As it rises into view the page's cream
 // lifts off its top in three steps (.pbreak__steps, flow.css; Details: PrimeAsia Leather).
 //
-// No photo: before launch the slot names the shot (ShotRequest, src/data/shot-list.ts
+// No photo: before launch a stand-in fills the slot with its label (ShotRequest, src/data/shot-list.ts
 // photoBreakShot); after launch the block draws nothing at all, never a grey box.
 import SanityImage from '@/components/SanityImage.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
@@ -38,7 +38,7 @@ const href = link ? ctaHref(link) : '';
 
 {(shot || hasPhoto) && (
   <section
-    class:list={['pbreak', line && 'pbreak--words']}
+    class:list={['pbreak', line && 'pbreak--words', shot && 'pbreak--asks']}
     data-builder-block="photoBreakSection"
     data-flow="off"
     aria-labelledby={line ? headingId : undefined}
@@ -47,7 +47,7 @@ const href = link ? ctaHref(link) : '';
     <div class="pbreak__frame">
       <div class="pbreak__media">
         {shot ? (
-          <ShotRequest shot={shot} class="shot--fill" priority={isFirst} />
+          <ShotRequest shot={shot} picture={block.image} class="shot--fill" priority={isFirst} />
         ) : (
           <SanityImage
             source={block.image}
@@ -60,7 +60,7 @@ const href = link ? ctaHref(link) : '';
           />
         )}
       </div>
-      {line && !shot && (
+      {line && (
         <>
           <div class="pbreak__shade" aria-hidden="true" />
           <div class="pbreak__words">
