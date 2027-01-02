@@ -2101,7 +2101,7 @@ fieldset.cb-field legend {
   min-width: 2.1em;
   padding: 0.2em 0.35em;
   border: 2px solid #33170e;
-  border-radius: 6px;
+  border-radius: var(--radius-tag);
   background: #fffdf9;
   font-weight: 700;
   font-size: 0.8125rem;
@@ -2111,7 +2111,7 @@ fieldset.cb-field legend {
 }
 .roads__bp {
   padding: 0.2em 0.35em;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   background: #33170e;
   color: #fffdf9;
   font-weight: 700;
