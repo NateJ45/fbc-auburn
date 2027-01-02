@@ -87,7 +87,7 @@ Young Serif were each used at every opportunity, so none of them was special. No
   path runs behind every inner page.
 - **Less brick**: no sill (retired by the flow rule); the cream brick wall, the sky and navy tiles behind text and
   the This Sunday card's tile are gone (the card is plain navy with one 12px brick course on top); at most two
-  brick surfaces in view. **Three surfaces**: the ground, white, and one tint `#E9EEF5`. On the inner pages the
+  brick surfaces in view. Brick is red wherever it is drawn as brick, Home's gospel wall included (2027-01-01). **Three surfaces**: the ground, white, and one tint `#E9EEF5`. On the inner pages the
   cadence alternates ground and white (2026-11-21: the alternate band, `bg-muted`, paints white there, so two
   text bands in a row read as two); the tint is the Stone look's alone, and the closing band stays on the ground.
   A long page also gets photo breaks (a wide photo with one line) and the navy panel layout of Image + text.
@@ -311,6 +311,11 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     heading and three big doors (call the church, text the pastor, write to us) from Church facts, and
     a pill with the live time in Auburn and when messages get answered. On a phone the doors come
     first and the portrait follows.
+  - **What to know before Sunday** (Plan your visit and Home, 2027-01-01): a family's five questions, each a
+    small label, the answer large in Young Serif and at most one sentence under it, in ruled rows; a brick is
+    laid on each rule as it arrives. The heading and the page's one button stay beside the rows from 64rem.
+    An answer is a fact a parent can act on ("In front, then up the ramp."), never a slogan. On Home it rises
+    over the hero on the cream ground.
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
     brick red on one side, a photo or, with no photo yet, the stop's brick drawing alone (no empty
     photo-sized box since 2027-01-01) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a
