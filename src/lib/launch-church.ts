@@ -158,6 +158,11 @@ export interface HomeTop {
   clip: boolean;
   /** This copy of the website can draw the church at dusk, so it is one of the ways out. */
   dusk: boolean;
+  /**
+   * What everybody sees there until launch, with no label: the shot list's example
+   * (src/data/shot-list.ts). It goes with the notes. launch.mjs fills it in.
+   */
+  example?: 'clip' | 'photo';
 }
 
 /**
@@ -246,19 +251,22 @@ export function churchLines(
       what: 'A stock photo stands in for the church at the top of Home.',
       where: top.clip
         ? "Home (/). The church's own clip plays over it, but the stock picture is there first, and it is all that visitors with motion turned off ever see."
-        : 'Home (/). A "photo needed" sign covers it today. Launch takes the sign away, and visitors would see the picture with the words "Stand-in photograph" on it.',
+        : top.example
+          ? `Home (/). Today everybody sees an example ${top.example} of other people there, and nothing on the page says so. At launch the example goes, and the stock picture saved in the Studio takes its place, with the words "Stand-in photograph" on it.`
+          : 'Home (/). Everybody sees the stock picture saved in the Studio, with the words "Stand-in photograph" on it.',
       todo: top.clip
         ? "Put the church's own photo under the clip, or take the picture out: Studio > Home, the first section."
         : `Nathan picks one, with Jacob: the church's own photo or clip${top.dusk ? ', the drawing of the church at dusk,' : ','} or no picture. Studio > Home, the first section.`,
     });
   for (const s of stockPhotos(docs, pictures)) {
-    // The Last Sunday card is left out of the page until there is a message to play.
+    // The Last Sunday card is left out of the page until there is a message to play, and a
+    // message with a picture of its own (or a YouTube one) never uses this photo.
     if (s.block === 'watchSection') {
       add(
         'message photo',
         false,
-        'The first message will have a stock photo behind it.',
-        `${s.place}. Nobody sees it until a message is posted.`,
+        'The first message could have a stock photo behind it.',
+        `${s.place}. That card stays off the page until a message is posted, and uses the photo if the message has no picture of its own.`,
         'Put a photo of the sanctuary there before the first message goes up.',
       );
       continue;
@@ -267,7 +275,7 @@ export function churchLines(
       `photo on ${s.path}`,
       true,
       `A stock photo stands in for the church at ${s.place}.`,
-      `${s.page} (${s.path}). A "photo needed" sign covers it today. Launch takes the sign away, and visitors would see the picture with the words "Stand-in photograph" on it.`,
+      `${s.page} (${s.path}). After launch every visitor would see it.`,
       "Put the church's own photo there in the Studio, or take the picture out.",
     );
   }
@@ -294,6 +302,7 @@ export function churchLines(
         : 'On the day, take them down. This saves a copy and shows what would go; --apply does it.',
       events.length ? undefined : SAMPLES_OUT,
     );
+  const later = (made: Doc[]) => (made.length ? 'Once the samples go, ' : '');
   const rest = docs.filter(
     (d) => isSample(text(d._id)) && d._type !== 'event' && d._type !== 'journalEntry',
   );
@@ -325,7 +334,7 @@ export function churchLines(
       'events',
       false,
       "None of the church's own events is on the calendar.",
-      `/events/ shows every Sunday and Wednesday all the same${words ? `, and tells visitors: ${words}` : '.'}`,
+      `${later(events)}/events/ shows every Sunday and Wednesday${words ? `, and tells visitors: ${words}` : '.'}`,
       'Jacob adds the first five in the Studio, or sends the name, day, time and place of each.',
     );
   }
@@ -335,9 +344,7 @@ export function churchLines(
       'news',
       false,
       'News and notes has no post of its own.',
-      words
-        ? `/journal/, which tells visitors once the samples go: ${words}`
-        : '/journal/, which is empty once the samples go.',
+      `${later(posts)}/journal/ ${words ? `tells visitors: ${words}` : 'is empty.'}`,
       'One short post from Jacob on the day ("Our new website is here") is enough.',
     );
   }
@@ -347,7 +354,7 @@ export function churchLines(
       'sermons',
       false,
       'No message has been posted yet.',
-      words ? `/sermons/, which tells visitors: ${words}` : '/sermons/, which says how to watch.',
+      words ? `/sermons/ tells visitors: ${words}` : '/sermons/ says how to watch.',
       `Jacob posts the first one in the Studio.${words ? ' Until then, check that those words still hold.' : ''}`,
     );
   }
@@ -357,7 +364,7 @@ export function churchLines(
       'leaders',
       false,
       `${plural(bare.length, 'leader')} ${bare.length === 1 ? 'has' : 'have'} no photo.`,
-      '/leadership/, which shows their initials in place of a photo.',
+      '/leadership/ shows a drawing or their initials until a photo comes.',
       'Jacob sends the photos, with a yes from each person in them.',
     );
   if (!bulletins(docs).length)

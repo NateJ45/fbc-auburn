@@ -22,6 +22,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { REVIEW } from '../src/data/review.ts';
+import { shotFor } from '../src/data/shot-list.ts';
 import { churchLines, churchOk, homeTop, plural } from '../src/lib/launch-church.ts';
 import {
   CODE_PATHS,
@@ -234,7 +235,10 @@ async function readAll(files = readFiles()) {
     readVariables(),
     behindMain(),
   ]);
-  const top = homeTop(docs, pictures, drawsDusk());
+  // What HomeHero.astro shows over a stock photo until launch, asked the way the page asks.
+  const shot = shotFor('/', 'hero', 0, null);
+  const example = shot?.video ? 'clip' : shot?.example ? 'photo' : undefined;
+  const top = { ...homeTop(docs, pictures, drawsDusk()), example };
   const church = churchLines(docs, pictures, REVIEW.questions.length, top);
   const privacy = JSON.stringify(docs.filter((d) => d._type === 'privacyPage'));
   const site = [...siteLines(files, vars, privacy), ...address.lines];
@@ -560,6 +564,21 @@ async function verify() {
     unfed.flat(),
     `The news feed, the calendars and what AI assistants read name ${LAUNCH_DOMAIN} too (${feeds.size} files).`,
   );
+
+  // Somebody hears the address in church and types what they heard (src/lib/typed-address.ts, which
+  // finds the page in the page list above).
+  const page = paths.find((p) => /^\/[a-z]+(-[a-z]+)+\/$/.test(p));
+  if (page) {
+    const word = (w) => w[0].toUpperCase() + w.slice(1);
+    const typed = `${base}/${page.replaceAll('/', '').split('-').map(word).join('')}`;
+    const end = await endOf(typed);
+    result(
+      end.url === base + page && end.status === 200
+        ? []
+        : [`${typed} should open ${page}. It ends at ${end.url} (${end.status}).`],
+      `An address typed the way it was said finds its page: ${typed} opens ${page}`,
+    );
+  }
 
   const pictures = await Promise.all(
     [...images].map(async (u) => {

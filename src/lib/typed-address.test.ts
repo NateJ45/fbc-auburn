@@ -96,6 +96,24 @@ test('the answer leads to the page and keeps what follows the address', async ()
   assert.equal(found.headers.get('location'), '/plan-your-visit/?from=card');
 });
 
+test('the same page is found before and after the site’s own address changes', async () => {
+  const review = 'https://fbc-auburn.nathanjnixon86.workers.dev';
+  const own = 'https://firstauburn.org';
+  // Until launch the sitemap names the review address, after it the church's own, and the site
+  // answers at both all along.
+  for (const named of [review, own])
+    for (const asked of [review, own]) {
+      const found = await withTypedAddress(
+        new Request(`${asked}/PlanYourVisit`),
+        new Response('', { status: 404 }),
+        async () => SITEMAP.replaceAll('https://example.org', named),
+      );
+      assert.equal(found.status, 302, `${asked} with a sitemap of ${named}`);
+      // A path and no host, so people stay at the address they typed.
+      assert.equal(found.headers.get('location'), '/plan-your-visit/');
+    }
+});
+
 test('without a sitemap the capitals still come out right', async () => {
   const found = await withTypedAddress(
     new Request('https://example.org/Visit/'),

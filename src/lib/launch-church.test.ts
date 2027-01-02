@@ -114,8 +114,8 @@ test('the top of Home has three ways out, and one plain line says which is in fo
 
 test('a stock photo at the top of Home is never let through, and cannot be accepted', () => {
   const stuck: [Doc, RegExp][] = [
-    [{ backgroundImage: photo('image-stock') }, /Launch takes the sign away/],
-    [{ scene: 'photo', backgroundImage: photo('image-stock') }, /Launch takes the sign away/],
+    [{ backgroundImage: photo('image-stock') }, /Everybody sees the stock picture/],
+    [{ scene: 'photo', backgroundImage: photo('image-stock') }, /Everybody sees the stock picture/],
     [
       { backgroundVideo: file('file-own'), backgroundImage: photo('image-stock') },
       /own clip plays over it/,
@@ -131,6 +131,31 @@ test('a stock photo at the top of Home is never let through, and cannot be accep
   const clip = { _id: 'file-stock', originalFilename: 'stand-in-pews.mp4' };
   const docs = withTop({ backgroundVideo: file('file-stock') });
   assert.equal(homeTop(docs, [...pictures, clip]).shows, 'stock');
+});
+
+test('the top of Home says what everybody sees today, and what launch puts in its place', () => {
+  const docs = withTop({ backgroundImage: photo('image-stock') });
+  const top = homeTop(docs, pictures);
+  const [today] = churchLines(docs, pictures, 0, { ...top, example: 'clip' });
+  assert.match(today.where, /Today everybody sees an example clip of other people/);
+  assert.match(today.where, /At launch .* the stock picture saved in the Studio takes its place/);
+});
+
+// The site opens with the notes off, so a note, a box or a sign never stands between a visitor and
+// a stock photo (2027-01-02: this list once said that one did).
+test('no line says that a note or a sign hides something from visitors', () => {
+  const docs = withTop({ backgroundImage: photo('image-stock') });
+  docs.push({
+    _id: 'page-extra',
+    _type: 'page',
+    title: 'Extra',
+    slug: { current: 'extra' },
+    pageBuilder: [{ _type: 'imageText', heading: 'Us', image: photo('image-stock') }],
+  });
+  const lines = churchLines(docs, pictures, 3, { ...homeTop(docs, pictures), example: 'photo' });
+  assert.ok(lines.some((l) => l.name === 'photo on /extra/'));
+  for (const l of lines)
+    assert.doesNotMatch(`${l.what} ${l.where}`, /photo needed|\bsign\b|covers/i, l.name);
 });
 
 test('the drawing is a way out only for a website that can draw it', () => {
@@ -235,8 +260,12 @@ test('with no post yet, the line quotes what News and notes tells a visitor', ()
     ],
   };
   const docs = [...finished().filter((d) => d._type !== 'journalEntry'), journal];
-  const line = churchLines(docs, pictures).find((l) => l.name === 'news');
-  assert.match(line?.where ?? '', /once the samples go: "News is on its way\."/);
+  const where = (all: Doc[]) =>
+    churchLines(all, pictures).find((l) => l.name === 'news')?.where ?? '';
+  assert.match(where(docs), /^\/journal\/ tells visitors: "News is on its way\."/);
+  // Made-up posts hide those words until they come down.
+  const made = { _id: 'sample-post-1', _type: 'journalEntry', title: 'Made up' };
+  assert.match(where([...docs, made]), /^Once the samples go, \/journal\/ tells visitors: "News/);
 });
 
 test('open questions are counted, and one is "is"', () => {

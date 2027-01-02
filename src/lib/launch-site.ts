@@ -111,7 +111,7 @@ export const CHANGES: LaunchChange[] = [
       ),
   },
   {
-    now: 'The notes for Jacob, the "photo needed" boxes and the review page are on.',
+    now: 'The notes for Jacob, the example pictures and the review page are on. (Visitors do not see the notes: they open from a link.)',
     then: 'turns them off, and /review/ goes with them',
     files: only(NOTES),
     apply: (text) =>
