@@ -68,7 +68,9 @@ function graph(...names) {
   for (const w of ways) {
     if (!refs(w).some((r) => names.includes(r))) continue;
     w.geometry.forEach((p, i) => {
-      if (i) (join(w.geometry[i - 1], p), join(p, w.geometry[i - 1]));
+      if (!i) return;
+      join(w.geometry[i - 1], p);
+      join(p, w.geometry[i - 1]);
     });
   }
   return g;

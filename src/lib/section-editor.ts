@@ -129,6 +129,7 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'cards',
     'items',
     'stops',
+    'ways',
     'steps',
     'stones',
     'answers',
@@ -163,6 +164,8 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'extraImages',
     'signature',
     'art',
+    'wayFront',
+    'wayBack',
   ],
   look: [
     'look',

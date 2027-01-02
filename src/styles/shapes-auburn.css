@@ -89,6 +89,14 @@
 .itp__media .shot--fill {
   border-radius: 0;
 }
+/* The drawing of the ways in (ChurchWayIn.astro): on sand, at its own shape on a phone. */
+.itp__media--drawn {
+  display: grid;
+  align-items: center;
+  aspect-ratio: auto;
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1.25rem, 4vw, 4rem);
+  background: #f1e8de;
+}
 .itp__panel {
   display: flex;
   align-items: center;

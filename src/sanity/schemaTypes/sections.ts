@@ -340,6 +340,10 @@ export const imageTextSection = defineType({
           { title: 'A photo (a soft arch until there is one)', value: 'photo' },
           // 2027-01-01: the times come from Church facts, so they are never typed here.
           { title: 'The church opened up, with the week’s times in its rooms', value: 'rooms' },
+          {
+            title: 'The church opened up, with the ramp in front and the level door at the back',
+            value: 'way-in',
+          },
           { title: 'The church mark (the brick print)', value: 'mark' },
           { title: 'The baptism drawing (old stone art, to be redrawn)', value: 'baptism' },
           // 2026-10-23: the pen-and-pencil sketch of the building, as a full-width band.
@@ -357,6 +361,25 @@ export const imageTextSection = defineType({
       fields: [photoCaption],
       hidden: ({ parent }: { parent?: { art?: string } }) =>
         Boolean(parent?.art && parent.art !== 'photo'),
+    }),
+    // The two lines under the drawing of the ways in (2027-01-02, ChurchWayIn.astro).
+    defineField({
+      name: 'wayFront',
+      title: 'Words under the ramp',
+      type: 'string',
+      description:
+        'What the ramp leads to, like "In front: up the ramp to worship". About 50 letters.',
+      hidden: ({ parent }: { parent?: { art?: string } }) => parent?.art !== 'way-in',
+      validation: (R) => R.max(70),
+    }),
+    defineField({
+      name: 'wayBack',
+      title: 'Words under the door at the back',
+      type: 'string',
+      description:
+        'What the level door leads to, like "At the back: no steps to the restroom". About 50 letters.',
+      hidden: ({ parent }: { parent?: { art?: string } }) => parent?.art !== 'way-in',
+      validation: (R) => R.max(70),
     }),
     defineField({
       name: 'imageSide',
@@ -379,7 +402,7 @@ export const imageTextSection = defineType({
         'Panel suits a short paragraph and one button. On a phone the photo sits above the panel.',
       options: { list: IMAGE_TEXT_LAYOUT_OPTIONS, layout: 'radio' },
       hidden: ({ parent }: { parent?: { art?: string } }) =>
-        Boolean(parent?.art && parent.art !== 'photo'),
+        Boolean(parent?.art && !['photo', 'way-in'].includes(parent.art)),
     }),
     defineField({
       name: 'eyebrow',

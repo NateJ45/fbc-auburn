@@ -1,17 +1,14 @@
 ---
 // Safe to edit by hand
-// Map and directions block: the drawn map card Plan your visit already has (ChurchMap: the
-// address from Church facts, Google Maps and Apple Maps buttons, nothing loaded from a map service
-// until a visitor taps one), with Church facts' "How to find us" line and the block's own extra
-// directions above it. Renders nothing when no address is set.
+// Map and directions block: the address from Church facts with Google Maps and Apple Maps buttons,
+// Church facts' "How to find us" line and the block's own extra directions, and the real roads
+// around the church drawn beside them (MapRoads.astro), so nothing loads from a map service until a
+// visitor taps a button. Renders nothing when no address is set.
 //
-// With ways to drive in (2027-01-02) the card gives way to something a driver can use: the real roads
-// (MapRoads.astro), and one button for each town. Choosing a town draws its route in brick and shows
-// its turns beside it. The words are the authority; the map is the same answer shown a second way. The
-// picker is a plain group of radio buttons and CSS, so it needs no script, and a printout carries
-// every way.
-import ChurchBand from './ChurchBand.astro';
-import ChurchMap from '@/components/church/ChurchMap.astro';
+// With ways to drive in (2027-01-02) there is one button for each town. Choosing a town draws its
+// route in brick and shows its turns beside it. The words are the authority; the map is the same
+// answer shown a second way. The picker is a plain group of radio buttons and CSS, so it needs no
+// script, and a printout carries every way.
 import MapRoads from '@/components/church/MapRoads.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
 import { getChurchFacts } from '@/lib/church-data';
@@ -32,7 +29,7 @@ const ways = (block.ways ?? [])
   .filter((w) => w.from && w.steps.length);
 ---
 
-{address && ways.length > 0 && (
+{address && (
   <section
     class:list={[surfaceClass(surface), 'cb way']}
     data-church-block={block._type}
@@ -77,62 +74,46 @@ const ways = (block.ways ?? [])
           <p class="way__note">{l}</p>
         ))}
       </div>
-      <div class="way__choose" role="radiogroup" aria-labelledby={`${headingId}-ways`}>
-        <h3 class="way__ask" id={`${headingId}-ways`}>
-          Which way are you coming?
-        </h3>
-        {ways.map((w, i) => (
-          <>
-            <input
-              class="way__pick"
-              type="radio"
-              name={`${headingId}-way`}
-              id={`${headingId}-way-${i}`}
-              data-pick={i + 1}
-              checked={i === 0}
-            />
-            <label class="way__town" for={`${headingId}-way-${i}`}>
-              <span class="sr-only">From </span>
-              {w.from}
-            </label>
-          </>
-        ))}
-      </div>
+      {ways.length > 0 && (
+        <div class="way__choose" role="radiogroup" aria-labelledby={`${headingId}-ways`}>
+          <h3 class="way__ask" id={`${headingId}-ways`}>
+            Which way are you coming?
+          </h3>
+          {ways.map((w, i) => (
+            <>
+              <input
+                class="way__pick"
+                type="radio"
+                name={`${headingId}-way`}
+                id={`${headingId}-way-${i}`}
+                data-pick={i + 1}
+                checked={i === 0}
+              />
+              <label class="way__town" for={`${headingId}-way-${i}`}>
+                <span class="sr-only">From </span>
+                {w.from}
+              </label>
+            </>
+          ))}
+        </div>
+      )}
       <MapRoads class="way__map" id={headingId} ways={ways.map((w) => w.from)} />
-      <div class="way__turns">
-        {ways.map((w, i) => (
-          <ol class="way__steps" data-way={i + 1} aria-label={`From ${w.from}`}>
-            {w.steps.map((step, n) => (
-              <li class="way__step">
-                <span class="way__dot" aria-hidden="true">
-                  {n + 1}
-                </span>
-                <p>{step}</p>
-              </li>
-            ))}
-          </ol>
-        ))}
-      </div>
+      {ways.length > 0 && (
+        <div class="way__turns">
+          {ways.map((w, i) => (
+            <ol class="way__steps" data-way={i + 1} aria-label={`From ${w.from}`}>
+              {w.steps.map((step, n) => (
+                <li class="way__step">
+                  <span class="way__dot" aria-hidden="true">
+                    {n + 1}
+                  </span>
+                  <p>{step}</p>
+                </li>
+              ))}
+            </ol>
+          ))}
+        </div>
+      )}
     </div>
   </section>
-)}
-
-{address && ways.length === 0 && (
-  <ChurchBand
-    type={block._type}
-    heading={block.heading}
-    intro={block.intro}
-    headingId={headingId}
-    surface={surface}
-    label="Map and directions"
-  >
-    {lines.length > 0 && (
-      <div class="cb-prose" style="max-width: 44rem">
-        {lines.map((l) => (
-          <p>{l}</p>
-        ))}
-      </div>
-    )}
-    <ChurchMap />
-  </ChurchBand>
 )}

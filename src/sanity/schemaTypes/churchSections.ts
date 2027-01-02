@@ -200,14 +200,14 @@ export const mapSection = defineType({
       description:
         'Like "Park in the side lot and use the glass doors." The address and the short "How to find us" line come from Church facts.',
     }),
-    // 2027-01-01: the turns from each town, drawn as a brick path that ends at the church. With none
-    // the block keeps its drawn map strip.
+    // 2027-01-02: the turns from each town. Hamilton, Oxford and Fairfield also get their route drawn
+    // on the map (src/data/church-map.ts); with none the map shows the roads alone.
     defineField({
       name: 'ways',
       title: 'Ways to drive in (optional)',
       type: 'array',
       description:
-        'One for each town people come from. Visitors pick their town and see its turns as a path to the church.',
+        'One for each town people come from. Visitors press their town and read its turns. Hamilton, Oxford and Fairfield also light up their road on the map; any other town shows its words alone.',
       validation: (R) => R.max(WAYS_MAX),
       of: [
         defineArrayMember({

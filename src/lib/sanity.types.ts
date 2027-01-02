@@ -3476,7 +3476,7 @@ export type GallerySection = {
 
 export type ImageTextSection = {
   _type: 'imageTextSection';
-  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'way-in' | 'mark' | 'baptism' | 'building' | 'none';
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -3486,6 +3486,8 @@ export type ImageTextSection = {
     caption?: string;
     _type: 'image';
   };
+  wayFront?: string;
+  wayBack?: string;
   imageSide?: 'left' | 'right';
   layout?: 'split' | 'whole' | 'panel';
   eyebrow?: string;

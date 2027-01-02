@@ -659,10 +659,28 @@ const SECTIONS: Record<string, unknown>[] = [
     _type: 'mapSection',
     _key: 'cb-map',
     heading: 'Find us',
+    intro: 'Easy to reach from either side of the river.',
     note: 'Park in the side lot and come in through the glass doors.',
+    ways: [
+      {
+        _key: 'm1',
+        _type: 'mapWay',
+        from: 'Hamilton',
+        steps: 'Take 129 west.\nTurn right at the light.\nThe church is on the left.',
+      },
+      {
+        _key: 'm2',
+        _type: 'mapWay',
+        from: 'Oxford',
+        steps: 'Take 27 south.\nTurn right at the light onto 129.\nThe church is on the left.',
+      },
+    ],
   },
+  // No ways in: the address and the roads.
+  { _type: 'mapSection', _key: 'cb-map-plain', heading: 'Find us, without ways in' },
   {
     _type: 'mapSection',
+    // Towns that are not on the drawn map: their words, and no line.
     _key: 'cb-map-ways',
     heading: 'Find us, with ways to drive in',
     intro: 'Easy to reach from either side of the river.',
@@ -671,7 +689,8 @@ const SECTIONS: Record<string, unknown>[] = [
       {
         _key: 'w1',
         from: 'Northtown',
-        steps: 'Take Main Street south.\nTurn right at the second light.\nThe church is a mile on the left.',
+        steps:
+          'Take Main Street south.\nTurn right at the second light.\nThe church is a mile on the left.',
       },
       {
         _key: 'w2',
@@ -1869,6 +1888,18 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
     body: [para('ip1', 'A short paragraph on the navy, with one button under it.')],
     image: image('The front doors on a Sunday morning'),
     cta: cta('Find out more'),
+  },
+  // The ways in without steps, in the panel layout (2027-01-02).
+  {
+    _type: 'imageTextSection',
+    _key: 'bb-imagetext-way-in',
+    art: 'way-in',
+    layout: 'panel',
+    imageSide: 'left',
+    wayFront: 'In front: up the ramp to worship',
+    wayBack: 'At the back: no steps to the lower floor',
+    heading: 'Getting in and getting around',
+    body: [para('iw1', 'The ramp in front, and the level door at the back of the lot.')],
   },
   // The church opened up, with the week's times in its rooms (2027-01-01).
   {
