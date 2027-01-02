@@ -22,7 +22,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { REVIEW } from '../src/data/review.ts';
-import { churchLines, churchOk, plural } from '../src/lib/launch-church.ts';
+import { churchLines, churchOk, homeTop, plural } from '../src/lib/launch-church.ts';
 import {
   CODE_PATHS,
   LAUNCH_DOMAIN,
@@ -103,8 +103,14 @@ const readContent = () =>
   ask(`{
     "docs": *[!(_id in path("drafts.**")) && !(_type match "sanity.*") && !(_type match "media.*")
       && !(_type in ["studioGuide", "trashedItem"])],
-    "pictures": *[_type == "sanity.imageAsset"]{_id, originalFilename, source}
+    "pictures": *[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id, originalFilename, source}
   }`);
+
+/** Can this copy of the website draw the church at dusk ("What is behind the welcome?")? */
+const drawsDusk = () =>
+  readFileSync(resolve(ROOT, 'src/components/home/HomeHero.astro'), 'utf8').includes(
+    "scene === 'dusk'",
+  );
 
 const run = promisify(execFile);
 
@@ -220,14 +226,15 @@ async function readAll(files = readFiles()) {
     readVariables(),
     behindMain(),
   ]);
-  const church = churchLines(docs, pictures, REVIEW.questions.length);
+  const top = homeTop(docs, pictures, drawsDusk());
+  const church = churchLines(docs, pictures, REVIEW.questions.length, top);
   const privacy = JSON.stringify(docs.filter((d) => d._type === 'privacyPage'));
   const site = [...siteLines(files, vars, privacy), ...address.lines];
   const stops = [...church.filter((l) => l.stops), ...site.filter((l) => l.state === 'stop')];
   return {
     files,
     church,
-    churchFine: churchOk(docs, church),
+    churchFine: churchOk(docs, church, top),
     site,
     stops,
     behind,
@@ -373,8 +380,12 @@ async function launch() {
     say('\nAlready launched: there is nothing left to change.\n');
     return;
   }
-  const accepted = stops.filter((s) => rehearsal || accept.some((a) => same(a, s.name)));
+  // A rehearsal is never merged, so nothing in it can reach a visitor.
+  const accepted = stops.filter(
+    (s) => rehearsal || (!s.firm && accept.some((a) => same(a, s.name))),
+  );
   const open = stops.filter((s) => !accepted.includes(s));
+  const may = [...accepted, ...open].filter((s) => !s.firm);
 
   say(
     `\n${bold(write && !open.length ? 'Launching' : 'What launching would change. Nothing has been written')}\n`,
@@ -392,11 +403,15 @@ async function launch() {
     say(`\n${bold(`Not yet: ${plural(open.length, 'thing stops', 'things stop')} the launch.`)}\n`);
     for (const s of open) say(wrap(s.what, '   -  '));
     say(
-      `\n${wrap('Settle them (npm run launch:check says how), or launch with them as they are:')}`,
+      `\n${wrap(`To settle ${open.length === 1 ? 'it' : 'them'}: npm run launch:check says how.`)}`,
     );
-    say(
-      `  npm run launch -- --write ${[...accepted, ...open].map((s) => `--accept "${s.name}"`).join(' ')}\n`,
-    );
+    for (const s of open.filter((s) => s.firm))
+      say(wrap(`"${s.name}" has to be settled. It cannot be accepted as it is.`));
+    if (may.length) {
+      say(wrap(`To launch with ${may.length === stops.length ? 'them' : 'the rest'} as they are:`));
+      say(`  npm run launch -- --write ${may.map((s) => `--accept "${s.name}"`).join(' ')}`);
+    }
+    say();
     if (write) process.exitCode = 1;
     return;
   }

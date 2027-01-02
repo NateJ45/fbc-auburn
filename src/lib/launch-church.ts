@@ -11,12 +11,13 @@
 // --accept. Keep it for what a visitor would see and be misled by. The rest is worth doing.
 // =============================================================================
 import { isSample } from './sample-content.ts';
+import { isHidden, withoutHidden } from './section-hidden.ts';
 import { isStandInPhoto } from './stand-in.ts';
 import { hasNote, isUnfinishedName } from './unfinished.ts';
 
 export type Doc = Record<string, unknown>;
 
-/** A picture in the content library (a `sanity.imageAsset`), as the check reads it. */
+/** A picture or a clip in the content library (an image or file asset), as the check reads it. */
 export interface Picture {
   _id: string;
   originalFilename?: string | null;
@@ -29,6 +30,8 @@ export interface LaunchLine {
   name: string;
   /** The launch waits for this, unless Nathan accepts it. */
   stops: boolean;
+  /** It cannot be accepted either: it has to be settled first. */
+  firm?: true;
   what: string;
   where: string;
   /** What to do about it. */
@@ -101,17 +104,22 @@ export function pageOf(d: Doc): { name: string; path: string } | null {
   return folder && slug ? { name: text(d.title) || slug, path: `${folder}${slug}/` } : null;
 }
 
+/** The sections of a page a visitor sees, in order. */
+const sectionsOf = (page: Doc | undefined): Doc[] =>
+  Array.isArray(page?.pageBuilder) ? withoutHidden(page.pageBuilder as Doc[]) : [];
+
 /** What a page tells a visitor while it has nothing to show, in its own words. */
 const wordsWhenEmpty = (docs: Doc[], page: string, field: string): string => {
-  const blocks = docs.find((d) => d._type === page)?.pageBuilder;
-  const words = (Array.isArray(blocks) ? (blocks as Doc[]) : [])
-    .filter((b) => b.hidden !== true)
-    .map((b) => text(b[field]));
+  const words = sectionsOf(docs.find((d) => d._type === page)).map((b) => text(b[field]));
   return words.find(Boolean) ?? '';
 };
 
-/** Walk everything inside a document, telling `see` which block of the page each thing is in. */
+/**
+ * Walk everything inside a document, telling `see` which block of the page each thing is in. A
+ * section hidden in the Studio is not on the site, so it is passed over.
+ */
 function walk(v: unknown, see: (v: unknown, block: Doc | null) => void, block: Doc | null = null) {
+  if (isHidden(v)) return;
   see(v, block);
   if (Array.isArray(v)) for (const x of v) walk(x, see, block);
   else if (v && typeof v === 'object') {
@@ -127,20 +135,65 @@ function placeOf(page: string, block: Doc | null): string {
   return title ? `"${title}" on ${page}` : page;
 }
 
-/** Every stock picture on a page of the site, once for each place it sits. */
+const assetOf = (v: unknown): string =>
+  text(((v as Doc | null | undefined)?.asset as Doc | undefined)?._ref);
+const stockOf = (pictures: Picture[]) =>
+  new Map(pictures.filter((p) => isStandInPhoto({ asset: p })).map((p) => [p._id, p] as const));
+const isHomeTop = (path: string, block: Doc | null) =>
+  path === '/' && block?._type === 'heroSection';
+
+/** What a visitor meets at the top of Home once the notes are off, as HomeHero.astro draws it. */
+export interface HomeTop {
+  /** `dusk` is the drawing of the church with its lights on; `nothing` is plain brown. */
+  shows: 'photo' | 'clip' | 'dusk' | 'nothing' | 'stock';
+  /** With `stock`: the church's own clip plays over the stock picture. */
+  clip: boolean;
+  /** This copy of the website can draw the church at dusk, so it is one of the ways out. */
+  dusk: boolean;
+}
+
+/**
+ * Which of them it is. There are three ways out of the stock photo (the church's own photo or clip,
+ * the drawing, no picture) and the choice is Nathan's: this only says which one is in force.
+ * `dusk` is false for a website that cannot draw it, where the choice would change nothing.
+ */
+export function homeTop(docs: Doc[], pictures: Picture[], dusk = true): HomeTop {
+  const home = docs.find((d) => pageOf(d)?.path === '/' && isOnSite(d));
+  const hero = sectionsOf(home).find((b) => b._type === 'heroSection');
+  const stock = stockOf(pictures);
+  const still = assetOf(hero?.backgroundImage);
+  const clips = [hero?.backgroundVideo, hero?.backgroundVideoPhone].map(assetOf).filter(Boolean);
+  const own = clips.length > 0 && !clips.some((c) => stock.has(c));
+  const shows = (): HomeTop['shows'] => {
+    // The photo and the clips stay saved under the drawing, and are not drawn.
+    if (dusk && hero?.scene === 'dusk') return 'dusk';
+    // The still picture is there first, and is all that a visitor with motion off gets.
+    if (stock.has(still) || (clips.length > 0 && !own)) return 'stock';
+    if (own) return 'clip';
+    return still ? 'photo' : 'nothing';
+  };
+  return { shows: shows(), clip: own, dusk };
+}
+
+const TOP_NOW: Record<Exclude<HomeTop['shows'], 'stock'>, string> = {
+  photo: "The top of Home shows the church's own photo",
+  clip: "The top of Home plays the church's own clip",
+  dusk: 'The top of Home shows the drawing of the church at dusk',
+  nothing: 'The top of Home has no picture, so the welcome stands on plain brown',
+};
+
+/** Every stock picture on a page of the site, once for each place it sits. Home's top is homeTop's. */
 export function stockPhotos(docs: Doc[], pictures: Picture[]) {
-  const stock = new Map(
-    pictures.filter((p) => isStandInPhoto({ asset: p })).map((p) => [p._id, p] as const),
-  );
+  const stock = stockOf(pictures);
   const found: { file: string; page: string; place: string; path: string; block: string }[] = [];
   for (const d of docs) {
     const page = pageOf(d);
     // A sample goes as a whole, its picture with it.
     if (!page || !isOnSite(d) || isSample(text(d._id))) continue;
     walk(d, (v, block) => {
-      const ref = text(((v as Doc | null)?.asset as Doc | undefined)?._ref);
+      const ref = assetOf(v);
       const pic = stock.get(ref);
-      if (!pic) return;
+      if (!pic || isHomeTop(page.path, block)) return;
       const place = placeOf(page.name, block);
       if (!found.some((f) => f.place === place))
         found.push({
@@ -155,17 +208,18 @@ export function stockPhotos(docs: Doc[], pictures: Picture[]) {
   return found;
 }
 
-/** The stock picture at the top of Home, if it is still there. */
-export const stockOnTop = (docs: Doc[], pictures: Picture[]) =>
-  stockPhotos(docs, pictures).find((s) => s.path === '/' && s.block === 'heroSection');
-
 const SAMPLES_OUT =
   'node scripts/content/sample-content.mjs --remove ../_backups/fbc-auburn-samples';
 
 /**
  * The church's list, worst first. `questions` is how many the review page still asks.
  */
-export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): LaunchLine[] {
+export function churchLines(
+  docs: Doc[],
+  pictures: Picture[],
+  questions = 0,
+  top = homeTop(docs, pictures),
+): LaunchLine[] {
   const lines: LaunchLine[] = [];
   const add = (
     name: string,
@@ -176,6 +230,19 @@ export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): La
     run?: string,
   ) => lines.push({ name, stops, what, where, todo, ...(run ? { run } : {}) });
 
+  if (top.shows === 'stock')
+    lines.push({
+      name: 'home photo',
+      stops: true,
+      firm: true,
+      what: 'A stock photo stands in for the church at the top of Home.',
+      where: top.clip
+        ? "Home (/). The church's own clip plays over it, but the stock picture is there first, and it is all that visitors with motion turned off ever see."
+        : 'Home (/). A "photo needed" sign covers it today. Launch takes the sign away, and visitors would see the picture with the words "Stand-in photograph" on it.',
+      todo: top.clip
+        ? "Put the church's own photo under the clip, or take the picture out: Studio > Home, the first section."
+        : `Nathan picks one, with Jacob: the church's own photo or clip${top.dusk ? ', the drawing of the church at dusk,' : ','} or no picture. Studio > Home, the first section.`,
+    });
   for (const s of stockPhotos(docs, pictures)) {
     // The Last Sunday card is left out of the page until there is a message to play.
     if (s.block === 'watchSection') {
@@ -189,11 +256,11 @@ export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): La
       continue;
     }
     add(
-      s.path === '/' && s.block === 'heroSection' ? 'home photo' : `photo on ${s.path}`,
+      `photo on ${s.path}`,
       true,
       `A stock photo stands in for the church at ${s.place}.`,
       `${s.page} (${s.path}). A "photo needed" sign covers it today. Launch takes the sign away, and visitors would see the picture with the words "Stand-in photograph" on it.`,
-      "Put the church's own photo or clip there in the Studio, or take the picture out.",
+      "Put the church's own photo there in the Studio, or take the picture out.",
     );
   }
 
@@ -323,8 +390,8 @@ export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): La
 }
 
 /** What the check looked for and did not find, so a short list is known to be a full one. */
-export function churchOk(docs: Doc[], lines: LaunchLine[]): string[] {
-  const ok: string[] = [];
+export function churchOk(docs: Doc[], lines: LaunchLine[], top: HomeTop): string[] {
+  const ok: string[] = top.shows === 'stock' ? [] : [TOP_NOW[top.shows]];
   const none = (start: string) => !lines.some((l) => l.name.startsWith(start));
   if (none('sample ')) ok.push('Nothing made up is on the site');
   if (none('home photo') && none('photo on')) ok.push('No stock photo is on a page');
