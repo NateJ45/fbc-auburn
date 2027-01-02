@@ -86,10 +86,10 @@ export const LAUNCH_QUERY = `*[(
 const SITE = 'siteSettings';
 
 /** Where the top of the home page stands. Only the church's own photo or clip settles it. */
-const TOP_NOW: Record<HomeTop['shows'], string> = {
-  stock: 'A stand-in is there now. It comes down before the website opens.',
+const TOP_NOW: Record<HomeTop, string> = {
   photo: 'Your own photo is there.',
   clip: 'Your own clip is there.',
+  'stand-in': 'A stand-in is there now. It comes down before the website opens.',
   nothing: 'No picture is there yet.',
 };
 
@@ -132,7 +132,7 @@ export function launchItems(
   };
 
   // --- 1. The top of the home page -------------------------------------------
-  const top = homeTop(published, pictures as unknown as Picture[]).shows;
+  const top = homeTop(published, pictures as unknown as Picture[]);
   items.push({
     id: 'home-photo',
     title: 'Send a photo or a short clip for the top of the home page',

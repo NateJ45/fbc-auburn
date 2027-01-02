@@ -573,9 +573,9 @@ The shots wanted:
 - Leadership: Jacob, head and shoulders (the Home photo works).
 - News and notes: a post's stand-in cover asks for "a photo that goes with this post" (optional).
 
-At launch, `CLIENT_NOTES_ON` false turns every box off: a slot whose stand-in was never replaced shows the
-stand-in again, so delete or replace those first (the Facebook ones are `fbca-fb-*` uploads). Not covered:
-the round signer portrait in Who we are (hidden while empty; same photo as Meet Pastor Jacob).
+At launch every box and every stand-in goes by itself, and a slot that still waits closes
+(`src/lib/stand-in.ts`); `npm run launch:check` names each one. Not covered: the round signer portrait in
+Who we are (hidden while empty; same photo as Meet Pastor Jacob).
 
 ### 1x. The review page for Jacob: send it, then put his answers in (opened 2026-10-23, rebuilt 2027-01-01)
 

@@ -10,22 +10,26 @@ const pictures = [
 ];
 const own = '<img src="https://cdn.sanity.io/images/p/production/aaa-800x600.jpg?w=800" alt="Us">';
 const saved = '<img alt="" src="https://cdn.sanity.io/images/p/production/bbb-800x600.jpg?w=8">';
-const example = (title = '') =>
-  `<img class="shot__example" src="/shot-examples/nursery.webp" alt="${title && `Example: ${title}`}">`;
+const example = '<img class="shot__example" src="/shot-examples/nursery.webp" alt="">';
+const label = (title: string) =>
+  `<p class="standin" data-stand-in="${title}"><span>Stand-in photograph</span></p>`;
 const page = (main: string) => `<body><header>${own}</header><main id="main">${main}</main></body>`;
 const read = (main: string) => photosOn(page(main), pictures);
 
-test('each picture is the church’s own, a stand-in saved in the Studio, or an example', () => {
+test('each picture is the church’s own, or a stand-in: an example, or one saved in the Studio', () => {
   const photos = read(
-    `<section><h1>Welcome</h1>${example()}</section><section><h2>Us</h2>${own}${saved}</section>`,
+    `<section><h1>Welcome</h1>${example}</section><section><h2>Us</h2>${own}${saved}</section>`,
   );
   assert.deepEqual(photos, [
-    { kind: 'example', place: '', wanted: '' },
-    { kind: 'own', place: 'Us', wanted: '' },
-    { kind: 'saved', place: 'Us', wanted: '' },
+    { standIn: true, place: '', wanted: '' },
+    { standIn: false, place: 'Us', wanted: '' },
+    { standIn: true, place: 'Us', wanted: '' },
   ]);
   const stock = '<img src="https://cdn.sanity.io/images/p/production/ccc-800x600.webp">';
-  assert.equal(read(stock)[0].kind, 'saved');
+  assert.equal(read(stock)[0].standIn, true);
+  // A picture the library does not name is taken for the church's own.
+  const unknown = '<img src="https://cdn.sanity.io/images/p/production/zzz-800x600.jpg">';
+  assert.equal(read(unknown)[0].standIn, false);
 });
 
 test('a place is the heading it sits under, in the words a visitor reads', () => {
@@ -40,14 +44,9 @@ test('a place is the heading it sits under, in the words a visitor reads', () =>
   );
 });
 
-test('a stand-in names the picture it waits for, from its own words or from its label', () => {
-  assert.equal(
-    read(`<h2>Kids</h2>${example('The children’s room')}`)[0].wanted,
-    'The children’s room',
-  );
-  const label = (title: string) => `<span data-stand-in="${title}">Stand-in photograph</span>`;
+test('the label on a stand-in names the picture it waits for', () => {
   const two = read(
-    `<h2>Kids</h2>${own}${example()}${label('The room')}${saved}${label('The &#34;den&#34;')}`,
+    `<h2>Kids</h2>${own}${example}${label('The room')}${saved}${label('The &#34;den&#34;')}`,
   );
   assert.deepEqual(
     two.map((p) => p.wanted),
@@ -55,7 +54,7 @@ test('a stand-in names the picture it waits for, from its own words or from its 
   );
   // One label for two stand-ins: no telling whose it is.
   assert.deepEqual(
-    read(`<h2>Kids</h2>${example()}${example()}${label('The room')}`).map((p) => p.wanted),
+    read(`<h2>Kids</h2>${example}${example}${label('The room')}`).map((p) => p.wanted),
     ['', ''],
   );
 });
@@ -64,9 +63,9 @@ test('a drawing, an icon and a picture nobody sees are not counted', () => {
   const none = [
     '<img src="/_astro/stone-icon-church.svg" alt="">',
     '<svg><image href="/shot-examples/x.webp"/></svg>',
-    `<template>${example()}</template>`,
+    `<template>${example}</template>`,
     `<noscript>${own}</noscript>`,
-    `<!-- ${example()} -->`,
+    `<!-- ${example} -->`,
   ];
   assert.deepEqual(read(none.join('')), []);
   assert.deepEqual(photosOn('', pictures), []);
@@ -79,25 +78,29 @@ test('a clip counts like a picture, and the one at the top of Home is one place 
     { _id: 'file-ddd-mp4', originalFilename: 'stand-in-hands.mp4' },
     { _id: 'file-eee-mp4', originalFilename: 'sunday.mp4' },
   ];
-  const label = '<p class="standin" data-stand-in="The sanctuary">Stand-in video</p>';
+  const named = label('The sanctuary');
   const top = (clip: string, still = '') =>
     photosOn(
-      page(`<section data-hero-video="${clip}"><h1>Welcome</h1>${still}${label}</section>`),
+      page(`<section data-hero-video="${clip}"><h1>Welcome</h1>${still}${named}</section>`),
       clips,
-    ).map((p) => [p.kind, p.wanted]);
-  assert.deepEqual(top(file('ddd'), own), [['saved', 'The sanctuary']]);
-  assert.deepEqual(top(file('ddd'), saved), [['saved', 'The sanctuary']]);
-  assert.deepEqual(top('/shot-examples/hero-pews.mp4'), [['example', 'The sanctuary']]);
-  assert.deepEqual(top(file('eee'), own), [['own', '']]);
-  const card = `<h2>Last Sunday</h2><video class="x" src="/shot-examples/hands.mp4"></video>${label}`;
-  assert.deepEqual(read(card), [
-    { kind: 'example', place: 'Last Sunday', wanted: 'The sanctuary' },
-  ]);
+    );
+  const standIn = [{ standIn: true, place: '', wanted: 'The sanctuary' }];
+  assert.deepEqual(top(file('ddd'), own), standIn);
+  assert.deepEqual(top(file('ddd'), saved), standIn);
+  assert.deepEqual(top('/shot-examples/hero-pews.mp4', example), standIn);
+  assert.deepEqual(top('/shot-examples/hero-pews.mp4'), standIn);
+  // The church's own clip over a stand-in still: that still is what somebody with motion off sees.
+  assert.deepEqual(top(file('eee'), saved), standIn);
+  const ours = [{ standIn: false, place: '', wanted: '' }];
+  assert.deepEqual(top(file('eee'), own), ours);
+  assert.deepEqual(top(file('eee')), ours);
+  const card = `<h2>Last Sunday</h2><video class="x" src="/shot-examples/hands.mp4"></video>${named}`;
+  assert.deepEqual(read(card), [{ standIn: true, place: 'Last Sunday', wanted: 'The sanctuary' }]);
 });
 
 test('the count covers every page', () => {
   const pages = [
-    { path: '/', photos: read(own + saved + example()) },
+    { path: '/', photos: read(own + saved + example) },
     { path: '/give/', photos: read(own) },
   ];
   assert.deepEqual(countPhotos(pages), { all: 4, standIns: 2 });

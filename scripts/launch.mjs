@@ -113,12 +113,15 @@ async function ask(groq) {
   return (await res.json()).result;
 }
 
+/** The files in the content library, which say which pictures are stand-ins. */
+const LIBRARY = `*[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id, originalFilename, source}`;
+
 /** Every published document and picture, which is all the church's list is made of. */
 const readContent = () =>
   ask(`{
     "docs": *[!(_id in path("drafts.**")) && !(_type match "sanity.*") && !(_type match "media.*")
       && !(_type in ["studioGuide", "trashedItem"])],
-    "pictures": *[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id, originalFilename, source}
+    "pictures": ${LIBRARY}
   }`);
 
 const run = promisify(execFile);
@@ -449,11 +452,8 @@ async function launch() {
     return;
   }
   // A rehearsal is never merged, so nothing in it can reach a visitor.
-  const accepted = stops.filter(
-    (s) => rehearsal || (!s.firm && accept.some((a) => same(a, s.name))),
-  );
+  const accepted = stops.filter((s) => rehearsal || accept.some((a) => same(a, s.name)));
   const open = stops.filter((s) => !accepted.includes(s));
-  const may = [...accepted, ...open].filter((s) => !s.firm);
 
   say(
     `\n${bold(write && !open.length ? 'Launching' : 'What launching would change. Nothing has been written')}\n`,
@@ -473,12 +473,8 @@ async function launch() {
     say(
       `\n${wrap(`To settle ${open.length === 1 ? 'it' : 'them'}: npm run launch:check says how.`)}`,
     );
-    for (const s of open.filter((s) => s.firm))
-      say(wrap(`"${s.name}" has to be settled. It cannot be accepted as it is.`));
-    if (may.length) {
-      say(wrap(`To launch with ${may.length === stops.length ? 'them' : 'the rest'} as they are:`));
-      say(`  npm run launch -- --write ${may.map((s) => `--accept "${s.name}"`).join(' ')}`);
-    }
+    say(`To launch with ${stops.length === 1 ? 'it as it is' : 'them as they are'}:`);
+    say(`  npm run launch -- --write ${stops.map((s) => `--accept "${s.name}"`).join(' ')}`);
     say();
     if (write) process.exitCode = 1;
     return;
@@ -588,6 +584,7 @@ async function verify() {
     `The page list (sitemap) names ${paths.length} pages, all at https://${LAUNCH_DOMAIN}.`,
   );
 
+  const library = await ask(LIBRARY);
   const images = new Set();
   // What AI assistants read has no link on a page. The rest is found from the pages themselves.
   const feeds = new Set(['/llms.txt', '/llms-full.txt']);
@@ -595,14 +592,15 @@ async function verify() {
   await openEach(base, paths, (path, r) => {
     const robots = r.headers.get('x-robots-tag') ?? '';
     const answer = { path, status: r.status, robots, html: r.body };
-    for (const problem of pageProblems(answer, LAUNCH_DOMAIN)) sick.push({ path, problem });
+    for (const problem of pageProblems(answer, LAUNCH_DOMAIN, library))
+      sick.push({ path, problem });
     if (shareImage(r.body)) images.add(shareImage(r.body));
     for (const f of feedsOf(r.body)) feeds.add(f);
   });
   if (paths.length)
     result(
       sayOnce(sick),
-      `All ${paths.length} pages open, give ${LAUNCH_DOMAIN} as their address to Google and to a shared link, are open to Google, and hold no note, no box and nothing made up.`,
+      `All ${paths.length} pages open, give ${LAUNCH_DOMAIN} as their address to Google and to a shared link, are open to Google, and hold no note, no stand-in picture and nothing made up.`,
     );
   const unfed = await Promise.all(
     [...feeds].sort().map(async (path) => {

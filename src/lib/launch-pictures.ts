@@ -3,20 +3,18 @@
 // Which pictures on the site are the church's own, and which are still stand-ins? (2027-01-02)
 // =============================================================================
 // Read from the pages themselves (scripts/launch.mjs opens every page in the sitemap), so there is no
-// list of places to keep up to date. A picture is an example when it comes from public/shot-examples/,
-// and a saved stand-in when its file in the content library is one (stand-in.ts). Every other
-// photograph from the library is the church's own. Drawings and icons are not counted.
-//
-// The difference matters at launch: an example goes and its place closes, a saved stand-in stays.
+// list of places to keep up to date. A picture is a stand-in when it comes from public/shot-examples/,
+// or when its file in the content library is one (stand-in.ts). Every other photograph from the
+// library is the church's own. Drawings and icons are not counted.
 // =============================================================================
 import type { Picture } from './launch-church.ts';
 import { isStandInPhoto } from './stand-in.ts';
 
 export interface Photo {
-  kind: 'own' | 'saved' | 'example';
+  standIn: boolean;
   /** Where it is: the heading it sits under, or '' at the top of the page. */
   place: string;
-  /** For a stand-in, the picture the page is waiting for, when the page says. */
+  /** For a stand-in, the picture the page is waiting for, as its label names it (StandInLabel.astro). */
   wanted: string;
 }
 
@@ -37,18 +35,19 @@ const plain = (html: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Whose picture or clip this address is, or null for a drawing, an icon or anything else. */
-function kindOf(src: string, library: Map<string, Picture>): Photo['kind'] | null {
-  if (src.includes('/shot-examples/')) return 'example';
+/** Is the picture or clip at this address a stand-in? Null for a drawing, an icon or anything else. */
+export function standsIn(src: string, library: Picture[]): boolean | null {
+  if (src.includes('/shot-examples/')) return true;
   const file = src.match(/cdn\.sanity\.io\/(image|file)s\/[^/]+\/[^/]+\/([\w-]+)\.(\w+)/);
-  if (!file) return null;
-  const picture = library.get(file.slice(1).join('-'));
-  return picture && isStandInPhoto({ asset: picture }) ? 'saved' : 'own';
+  const id = file?.slice(1).join('-');
+  return file && isStandInPhoto({ asset: library.find((p) => p._id === id) });
 }
 
+const attrOf = (tag: string, name: string): string =>
+  plain(tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? '');
+
 /** Every picture and clip in the main part of a page, in order. */
-export function photosOn(html: string, pictures: Picture[]): Photo[] {
-  const library = new Map(pictures.map((p) => [p._id, p]));
+export function photosOn(html: string, library: Picture[]): Photo[] {
   const main = (html.match(/<main\b[\s\S]*<\/main>/i)?.[0] ?? '').replace(
     /<(template|noscript|script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi,
     ' ',
@@ -60,27 +59,19 @@ export function photosOn(html: string, pictures: Picture[]): Photo[] {
     // The section with the page's own title is its top. One with no heading belongs to the last.
     if (level) place = level === '1' ? '' : plain(words);
     const here: Photo[] = [];
-    const attrOf = (tag: string, name: string) =>
-      plain(tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? '');
     for (const [tag] of section.matchAll(/<(?:img|video)\b[^>]*>/gi)) {
-      const attr = (name: string) => attrOf(tag, name);
-      const kind = kindOf(attr('src'), library);
-      // ShotRequest.astro describes an example as "Example: the children's room".
-      const asked = attr('alt').match(/^Example: (.+)/)?.[1] ?? '';
-      if (kind) here.push({ kind, place, wanted: kind === 'own' ? '' : asked });
+      const standIn = standsIn(attrOf(tag, 'src'), library);
+      if (standIn !== null) here.push({ standIn, place, wanted: '' });
     }
-    // The clip at the top of Home starts by itself over its still (HomeHero.astro): one place, and a
-    // visitor sees the clip.
-    const clip = kindOf(attrOf(section, 'data-hero-video'), library);
-    if (clip && !here.some((p) => p.kind !== 'own')) {
-      if (here[0]) here[0].kind = clip;
-      else here.push({ kind: clip, place, wanted: '' });
-    }
-    // The label on a stand-in can name the picture too. One name to a stand-in, in the same order;
-    // anything else is not guessed at.
-    const standIns = here.filter((p) => p.kind !== 'own');
-    const named = [...section.matchAll(/\sdata-stand-in="([^"]+)"/gi)].map((m) => plain(m[1]));
-    if (named.length === standIns.length) standIns.forEach((p, i) => (p.wanted = named[i]));
+    // The clip at the top of Home starts by itself over its still (HomeHero.astro): one place, and it
+    // is the church's own when both are.
+    const clip = standsIn(attrOf(section, 'data-hero-video'), library);
+    if (clip !== null && !here.length) here.push({ standIn: clip, place, wanted: '' });
+    if (clip && !here.some((p) => p.standIn)) here[0].standIn = true;
+    // One label to a stand-in, in the same order; anything else is not guessed at.
+    const standIns = here.filter((p) => p.standIn);
+    const names = [...section.matchAll(/\sdata-stand-in="([^"]+)"/gi)].map((m) => plain(m[1]));
+    if (names.length === standIns.length) standIns.forEach((p, i) => (p.wanted = names[i]));
     all.push(...here);
   }
   return all;
@@ -89,7 +80,7 @@ export function photosOn(html: string, pictures: Picture[]): Photo[] {
 /** How many of the pictures on the site are still stand-ins. */
 export function countPhotos(pages: PagePhotos[]): { all: number; standIns: number } {
   const photos = pages.flatMap((p) => p.photos);
-  return { all: photos.length, standIns: photos.filter((p) => p.kind !== 'own').length };
+  return { all: photos.length, standIns: photos.filter((p) => p.standIn).length };
 }
 
 /**

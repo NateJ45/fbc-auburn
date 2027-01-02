@@ -11,6 +11,21 @@ Nothing here is a list to check off by hand. `npm run launch:check` reads the we
 left, on any day, and the launch command makes every change in the code. These steps are what a
 command cannot do.
 
+### A day or two before
+
+Launching changes the site in ways no test sees until then, so try it on a copy first:
+
+```powershell
+git pull
+npm run launch -- --rehearse --write
+```
+
+It opens a draft pull request, "Rehearsal, do not merge", with every launch change in it, and GitHub runs
+all the tests on the launched site. Nothing reaches the website. Fix on `main` whatever turns red, then
+close the draft. On the day, step 5 is then only a matter of waiting.
+
+### On the day
+
 |     | What                                                                                                                                                                                                             | Who              | How long                           |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------- |
 | 1   | **The yes.** Pastor Jacob says, in writing, that the site can open.                                                                                                                                              | Jacob            |                                    |
@@ -33,13 +48,10 @@ git pull
 npm run launch:check
 ```
 
-A stand-in picture saved in the Studio is the one thing launch never goes ahead with, because visitors
-would still see it afterwards. Put the church's own photo or clip in its place, or take it out. At the
-top of Home that is Studio > Home > Opening banner > Pictures.
-
-A place with nothing saved in it shows an example until launch. Then it closes, and the words take its
-place. To launch with some of them still empty, add `--accept "empty pictures"` in step 5, and the pull
-request lists them.
+The check names every picture that is still a stand-in, by page and place. Launch takes them all away by
+itself, and the words close the gap. To launch while some are left, add `--accept "stand-ins"` in step 5,
+and the pull request lists them. The top of Home has a name of its own, `--accept "home photo"`, because
+without a picture the welcome stands on plain brown.
 
 Step 3. The first line saves a copy of the samples and shows what would go. The last one takes them
 down. The site rebuilds itself about three minutes later.
@@ -68,19 +80,6 @@ Step 8. On GitHub, in this repository: Settings, Secrets and variables, Actions,
 `PUBLIC_BOARD_REPORT` with the value `true`, then Actions, Deploy, Run workflow. In the `studio-status`
 repository, put the launch date in Auburn's two dates, `firstMonth` and `since.all`, in
 `src/site-report-email.ts`.
-
-### A day or two before
-
-Launching changes the site in ways no test sees until then, so try it on a copy first:
-
-```powershell
-git pull
-npm run launch -- --rehearse --write
-```
-
-It opens a draft pull request, "Rehearsal, do not merge", with every launch change in it, and GitHub runs
-all the tests on the launched site. Nothing reaches the website. Fix on `main` whatever turns red, then
-close the draft. On the day, step 5 is then only a matter of waiting.
 
 ### If something is wrong
 

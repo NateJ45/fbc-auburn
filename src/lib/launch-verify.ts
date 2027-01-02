@@ -1,6 +1,8 @@
 // Safe to edit by hand
 // What `npm run launch:verify` asks of every page after launch (scripts/launch.mjs, 2027-01-02).
 // Pure: a page's answer goes in, the problems come out in plain words (launch-verify.test.ts).
+import type { Picture } from './launch-church.ts';
+import { photosOn, standsIn } from './launch-pictures.ts';
 import { NOTE_NAMES } from './unfinished.ts';
 
 export interface Answer {
@@ -45,8 +47,11 @@ export function sayOnce(sick: { path: string; problem: string }[], them = 'pages
 
 const OLD_ADDRESS = /[\w-]+\.workers\.dev/i;
 
-/** What is wrong with a page that should be open to everybody at `https://<domain>`. */
-export function pageProblems(a: Answer, domain: string): string[] {
+/**
+ * What is wrong with a page that should be open to everybody at `https://<domain>`. `library` is the
+ * content library, whose files say which pictures are stand-ins.
+ */
+export function pageProblems(a: Answer, domain: string, library: Picture[] = []): string[] {
   if (a.status !== 200) return [`answers ${a.status || 'nothing'} instead of opening`];
   const bad: string[] = [];
   const own = `https://${domain}${a.path}`;
@@ -62,6 +67,7 @@ export function pageProblems(a: Answer, domain: string): string[] {
   if (!image) bad.push('has no picture to show when its link is texted');
   else if (!image.startsWith(`https://${domain}/`) && !image.startsWith(LIBRARY))
     bad.push(`shows a picture from ${image} when its link is texted`);
+  else if (standsIn(image, library)) bad.push('shows a stand-in picture when its link is texted');
   // The words a visitor can read: no scripts, no styles, no comments.
   const words = a.html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, ' ');
   const note = words.match(NOTE)?.[0];
@@ -69,11 +75,15 @@ export function pageProblems(a: Answer, domain: string): string[] {
   for (const [found, say] of [
     // Visitors do not see these before launch (the site opens with the notes off), so "holds".
     [/Photo needed|yours goes here/i, 'still holds the notes for Jacob or a "photo needed" box'],
-    [/Stand-in photograph/i, 'shows a stand-in, labelled "Stand-in photograph"'],
-    [/\/shot-examples\//i, 'still shows an example picture of other people'],
     [/\bdata-sample-tag\b/i, 'lists something made up (a "Sample" tag)'],
   ] as const)
     if (found.test(words)) bad.push(say);
+  // By its label, by where it comes from, or by its file in the content library.
+  if (
+    /\bdata-stand-in=|\/shot-examples\//i.test(words) ||
+    photosOn(a.html, library).some((p) => p.standIn)
+  )
+    bad.push('shows a stand-in picture');
   // What Google reads (the ld+json) counts here; the other scripts hold no address of ours.
   const read = a.html.replace(
     /<script(?![^>]*ld\+json)\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/gi,
