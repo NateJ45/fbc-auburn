@@ -72,9 +72,10 @@ export function mountReview(root: HTMLElement) {
     text('[data-rv-kept]', kept ? `Saved on this ${device}` : 'This browser will not save it');
   };
 
-  /** One loud button to a screen: solid when it is the next thing to press, an outline when not. */
-  const loud = (button: HTMLElement | null, yes: boolean, colour = 'navy') => {
-    button?.classList.toggle(`btn-auburn--${colour}`, yes);
+  /** One loud button to a screen: solid when it is the next thing to press, an outline when not.
+      The class is written out in full, or the build would drop its style (purge-page-css.mjs). */
+  const loud = (button: HTMLElement | null, yes: boolean, solid = 'btn-auburn--navy') => {
+    button?.classList.toggle(solid, yes);
     button?.classList.toggle('btn-auburn--secondary', !yes);
   };
 
@@ -258,7 +259,7 @@ export function mountReview(root: HTMLElement) {
     if (next && root.dataset.at === 'pages') {
       next.textContent = wait ? 'Skip to the questions' : 'On to the questions';
     }
-    loud(one('[data-rv-send]'), Boolean(state.design), 'primary');
+    loud(one('[data-rv-send]'), Boolean(state.design), 'btn-auburn--primary');
   };
   const allGood = () => Object.fromEntries(ROWS.map((r) => [r.path, { good: true as const }]));
 
