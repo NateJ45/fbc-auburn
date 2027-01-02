@@ -12,6 +12,7 @@ import type { Page } from '@playwright/test';
 
 const WALL = '/styleguide/sections/';
 const TYPES = [
+  'visitAnswersSection',
   'photoGrowSection',
   'travelTimeSection',
   'stackedCardsSection',

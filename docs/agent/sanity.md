@@ -494,6 +494,15 @@ wall checks `tests/builder-blocks.spec.ts`.
   small script sets each word's opacity from the scroll (0.5 to 1). Its line is a `<p>`, so it is in
   `NOT_INDEXED` (`page-index.ts`) and `SELF_CONTAINED_TYPES`. Use the page's own words only;
   `scripts/content/text-showcase.mjs` places About's and Plan your visit's (dry by default).
+- **What to know before Sunday (quick answers)**, `visitAnswersSection` (2027-01-01), under Your first visit: the
+  five things a family asks the night before, each a short question, its answer in a few words and an optional
+  sentence. Up to 8 rows are typed on Plan your visit; the block anywhere else with no rows of its own shows that
+  page's rows, so the answers live in one place (`queries.ts`). "When is it?" is never typed: with "Show the Sunday
+  times" on, that row comes from Church facts (times, street, how long worship runs, a changed Sunday, directions).
+  Drawn by `VisitAnswersBlock.astro`, logic in `src/lib/details-blocks.ts` (`visitAnswerRows`), styles `.porch-answers`
+  in `porch.css`: the heading and the one button stay beside the rows from 64rem, and a brick is laid on each rule as
+  it scrolls in (CSS only, off under reduced motion). On Home it follows the hero directly (`SectionRenderer`'s
+  `openRule`).
 - **Six blocks from Details (2026-12-14)**, all capability `porch-pages`, no colour field, logic and tests in
   `src/lib/details-blocks.ts` (the church types every minute, quote, name and photo; a block with nothing it can
   draw draws nothing and SectionRenderer drops it before the cadence, `withoutEmptyDetails`). Styles in

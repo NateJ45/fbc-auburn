@@ -114,6 +114,11 @@ interface Props {
    * from src/lib/page-index.ts; 2026-11-21). Off for the preview and the styleguide walls.
    */
   pageIndex?: boolean;
+  /**
+   * False drops the section break above the first row: on Home, whatever follows the pinned hero
+   * rises over it and must be the hero's very next section (src/styles/home-hero-full.css).
+   */
+  openRule?: boolean;
 }
 
 const {
@@ -123,6 +128,7 @@ const {
   leadImage = false,
   trustedCode = false,
   pageIndex: wantsIndex = false,
+  openRule = true,
 } = Astro.props as Props;
 // Synced sections (the authoring kit, PORTS.md card 109) are swapped for the
 // sections their saved copy holds BEFORE the cadence runs, so a synced band
@@ -210,7 +216,9 @@ const quietTitle = withoutHidden(sections as PageBuilderBlock[]).some(
 // A dated notice is a strip between bands, so it takes no rule of its own (church library).
 const UNRULED = new Set(['heroSection', 'spacerSection', 'noticeSection']);
 // A hidden section (preview only) draws no rule: it sits dimmed, outside the page's rhythm.
-const ruled = rows.map(({ block, hidden }) => !hidden && !UNRULED.has(block._type));
+const ruled = rows.map(
+  ({ block, hidden }, i) => !hidden && !UNRULED.has(block._type) && (openRule || i > 0),
+);
 // The first Questions block on a page answers to #questions (2026-10-24): /faq/ forwards to
 // /plan-your-visit/#questions since the Questions page was merged into Plan your visit.
 const firstFaq = rows.findIndex(({ block, hidden }) => !hidden && block._type === 'faqSection');

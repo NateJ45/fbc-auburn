@@ -73,7 +73,7 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
   "Watch a sermon" to `/sermons/`; an optional silent Background video plays over the photo, see
   `docs/agent/animation.md`), Your first Sunday (four photo panels since 2026-11-20, each step's optional Photo; Sunday School explained and optional; Worship links
   to `#kids`), **The good news** (`home-gospel`, since 2026-11-19 a Cards with stone icons block in
-  the Brick wall look: four numbered stones on the navy brick wall, the finished gospel of
+  the Brick wall look: four numbered stones on the red brick wall (three, then the invitation as one long stone under them from 64rem), the finished gospel of
   `wwb-short` in four parts with a verse each, the last stone linking to `#the-gospel`; drawn by
   IconCards through SectionRenderer, not as a Home band), A place to belong (HomeBoard draws the FIRST Image + text block as this mosaic, so keep it ahead of any other), **Bring the kids** (`home-kids`, 2026-11-20: only what Plan your visit says, linking to `#kids`), This week and Last
   Sunday (to `/sermons/`), Meet Pastor Jacob (his hello in the first person), Other ways in (giving

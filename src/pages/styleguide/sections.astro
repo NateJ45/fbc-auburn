@@ -1557,6 +1557,36 @@ const SECTIONS: Record<string, unknown>[] = [
   // Six blocks scouted from Details (2026-12-14). Every minute, quote, name and line below is SAMPLE
   // text for the thumbnail; the church types the real ones (a block with none draws nothing).
   {
+    _type: 'visitAnswersSection',
+    _key: 'bb-visit-answers',
+    heading: 'What to know before Sunday',
+    intro: 'Sample answers only. The church writes its own on Plan your visit.',
+    rows: [
+      {
+        _key: 'a1',
+        _type: 'visitAnswer',
+        question: 'What about my kids?',
+        answer: 'Sample answer about children.',
+        detail: 'A sample line with a little more, for a parent reading on a phone.',
+      },
+      {
+        _key: 'a2',
+        _type: 'visitAnswer',
+        question: 'Where do I park?',
+        answer: 'Sample answer about parking.',
+        detail: 'A sample line about the lot and the front doors.',
+      },
+      {
+        _key: 'a3',
+        _type: 'visitAnswer',
+        question: 'What do I wear?',
+        answer: 'Sample answer about clothes.',
+      },
+    ],
+    showTimes: true,
+    cta: { label: 'Tell us you are coming', linkType: 'external', href: '/plan-your-visit/' },
+  },
+  {
     _type: 'photoGrowSection',
     _key: 'bb-photo-grow',
     before: 'Sample line above the photo.',

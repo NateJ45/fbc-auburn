@@ -376,6 +376,18 @@ export interface ProjectedTextShowcaseSection {
   statement?: string;
 }
 
+/** What to know before Sunday (2027-01-01); the rows are worked out in src/lib/details-blocks.ts. */
+export interface ProjectedVisitAnswersSection {
+  _type: 'visitAnswersSection';
+  _key: string;
+  heading?: string;
+  intro?: string;
+  rows?:
+    | { _key: string; question?: string | null; answer?: string | null; detail?: string | null }[]
+    | null;
+  showTimes?: boolean | null;
+  cta?: ProjectedCtaBlock | null;
+}
 /** Six blocks scouted from Details (2026-12-14); the logic is src/lib/details-blocks.ts. */
 export interface ProjectedPhotoGrowSection {
   _type: 'photoGrowSection';
@@ -466,6 +478,7 @@ export type BuilderPageBlock =
   | ProjectedChristmasCardsSection
   | ProjectedWideningHeroSection
   | ProjectedTextShowcaseSection
+  | ProjectedVisitAnswersSection
   | ProjectedPhotoGrowSection
   | ProjectedTravelTimeSection
   | ProjectedStackedCardsSection
@@ -502,6 +515,7 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'christmasCardsSection',
   'wideningHeroSection',
   'textShowcaseSection',
+  'visitAnswersSection',
   'photoGrowSection',
   'travelTimeSection',
   'stackedCardsSection',

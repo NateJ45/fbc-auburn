@@ -53,6 +53,10 @@ import {
   STACK_MAX,
   STACK_TEXT_MAX,
   STACK_TITLE_MAX,
+  ANSWERS_MAX,
+  ANSWER_DETAIL_MAX,
+  ANSWER_MAX,
+  ANSWER_QUESTION_MAX,
   TRAVEL_MAX,
   TRAVEL_MINUTES_MAX,
   TRAVEL_MODES,
@@ -2063,6 +2067,91 @@ export const photoGrowSection = defineType({
   },
 });
 
+// What to know before Sunday (2027-01-01): a first-time family's questions, answered in view. Typed
+// once on Plan your visit; the same block elsewhere, left empty, shows those (src/lib/queries.ts).
+const visitAnswer = defineArrayMember({
+  name: 'visitAnswer',
+  title: 'Answer',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'question',
+      title: 'The question',
+      type: 'string',
+      description: 'As a visitor would ask it, like "What do I wear?"',
+      validation: (R) => R.required().max(ANSWER_QUESTION_MAX),
+    }),
+    defineField({
+      name: 'answer',
+      title: 'The short answer',
+      type: 'string',
+      description: 'A few words, set large, like "Whatever you like."',
+      validation: (R) => R.required().max(ANSWER_MAX),
+    }),
+    defineField({
+      name: 'detail',
+      title: 'One more line (optional)',
+      type: 'text',
+      rows: 2,
+      description: 'A sentence or two in small type under the answer.',
+      validation: (R) => R.max(ANSWER_DETAIL_MAX),
+    }),
+  ],
+  preview: { select: { title: 'question', subtitle: 'answer' } },
+});
+
+export const visitAnswersSection = defineType({
+  name: 'visitAnswersSection',
+  title: 'What to know before Sunday (quick answers)',
+  type: 'object',
+  icon: HelpCircleIcon,
+  description:
+    'The few things a family checks before a first visit, each with a short answer in large type. Write the answers on Plan your visit. On any other page, leave them empty and this block shows the ones from Plan your visit, so you only change them in one place.',
+  fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "What to know before Sunday".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'rows',
+      title: 'The answers',
+      type: 'array',
+      description: `Up to ${ANSWERS_MAX}. Put the one about children first. Leave empty to show the answers from Plan your visit.`,
+      of: [visitAnswer],
+      validation: (R) => R.max(ANSWERS_MAX),
+    }),
+    defineField({
+      name: 'showTimes',
+      title: 'Add the Sunday times',
+      type: 'boolean',
+      description:
+        'Adds "When is it?" as the second answer, with the times and address from Church facts.',
+      initialValue: true,
+    }),
+    defineField({ name: 'cta', title: 'Button (optional)', type: 'ctaBlock' }),
+  ],
+  preview: {
+    select: { title: 'heading', rows: 'rows' },
+    prepare: ({ title, rows }) => ({
+      title: title || 'What to know before Sunday',
+      subtitle:
+        Array.isArray(rows) && rows.length
+          ? `${rows.length} quick answers`
+          : 'Quick answers, from Plan your visit',
+    }),
+  },
+});
+
 // "From Hamilton: 12 min" cards, each a link to directions.
 export const travelTimeSection = defineType({
   name: 'travelTimeSection',
@@ -2366,6 +2455,7 @@ export const builderSectionSchemas = [
   wideningHeroSection,
   textShowcaseSection,
   photoGrowSection,
+  visitAnswersSection,
   travelTimeSection,
   stackedCardsSection,
   pewNotesSection,
@@ -2411,7 +2501,7 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
   // Six blocks from Details (2026-12-14): the wide photo, the travel times and the photo strip join
   // Media and Your first visit; the stacked cards and the contact panel join Basics.
   { name: 'basics', title: 'Basics', of: ['stackedCardsSection', 'contactPanelSection'] },
-  { name: 'visit', title: 'Your first visit', of: ['travelTimeSection'] },
+  { name: 'visit', title: 'Your first visit', of: ['visitAnswersSection', 'travelTimeSection'] },
   { name: 'media', title: 'Media', of: ['photoGrowSection', 'circleGallerySection'] },
   // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },

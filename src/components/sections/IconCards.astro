@@ -6,7 +6,7 @@
 // A card with a photo (the bold home pass, 2026-10-17) shows a rounded photo in place of the icon,
 // like the Kids / Youth / Adults cards in the Gemini comp.
 // The Brick wall look (2026-11-19, from the fbcbremen.org comparison; src/lib/section-looks.ts):
-// the band is the navy brick wall and each card is a cream stone laid on it, numbered in order
+// the band is the red brick wall and each card is a cream stone laid on it, numbered in order
 // (One, Two, ...), four across on a wide screen. Home's good news is told this way. The cadence
 // already paints the Feature navy behind it; this file adds the bricks and the stones.
 import CtaLink from '@/components/CtaLink.astro';
@@ -17,7 +17,7 @@ import { surfaceClass } from '@/lib/surfaces';
 import type { ProjectedIconCard } from '@/lib/pageBuilder.types';
 import { cardHeadingId } from '@/lib/page-index';
 import { cardsAsRows } from '@/lib/card-choosers';
-import tileNavy from '@/assets/textures/tile-navy.svg?url';
+import tileWall from '@/assets/textures/tile-wall.svg?url';
 
 interface Props {
   eyebrow?: string;
@@ -25,7 +25,7 @@ interface Props {
   intro?: string;
   cards?: ProjectedIconCard[];
   surface?: CadenceSurface;
-  /** The Brick wall look: numbered cream stones on the navy brick wall. */
+  /** The Brick wall look: numbered cream stones on the red brick wall. */
   bricks?: boolean;
   /** A "what do you need?" panel of jump links above the cards (src/lib/card-choosers.ts). */
   chooser?: string;
@@ -73,7 +73,7 @@ const cardId = (title?: string) => {
 
 <section
   class:list={[surfaceClass(surface), bricks && 'icon-cards-wall']}
-  style={bricks ? `--wall-tile: url('${tileNavy}')` : undefined}
+  style={bricks ? `--wall-tile: url('${tileWall}')` : undefined}
   aria-labelledby={heading ? headingId : undefined}
 >
   <div class="mx-auto max-w-content px-m py-section-lg" data-reveal>
@@ -393,8 +393,8 @@ const cardId = (title?: string) => {
   }
 
   /* ---- The Brick wall look (2026-11-19) ----------------------------------------------------
-     The Feature navy (from the cadence) with the church's navy brick laid over it; white text
-     on it measures 9:1 or more, the same as flat Feature. Each card is a cream stone: inside it
+     The Feature brown (from the cadence) with the church's red brick laid over it, the wall the
+     Bible verse panel has (blue brick until 2027-01-01, the last navy left by the palette). Each card is a cream stone: inside it
      the page's light tokens come back, so titles, text and links read as they do on the page. */
   .icon-cards-wall {
     background-image: var(--wall-tile);
@@ -410,6 +410,40 @@ const cardId = (title?: string) => {
     /* Four stones sit in one course; three or five or more wrap to rows of up to four. */
     .icon-cards--stones {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    }
+    /* Exactly four: three stones, and the last one long under them, the way a course is bonded. The
+       gospel's fourth part is the invitation and says the most, so it gets the room (2027-01-01: as
+       four narrow columns, three of them stood half empty beside it). */
+    .icon-cards--stones:has(> :nth-child(4):last-child) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .icon-cards--stones > :nth-child(4):last-child {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 18rem) minmax(0, 1fr);
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: clamp(1.25rem, 2.2vw, 1.75rem);
+      align-items: start;
+    }
+    .icon-cards--stones > :nth-child(4):last-child > :global(.icon-card__icon) {
+      grid-area: 1 / 1 / span 4;
+      margin-bottom: 0;
+    }
+    .icon-cards--stones > :nth-child(4):last-child > .icon-card__count {
+      grid-area: 1 / 2;
+    }
+    .icon-cards--stones > :nth-child(4):last-child > :global(.icon-card__title) {
+      grid-area: 2 / 2;
+    }
+    .icon-cards--stones > :nth-child(4):last-child > .icon-card__link {
+      grid-area: 3 / 2 / span 2;
+      justify-self: start;
+    }
+    .icon-cards--stones > :nth-child(4):last-child > .icon-card__body {
+      grid-area: 1 / 3 / span 3;
+    }
+    .icon-cards--stones > :nth-child(4):last-child > .icon-card__note {
+      grid-area: 4 / 3;
     }
   }
   .icon-cards--stones > .icon-card {

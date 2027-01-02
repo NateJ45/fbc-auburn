@@ -63,15 +63,17 @@
     margin-top: 2.5rem;
   }
 
-  /* Two sections on the same ground share one gap instead of stacking two. */
+  /* Two sections on the same ground share one gap instead of stacking two. A photo panel (.itp__grid)
+     ends in its own dark box on a phone, so what follows it keeps its space (2027-01-01: "Questions
+     people ask" stood hard against it on Plan your visit). */
   main:not(#_)
-    :is(.board-head, .bg-background, .planner, .hb-section):not(.statement)
+    :is(.board-head, .bg-background, .planner, .hb-section):not(.statement, :has(.itp__grid))
     + .board-rule-wrap
     + :is(section.bg-background, section.planner):not(.statement) {
     padding-top: 0;
   }
   main:not(#_)
-    :is(.board-head, .bg-background, .planner, .hb-section):not(.statement)
+    :is(.board-head, .bg-background, .planner, .hb-section):not(.statement, :has(.itp__grid))
     + .board-rule-wrap
     + section.bg-background:not(.statement)
     > :first-child {

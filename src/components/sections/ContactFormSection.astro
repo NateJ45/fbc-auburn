@@ -94,7 +94,7 @@ const hasRoadmap = roadmapSteps.length > 0;
   ]}
 >
   {/* Form column */}
-  <div class:list={[sidebar && 'lg:col-span-2']}>
+  <div class:list={[sidebar ? 'lg:col-span-2' : 'cf-pair']}>
     {formIntroNote && <p class="mb-m text-base text-foreground/80">{formIntroNote}</p>}
 
     {/* Satisfaction guarantee line — renders above the form when set in
@@ -203,7 +203,7 @@ const hasRoadmap = roadmapSteps.length > 0;
       />
     ) : (
       page?.whatToExpectContent && (
-        <div class="mt-section-lg border-t border-border-soft pt-l">
+        <div class="cf-next mt-section-lg border-t border-border-soft pt-l">
           {page.whatToExpectEyebrow && (
             <p class="mb-s text-xs text-foreground/80">{page.whatToExpectEyebrow}</p>
           )}
@@ -342,3 +342,23 @@ const hasRoadmap = roadmapSteps.length > 0;
     </div>
   )}
 </section>
+
+<style>
+  /* No details card: what happens next stands beside the form from 1024px, so the fields keep a
+     comfortable width and the answer to "and then?" is in view while someone writes. */
+  @media (min-width: 64rem) {
+    .cf-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      column-gap: var(--space-section-md, 4rem);
+      align-items: start;
+    }
+    .cf-pair > :global(*) {
+      grid-column: 1;
+    }
+    .cf-pair > .cf-next {
+      grid-area: 1 / 2 / span 12;
+      margin-top: 0;
+    }
+  }
+</style>
