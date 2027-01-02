@@ -16,7 +16,7 @@
 // no gap). The drive times in particular are the church's to confirm.
 // =============================================================================
 
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 import { drawableStories } from './member-stories.ts';
 
 export const GROW_LINE_MAX = 80;

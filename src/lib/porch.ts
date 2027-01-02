@@ -13,7 +13,7 @@
 //   - Contact porch: the doors, from Church facts (the church phone, the pastor's phone, the
 //     form below). The live time in Auburn is drawn by the browser; the zone is the church's.
 
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 export { CHURCH_TIME_ZONE } from './church-calendar.ts';
 import {
   addDays,

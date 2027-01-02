@@ -22,8 +22,9 @@
 
 import { CHURCH_TIME_ZONE, occurrences, type CalendarEvent } from './church-calendar.ts';
 import { churchNow, clockLabel } from './church-clock.ts';
+import { plain } from './plain.ts';
 
-export { churchNow, clockLabel };
+export { churchNow, clockLabel, plain };
 
 export const WEEKDAY_NAMES = [
   'sunday',
@@ -254,12 +255,6 @@ export const FALLBACK_FACTS = {
 } satisfies RawChurchFacts;
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-
-/** Strip stega's invisible payload and trim; '' for anything not a string. */
-export function plain(value?: string | null): string {
-  if (typeof value !== 'string') return '';
-  return value.replace(/[​-‏﻿\u{E0000}-\u{E007F}]/gu, '').trim();
-}
 
 /** "09:45" -> 585, or null when it is not a 24-hour time. */
 export function parseClock(value?: string | null): number | null {

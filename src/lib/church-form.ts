@@ -39,7 +39,8 @@ import {
   normalizeCustomFields,
   type CustomFormField,
 } from './custom-form-fields.ts';
-import { churchNow, plain } from './church-facts.ts';
+import { churchNow } from './church-clock.ts';
+import { plain } from './plain.ts';
 
 /** The most boxes one "tick any that apply" question offers (formQuestionMore.ts says the same). */
 export const MAX_TICK_CHOICES = 12;
