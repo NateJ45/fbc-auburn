@@ -12,9 +12,14 @@ html[data-hero-under] .hb-hero--full.hb-hero--dusk {
   overflow: clip;
   background: #160904;
 }
-/* The dark the see-through bar takes once the words pass under it (home-hero-full.css). */
+/* The dark the see-through bar takes once the page has moved (home-hero-full.css): at every width here,
+   because the lit windows pass under the menu too. */
 html:has(.hb-hero--dusk) {
   --hero-dark: #1a0a05;
+}
+html[data-hero-under]:has(.hb-hero--dusk)
+  .site-header[data-home][data-over-hero][data-scrolled]::before {
+  opacity: 1;
 }
 .hb-hero--dusk .hb-hero__inner {
   flex: 1 1 auto;
@@ -24,6 +29,11 @@ html:has(.hb-hero--dusk) {
   flex-direction: column;
   align-self: stretch;
   justify-content: flex-start;
+}
+
+/* Flat colors behind the words, not a photo: they need no soft shadow to stand out. */
+.hb-hero--dusk .hb-hero__copy > :not(.hb-dusk) {
+  text-shadow: none;
 }
 
 .hb-dusk {
@@ -81,7 +91,7 @@ html:has(.hb-hero--dusk) {
   }
   /* On a short laptop screen the church gives up height, so both buttons are still on it. */
   html[data-hero-under] .hb-hero--dusk .hb-hero__copy {
-    max-height: calc(100svh - var(--hdr-h, 0px) - 3rem);
+    max-height: calc(100svh - var(--live-h, 0px) - var(--hdr-h, 0px) - 3rem);
   }
   html[data-hero-under] .hb-hero--full.hb-hero--dusk .hb-h1,
   .hb-hero--dusk .hb-h1 {

@@ -29,6 +29,30 @@ const { door, floor, ground } = FRONT;
 /** The far trees are one stretch, set down again and again until they reach both edges of any screen. */
 const STRETCH = 1200;
 const along = [-3, -2, -1, 0, 1, 2, 3, 4];
+/** Long flat clouds over the last of the light: [x, y, length, height], low ones first. */
+const cloud = ([x, y, w, h]: number[]) =>
+  `M${x} ${y}c${w * 0.22} ${-h} ${w * 0.72} ${-h * 1.1} ${w} 0c${-w * 0.3} ${h * 0.5} ${-w * 0.78} ${h * 0.45} ${-w} 0z`;
+const clouds = {
+  low: [
+    [-1240, 306, 520, 8],
+    [-560, 288, 430, 7],
+    [470, 300, 560, 8],
+    [1120, 282, 520, 9],
+    [1830, 304, 560, 8],
+  ],
+  mid: [
+    [-900, 226, 560, 13],
+    [-210, 204, 380, 11],
+    [690, 214, 600, 13],
+    [1440, 188, 640, 14],
+  ],
+  high: [
+    [-1180, 128, 640, 15],
+    [-330, 92, 560, 14],
+    [560, 112, 720, 16],
+    [1560, 84, 680, 15],
+  ],
+};
 /** The light: as wide as the doorway, then the steps, then wider and wider over the lot. */
 const REACH = 900;
 const spread = (half: number, out: number) =>
@@ -56,8 +80,8 @@ const shadow = (x: number, half: number, length: number) => {
           x2="0"
           y2={ground + REACH}
         >
-          <stop offset="0" stop-color="#ffc566" stop-opacity="0.34"></stop>
-          <stop offset="0.3" stop-color="#ffc566" stop-opacity="0.2"></stop>
+          <stop offset="0" stop-color="#ffc566" stop-opacity="0.3"></stop>
+          <stop offset="0.3" stop-color="#ffc566" stop-opacity="0.19"></stop>
           <stop offset="0.85" stop-color="#ffc566" stop-opacity="0"></stop>
         </linearGradient>
         <linearGradient
@@ -72,6 +96,9 @@ const shadow = (x: number, half: number, length: number) => {
           <stop offset="1" stop-color="#1b0b05" stop-opacity="0"></stop>
         </linearGradient>
       </defs>
+      {Object.entries(clouds).map(([height, list]) => (
+        <path class={`dusk-cloud dusk-cloud--${height}`} d={list.map(cloud).join('')} />
+      ))}
       {along.map((n) => (
         <use class="dusk-far" href="#dusk-far" x={n * STRETCH - 260} />
       ))}
@@ -84,7 +111,8 @@ const shadow = (x: number, half: number, length: number) => {
       <g class="dusk-light">
         <path
           class="dusk-steps"
-          d={`M${door - 29} ${floor}h58L${door + 56} ${ground}h-112z`}></path>
+          d={`M${door - 29} ${floor}h58L${door + 56} ${ground}h-112z`}
+        ></path>
         <path fill="url(#dusk-light)" d={spread(56, 470)}></path>
         <path fill="url(#dusk-light)" d={spread(40, 210)}></path>
         <path fill="url(#dusk-shadow)" d={shadow(door - 17, 15, 180)}></path>
@@ -131,6 +159,18 @@ const shadow = (x: number, half: number, length: number) => {
     --cw-slow: 260ms;
     --cw-first: 120ms;
     --cw-next: 105ms;
+  }
+  .dusk-cloud--low {
+    fill: #f0b26a;
+    opacity: 0.45;
+  }
+  .dusk-cloud--mid {
+    fill: #b5603a;
+    opacity: 0.45;
+  }
+  .dusk-cloud--high {
+    fill: #7a3820;
+    opacity: 0.45;
   }
   .dusk-far {
     fill: #6b2f17;
