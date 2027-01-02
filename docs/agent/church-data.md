@@ -176,6 +176,9 @@ The Events "Coming up" block (`EventsBlock.astro`) draws each dated event as a r
 title, weekday, time and place, and one link: "More about it" to the event's own page when it was typed in the Studio
 (2026-12-12, `docs/agent/events.md`), else "Ask about it" to the contact form with the event's name (UX PR D,
 2026-12-06). When there is nothing dated it draws a warm panel instead, "Nothing on the calendar right now."
+From 64rem a row runs the whole width: tile, title, day over time and place, and the link at the far right with a round
+arrow (2027-01-02). The heading's line ends in "The full calendar" (`headLink` on `ChurchBand.astro`), everywhere but
+on `/events/` itself.
 with the Sunday gatherings and their times from Church facts (`dayWithTimes('Sundays', ...)`, never typed) and a
 Plan your visit button; the block's own empty text shows only when no Sunday times are on file.
 
