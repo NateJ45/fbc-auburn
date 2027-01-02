@@ -108,7 +108,8 @@ test.describe('give', () => {
     const cells = page.locator('.cb-board__cell');
     expect(await cells.count()).toBeGreaterThanOrEqual(2);
     for (let i = 0; i < (await cells.count()); i++) {
-      expect(await cells.nth(i).locator('.cb-way__action a').count()).toBe(1);
+      // A link, or the button that copies the address for the envelope (2027-01-02).
+      expect(await cells.nth(i).locator('.cb-way__action :is(a, button)').count()).toBe(1);
     }
     expect(await page.locator('.cb-board').innerText()).not.toMatch(/\$\d/);
   });

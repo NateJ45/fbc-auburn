@@ -1,0 +1,61 @@
+---
+// Safe to edit by hand
+// A button that copies some words (2027-01-02): the church's address on Give, for the envelope. It says
+// "Copied" on itself for a moment, and a screen reader hears it. Where the browser will not let a page copy, the words named by `from` are
+// selected instead, ready to copy by hand. Without script the button is not there.
+interface Props {
+  /** What is copied. Left out, it is the text of `from`. */
+  text?: string;
+  /** The id of the element the words are printed in. */
+  from?: string;
+  /** What the button says: "Copy the address". */
+  label: string;
+  class?: string;
+}
+const { text, from, label, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['copy-words', className]}
+  data-copy-words={text ?? ''}
+  data-copy-from={from}
+>
+  {label}
+</button>
+<span class="sr-only" role="status"></span>
+
+<style>
+  @media (scripting: none) {
+    .copy-words {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // One listener on the document, so a button drawn by a later navigation works too.
+  document.addEventListener('click', async (e) => {
+    const button = (e.target as Element | null)?.closest?.<HTMLElement>('[data-copy-words]');
+    if (!button || button.dataset.copied) return;
+    const source = document.getElementById(button.dataset.copyFrom ?? '');
+    const words = button.dataset.copyWords || source?.innerText || '';
+    let done = 'Copied';
+    try {
+      await navigator.clipboard.writeText(words);
+    } catch {
+      done = 'Press and hold to copy it';
+      if (source) getSelection()?.selectAllChildren(source);
+    }
+    const label = button.textContent;
+    const said = button.nextElementSibling;
+    button.dataset.copied = '1';
+    button.textContent = done;
+    if (said) said.textContent = done;
+    setTimeout(() => {
+      button.textContent = label;
+      if (said) said.textContent = '';
+      delete button.dataset.copied;
+    }, 2500);
+  });
+</script>
