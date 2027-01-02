@@ -1,0 +1,44 @@
+---
+// Safe to edit by hand
+// One line that leads to "Invite a friend" (2027-01-02), under Home's "Coming up". It asks first whether
+// that page is on the website, so archiving the page in the Studio takes this line with it.
+import { INVITE_PATH } from '@/lib/invite';
+import { inviteIsOn } from '@/lib/queries';
+
+const on = await inviteIsOn();
+---
+
+{on && (
+  <p class="invite-line">
+    <span>Know someone who would like to come?</span>
+    <a href={INVITE_PATH}>Invite a friend</a>
+  </p>
+)}
+
+<style>
+  .invite-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5em;
+    margin-top: var(--space-5);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--foreground);
+  }
+  .invite-line a {
+    padding-block: var(--space-2);
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .invite-line a:hover {
+    text-decoration-thickness: 3px;
+  }
+  .invite-line a:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+</style>

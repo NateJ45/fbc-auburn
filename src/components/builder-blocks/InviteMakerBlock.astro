@@ -351,6 +351,10 @@ const data = JSON.stringify({ choices, art: { morning, evening } }).replace(/</g
     :global(html:has(.im-main)) {
       scroll-padding-bottom: 7rem;
     }
+    /* While the pastor looks the page over, his bar has the foot of the screen (ReviewBar.astro). */
+    :global(html[data-reviewing]) .im-main {
+      bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
+    }
   }
   .im-others {
     display: grid;

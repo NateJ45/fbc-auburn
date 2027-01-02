@@ -36,8 +36,10 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
 - **American spelling** (baptized, neighbors, color, around a table). The content script's
   spelling pass (`americanize()`) covers every document; run it again after a large paste.
 - **Two contact verbs.** "Ask a question" (`/contact/?topic=question`, optionally
-  `&about=<a few words>`, which the form puts at the start of the message) and "Tell us you are
-  coming" (`/contact/?visit=sunday-11`, always the site's own Contact form).
+  `&about=<a few words>`, which the form shows as a line above the questions) and "Tell us you are
+  coming" (`/contact/?visit=sunday-11`, always the site's own Contact form). A link with any of the
+  three opens at the form, not at the top of the page (2027-01-02, `ContactFormSection.astro`), so an
+  editor never has to add `#write`.
 - **One child safety sentence, worded the same everywhere**: Plan your visit's Your kids, and the
   Kids and The children's room cards on Ministries. Since 2026-11-19 all three hold the same ASK
   (`SAFETY_ASK` in `finished-copy.mjs`), not a guess: it must be exactly true, so only Jacob can
@@ -86,7 +88,11 @@ Church facts, and events are Events (`src/lib/invite-days.ts`).
 - **You're invited** (`page-come`, `/come/`, and `/come/wednesday/` from the same document): `InviteWelcomeBlock.astro`. Its
   answers are the rows of `visitAnswersSection` on Plan your visit. Always built, even with the page archived or
   missing, so an invitation that was already sent never breaks. Never in search or the sitemap (`astro.config.mjs`).
-- **Turning it off** is archiving `Invite a friend`.
+- **Links to it** are one line under Home's "Coming up" (`InviteLine.astro`), `Invite a friend` in the "This week" menu
+  (Site settings) and "Invite someone to this" on the page of a real event. All ask `inviteIsOn()` (`queries.ts`), and
+  the menu already drops an archived page, so **turning it off** is archiving `Invite a friend` and nothing else.
+- **An event's own page** is what the friend opens for an event: `InvitedBy.astro` puts "Ruth would love to see you
+  there." under its title.
 - **The name.** The link ends in `#from=Ruth`: letters, spaces, hyphens and apostrophes, 24 characters at most, one rule in
   `inviteName()` and again in `src/scripts/invite-greeting.js` (a raw inline script, so it runs before anything that counts
   visits). It is written with `textContent`, taken out of the address, and kept only in that tab's history entry. Anything
@@ -112,9 +118,9 @@ Church facts, and events are Events (`src/lib/invite-days.ts`).
   Sunday times band (times, address, Directions); Walk in with us (`#walk`, the section's own id;
   the guest parking is an ask; Life Groups an optional 9:45 step since 2026-12-12, when the planner came off the page); Your kids (the
   nursery and the child safety sentence are asks); By age (`pyv-kids-ages`: a nursery ask,
-  children, students); What worship is like; Find us (map; the note names the road sign, which
-  reads "Auburn Baptist Church"); Getting in and getting around (the ramp; access inside is an
-  ask); Questions people ask; Tell us you're coming (`pyv-rsvp`, an RSVP with no start time, so
+  children, students; both became "Children, by time of day" in January 2027); What worship is like (six drawn cards
+  since 2027-01-02); Find us (the real roads and a button for each town; the note names the road sign, which
+  reads "Auburn Baptist Church"); Getting in and getting around (the drawing of the two ways in); Questions people ask; Tell us you're coming (`pyv-rsvp`, an RSVP with no start time, so
   it never closes; it says "open here soon" until the RSVP database and email are switched on,
   PENDING 1h). The "On this page" rail gives the in-page links. The photo break and the closing
   band came off (in the backup).

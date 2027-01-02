@@ -11,6 +11,7 @@ import BaptismGraphic from '@/components/motion/BaptismGraphic.astro';
 import BuildingSketch from '@/components/church/BuildingSketch.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import ChurchRooms from '@/components/porch/ChurchRooms.astro';
+import ChurchWayIn from '@/components/porch/ChurchWayIn.astro';
 import { isPortraitSlot, shotFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { imageTextLayout } from '@/lib/layout-variants';
@@ -24,7 +25,10 @@ import { getImage } from 'astro:assets';
 
 interface Props {
   /** FBC Auburn: a photo, or one of the church's drawings with its scroll motion. */
-  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'way-in' | 'mark' | 'baptism' | 'building' | 'none';
+  /** The lines under the drawing of the ways in (art 'way-in'). */
+  wayFront?: string;
+  wayBack?: string;
   image?: any;
   imageSide?: 'left' | 'right';
   eyebrow?: string;
@@ -42,6 +46,8 @@ interface Props {
 
 const {
   art = 'photo',
+  wayFront,
+  wayBack,
   image,
   imageSide = 'left',
   eyebrow,
@@ -55,6 +61,7 @@ const {
 } = Astro.props as Props;
 // The panel layout (src/lib/layout-variants.ts): photos only; a drawing or no picture keeps its own.
 const layout = imageTextLayout(layoutValue, art);
+const wayIn = art === 'way-in';
 const panel = layout === 'panel';
 // The whole photo at its own shape, when the roofline would cut something worth reading.
 const whole = layout === 'whole';
@@ -80,7 +87,7 @@ const caption =
 const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebrow ? 'mt-m' : ''}`;
 ---
 
-{panel && (shot || image?.asset) ? (
+{panel && (shot || wayIn || image?.asset) ? (
   // THE PANEL (2026-11-21, the inner-page rhythm pass; the idea from an airfield site's photo and
   // panel bands, Details reference Airfield La Caminera): the photo fills one half edge to edge,
   // the words sit on a solid navy panel (the Feature look's measured pair, .surface-feature) in
@@ -91,8 +98,10 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
     aria-labelledby={heading ? headingId : undefined}
   >
     <div class="itp__grid" data-reveal>
-      <div class="itp__media">
-        {shot ? (
+      <div class:list={['itp__media', wayIn && 'itp__media--drawn']}>
+        {wayIn ? (
+          <ChurchWayIn front={wayFront} back={wayBack} />
+        ) : shot ? (
           <ShotRequest shot={shot} class="shot--fill" priority={isFirst} />
         ) : (
           <SanityImage
@@ -190,7 +199,9 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
       data-reveal
     >
       <div class:list={[imageFirst ? 'lg:order-1' : 'lg:order-2']}>
-        {art === 'rooms' ? (
+        {wayIn ? (
+          <ChurchWayIn front={wayFront} back={wayBack} />
+        ) : art === 'rooms' ? (
           <ChurchRooms />
         ) : art === 'mark' ? (
           <div class="auburn-art">

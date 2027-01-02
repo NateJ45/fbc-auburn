@@ -126,6 +126,16 @@ export const contactPage = defineType({
     }),
 
     defineField({
+      name: 'formHeading',
+      title: 'Heading over the form',
+      type: 'string',
+      group: 'form',
+      placeholder: 'Write to us',
+      description:
+        'Left empty, it says "Write to us". A link that fills in part of the form opens the page here.',
+      validation: (R) => R.max(40),
+    }),
+    defineField({
       name: 'formIntroNote',
       title: 'Note above the form',
       type: 'text',

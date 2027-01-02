@@ -33,7 +33,6 @@
   .mark-lay,
   .mark-lay__whole,
   .lay-brick,
-  .sill-brick,
   .hb-stone,
   .hb-hero__copy,
   .hb-hero__card,
@@ -69,7 +68,6 @@
   .live-banner,
   .shape-slab::before,
   .hb-photo,
-  [data-sill],
   .shot__note,
   iframe {
     display: none !important;

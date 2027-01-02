@@ -51,13 +51,16 @@ async function openWall(page: Page, formReady = true): Promise<void> {
   await settle(page);
 }
 
+// The map is there three times: towns on the drawing, no ways in, and towns the drawing does not have.
+const EXAMPLES: Record<string, number> = { mapSection: 3 };
+
 const block = (page: Page, type: string) => page.locator(`[data-church-block="${type}"]`);
 
 test.describe('church section library', () => {
   test('every block renders on the wall', async ({ page }) => {
     await openWall(page);
     for (const type of ALWAYS) {
-      await expect(block(page, type), type).toHaveCount(1);
+      await expect(block(page, type), type).toHaveCount(EXAMPLES[type] ?? 1);
     }
   });
 

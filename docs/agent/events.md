@@ -10,7 +10,7 @@ calendar elsewhere), so nothing here is PORTABLE. A port card waits until anothe
 
 - **The event**: `title`, `slug` (the page is `/events/<slug>/`), `allDay`, `start` (datetime),
   `end` (optional, hidden for all-day), `days` (all-day only, 1 to 14), `location` (empty means the
-  church, from Church facts), `summary`, `image`, `body` (paragraphs and bullets), `cancelled`.
+  church, from Church facts; a room here, like "Fellowship Hall", has the address put after it), `summary`, `image`, `body` (paragraphs and bullets), `cancelled`.
 - **Repeats**: `repeats` (`none`, `weekly`, `monthlyDate`, `monthlyWeekday`, `monthlyLast`),
   `weekdays` (weekly only; empty means the start's weekday), `every` (1 = every, 2 = every other),
   `endsOn`, `skipDates`. "The second Tuesday" is worked out from the start date, never typed (rule 15);

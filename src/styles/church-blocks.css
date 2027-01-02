@@ -1779,3 +1779,412 @@ fieldset.cb-field legend {
 .cb.bg-muted .cb-moment__card {
   background: var(--background);
 }
+
+/* ---- Map and directions, with ways to drive in (2027-01-02) ---------------------------------
+   The address and the town buttons on the left, the turns under them, and the real roads large on
+   the right (MapRoads.astro). A phone reads: address, towns, map, turns. */
+.way__in {
+  display: grid;
+  gap: 1.75rem;
+}
+.way__address {
+  display: grid;
+  margin-top: 1.5rem;
+  font-style: normal;
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+.way__address span:first-child {
+  font-weight: 700;
+}
+.way__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.25rem;
+}
+.way__note {
+  max-width: 30rem;
+  margin: 1.5rem 0 0;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.way__choose {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+.way__ask {
+  flex: 1 0 100%;
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: 1.2;
+}
+.way__pick {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.way__town {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 clamp(0.75rem, 3.6vw, 1.1rem);
+  border: 1px solid color-mix(in srgb, var(--heading-solid) 25%, transparent);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .way__town:hover {
+    border-color: var(--heading-solid);
+  }
+}
+.way__pick:checked + .way__town {
+  border-color: var(--heading-solid);
+  background: var(--heading-solid);
+  color: #fff;
+}
+.way__pick:focus-visible + .way__town {
+  outline: 3px solid var(--ring, var(--heading-solid));
+  outline-offset: 2px;
+}
+/* One way at a time, its turns and its line on the map together. A browser that cannot do this reads
+   every way, one after the other. */
+@supports selector(:has(*)) {
+  .way__steps,
+  .roads__route {
+    display: none;
+  }
+  .way:has([data-pick='1']:checked) [data-way='1'],
+  .way:has([data-pick='2']:checked) [data-way='2'],
+  .way:has([data-pick='3']:checked) [data-way='3'],
+  .way:has([data-pick='4']:checked) [data-way='4'],
+  .way:has([data-pick='5']:checked) [data-way='5'],
+  .way:has([data-pick='6']:checked) [data-way='6'] {
+    display: grid;
+  }
+}
+.way__steps {
+  position: relative;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.way__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+}
+/* Bricks laid from one turn to the next. */
+.way__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 2.5rem;
+  bottom: -1.1rem;
+  left: calc(1.25rem - 4px);
+  width: 8px;
+  background: repeating-linear-gradient(#8e3519 0 15px, transparent 15px 18px);
+}
+.way__step p {
+  margin: 0;
+  max-width: 30em;
+  padding-top: 0.45rem;
+  line-height: 1.5;
+}
+.way__dot {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid var(--brick);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.way__step:last-child .way__dot {
+  background: var(--brick);
+  color: #fff;
+}
+.way__step:last-child p {
+  font-weight: 700;
+}
+@media (min-width: 48rem) {
+  .way__in {
+    grid-template:
+      'where map' auto
+      'choose map' auto
+      'turns map' 1fr / minmax(0, 6fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .way__where {
+    grid-area: where;
+  }
+  .way__choose {
+    grid-area: choose;
+  }
+  .way__turns {
+    grid-area: turns;
+  }
+  .way__map {
+    grid-area: map;
+  }
+}
+@media print {
+  .way .way__steps {
+    display: grid;
+    margin-bottom: 1.5rem;
+  }
+  /* On paper the town buttons are gone, so each set of turns says where it starts. */
+  .way__steps::before {
+    content: attr(aria-label);
+    display: block;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-title-sm);
+  }
+  .way__steps:not(:first-child) {
+    margin-top: var(--space-6);
+  }
+  /* The road signs keep their white ground (print.css clears every other), or the route runs through
+     the numbers. */
+  main .roads :is(.roads__no, .roads__bp) {
+    border: 1.5px solid #000000;
+    background-color: #ffffff !important;
+    print-color-adjust: exact;
+  }
+  .way__pick,
+  .way__town {
+    display: none;
+  }
+}
+
+/* ---- The drawn roads (MapRoads.astro) -------------------------------------------------------- */
+.roads {
+  margin: 0;
+}
+.roads__sheet {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: #e8dccf;
+  color: #33170e;
+}
+.roads__sheet > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.roads path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.roads .roads__river {
+  stroke: #c6d3d1;
+  stroke-width: 24;
+}
+.roads .roads__edge {
+  stroke: #bfa794;
+  stroke-width: 18;
+}
+.roads .roads__road {
+  stroke: #fffdf9;
+  stroke-width: 13;
+}
+/* The chosen way: whole bricks over a pale bed, laid from the town to the church. */
+.roads .roads__bed {
+  stroke: #fffdf9;
+  stroke-width: 23;
+}
+.roads .roads__bricks {
+  stroke: #8e3519;
+  stroke-width: 15;
+  stroke-linecap: butt;
+  stroke-dasharray: 21 4;
+}
+.roads .roads__drive {
+  stroke: #fff;
+  stroke-width: 30;
+  stroke-dasharray: 1;
+}
+.roads__close .roads__edge {
+  stroke-width: 42;
+}
+.roads__close .roads__road {
+  stroke-width: 34;
+}
+.roads__close .roads__bed {
+  stroke-width: 34;
+}
+.roads__close .roads__bricks {
+  stroke-width: 21;
+  stroke-dasharray: 27 5;
+}
+.roads .roads__arrow {
+  fill: #8e3519;
+  stroke: #fffdf9;
+  stroke-width: 6;
+  paint-order: stroke;
+}
+.roads__light rect {
+  fill: #33170e;
+}
+.roads__dot {
+  fill: #fffdf9;
+  stroke: #33170e;
+  stroke-width: 6;
+}
+.roads__pin {
+  fill: #8e3519;
+  stroke: #fffdf9;
+  stroke-width: 6;
+}
+.roads__ring,
+.roads .roads__sight {
+  fill: none;
+  stroke: #33170e;
+  stroke-width: 2.5;
+}
+.roads__lens {
+  fill: #fbf6ef;
+}
+.roads__rim {
+  fill: none;
+  stroke: #33170e;
+  stroke-width: 5;
+}
+.roads__town,
+.roads__no,
+.roads__bp,
+.roads__church {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.roads__town {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 4.6cqi, 1.6rem);
+  text-shadow:
+    0 0 4px #e8dccf,
+    0 0 4px #e8dccf,
+    0 0 8px #e8dccf;
+}
+.roads__town.is-oxford {
+  transform: translateY(-55%);
+}
+.roads__town.is-hamilton {
+  transform: translate(-100%, -100%);
+}
+.roads__town.is-fairfield {
+  transform: translate(-100%, -55%);
+}
+.roads__town--small {
+  font-size: clamp(1rem, 3.6cqi, 1.2rem);
+  transform: translate(0.9em, 0.75em);
+}
+.roads__no {
+  min-width: 2.1em;
+  padding: 0.2em 0.35em;
+  border: 2px solid #33170e;
+  border-radius: var(--radius-tag);
+  background: #fffdf9;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.roads__bp {
+  padding: 0.2em 0.35em;
+  border-radius: var(--radius-tag);
+  background: #33170e;
+  color: #fffdf9;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.roads__church {
+  display: grid;
+  justify-items: center;
+  width: 36%;
+  margin-top: 2.6%;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  transform: translateX(-56%);
+}
+.roads__church svg {
+  width: 74%;
+  height: auto;
+}
+/* On a small map the drawing says it alone: the address is a few lines up. */
+@container (max-width: 30rem) {
+  .roads__church svg {
+    width: clamp(3.1rem, 22cqi, 5.25rem);
+  }
+  .roads__church span {
+    display: none;
+  }
+}
+.roads__credit {
+  margin-top: 0.6rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.roads__credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roads .roads__drive {
+    animation: roads-drive 1.1s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+  }
+}
+@keyframes roads-drive {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- RSVP: a door held open beside the form, on a wide screen where the form runs long ------ */
+.cb-welcome {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .cb-welcome {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 1.5rem;
+    max-width: 24rem;
+    margin-top: 3rem;
+    padding: 2.5rem 1.5rem 0;
+    border-bottom: 12px solid transparent;
+    border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+    background:
+      linear-gradient(#f1e8de, #f1e8de) padding-box,
+      var(--brick-course) border-box;
+  }
+}

@@ -383,6 +383,8 @@ const editKeyOf = (block: unknown) => {
       ) : s._type === 'imageTextSection' ? (
         <ImageText
           art={s.art}
+          wayFront={s.wayFront}
+          wayBack={s.wayBack}
           image={s.image}
           imageSide={s.imageSide}
           eyebrow={s.eyebrow}
