@@ -140,6 +140,14 @@ each one at the top of `dist/client/_redirects` after the build (the build log s
 An **archived** page is not built at all, so its URL 404s, it drops out of the menus, and
 it never reaches the sitemap.
 
+An address typed **the way it was said** still arrives (`/Visit`, `/planyourvisit`, "/plan your
+visit", `/visit.` with a full stop). `src/lib/typed-address.ts` takes a second look only when the
+site's answer is "not found": it compares the address with the pages in the sitemap without
+capitals, spaces, hyphens or punctuation, then falls back to the same address in small letters,
+which is how a short link is found. It answers with a 302, keeps the `?query`, and leaves files,
+`/api`, `/studio`, `/preview` and `/private` alone. Nothing to keep up to date: a new page is in the
+sitemap by itself. Try one on `wrangler dev`, not on a static server.
+
 ### One bad entry never stops the website (PORTS.md card 245)
 
 Cloudflare refuses a whole upload over one line of `_redirects` it cannot read, so a redirect
