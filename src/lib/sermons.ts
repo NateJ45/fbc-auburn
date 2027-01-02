@@ -251,6 +251,15 @@ export const playsInPlace = (s: {
   audio?: { url?: string | null } | null;
 }): boolean => Boolean(sermonVideo(s.videoUrl)?.embedUrl) || Boolean(s.audio?.url);
 
+/**
+ * What a visitor can do with this sermon, in a word for a button: watch its video, else listen to its
+ * recording. Empty when it has neither, so no list and no picture promises what is not there.
+ */
+export const sermonVerb = (s: {
+  videoUrl?: string | null;
+  audio?: { url?: string | null } | null;
+}): 'Watch' | 'Listen' | '' => (sermonVideo(s.videoUrl) ? 'Watch' : s.audio?.url ? 'Listen' : '');
+
 // ── Dates ────────────────────────────────────────────────────────────────────
 
 const CHURCH_DAY = new Intl.DateTimeFormat('en-CA', {

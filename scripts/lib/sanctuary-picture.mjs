@@ -8,6 +8,10 @@
 import { Part, rect } from './brick-scene.mjs';
 
 export const SANCTUARY = { width: 640, height: 360 };
+/** How the file is printed: half a unit is finer than a screen shows, and keeps it under 30 KB. */
+export const FINISH = { rough: 1.1, rim: 1, specks: 0.5, scale: 2 };
+/** The letters carved on the table in the room: IN REMEMBRANCE OF ME, one brick for each. */
+export const CARVED = [2, 11, 2, 2];
 const { width: W, height: H } = SANCTUARY;
 /** Where the wall meets the platform. */
 const FLOOR = 66;
@@ -214,11 +218,10 @@ function table() {
   p.back(rect(224, 70, 416, 104));
   p.along({ from: [212, 98], to: [428, 98], t: 10, l: 44, deck: OAK });
   p.piece('S', rect(224, 70, 416, 96));
-  const words = [2, 11, 2, 2]; // IN REMEMBRANCE OF ME
   const gap = 1.4;
-  const step = 164 / (words.reduce((n, w) => n + w, 0) + (words.length - 1) * gap);
+  const step = 164 / (CARVED.reduce((n, w) => n + w, 0) + (CARVED.length - 1) * gap);
   let x = 238;
-  for (const letters of words) {
+  for (const letters of CARVED) {
     for (let i = 0; i < letters; i++)
       p.piece('M+', rect(x + i * step + 1.3, 78.5, x + (i + 1) * step - 1.3, 87.5));
     x += (letters + gap) * step;
@@ -243,8 +246,8 @@ function table() {
 }
 
 /** The whole room as one SVG: every layer over the one behind it. */
-export function sanctuary(finish) {
-  const scale = finish?.scale ?? 4;
+export function sanctuary(finish = FINISH) {
+  const { scale } = finish;
   let count = 0;
   const layers = [room(), baptistry(), baptistryFront(), ...flags(), pulpit(), table()].map(
     (part) => {

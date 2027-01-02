@@ -1,39 +1,51 @@
 ---
 // Safe to edit by hand
 // scaffold-file: porch-pages
-// "Letters from the porch", group 4 (2026-12-13): Sermons, the newest then every sermon. The newest
-// sermon set large (its picture, the series and date on one small line, the title, the passage and
-// who preached), then the rest in two columns with a pill for each series in use above them
-// (porch.ts, seriesPills) and the count beside the list's heading. A pill hides the rows of other
-// series, keeps the choice in the address (?series=gospel-of-mark) so it can be shared, and a
-// polite live region says how many show. Without JavaScript the pills stay hidden and every sermon
-// shows. The sermons come from Sermons in the Studio; this block holds only its words. An example
-// sermon named by a private note never gets here (src/lib/unfinished.ts), so before the first real
-// sermon the block shows its waiting line instead.
+// "Letters from the porch", group 4 (2026-12-13; drawn again 2027-01-02): Sermons, every sermon kept
+// on a shelf of the Bible's 66 books (BibleShelf.astro), then listed. Pressing a book, or its button
+// under the shelf, shows the sermons from it in the order of the book ("Mark, from the beginning"),
+// and keeps the choice in the address (?book=mark) so it can be shared. All is newest first. A church
+// that preaches through one book at a time has one book on the shelf for months: then there are no
+// buttons under it, and one beside the list's heading turns the list round ("Start from the
+// beginning"). The first twelve show, then a button for the rest. A polite live region says how many
+// there are. Each row says what it has, a video or a recording, and a sermon with neither says
+// nothing (sermonVerb). Without JavaScript the buttons stay hidden and every sermon shows.
 //
-// Borrowed, not copied:
+// Before the first sermon is recorded the shelf stands there pale, and its sign says so in the
+// block's own words. An example sermon named by a private note never gets here
+// (src/lib/unfinished.ts). The sermons come from Sermons in the Studio; this block holds only words.
+//
+// The newest sermon leads the list as a large feature, unless the page already opens with the Watch
+// panel, which shows that same sermon on its screen (`newestShown`, from SectionRenderer).
+//
+// Borrowed, not copied (the shelf's own are in BibleShelf.astro):
 //   - Details, Zypsy: the latest featured large, then pill filters over a two-column list.
-//   - Mobbin, Windsurf (blog): the tag and date on one small line above the title.
 //   - Mobbin, Trawelt: the count set small and raised beside the list's heading.
-// The watch room (2026-12-13): a sermon with a YouTube video or an audio file plays in a window over
-// the page (src/components/porch/SermonWatch.astro, docs/agent/modals.md) and closing it leaves the
-// visitor where they were. The link stays the sermon's page, which is where it goes without script.
+//   - Mobbin, Dropbox's podcast: each episode a ruled row with its own round play mark at the end.
+// The watch room (2026-12-13): a sermon with a YouTube or TikTok video, or an audio file, plays in a
+// window over the page (src/components/porch/SermonWatch.astro, docs/agent/modals.md) and closing it
+// leaves the visitor where they were. The link stays the sermon's page, which is where it goes
+// without script, and for a sermon older than the newest WATCH_ROOMS.
 // Light only (rule 3).
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
 import { urlFor } from '@/lib/sanity';
 import { getAllSermons } from '@/lib/collection-queries';
+import { churchDataNow } from '@/lib/church-feeds';
 import {
+  bookOf,
   lengthLabel,
   longDate,
   preacherName,
   sermonHref,
   shortDate,
   playsInPlace,
+  sermonVerb,
   sortSermons,
   type SermonDoc,
 } from '@/lib/sermons';
-import { seriesPills } from '@/lib/porch';
+import { bibleShelves, bookInHand, bookSlug, booksInUse, passageStart } from '@/lib/bible-shelf';
+import BibleShelf from '@/components/porch/BibleShelf.astro';
 import SermonWatch from '@/components/porch/SermonWatch.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
 import { modalHash } from '@/lib/porch-modal';
@@ -44,11 +56,16 @@ interface Props {
   headingId: string;
   /** The first section on the page: its heading is the page's h1. */
   opens?: boolean;
+  /** The page's Watch panel already shows the newest sermon large: list it with the others. */
+  newestShown?: boolean;
 }
-const { block, headingId, opens = false } = Astro.props;
+const { block, headingId, opens = false, newestShown = false } = Astro.props;
 const Heading = opens ? 'h1' : 'h2';
 const Sub = opens ? 'h2' : 'h3';
 const Item = opens ? 'h3' : 'h4';
+/** How many rows show before the "Show all" button, and how many sermons get a window of their own. */
+const FIRST_ROWS = 12;
+const WATCH_ROOMS = 24;
 
 let list = sortSermons((await getAllSermons()).filter((s) => s.title && s.slug));
 // The styleguide wall borrows the local example sermons (tests/fixtures/collections.json) when the
@@ -59,15 +76,19 @@ if (list.length < 2 && Astro.url.pathname.startsWith('/styleguide/')) {
   };
   list = sortSermons(fx.sermons.filter((s) => s.title && s.slug));
 }
-const [newest, ...rest] = list;
-const pills = seriesPills(rest);
+const feature = newestShown ? null : (list[0] ?? null);
+const rest = feature ? list.slice(1) : list;
+const shelves = bibleShelves(list);
+const books = booksInUse(shelves);
+const inHand = bookInHand(list, churchDataNow());
 const pictureOf = (s: SermonDoc) =>
   (s.image?.asset ? s.image : (s.series?.art as { asset?: unknown } | null)) ?? null;
-const newestPicture = newest ? pictureOf(newest) : null;
+const featurePicture = feature ? pictureOf(feature) : null;
 // The watch room's opener attributes for a sermon that can play here, else none.
+const watchable = list.slice(0, WATCH_ROOMS).filter(playsInPlace);
 const watchId = (s: SermonDoc) => `pm-watch-${headingId}-${s.slug}`;
 const watchAttrs = (s: SermonDoc) =>
-  playsInPlace(s)
+  watchable.includes(s)
     ? {
         'data-porch-open': watchId(s),
         'data-porch-hash': modalHash('watch', s.slug ?? s._id),
@@ -75,14 +96,13 @@ const watchAttrs = (s: SermonDoc) =>
         'aria-haspopup': 'dialog' as const,
       }
     : {};
-const watchable = list.filter(playsInPlace);
 // The row peek (src/scripts/row-peek.ts): the sermon's picture, shown beside a mouse pointer.
 const peekOf = (s: SermonDoc) => {
   const p = pictureOf(s);
   return p?.asset ? urlFor(p).width(320).height(400).fit('crop').auto('format').url() : undefined;
 };
-const metaOf = (s: SermonDoc) =>
-  [s.passage, preacherName(s), lengthLabel(s.minutes)].filter(Boolean).join(' · ');
+const dot = (words: (string | null | undefined)[]) => words.filter(Boolean).join(' · ');
+const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest first');
 ---
 
 <section
@@ -105,94 +125,128 @@ const metaOf = (s: SermonDoc) =>
       {block.intro && <p class="ss-lede">{block.intro}</p>}
     </header>
 
-    {newest ? (
-      <>
-        <article class="ss-feature">
-          <a class="ss-feature__link" href={sermonHref(newest.slug)} {...watchAttrs(newest)}>
-            <div class:list={['ss-feature__pic', !newestPicture && 'is-blank']}>
-              {newestPicture ? (
-                <SanityImage
-                  source={newestPicture as never}
-                  width={960}
-                  height={600}
-                  sizes="(min-width: 64rem) 34rem, 92vw"
-                  alt=""
-                  loading={opens ? 'eager' : 'lazy'}
-                  class="ss-feature__img"
-                />
-              ) : (
-                <span class="ss-feature__play" aria-hidden="true" />
-              )}
-            </div>
-            <div class="ss-feature__words">
-              <p class="ss-tagline">
-                <span class="ss-tag">Newest</span>
-                {newest.series?.title && <span>{newest.series.title}</span>}
-                {newest.date && <time datetime={newest.date}>{longDate(newest.date)}</time>}
-              </p>
-              <Sub class="ss-feature__title">{newest.title}</Sub>
-              {metaOf(newest) && <p class="ss-meta">{metaOf(newest)}</p>}
-              {newest.summary && <p class="ss-feature__summary">{newest.summary}</p>}
-              <span class="ss-feature__go">Watch or listen</span>
-            </div>
-          </a>
-        </article>
+    <BibleShelf shelves={shelves} inHand={inHand}>
+      {list.length > 0 ? (
+        <>
+          <p class="sb-sign__big">Press a book to see the sermons from it.</p>
+          {inHand && (
+            <p class="sb-sign__small">The gold marker is in the book we are in now: {inHand}.</p>
+          )}
+        </>
+      ) : (
+        <>
+          {block.emptyText && <p class="sb-sign__big">{block.emptyText}</p>}
+          <p class="sb-sign__small">A book turns to solid brick when there is a sermon from it.</p>
+        </>
+      )}
+    </BibleShelf>
 
-        {rest.length > 0 && (
-          <div class="ss-list">
-            <div class="ss-list__head">
-              <Sub id={`${headingId}-list`} class="ss-list__title">
-                {block.listHeading || 'Earlier sermons'}
-                <sup class="ss-count" data-shelf-count>
-                  {rest.length}
-                </sup>
-              </Sub>
-              {pills.length > 1 && (
-                <div
-                  class="ss-pills"
-                  role="group"
-                  aria-label="Show a series"
-                  data-shelf-pills
-                  hidden
-                >
-                  <button type="button" class="ss-pill" aria-pressed="true" data-shelf-pill="">
-                    All
-                  </button>
-                  {pills.map((p) => (
-                    <button
-                      type="button"
-                      class="ss-pill"
-                      aria-pressed="false"
-                      data-shelf-pill={p.slug}
-                    >
-                      {p.title}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <p class="sr-only" aria-live="polite" data-shelf-status />
-            <ul class="ss-rows" aria-labelledby={`${headingId}-list`}>
-              {rest.map((s) => (
-                <li
-                  class="ss-row"
-                  data-shelf-row
-                  data-series={s.series?.slug ?? ''}
-                  data-peek={peekOf(s)}
-                >
-                  <a class="ss-row__link" href={sermonHref(s.slug)} {...watchAttrs(s)}>
-                    <span class="ss-row__date">{shortDate(s.date)}</span>
-                    <Item class="ss-row__title">{s.title}</Item>
-                    {metaOf(s) && <span class="ss-row__meta">{metaOf(s)}</span>}
-                  </a>
-                </li>
-              ))}
-            </ul>
+    {books.length > 1 && (
+      <div
+        class="ss-pills"
+        role="group"
+        aria-label="Show the sermons from one book of the Bible"
+        data-shelf-pills
+        hidden
+      >
+        <button type="button" class="ss-pill" aria-pressed="true" data-shelf-pill="">
+          All
+        </button>
+        {books.map((b) => (
+          <button
+            type="button"
+            class="ss-pill"
+            aria-pressed="false"
+            data-shelf-pill={b.slug}
+            data-name={b.name}
+          >
+            {b.name} <span class="ss-pill__n">{b.count}</span>
+          </button>
+        ))}
+      </div>
+    )}
+
+    {feature && (
+      <article class="ss-feature" data-shelf-feature>
+        <a class="ss-feature__link" href={sermonHref(feature.slug)} {...watchAttrs(feature)}>
+          <div class:list={['ss-feature__pic', !featurePicture && 'is-blank']}>
+            {featurePicture ? (
+              <SanityImage
+                source={featurePicture as never}
+                width={960}
+                height={600}
+                sizes="(min-width: 64rem) 34rem, 92vw"
+                alt=""
+                loading="lazy"
+                class="ss-feature__img"
+              />
+            ) : (
+              <span class="ss-feature__play" aria-hidden="true" />
+            )}
           </div>
-        )}
-      </>
-    ) : (
-      block.emptyText && <p class="ss-empty">{block.emptyText}</p>
+          <div class="ss-feature__words">
+            <p class="ss-tagline">
+              <span class="ss-tag">Newest</span>
+              {feature.passage && <span>{feature.passage}</span>}
+              {feature.date && <time datetime={feature.date}>{longDate(feature.date)}</time>}
+            </p>
+            <Sub class="ss-feature__title">{feature.title}</Sub>
+            {dot([preacherName(feature), lengthLabel(feature.minutes)]) && (
+              <p class="ss-meta">{dot([preacherName(feature), lengthLabel(feature.minutes)])}</p>
+            )}
+            {feature.summary && <p class="ss-feature__summary">{feature.summary}</p>}
+            {sermonVerb(feature) && <span class="ss-feature__go">{sermonVerb(feature)}</span>}
+          </div>
+        </a>
+      </article>
+    )}
+
+    {rest.length > 0 && (
+      <div class="ss-list" data-shelf-list data-first={FIRST_ROWS}>
+        <div class="ss-list__head">
+          <Sub id={`${headingId}-list`} class="ss-list__title">
+            <span data-shelf-name data-all={listName}>
+              {listName}
+            </span>
+            <sup class="ss-count" data-shelf-count>
+              {rest.length}
+            </sup>
+          </Sub>
+          {books.length === 1 && list.length > 1 && (
+            <button type="button" class="ss-turn" data-shelf-turn hidden />
+          )}
+        </div>
+        <p class="sr-only" aria-live="polite" data-shelf-status />
+        <ul class="ss-rows" aria-labelledby={`${headingId}-list`} data-shelf-rows>
+          {/* The feature's own row is only for its book's list: with All chosen it is already above. */}
+          {list.map((s) => (
+            <li
+              class="ss-row"
+              data-shelf-row
+              data-book={bookOf(s.passage) ? bookSlug(bookOf(s.passage) ?? '') : ''}
+              data-at={passageStart(s.passage)}
+              data-above={s === feature ? '' : undefined}
+              data-peek={peekOf(s)}
+              hidden={s === feature}
+            >
+              <a class="ss-row__link" href={sermonHref(s.slug)} {...watchAttrs(s)}>
+                {s.passage && <span class="ss-row__passage">{s.passage}</span>}
+                <Item class="ss-row__title">{s.title}</Item>
+                <span class="ss-row__meta">
+                  {dot([shortDate(s.date), preacherName(s), lengthLabel(s.minutes)])}
+                </span>
+                {sermonVerb(s) && (
+                  <span class="ss-row__go">
+                    {sermonVerb(s)}
+                    <i aria-hidden="true" />
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="ss-more" data-shelf-more hidden />
+      </div>
     )}
   </div>
   {watchable.map((s) => (
@@ -202,42 +256,135 @@ const metaOf = (s: SermonDoc) =>
 </section>
 
 <script>
-  // The series pills. The rows are all in the HTML; this only hides the ones of other series.
-  function runShelves() {
-    for (const root of document.querySelectorAll<HTMLElement>('[data-shelf]')) {
-      const group = root.querySelector<HTMLElement>('[data-shelf-pills]');
-      if (!group || root.dataset.shelfReady) continue;
-      root.dataset.shelfReady = '1';
-      const pills = [...group.querySelectorAll<HTMLButtonElement>('[data-shelf-pill]')];
-      const rows = [...root.querySelectorAll<HTMLElement>('[data-shelf-row]')];
-      const count = root.querySelector<HTMLElement>('[data-shelf-count]');
-      const status = root.querySelector<HTMLElement>('[data-shelf-status]');
-      group.hidden = false;
+  // The shelf and the buttons under it choose a book; the rows are all in the HTML, and this hides
+  // the other books', puts the chosen one's in the order of the book, and shows twelve at a time.
+  function runShelf(root: HTMLElement) {
+    const all = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const one = (sel: string) => root.querySelector<HTMLElement>(sel);
+    const spines = all('[data-spine]');
+    const pills = all<HTMLButtonElement>('[data-shelf-pill]');
+    const rows = all('[data-shelf-row]');
+    const list = one('[data-shelf-list]');
+    const more = one('[data-shelf-more]');
+    const feature = one('[data-shelf-feature]');
+    const name = one('[data-shelf-name]');
+    const words = one('[data-sign-words]');
+    const sign = one('[data-sign-book]');
+    const turn = one('[data-shelf-turn]');
+    // The books with sermons in them, by their short name in the address.
+    const books = new Map(
+      spines.filter((s) => s.dataset.count).map((s) => [s.dataset.spine ?? '', s.dataset.name]),
+    );
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-      const show = (slug: string, announce: boolean) => {
-        let n = 0;
-        for (const r of rows) {
-          const on = !slug || r.dataset.series === slug;
-          r.hidden = !on;
-          if (on) n += 1;
-        }
-        pills.forEach((p) =>
-          p.setAttribute('aria-pressed', p.dataset.shelfPill === slug ? 'true' : 'false'),
-        );
-        if (count) count.textContent = String(n);
-        if (announce && status) status.textContent = `${n} ${n === 1 ? 'sermon' : 'sermons'}`;
-        const url = new URL(window.location.href);
-        if (slug) url.searchParams.set('series', slug);
-        else url.searchParams.delete('series');
-        if (announce) history.replaceState(history.state, '', url);
-      };
-      pills.forEach((p) =>
-        p.addEventListener('click', () => show(p.dataset.shelfPill ?? '', true)),
-      );
-      const wanted = new URL(window.location.href).searchParams.get('series') ?? '';
-      show(pills.some((p) => p.dataset.shelfPill === wanted) ? wanted : '', false);
-    }
+    // The sign: the book under the pointer, or the one just tapped, in place of its usual words.
+    const read = (spine: HTMLElement | null) => {
+      if (!words || !sign) return;
+      words.classList.toggle('is-away', Boolean(spine));
+      sign.hidden = !spine;
+      if (!spine) return;
+      const { name: book = '', chapters = '', count } = spine.dataset;
+      const long = plural(Number(chapters), 'chapter');
+      const heard = count
+        ? `${plural(Number(count), 'sermon')} on the shelf.`
+        : 'No sermon from it here yet.';
+      one('[data-sign-name]')!.textContent = book;
+      one('[data-sign-line]')!.textContent = `${long}. ${heard}`;
+    };
+    const spineOf = (e: Event) =>
+      (e.target as Element | null)?.closest?.<HTMLElement>('[data-spine]') ?? null;
+    const shelf = one('.sb-case');
+    shelf?.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'mouse') read(spineOf(e));
+    });
+    shelf?.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') read(null);
+    });
+
+    let book = '';
+    let opened = false;
+    let moved = false;
+    const draw = () => {
+      const shown = rows.filter((r) => (book ? r.dataset.book === book : !('above' in r.dataset)));
+      if (book) shown.sort((a, b) => Number(a.dataset.at) - Number(b.dataset.at));
+      const first = Number(list?.dataset.first);
+      const cut = !opened && shown.length > first + 2 ? first : shown.length;
+      for (const r of rows) r.hidden = true;
+      shown.forEach((r, i) => (r.hidden = i >= cut));
+      // The chosen book's rows in its own order, or every row back in date order.
+      if (book || moved) one('[data-shelf-rows]')?.append(...(book ? shown : rows));
+      moved = Boolean(book);
+      if (more) {
+        more.hidden = cut === shown.length;
+        more.textContent = `Show all ${plural(shown.length, 'sermon')}`;
+      }
+      if (feature) feature.hidden = Boolean(book);
+      for (const p of pills)
+        p.setAttribute('aria-pressed', String((p.dataset.shelfPill ?? '') === book));
+      for (const s of spines) s.classList.toggle('is-on', s.dataset.spine === book);
+      if (name)
+        name.textContent = book
+          ? `${books.get(book)}, from the beginning`
+          : (name.dataset.all ?? '');
+      if (turn) {
+        turn.hidden = false;
+        turn.textContent = book
+          ? 'Newest first'
+          : `Start from the beginning of ${[...books.values()][0]}`;
+      }
+      const count = one('[data-shelf-count]');
+      if (count) count.textContent = String(shown.length);
+      return shown.length;
+    };
+    const choose = (next: string) => {
+      book = next;
+      opened = false;
+      const n = draw();
+      const status = one('[data-shelf-status]');
+      const from = books.get(book);
+      if (status) status.textContent = plural(n, 'sermon') + (from ? ` from ${from}` : '');
+      const url = new URL(window.location.href);
+      if (book) url.searchParams.set('book', book);
+      else url.searchParams.delete('book');
+      history.replaceState(history.state, '', url);
+    };
+
+    const buttons = one('[data-shelf-pills]');
+    if (buttons) buttons.hidden = false;
+    for (const p of pills) p.addEventListener('click', () => choose(p.dataset.shelfPill ?? ''));
+    turn?.addEventListener('click', () => choose(book ? '' : ([...books.keys()][0] ?? '')));
+    const wanted = new URL(window.location.href).searchParams.get('book') ?? '';
+    if (books.has(wanted)) book = wanted;
+    shelf?.addEventListener('click', (e) => {
+      const spine = spineOf(e);
+      if (!spine) return;
+      read(spine);
+      const slug = spine.dataset.spine ?? '';
+      if (!books.has(slug)) return;
+      choose(slug === book ? '' : slug);
+      // The list is under the shelf: bring its heading up if it is off the screen.
+      const top = list?.getBoundingClientRect().top ?? 0;
+      if (book && top > window.innerHeight * 0.8)
+        list?.scrollIntoView({
+          block: 'center',
+          behavior: document.documentElement.classList.contains('motion') ? 'smooth' : 'auto',
+        });
+    });
+    more?.addEventListener('click', () => {
+      const at = rows.filter((r) => !r.hidden).length;
+      opened = true;
+      draw();
+      // Carry on from the first sermon that was hidden, for a keyboard and a screen reader.
+      all('[data-shelf-row]:not([hidden]) a')[at]?.focus({ preventScroll: true });
+    });
+    if (rows.length) draw();
   }
 
-  document.addEventListener('astro:page-load', runShelves);
+  document.addEventListener('astro:page-load', () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-shelf]')) {
+      if (root.dataset.shelfReady) continue;
+      root.dataset.shelfReady = '1';
+      runShelf(root);
+    }
+  });
 </script>

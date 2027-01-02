@@ -1,44 +1,53 @@
 ---
 // Safe to edit by hand
 // scaffold-file: porch-pages
-// Watch: the cinema panel (watchCinemaSection, 2026-12-13): the Watch page in "Letters from the
-// porch", group 2 (docs/design-directions/2026-12-13-inner-pages/README.md, "What carries over": a
-// darker cinema band with this Sunday's sermon, and B's "Live in" countdown). A floating brown panel
-// on the page's one ground (the flow rule's dark passage): the heading and a few words, a live pill
-// that counts down to worship, the Watch live button, then the latest message big, like a screen.
+// Watch: the cinema panel (watchCinemaSection, 2026-12-13; drawn again 2027-01-02). A floating brown
+// panel on the page's one ground (the flow rule's dark passage): what the page is for, a screen, and
+// how to watch from home.
+//
+// The screen always has something on it:
+//   - a sermon, when there is one: its picture with a play button, and its name under it. A YouTube or
+//     TikTok video or a recording plays in a window over the page (the watch room,
+//     src/components/porch/SermonWatch.astro), and without script the link is the sermon's own page;
+//   - before the first one, the room itself: the front of the sanctuary drawn in brick from the
+//     church's own photo (scripts/lib/sanctuary-picture.mjs), with how long until it is live.
 //
 // NO NEW FEEDS. Everything comes the way the Watch block (src/components/sections/WatchSection.astro)
 // gets it: the stream and the Facebook page from Church facts, worship's start from worshipStart()
 // (the last Sunday gathering), the message from the same first-match order (a sermon from the last
 // eight days, then the YouTube replay through LastSunday, then the newest sermon as "Latest
-// message", then the editor's "no video yet" line), and "Live now" from the live layer
-// (src/lib/live-client.ts: window.__churchLive and the `church:live` event).
+// message"), and "Live now" from the live layer (src/lib/live-client.ts: window.__churchLive and the
+// `church:live` event).
 //
 // Watching from home (2027-01-01): every "Watch live" on the site lands here (#live). Between Sundays
 // it leads with when ("Sunday at 11:00") and what to do then, and its links are quiet, because there is
-// nothing to see on a Tuesday; while the live layer says worship is on it says "Live now" and the first
-// link turns red. It offers every place worship streams and says which one asks for a log-in
-// (src/lib/live-service.ts watchPlaces): a signed-out visitor to the church's Facebook page is told the
-// content is not available.
+// nothing to see on a Tuesday; while the live layer says worship is on it says "Live now", the first
+// link turns red, and this part comes before the screen. It offers every place worship streams and
+// says which one asks for a log-in (src/lib/live-service.ts watchPlaces): a signed-out visitor to the
+// church's Facebook page is told the content is not available.
 //
-// The countdown, by script only: "Live in" over dark tiles, two digits each for days, hours and
-// minutes, on the church's clock. Screen readers get the sentence ("Live in 2 days, 4 hours") instead
-// of the tiles. The maths is in src/lib/porch.ts (minutesUntilWorship, countdownParts,
-// liveCountdownLabel, unit-tested). It ticks every 30 seconds and the timer is cleared before a
-// view-transition swap. With nowhere to watch the whole part is left out.
-// Borrowed, not copied (2026-12-13): the countdown as separate dark tiles over the picture, with the
-// buttons below (Details: The Art of Documentary, its hero's flip countdown; no seconds and no flip
-// here, the tiles turn over once a minute); the message's label as a small tag over its title
-// (Mobbin: Webflow's livestream cards); the red-lit Live now capsule (Mobbin: MasterClass's LIVE).
+// The countdown is by script only (LiveTiles.astro), on the church's clock. The maths is in
+// src/lib/porch.ts (minutesUntilWorship, countdownParts, liveCountdownLabel, unit-tested). It ticks
+// every 30 seconds and the timer is cleared before a view-transition swap.
+// Borrowed, not copied: the countdown as separate dark tiles (Details: The Art of Documentary, its
+// hero's flip countdown; no seconds and no flip here, the tiles turn over once a minute); the
+// message's label as a small tag over its title (Mobbin: Webflow's livestream cards); the red-lit
+// Live now capsule (Mobbin: MasterClass's LIVE); the screen beside the words, and something on it
+// before there is an episode (Mobbin: Intercom's podcast page; a streamer's "starting soon" card).
 // When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
 import '@/styles/porch.css';
+import roomPicture from '@/assets/brand/sanctuary.svg?url';
 import LastSunday from '@/components/church/LastSunday.astro';
 import SermonArt from '@/components/collections/SermonArt.astro';
+import LiveTiles from '@/components/porch/LiveTiles.astro';
+import SermonWatch from '@/components/porch/SermonWatch.astro';
+import PorchModals from '@/components/porch/PorchModals.astro';
 import { getChurchFacts } from '@/lib/church-data';
-import { churchDataNow } from '@/lib/church-feeds';
+import { churchDataNow, loadLatestVideo } from '@/lib/church-feeds';
 import { clockLabel, monthDay } from '@/lib/church-facts';
 import { watchPlaces, worshipStart, worshipStartThisSunday } from '@/lib/live-service';
-import { sermonHref, watchSermon } from '@/lib/sermons';
+import { modalHash } from '@/lib/porch-modal';
+import { playsInPlace, sermonHref, sermonVerb, watchSermon } from '@/lib/sermons';
 import { fixtureNewestSermon } from '@/lib/collection-queries';
 import type { ProjectedWatchCinemaSection } from '@/lib/builderBlocks.types';
 
@@ -66,95 +75,52 @@ const { fresh: sermonNow, latest: sermonAny } = watchSermon(
 );
 const sermon = sermonNow ?? sermonAny;
 const sermonLabel = sermonNow ? 'Last Sunday' : 'Latest message';
+const showing = Boolean(sermon) || Boolean(await loadLatestVideo(facts));
+// The sermon plays in the watch room when it can play here; else its link is its own page.
+const watchId = `pm-watch-${headingId}`;
+const plays = sermon && playsInPlace(sermon);
+// "Watch last Sunday's sermon": what this one can do, in words, and nothing when it has no recording.
+const verb = sermon ? sermonVerb(sermon) : '';
+const watchAttrs = plays
+  ? {
+      'data-porch-open': watchId,
+      'data-porch-hash': modalHash('watch', sermon.slug ?? sermon._id),
+      'data-cursor-label': 'Play',
+      'aria-haspopup': 'dialog' as const,
+    }
+  : {};
 // The first button while worship is on. On the brown panel the second strength is the cream one
 // (navy would vanish into it).
 const liveClass = primaryVariant === 'primary' ? 'btn-auburn--primary' : 'pw-go--cream';
 ---
 
 <section class="porch-cinema" data-builder-block="watchCinemaSection" aria-labelledby={headingId}>
-  <div class="pw-panel">
-    <div class="pw-head">
-      <div class="pw-words">
-        {block.eyebrow && (
-          <p class="porch-eyebrow porch-eyebrow--dark">
-            <span class="porch-brick" aria-hidden="true" />
-            {block.eyebrow}
-          </p>
-        )}
-        <Heading id={headingId} class="pw-title">
-          {block.heading}
-        </Heading>
-        {block.intro && <p class="pw-lede">{block.intro}</p>}
-      </div>
-      {places.length > 0 && (
-        <div class="pw-when" id="live" data-cinema-count data-start={start ?? undefined}>
-          <div class="pw-when__words">
-            <p class="pw-when__q" data-cinema-off>
-              Watch from home
-            </p>
-            <p class="pw-live is-live" data-cinema-on hidden>
-              <i aria-hidden="true" />
-              Live now
-            </p>
-            <h2 class="pw-when__time">{at ? `Sunday at ${at}` : 'Every Sunday'}</h2>
-            <p class="pw-when__how">
-              <span data-cinema-off>
-                {at ? `At ${at}, open` : 'During worship, open'}{' '}
-                {places.length > 1 ? 'one of these' : places[0].name} and look for the live video.
-              </span>
-              <span data-cinema-on hidden>
-                Worship is on. Open {places.length > 1 ? 'one of these' : places[0].name} to join
-                in.
-              </span>
-            </p>
-          </div>
-          {start !== null && (
-            <div class="pw-tiles" data-cinema-tiles hidden>
-              <p class="pw-tiles__q" aria-hidden="true">
-                Live in
-              </p>
-              <div class="pw-tiles__row" aria-hidden="true">
-                {(
-                  [
-                    ['days', 'Days'],
-                    ['hours', 'Hours'],
-                    ['minutes', 'Minutes'],
-                  ] as const
-                ).map(([unit, name]) => (
-                  <span class="pw-unit">
-                    <span class="pw-unit__digits" data-unit={unit}>
-                      <b>0</b>
-                      <b>0</b>
-                    </span>
-                    <small>{name}</small>
-                  </span>
-                ))}
-              </div>
-              <span class="sr-only" data-cinema-say />
-            </div>
-          )}
-          <div class="pw-when__go">
-            <div class="pw-actions">
-              {places.map((p, i) => (
-                <a
-                  class="btn-auburn press-tactile pw-go pw-place"
-                  data-live-class={i === 0 ? liveClass : 'pw-go--cream'}
-                  href={p.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {p.name}
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              ))}
-            </div>
-            {asksLogin && (
-              <p class="pw-when__note">
-                {asksLogin.name} will ask you to log in before it shows our page.
-                {places.length > 1 && ' TikTok opens without logging in.'}
-              </p>
-            )}
-          </div>
+  <div
+    class:list={['pw-panel', showing ? 'has-sermon' : 'is-waiting']}
+    data-cinema-count
+    data-start={start ?? undefined}
+  >
+    <div class="pw-words">
+      {block.eyebrow && (
+        <p class="porch-eyebrow porch-eyebrow--dark">
+          <span class="porch-brick" aria-hidden="true" />
+          {block.eyebrow}
+        </p>
+      )}
+      <Heading id={headingId} class="pw-title">
+        {block.heading}
+      </Heading>
+      {block.intro && <p class="pw-lede">{block.intro}</p>}
+      {sermon && verb && (
+        <div class="pw-actions" data-cinema-off>
+          <a
+            class="btn-auburn press-tactile pw-go pw-go--cream"
+            href={sermonHref(sermon.slug)}
+            {...watchAttrs}
+          >
+            {verb === 'Watch' ? 'Watch' : 'Listen to'}{' '}
+            {sermonNow ? 'last Sunday’s sermon' : 'the latest sermon'}
+          </a>
         </div>
       )}
       {facebookLine && (
@@ -168,35 +134,98 @@ const liveClass = primaryVariant === 'primary' ? 'btn-auburn--primary' : 'pw-go-
       )}
     </div>
 
-    <div class="pw-screen">
-      <LastSunday fallbackOnly={Boolean(sermonNow)}>
-        {sermon ? (
-          <a slot="fallback" class="pw-sermon" href={sermonHref(sermon?.slug)}>
-            <SermonArt
-              sermon={sermon}
-              play
-              width={1200}
-              sizes="(min-width: 75rem) 70rem, 92vw"
-              loading={opens ? 'eager' : 'lazy'}
-            />
-            <span class="pw-sermon__label">
-              {sermonLabel} ·{' '}
-              <time datetime={sermon?.date ?? undefined}>
-                {sermon?.date ? monthDay(sermon.date) : ''}
-              </time>
-            </span>
-            <span class="pw-sermon__title">{sermon?.title}</span>
-          </a>
-        ) : (
-          block.fallback && (
-            <p slot="fallback" class="pw-fallback">
-              {block.fallback}
-            </p>
-          )
-        )}
-      </LastSunday>
+    <div class="pw-screen" data-cinema-screen>
+      {showing ? (
+        <LastSunday fallbackOnly={Boolean(sermonNow)}>
+          {sermon && (
+            <a slot="fallback" class="pw-sermon" href={sermonHref(sermon.slug)} {...watchAttrs}>
+              <SermonArt
+                sermon={sermon}
+                play={Boolean(verb)}
+                width={1200}
+                sizes="(min-width: 64rem) 40rem, 92vw"
+                loading={opens ? 'eager' : 'lazy'}
+              />
+              <span class="pw-sermon__label">
+                {sermonLabel}
+                {sermon.date && (
+                  <>
+                    {' · '}
+                    <time datetime={sermon.date}>{monthDay(sermon.date)}</time>
+                  </>
+                )}
+              </span>
+              <span class="pw-sermon__title">{sermon.title}</span>
+              {sermon.passage && <span class="pw-sermon__passage">{sermon.passage}</span>}
+            </a>
+          )}
+        </LastSunday>
+      ) : (
+        <div class="pw-room">
+          <img
+            src={roomPicture}
+            alt="The front of our sanctuary, drawn in brick: the pulpit with an open Bible, the communion table and two flags."
+            width="640"
+            height="360"
+            loading={opens ? 'eager' : 'lazy'}
+            fetchpriority={opens ? 'high' : undefined}
+            decoding="async"
+          />
+          {block.fallback && <p class="pw-room__line">{block.fallback}</p>}
+          {start !== null && places.length > 0 && <LiveTiles />}
+        </div>
+      )}
     </div>
+
+    {places.length > 0 && (
+      <div class="pw-when" id="live" data-cinema-when>
+        <div class="pw-when__words">
+          <p class="pw-when__q" data-cinema-off>
+            Watch from home
+          </p>
+          <p class="pw-live is-live" data-cinema-on hidden>
+            <i aria-hidden="true" />
+            Live now
+          </p>
+          <h2 class="pw-when__time">{at ? `Sunday at ${at}` : 'Every Sunday'}</h2>
+          <p class="pw-when__how">
+            <span data-cinema-off>
+              {at ? `At ${at}, open` : 'During worship, open'}{' '}
+              {places.length > 1 ? 'one of these' : places[0].name} and look for the live video.
+            </span>
+            <span data-cinema-on hidden>
+              Worship is on. Open {places.length > 1 ? 'one of these' : places[0].name} to join in.
+            </span>
+          </p>
+        </div>
+        {showing && start !== null && <LiveTiles />}
+        <div class="pw-when__go">
+          <div class="pw-actions">
+            {places.map((p, i) => (
+              <a
+                class="btn-auburn press-tactile pw-go pw-place"
+                data-live-class={i === 0 ? liveClass : 'pw-go--cream'}
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {p.name}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
+          {asksLogin && (
+            <p class="pw-when__note">
+              {asksLogin.name} will ask you to log in before it shows our page.
+              {places.length > 1 && ' TikTok opens without logging in.'}
+            </p>
+          )}
+        </div>
+      </div>
+    )}
   </div>
+  {plays && <SermonWatch sermon={sermon} id={watchId} />}
+  {plays && <PorchModals />}
 </section>
 
 <script>
@@ -204,8 +233,8 @@ const liveClass = primaryVariant === 'primary' ? 'btn-auburn--primary' : 'pw-go-
   import { weekMinutesIn } from '@/lib/live-clock';
 
   function runCinemas() {
-    const counts = [...document.querySelectorAll<HTMLElement>('[data-cinema-count]')];
-    if (!counts.length) return;
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-cinema-count]')];
+    if (!panels.length) return;
     const tick = () => {
       const live = Boolean(window.__churchLive?.live);
       let week: number | null = null;
@@ -215,21 +244,31 @@ const liveClass = primaryVariant === 'primary' ? 'btn-auburn--primary' : 'pw-go-
         // No Intl time zone support: keep the built words.
         return;
       }
-      for (const count of counts) {
-        const tiles = count.querySelector<HTMLElement>('[data-cinema-tiles]');
-        const say = count.querySelector<HTMLElement>('[data-cinema-say]');
-        const start = Number(count.dataset.start);
+      for (const panel of panels) {
+        const start = Number(panel.dataset.start);
         const left = minutesUntilWorship(week, Number.isFinite(start) ? start : null);
-        if (!tiles || left === null) continue;
+        if (left === null) continue;
         const words = liveCountdownLabel(left, live);
         const now = words === 'Live now';
-        for (const el of count.querySelectorAll<HTMLElement>('[data-cinema-on]')) el.hidden = !now;
-        for (const el of count.querySelectorAll<HTMLElement>('[data-cinema-off]')) el.hidden = now;
-        for (const a of count.querySelectorAll<HTMLElement>('[data-live-class]')) {
+        for (const el of panel.querySelectorAll<HTMLElement>('[data-cinema-on]')) el.hidden = !now;
+        for (const el of panel.querySelectorAll<HTMLElement>('[data-cinema-off]')) el.hidden = now;
+        for (const a of panel.querySelectorAll<HTMLElement>('[data-live-class]')) {
           a.classList.toggle('pw-place', !now);
           a.classList.toggle(a.dataset.liveClass ?? '', now);
         }
+        // While worship is on, where to watch it comes before last week's sermon.
+        panel.classList.toggle('is-live', now);
+        const when = panel.querySelector<HTMLElement>('[data-cinema-when]');
+        const screen = panel.querySelector<HTMLElement>('[data-cinema-screen]');
+        const first = when?.nextElementSibling === screen;
+        if (when && screen && first !== now && !when.contains(document.activeElement)) {
+          if (now) screen.before(when);
+          else screen.after(when);
+        }
+        const tiles = panel.querySelector<HTMLElement>('[data-cinema-tiles]');
+        if (!tiles) continue;
         tiles.hidden = now;
+        const say = tiles.querySelector<HTMLElement>('[data-cinema-say]');
         if (say) say.textContent = now ? '' : words;
         if (now) continue;
         const parts = countdownParts(left);

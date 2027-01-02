@@ -49,7 +49,7 @@
   gap: 12px 16px;
 }
 
-/* ---- Pictures: 14px corners, 16:9, and the stones when there is no picture ------------------ */
+/* ---- Pictures: 16:9, and the book itself when there is no picture --------------------------- */
 .c-art {
   position: relative;
   display: block;
@@ -65,49 +65,36 @@
   height: 100%;
   object-fit: cover;
 }
-/* No picture: series art made of the church's own stones (SermonArt.astro, block polish
-   2026-10-18). A stone tile ground in one of three colours, the gold steps, and the book or title in
-   plain cream type. The word is sized in
-   container units, so it fills a small card and a wide player alike. */
+/* No picture: the book off the Sermons shelf, turned to face you (SermonArt.astro). Brick with the
+   same printed flecks and the same two bands as its spine, the crease of the cover down the left, and
+   the title at the top. The word is sized in container units, so it fills a small card and a wide
+   player alike. */
 .c-art--blank {
+  --c-cover: 142 53 25; /* brick, #8E3519 */
+  --c-band: #d9a58a;
   container-type: inline-size;
   display: grid;
-  align-content: space-between;
+  align-content: start;
   justify-items: start;
-  gap: 0.4rem;
-  padding: clamp(0.9rem, 2.4vw, 1.5rem);
-  /* Flat navy in three tones (navy brick until 2026-10-27; brick is red, and a Sermons grid of red
-     tiles would drown the one red button). */
-  background: #2b130b;
+  background:
+    linear-gradient(rgb(43 19 11 / 0.28), rgb(43 19 11 / 0.28)) 7% 0 / 2px 100% no-repeat,
+    linear-gradient(90deg, rgb(43 19 11 / 0.2), rgb(43 19 11 / 0.2)) 0 0 / 7% 100% no-repeat,
+    linear-gradient(var(--c-band), var(--c-band)) 0 7% / 100% 2px no-repeat,
+    linear-gradient(var(--c-band), var(--c-band)) 0 93% / 100% 2px no-repeat,
+    linear-gradient(rgb(var(--c-cover) / 0.72), rgb(var(--c-cover) / 0.72)),
+    url('../assets/textures/print-flecks.svg') 0 0 / 64px 44px,
+    rgb(var(--c-cover));
   color: #fff;
 }
-.c-art--deep {
-  background: #33170e;
+.c-art--dark {
+  --c-cover: 122 44 20;
 }
-.c-art--green {
-  background: #6b3a26;
-}
-/* The church sketch, faint in cream, bottom right behind the word (2026-10-25). */
-.c-art--blank .c-art__sketch {
-  position: absolute;
-  right: -4%;
-  bottom: -6%;
-  width: 62%;
-  opacity: 0.22;
-  pointer-events: none;
-}
-.c-art--blank > svg,
-.c-art__word {
-  position: relative;
-}
-.c-art--blank svg {
-  width: clamp(52px, 16cqi, 96px);
-  height: auto;
+.c-art--brown {
+  --c-cover: 107 58 38; /* #6B3A26 */
 }
 .c-art__word {
-  max-width: 100%;
-  /* The series' word in plain cream Young Serif on the stone ground (it was cut out of brick walls
-     until 2026-10-24); the font-size is set from the word's length in SermonArt.astro. */
+  /* Clear of the crease and the bands, whatever the cover's size. */
+  margin: 8.5cqi 7cqi 0 12cqi;
   font-family: var(--font-display);
   font-size: var(--word, 2rem);
   line-height: 1.05;
@@ -115,15 +102,9 @@
   color: #fbf6ef;
   text-wrap: balance;
 }
-/* With the play stone in the middle, the word stays small enough to sit under it. */
-.c-art--blank:has(.c-art__play) .c-art__word {
-  font-size: min(var(--word, 2rem), 11cqi);
-}
-/* A long title (no series or book to show) under the play stone stays small and in the bottom
-   band, clear of the stone (2026-10-25). */
-.c-art--blank:has(.c-art__play) .c-art__word--long {
-  max-width: 70%;
-  font-size: min(var(--word, 2rem), 5.2cqi);
+/* On a cover the play button stands in the bottom corner, clear of the title. */
+.c-art--blank .c-art__play {
+  inset: auto 6cqi 8cqi auto;
 }
 .c-art__play {
   position: absolute;

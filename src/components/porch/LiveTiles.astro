@@ -1,0 +1,30 @@
+---
+// Safe to edit by hand
+// "Live in" and how long until worship: two dark tiles each for days, hours and minutes, like a flip
+// clock. The Watch panel (WatchCinemaBlock.astro) draws it in one of two places and its script fills
+// it in and shows it; without script it stays hidden. Screen readers hear the sentence instead ("Live
+// in 2 days, 4 hours"). Styles: src/styles/porch.css (.pw-tiles).
+const units = [
+  ['days', 'Days'],
+  ['hours', 'Hours'],
+  ['minutes', 'Minutes'],
+] as const;
+---
+
+<div class="pw-tiles" data-cinema-tiles hidden>
+  <p class="pw-tiles__q" aria-hidden="true">
+    Live in
+  </p>
+  <div class="pw-tiles__row" aria-hidden="true">
+    {units.map(([unit, name]) => (
+      <span class="pw-unit">
+        <span class="pw-unit__digits" data-unit={unit}>
+          <b>0</b>
+          <b>0</b>
+        </span>
+        <small>{name}</small>
+      </span>
+    ))}
+  </div>
+  <span class="sr-only" data-cinema-say></span>
+</div>

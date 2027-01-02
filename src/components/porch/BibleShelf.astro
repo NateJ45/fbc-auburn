@@ -1,0 +1,71 @@
+---
+// Safe to edit by hand
+// The Bible as a shelf of 66 bricks stood on end, a shelf for each Testament (2027-01-02), for the
+// Sermons page (SermonShelfBlock.astro). Pastor Jacob preaches through the Bible a book at a time, so
+// this is where the sermons are kept: a book with a sermon from it is solid brick, one without is
+// pale. A spine is as wide as its book is long, and a gold marker stands out of the book the church
+// is in now. Everything on it is worked out from the sermons (src/lib/bible-shelf.ts).
+//
+// It is a picture that can be pressed, so the spines are hidden from screen readers: the same choice
+// is a row of plain buttons under the shelf, in the block. The sign at the end is real words, and the
+// block passes them in. With a mouse over a book, or a tap on one, the block's script writes that
+// book's name and length on the sign in their place.
+//
+// Borrowed, not copied: Stripe Press's catalogue, spines in a row with the one you point at coming
+// forward; Clay's "Our bookshelf", spines of uneven size (both Mobbin).
+// Phone: 13 to a row. Tablet: 20. From 75rem one row each. Styles: src/styles/porch.css (.sb-*).
+import '@/styles/porch.css';
+import { SHORT_NAMES, shelfColumns, type BibleShelf } from '@/lib/bible-shelf';
+
+interface Props {
+  shelves: BibleShelf[];
+  /** The book the church is working through now (bookInHand), or null. */
+  inHand?: string | null;
+}
+const { shelves, inHand = null } = Astro.props;
+const columns = shelfColumns(shelves);
+---
+
+<div class="sb-case">
+  {shelves.map((shelf, at) => (
+    <div class="sb-shelf">
+      <div class="sb-row" style={`--cols: ${columns[at]}`}>
+        <div class="sb-books" aria-hidden="true">
+          {shelf.books.map((book, i) => (
+            <span
+              class:list={['sb-cell', book.count > 0 && 'is-in', book.name === inHand && 'is-now']}
+              style={`--i: ${i}`}
+              data-spine={book.slug}
+              data-name={book.name}
+              data-chapters={book.chapters}
+              data-count={book.count || undefined}
+            >
+              <span class="sb-spine">
+                <b class:list={[SHORT_NAMES[book.name] && 'has-short']}>
+                  <span>{book.name}</span>
+                  {SHORT_NAMES[book.name] && <span>{SHORT_NAMES[book.name]}</span>}
+                </b>
+                {book.count > 0 && <i>{book.count}</i>}
+              </span>
+            </span>
+          ))}
+        </div>
+        {at === shelves.length - 1 && (
+          <div class="sb-sign">
+            <div class="sb-sign__words" data-sign-words>
+              <slot />
+            </div>
+            <div class="sb-sign__words" data-sign-book aria-hidden="true" hidden>
+              <p class="sb-sign__big" data-sign-name />
+              <p class="sb-sign__small" data-sign-line />
+            </div>
+          </div>
+        )}
+      </div>
+      <p class="sb-board" aria-hidden="true">
+        <span>{shelf.title}</span>
+        <span>{shelf.books.length} books</span>
+      </p>
+    </div>
+  ))}
+</div>

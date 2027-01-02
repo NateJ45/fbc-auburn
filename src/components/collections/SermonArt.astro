@@ -1,19 +1,16 @@
 ---
 // Safe to edit by hand
 // The picture for a sermon or a series, in the one 16:9 frame with 14px corners: the sermon's own
-// picture, else its series' picture, else the YouTube thumbnail, else the stones (three gold steps
-// from the mark on a stone ground, the church sketch faint behind) with the series' title, else the
-// book, else the sermon's own title, in cream Young Serif, so a sermon
-// with no picture at all looks like series art, not a missing picture (block polish, 2026-10-18):
-//   - the ground is one of three stone tiles (navy, deep sky, green; scripts/gen-stones.mjs), picked
-//     from the words, so every sermon in a series shares its series' colour and neighbours differ;
-//   - the word is plain type (it was cut out of a brick wall until 2026-10-24, dropped as too busy);
-//   - the size follows the word's length (a container unit), so Mark and Lamentations both fill it.
+// picture, else its series' picture, else the YouTube thumbnail, else the book itself: the brick one
+// off the Sermons page's shelf (BibleShelf.astro) turned to face you, with the series' title, else
+// the book of the Bible, else the sermon's own title, in cream Young Serif. So a sermon with no
+// picture looks like a book, not like a missing picture, and a church that films on a phone, whose
+// videos come with no still, never has to make one (2027-01-02; three stones on a dark tile before):
+//   - the brick is one of three, picked from the words, so a series keeps one colour throughout;
+//   - the size follows the longest word (a container unit), so Mark and Lamentations both fill it.
 // `play` adds the round play button (a link around it is the caller's). Decorative: the words beside it carry the meaning, so alt is empty.
 import SanityImage from '@/components/SanityImage.astro';
 import PlayMark from './PlayMark.astro';
-import { MARKER } from '@/components/home/stones.generated';
-import BuildingSketch from '@/components/church/BuildingSketch.astro';
 import { bookOf, sermonVideo, type SermonDoc } from '@/lib/sermons';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 
@@ -21,9 +18,9 @@ interface Props {
   sermon?: SermonDoc | null;
   /** A series card passes its art here (and no sermon). */
   art?: unknown;
-  /** The words on the stones when there is no picture. */
+  /** The words on the book when there is no picture. */
   word?: string | null;
-  /** What picks the ground: the series title, so a series card and its sermons match. */
+  /** What picks the brick: the series title, so a series card and its sermons match. */
   seed?: string | null;
   play?: boolean;
   width?: number;
@@ -50,15 +47,15 @@ const blankWord = (
   word ??
   (sermon?.series?.title || bookOf(sermon?.passage) || sermon?.title || '')
 ).trim();
-const GROUNDS = ['navy', 'deep', 'green'] as const;
+const BRICKS = ['red', 'dark', 'brown'] as const;
 const hash = [...(seed ?? sermon?.series?.title ?? blankWord)].reduce(
   (h, c) => (h * 31 + c.charCodeAt(0)) >>> 0,
   9,
 );
-const ground = GROUNDS[hash % GROUNDS.length];
+const brick = BRICKS[hash % BRICKS.length];
 // The longest word decides the size (Young Serif is about 0.6em a letter, so 112 / letters
 // fills about three quarters of the width); a title of several words is set smaller so it fits on two
-// or three lines under the steps.
+// or three lines.
 const words = blankWord.split(/\s+/).filter(Boolean);
 const longest = Math.max(4, ...words.map((w) => w.length));
 const size = Math.max(7, Math.min(22, Math.round((words.length > 1 ? 74 : 112) / longest)));
@@ -91,19 +88,9 @@ const size = Math.max(7, Math.min(22, Math.round((words.length > 1 ? 74 : 112) /
     {play && <PlayMark />}
   </span>
 ) : (
-  <span class:list={['c-art c-art--blank', `c-art--${ground}`]} aria-hidden="true">
-    <svg viewBox="0 0 78 36" width="78" height="36" focusable="false">
-      {MARKER.map((s) => (
-        <path d={s.d} fill={s.fill} />
-      ))}
-    </svg>
-    {/* The church building, faint in cream, so the fallback reads as Auburn's own (2026-10-25). */}
-    <BuildingSketch ink="#fbf6ef" draw={false} class="c-art__sketch" />
+  <span class:list={['c-art c-art--blank', `c-art--${brick}`]} aria-hidden="true">
     {blankWord && (
-      <span
-        class:list={['c-art__word', words.length > 2 && 'c-art__word--long']}
-        style={`--word: ${size}cqi`}
-      >
+      <span class="c-art__word" style={`--word: ${size}cqi`}>
         {blankWord}
       </span>
     )}

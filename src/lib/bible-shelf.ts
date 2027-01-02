@@ -92,3 +92,36 @@ export function bookInHand(
     .sort((a, b) => b[1].count - a[1].count || a[1].newest - b[1].newest);
   return best?.[0] ?? null;
 }
+
+/** How wide a spine stands next to its neighbours: Psalms, with 150 chapters, is the thick one. */
+export const spineWeight = (chapters: number): number => 1 + chapters * 0.008;
+
+/**
+ * Grid columns for one long row per Testament. Both rows come out the same width: a last column
+ * takes the room the shorter one leaves, and the shelf's sign stands in it.
+ */
+export function shelfColumns(shelves: BibleShelf[]): string[] {
+  const widths = shelves.map((s) => s.books.reduce((n, b) => n + spineWeight(b.chapters), 0));
+  const widest = Math.max(...widths);
+  const fr = (n: number) => `${Math.round(n * 100) / 100}fr`;
+  return shelves.map((s, i) => {
+    const spines = s.books.map((b) => fr(spineWeight(b.chapters)));
+    const left = widest - widths[i];
+    return (left > 0.5 ? [...spines, fr(left)] : spines).join(' ');
+  });
+}
+
+/** The names that are too long for a phone's short spines, as a printed Bible shortens them. */
+export const SHORT_NAMES: Record<string, string> = {
+  Deuteronomy: 'Deut.',
+  '1 Chronicles': '1 Chron.',
+  '2 Chronicles': '2 Chron.',
+  Ecclesiastes: 'Eccles.',
+  'Song of Solomon': 'Song',
+  Lamentations: 'Lament.',
+  '1 Corinthians': '1 Cor.',
+  '2 Corinthians': '2 Cor.',
+  Philippians: 'Philipp.',
+  '1 Thessalonians': '1 Thess.',
+  '2 Thessalonians': '2 Thess.',
+};

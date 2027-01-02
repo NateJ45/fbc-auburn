@@ -233,6 +233,11 @@ const openRow = rows.findIndex(({ hidden }) => !hidden);
 const writeHref = rows.some(({ block, hidden }) => !hidden && block._type === 'contactFormSection')
   ? '#write'
   : null;
+// Sermons (2027-01-02): the Watch panel shows the newest sermon large, so a shelf on the same page
+// lists it with the others instead of setting it large a second time.
+const newestShown = rows.some(
+  ({ block, hidden }) => !hidden && block._type === 'watchCinemaSection',
+); // scaffold: porch-pages
 const leadRow = leadImage
   ? rows.findIndex(({ block, hidden }) => !hidden && !LEAD_SKIP.has(block._type))
   : -1;
@@ -666,6 +671,7 @@ const editKeyOf = (block: unknown) => {
           isFirst={rowIndex === leadRow}
           opens={rowIndex === openRow}
           writeHref={writeHref}
+          newestShown={newestShown}
         />
       ) : isChurchBlock(s) ? (
         <ChurchBlock
