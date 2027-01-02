@@ -15,6 +15,7 @@ import { defineType, defineField, defineArrayMember, type Rule } from 'sanity';
 import { previewDate, previewSubtitle } from '../../lib/studio-icons';
 import { imageMember, imageWithAlt } from './_imageWithAlt';
 import { addressRule } from '../addressRule';
+import { isSample } from '../../lib/sample-content';
 
 export const journalEntry = defineType({
   name: 'journalEntry',
@@ -484,10 +485,12 @@ export const journalEntry = defineType({
       publishedAt: 'publishedAt',
       featured: 'featured',
       media: 'coverImage',
+      id: '_id',
     },
-    prepare: ({ title, publishedAt, featured, media }) => ({
+    prepare: ({ title, publishedAt, featured, media, id }) => ({
       title: title ?? 'Untitled post',
       subtitle: previewSubtitle(
+        isSample(id) ? 'Sample' : '',
         featured ? 'Featured' : '',
         previewDate(publishedAt) || 'No date yet',
       ),

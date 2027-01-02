@@ -18,6 +18,7 @@
 // docs/agent/modals.md; a sheet on phones). Without script the link goes to the event's page.
 
 import NotConfirmed from './NotConfirmed.astro';
+import SampleTag from './SampleTag.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { thisWeek } from '@/lib/church-facts';
 import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
@@ -73,6 +74,7 @@ const allEventsHref = events?.length ? '/events/' : null;
         ) : (
           r.what
         )}
+        <SampleTag sample={r.sample} />
         {/* A different Sunday (2026-10-26): "Instead of 11:00 am", "Cancelled this week". */}
         {(r.note || r.cancelled) && <span class="week-list__note">{r.note || 'Cancelled'}</span>}
       </span>
@@ -91,6 +93,7 @@ const allEventsHref = events?.length ? '/events/' : null;
           description={eventOf.get(r.href)?.description}
           href={r.href}
           signup={eventOf.get(r.href)?.signup}
+          sample={r.sample}
         />
       )}
     </li>

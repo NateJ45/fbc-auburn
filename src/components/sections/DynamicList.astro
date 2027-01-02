@@ -17,6 +17,8 @@ import { withTrailingSlash } from '@/lib/href';
 import SectionHeading from '@/components/SectionHeading.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import CtaLink from '@/components/CtaLink.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
+import { isSample } from '@/lib/sample-content';
 import type { ProjectedDynamicListSection } from '@/lib/pageBuilder.types';
 import { columnsClass } from '@/lib/layout-variants';
 import { formatDate, SHORT_DATE } from '@/lib/format-date';
@@ -132,6 +134,7 @@ const fallbackLabel: Record<string, string> = {
                     {item.meta && (
                       <p class="mb-xs text-xs text-foreground/70">
                         {formatDate(item.meta, SHORT_DATE)}
+                        <SampleTag sample={isSample(item._id)} />
                       </p>
                     )}
                     <h3 class="line-clamp-2 font-display text-h4 leading-tight text-foreground transition-colors group-hover:text-primary-dark">

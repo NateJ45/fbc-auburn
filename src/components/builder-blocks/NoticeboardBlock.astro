@@ -27,6 +27,7 @@
 // src/lib/church-calendar.ts. Styles: src/styles/porch.css.
 import '@/styles/porch.css';
 import SubscribeButtons from '@/components/church-blocks/SubscribeButtons.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
 import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
 import {
   addDays,
@@ -188,6 +189,7 @@ const whereOf = (location: string) => plain(location) || 'At the church';
                   ) : (
                     r.title
                   )}
+                  <SampleTag sample={r.sample} />
                 </p>
                 <p class="nb-row__time">{timeRange(r.startMinutes, r.durationMinutes)}</p>
               </div>
@@ -205,6 +207,7 @@ const whereOf = (location: string) => plain(location) || 'At the church';
                   description={r.description}
                   href={r.href}
                   signup={signupOf.get(r.href)}
+                  sample={r.sample}
                 />
               )}
             </li>

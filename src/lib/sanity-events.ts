@@ -28,6 +28,7 @@ import {
   type Recurrence,
 } from './church-calendar.ts';
 import type { IcsEvent, IcsLocalTime } from './ics.ts';
+import { isSample } from './sample-content.ts';
 
 /** The fields the build reads from an event document (EVENTS_QUERY projects these). */
 export interface SanityEventDoc {
@@ -104,9 +105,12 @@ export function toCalendarEvent(doc: SanityEventDoc): CalendarEvent | null {
     if (Number.isFinite(mins) && mins > 0) duration = mins;
   }
   const href = eventHref(doc.slug);
+  // A sample event is drawn with its tag and never takes a sign-up (src/lib/sample-content.ts).
+  const sample = isSample(doc._id);
   // A sign-up the event panel can offer: the form on the event's page, or the outside link.
-  const signup =
-    doc.signup === 'form' && href
+  const signup = sample
+    ? null
+    : doc.signup === 'form' && href
       ? { kind: 'form' as const, url: `${href}#signup` }
       : doc.signup === 'link' && doc.signupUrl
         ? { kind: 'link' as const, url: doc.signupUrl }
@@ -127,6 +131,7 @@ export function toCalendarEvent(doc: SanityEventDoc): CalendarEvent | null {
     zone: 'UTC',
     ...(href ? { href } : {}),
     ...(signup ? { signup } : {}),
+    ...(sample ? { sample: true } : {}),
   };
 }
 
@@ -179,7 +184,8 @@ export function rruleText(r: Recurrence, firstDay: IsoDay): string {
 
 /**
  * The events as calendar-file entries, for /events.ics. Cancelled events are left out (a
- * subscriber's phone should not ring for them); `site` makes each event's page a full URL.
+ * subscriber's phone should not ring for them), and so are samples; `site` makes each event's
+ * page a full URL.
  */
 export function eventsIcs(
   events: CalendarEvent[],
@@ -187,7 +193,7 @@ export function eventsIcs(
   fallbackLocation = '',
 ): IcsEvent[] {
   return events
-    .filter((ev) => !ev.cancelled)
+    .filter((ev) => !ev.cancelled && !ev.sample)
     .map((ev) => {
       const at = (date: IsoDay): IcsLocalTime =>
         ev.startMinutes === null
@@ -217,11 +223,12 @@ export function eventsIcs(
 
 /**
  * The address the "Add to your calendar" buttons subscribe to: the site's own /events.ics once
- * any event is on the calendar, else null (no buttons).
+ * any real event is on the calendar, else null (no buttons). Samples do not count: they are not in
+ * the file, so there would be nothing to subscribe to.
  */
 export function subscribeFeedUrl(
   events: CalendarEvent[] | null | undefined,
   siteUrl: string,
 ): string | null {
-  return events?.length ? new URL('/events.ics', siteUrl).href : null;
+  return events?.some((ev) => !ev.sample) ? new URL('/events.ics', siteUrl).href : null;
 }

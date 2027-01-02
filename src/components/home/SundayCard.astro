@@ -16,6 +16,7 @@
 // Renders nothing when no Sunday gathering is set.
 import SundayWeather from '@/components/church/SundayWeather.astro';
 import SundayChange from '@/components/church/SundayChange.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { clockLabel, sundayCardWeek, sundayIcs, thisSunday, thisWeek } from '@/lib/church-facts';
 import { watchLive } from '@/lib/live-service';
@@ -110,6 +111,7 @@ const dayShort = (when: string) => (/^(Today|Tomorrow)$/.test(when) ? when : whe
               <span class="hb-sunday__wwhat">
                 {r.cancelled ? <s>{r.what}</s> : r.what}
                 {r.time && <span class="hb-sunday__wtime"> · {r.time}</span>}
+                <SampleTag sample={r.sample} onDark />
               </span>
             </li>
           ))}

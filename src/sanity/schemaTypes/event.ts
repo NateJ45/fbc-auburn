@@ -26,6 +26,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { imageWithAlt } from './_imageWithAlt';
 import { addressRule } from '../addressRule';
+import { isSample } from '../../lib/sample-content';
 
 /** The repeat choices (values are read by src/lib/sanity-events.ts). */
 export const EVENT_REPEATS = [
@@ -281,8 +282,9 @@ export const event = defineType({
       repeats: 'repeats',
       cancelled: 'cancelled',
       media: 'image',
+      id: '_id',
     },
-    prepare: ({ title, start, allDay, repeats, cancelled, media }) => {
+    prepare: ({ title, start, allDay, repeats, cancelled, media, id }) => {
       const when = start
         ? new Date(start).toLocaleString('en-US', {
             weekday: 'short',
@@ -295,7 +297,9 @@ export const event = defineType({
       const repeat = repeats && repeats !== 'none' ? 'repeats' : '';
       return {
         title: title || 'Untitled event',
-        subtitle: [cancelled ? 'Cancelled' : '', when, repeat].filter(Boolean).join(' · '),
+        subtitle: [isSample(id) ? 'Sample' : '', cancelled ? 'Cancelled' : '', when, repeat]
+          .filter(Boolean)
+          .join(' · '),
         media,
       };
     },

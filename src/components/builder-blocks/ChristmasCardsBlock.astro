@@ -39,7 +39,8 @@ const Item = opens ? 'h3' : 'h4';
 const today = churchClock(churchDataNow()).date;
 const { to } = christmasWindow(today);
 
-const events = await loadChurchEvents();
+// A sample event never stands in for a real service, or hides one typed here (src/lib/sample-content.ts).
+const events = (await loadChurchEvents())?.filter((e) => !e.sample);
 const occ = events && to >= today ? occurrences(events, today, to) : [];
 const services = christmasServices(occ, block.services, today);
 const photos = (block.images ?? []).filter((p) => p?.asset);

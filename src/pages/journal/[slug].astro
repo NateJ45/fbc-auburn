@@ -52,6 +52,9 @@ import SearchMeta from '@/components/search/SearchMeta.astro';
 import { Image } from 'astro:assets';
 import markPrint from '@/assets/brand/mark-print.png';
 import { buildableAddress } from '@/lib/web-address';
+import { isSample } from '@/lib/sample-content';
+import SampleTag from '@/components/church/SampleTag.astro';
+import SampleNote from '@/components/church/SampleNote.astro';
 
 // Enumerate slugs + carry prev/next refs (newest-first iteration).
 // Returns [] when journal is off — no detail pages build and they 404.
@@ -69,8 +72,8 @@ export async function getStaticPaths() {
       return {
         params: { slug: e.slug?.current ?? '' },
         props: {
-          prev: prev ? { title: prev.title, slug: prev.slug?.current } : null,
-          next: next ? { title: next.title, slug: next.slug?.current } : null,
+          prev: prev ? { _id: prev._id, title: prev.title, slug: prev.slug?.current } : null,
+          next: next ? { _id: next._id, title: next.title, slug: next.slug?.current } : null,
         },
       };
     })
@@ -79,8 +82,8 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { prev, next } = Astro.props as {
-  prev: { title?: string; slug?: string } | null;
-  next: { title?: string; slug?: string } | null;
+  prev: { _id?: string; title?: string; slug?: string } | null;
+  next: { _id?: string; title?: string; slug?: string } | null;
 };
 
 const [entry, siteSettings, journalPage] = await Promise.all([
@@ -103,10 +106,14 @@ if (!entry) {
   return Astro.redirect('/404');
 }
 
+// A sample post says so under its title, and stays out of search, the sitemap, the news feed and the
+// structured data (src/lib/sample-content.ts).
+const sample = isSample(entry._id);
+
 // Meta
 // The layout adds the church's name to the title. (The starter's "Studio Journal" wording is gone.)
 // A post with no title still builds (starter card 245, awkward build): the layout needs words.
-const title = entry.seoTitle ?? entry.title ?? 'News and notes';
+const title = `${entry.seoTitle ?? entry.title ?? 'News and notes'}${sample ? ' (sample)' : ''}`;
 const description = entry.seoDescription ?? entry.excerpt ?? `News and notes from ${site.name}.`;
 // Before launch, a stand-in cover gives way to a "Photo needed" box (src/data/shot-list.ts).
 const coverShot = journalCoverShot(entry.coverImage);
@@ -151,6 +158,7 @@ const updatedLabel =
 const categories = Array.isArray(entry.categories) ? entry.categories : [];
 
 type RelatedPost = {
+  _id?: string;
   title?: string;
   slug?: { current?: string };
   publishedAt?: string;
@@ -160,21 +168,24 @@ const related: RelatedPost[] = Array.isArray(entry.relatedPosts)
   ? (entry.relatedPosts as RelatedPost[]).filter((p) => p?.slug?.current).slice(0, 3)
   : [];
 
-const schemas = [
-  breadcrumbSchema([
-    { name: 'Home', url: site.url },
-    { name: 'News and notes', url: `${site.url}/journal/` },
-    { name: entry.title ?? slug, url: `${site.url}/journal/${slug}/` },
-  ]),
-  blogPostingSchema(entry, coverOg ?? null),
-];
+const schemas = sample
+  ? []
+  : [
+      breadcrumbSchema([
+        { name: 'Home', url: site.url },
+        { name: 'News and notes', url: `${site.url}/journal/` },
+        { name: entry.title ?? slug, url: `${site.url}/journal/${slug}/` },
+      ]),
+      blogPostingSchema(entry, coverOg ?? null),
+    ];
 ---
 
 <BaseLayout
   {title}
   {description}
   ogImage={coverOg}
-  ogCard={{ kicker: dateLabel || 'News and notes' }}
+  ogCard={{ kicker: sample ? 'Sample post' : dateLabel || 'News and notes' }}
+  noindex={sample}
   {schemas}
   {siteSettings}
   ogType="article"
@@ -207,6 +218,7 @@ const schemas = [
       </a>
       <h1 class="art-title font-display">{entry.title}</h1>
       {entry.excerpt && <p class="art-standfirst">{entry.excerpt}</p>}
+      <SampleNote {sample} kind="post" class="art-sample" />
     </header>
 
     {/* ------- 2. Cover: wide, the stepped brick corner -------------------- */}
@@ -278,14 +290,16 @@ const schemas = [
               <CaseStudyTOC client:idle headings={headings} />
             </div>
           )}
-          {/* Pass it on (card 126): plain share links, no third-party scripts. */}
-          <ShareButtons
-            title={entry.title ?? title}
-            path={`/journal/${slug}/`}
-            heading="Share"
-            buttonClass="art-share__btn btn-auburn btn-auburn--secondary press-tactile gap-2"
-            class="art-share"
-          />
+          {/* Pass it on (card 126): plain share links, no third-party scripts. Not for a sample. */}
+          {!sample && (
+            <ShareButtons
+              title={entry.title ?? title}
+              path={`/journal/${slug}/`}
+              heading="Share"
+              buttonClass="art-share__btn btn-auburn btn-auburn--secondary press-tactile gap-2"
+              class="art-share"
+            />
+          )}
         </div>
       </aside>
 
@@ -375,6 +389,7 @@ const schemas = [
                     <a class="art-card__link" href={`/journal/${post.slug?.current}/`}>
                       {post.title}
                     </a>
+                    <SampleTag sample={isSample(post._id)} />
                   </h3>
                 </li>
               );
@@ -394,6 +409,7 @@ const schemas = [
             <p class="art-eyebrow">Newer post</p>
             <p class="font-display text-h4 text-foreground transition-colors group-hover:text-primary-dark">
               ← {prev.title}
+              <SampleTag sample={isSample(prev._id)} />
             </p>
           </a>
         ) : (
@@ -404,6 +420,7 @@ const schemas = [
             <p class="art-eyebrow">Older post</p>
             <p class="font-display text-h4 text-foreground transition-colors group-hover:text-primary-dark">
               {next.title} →
+              <SampleTag sample={isSample(next._id)} />
             </p>
           </a>
         ) : (

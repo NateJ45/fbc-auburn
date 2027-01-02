@@ -31,6 +31,7 @@ import { site } from '@/data/site';
 import type { ProjectedEventsSection } from '@/lib/churchBlocks.types';
 import type { CalendarEvent } from '@/lib/church-calendar';
 import EventPanel from '@/components/porch/EventPanel.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
 import { modalHash } from '@/lib/porch-modal';
 
@@ -101,6 +102,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                   {r.title}
                   {!r.href && <span class="sr-only">: ask about it</span>}
                 </a>
+                <SampleTag sample={r.sample} />
               </Title>
               <p class="cb-event__meta">
                 {whenLine(r)}, {timeRange(r.startMinutes, r.durationMinutes)}
@@ -120,6 +122,7 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 description={r.description}
                 href={r.href}
                 signup={signupOf.get(r.href)}
+                sample={r.sample}
               />
             )}
           </li>
