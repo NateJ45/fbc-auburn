@@ -48,6 +48,23 @@ export interface LaunchChange {
   apply: (text: string, ctx: { from: string; date: string }) => string;
 }
 
+/**
+ * The new address in place of the old one, except where the two already stand side by side. A list
+ * that names both means both: the review copy goes on being one of our own addresses after launch
+ * (src/lib/new-tab.ts). The site's own address always moves.
+ */
+export function moveAddress(text: string, from: string, to = LAUNCH_DOMAIN): string {
+  const lines = text.split('\n');
+  const besideTheNew = (i: number) => [i - 1, i, i + 1].some((n) => lines[n]?.includes(to));
+  return lines
+    .map((l, i) =>
+      l.includes(from) && (l.startsWith('const _domain = ') || !besideTheNew(i))
+        ? l.replaceAll(from, to)
+        : l,
+    )
+    .join('\n');
+}
+
 /** The rules in public/_headers that hide the church's own address, and the note above them. */
 export function unhide(text: string, domain = LAUNCH_DOMAIN): string {
   const own = new RegExp(`^https?://(www\\.)?${domain.replaceAll('.', '\\.')}/`);
@@ -79,7 +96,7 @@ const only = (file: string) => () => [file];
 
 export const CHANGES: LaunchChange[] = [
   {
-    now: 'The website still gives its review address as its own.',
+    now: 'The website still gives its review address as its own: to Google, in shared links and in the feeds.',
     then: `puts ${LAUNCH_DOMAIN} in its place`,
     files: (files) => {
       const from = currentDomain(files);
@@ -88,12 +105,10 @@ export const CHANGES: LaunchChange[] = [
         : Object.keys(files).filter((f) => !LEFT_ALONE(f) && files[f].includes(from));
     },
     apply: (text, { from }) =>
-      text
-        .replaceAll(from, LAUNCH_DOMAIN)
-        .replace(
-          "// Pre-launch: the workers.dev address until the church's own domain is chosen.",
-          "// The church's own address since launch. `npm run launch` (RUNBOOK.md) put it here.",
-        ),
+      moveAddress(text, from).replace(
+        "// Pre-launch: the workers.dev address until the church's own domain is chosen.",
+        "// The church's own address since launch. `npm run launch` (RUNBOOK.md) put it here.",
+      ),
   },
   {
     now: 'The notes for Jacob, the "photo needed" boxes and the review page are on.',
