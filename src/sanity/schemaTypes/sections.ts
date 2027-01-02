@@ -309,6 +309,18 @@ export const richTextSection = defineType({
 });
 
 // ── 3. Image + text ──────────────────────────────────────────────────────────
+// A few words under a photo (2027-01-02). A visitor saw boxes on folding tables and could not tell it
+// was the food pantry.
+const photoCaption = defineField({
+  name: 'caption',
+  title: 'Caption (optional)',
+  type: 'string',
+  description:
+    'A few words under the photo for someone who was not there, like "The food pantry, which runs all year." Keep it under about 90 letters. The Panel layout shows no caption.',
+  validation: (R) =>
+    R.max(110).warning('Keep the caption under about 90 letters, so it stays short on a phone.'),
+});
+
 export const imageTextSection = defineType({
   name: 'imageTextSection',
   title: 'Image + text (side by side)',
@@ -326,6 +338,8 @@ export const imageTextSection = defineType({
       options: {
         list: [
           { title: 'A photo (a soft arch until there is one)', value: 'photo' },
+          // 2027-01-01: the times come from Church facts, so they are never typed here.
+          { title: 'The church opened up, with the week’s times in its rooms', value: 'rooms' },
           { title: 'The church mark (the brick print)', value: 'mark' },
           { title: 'The baptism drawing (old stone art, to be redrawn)', value: 'baptism' },
           // 2026-10-23: the pen-and-pencil sketch of the building, as a full-width band.
@@ -340,6 +354,7 @@ export const imageTextSection = defineType({
     imageWithAlt({
       name: 'image',
       title: 'Image',
+      fields: [photoCaption],
       hidden: ({ parent }: { parent?: { art?: string } }) =>
         Boolean(parent?.art && parent.art !== 'photo'),
     }),
@@ -395,7 +410,7 @@ export const imageTextSection = defineType({
       name: 'extraImages',
       title: 'Two more photos (Home only)',
       type: 'array',
-      of: [imageMember()],
+      of: [imageMember({ fields: [photoCaption] })],
       validation: (R) => R.max(2),
       hidden: ({ document }: { document?: { _type?: string } }) => document?._type !== 'homePage',
     }),

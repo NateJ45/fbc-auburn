@@ -59,7 +59,7 @@ A page-builder block, in the Studio as "Find your place (groups of cards)" under
   in `src/lib/gatherings.ts`: one id space with the groups, a repeat numbered. The Events page's "Every week" list
   links each gathering to its card by name through the same function, so the two never drift.
 - **Phones** (under 640px). Every ministry is one short row (2026-12-06): the title, one line (its day and time when it
-  has them, else its description, cut with an ellipsis) and an arrow at the right, the whole row the link. The first
+  has them, else the first sentence of its words, whole) and an arrow at the right, the whole row the link. The first
   group is the one the page leads with, so its rows read in full, each beside its drawing (2027-01-01). The group's own
   line, the "who it is for" tag and the "More" button show from 640px.
 - **Times are never typed.** "When" is a day ("Wednesdays"). `rowWhen` (`src/lib/church-facts.ts`) adds the time from
