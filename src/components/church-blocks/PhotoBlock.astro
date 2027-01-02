@@ -5,6 +5,7 @@
 // (LightboxLink + Lightbox, 2026-10-18); with JavaScript off it is a link to the full-size photo.
 import ChurchBand from './ChurchBand.astro';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import LightboxLink from '@/components/LightboxLink.astro';
 // The porch look, the Back button and the step reveal for the photo viewer (2026-12-13,
@@ -37,6 +38,7 @@ const { block, surface, headingId } = Astro.props;
             quality={72}
           />
         </LightboxLink>
+        <StandInLabel of={block.image} title={block.caption || block.image.alt || 'A photograph'} />
       </div>
       {block.caption && <figcaption>{block.caption}</figcaption>}
     </figure>

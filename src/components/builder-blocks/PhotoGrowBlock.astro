@@ -18,6 +18,7 @@
 // grey box. Styles: src/styles/porch.css ("Photo that opens wide").
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import { plain } from '@/lib/church-facts';
 import type { ProjectedPhotoGrowSection } from '@/lib/builderBlocks.types';
 
@@ -48,6 +49,7 @@ const after = plain(block.after);
         loading="lazy"
         class="gw-photo"
       />
+      <StandInLabel of={photo} title={photo.alt || 'A wide photograph'} />
     </div>
     {after && (
       <div class="gw-in">

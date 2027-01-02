@@ -17,6 +17,7 @@
 // Light only (rule 3). Reduced motion: the cards simply sit in a column.
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
 import { churchClock, dayName, occurrences, timeLabel } from '@/lib/church-calendar';
@@ -90,6 +91,7 @@ const whenOf = (date: string, minutes: number | null) =>
             fetchpriority={opens ? 'high' : undefined}
             class="xc-hero__img"
           />
+          <StandInLabel of={hero} title={block.heading ?? 'Christmas'} />
         </div>
       )}
     </div>
@@ -130,6 +132,7 @@ const whenOf = (date: string, minutes: number | null) =>
                         loading="lazy"
                         class="xc-card__img"
                       />
+                      <StandInLabel of={photo} title={s.title ?? 'A Christmas service'} />
                     </div>
                   )}
                   <div class="xc-card__words">

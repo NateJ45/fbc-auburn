@@ -4096,6 +4096,7 @@ a.stage-link:focus-visible {
   margin-top: var(--space-5);
 }
 .xc-hero {
+  position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--porch-soft);
@@ -4134,6 +4135,7 @@ a.stage-link:focus-visible {
   background: var(--porch-paper);
 }
 .xc-card__pic {
+  position: relative;
   background: var(--porch-soft);
 }
 .xc-card__img {
