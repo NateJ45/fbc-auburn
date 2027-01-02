@@ -357,3 +357,47 @@ test.describe('porch page openers, group 4', () => {
     }
   });
 });
+
+// Next steps, drawn (PathToTheDoor.astro, 2027-01-02): the answers and the drawing are one choice.
+test.describe('the path to the church door', () => {
+  const block = (page: Page) => page.locator('[data-builder-block="stonePathSection"]').first();
+  const standing = (page: Page) => block(page).locator('[data-path-who]').getAttribute('transform');
+
+  test('choosing an answer walks to its stop, and pressing a stop chooses the answer', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWall(page);
+    await expect(block(page)).toHaveAttribute('data-path-ready', '1');
+    const start = await standing(page);
+
+    const answer = block(page).getByRole('button', { name: 'I have trusted Jesus' });
+    await answer.click();
+    await expect(answer).toHaveAttribute('aria-pressed', 'true');
+    await expect(block(page).locator('[aria-current="step"]')).toContainText('Be baptized');
+    await expect(block(page).locator('.walkup__stop.is-here .walkup__name')).toHaveText(
+      /Be baptized/,
+    );
+    // He has arrived when he stops moving, and that is not where he set out from.
+    await expect.poll(() => standing(page)).not.toBe(start);
+
+    // The third stop itself: the answer that goes with it is pressed, the other let go.
+    await block(page).locator('[data-path-stop]').nth(2).locator('circle').click();
+    await expect(answer).toHaveAttribute('aria-pressed', 'false');
+    await expect(block(page).locator('[aria-current="step"]')).toContainText('Become a member');
+
+    // Pressed again it lets go, and he goes back to the near end.
+    await block(page).locator('[data-path-stop]').nth(2).locator('circle').click();
+    await expect(block(page).locator('[aria-current="step"]')).toHaveCount(0);
+    await expect.poll(() => standing(page)).toBe(start);
+  });
+
+  test('a phone leaves the drawing out and still goes to the step', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await openWall(page);
+    await expect(block(page)).toHaveAttribute('data-path-ready', '1');
+    await expect(block(page).locator('[data-path-drawing]')).toBeHidden();
+    await block(page).getByRole('button', { name: 'I have trusted Jesus' }).click();
+    await expect(block(page).locator('[aria-current="step"]')).toBeInViewport();
+  });
+});

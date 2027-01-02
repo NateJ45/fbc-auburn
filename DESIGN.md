@@ -355,10 +355,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     the live player while worship is on). Live, the words change to "Live now", the tiles go and the first
     place turns red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
   - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
-    down the left on a dotted gold trail, from 64rem each step is a row over hairlines (the stone, its
+    down the left on a course of bricks (pale gold dashes until 2027-01-02), from 64rem each step is a row over hairlines (the stone, its
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
     chip lights its step ("Start here"), scrolls to it and sets the rest back; without script every step
-    is lit and the chips are hidden.
+    is lit and the chips are hidden. From 64rem the same path is drawn beside the question, winding up
+    to the church door with a numbered stop for each step, and somebody stands at its near end: choosing
+    an answer walks them there and the bricks behind them turn red, then the page goes to that step's
+    words. A stop can be pressed too (2027-01-02, `PathToTheDoor.astro`, `path-drawing.ts`).
   - **Leader letter** (Leadership): the pastor's portrait (or his initials on brown) beside a paper
     letter: his story, signed in display italic with his role, a dashed P.S. and one button. Under it
     the people as soft rounded tiles; a face with a note opens a brown panel (a tall panel from the
