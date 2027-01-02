@@ -17,6 +17,7 @@ import {
   travelUnit,
   visitAnswerRows,
   withoutEmptyDetails,
+  mapTown,
   waySteps,
 } from './details-blocks.ts';
 
@@ -118,6 +119,18 @@ describe('empty blocks', () => {
   it('the panel button reads Get in touch by default', () => {
     assert.equal(panelButtonLabel(''), 'Get in touch');
     assert.equal(panelButtonLabel('Write to us'), 'Write to us');
+  });
+});
+
+describe('mapTown', () => {
+  const TOWNS = ['oxford', 'hamilton', 'fairfield'];
+  it('finds the town however it is written', () => {
+    assert.equal(mapTown('Hamilton', TOWNS), 'hamilton');
+    assert.equal(mapTown('from Oxford, on 27', TOWNS), 'oxford');
+  });
+  it('draws no line for a town that is not on the map', () => {
+    assert.equal(mapTown('Ross', TOWNS), undefined);
+    assert.equal(mapTown('', TOWNS), undefined);
   });
 });
 

@@ -5,13 +5,15 @@
 // until a visitor taps one), with Church facts' "How to find us" line and the block's own extra
 // directions above it. Renders nothing when no address is set.
 //
-// With ways to drive in (2027-01-01) the drawn strip gives way to something a driver can use: pick
-// your town, and its turns run down a brick path to the church. The picker is a plain group of radio
-// buttons and CSS, so it needs no script, and a printout carries every way.
+// With ways to drive in (2027-01-02) the card gives way to something a driver can use: the real roads
+// (MapRoads.astro), and one button for each town. Choosing a town draws its route in brick and shows
+// its turns beside it. The words are the authority; the map is the same answer shown a second way. The
+// picker is a plain group of radio buttons and CSS, so it needs no script, and a printout carries
+// every way.
 import ChurchBand from './ChurchBand.astro';
 import ChurchMap from '@/components/church/ChurchMap.astro';
+import MapRoads from '@/components/church/MapRoads.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
-import StoneIcon from '@/components/StoneIcon.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { waySteps } from '@/lib/details-blocks';
 import { surfaceClass } from '@/lib/surfaces';
@@ -54,10 +56,20 @@ const ways = (block.ways ?? [])
           ))}
         </address>
         <div class="way__buttons">
-          <a class="btn-auburn btn-auburn--secondary press-tactile" href={address.mapsUrl} target="_blank" rel="noopener">
-            Open in Google Maps<span class="sr-only"> (opens in a new tab)</span>
+          <a
+            class="btn-auburn btn-auburn--secondary press-tactile"
+            href={address.mapsUrl}
+            target="_blank"
+            rel="noopener"
+          >
+            Google Maps<span class="sr-only"> (opens in a new tab)</span>
           </a>
-          <a class="btn-auburn btn-auburn--secondary press-tactile" href={address.appleMapsUrl} target="_blank" rel="noopener">
+          <a
+            class="btn-auburn btn-auburn--secondary press-tactile"
+            href={address.appleMapsUrl}
+            target="_blank"
+            rel="noopener"
+          >
             Apple Maps<span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
@@ -65,7 +77,7 @@ const ways = (block.ways ?? [])
           <p class="way__note">{l}</p>
         ))}
       </div>
-      <div class="way__card" role="radiogroup" aria-labelledby={`${headingId}-ways`}>
+      <div class="way__choose" role="radiogroup" aria-labelledby={`${headingId}-ways`}>
         <h3 class="way__ask" id={`${headingId}-ways`}>
           Which way are you coming?
         </h3>
@@ -76,24 +88,25 @@ const ways = (block.ways ?? [])
               type="radio"
               name={`${headingId}-way`}
               id={`${headingId}-way-${i}`}
+              data-pick={i + 1}
               checked={i === 0}
             />
             <label class="way__town" for={`${headingId}-way-${i}`}>
-              From {w.from}
+              <span class="sr-only">From </span>
+              {w.from}
             </label>
           </>
         ))}
-        {ways.map((w) => (
-          <ol class="way__steps" aria-label={`From ${w.from}`}>
+      </div>
+      <MapRoads class="way__map" id={headingId} ways={ways.map((w) => w.from)} />
+      <div class="way__turns">
+        {ways.map((w, i) => (
+          <ol class="way__steps" data-way={i + 1} aria-label={`From ${w.from}`}>
             {w.steps.map((step, n) => (
               <li class="way__step">
-                {n === w.steps.length - 1 ? (
-                  <StoneIcon name="church" size={96} class="way__church" />
-                ) : (
-                  <span class="way__dot" aria-hidden="true">
-                    {n + 1}
-                  </span>
-                )}
+                <span class="way__dot" aria-hidden="true">
+                  {n + 1}
+                </span>
                 <p>{step}</p>
               </li>
             ))}

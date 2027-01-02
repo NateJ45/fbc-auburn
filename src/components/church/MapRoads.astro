@@ -1,0 +1,163 @@
+---
+// Safe to edit by hand
+// The drawn map of the roads to the church (2027-01-02): the true shapes of 27, 127 and 129 between
+// Oxford, Hamilton and Fairfield, with the one confusing spot, where 27 and 129 share a street in
+// Millville, drawn close up. Made once by scripts/church-map.mjs, so nothing loads from a map service.
+//
+// `ways` are the towns an editor named in the Map and directions block, in order. A way from one of
+// the three towns on the map gets its route in brick, shown when its button is pressed (the rules sit
+// with the block, in church-blocks.css). A way from anywhere else keeps its words and draws no line.
+//
+// The pin stands for one address. If Church facts ever gives another, this draws nothing and the card
+// falls back to what it was, so the map can never point at the wrong place.
+import StoneIcon from '@/components/StoneIcon.astro';
+import { churchMap, churchMapClose, type ChurchMapTown } from '@/data/church-map';
+import { getChurchFacts } from '@/lib/church-data';
+import { mapTown } from '@/lib/details-blocks';
+
+interface Props {
+  ways?: string[];
+  /** Makes the ids on the page this block's own. */
+  id?: string;
+  class?: string;
+}
+const { ways = [], id = 'map', class: className } = Astro.props;
+const { address } = await getChurchFacts();
+const street = address?.lines[0]?.trim().toLowerCase();
+const here = street === churchMap.street.toLowerCase();
+
+const { width, height } = churchMap;
+const at = ([x, y]: readonly [number, number]) =>
+  `--x:${((x / width) * 100).toFixed(2)}%;--y:${((y / height) * 100).toFixed(2)}%`;
+// Each name sits clear of the roads, so it keeps a spot of its own.
+const towns: { town: ChurchMapTown; name: string; spot: readonly [number, number] }[] = [
+  { town: 'oxford', name: 'Oxford', spot: [182, 81] },
+  { town: 'hamilton', name: 'Hamilton', spot: [722, 482] },
+  { town: 'fairfield', name: 'Fairfield', spot: [712, 799] },
+];
+const routes = ways
+  .map((from, i) => ({ n: i + 1, town: mapTown(from, Object.keys(churchMap.towns)) }))
+  .filter((r): r is { n: number; town: ChurchMapTown } => Boolean(r.town));
+
+// The close-up: a round picture in the empty corner between 27 and 127, and where its middle falls.
+const LENS = { x: 506, y: 246, r: 156 };
+const SCALE = (LENS.r * 2) / churchMapClose.width;
+const MID = [192, 244] as const;
+const lensAt = ([x, y]: readonly [number, number]): [number, number] => [
+  LENS.x + (x - MID[0]) * SCALE,
+  LENS.y + (y - MID[1]) * SCALE,
+];
+const inLens = `translate(${LENS.x} ${LENS.y}) scale(${SCALE}) translate(${-MID[0]} ${-MID[1]})`;
+const [jx, jy] = churchMap.junction;
+---
+
+{here && (
+  <figure class:list={['roads', className]}>
+    <div class="roads__sheet" aria-hidden="true">
+      <svg viewBox={`0 0 ${width} ${height}`} focusable="false">
+        <defs>
+          <clipPath id={`${id}-lens`}>
+            <circle cx={LENS.x} cy={LENS.y} r={LENS.r} />
+          </clipPath>
+        </defs>
+        <path class="roads__river" d={churchMap.river} />
+        {Object.values(churchMap.roads).map((d) => (
+          <path class="roads__edge" d={d} />
+        ))}
+        {Object.values(churchMap.roads).map((d) => (
+          <path class="roads__road" d={d} />
+        ))}
+        {routes.map(({ n, town }) => (
+          <g class="roads__route" data-way={n}>
+            <mask
+              id={`${id}-way-${n}`}
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              width={width}
+              height={height}
+            >
+              <path class="roads__drive" pathLength="1" d={churchMap.routes[town]} />
+            </mask>
+            <g mask={`url(#${id}-way-${n})`}>
+              <path class="roads__bed" d={churchMap.routes[town]} />
+              <path class="roads__bricks" d={churchMap.routes[town]} />
+            </g>
+          </g>
+        ))}
+        {towns.map(({ town }) => (
+          <circle
+            class="roads__dot"
+            r="12"
+            cx={churchMap.towns[town][0]}
+            cy={churchMap.towns[town][1]}
+          />
+        ))}
+        <circle class="roads__ring" r="26" cx={jx} cy={jy + 3} />
+        <path
+          class="roads__sight"
+          d={`M${jx - 26} ${jy - 2}L${LENS.x - LENS.r + 6} ${LENS.y + 46}M${jx + 26} ${jy - 2}L${LENS.x + 62} ${LENS.y + LENS.r - 12}`}
+        />
+        <circle class="roads__lens" cx={LENS.x} cy={LENS.y} r={LENS.r} />
+        <g clip-path={`url(#${id}-lens)`}>
+          <g class="roads__close" transform={inLens}>
+            {Object.values(churchMapClose.roads).map((d) => (
+              <path class="roads__edge" d={d} />
+            ))}
+            {Object.values(churchMapClose.roads).map((d) => (
+              <path class="roads__road" d={d} />
+            ))}
+            {routes.map(({ n, town }) => (
+              <g class="roads__route" data-way={n}>
+                <path class="roads__bed" d={churchMapClose.routes[town]} />
+                <path class="roads__bricks" d={churchMapClose.routes[town]} />
+                <path class="roads__arrow" d="M28 318l34 -25v50z" />
+              </g>
+            ))}
+            <g
+              class="roads__light"
+              transform={`translate(${churchMapClose.turn[0] + 34} ${churchMapClose.turn[1] - 26})`}
+            >
+              <rect width="28" height="66" rx="9" />
+              <circle cx="14" cy="15" r="7.5" fill="#d9694a" />
+              <circle cx="14" cy="33" r="7.5" fill="#efc46a" />
+              <circle cx="14" cy="51" r="7.5" fill="#9dc08b" />
+            </g>
+          </g>
+        </g>
+        <circle class="roads__rim" cx={LENS.x} cy={LENS.y} r={LENS.r} />
+        <circle class="roads__pin" r="13" cx={churchMap.church[0]} cy={churchMap.church[1]} />
+      </svg>
+      {towns.map(({ town, name, spot }) => (
+        <span class:list={['roads__town', `is-${town}`]} style={at(spot)}>
+          {name}
+        </span>
+      ))}
+      <span class="roads__town roads__town--small" style={at([jx, jy])}>
+        Millville
+      </span>
+      <span class="roads__no" style={at([301, 325])}>
+        27
+      </span>
+      <span class="roads__no" style={at([745, 700])}>
+        127
+      </span>
+      <span class="roads__no" style={at([566, 531])}>
+        129
+      </span>
+      <span class="roads__no" style={at([92, 597])}>
+        129
+      </span>
+      <span class="roads__bp" style={at(lensAt([136, 218]))}>
+        BP
+      </span>
+      <span class="roads__church" style={at(churchMap.church)}>
+        <StoneIcon name="church" size={96} />
+        <span>{address?.lines[0]}</span>
+      </span>
+    </div>
+    <figcaption class="roads__credit">
+      Map data: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+    </figcaption>
+  </figure>
+)}
