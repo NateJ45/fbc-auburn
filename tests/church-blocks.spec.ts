@@ -102,6 +102,27 @@ test.describe('church section library', () => {
     await expect(block(page, 'progressSection')).toContainText('$18,250');
   });
 
+  // 2027-01-02: the drawing of the church's own sign beside the Contact form (ChurchSign.astro).
+  test('the sign beside the Contact form answers the choice, and says thank you by name', async ({
+    page,
+  }) => {
+    await page.route('**/api/contact/**', (r) =>
+      r.fulfill({ contentType: 'application/json', body: '{"ok":true,"success":true}' }),
+    );
+    await openWall(page);
+    const form = page.locator('#write');
+    const sign = form.locator('[data-church-sign]');
+    await sign.scrollIntoViewIfNeeded();
+    await expect(sign.locator('.csign__row')).toHaveText(['COME AND', 'SAY HELLO']);
+    await form.getByRole('radio', { name: 'I am planning to visit' }).check();
+    await expect(sign.locator('.csign__row')).toHaveText(['SEE YOU', 'SUNDAY']);
+    await form.getByLabel(/^Name/).fill('Maria Lopez');
+    await form.getByLabel(/^Email/).fill('maria@example.org');
+    await form.getByLabel(/^Your message/).fill('We would love to come.');
+    await form.getByRole('button', { name: 'Send message' }).click();
+    await expect(sign.locator('.csign__row')).toHaveText(['THANK YOU', 'MARIA']);
+  });
+
   test('the live stream video loads only when played', async ({ page }) => {
     await page.route(/youtube-nocookie\.com\/embed/, (r) =>
       r.fulfill({ contentType: 'text/html', body: '<html><body>stand-in</body></html>' }),

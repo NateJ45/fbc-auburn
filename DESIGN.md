@@ -320,6 +320,8 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     happens, where (in brick red) and who is with them, each with the church cut open and the floor the
     children are on laid in brick. Days stand side by side under a course of brick from 64rem; on a phone
     each hour is a row with its drawing at the left. What the church has not said is left out, never guessed.
+  - **The church's sign** (Contact, 2027-01-02): beside the form, after the real one by the road, with a
+    red cross beside it. Its letters answer the choice a visitor makes, set on their tracks left to right.
   - **The church opened up** (Home, 2027-01-01): a doll's-house drawing with a room for each time in the week,
     standing on a stone that carries the day, time and name. It stands in where a photograph of children
     would need releases. The people and bricks are shared with the drawing above (`church-drawing.ts`).

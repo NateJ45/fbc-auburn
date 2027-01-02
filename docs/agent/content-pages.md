@@ -40,6 +40,12 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
   coming" (`/contact/?visit=sunday-11`, always the site's own Contact form). A link with any of the
   three opens at the form, not at the top of the page (2027-01-02, `ContactFormSection.astro`), so an
   editor never has to add `#write`.
+- **The church's sign** (2027-01-02, `ChurchSign.astro`): beside the Contact form, the real sign by the
+  road, drawn. Its letters answer the choice made ("See you Sunday"), and say thank you with the
+  visitor's first name once the message has gone. The words are in Contact page > The form > The church
+  sign beside the form; empty lines use the sign's own (`src/lib/church-sign.ts`), and the Studio
+  refuses words that do not fit its two rows of 13 letters. The bottom line is worship from Church
+  facts. Under 1024px it shows only with the thank you; with the side card on it is left out.
 - **One child safety sentence, worded the same everywhere**: Plan your visit's Your kids, and the
   Kids and The children's room cards on Ministries. Since 2026-11-19 all three hold the same ASK
   (`SAFETY_ASK` in `finished-copy.mjs`), not a guess: it must be exactly true, so only Jacob can

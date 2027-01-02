@@ -6124,6 +6124,17 @@ export type ContactPage = {
   heroScriptAccent?: string;
   formHeading?: string;
   formIntroNote?: string;
+  formSign?: {
+    rest?: string;
+    answers?: Array<{
+      choice?: string;
+      says?: string;
+      _type: 'signAnswer';
+      _key: string;
+    }>;
+    thanks?: string;
+    hide?: boolean;
+  };
   formProjectTypeOptions?: Array<string>;
   formLocationOptions?: Array<string>;
   formBudgetOptions?: Array<string>;
