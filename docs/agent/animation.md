@@ -508,7 +508,7 @@ only; one moving moment per page; the cross never rotates or tilts; reduced moti
   path, two and a half bricks wide in running bond, led round the words. It was the mark's stepping stones, one every
   104px, which read as petals. The page is read once into a grid of taken squares (words, controls, pictures, dark
   panels), the cheapest way down that grid is worked out, and the courses that touch nothing are laid along it; a
-  glimpse under nine courses is left out. `BoardPageHead`, the steps rail and the walk ask for it with
+  glimpse under nine courses is left out, and a phone (under 48rem) has no room for one at all. `BoardPageHead`, the steps rail and the walk ask for it with
   `data-bgpath-page`; it skips the page head and any `[data-no-bgpath]` section, and Home hides it. Its script is
   fetched when the page is idle and only on pages that ask. Every read comes before any write: never append inside the
   loop (each append once forced a page style recalculation, about 940ms per load on a phone, 2026-10-24). Put

@@ -249,27 +249,47 @@ main:has(.board-head)
   background-color: transparent;
 }
 
-/* ---- Closing band: on the left edge, no second mark, the label rule above it -------------------- */
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light {
+/* ---- Closing band: on the ground and the left edge, no second mark (the footer carries it). On a
+   computer the button stands at the other end of the line, so the invitation is one short strip and
+   not a tall half-empty band. Since 2027-01-02 on the pages that open with a porch block too. ---- */
+main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light {
   border-top: 0;
+  background-color: var(--background);
 }
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light > div {
+main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div {
+  padding-top: 28px;
   text-align: left;
 }
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light .final-cta__mark {
+main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light .final-cta__mark {
   display: none;
 }
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light p {
+main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light p {
   margin-inline: 0;
 }
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light .flex {
+main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light .flex {
   justify-content: flex-start;
 }
-main:is(:has(.board-head), :has(> .hb)) .final-cta__h2 {
+main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta__h2 {
   max-width: 22ch;
   margin-inline: 0;
   font-size: var(--text-h2);
   color: var(--heading-solid); /* one H2 colour, navy (audit 2026-10-25, GD-H6) */
+}
+@media (width >= 64rem) {
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-16);
+  }
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div > * {
+    grid-column: 1;
+  }
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .final-cta--light > div > .flex {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    margin-top: 0;
+  }
 }
 
 /* ---- One left edge for narrow columns: a rich text block's centred reading column moves onto the

@@ -55,9 +55,14 @@ function initMotion() {
   }
 
   // ---- 2. The faint brick path behind an inner page (src/scripts/brick-trail.ts). Decoration, so it
-  // is fetched once the page is idle, and only by a page that asks for it (data-bgpath-page).
+  // is fetched once the page is idle, only by a page that asks for it (data-bgpath-page), and not on
+  // a phone, where there is no room beside the words.
   const main = document.getElementById('main');
-  if (main && document.querySelector('[data-bgpath-page]')) {
+  if (
+    main &&
+    matchMedia('(min-width: 48rem)').matches &&
+    document.querySelector('[data-bgpath-page]')
+  ) {
     main.setAttribute('data-bgpath', '');
     let gone = false;
     let away = () => {};
