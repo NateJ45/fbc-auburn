@@ -242,7 +242,7 @@
   /* States */
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e4d6c8;
-  --input: #e4d6c8;
+  --input: #8f7565; /* field edges: 4.0:1 on the page, 3.5:1 on the tint (WCAG 1.4.11) */
   --ring: #8e3519;
   --link: #8e3519; /* ~8:1 on #FBFBFA — passes AA */
 

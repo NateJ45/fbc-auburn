@@ -235,6 +235,10 @@ line height or hex colour in the porch styles.
   `--pad-card` (20 to 28px) inside. A dark panel takes `--flow-panel-radius` (20 to 28px) and
   `--pad-panel` (24 to 40px); a panel that opens a page pads more, like a page head. No card casts a
   shadow; only layers over the page (menus, the sticky header, dialogs) and the round play button do.
+- **On a photo** the first button is solid cream with brown words (`.hb-solid`) and the second the white
+  outline (`.hb-ghost`); the brown button is for the page's own grounds only.
+- **Form fields** have a `--input` edge of `#8F7565` (4.0:1 on the page, 3.5:1 on the tint), darker than the
+  `--border` hairline, so an empty box can be seen (WCAG 1.4.11).
 - **Buttons and targets.** `.btn-auburn`, 48px tall, 17px, the 10px control corner; chips and tabs are
   44px pills at 17px. Every standalone link or control is at least 44px to tap: real height, or the
   invisible hit area in `auburn.css` (`.hit-44`, PORTS.md card 82), so nothing visible moves.
@@ -247,6 +251,11 @@ line height or hex colour in the porch styles.
 - **The Sunday chip** (2026-12-13, `SundayChip.astro`; Details reference: Interfere's status pill). A flat 40px pill (hairline, `--muted` ground, `--radius-pill`, `--fs-small`) with an 8px dot, in the content column above Plan your visit's opening block: one chip, no second CTA, so the page's CTA budget is unchanged. Dot: ink-muted while worship is days away, brick on Sunday, brick with a growing ring (not under reduced motion) while worship is on now. Home is left alone: its hero already carries the This Sunday card.
 
 ## Footer
+
+The Sunday close comes first (2027-01-01): photo, date, street, the two big times, the Wednesday line (it
+names its day once, in front) and Directions sit above the mark and the link columns, because when and
+where is what people scroll down for. On Home the three "Where next" rows step aside while the page
+carries its own Other ways in band.
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the
 building sketch and a full-width brick "Auburn" signature. Now: the brick sill; on the left the mark,
@@ -303,10 +312,11 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     a pill with the live time in Auburn and when messages get answered. On a phone the doors come
     first and the portrait follows.
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
-    brick red on one side, a photo or a small brick drawing (the stop's stone icon on three laid
-    bricks) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a
-    phone. Each stop lights as it reaches the middle of the screen while a small brown clock pinned to
-    the bottom of the screen turns to its time.
+    brick red on one side, a photo or, with no photo yet, the stop's brick drawing alone (no empty
+    photo-sized box since 2027-01-01) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a
+    phone. Each stop's brick dot fills as it reaches the middle of the screen while a small brown clock
+    pinned to the bottom of the screen turns to its time. The words of every stop stay at full strength:
+    text a visitor came to read never waits at reduced opacity.
   - **Giving ledger** (Give): the why on the left (heading, a short word, a verse) and a paper ledger
     card on the right, a second sheet tucked behind it, a red margin rule and a double rule under its
     title: rows of where a gift goes with dotted leaders and a small brick tick, never an amount. The

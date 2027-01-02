@@ -35,14 +35,17 @@ function initMotion() {
   if (still || SCROLL_DRIVEN || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('in'));
   } else {
+    let firstLook = true;
     const io = new IntersectionObserver(
       (entries) => {
+        // As in flow.ts: what is already on the first screen lands at once, its bottom strip included.
         for (const e of entries) {
-          if (e.isIntersecting) {
+          if (e.isIntersecting || (firstLook && e.boundingClientRect.top < innerHeight)) {
             e.target.classList.add('in');
             io.unobserve(e.target);
           }
         }
+        firstLook = false;
       },
       { rootMargin: '0px 0px -12% 0px' },
     );

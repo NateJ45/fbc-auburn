@@ -93,29 +93,11 @@
   }
 }
 
-/* "A place to belong" (2026-10-23): a band of the printed navy brick starts partway down, so the
-   photos and the welcome note straddle its top edge. */
+/* "A place to belong" lies on the page's own cream. The dark band that used to start partway down the
+   photos (2026-10-23) came off on 2027-01-01: under the full-screen hero it read as a second dark
+   block cut across the section, and Home's one dark peak is the good news panel. */
 .hb-belong {
   position: relative;
-  isolation: isolate;
-}
-/* It ends on the navy ground, so it pads its own foot. Doubled class so it beats the later
-   `.hb-section` padding-block rule, which zeroed this and left the photos flush on the band's edge. */
-.hb-section.hb-belong {
-  padding-bottom: var(--hb-rhythm);
-}
-.hb-belong::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--hb-rhythm) + 220px) 0 0; /* the band's top padding, then partway down the photos */
-  z-index: -1;
-  /* Flat navy (audit 2026-10-25, GD-H3): brick behind the photos made a third brick surface on
-     one screen. The slab behind the gable photo is Home's brick moment below the hero. */
-  background: var(--auburn-deep);
-}
-.hb-belong .hb-ph,
-.hb-belong .hb-note {
-  box-shadow: var(--shadow-raised);
 }
 
 /* ---- This Sunday card ------------------------------------------------------------------------ */
@@ -855,12 +837,6 @@
   .hb-watch__play {
     width: 48px;
     height: 48px;
-  }
-}
-/* Phones: the navy band behind "A place to belong" starts under the first photo. */
-@media (max-width: 960px) {
-  .hb-belong::before {
-    inset: calc(var(--hb-rhythm) + 160px) 0 0;
   }
 }
 @media (max-width: 420px) {

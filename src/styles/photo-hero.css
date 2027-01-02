@@ -236,6 +236,19 @@
 }
 /* The hero's buttons are the site's own 48px pair (they were a 52px one-off until the
    2026-10-24 standardising pass). */
+/* The first action when it is not the page's red one: solid cream with dark words. The site's brown
+   button (.btn-auburn--navy) all but disappears on a darkened photo (2027-01-01). */
+.hb-solid {
+  background: #fbf6ef;
+  color: var(--auburn-deep);
+}
+.hb-solid:hover {
+  background: #ffffff;
+}
+.hb-solid:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
 /* The second action: a white outline button on the photo, the outline button's shape in white. */
 .hb-ghost {
   display: inline-flex;

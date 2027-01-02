@@ -696,8 +696,8 @@ html .site-search-dialog {
 
 /* ---- Header, board E (2026-10-17): the lockup at 84px from 1280px (64px below that and once the page
    scrolls), a compact frosted-white bar when scrolled, and on Home at desktop the Sunday note in
-   the logo slot until the hero's own lockup passes under the bar (data-past, set by the script at
-   the end of Header.astro). ---- */
+   the logo slot until the hero's own lockup passes under the bar (data-past, set on the server
+   in Header.astro). ---- */
 .site-header__logo {
   height: 44px;
 }
@@ -2175,11 +2175,11 @@ html.motion .sill.is-laid .sill-brick {
 }
 
 /* ---- The close (content-led design, 2026-12-12) ------------------------------------------------
-   The coming Sunday's times, big, as the last thing on every page (Footer.astro). Young Serif
-   numerals on the footer's brown, one hairline above. */
+   The coming Sunday's times, big, the first thing in every page's footer (Footer.astro; above the
+   links since 2027-01-01). Young Serif numerals on the footer's brown, one hairline below. */
 .sf-close {
-  border-top: 1px solid #4a2a1e;
-  padding-block: clamp(24px, 3vw, 32px) clamp(16px, 2vw, 24px);
+  border-bottom: 1px solid #4a2a1e;
+  padding-block: clamp(32px, 4vw, 48px) clamp(24px, 3vw, 40px);
   color: #e3bfa6;
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -2261,7 +2261,7 @@ html.motion .sill.is-laid .sill-brick {
     min-height: 36px !important;
   }
   .sf-close {
-    padding-block: 20px 16px;
+    padding-block: 28px 24px;
   }
   .sf-close__week {
     margin-top: 8px;

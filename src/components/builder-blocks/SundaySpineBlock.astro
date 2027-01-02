@@ -101,15 +101,7 @@ const startHands = first?.minutes != null ? clockHands(first.minutes) : { hour: 
                   sizes="(min-width: 64rem) 34rem, 92vw"
                   class="ps-photo"
                 />
-              ) : (
-                <span class="ps-wall" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              )}
+              ) : null}
               {icons[i] && (
                 <img
                   class="ps-icon"
@@ -173,28 +165,24 @@ const startHands = first?.minutes != null ? clockHands(first.minutes) : { hour: 
       const stops = [...root.querySelectorAll<HTMLElement>('[data-spine-stop]')];
       const dial = root.querySelector<HTMLElement>('[data-spine-dial]');
       const list = root.querySelector<HTMLElement>('[data-spine-list]');
-      if (!stops.length || !('IntersectionObserver' in window)) continue;
-      root.classList.add('is-live');
+      if (!stops.length) continue;
+      const say = (part: string, words = '') =>
+        dial?.querySelector(`[data-dial-${part}]`)?.replaceChildren(words);
+      const turn = (hand: string, degrees: number) =>
+        dial
+          ?.querySelector<SVGElement>(`[data-hand="${hand}"]`)
+          ?.style.setProperty('transform', `rotate(${degrees}deg)`);
       // The minute hand keeps turning forward: each stop adds its whole minutes since midnight, so
-      // going from 9:45 to 11:00 sweeps 75 minutes rather than jumping back round the dial.
+      // going from 9:45 to 11:00 sweeps 75 minutes rather than jumping back round the dial. A stop
+      // with no time of its own (the door, coffee) leaves the hands where they were and reads "Then".
       const set = (stop: HTMLElement) => {
         for (const s of stops) s.classList.toggle('is-lit', s === stop);
-        if (!dial) return;
-        const t = dial.querySelector('[data-dial-time]');
-        const l = dial.querySelector('[data-dial-label]');
-        if (l) l.textContent = stop.querySelector('.ps-stop__title')?.textContent ?? '';
-        // A stop with no time of its own (the door, coffee) keeps the hands where they were and
-        // reads "Then".
-        if (!stop.dataset.minutes) {
-          if (t) t.textContent = 'Then';
-          return;
-        }
-        const minutes = Number(stop.dataset.minutes);
-        const hour = dial.querySelector<SVGElement>('[data-hand="hour"]');
-        const minute = dial.querySelector<SVGElement>('[data-hand="minute"]');
-        if (hour) hour.style.transform = `rotate(${minutes * 0.5}deg)`;
-        if (minute) minute.style.transform = `rotate(${minutes * 6}deg)`;
-        if (t) t.textContent = stop.dataset.time ?? '';
+        const { minutes, time } = stop.dataset;
+        say('label', stop.querySelector('.ps-stop__title')?.textContent ?? '');
+        say('time', minutes ? time : 'Then');
+        if (!minutes) return;
+        turn('hour', +minutes * 0.5);
+        turn('minute', +minutes * 6);
       };
       set(stops[0]);
       const io = new IntersectionObserver(
