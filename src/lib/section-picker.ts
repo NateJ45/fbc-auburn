@@ -208,6 +208,11 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'One sentence from the page set very large, inking in word by word as you scroll.',
     words: ['statement', 'mission', 'welcome', 'large', 'words', 'saying', 'quote'],
   },
+  childrenTimesSection: {
+    name: 'Children, by time of day',
+    useFor: 'Where the children are at each time, on which floor, and who is with them.',
+    words: ['kids', 'children', 'family', 'nursery', 'Sunday School', 'schedule', 'where', 'visit'],
+  },
   visitAnswersSection: {
     name: 'What to know before Sunday',
     useFor: 'Short answers a first-time family looks for: kids, times, parking, clothes.',
@@ -720,6 +725,7 @@ export const PAGE_RULES: PageRule[] = [
       'sundaySpineSection', // scaffold: porch-pages
       'plannerSection',
       'visitAnswersSection', // scaffold: porch-pages
+      'childrenTimesSection', // scaffold: porch-pages
       'travelTimeSection', // scaffold: porch-pages
       'accordionSection',
       'contactCardSection',

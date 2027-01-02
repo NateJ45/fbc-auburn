@@ -7,6 +7,7 @@
 import type { ProjectedCtaBlock, ProjectedImage } from './pageBuilder.types';
 import type { ProjectedFormSection } from './churchBlocks.types'; // scaffold: porch-pages
 import type { RawOccurrence } from './builder-blocks';
+import type { RawChildTime } from './details-blocks';
 import type { PersonDoc, SermonDoc } from './sermons'; // scaffold: porch-pages
 
 export interface ProjectedEventDetailsSection {
@@ -375,6 +376,17 @@ export interface ProjectedTextShowcaseSection {
   statement?: string;
 }
 
+/** Where your kids will be (2027-01-01); the days are worked out in src/lib/details-blocks.ts. */
+export interface ProjectedChildrenTimesSection {
+  _type: 'childrenTimesSection';
+  _key: string;
+  heading?: string;
+  intro?: string;
+  rows?: RawChildTime[] | null;
+  promise?: string;
+  handover?: string;
+  cta?: ProjectedCtaBlock | null;
+}
 /** What to know before Sunday (2027-01-01); the rows are worked out in src/lib/details-blocks.ts. */
 export interface ProjectedVisitAnswersSection {
   _type: 'visitAnswersSection';
@@ -478,6 +490,7 @@ export type BuilderPageBlock =
   | ProjectedWideningHeroSection
   | ProjectedTextShowcaseSection
   | ProjectedVisitAnswersSection
+  | ProjectedChildrenTimesSection
   | ProjectedPhotoGrowSection
   | ProjectedTravelTimeSection
   | ProjectedStackedCardsSection
@@ -515,6 +528,7 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'wideningHeroSection',
   'textShowcaseSection',
   'visitAnswersSection',
+  'childrenTimesSection',
   'photoGrowSection',
   'travelTimeSection',
   'stackedCardsSection',

@@ -3,6 +3,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  childrenDays,
   directionsUrl,
   drawableCards,
   drawablePhotos,
@@ -10,6 +11,7 @@ import {
   drawsNothing,
   GALLERY_MAX,
   panelButtonLabel,
+  weekRooms,
   STACK_MAX,
   TRAVEL_MAX,
   travelUnit,
@@ -115,5 +117,67 @@ describe('empty blocks', () => {
   it('the panel button reads Get in touch by default', () => {
     assert.equal(panelButtonLabel(''), 'Get in touch');
     assert.equal(panelButtonLabel('Write to us'), 'Write to us');
+  });
+});
+
+// Where your kids will be, and the opened-up church (2027-01-01).
+const WEEK = [
+  {
+    key: 'sunday-school',
+    label: 'Life Groups (Sunday School for all ages)',
+    day: 'sunday',
+    minutes: 585,
+  },
+  { key: 'worship', label: 'Worship', day: 'sunday', minutes: 660 },
+  { key: 'wednesday', label: 'Bible study for kids and adults', day: 'wednesday', minutes: 1110 },
+  { key: 'youth', label: 'Free dinner for everyone', day: 'wednesday', minutes: 1080 },
+].map((s) => ({ ...s, timeLabel: '', confirmed: true }));
+
+describe('childrenDays', () => {
+  it('takes the time and the day from Church facts, and keeps typed words under the day above', () => {
+    const days = childrenDays(
+      [
+        { gathering: 'sunday-school', title: 'Life Groups', floor: 'down' },
+        { gathering: 'worship', title: 'Worship', floor: 'up' },
+        { when: 'After worship', title: 'Kids', floor: 'down' },
+        { gathering: 'youth', title: 'Dinner' },
+      ],
+      WEEK,
+    );
+    assert.deepEqual(
+      days.map((d) => [d.name, d.times.map((t) => t.clock)]),
+      [
+        ['Sunday morning', ['9:45', '11:00', 'After worship']],
+        ['Wednesday night', ['6:00']],
+      ],
+    );
+    assert.deepEqual(
+      days.flatMap((d) => d.times.map((t) => [t.floor, t.night])),
+      [
+        ['down', false],
+        ['up', false],
+        ['down', false],
+        [null, true],
+      ],
+    );
+  });
+  it('leaves out a row with no title, and draws nothing when every row is empty', () => {
+    assert.deepEqual(childrenDays([{ gathering: 'worship' }, {}], WEEK), []);
+    assert.equal(drawsNothing({ _type: 'childrenTimesSection', rows: [{}] }), true);
+    assert.equal(drawsNothing({ _type: 'childrenTimesSection', rows: [{ title: 'Kids' }] }), false);
+  });
+});
+
+describe('weekRooms', () => {
+  it('has a room for each Sunday gathering and the first of the weeknight, without the brackets', () => {
+    assert.deepEqual(
+      weekRooms(WEEK).map((r) => [r.room, r.day, r.clock, r.name]),
+      [
+        ['class', 'Sunday', '9:45', 'Life Groups'],
+        ['worship', 'Sunday', '11:00', 'Worship'],
+        ['table', 'Wednesday', '6:00', 'Free dinner for everyone'],
+      ],
+    );
+    assert.deepEqual(weekRooms([]), []);
   });
 });

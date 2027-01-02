@@ -84,7 +84,7 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
   to `#kids`), **The good news** (`home-gospel`, since 2026-11-19 a Cards with stone icons block in
   the Brick wall look: four numbered stones on the red brick wall (three, then the invitation as one long stone under them from 64rem), the finished gospel of
   `wwb-short` in four parts with a verse each, the last stone linking to `#the-gospel`; drawn by
-  IconCards through SectionRenderer, not as a Home band), A place to belong (HomeBoard draws the FIRST Image + text block as this mosaic, so keep it ahead of any other), **Bring the kids** (`home-kids`, 2026-11-20: only what Plan your visit says, linking to `#kids`), This week and Last
+  IconCards through SectionRenderer, not as a Home band), A place to belong (HomeBoard draws the FIRST Image + text block as this mosaic, so keep it ahead of any other; each photo may carry a short caption, 2027-01-02, and a caption says only what the church's own posts say), **Bring the kids** (`home-kids`, 2026-11-20: only what Plan your visit says, linking to `#kids`; its picture is the church opened up, `ChurchRooms.astro`, with the week's times from Church facts), This week and Last
   Sunday (to `/sermons/`), Meet Pastor Jacob (his hello in the first person), Other ways in (giving
   says Sunday or by mail until online giving is live).
 - **Plan your visit** (the Auburn classic order since 2026-12-02, `scripts/content/pyv-classic.mjs`):

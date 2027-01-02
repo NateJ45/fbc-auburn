@@ -13,6 +13,7 @@ import type { Page } from '@playwright/test';
 const WALL = '/styleguide/sections/';
 const TYPES = [
   'visitAnswersSection',
+  'childrenTimesSection',
   'photoGrowSection',
   'travelTimeSection',
   'stackedCardsSection',
