@@ -1,8 +1,9 @@
-// The shot list (src/data/shot-list.ts): which picture slots show a "Photo needed" box before launch.
+// The shot list (src/data/shot-list.ts): which picture slots still wait for the church's own photo, and
+// what stands in for it until then.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as shots from '../data/shot-list.ts';
-import { shotsForPage } from '../data/shot-list.ts';
+import { shotsForPage, standInFor } from '../data/shot-list.ts';
 import { isStandInPhoto } from './stand-in.ts';
 
 // Asked as before launch, so these pass on both sides of launch day (RUNBOOK.md, "Launch day").
@@ -53,10 +54,30 @@ test('after launch no slot asks for anything, whatever is in it', () => {
   assert.equal(shots.journalCoverShot(facebook, false), null);
 });
 
-test('an unlisted slot, heading or index asks for nothing', () => {
-  assert.equal(shotFor('/', 'Some new block', 0, facebook), null);
-  assert.equal(shotFor('/', undefined, 0, facebook), null);
-  assert.equal(shotFor('/', 'A place to belong', 9, facebook), null);
+test('an unlisted slot asks for nothing while it is empty or holds a photo of the church', () => {
+  for (const img of [null, undefined, own]) {
+    assert.equal(shotFor('/', 'Some new block', 0, img), null);
+    assert.equal(shotFor('/', undefined, 0, img), null);
+    assert.equal(shotFor('/', 'A place to belong', 9, img), null);
+  }
+});
+
+test('a stand-in in an unlisted slot is asked about by its heading, so it is never unlabelled', () => {
+  assert.equal(shotFor('/', 'Some new block', 0, standIn)?.title, 'Some new block');
+  assert.ok(shotFor('/', undefined, 0, unsplash)?.title);
+});
+
+test('a stand-in saved in the Studio comes before the example, and a person has neither', () => {
+  const kids = shotFor('/ministries/', 'Kids', 0, null)!;
+  assert.equal(standInFor(kids, standIn), 'saved');
+  assert.equal(standInFor(kids, null), 'example');
+  assert.equal(standInFor({ ...kids, example: undefined }, null), null);
+  for (const img of [null, standIn, unsplash]) {
+    const jacob = shotFor('/leadership/', 'Jacob Wysong', 0, img)!;
+    assert.equal(standInFor(jacob, img), null);
+    const coffee = shotFor('/ministries/', 'Coffee with the pastor', 0, img)!;
+    assert.equal(standInFor(coffee, img), null);
+  }
 });
 
 test('Home lists the hero, the four walk steps, the three Who we are photos, Last Sunday, Meet Pastor Jacob and the kids', () => {

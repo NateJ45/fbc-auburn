@@ -40,6 +40,11 @@ test.describe('Section chip row (phones)', () => {
     const barBottom = await bar.evaluate((el) => el.getBoundingClientRect().bottom);
     expect(box).toBeGreaterThanOrEqual(barBottom - 1);
     await expect(last).toHaveAttribute('aria-current', 'location');
+
+    // Back at the top no chip is current, and the row shows its first one again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(bar.locator('[aria-current="location"]')).toHaveCount(0);
+    await expect.poll(() => bar.evaluate((el) => el.scrollLeft)).toBe(0);
   });
 
   test('no sideways scroll at 320px', async ({ page }) => {

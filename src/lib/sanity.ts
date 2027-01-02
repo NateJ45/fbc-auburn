@@ -34,7 +34,9 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 // `./package.json`, so the deep import resolves at runtime through bundler
 // leniency while `astro check` reports it as a missing module.
 import type { SanityImageSource } from '@sanity/image-url';
+import { CLIENT_NOTES_ACTIVE } from '../data/client-notes';
 import { withoutGaps } from './sanity-gaps';
+import { withoutStandIns } from './stand-in';
 import { withoutNotes } from './unfinished';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
@@ -159,7 +161,9 @@ export async function sanityFetch<T>(
   try {
     // A link to a deleted document leaves a null in a list; one of those stops a build (card 245).
     // A private note ("[Jacob: ...]") or a document named by one never reaches a page (unfinished.ts).
-    return withoutNotes(withoutGaps(await fetchWithRetry<T>(query, params)));
+    // After launch a stand-in picture or clip does not either, so its slot closes (stand-in.ts).
+    const answer = await fetchWithRetry<T>(query, params);
+    return withoutNotes(withoutGaps(CLIENT_NOTES_ACTIVE ? answer : withoutStandIns(answer)));
   } catch (err) {
     // A production build must not quietly ship placeholder content: if Sanity
     // is unreachable or refusing requests (a quota block, an outage), fail the

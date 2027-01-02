@@ -178,6 +178,8 @@ export interface RawChildTime {
   where?: string | null;
   who?: string | null;
   body?: string | null;
+  linkLabel?: string | null;
+  linkHref?: string | null;
 }
 export interface ChildTime {
   key: string;
@@ -190,6 +192,8 @@ export interface ChildTime {
   where: string;
   who: string;
   body: string;
+  /** Something to press under the words (a ride on the van); null unless both halves are typed. */
+  link: { label: string; href: string } | null;
   confirmed: boolean;
 }
 export interface ChildDay {
@@ -222,6 +226,8 @@ export function childrenDays(
       const name = day ? `${day[0].toUpperCase()}${day.slice(1)} ${part}` : '';
       days.push({ day, night, name, times: [] });
     }
+    const label = plain(r.linkLabel);
+    const href = plain(r.linkHref);
     days.at(-1)!.times.push({
       key: r._key || `time${i}`,
       clock: service ? spineTime(service.minutes) : plain(r.when),
@@ -231,6 +237,7 @@ export function childrenDays(
       where: plain(r.where),
       who: plain(r.who),
       body: plain(r.body),
+      link: label && href ? { label, href } : null,
       confirmed: service ? service.confirmed : true,
     });
   }

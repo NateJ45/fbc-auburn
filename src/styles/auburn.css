@@ -821,19 +821,19 @@ html .site-search-dialog {
   width: 100%;
   border-radius: 999px 999px 18px 18px; /* off-scale: the arch, as the hero */
 }
-/* No photo yet (2026-10-24): the Stone tint with the brick-cross print in the middle, and a shorter
-   slot than a photo gets, so a missing picture is a quiet mark rather than a tall empty shape
-   (DESIGN.md: "never a grey box"). */
-.auburn-arch--empty {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  max-height: 360px;
-  background: var(--stone-paint, #f1e8de);
+/* A picture's column with nothing to show a visitor (data-slot-closes: a person whose portrait is not
+   in yet, ShotRequest.astro) closes, and the words take the row on the page's reading measure. It is
+   open only with the notes on, where it asks for the photo. */
+html[data-clean-view] [data-slot-closes] {
+  display: none;
 }
-.auburn-arch__mark {
-  width: min(38%, 150px);
-  height: auto;
+@media (width >= 64rem) {
+  html[data-clean-view] :is(.split, .itp__grid):has(> [data-slot-closes]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html[data-clean-view] .split:has(> [data-slot-closes]) > * {
+  max-width: 48rem;
 }
 @media (max-width: 63.99rem) {
   .auburn-arch {

@@ -224,6 +224,11 @@ main:is(:has(.board-head), :has(> .hb)) :where(.max-w-content.px-m, .max-w-conte
 .board-rule-wrap:last-child {
   display: none;
 }
+/* A photo panel fills its own band, so right after a tinted band the two meet, with no strip of the page's
+   ground between them (2027-01-02: "Find us" and "Getting in and getting around" on Plan your visit). */
+section:is(.bg-muted, .surface-stone) + .board-rule-wrap:has(+ section.itp) {
+  display: none;
+}
 /* The section under a rule starts close to it: the rule is its label. */
 main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap + section,
 main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap + * > section {
@@ -366,17 +371,6 @@ main:has(> .hb) > svg.bgpath {
       width: 100%;
       justify-content: center;
     }
-  }
-  /* A picture slot with no photo yet: a 160px strip with the mark on the left edge, not a 335 x 252
-     box around a 125px mark in its middle. */
-  main:is(:has(.board-head), :has(> .hb)) .auburn-arch--empty {
-    aspect-ratio: auto;
-    height: 160px;
-    place-items: center start;
-    padding-inline: var(--pad-card);
-  }
-  main:is(:has(.board-head), :has(> .hb)) .auburn-arch--empty .auburn-arch__mark {
-    width: 112px;
   }
 }
 

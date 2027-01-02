@@ -25,6 +25,7 @@
 // Sunday card), so we never put a provisional time in someone's calendar.
 import '@/styles/planner.css';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import { site } from '@/data/site';
 import { getChurchFacts } from '@/lib/church-data';
 import { sundayIcs } from '@/lib/church-facts';
@@ -86,6 +87,7 @@ const rowsJson = JSON.stringify(summaryRows).replace(/</g, '\\u003c');
             loading="lazy"
             class="planner__img"
           />
+          <StandInLabel of={block.image} title={heading} />
         </div>
       )}
       <div class="planner__body">

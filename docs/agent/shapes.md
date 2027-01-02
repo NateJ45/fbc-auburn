@@ -70,8 +70,10 @@ A page-builder block, in the Studio as "Find your place (groups of cards)" under
   uses `dayWithTimes`, narrowed to the gathering named after the card when there is one.
 - **A card in two groups** is simply in both (Duplicate in the Studio), but a card that suits everyone belongs once
   in an "Every age" group instead (Sunday School, 2026-10-25); a repeated title links to the first one.
-- **Photos before launch.** Cards are keyed in `src/data/shot-list.ts` by title (`/ministries/|Kids`). With the notes on, an
-  empty or stand-in photo shows its example request over the drawing; a visitor sees the drawing.
+- **Photos before launch.** Cards are keyed in `src/data/shot-list.ts` by title (`/ministries/|Kids`). Until the
+  church's own photo is in, a card shows a stand-in with its small label (2027-01-02, `src/lib/stand-in.ts`): the one
+  saved in the Studio, else the shot's example. With the notes on, the yellow request lies over it. A card for a person
+  (`person: true`, "Coffee with the pastor") shows no stand-in, and keeps its small brick mark.
 - **Filter chips** (2026-11-09, `src/lib/fyp-filter.ts`). Each card has two optional tick lists, "Who it suits"
   (`audience`: Kids, Students, Adults, Families) and "When it meets" (`when`: Sunday, Weeknight). Above the groups a
   "Show me" row offers All plus one chip per tag at least one card carries, in that fixed order; with no tags anywhere
@@ -100,15 +102,15 @@ Added 2026-10-24, from the hppres.org stories. `src/pages/journal/[slug].astro`,
   (`.hb-label`), which is also the link back to the list; the title in Young Serif (up to 64px, 20ch); the standfirst
   (the post's excerpt). Every part sits on the 48px page gutter (`.art-gutter`, 20px below 960px), like every other page.
 - **Cover.** The full content width, 16:9 (4:3 on a phone), framed with `.shape-step.shape-step--lg` (the 20px card corner). A stand-in cover
-  still shows its Photo needed example (`journalCoverShot`), in the same shaped frame.
+  wears its "Stand-in photograph" label (`journalCoverShot`), in the same shaped frame.
 - **Rail and body.** From 64rem: a 13rem rail on the left, sticky under the header, holding the date (Young Serif),
   reading time, author, categories, the headings list (`CaseStudyTOC`) and the share buttons stacked full width; the
   text sits beside it at 38rem. Below 64rem the rail is one band over the text: the meta in a row, the category, and
   the share buttons as 44px icon squares (the words stay for screen readers), with a hairline under it.
 - **More from News and notes.** After a `BoardRule`: a small-caps "Keep reading" eyebrow, the heading, a link to the
   whole list, and up to three cards (the related posts, or the latest in the same category). Each card is a
-  `.shape-card` whose title link covers it; the picture is `.shape-step` 4:3 with `.shape-zoom`, a Photo needed
-  example, or the church's mark on `.shape-tile` when the post has no cover.
+  `.shape-card` whose title link covers it; the picture is `.shape-step` 4:3 with `.shape-zoom`, a labelled
+  stand-in, or the church's mark on `.shape-tile` when the post has no cover.
 
 ## People
 

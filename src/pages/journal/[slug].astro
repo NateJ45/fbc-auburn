@@ -115,7 +115,7 @@ const sample = isSample(entry._id);
 // A post with no title still builds (starter card 245, awkward build): the layout needs words.
 const title = `${entry.seoTitle ?? entry.title ?? 'News and notes'}${sample ? ' (sample)' : ''}`;
 const description = entry.seoDescription ?? entry.excerpt ?? `News and notes from ${site.name}.`;
-// Before launch, a stand-in cover gives way to a "Photo needed" box (src/data/shot-list.ts).
+// Before launch, a stand-in cover wears its label (ShotRequest.astro, src/data/shot-list.ts).
 const coverShot = journalCoverShot(entry.coverImage);
 const coverOg = entry.coverImage?.asset
   ? urlFor(entry.coverImage).width(1200).height(630).fit('crop').quality(80).format('jpg').url()
@@ -225,7 +225,7 @@ const schemas = sample
     {coverShot && (
       <div class="art-cover mx-auto max-w-content art-gutter">
         <div class="art-cover__frame shape-step shape-step--lg">
-          <ShotRequest shot={coverShot} class="shot--fill" priority />
+          <ShotRequest shot={coverShot} picture={entry.coverImage} class="shot--fill" priority />
         </div>
       </div>
     )}
@@ -362,7 +362,12 @@ const schemas = sample
                 <li class="art-card shape-card">
                   <div class="art-card__pic shape-step">
                     {shot ? (
-                      <ShotRequest shot={shot} inLink class="shot--fill" />
+                      <ShotRequest
+                        shot={shot}
+                        picture={post.coverImage}
+                        inLink
+                        class="shot--fill"
+                      />
                     ) : post.coverImage?.asset ? (
                       <div class="shape-zoom">
                         <SanityImage

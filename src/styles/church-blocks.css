@@ -1818,6 +1818,7 @@
   margin: 0;
 }
 .cb-photo__frame {
+  position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--muted);

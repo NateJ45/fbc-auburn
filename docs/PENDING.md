@@ -752,9 +752,9 @@ dividers, the "Off the path" 404, and church copy on Home, About, Contact, FAQ, 
   week, Who we are, This week and Last Sunday, Other ways in, the ink footer and the header's
   Sunday note. Built by `src/components/home/HomeBoard.astro`; data change
   `scripts/content/home-board-e.mjs`.
-- Photos: Home's stand-ins (Facebook and Unsplash) are hidden behind "Photo needed" shot requests
-  before launch (1x, the shot list). An Unsplash stand-in that is still in place after launch keeps
-  its "Stand-in photograph" caption.
+- Photos: until the church's own are in, a slot shows a stand-in with a small "Stand-in photograph" label
+  (1x, the shot list; `src/lib/stand-in.ts`, 2027-01-02). After launch no stand-in is drawn at all and an
+  empty slot closes, so a picture still missing that day is a gap in the page, not a stock photo on it.
 - Waiting on Pastor Jacob: his welcome for Who we are. The note reads "[Two or three sentences of
   welcome in Pastor Jacob's own words.]" until he writes it (Studio: Home, Who we are, Text).
 - Waiting on the church: a Give link (the Give card goes to Contact until there is one).

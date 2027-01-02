@@ -10,6 +10,7 @@
 // pairs, three, five or six rows of three; one a row on a phone, two from 40rem.
 import ChurchBand from '@/components/church-blocks/ChurchBand.astro';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import { ctaHref } from '@/lib/church-cta-href';
 import { newTab } from '@/lib/new-tab';
 import { photoCardColumns } from '@/lib/builder-blocks';
@@ -67,6 +68,7 @@ const sizes =
                   <div class="pcard__blank" aria-hidden="true" />
                 )}
               </div>
+              <StandInLabel of={c.image} title={c.title ?? 'A photo card'} inLink={Boolean(link)} />
             </div>
             <CardTitle class="pcard__title">
               {link ? (

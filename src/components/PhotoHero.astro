@@ -18,6 +18,7 @@
 //   default   the words (.hb-hero__copy)
 //   card      a card beside the words on a wide screen (Home's This Sunday card); none on a page
 import '@/styles/photo-hero.css';
+import StandInLabel from '@/components/StandInLabel.astro';
 
 interface Props {
   /** The id of the h1 inside the default slot. */
@@ -26,8 +27,11 @@ interface Props {
   photo: boolean;
   /** Hide the frame from assistive tech (Home: when only a stand-in example fills it). */
   frameHidden?: boolean;
-  /** The "Stand-in photograph" label in the corner. */
-  standIn?: boolean;
+  /** What the slot is waiting for, when a stand-in fills it: draws the label in the corner. */
+  standIn?: string | null;
+  /** The stand-in is a clip, and a yellow note on the photo asks for the church's own. */
+  standInClip?: boolean;
+  noted?: boolean;
   /** Extra data-* attributes on the section (Home's video sources), in order. */
   data?: Record<string, string | undefined>;
   /** A modifier on the section: "hb-hero--page" for an inner page. */
@@ -38,7 +42,9 @@ const {
   headingId,
   photo,
   frameHidden = false,
-  standIn = false,
+  standIn = null,
+  standInClip = false,
+  noted = false,
   data = {},
   class: extra,
 } = Astro.props;
@@ -56,11 +62,7 @@ const hasCard = Astro.slots.has('card');
     <div class="hb-photo__shade"></div>
   </div>
   <slot name="controls" />
-  {standIn && (
-    <p class="hb-standin">
-      <span>Stand-in photograph</span>
-    </p>
-  )}
+  {standIn && <StandInLabel title={standIn} clip={standInClip} {noted} class="hb-standin" />}
 
   <slot name="shot" />
 

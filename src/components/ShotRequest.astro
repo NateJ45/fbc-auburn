@@ -2,35 +2,41 @@
 // Safe to edit by hand
 // Fork of the starter's ShotRequest.astro (card 195): kept because Auburn's boxes use its own ink,
 // type scale, corner shapes and the Auburn arch, and the starter's version would change what is drawn.
-// A "Photo needed" placeholder (2026-10-24): stands in a picture slot before launch and names the
-// photo we want there, so the preview doubles as Pastor Jacob's shot list. The shot comes from
-// src/data/shot-list.ts, which also decides when a slot shows this instead of its photo.
+// A picture slot that waits for the church's own photograph (2026-10-24). The shot comes from
+// src/data/shot-list.ts, which also decides when a slot is still waiting.
 //
-// Two looks, both in the pre-launch notes' yellow (ClientNotes.astro) so nobody mistakes them for the
-// finished site:
-//   frame (default)  fills a picture slot. With an example (every shot has one since 2026-10-24),
-//                    a stock photo of the same kind of shot fills the slot and a yellow note pins
-//                    to its lower corner: "Example", the request in Young Serif, and a "How to take
-//                    yours" toggle that opens the detail, the way to hold the phone and the credit.
-//                    Without one, the old look: paper yellow, camera-frame corners, the request.
+// What a visitor sees (2027-01-02, Nathan: photographs carry the pages, and a drawing never stands in
+// for a person, a room or a ministry): the stand-in saved in the Studio (`picture`), else the shot's
+// example photograph, with a small "Stand-in photograph" label (StandInLabel.astro). A person's slot,
+// and one with neither, shows nothing at all: the block that holds it puts `data-slot-closes` on the
+// picture's column (auburn.css) and the words stand alone.
+//
+// With the notes on (?notes=1) it doubles as Pastor Jacob's shot list, in the notes' yellow
+// (ClientNotes.astro). Two looks:
+//   frame (default)  fills a picture slot. A yellow note pins to the photograph's lower corner:
+//                    "Example", the request in Young Serif, and a "How to take yours" toggle that
+//                    opens the detail, the way to hold the phone and the credit. With no photograph
+//                    to show: paper yellow, camera-frame corners, the request.
 //                    Give it the slot's own class for its shape (`auburn-arch`), or `shot--fill` to
 //                    cover a slot that already has a size (Home's mosaic tiles).
 //   tag              a pinned note for a picture that sits behind words (the Home hero, the Last
-//                    Sunday card). The slot itself draws the example behind it (HomeHero, HomeWeekWatch).
+//                    Sunday card). The slot itself draws the stand-in behind it (HomeHero, HomeWeekWatch).
 //                    `collapse` (the Home hero, 2026-11-09) folds the detail under a "What to send
 //                    us" toggle: open, the note was tall enough to push the welcome and the Sunday
 //                    times off the first screen at both widths.
 // `inLink` drops the toggle for a slot inside a link (a News and notes card): a <details> inside an
 // <a> is not allowed, so the note keeps the request only.
-// Visitors never see either (2027-01-01): with the notes off the frame draws one of the church's brick
-// drawings on a brick ledge (shotDrawings in the shot list), so no stock photo passes for the church.
 // Never indexed by site search.
 import type { Shot } from '@/data/shot-list';
-import { exampleSrc, exampleSrcset, shotDrawings } from '@/data/shot-list';
-import StoneIcon from '@/components/StoneIcon.astro';
+import { exampleSrc, exampleSrcset, standInFor } from '@/data/shot-list';
+import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
 
 interface Props {
   shot: Shot;
+  /** What is saved in the slot: a stand-in is drawn in place of the example. */
+  picture?: SanityImageObject | null;
   variant?: 'frame' | 'tag';
   inLink?: boolean;
   /** Tag look only: fold the detail under a toggle, so the note stays a few lines tall. */
@@ -43,6 +49,7 @@ interface Props {
 }
 const {
   shot,
+  picture = null,
   variant = 'frame',
   inLink = false,
   collapse = false,
@@ -59,41 +66,50 @@ const hold =
       : 'Hold the phone sideways';
 // The little phone: 14 by 22 upright, turned on its side for landscape.
 const [pw, ph] = shot.orientation === 'landscape' ? [22, 14] : [14, 22];
-// A person's slot never draws its example (2026-12-12): a stock stranger under "Meet Pastor Jacob"
-// reads as the pastor. It keeps the plain "Photo needed" paper until the real portrait is uploaded.
-const showExample = Boolean(shot.example) && !shot.person;
-const example = variant === 'frame' && showExample ? shot.example : undefined;
-const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Photo needed';
+// A person's slot has no stand-in (2026-12-12): a stock stranger under "Meet Pastor Jacob" reads as
+// the pastor. With the notes on it keeps the plain "Photo needed" paper until the portrait is in.
+const standIn = standInFor(shot, picture);
+const pictured = variant === 'frame' && standIn !== null;
+const example = pictured && standIn === 'example' ? shot.example : undefined;
+const tag = shot.video ? 'Example video' : standIn ? 'Example photo' : 'Photo needed';
 ---
 
 <div
-  class:list={['shot', `shot--${variant}`, example && 'shot--example', className]}
+  class:list={['shot', `shot--${variant}`, pictured && 'shot--example', className]}
   data-shot={shot.orientation}
   data-pagefind-ignore="all"
   data-flow-portrait={portrait ? '' : undefined}
 >
-  {variant === 'frame' && (
-    <div class="shot__drawing" aria-hidden="true">
-      {shotDrawings(shot).map((name) => (
-        <StoneIcon name={name} size={240} />
-      ))}
-    </div>
-  )}
-  {example ? (
+  {pictured ? (
     <>
-      {/* sizes="auto": a lazy image is sized by its slot's real width where the browser can (Chrome);
-          the list after it is the fallback elsewhere. */}
-      <img
-        class="shot__example"
-        src={exampleSrc(example.file)}
-        srcset={exampleSrcset(example.file)}
-        sizes="auto, (min-width: 768px) 40vw, 100vw"
-        alt={`Example: ${shot.title}`}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchpriority={priority ? 'high' : undefined}
-        decoding="async"
-      />
-      <div class:list={['shot__note', example.note === 'end' && 'shot__note--end']}>
+      {/* No alt text: it is not a picture of this church, and the label beside it says so. */}
+      {example ? (
+        // sizes="auto": a lazy image is sized by its slot's real width where the browser can (Chrome);
+        // the list after it is the fallback elsewhere.
+        <img
+          class="shot__example"
+          src={exampleSrc(example.file)}
+          srcset={exampleSrcset(example.file)}
+          sizes="auto, (min-width: 768px) 40vw, 100vw"
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : undefined}
+          decoding="async"
+        />
+      ) : (
+        <SanityImage
+          source={picture}
+          width={1200}
+          sizes="(min-width: 768px) 40vw, 100vw"
+          quality={70}
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : undefined}
+          class="shot__example"
+        />
+      )}
+      <StandInLabel title={shot.title} noted {inLink} />
+      <div class:list={['shot__note', example?.note === 'end' && 'shot__note--end']}>
         <p class="shot__tag">Example photo · yours goes here</p>
         <p class="shot__title">{shot.title}</p>
         {!inLink && (
@@ -122,7 +138,7 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
               </svg>
               {hold}
             </p>
-            <p class="shot__credit">Example by {example.credit}</p>
+            {example && <p class="shot__credit">Example by {example.credit}</p>}
           </details>
         )}
       </div>
@@ -133,7 +149,7 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
       <div class="shot__body">
         <p class="shot__tag">
           {tag}
-          {variant === 'tag' && showExample && ' · yours goes here'}
+          {variant === 'tag' && standIn && ' · yours goes here'}
         </p>
         <p class="shot__title">{shot.title}</p>
         {fold ? (
@@ -282,51 +298,12 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
     }
   }
 
-  /* ---- frame, as a visitor sees it (the notes are off): a brick drawing on a brick ledge ---- */
-  .shot__drawing {
+  /* ---- as a visitor sees it (the notes are off): the photograph and its label, or nothing ---- */
+  html[data-clean-view] .shot--frame:not(.shot--example) {
     display: none;
-  }
-  html[data-clean-view] .shot--frame {
-    background: #f1e8de;
-  }
-  html[data-clean-view] .shot--frame :is(.shot__example, .shot__corners, .shot__body) {
-    display: none;
-  }
-  html[data-clean-view] .shot__drawing {
-    --ledge: max(14px, 8cqi);
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: end;
-    justify-content: center;
-    gap: 5cqi;
-    padding-bottom: var(--ledge);
-    background: url('../assets/textures/tile-wall.svg') center bottom / 300px auto;
-  }
-  html[data-clean-view] .shot__drawing::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 var(--ledge);
-    background: #f1e8de;
-  }
-  .shot__drawing .stone-icon {
-    position: relative;
-    width: 34cqi;
-    height: auto;
-  }
-  .shot__drawing .stone-icon:only-child {
-    width: 44cqi;
-  }
-  @container (max-width: 240px) {
-    .shot__drawing .stone-icon {
-      width: 56cqi;
-    }
-    .shot__drawing .stone-icon + .stone-icon {
-      display: none;
-    }
   }
 
-  /* ---- frame with an example: the stock photo fills the slot, the note pins to a corner ---- */
+  /* ---- frame with a stand-in: the photograph fills the slot, the note pins to a corner ---- */
   .shot--example {
     align-items: end;
     background: var(--hb-ink, #2b130b);

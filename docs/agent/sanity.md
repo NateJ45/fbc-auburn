@@ -499,7 +499,9 @@ wall checks `tests/builder-blocks.spec.ts`.
   from Church facts; a row with no gathering ("After worship") goes under the day of the row above. "Which floor" lights
   that floor in a small drawing of the church (`ChurchFloors.astro`); leave it empty when the church has not said.
   "Dropping off and picking up" shows nothing until it is filled in, and the page's notes for the pastor ask for it.
-  Drawn by `ChildrenTimesBlock.astro`, logic in `details-blocks.ts` (`childrenDays`), styles `.porch-kids` in
+  A row can end in a link ("Need a ride? Ask Donette about the van"): a name alone gave a parent no way to ask. Its
+  address is the contact form with `&about=For%20<name>, <what>`, so the message says who it is for. Never a
+  volunteer's own number. Drawn by `ChildrenTimesBlock.astro`, logic in `details-blocks.ts` (`childrenDays`), styles `.porch-kids` in
   `porch.css`. Up to 6 rows. On Plan your visit it keeps the key `pyv-kids`, so `/plan-your-visit/#kids` lands on it.
 - **What to know before Sunday (quick answers)**, `visitAnswersSection` (2027-01-01), under Your first visit: the
   five things a family asks the night before, each a short question, its answer in a few words and an optional
@@ -543,7 +545,7 @@ wall checks `tests/builder-blocks.spec.ts`.
   rule). Drawn by `PhotoBreakBlock.astro`: the photo across the whole page, 20rem to 44rem tall, the line
   in Young Serif in white on a navy shade at the page's left edge. It draws its own band, so it has no look
   and is in `SELF_CONTAINED_TYPES`; its line is a `<p>`, not a heading, so the "On this page" index leaves
-  it out. No photo: before launch the slot names the shot (`photoBreakShot()` in `src/data/shot-list.ts`);
+  it out. No photo: before launch a labelled stand-in fills it (`photoBreakShot()` in `src/data/shot-list.ts`);
   after launch it draws nothing. Motion: `docs/agent/animation.md`, "Photo break". Put one between two long
   text sections; `scripts/content/inner-rhythm.mjs` places the first four.
 - **Why I stayed (quotes from members)**, `memberStoriesSection` (2026-12-06, UX PR E), under Media. A heading

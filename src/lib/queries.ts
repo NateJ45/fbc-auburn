@@ -63,6 +63,13 @@ export const IMAGE_PROJECTION = `{
   "alt": coalesce(alt, asset->altText, "")
 }`;
 
+/** An uploaded clip. Its file name says whether it is a stand-in (isStandInClip, stand-in.ts). */
+export const VIDEO_PROJECTION = `{
+  "url": asset->url,
+  "mimeType": asset->mimeType,
+  "originalFilename": asset->originalFilename
+}`;
+
 export const CTA_PROJECTION = `{
   ...,
   internalLink->{ _type, "slug": slug.current }
@@ -81,8 +88,8 @@ const SECTION_ARMS = `
     _type == "heroSection" => {
       ...,
       backgroundImage${IMAGE_PROJECTION},
-      backgroundVideo{ "url": asset->url, "mimeType": asset->mimeType },
-      backgroundVideoPhone{ "url": asset->url, "mimeType": asset->mimeType },
+      backgroundVideo${VIDEO_PROJECTION},
+      backgroundVideoPhone${VIDEO_PROJECTION},
       primaryCta${CTA_PROJECTION},
       secondaryCta${CTA_PROJECTION}
     },

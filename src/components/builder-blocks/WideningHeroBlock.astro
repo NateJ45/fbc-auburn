@@ -15,6 +15,7 @@
 // Light only (rule 3). With no photo the frame is the porch's warm brown.
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import TimesBand from '@/components/church/TimesBand.astro';
 import type { ProjectedWideningHeroSection } from '@/lib/builderBlocks.types';
@@ -46,6 +47,7 @@ const photo = block.image?.asset ? block.image : null;
         class="wh-photo"
       />
     )}
+    <StandInLabel of={photo} title={block.heading ?? 'The opening photograph'} class="wh-standin" />
     <div class="wh-words">
       {block.eyebrow && (
         <p class="porch-eyebrow porch-eyebrow--dark wh-kicker">
