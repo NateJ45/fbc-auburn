@@ -4,11 +4,18 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   OLD_TESTAMENT,
+  SHORT_NAMES,
   bibleShelves,
   bookInHand,
   bookSlug,
+  bookWall,
   booksInUse,
+  inBookOrder,
+  passageChapters,
+  passageRef,
   passageStart,
+  shelfColumns,
+  spineWeight,
 } from './bible-shelf.ts';
 import { BIBLE_BOOKS } from './sermons.ts';
 
@@ -88,5 +95,94 @@ describe('the book the church is in now', () => {
     assert.equal(bookInHand([at('Mark 2', '2026-10-11'), at('Mark 1', '2026-10-04')], NOW), null);
     assert.equal(bookInHand([at('Mark 2', '2027-01-10'), at('Mark 1', '2027-01-17')], NOW), null);
     assert.equal(bookInHand([{ passage: 'Mark 1', date: null }], NOW), null);
+  });
+});
+
+describe('the spines', () => {
+  it('are as wide as their book is long, and the longest is not out of proportion', () => {
+    assert.ok(spineWeight(150) > spineWeight(66));
+    assert.ok(spineWeight(150) / spineWeight(1) < 2.5);
+  });
+  it('fill one row for each Testament, both the same width', () => {
+    const [old, neu] = shelfColumns(bibleShelves([])).map((c) => c.split(' '));
+    const total = (cols: string[]) => cols.reduce((n, c) => n + parseFloat(c), 0);
+    assert.equal(old.length, 39);
+    // 27 books, then the column the sign stands in.
+    assert.equal(neu.length, 28);
+    assert.ok(Math.abs(total(old) - total(neu)) < 0.2);
+  });
+  it('have short names only for books that exist, and shorter ones', () => {
+    for (const [name, short] of Object.entries(SHORT_NAMES)) {
+      assert.ok(
+        BIBLE_BOOKS.some((b) => b.name === name),
+        name,
+      );
+      assert.ok(short.length < name.length, name);
+    }
+  });
+});
+
+describe('what a passage covers', () => {
+  it('is its reference without the book', () => {
+    assert.equal(passageRef('1 John 4:7-21'), '4:7-21');
+    assert.equal(passageRef('Song of Solomon 2:1'), '2:1');
+    assert.equal(passageRef('Psalm 23'), '23');
+    assert.equal(passageRef('Jude'), '');
+    assert.equal(passageRef(null), '');
+  });
+  it('is the chapters it reads from', () => {
+    assert.deepEqual(passageChapters('John 3:1-21'), [3]);
+    assert.deepEqual(passageChapters('Mark 4:35-5:20'), [4, 5]);
+    assert.deepEqual(passageChapters('Mark 4:35\u20135:20'), [4, 5]);
+    assert.deepEqual(passageChapters('Ruth 1-2'), [1, 2]);
+    assert.deepEqual(passageChapters('Psalm 23'), [23]);
+    assert.deepEqual(passageChapters('Mark 4:1-20, 26-29'), [4]);
+    assert.deepEqual(passageChapters('Mark 4:1-20; 6:1-4'), [4, 6]);
+    assert.deepEqual(passageChapters('Jude 3-4'), [1]);
+    assert.deepEqual(passageChapters('Ruth 3-9'), [3, 4]);
+    assert.deepEqual(passageChapters('Mark'), []);
+    assert.deepEqual(passageChapters('Christmas Eve'), []);
+  });
+});
+
+describe('a book as a wall', () => {
+  const marks = ['Mark 4:35-5:20', 'Mark 1:16-45', 'Mark 1:1-15', 'Luke 2:1-20'].map((p) => at(p));
+  const labels = (w: { label: string }[]) => w.map((b) => b.label);
+
+  it('has a brick for each sermon in the order of the book, and one for each other chapter', () => {
+    const wall = bookWall('Mark', marks);
+    assert.deepEqual(labels(wall).slice(0, 7), [
+      '1:1-15',
+      '1:16-45',
+      '2',
+      '3',
+      '4:35-5:20',
+      '6',
+      '7',
+    ]);
+    assert.equal(wall.at(-1)?.label, '16');
+    assert.equal(wall.filter((b) => b.sermon).length, 3);
+    // Chapter 5 is read from in a sermon that starts in chapter 4, so it is not an empty one.
+    assert.ok(!labels(wall).includes('5'));
+  });
+  it('joins the empty chapters of a long book into runs', () => {
+    const wall = bookWall('Genesis', [at('Genesis 1:1-31'), at('Genesis 12:1-9')]);
+    assert.deepEqual(labels(wall), ['1:1-31', '2 to 11', '12:1-9', '13 to 50']);
+  });
+  it('copes with one chapter, a whole book and a chapter that is not there', () => {
+    assert.deepEqual(labels(bookWall('Jude', [at('Jude 17-25'), at('Jude 1-16')])), [
+      '1-16',
+      '17-25',
+    ]);
+    assert.deepEqual(labels(bookWall('Ruth', [at('Ruth')])), ['Ruth', '1', '2', '3', '4']);
+    assert.deepEqual(labels(bookWall('Ruth', [at('Ruth 14:1')])), ['1', '2', '3', '4', '14:1']);
+    assert.deepEqual(bookWall('Nowhere', []), []);
+  });
+  it('keeps two sermons on one passage in the order they were preached', () => {
+    const list = inBookOrder([at('Mark 1:1', '2026-12-27'), at('Mark 1:1', '2026-12-20')]);
+    assert.deepEqual(
+      list.map((s) => s.date),
+      ['2026-12-20', '2026-12-27'],
+    );
   });
 });

@@ -1,16 +1,19 @@
 ---
 // Safe to edit by hand
-// /sermons/series/<slug>/: one sermon series (FBC Auburn, 2026-10-18). The page head with the
-// series picture beside it, then its sermons in the order they were preached (part one first),
-// with when it ran and how many, both worked out from the sermons (rule 15).
+// /sermons/series/<slug>/: one sermon series (FBC Auburn, 2026-10-18; drawn again 2027-01-02 with the
+// sermon's own page). The same brown panel: the series' picture, or its book in brick, beside its
+// name, what it is about, when it ran and how many, both worked out from the sermons (rule 15). Then
+// the sermons in the order they were preached, part one first.
+// Styles: src/styles/porch.css (.sp-*, .sn-*).
+import '@/styles/porch.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Hero from '@/components/Hero.astro';
 import BoardRule from '@/components/home/BoardRule.astro';
 import SermonArt from '@/components/collections/SermonArt.astro';
-import SermonRow from '@/components/collections/SermonRow.astro';
+import SermonLine from '@/components/porch/SermonLine.astro';
 import { getSiteSettings } from '@/lib/queries';
 import { getAllSeries, getAllSermons } from '@/lib/collection-queries';
-import { seriesSpan, sortSermons } from '@/lib/sermons';
+import { sermonHref, seriesSpan, sortSermons } from '@/lib/sermons';
+import { plain } from '@/lib/plain';
 import { breadcrumbSchema } from '@/lib/schemas';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import { site } from '@/data/site';
@@ -35,9 +38,12 @@ const series = allSeries.find((x) => x.slug === slug);
 if (!series) throw new Error(`[sermons] series "${slug}" was listed but is missing`);
 
 // Oldest first inside a series: it reads like chapters.
-const list = sortSermons(sermons.filter((s) => s.series?._id === series._id)).reverse();
+const list = sortSermons(
+  sermons.filter((s) => s.series?._id === series._id && s.slug && s.title),
+).reverse();
 const span = seriesSpan(series.firstDate, series.lastDate);
 const count = list.length;
+const name = series.title ?? 'Sermon series';
 const art = (series.art as SanityImageObject | null)?.asset
   ? (series.art as SanityImageObject)
   : null;
@@ -65,65 +71,80 @@ const schemas = [
   searchType="series"
 >
   <SearchMeta date={span || undefined} passage={series.book} />
-  <Hero
-    eyebrow="Sermon series"
-    headline={series.title ?? 'Sermon series'}
-    subhead={series.description ?? undefined}
-    backgroundImage={art}
-    headingId="series-heading"
-    size="short"
-    quiet
-  />
-
-  <BoardRule />
-  <section class="bg-background" aria-labelledby="series-list-heading">
-    <div class="mx-auto max-w-content px-m py-section-lg">
-      {/* With no series picture the page head is plain, so the series' own stone art (its book in
-          brick letters, the same art as its card) sits beside the count on the shared split. */}
-      <div class:list={[!art && 'split c-series-head']}>
-        <div class="c-head">
-          <h2 id="series-list-heading" class="font-display text-h2 auburn-h2 leading-tight">
-            {count ? `${count} ${count === 1 ? 'sermon' : 'sermons'}` : 'Sermons'}
-          </h2>
-          {(span || series.book) && (
-            <p class="c-intro">{[span, series.book].filter(Boolean).join(' · ')}</p>
-          )}
-        </div>
-        {!art && (
-          <SermonArt
-            word={series.book || series.title}
-            seed={series.title}
-            sizes="(min-width: 64rem) 40vw, 100vw"
-          />
-        )}
-      </div>
-      {list.length > 0 ? (
-        <ul class="c-rows" role="list">
-          {list.map((s) => (
-            <SermonRow sermon={s} hideSeries />
-          ))}
-        </ul>
-      ) : (
-        <p class="c-empty">
-          The first sermon in this series is coming soon. Until then, you can{' '}
-          <a class="c-link" href="/sermons/">
-            watch Sunday's service
-          </a>
-          .
-        </p>
-      )}
-      <p class="c-more">
-        <a class="c-link" href="/sermons/">
-          Every sermon
+  <section class="porch-sermon" aria-labelledby="series-heading">
+    <div class="pw-panel sp-panel">
+      <p class="sp-back">
+        <a href="/sermons/">
+          <span aria-hidden="true">←</span> All sermons
         </a>
       </p>
+      <div class="sp-words">
+        <p class="porch-eyebrow porch-eyebrow--dark">
+          <span class="porch-brick" aria-hidden="true" />
+          Sermon series
+        </p>
+        <h1
+          id="series-heading"
+          class:list={['pw-title sp-title', plain(name).length > 26 && 'is-long']}
+        >
+          {name}
+        </h1>
+        <p class="sp-meta">
+          {series.book && !plain(name).includes(plain(series.book)) && <span>{series.book}</span>}
+          {count > 0 && <span>{count === 1 ? '1 sermon' : `${count} sermons`}</span>}
+          {span && <span>{span}</span>}
+        </p>
+      </div>
+      <div class="sp-screen">
+        <SermonArt
+          art={series.art}
+          word={series.book || series.title}
+          seed={series.title}
+          width={1200}
+          sizes="(min-width: 64rem) 40rem, 92vw"
+          loading="eager"
+        />
+      </div>
+      <div class="sp-more">
+        {series.description && <p class="pw-lede">{series.description}</p>}
+        {count > 1 && (
+          <div class="pw-actions">
+            <a class="btn-auburn press-tactile pw-go pw-go--cream" href={sermonHref(list[0].slug)}>
+              Start with the first one
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <BoardRule />
+  <section class="porch-beside" aria-labelledby="series-list-heading">
+    <div class="sn-in">
+      <div class="sn-head">
+        <h2 id="series-list-heading" class="sn-title">
+          {count ? 'In the order they were preached' : 'No sermons in this series yet'}
+        </h2>
+        <p class="sn-all">
+          <a href="/sermons/">All sermons</a>
+        </p>
+      </div>
+      {count > 0 && (
+        <ol class="sn-list" role="list">
+          {list.map((s) => (
+            <li>
+              <SermonLine sermon={s} />
+            </li>
+          ))}
+        </ol>
+      )}
       {/* Pass it on (card 126): plain share links, no third-party scripts. */}
       <ShareButtons
-        title={series.title ?? title}
+        title={name}
         path={`/sermons/series/${slug}/`}
         heading="Share this series"
         buttonClass="btn-auburn btn-auburn--secondary press-tactile gap-2"
-        class="mt-section-md"
+        class="sn-share"
       />
     </div>
   </section>

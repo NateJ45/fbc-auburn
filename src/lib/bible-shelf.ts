@@ -26,6 +26,9 @@ export interface BibleShelf {
   books: ShelfBook[];
 }
 
+/** The list under the shelf, to send a link to: /sermons/?book=mark#the-sermons. */
+export const SERMON_LIST_ID = 'the-sermons';
+
 /** "Song of Solomon" -> "song-of-solomon"; "1 John" -> "1-john". */
 export const bookSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -52,18 +55,99 @@ export function bibleShelves(sermons: Pick<SermonDoc, 'passage'>[]): BibleShelf[
 export const booksInUse = (shelves: BibleShelf[]): ShelfBook[] =>
   shelves.flatMap((s) => s.books).filter((b) => b.count > 0);
 
+/** A passage without its book: "1 John 4:7-21" -> "4:7-21"; "Jude" -> "". */
+export const passageRef = (passage?: string | null): string =>
+  // The book's own number ("1 John") is not a chapter: look past the first letters.
+  (passage ?? '')
+    .trim()
+    .replace(/^(?:[1-3]|I{1,3}|First|Second|Third)?\s*[A-Za-z. ]+/i, '')
+    .trim();
+
 /**
  * Where a passage starts, as one number to sort by: "Mark 4:35-41" -> 4035, "Psalm 23" -> 23000.
  * A passage with no chapter goes last (a book of one chapter, "Jude", is its own beginning).
  */
 export function passageStart(passage?: string | null): number {
-  const book = bookOf(passage);
-  if (!passage || !book) return Number.MAX_SAFE_INTEGER;
-  // The book's own number ("1 John 4:7") is not a chapter: look past the first letters.
-  const after = passage.trim().replace(/^(?:[1-3]|I{1,3}|First|Second|Third)?\s*[A-Za-z. ]+/i, '');
-  const m = /(\d+)(?:\s*[:.]\s*(\d+))?/.exec(after);
+  if (!passage || !bookOf(passage)) return Number.MAX_SAFE_INTEGER;
+  const m = /(\d+)(?:\s*[:.]\s*(\d+))?/.exec(passageRef(passage));
   return m ? Number(m[1]) * 1000 + Number(m[2] ?? 0) : 0;
 }
+
+/**
+ * The chapters a passage reads from: "Mark 4:35-5:20" -> 4, 5; "Ruth 1-2" -> 1, 2; "John 3:1-21" -> 3.
+ * A book of one chapter is always chapter 1 ("Jude 3-4" are verses).
+ */
+export function passageChapters(passage?: string | null): number[] {
+  const book = bookOf(passage);
+  const last = BIBLE_BOOKS.find((b) => b.name === book)?.chapters ?? 0;
+  if (!book) return [];
+  if (last === 1) return [1];
+  const found = new Set<number>();
+  let verses = false;
+  for (const part of passageRef(passage).split(/[;,]/)) {
+    const m =
+      /(\d+)(?:\s*[:.]\s*(\d+))?[a-z]?(?:\s*[-\u2013\u2014]\s*(\d+)(?:\s*[:.]\s*(\d+))?)?/.exec(
+        part,
+      );
+    if (!m) continue;
+    // "4:1-20, 26-29": after a verse, a bare number is another verse of the same chapter.
+    if (!m[2] && verses && !m[4]) continue;
+    const from = Number(m[1]);
+    // "4:1-20" ends in its own chapter; "4:35-5:20" and "1-2" in a later one.
+    const to = m[3] && (!m[2] || m[4]) ? Number(m[3]) : from;
+    for (let c = from; c <= Math.min(to, last); c++) found.add(c);
+    verses = Boolean(m[2]);
+  }
+  return [...found];
+}
+
+/** One brick of a book's wall (BookWall.astro): a sermon, or a chapter with none here yet. */
+export interface WallBrick<T> {
+  /** Printed on it: "4:1-20" for a sermon, "5" for a chapter, "17 to 50" for a run of them. */
+  label: string;
+  sermon: T | null;
+}
+/** In a longer book than this the chapters without a sermon are one long brick for each run. */
+export const LONG_BOOK = 28;
+
+/**
+ * A book of the Bible as a wall, in its own order: one brick for every sermon from it, and one for
+ * every chapter no sermon reads from.
+ */
+export function bookWall<T extends Pick<SermonDoc, 'passage' | 'date'>>(
+  book: string,
+  sermons: T[],
+): WallBrick<T>[] {
+  const chapters = BIBLE_BOOKS.find((b) => b.name === book)?.chapters ?? 0;
+  const left = inBookOrder(sermons.filter((s) => bookOf(s.passage) === book));
+  const read = new Set(left.flatMap((s) => passageChapters(s.passage)));
+  const wall: WallBrick<T>[] = [];
+  let run: number[] = [];
+  const closeRun = () => {
+    if (run.length > 1 && chapters > LONG_BOOK)
+      wall.push({ label: `${run[0]} to ${run.at(-1)}`, sermon: null });
+    else wall.push(...run.map((n) => ({ label: String(n), sermon: null })));
+    run = [];
+  };
+  const lay = (s: T) => wall.push({ label: passageRef(s.passage) || book, sermon: s });
+  for (let c = 1; c <= chapters; c++) {
+    if (left[0] && passageStart(left[0].passage) < (c + 1) * 1000) closeRun();
+    while (left[0] && passageStart(left[0].passage) < (c + 1) * 1000) lay(left.shift() as T);
+    if (!read.has(c)) run.push(c);
+  }
+  closeRun();
+  // A book of one chapter counts in verses, and a mistyped chapter still gets its brick.
+  left.forEach(lay);
+  return wall;
+}
+
+/** Sermons in the order of the Bible's own text, then by date. */
+export const inBookOrder = <T extends Pick<SermonDoc, 'passage' | 'date'>>(sermons: T[]): T[] =>
+  [...sermons].sort(
+    (a, b) =>
+      passageStart(a.passage) - passageStart(b.passage) ||
+      (a.date ?? '').localeCompare(b.date ?? ''),
+  );
 
 /** A book counts as "the one we are in" while its newest sermon is at most this old. */
 export const IN_HAND_DAYS = 21;

@@ -51,7 +51,8 @@
         "title": "The Gospel of Mark",
         "slug": "gospel-of-mark",
         "art": null
-      }
+      },
+      "minutes": 38
     },
     {
       "audio": {
@@ -82,7 +83,8 @@
         "title": "The Gospel of Mark",
         "slug": "gospel-of-mark",
         "art": null
-      }
+      },
+      "minutes": 41
     },
     {
       "audio": {
@@ -191,7 +193,13 @@
       }
     },
     {
-      "audio": null,
+      "audio": {
+        "url": "https://cdn.sanity.io/files/wdpzvn6m/production/example.mp3",
+        "size": 28311552,
+        "mimeType": "audio/mpeg",
+        "originalFilename": "sermon.mp3",
+        "extension": "mp3"
+      },
       "notes": null,
       "image": null,
       "guestPreacher": null,
@@ -207,7 +215,8 @@
       "title": "Praying the Lord’s Prayer",
       "slug": "praying-the-lords-prayer-2026",
       "date": "2026-10-11",
-      "passage": "Matthew 6:9-13"
+      "passage": "Matthew 6:9-13",
+      "minutes": 36
     },
     {
       "audio": null,
@@ -335,7 +344,7 @@
         "role": "Pastor"
       },
       "summary": null,
-      "videoUrl": null,
+      "videoUrl": "https://www.tiktok.com/@scout2015/video/6718335390845095173",
       "service": "sunday-morning",
       "_id": "sermon-ps-121",
       "title": "I lift up my eyes",

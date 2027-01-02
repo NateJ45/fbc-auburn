@@ -1,0 +1,88 @@
+---
+// Safe to edit by hand
+// The recording of a sermon (2027-01-02): one line of big, plain controls for a forty-minute talk.
+// Play; back 15 seconds for the bit you missed; on 30; a line to drag; how fast; and it remembers
+// where you stopped, so a sermon can be heard in two goes. The place is kept in the visitor's own
+// browser and nowhere else.
+//
+// It is the browser's own <audio> underneath, and without JavaScript that is what shows. Nothing of
+// the recording is fetched until Play is pressed (preload="none"); until then its length is the one
+// the pastor typed (Length in minutes), if he did. The controls are src/scripts/sermon-listen.ts, a
+// custom element, so the same bar works in the watch window, where it is copied out of a <template>.
+// Borrowed, not copied (Mobbin): The New Yorker's listening bar, one slim line with the skips and the
+// speed after it; Kajabi's episode page, the same on a dark panel under the title.
+// Styles: src/styles/porch.css (.sl-*).
+import '@/styles/porch.css';
+import { itunesDuration, type SermonDoc } from '@/lib/sermons';
+
+interface Props {
+  sermon: SermonDoc;
+  /** The words before the bar. */
+  label?: string;
+}
+const { sermon: s, label = 'Listen' } = Astro.props;
+const audio = s.audio?.url ? s.audio : null;
+const seconds = s.audioSeconds ?? (s.minutes ? s.minutes * 60 : 0);
+// Sanity's file host saves a file instead of opening it when the address asks.
+const save = audio?.url ? `${audio.url}${audio.url.includes('?') ? '&' : '?'}dl=` : '';
+---
+
+{audio && (
+  <sermon-listen
+    class="sl"
+    data-key={s._id}
+    data-seconds={seconds || undefined}
+    data-title={s.title}
+  >
+    <p class="sl-label">{label}</p>
+    <audio controls preload="none" aria-label={`Recording of ${s.title ?? 'the sermon'}`}>
+      <source src={audio.url ?? undefined} type={audio.mimeType ?? 'audio/mpeg'} />
+    </audio>
+    <div class="sl-bar" data-bar hidden>
+      <button type="button" class="sl-play" data-play aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="sl-play__go" d="M8 5v14l11-7z" />
+          <path class="sl-play__stop" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" />
+        </svg>
+      </button>
+      <button type="button" class="sl-skip" data-skip="-15" aria-label="Back 15 seconds">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12a7 7 0 1 0 2.4-5.3M7 3v4h4" />
+        </svg>
+        <span aria-hidden="true">15</span>
+      </button>
+      <button type="button" class="sl-skip" data-skip="30" aria-label="On 30 seconds">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12a7 7 0 1 1-2.4-5.3M17 3v4h-4" />
+        </svg>
+        <span aria-hidden="true">30</span>
+      </button>
+      <span class="sl-time" data-now aria-hidden="true">
+        0:00
+      </span>
+      <input
+        type="range"
+        class="sl-line"
+        data-line
+        min="0"
+        max={seconds || 1}
+        value="0"
+        step="1"
+        disabled={!seconds}
+        aria-label="Place in the sermon"
+      />
+      <span class="sl-time" data-long aria-hidden="true">
+        {seconds ? itunesDuration(seconds) : ''}
+      </span>
+      <button type="button" class="sl-speed" data-speed aria-label="Speed: normal">
+        1×
+      </button>
+    </div>
+    <p class="sl-note">
+      <span data-say role="status"></span>
+      <a href={save} data-save>
+        Save the recording
+      </a>
+    </p>
+  </sermon-listen>
+)}

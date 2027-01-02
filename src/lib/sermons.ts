@@ -182,26 +182,13 @@ const hostOf = (url?: string | null): string => {
 export const isTiktokVideo = (url?: string | null): boolean =>
   /(^|\.)tiktok\.com$/.test(hostOf(url));
 
-/**
- * The number of a TikTok video, from its full address (tiktok.com/@name/video/7312345678901234567) or
- * its player's. A link copied inside the app is a short one (tiktok.com/t/ZT8x...) with no number in
- * it, so it says null: that video opens on TikTok instead of playing here.
- */
-export function tiktokId(url?: string | null): string | null {
-  if (!isTiktokVideo(url)) return null;
-  const path = new URL((url as string).trim()).pathname;
-  return /\/(?:video|player\/v1|embed(?:\/v2)?|v)\/(\d{12,24})/.exec(path)?.[1] ?? null;
-}
-
 export interface SermonVideo {
   kind: 'youtube' | 'tiktok' | 'facebook' | 'other';
   /** Where it opens, for the words: "Watch on TikTok". Empty for a site we do not know. */
   site: 'YouTube' | 'TikTok' | 'Facebook' | '';
   watchUrl: string;
-  /** YouTube and TikTok: the site's own player, loaded on a press. */
+  /** YouTube's own player, loaded on a press. Every other video opens where it is. */
   embedUrl?: string;
-  /** A video filmed on a phone: a tall picture, 9 by 16. */
-  tall?: boolean;
   /** youtube only: hqdefault.jpg, 480 by 360. */
   thumbnailUrl?: string;
   id?: string;
@@ -222,20 +209,9 @@ export function sermonVideo(url?: string | null): SermonVideo | null {
       thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
     };
   }
-  // TikTok's own player (developers.tiktok.com/doc/embed-player). rel=0: at the end it offers more of
-  // the pastor's videos, not strangers'.
-  const tt = tiktokId(raw);
-  if (tt) {
-    return {
-      kind: 'tiktok',
-      site: 'TikTok',
-      id: tt,
-      tall: true,
-      watchUrl: raw,
-      embedUrl: `https://www.tiktok.com/player/v1/${tt}?autoplay=1&rel=0`,
-    };
-  }
-  if (isTiktokVideo(raw)) return { kind: 'other', site: 'TikTok', watchUrl: raw };
+  // TikTok has a player for other sites too, but on 2027-01-02 it showed "Watch this video on TikTok"
+  // in place of TikTok's own example video, in two browsers. So a TikTok opens on TikTok, and says so.
+  if (isTiktokVideo(raw)) return { kind: 'tiktok', site: 'TikTok', watchUrl: raw };
   return isFacebookVideo(raw)
     ? { kind: 'facebook', site: 'Facebook', watchUrl: raw }
     : { kind: 'other', site: '', watchUrl: raw };
@@ -243,8 +219,8 @@ export function sermonVideo(url?: string | null): SermonVideo | null {
 
 /**
  * Can this sermon play in the watch room on the page it is listed on (2026-12-13,
- * src/components/porch/SermonWatch.astro)? A YouTube or TikTok video, or an audio file. A Facebook or
- * other link cannot be embedded, so that sermon's link goes to its own page as before.
+ * src/components/porch/SermonWatch.astro)? A YouTube video, or an audio file. A Facebook, TikTok or
+ * other link opens there instead, so that sermon's link goes to its own page as before.
  */
 export const playsInPlace = (s: {
   videoUrl?: string | null;

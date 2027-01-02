@@ -111,10 +111,8 @@ html.porch-gutter {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
-  font-size: var(--fs-tag);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-small);
+  font-weight: 600;
   color: var(--porch-muted);
 }
 .pm-brick {
@@ -192,35 +190,14 @@ html.porch-gutter {
 }
 .pm-watch__listen {
   display: grid;
-  justify-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
   width: 100%;
-  padding: var(--space-10) var(--space-4);
-  text-align: center;
-  color: var(--porch-sand);
-}
-.pm-watch__mark {
-  width: 64px;
-  height: 64px;
-  border: 1px solid var(--porch-sand);
-  border-radius: var(--radius-pill);
-  background: linear-gradient(var(--porch-sand), var(--porch-sand)) center / 3px 26px no-repeat;
-}
-.pm-watch__listen-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
-  overflow-wrap: anywhere;
+  max-width: 52rem;
+  padding: 0 var(--space-3);
 }
 .pm-watch__info {
   padding: var(--pad-panel) var(--gutter) var(--space-10);
   background: var(--porch-paper);
-}
-.pm-watch__audio {
-  display: block;
-  width: 100%;
-  margin-top: var(--space-4);
 }
 @media (min-width: 64rem) {
   .pm-watch {

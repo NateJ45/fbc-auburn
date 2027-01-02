@@ -1,0 +1,61 @@
+---
+// Safe to edit by hand
+// Where a sermon stands in its book (2027-01-02), at the foot of a sermon's page. The pastor preaches
+// through a book of the Bible in order, so the book is a wall going up: a solid brick for every
+// sermon from it, in the order of the text, and a pale one for every chapter that has none here. The
+// gold brick is the sermon on this page; it is laid as the wall comes into view. Nobody lays one by
+// hand: each comes from the passage typed on its sermon (bookWall, src/lib/bible-shelf.ts).
+//
+// It is the shelf of the Sermons page (BibleShelf.astro) seen up close, and it is the list as well:
+// every brick is a link with its passage and its title on it. On a phone only the passage is printed,
+// so a long book stays a wall you can take in, and the title is still read out.
+// Styles: src/styles/porch.css (.bw-*).
+import '@/styles/porch.css';
+import { bookWall } from '@/lib/bible-shelf';
+import { sermonHref, type SermonDoc } from '@/lib/sermons';
+
+interface Props {
+  book: string;
+  /** Every sermon from that book, this one too. */
+  sermons: SermonDoc[];
+  /** The `_id` of the sermon on this page. */
+  here: string;
+}
+const { book, sermons, here } = Astro.props;
+const wall = bookWall(book, sermons);
+---
+
+<div class="bw">
+  <ol class="bw-wall" role="list" aria-label={`${book}, in order`}>
+    {wall.map(({ label, sermon }) => {
+      const isHere = sermon?._id === here;
+      const Brick = sermon && !isHere ? 'a' : 'span';
+      return (
+        <li class="bw-cell">
+          <Brick
+            class:list={['bw-brick', sermon && (isHere ? 'is-here' : 'is-in')]}
+            href={sermon && !isHere ? sermonHref(sermon.slug) : undefined}
+            aria-current={isHere ? 'true' : undefined}
+          >
+            {sermon ? (
+              <Fragment>
+                <span class="bw-ref">
+                  <span class="sr-only">{isHere ? `This sermon: ${book} ` : `${book} `}</span>
+                  {label}
+                </span>
+                <span class="bw-title">{sermon.title}</span>
+              </Fragment>
+            ) : (
+              <span class="bw-ref">
+                <span class="sr-only">{label.includes(' to ') ? 'Chapters ' : 'Chapter '}</span>
+                {label}
+                <span class="sr-only">, no sermon here yet</span>
+              </span>
+            )}
+          </Brick>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="bw-line">A solid brick is a sermon you can open. The gold one is this one.</p>
+</div>

@@ -1,0 +1,42 @@
+---
+// Safe to edit by hand
+// One sermon as a row in a list, on the Sermons page and under a sermon (2027-01-02): the passage, the
+// title, when and who, and at the end what it has, "Watch" or "Listen" with a round play mark. A
+// sermon with neither a video nor a recording says nothing there (sermonVerb, src/lib/sermons.ts).
+// Anything else passed in goes on the link: the Sermons page opens its watch window that way.
+// Borrowed, not copied: Dropbox's podcast, each episode a ruled row with its own play mark (Mobbin).
+// Styles: src/styles/porch.css (.ss-row__*).
+import {
+  lengthLabel,
+  preacherName,
+  sermonHref,
+  sermonVerb,
+  shortDate,
+  type SermonDoc,
+} from '@/lib/sermons';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class' | 'href'> {
+  sermon: SermonDoc;
+  /** The heading level for the title. */
+  heading?: 'h3' | 'h4';
+  /** A word before the passage: "Next". */
+  lead?: string;
+}
+const { sermon: s, heading: Title = 'h3', lead = '', ...link } = Astro.props;
+const verb = sermonVerb(s);
+const first = [lead, s.passage].filter(Boolean).join(': ');
+const meta = [shortDate(s.date), preacherName(s), lengthLabel(s.minutes)].filter(Boolean);
+---
+
+<a class="ss-row__link" href={sermonHref(s.slug)} {...link}>
+  {first && <span class="ss-row__passage">{first}</span>}
+  <Title class="ss-row__title">{s.title}</Title>
+  <span class="ss-row__meta">{meta.join(' · ')}</span>
+  {verb && (
+    <span class="ss-row__go">
+      {verb}
+      <i aria-hidden="true"></i>
+    </span>
+  )}
+</a>

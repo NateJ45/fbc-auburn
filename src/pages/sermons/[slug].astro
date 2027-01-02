@@ -1,19 +1,39 @@
 ---
 // Safe to edit by hand
-// /sermons/<slug>/: one sermon (FBC Auburn, 2026-10-18). The page head names it (the series as
-// the small line above), then the player (YouTube plays in place, Facebook opens Facebook, the
-// recording plays underneath), the few sentences about it, the facts (the passage links to
-// BibleGateway, worked out from what was typed, rule 15), the notes to download, and more from
-// the same series (or the newest others). JSON-LD: VideoObject or CreativeWork (sermonJsonLd).
+// /sermons/<slug>/: one sermon (FBC Auburn, 2026-10-18; drawn again 2027-01-02).
+//
+// Everything about it is on one brown panel: its title, the passage (a link to read it on
+// BibleGateway, worked out from what was typed, rule 15), who and when, and beside them its screen
+// (SermonPlayer.astro). The screen and the button follow the link that was typed: YouTube plays
+// here, Facebook and TikTok open there (and the page says that Facebook will ask for a log-in), and a
+// sermon with no recording says so and sends you to the passage. An uploaded recording is a bar across
+// the foot.
+//
+// Under it, where the sermon stands in its book: the one after it and the one before, and the book as
+// a wall of bricks (BookWall.astro). A sermon that is not part of a book so far gets the rest of its
+// series, else the newest others. Last, the next one in person: whoever was sent this page by a friend
+// is asked to come on Sunday, and can send it on.
+//
+// JSON-LD: VideoObject, PodcastEpisode or CreativeWork (sermonJsonLd).
+// Borrowed, not copied (Mobbin): Kajabi's episode page, the way back and a serif title over a dark
+// player panel; The New York Times' Book Review podcast, more episodes straight under the player.
+// Styles: src/styles/porch.css (.sp-*, .sn-*).
+import '@/styles/porch.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import BoardPageHead from '@/components/home/BoardPageHead.astro';
 import BoardRule from '@/components/home/BoardRule.astro';
+import SermonListen from '@/components/collections/SermonListen.astro';
 import SermonPlayer from '@/components/collections/SermonPlayer.astro';
-import SermonRow from '@/components/collections/SermonRow.astro';
+import BookWall from '@/components/porch/BookWall.astro';
+import SermonLine from '@/components/porch/SermonLine.astro';
+import { SERMON_LIST_ID, bookSlug, inBookOrder } from '@/lib/bible-shelf';
+import { getChurchFacts } from '@/lib/church-data';
+import { clockLabel } from '@/lib/church-facts';
+import { worshipStart } from '@/lib/live-service';
 import { getSiteSettings } from '@/lib/queries';
 import { getAllSermons, getSermonsPage } from '@/lib/collection-queries';
 import {
   bibleGatewayUrl,
+  bookOf,
   fileLabel,
   lengthLabel,
   longDate,
@@ -24,6 +44,7 @@ import {
   serviceTitle,
   sortSermons,
 } from '@/lib/sermons';
+import { plain } from '@/lib/plain';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { urlFor } from '@/lib/sanity';
 import { site } from '@/data/site';
@@ -39,10 +60,11 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const [all, page, siteSettings] = await Promise.all([
+const [all, page, siteSettings, facts] = await Promise.all([
   getAllSermons(),
   getSermonsPage(),
   getSiteSettings(),
+  getChurchFacts(),
 ]);
 const s = all.find((x) => x.slug === slug);
 // Listed by getStaticPaths, so a miss means a failed read: stop rather than publish a 404.
@@ -52,12 +74,32 @@ const who = preacherName(s);
 // A sermon missing its passage, preacher or series simply leaves that row out (2027-01-01; it used
 // to print a "[Jacob: ...]" ask). The Studio's checklist on the sermon asks for the passage.
 const passageUrl = bibleGatewayUrl(s.passage, page?.bibleVersion);
-const service = serviceTitle(s.service);
-const sorted = sortSermons(all.filter((x) => x.slug && x.title && x._id !== s._id));
-const sameSeries = s.series?._id ? sorted.filter((x) => x.series?._id === s.series?._id) : [];
-const more = (sameSeries.length ? sameSeries : sorted).slice(0, 4);
+// A Sunday morning goes without saying.
+const service = s.service === 'sunday-morning' ? '' : serviceTitle(s.service);
+const facebookAsks = facts.facebookLogin;
+const noRecording = !sermonVideo(s.videoUrl) && !s.audio?.url;
+
+// Where it stands. In its book, when the church has more than this one sermon from that book and the
+// series (if it has one) keeps to it; else with its series; else beside the newest others.
+const listed = sortSermons(all.filter((x) => x.slug && x.title));
+const others = listed.filter((x) => x._id !== s._id);
+const series = s.series?._id ? others.filter((x) => x.series?._id === s.series?._id) : [];
+const book = bookOf(s.passage);
+const keepsToBook = series.every((x) => bookOf(x.passage) === book);
+const fromBook = book && keepsToBook ? listed.filter((x) => bookOf(x.passage) === book) : [];
+const inOrder = inBookOrder(fromBook);
+const at = inOrder.findIndex((x) => x._id === s._id);
+const walled = inOrder.length > 1;
+const beside = walled
+  ? [
+      { lead: 'Next', sermon: inOrder[at + 1] },
+      { lead: 'Before it', sermon: inOrder[at - 1] },
+    ].filter((b) => b.sermon)
+  : (series.length ? series : others).slice(0, 4).map((sermon) => ({ lead: '', sermon }));
+const start = worshipStart(facts);
 const pageUrl = `${site.url}/sermons/${slug}/`;
 const video = sermonVideo(s.videoUrl);
+const away = video && !video.embedUrl;
 const picture = [s.image, s.series?.art].find((i) => (i as { asset?: unknown } | null)?.asset);
 const ogImage = picture
   ? urlFor(picture as never)
@@ -98,74 +140,91 @@ const schemas = [
   searchType="sermon"
 >
   <SearchMeta date={s.date ? longDate(s.date) : undefined} passage={s.passage} />
-  {/* The board page head straight, so the long title takes the detail size (audit 2026-10-25). */}
-  <BoardPageHead
-    eyebrow={s.series?.title || 'Sermon'}
-    headline={title}
-    subhead={[s.passage, who, longDate(s.date)].filter(Boolean).join(' · ')}
-    headingId="sermon-heading"
-    quiet
-    detail
-  />
-
-  <BoardRule />
-  <section class="bg-background" aria-label="The sermon">
-    <div class="mx-auto max-w-content px-m py-section-lg">
-      <SermonPlayer sermon={s} />
-      <div class:list={['c-sermon-body', (video || s.audio?.url) && 'mt-l']}>
-        {s.summary && <p class="c-summary">{s.summary}</p>}
-        <dl class="c-facts">
-          {s.passage && (
-            <>
-              <dt>Passage</dt>
-              <dd>
-                {passageUrl ? (
-                  <a class="c-link" href={passageUrl} target="_blank" rel="noopener">
-                    {s.passage}
-                    <span class="sr-only"> (read it on BibleGateway, opens in a new tab)</span>
-                  </a>
-                ) : (
-                  s.passage
-                )}
-              </dd>
-            </>
-          )}
-          {who && (
-            <>
-              <dt>Preacher</dt>
-              <dd>{who}</dd>
-            </>
-          )}
+  <section class="porch-sermon" aria-labelledby="sermon-heading">
+    <div class="pw-panel sp-panel">
+      <p class="sp-back">
+        <a href="/sermons/">
+          <span aria-hidden="true">←</span> All sermons
+        </a>
+      </p>
+      <div class="sp-words">
+        {s.series?.title && (
+          <p class="porch-eyebrow porch-eyebrow--dark">
+            <span class="porch-brick" aria-hidden="true" />
+            {s.series.slug ? (
+              <a href={seriesHref(s.series.slug)}>{s.series.title}</a>
+            ) : (
+              s.series.title
+            )}
+          </p>
+        )}
+        <h1
+          id="sermon-heading"
+          class:list={['pw-title sp-title', plain(title).length > 26 && 'is-long']}
+        >
+          {title}
+        </h1>
+        {s.passage && (
+          <p class="sp-passage">
+            {passageUrl && !noRecording ? (
+              <a href={passageUrl} target="_blank" rel="noopener">
+                {s.passage}
+                <span class="sr-only"> (read it on BibleGateway, opens in a new tab)</span>
+              </a>
+            ) : (
+              s.passage
+            )}
+          </p>
+        )}
+        <p class="sp-meta">
+          {who && <span>{who}</span>}
           {s.date && (
-            <>
-              <dt>Preached</dt>
-              <dd>
-                <time datetime={s.date}>{longDate(s.date)}</time>
-                {service && `, ${service}`}
-              </dd>
-            </>
+            <span>
+              <time datetime={s.date}>{longDate(s.date)}</time>
+              {service && `, ${service}`}
+            </span>
           )}
-          {lengthLabel(s.minutes) && (
-            <>
-              <dt>Length</dt>
-              <dd>{lengthLabel(s.minutes)}</dd>
-            </>
-          )}
-          {s.series?.title && s.series.slug && (
-            <>
-              <dt>Series</dt>
-              <dd>
-                <a class="c-link" href={seriesHref(s.series.slug)}>
-                  {s.series.title}
-                </a>
-              </dd>
-            </>
-          )}
-        </dl>
-        {s.notes?.url && (
-          <p class="mt-l">
+          {lengthLabel(s.minutes) && <span>{lengthLabel(s.minutes)}</span>}
+        </p>
+      </div>
+
+      <SermonPlayer sermon={s} />
+
+      <div class="sp-more">
+        {s.summary && <p class="pw-lede">{s.summary}</p>}
+        {noRecording && (
+          <p class="sp-none">
+            There is no recording of this one here.
+            {passageUrl && ' You can read the passage it came from.'}
+          </p>
+        )}
+        <div class="pw-actions">
+          {video && (
             <a
-              class="btn-auburn btn-auburn--secondary press-tactile"
+              class="btn-auburn press-tactile pw-go pw-go--cream"
+              href={video.watchUrl}
+              data-sermon-play={away ? undefined : ''}
+              target={away ? '_blank' : undefined}
+              rel={away ? 'noopener noreferrer' : undefined}
+            >
+              {away && video.site ? `Watch on ${video.site}` : 'Watch the sermon'}
+              {away && <span class="sr-only"> (opens in a new tab)</span>}
+            </a>
+          )}
+          {noRecording && passageUrl && (
+            <a
+              class="btn-auburn press-tactile pw-go pw-go--cream"
+              href={passageUrl}
+              target="_blank"
+              rel="noopener"
+            >
+              Read {s.passage}
+              <span class="sr-only"> on BibleGateway (opens in a new tab)</span>
+            </a>
+          )}
+          {s.notes?.url && (
+            <a
+              class="btn-auburn press-tactile pw-go pw-place"
               href={s.notes.url}
               target="_blank"
               rel="noopener"
@@ -173,51 +232,81 @@ const schemas = [
               data-search-type="notes"
               data-search-date={longDate(s.date) || undefined}
             >
-              Download the notes
-              {fileLabel(s.notes) && ` (${fileLabel(s.notes)})`}
+              Notes{fileLabel(s.notes) && ` (${fileLabel(s.notes)})`}
+              <span class="sr-only"> (opens in a new tab)</span>
             </a>
-          </p>
+          )}
+        </div>
+        {video?.kind === 'facebook' && facebookAsks && (
+          <p class="sp-asks">Facebook will ask you to log in before it shows the video.</p>
         )}
-        {/* Pass it on (card 126): plain share links, no third-party scripts. */}
-        <ShareButtons
-          title={title}
-          path={`/sermons/${slug}/`}
-          heading="Share this sermon"
-          buttonClass="btn-auburn btn-auburn--secondary press-tactile gap-2"
-          class="mt-section-md"
-        />
       </div>
+
+      {s.audio?.url && (
+        <div class="sp-foot">
+          <SermonListen sermon={s} label={video ? 'Or listen' : 'Listen to the sermon'} />
+        </div>
+      )}
     </div>
   </section>
 
-  {more.length > 0 && (
-    <>
-      <BoardRule />
-      <section class="bg-background" aria-labelledby="sermon-more-heading">
-        <div class="mx-auto max-w-content px-m py-section-lg">
-          <div class="c-head">
-            <h2 id="sermon-more-heading" class="font-display text-h2 auburn-h2 leading-tight">
-              {sameSeries.length ? `More in ${s.series?.title}` : 'More sermons'}
-            </h2>
-          </div>
-          <ul class="c-rows" role="list">
-            {more.map((x) => (
-              <SermonRow sermon={x} hideSeries={sameSeries.length > 0} />
-            ))}
-          </ul>
-          <p class="c-more">
-            {sameSeries.length > 0 && s.series?.slug ? (
-              <a class="c-link" href={seriesHref(s.series.slug)}>
-                The whole series
+  <BoardRule />
+  <section class="porch-beside" aria-label="More sermons, and the next one in person">
+    {beside.length > 0 && (
+      <div class="sn-in">
+        <div class="sn-head">
+          <h2 class="sn-title">
+            {walled
+              ? `More from ${book}`
+              : series.length
+                ? `More in ${s.series?.title}`
+                : 'More sermons'}
+          </h2>
+          <p class="sn-all">
+            {walled && book ? (
+              <a href={`/sermons/?book=${bookSlug(book)}#${SERMON_LIST_ID}`}>
+                {inOrder.length === 2 ? 'Both' : `All ${inOrder.length}`} sermons from {book}
               </a>
+            ) : series.length && s.series?.slug ? (
+              <a href={seriesHref(s.series.slug)}>The whole series</a>
             ) : (
-              <a class="c-link" href="/sermons/">
-                Every sermon
-              </a>
+              <a href="/sermons/">All sermons</a>
             )}
           </p>
         </div>
-      </section>
-    </>
-  )}
+        <ul class="sn-list" role="list">
+          {beside.map(({ lead, sermon }) => (
+            <li>
+              <SermonLine sermon={sermon} lead={lead} />
+            </li>
+          ))}
+        </ul>
+        {walled && book && <BookWall book={book} sermons={inOrder} here={s._id} />}
+      </div>
+    )}
+    <div class="sn-in sn-last">
+      <div class="sn-come">
+        <h2 class="sn-title">Hear the next one in person.</h2>
+        <p>
+          Worship is every Sunday{start !== null && ` at ${clockLabel(start)}`}. See what a Sunday
+          morning is like, how to find us, and where your kids will be.
+        </p>
+        <a class="btn-auburn btn-auburn--primary press-tactile" href="/plan-your-visit/">
+          Plan your visit
+        </a>
+      </div>
+      {/* Pass it on (card 126): plain share links, no third-party scripts. */}
+      <ShareButtons
+        title={title}
+        path={`/sermons/${slug}/`}
+        heading="Share this sermon"
+        buttonClass="btn-auburn btn-auburn--secondary press-tactile gap-2"
+        class="sn-share"
+      />
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  import '@/scripts/sermon-listen';
+</script>

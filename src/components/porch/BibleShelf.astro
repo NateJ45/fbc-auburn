@@ -6,50 +6,75 @@
 // pale. A spine is as wide as its book is long, and a gold marker stands out of the book the church
 // is in now. Everything on it is worked out from the sermons (src/lib/bible-shelf.ts).
 //
-// It is a picture that can be pressed, so the spines are hidden from screen readers: the same choice
-// is a row of plain buttons under the shelf, in the block. The sign at the end is real words, and the
-// block passes them in. With a mouse over a book, or a tap on one, the block's script writes that
-// book's name and length on the sign in their place.
+// Every brick has its book's name printed on it, and the shelf is a real list for somebody who cannot
+// see it: "Old Testament, 39 books: Genesis, Exodus...", and a book with sermons is a link that says how
+// many ("Mark, 6 sermons, the book we are in now"). The sign at the end is real words, and the block
+// passes them in. With a mouse over a book, the keyboard on one or a tap on one, the block's script
+// writes that book's name and length on the sign in their place.
 //
 // Borrowed, not copied: Stripe Press's catalogue, spines in a row with the one you point at coming
 // forward; Clay's "Our bookshelf", spines of uneven size (both Mobbin).
 // Phone: 13 to a row. Tablet: 20. From 75rem one row each. Styles: src/styles/porch.css (.sb-*).
 import '@/styles/porch.css';
-import { SHORT_NAMES, shelfColumns, type BibleShelf } from '@/lib/bible-shelf';
+import { SHORT_NAMES, shelfColumns, type BibleShelf, type ShelfBook } from '@/lib/bible-shelf';
 
 interface Props {
   shelves: BibleShelf[];
   /** The book the church is working through now (bookInHand), or null. */
   inHand?: string | null;
+  /** Starts the ids of the two shelves' names. */
+  id: string;
+  /** The same books are buttons under the shelf, so the Tab key goes to those and skips the bricks. */
+  buttonsBelow?: boolean;
 }
-const { shelves, inHand = null } = Astro.props;
+const { shelves, inHand = null, id, buttonsBelow = false } = Astro.props;
 const columns = shelfColumns(shelves);
+const spoken = (b: ShelfBook) =>
+  [
+    b.name,
+    b.count > 0 && `${b.count} ${b.count === 1 ? 'sermon' : 'sermons'}`,
+    b.name === inHand && 'the book we are in now',
+  ]
+    .filter(Boolean)
+    .join(', ');
 ---
 
 <div class="sb-case">
   {shelves.map((shelf, at) => (
     <div class="sb-shelf">
       <div class="sb-row" style={`--cols: ${columns[at]}`}>
-        <div class="sb-books" aria-hidden="true">
-          {shelf.books.map((book, i) => (
-            <span
-              class:list={['sb-cell', book.count > 0 && 'is-in', book.name === inHand && 'is-now']}
-              style={`--i: ${i}`}
-              data-spine={book.slug}
-              data-name={book.name}
-              data-chapters={book.chapters}
-              data-count={book.count || undefined}
-            >
-              <span class="sb-spine">
-                <b class:list={[SHORT_NAMES[book.name] && 'has-short']}>
-                  <span>{book.name}</span>
-                  {SHORT_NAMES[book.name] && <span>{SHORT_NAMES[book.name]}</span>}
-                </b>
-                {book.count > 0 && <i>{book.count}</i>}
-              </span>
-            </span>
-          ))}
-        </div>
+        <ul class="sb-books" role="list" aria-labelledby={`${id}-${at}`}>
+          {shelf.books.map((book, i) => {
+            const Spine = book.count > 0 ? 'a' : 'span';
+            return (
+              <li
+                class:list={[
+                  'sb-cell',
+                  book.count > 0 && 'is-in',
+                  book.name === inHand && 'is-now',
+                ]}
+                style={`--i: ${i}`}
+                data-spine={book.slug}
+                data-name={book.name}
+                data-chapters={book.chapters}
+                data-count={book.count || undefined}
+              >
+                <Spine
+                  class="sb-spine"
+                  href={book.count > 0 ? `?book=${book.slug}` : undefined}
+                  tabindex={book.count > 0 && buttonsBelow ? -1 : undefined}
+                >
+                  <span class="sr-only">{spoken(book)}</span>
+                  <b class:list={[SHORT_NAMES[book.name] && 'has-short']} aria-hidden="true">
+                    <span>{book.name}</span>
+                    {SHORT_NAMES[book.name] && <span>{SHORT_NAMES[book.name]}</span>}
+                  </b>
+                  {book.count > 0 && <i aria-hidden="true">{book.count}</i>}
+                </Spine>
+              </li>
+            );
+          })}
+        </ul>
         {at === shelves.length - 1 && (
           <div class="sb-sign">
             <div class="sb-sign__words" data-sign-words>
@@ -62,9 +87,9 @@ const columns = shelfColumns(shelves);
           </div>
         )}
       </div>
-      <p class="sb-board" aria-hidden="true">
-        <span>{shelf.title}</span>
-        <span>{shelf.books.length} books</span>
+      {/* Read as the list's name, above it; on the page it is the edge of the board under it. */}
+      <p class="sb-board" id={`${id}-${at}`} aria-hidden="true">
+        <span>{shelf.title}</span> <span>{shelf.books.length} books</span>
       </p>
     </div>
   ))}

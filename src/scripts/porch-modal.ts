@@ -45,7 +45,7 @@ import {
 
 const CLOSE_MS = 260;
 const FOCUSABLE =
-  'a[href], button:not([disabled]):not([hidden]), iframe, audio[controls], video[controls], [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]):not([hidden]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, audio[controls], video[controls], [tabindex]:not([tabindex="-1"])';
 
 const motionAllowed = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
@@ -192,6 +192,8 @@ function open(link: HTMLElement) {
   // A form in the panel (the contact panel, 2026-12-14) is wired by src/scripts/church-form.ts, which
   // runs on page load and so has not met this clone yet.
   document.dispatchEvent(new Event('porch:modal-ready'));
+  // A recording's controls: fetched with the first one that is opened, not with the page.
+  if (body.querySelector('sermon-listen')) void import('@/scripts/sermon-listen');
   const title = body.querySelector<HTMLElement>('[data-porch-title]');
   if (title?.id) d.setAttribute('aria-labelledby', title.id);
   else d.removeAttribute('aria-labelledby');

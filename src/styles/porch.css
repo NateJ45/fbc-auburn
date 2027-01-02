@@ -25,6 +25,8 @@
 .porch-stages,
 .porch-shelf,
 .porch-podcast,
+.porch-sermon,
+.porch-beside,
 .porch-notes,
 .porch-xmas,
 .porch-widen,
@@ -3808,6 +3810,7 @@ a.st-link:focus-visible {
 }
 .sb-books {
   display: contents;
+  list-style: none;
 }
 .sb-cell {
   --sb-lift: 3px;
@@ -3844,6 +3847,7 @@ a.st-link:focus-visible {
   height: var(--sb-h);
   padding-block: var(--space-3) var(--space-2);
   border-radius: 2px 2px 0 0;
+  text-decoration: none;
   /* A pale brick, printed like the others, with the two bands of a bound book. */
   background:
     linear-gradient(var(--sb-band), var(--sb-band)) 0 5px / 100% 1px no-repeat,
@@ -3904,14 +3908,20 @@ a.st-link:focus-visible {
 .is-now .sb-spine::before {
   content: '';
   position: absolute;
-  top: -8px;
+  top: -10px;
   right: 22%;
   width: 6px;
-  height: 20px;
+  height: 17px;
   background: var(--porch-candle);
 }
-.is-on .sb-spine {
+.is-on .sb-spine,
+.sb-spine:focus-visible {
   translate: 0 calc(var(--sb-up) * -1);
+}
+.sb-spine:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+  z-index: 1;
 }
 @media (hover: hover) {
   .sb-cell:hover .sb-spine {
@@ -4064,9 +4074,9 @@ a.st-link:focus-visible {
     margin-top: var(--space-2);
   }
   .is-now .sb-spine::before {
-    top: -12px;
+    top: -14px;
     width: 8px;
-    height: 28px;
+    height: 26px;
   }
 }
 @media (min-width: 75rem) {
@@ -4441,6 +4451,579 @@ a.st-link:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-block);
   }
+}
+
+/* ── One sermon's page (src/pages/sermons/[slug].astro) ───────────────────────────────────────
+   The Sermons page's brown panel again, for one sermon: words on the left, its screen on the right,
+   what you can do under the words, and the recording across the foot. */
+.porch-sermon {
+  padding: var(--section-open-panel) var(--gutter) var(--spacing-section-md);
+}
+.sp-panel {
+  gap: var(--space-6);
+}
+.sp-back {
+  margin: calc(var(--space-3) * -1) 0;
+}
+.sp-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  font-size: var(--fs-small);
+  color: var(--porch-sand);
+  text-decoration: none;
+}
+.sp-back a:hover,
+.sp-words .porch-eyebrow a:hover {
+  color: var(--porch-on-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sp-words .porch-eyebrow a {
+  color: inherit;
+}
+.sp-title.is-long {
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
+}
+.sp-passage {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  color: var(--porch-sand);
+}
+.sp-passage a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.sp-passage a:hover {
+  color: var(--porch-on-dark);
+}
+/* Who, when and how long: each keeps together, with a dot before it, and the dot that would start a
+   line is clipped away. */
+.sp-meta {
+  --sp-dot: 1.75ch;
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--space-4) 0 0 calc(var(--sp-dot) * -1);
+  line-height: var(--lh-snug);
+  color: var(--porch-sand);
+  clip-path: inset(0 0 0 var(--sp-dot));
+}
+.sp-meta > span {
+  position: relative;
+  padding-left: var(--sp-dot);
+}
+.sp-meta > span::before {
+  content: '·';
+  position: absolute;
+  left: 0.75ch;
+}
+.sp-more .pw-lede {
+  margin: 0;
+}
+.sp-more .pw-actions {
+  margin-top: 0;
+}
+.sp-more > * + .pw-actions {
+  margin-top: var(--space-5);
+}
+.sp-none {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--porch-sand);
+}
+.sp-asks {
+  margin: var(--space-4) 0 0;
+  max-width: 40ch;
+  line-height: var(--lh-snug);
+  color: var(--porch-sand);
+}
+.sp-panel a:focus-visible,
+.sp-panel button:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: 3px;
+  border-radius: var(--radius-tag);
+}
+.sp-panel .btn-auburn:focus-visible {
+  border-radius: var(--radius-control);
+}
+.sp-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--porch-night);
+  color: var(--porch-on-dark);
+}
+.sp-foot {
+  padding-top: var(--space-5);
+  border-top: 1px solid rgb(227 191 166 / 0.28);
+}
+@media (min-width: 64rem) {
+  .sp-panel {
+    grid-template:
+      'back back' auto
+      'words screen' auto
+      'more screen' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-6) var(--space-block);
+  }
+  .sp-back {
+    grid-area: back;
+    margin-block: calc(var(--space-5) * -1) calc(var(--space-2) * -1);
+  }
+  .sp-words {
+    grid-area: words;
+  }
+  .sp-more {
+    grid-area: more;
+  }
+  .sp-screen {
+    grid-area: screen;
+    align-self: start;
+  }
+  .sp-foot {
+    grid-column: 1 / -1;
+    margin-top: var(--space-2);
+  }
+}
+
+/* ── The recording of a sermon (SermonListen.astro), on a dark panel or in the watch window ──────
+   One line on a computer, two on a phone. Until the script runs it is the browser's own player. */
+.sl {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--porch-on-dark);
+}
+.sl-label {
+  margin: 0;
+  font-weight: 600;
+  color: var(--porch-sand);
+}
+.sl audio {
+  display: block;
+  width: 100%;
+}
+.sl audio[hidden] {
+  display: none;
+}
+.sl-bar {
+  display: grid;
+  grid-template:
+    'play back on speed' auto
+    'line line line line' auto
+    'now now long long' auto / auto auto auto 1fr;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+.sl-bar[hidden] {
+  display: none;
+}
+.sl-bar button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgb(227 191 166 / 0.4);
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+.sl-bar svg {
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.sl-bar .sl-play {
+  grid-area: play;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  background: var(--porch-ground);
+  color: var(--porch-brick);
+}
+.sl-play__stop,
+.is-playing .sl-play__go {
+  display: none;
+}
+.is-playing .sl-play__stop {
+  display: inline;
+}
+/* Back 15 and on 30: the seconds inside the turning arrow. */
+.sl-skip svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sl-bar .sl-skip {
+  border: 0;
+}
+.sl-skip span {
+  grid-area: 1 / 1;
+  font-size: var(--fs-tag);
+  line-height: 1;
+}
+.sl-bar .sl-speed {
+  grid-area: speed;
+  justify-self: end;
+  width: auto;
+  padding-inline: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.sl-time {
+  grid-area: now;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--porch-sand);
+}
+.sl-time[data-long] {
+  grid-area: long;
+  justify-self: end;
+}
+.sl-line {
+  --on: linear-gradient(
+    to right,
+    var(--porch-sand) var(--at, 0%),
+    rgb(227 191 166 / 0.28) var(--at, 0%)
+  );
+  grid-area: line;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.sl-line:disabled {
+  cursor: default;
+}
+.sl-line::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--on);
+}
+.sl-line::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px; /* off-scale: centres the 20px handle on the 6px line */
+  border-radius: 50%;
+  background: var(--porch-ground);
+}
+.sl-line::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--on);
+}
+.sl-line::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--porch-ground);
+}
+.sl-line:disabled::-webkit-slider-thumb {
+  opacity: 0;
+}
+.sl-line:disabled::-moz-range-thumb {
+  opacity: 0;
+}
+.sl-line:focus-visible {
+  outline: 3px solid var(--porch-sand);
+  outline-offset: -4px;
+  border-radius: var(--radius-pill);
+}
+.sl-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--porch-sand);
+}
+.sl-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.sl-note a:hover {
+  color: var(--porch-on-dark);
+}
+@media (hover: hover) {
+  .sl-bar button:hover {
+    background: rgb(227 191 166 / 0.14);
+  }
+  .sl-bar .sl-play:hover {
+    background: var(--porch-on-dark);
+  }
+}
+@media (min-width: 48rem) {
+  .porch-sermon .sl-bar {
+    grid-template:
+      'play back on now line long speed' auto / auto auto auto 5ch minmax(0, 1fr)
+      5ch auto;
+    gap: 0 var(--space-3);
+  }
+  .porch-sermon .sl-time[data-long] {
+    justify-self: start;
+  }
+  .porch-sermon .sl-time[data-now] {
+    justify-self: end;
+  }
+}
+@media (min-width: 64rem) {
+  .porch-sermon .sl {
+    grid-template: 'label bar' auto '. note' auto / auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-6);
+    row-gap: 0;
+  }
+  .porch-sermon .sl-label {
+    grid-area: label;
+  }
+  .porch-sermon .sl-bar,
+  .porch-sermon .sl audio {
+    grid-area: bar;
+  }
+  .porch-sermon .sl-note {
+    grid-area: note;
+  }
+}
+
+/* ── Under a sermon: where it stands in its book, and the next one in person ─────────────────── */
+.porch-sermon {
+  padding-bottom: 0;
+}
+.porch-beside {
+  padding-block: var(--spacing-section-md);
+}
+.sn-in {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.sn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-8);
+}
+.sn-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+.sn-list {
+  display: grid;
+  margin: calc(var(--space-4) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sn-list > li {
+  border-bottom: 1px solid var(--porch-line);
+}
+.sn-list .ss-row__link {
+  height: 100%;
+}
+@media (max-width: 47.99rem) {
+  .sn-list > li + li .ss-row__link {
+    border-top: 0;
+  }
+}
+.sn-all {
+  margin: 0;
+}
+.sn-all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--porch-brick);
+  text-underline-offset: 4px;
+}
+.sn-last {
+  margin-top: var(--spacing-section-md);
+  padding-top: 0;
+}
+.sn-come .sn-title {
+  margin-bottom: var(--space-3);
+}
+.sn-come p {
+  margin: 0 0 var(--space-5);
+  max-width: 46ch;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--porch-muted);
+}
+/* The share buttons are a shared file with a small label in capitals: in this page's own voice. */
+.sn-share > p {
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--porch-ink);
+}
+@media (min-width: 48rem) {
+  .sn-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-10);
+  }
+  .sn-list > li:only-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  .sn-last {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-10);
+    align-items: end;
+  }
+}
+
+/* A book as a wall (BookWall.astro): a red brick for every sermon, a pale one for a chapter without
+   one, gold for the sermon on the page. Bricks are as wide as what is printed on them, so the joints
+   never line up, and the last course stops where the bricks do. A phone prints the passage alone. */
+.bw-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px; /* off-scale: a mortar joint */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-wall::after {
+  content: '';
+  flex: 100 1 0;
+}
+.bw-cell {
+  flex: 1 1 auto;
+}
+.bw-brick {
+  display: grid;
+  align-content: center;
+  min-width: 46px;
+  min-height: 46px;
+  height: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 3px;
+  background: var(--porch-soft);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-title);
+  text-align: center;
+  color: var(--porch-muted);
+  text-decoration: none;
+}
+.bw-ref {
+  white-space: nowrap;
+}
+.bw-brick.is-in,
+.bw-brick.is-here {
+  min-width: 100px;
+}
+@media (max-width: 47.99rem) {
+  .bw-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 48rem) {
+  .bw-brick {
+    min-width: 60px;
+    min-height: 68px;
+    padding: var(--space-2) var(--space-5);
+  }
+  .bw-brick.is-in,
+  .bw-brick.is-here {
+    gap: var(--space-1);
+    max-width: 22rem;
+    min-width: 9rem;
+    text-align: left;
+  }
+  .bw-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-body);
+    text-wrap: balance;
+  }
+}
+.bw-brick.is-in {
+  background:
+    linear-gradient(rgb(142 53 25 / 0.72), rgb(142 53 25 / 0.72)),
+    url('../assets/textures/print-flecks.svg') 0 0 / 64px 44px,
+    var(--porch-brick);
+  color: var(--porch-on-dark);
+}
+.bw-brick.is-here {
+  background: var(--porch-candle);
+  color: var(--porch-ink);
+}
+.bw-brick.is-in:hover,
+.bw-brick.is-in:focus-visible {
+  background: var(--porch-brown);
+}
+.bw-brick.is-in:focus-visible {
+  outline: 3px solid var(--porch-brick);
+  outline-offset: 2px;
+}
+/* The gold brick is laid as the wall scrolls into view. */
+@supports (animation-timeline: view()) {
+  .motion .bw-brick.is-here {
+    animation: bw-lay linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 34%;
+  }
+}
+@keyframes bw-lay {
+  from {
+    translate: 0 -72px;
+    rotate: -3deg;
+  }
+  80% {
+    translate: 0 -3px;
+    rotate: 0deg;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.bw-line {
+  margin: var(--space-3) 0 0;
+  line-height: var(--lh-snug);
+  color: var(--porch-muted);
 }
 
 /* ── News and notes: the newest, then ruled rows ──────────────────────────────────────────── */

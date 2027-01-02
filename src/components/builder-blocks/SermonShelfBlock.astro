@@ -22,7 +22,7 @@
 //   - Details, Zypsy: the latest featured large, then pill filters over a two-column list.
 //   - Mobbin, Trawelt: the count set small and raised beside the list's heading.
 //   - Mobbin, Dropbox's podcast: each episode a ruled row with its own round play mark at the end.
-// The watch room (2026-12-13): a sermon with a YouTube or TikTok video, or an audio file, plays in a
+// The watch room (2026-12-13): a sermon with a YouTube video, or an audio file, plays in a
 // window over the page (src/components/porch/SermonWatch.astro, docs/agent/modals.md) and closing it
 // leaves the visitor where they were. The link stays the sermon's page, which is where it goes
 // without script, and for a sermon older than the newest WATCH_ROOMS.
@@ -38,14 +38,21 @@ import {
   longDate,
   preacherName,
   sermonHref,
-  shortDate,
   playsInPlace,
   sermonVerb,
   sortSermons,
   type SermonDoc,
 } from '@/lib/sermons';
-import { bibleShelves, bookInHand, bookSlug, booksInUse, passageStart } from '@/lib/bible-shelf';
+import {
+  SERMON_LIST_ID,
+  bibleShelves,
+  bookInHand,
+  bookSlug,
+  booksInUse,
+  passageStart,
+} from '@/lib/bible-shelf';
 import BibleShelf from '@/components/porch/BibleShelf.astro';
+import SermonLine from '@/components/porch/SermonLine.astro';
 import SermonWatch from '@/components/porch/SermonWatch.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
 import { modalHash } from '@/lib/porch-modal';
@@ -125,7 +132,12 @@ const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest fir
       {block.intro && <p class="ss-lede">{block.intro}</p>}
     </header>
 
-    <BibleShelf shelves={shelves} inHand={inHand}>
+    <BibleShelf
+      shelves={shelves}
+      inHand={inHand}
+      id={`${headingId}-shelf`}
+      buttonsBelow={books.length > 1}
+    >
       {list.length > 0 ? (
         <>
           <p class="sb-sign__big">Press a book to see the sermons from it.</p>
@@ -202,7 +214,7 @@ const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest fir
     )}
 
     {rest.length > 0 && (
-      <div class="ss-list" data-shelf-list data-first={FIRST_ROWS}>
+      <div class="ss-list" id={SERMON_LIST_ID} data-shelf-list data-first={FIRST_ROWS}>
         <div class="ss-list__head">
           <Sub id={`${headingId}-list`} class="ss-list__title">
             <span data-shelf-name data-all={listName}>
@@ -229,19 +241,7 @@ const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest fir
               data-peek={peekOf(s)}
               hidden={s === feature}
             >
-              <a class="ss-row__link" href={sermonHref(s.slug)} {...watchAttrs(s)}>
-                {s.passage && <span class="ss-row__passage">{s.passage}</span>}
-                <Item class="ss-row__title">{s.title}</Item>
-                <span class="ss-row__meta">
-                  {dot([shortDate(s.date), preacherName(s), lengthLabel(s.minutes)])}
-                </span>
-                {sermonVerb(s) && (
-                  <span class="ss-row__go">
-                    {sermonVerb(s)}
-                    <i aria-hidden="true" />
-                  </span>
-                )}
-              </a>
+              <SermonLine sermon={s} heading={Item} {...watchAttrs(s)} />
             </li>
           ))}
         </ul>
@@ -300,6 +300,8 @@ const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest fir
     shelf?.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'mouse') read(null);
     });
+    shelf?.addEventListener('focusin', (e) => read(spineOf(e)));
+    shelf?.addEventListener('focusout', () => read(null));
 
     let book = '';
     let opened = false;
@@ -321,7 +323,13 @@ const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest fir
       if (feature) feature.hidden = Boolean(book);
       for (const p of pills)
         p.setAttribute('aria-pressed', String((p.dataset.shelfPill ?? '') === book));
-      for (const s of spines) s.classList.toggle('is-on', s.dataset.spine === book);
+      for (const s of spines) {
+        const on = s.dataset.spine === book;
+        s.classList.toggle('is-on', on);
+        // Which book the list shows, for a screen reader on the shelf.
+        if (on) s.querySelector('a')?.setAttribute('aria-current', 'true');
+        else s.querySelector('a')?.removeAttribute('aria-current');
+      }
       if (name)
         name.textContent = book
           ? `${books.get(book)}, from the beginning`
@@ -357,7 +365,9 @@ const listName = block.listHeading || (feature ? 'Earlier sermons' : 'Newest fir
     if (books.has(wanted)) book = wanted;
     shelf?.addEventListener('click', (e) => {
       const spine = spineOf(e);
-      if (!spine) return;
+      // A modified press opens the book's own address in a new tab, like any link.
+      if (!spine || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
       read(spine);
       const slug = spine.dataset.spine ?? '';
       if (!books.has(slug)) return;
