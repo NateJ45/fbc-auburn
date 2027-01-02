@@ -54,6 +54,10 @@ const { liveUrl, facebookUrl } = facts;
 // now banner keys on), never typed here. No Sunday time set: plain "Watch live".
 const start = worshipStart(facts);
 const offLabel = start === null ? 'Watch live' : `Next live: Sunday ${clockLabel(start)}`;
+// Every "Watch live" on the site goes to the Sermons page (#live). On that page this band is the
+// place they mean, so it carries the name and its own button goes on to the stream.
+const isPlace = Astro.url.pathname.startsWith(WATCH_PATH.split('#')[0]!);
+const watchHref = isPlace && liveUrl ? liveUrl : WATCH_PATH;
 // The Facebook page only gets its own line when the live link goes somewhere else.
 const facebookLine = facebookUrl && facebookUrl !== liveUrl ? facebookUrl : null;
 // The sermon archive (2026-10-18), first match wins: a sermon preached in the last eight days
@@ -70,7 +74,7 @@ const sermonLabel = sermonNow ? 'Last Sunday' : 'Latest message';
 
 <section class:list={[surfaceClass(surface), 'watch-band']} aria-labelledby={headingId}>
   <div class="split mx-auto max-w-content items-center px-m py-section-lg" data-reveal>
-    <div>
+    <div id={isPlace ? 'live' : undefined}>
       {eyebrow && <p class="arch-hero__eyebrow">{eyebrow}</p>}
       <h2 id={headingId} class="font-display text-h2 auburn-h2 leading-tight">
         {heading}
@@ -81,8 +85,9 @@ const sermonLabel = sermonNow ? 'Last Sunday' : 'Latest message';
           {liveUrl && (
             <a
               class="btn-auburn btn-auburn--primary press-tactile"
-              href={WATCH_PATH}
-              data-live-link={WATCH_PATH}
+              href={watchHref}
+              data-live-link={watchHref}
+              {...newTab(watchHref)}
               data-watch-live
             >
               {/* The label follows the clock (audit 2026-10-25): "Live now" during worship (the
