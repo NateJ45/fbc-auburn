@@ -105,6 +105,20 @@ export class Part {
     return this;
   }
 
+  /**
+   * Pieces that move by themselves when the picture is first shown, like a mailbox flag going up:
+   * everything laid by draw() turns from `from` degrees to its place about the point `about`. The
+   * motion is CSS inside the file, so it runs in an <img>, needs no script, and is not there for
+   * somebody who asked for less motion. One moving group in a picture.
+   */
+  turns({ about, from, after = 0, takes = 1 }, draw) {
+    const first = this.bricks.length;
+    draw();
+    for (const b of this.bricks.slice(first)) b.turns = true;
+    this.turn = { about, from, after, takes };
+    return this;
+  }
+
   pick(deck) {
     let t = this.rnd();
     for (const [tone, p] of deck) if ((t -= p) <= 0) return tone;
@@ -295,9 +309,11 @@ export class Part {
       return d + 'z';
     };
     const mortar = this.backs.map((pts) => path(pts)).join('');
-    const byTone = new Map();
-    let dust = '';
+    const still = { byTone: new Map(), dust: '' };
+    const moving = { byTone: new Map(), dust: '' };
     for (const brick of this.bricks) {
+      const layer = brick.turns ? moving : still;
+      const { byTone } = layer;
       const pts = this.chip(brick.pts, brick.rough ?? rough);
       byTone.set(brick.tone, (byTone.get(brick.tone) ?? '') + path(pts));
       const xs = brick.pts.map((p) => p[0]);
@@ -316,7 +332,7 @@ export class Part {
         const x = Math.min(...xs) + w * (0.12 + this.rnd() * 0.76);
         const y = Math.min(...ys) + h * (0.18 + this.rnd() * 0.64);
         const s = 0.5 + this.rnd() * 0.9;
-        dust += path([
+        layer.dust += path([
           [x, y],
           [x + s * 1.5, y + s * 0.4],
           [x + s * 0.7, y + s * 1.2],
@@ -326,8 +342,25 @@ export class Part {
     // Pale first, dark last. A tone with a plus ('P+') is printed after all of those, on top:
     // chalk on a blackboard, a letter in a dark box.
     const plain = ['G', 'H', 'P', 'S', 'C', 'L', 'B', 'M', 'K'];
-    const order = [...plain, ...plain.map((t) => t + '+')].filter((t) => byTone.has(t));
+    const order = [...plain, ...plain.map((t) => t + '+')];
     const sw = Math.round(rim * scale);
+    const print = ({ byTone, dust }) =>
+      `<g stroke-width="${sw}" stroke-linejoin="round">` +
+      order
+        .filter((t) => byTone.has(t))
+        .map((t) => `<path fill="${TONE[t[0]]}" stroke="${RIM[t[0]]}" d="${byTone.get(t)}"/>`)
+        .join('') +
+      `</g>` +
+      (dust ? `<path fill="#000" fill-opacity=".22" d="${dust}"/>` : '');
+    let turning = '';
+    if (this.turn) {
+      const { about, from, after, takes } = this.turn;
+      const [ox, oy] = q(about);
+      turning =
+        `<style>@media (prefers-reduced-motion:no-preference){.t{transform-origin:${ox}px ${oy}px;` +
+        `animation:t ${takes}s cubic-bezier(.3,1.7,.5,1) ${after}s both}` +
+        `@keyframes t{from{transform:rotate(${from}deg)}}}</style><g class="t">${print(moving)}</g>`;
+    }
     return {
       width: W,
       height: H,
@@ -338,12 +371,8 @@ export class Part {
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W * scale} ${H * scale}" width="${W}" height="${H}">` +
         (title ? `<title>${title}</title>` : '') +
         (mortar ? `<path fill="${MORTAR}" d="${mortar}"/>` : '') +
-        `<g stroke-width="${sw}" stroke-linejoin="round">` +
-        order
-          .map((t) => `<path fill="${TONE[t[0]]}" stroke="${RIM[t[0]]}" d="${byTone.get(t)}"/>`)
-          .join('') +
-        `</g>` +
-        (dust ? `<path fill="#000" fill-opacity=".22" d="${dust}"/>` : '') +
+        print(still) +
+        turning +
         `</svg>\n`,
     };
   }

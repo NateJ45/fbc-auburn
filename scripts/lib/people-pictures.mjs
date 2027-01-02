@@ -678,10 +678,12 @@ export function mailbox() {
   };
   envelope(cx - 20, 121, 41, 27, 0.13);
   p.piece('L+', oval(cx - 1.5, 138.5, 3.6, 3.6, 9));
-  // The flag, up.
-  p.along({ from: [cx + 41, 120], to: [cx + 41, 172], t: 4, l: 26, deck: [['K', 1]] });
+  // The flag. It goes up as the page opens: there is a letter.
   p.piece('K', rect(cx + 33.5, 121, cx + 37.5, 126));
-  p.piece('L', rect(cx + 42.5, 156, cx + 68, 172));
+  p.turns({ about: [cx + 39, 122], from: 96, after: 0.9, takes: 0.8 }, () => {
+    p.along({ from: [cx + 41, 120], to: [cx + 41, 172], t: 4, l: 26, deck: [['K', 1]] });
+    p.piece('L', rect(cx + 42.5, 156, cx + 68, 172));
+  });
   // Tulips at its foot.
   for (const [x, h, tone] of [
     [66, 44, 'L'],

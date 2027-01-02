@@ -1364,7 +1364,12 @@ const SECTIONS: Record<string, unknown>[] = [
     _key: 'bb-leader-letter',
     eyebrow: 'The people who serve',
     heading: 'Leadership',
-    person: { name: 'Jacob Wysong', role: 'Senior pastor' },
+    person: {
+      _id: 'p1',
+      name: 'Jacob Wysong',
+      role: 'Senior pastor',
+      bio: 'Has served as pastor since November 2022, and preaches through the Bible book by book, verse by verse.',
+    },
     letter:
       'In 2022, I learned of a church in Hamilton that was searching for a pastor. At the time, I had taken a season away from pastoral ministry to help care for my father as he underwent open-heart surgery.\n\nI was invited to preach one Sunday morning, and as God’s providence would have it, the church was also holding a community outreach event that same day. Kassaundra and I quickly fell in love with the people of Auburn and their genuine heart for serving their community.\n\nIn November 2022, I began serving as pastor of First Baptist Church of Auburn. We are grateful for how God brought us to Auburn and count it a privilege to serve alongside this wonderful church family.',
     signOff: 'Grateful to serve with you,',
@@ -1392,6 +1397,7 @@ const SECTIONS: Record<string, unknown>[] = [
         name: 'Brother Tim Wisecup',
         role: 'Deacon',
         bio: 'Ask Tim about Life Groups, fellowship and workdays.',
+        photo: image('Brother Tim Wisecup'),
       },
       {
         _id: 'p4',
@@ -1399,6 +1405,34 @@ const SECTIONS: Record<string, unknown>[] = [
         role: 'Pianist',
         bio: 'Plays for the hymns on Sunday mornings.',
       },
+      {
+        _id: 'p5',
+        name: 'Mary Jones',
+        role: 'Sunday School teacher',
+        bio: 'Mary has taught the four year olds on Sunday mornings for longer than she says. She keeps crayons in every coat pocket, knows who likes which chair, and is glad to show a new family where the room is.',
+        story: [
+          {
+            _type: 'block',
+            children: [{ text: 'A second paragraph, from “Their story” on her card.' }],
+          },
+        ],
+        email: 'mary@example.com',
+      },
+    ],
+  },
+  // The same page once the photographs are in: a portrait beside the letter, framed ones on the shelves.
+  {
+    _type: 'leaderLetterSection',
+    _key: 'bb-leader-photos',
+    heading: 'Leadership, with photos',
+    person: { _id: 'q1', name: 'Daniel Reed', role: 'Pastor', photo: image('Daniel Reed') },
+    letter: 'A short letter for the fixture.',
+    peopleHeading: 'Meet the people who serve',
+    people: [
+      { _id: 'q2', name: 'Ruth Allen', role: 'Pianist', photo: image('Ruth Allen') },
+      { _id: 'q3', name: 'Sam Carter', role: 'Deacon', photo: image('Sam Carter') },
+      { _id: 'q4', name: 'Mary Jones', role: 'Deacon' },
+      { _id: 'q5', name: 'Joe Hill', role: 'Deacon', art: 'church' },
     ],
   },
   {

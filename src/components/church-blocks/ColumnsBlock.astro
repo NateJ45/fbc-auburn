@@ -10,6 +10,7 @@
 // - The Brick wall look: each column is one big brick in a wall, laid in running bond, two to a
 //   course; one left over at the end is a long brick, the course everything else stands on.
 import ChurchBand from './ChurchBand.astro';
+import BrickPicture from '@/components/BrickPicture.astro';
 import type { CadenceSurface } from '@/lib/surfaces';
 import PortableText from '@/components/PortableText';
 import type { ProjectedColumnsSection } from '@/lib/churchBlocks.types';
@@ -29,13 +30,7 @@ const cols = (block.textColumns ?? []).filter(
 const Title = block.heading ? 'h3' : 'h2';
 const wall = resolveLook('columnsSection', block.look) === 'bricks';
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/brand/pictures/*.svg', {
-  eager: true,
-});
-const pictures = cols.map((c) => {
-  const name = brickPicture(c.art);
-  return name ? files[`../../assets/brand/pictures/${name}.svg`].default : null;
-});
+const pictures = cols.map((c) => brickPicture(c.art));
 const street = !wall && pictures.some(Boolean);
 ---
 
@@ -80,11 +75,7 @@ const street = !wall && pictures.some(Boolean);
         {cols.map((c, i) => (
           <div class="cb-col" style={street ? `--i: ${i}` : undefined}>
             {street && (
-              <div class="cb-street__pic">
-                {pictures[i] && (
-                  <img src={pictures[i]!.src} alt="" width="308" height="184" loading="lazy" />
-                )}
-              </div>
+              <div class="cb-street__pic">{pictures[i] && <BrickPicture name={pictures[i]} />}</div>
             )}
             {c.heading && <Title class="cb-title">{c.heading}</Title>}
             <PortableText value={(c.body ?? []) as PortableTextBlock[]} className="cb-prose" />

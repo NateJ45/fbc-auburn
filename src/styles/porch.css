@@ -1976,80 +1976,76 @@
   text-underline-offset: 3px;
 }
 
-/* ══ Leadership letter ═════════════════════════════════════════════════════════════════════════ */
+/* ══ Leadership: a letter and the people (2026-12-13, drawn again 2027-01-02) ══════════════════ */
+.ll-side .ll-title {
+  margin-bottom: 0;
+}
+.ll-role {
+  margin: var(--space-1) 0 0;
+  line-height: var(--lh-snug);
+  color: var(--porch-muted);
+}
 .ll-top {
   display: grid;
-  gap: var(--space-7);
+  gap: var(--space-6);
+}
+/* Who is writing. On a phone his picture stands beside his name; from 64rem the title, the picture
+   and the name are one column beside the letter, and it stays in sight while the letter is read. */
+.ll-from {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  column-gap: var(--space-4);
+  align-items: end;
+}
+.ll-from__pic {
+  border-bottom: 1px solid var(--porch-brown);
+}
+.ll-from__pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ll-from__who {
+  padding-bottom: var(--space-2);
+}
+.ll-from__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-numeral);
+  line-height: var(--lh-heading);
+}
+.ll-from__note {
+  grid-column: 1 / -1;
+  margin: var(--space-4) 0 0;
+  max-width: 44ch;
 }
 @media (min-width: 64rem) {
-  .ll-top {
+  .ll-top--letter {
     grid-template-columns: 5fr 7fr;
     gap: var(--space-block);
     align-items: start;
   }
-}
-/* Phones and tablets: a compact avatar row (picture beside name and role), so the page's h1 is on
-   the first screen. From 64rem the portrait is the tall card beside the letter. */
-.ll-portrait {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  align-items: center;
-  gap: var(--space-4);
-}
-.ll-portrait .ll-portrait__frame {
-  aspect-ratio: 1;
-}
-.ll-portrait .ll-initials {
-  font-size: 2rem; /* off-scale: the initials stand in for a portrait, sized to its circle */
-}
-@media (min-width: 64rem) {
-  .ll-portrait {
-    grid-template-columns: none;
-    align-items: start;
-    gap: var(--space-4);
+  .ll-from {
+    display: block;
+    max-width: 28rem;
   }
-  .ll-portrait .ll-portrait__frame {
-    aspect-ratio: 4 / 5;
+  .ll-from__who {
+    margin-top: var(--space-5);
+    padding: 0;
   }
-  .ll-portrait .ll-initials {
-    /* off-scale: the initials stand in for a portrait, sized to its circle */
-    font-size: clamp(4rem, 3rem + 5vw, 7rem);
+  .ll-from__name {
+    font-size: var(--text-h2);
   }
 }
-.ll-portrait__frame {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--flow-panel-radius);
-  background: var(--porch-brown);
+@media (min-width: 64rem) and (min-height: 48rem) {
+  .ll-side {
+    position: sticky;
+    top: calc(var(--header-clear) + var(--space-5));
+  }
 }
-.ll-portrait__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ll-initials {
-  font-family: var(--font-display);
-  /* off-scale: the initials stand in for a portrait, sized to its circle */
-  font-size: clamp(4rem, 3rem + 5vw, 7rem);
-  color: var(--porch-sand);
-  letter-spacing: 0.04em;
-}
-.ll-portrait__tag {
-  display: grid;
-  gap: 2px;
-}
-.ll-portrait__tag b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-title-sm);
-}
-.ll-portrait__tag span {
-  color: var(--porch-muted);
-}
-/* The letter: a paper sheet with a hairline and a brick at its top edge, like a folded note. */
+/* The letter: a paper sheet with a hairline, and a stamp in its corner. */
 .ll-paper {
   position: relative;
   background: var(--porch-paper);
@@ -2062,15 +2058,44 @@
     padding: var(--space-block) var(--space-block) var(--space-12);
   }
 }
+/* The stamp: the church, with the edge a stamp has where it was torn from its sheet. */
+.ll-stamp {
+  --hole: 3px;
+  float: right;
+  width: 4.75rem;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) var(--space-2) var(--space-4);
+  padding: var(--space-2);
+  background:
+    radial-gradient(var(--hole), #0000 96%, var(--porch-sand)) round calc(var(--hole) * -1.5)
+      calc(var(--hole) * -1.5) / calc(var(--hole) * 3) calc(var(--hole) * 3),
+    linear-gradient(var(--porch-sand) 0 0) no-repeat center / calc(100% - var(--hole) * 3)
+      calc(100% - var(--hole) * 3);
+}
+.ll-stamp img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7 / 9;
+  padding-top: var(--space-2);
+  object-fit: cover;
+  object-position: 50% 100%;
+  background: var(--porch-ground);
+}
+@media (min-width: 48rem) {
+  .ll-stamp {
+    width: 6.25rem;
+    margin-left: var(--space-6);
+  }
+}
 .ll-letter {
-  display: grid;
-  gap: 1em;
   max-width: 62ch;
-  font-size: var(--fs-body);
   line-height: var(--lh-body);
 }
 .ll-letter p {
   margin: 0;
+}
+.ll-letter p + p {
+  margin-top: 1em;
 }
 .ll-sign {
   display: grid;
@@ -2108,231 +2133,177 @@
   margin-top: var(--space-6);
 }
 
-/* The faces: soft rounded tiles in a quiet grid, two across on a phone. */
+/* The people: a directory. Every line is a shelf, and what stands on it is a framed photo or, until
+   there is one, a small brick picture of what they do. */
 .ll-people {
   margin-top: var(--spacing-section-md);
 }
 .ll-people__title {
-  margin: 0 0 var(--space-6);
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--text-h2);
   line-height: var(--lh-title);
 }
-.ll-faces {
+.ll-roster {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.ll-row__shelf {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-7) var(--space-4);
+  grid-template: 'who who' auto 'pic words' auto / 8rem 1fr;
+  column-gap: var(--space-5);
+  align-items: end;
+  padding-top: var(--space-7);
+  border-bottom: 1px solid var(--porch-brown);
 }
-@media (min-width: 48rem) {
-  .ll-faces {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.ll-row__who {
+  grid-area: who;
 }
-@media (min-width: 64rem) {
-  .ll-faces {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-10) var(--space-6);
-  }
-}
-.ll-face__card {
-  position: relative;
-  display: grid;
-  gap: var(--space-1);
-}
-.ll-face__pic {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  margin-bottom: var(--space-2);
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--porch-soft);
-  border: 1px solid var(--porch-line);
-  transition:
-    border-color 0.2s,
-    background 0.2s;
-}
-.ll-face__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ll-face__initials {
-  font-family: var(--font-display);
-  /* off-scale: the initials stand in for a portrait, sized to its circle */
-  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem);
-  color: var(--porch-brown-mid);
-}
-.ll-face__name {
+.ll-row__name {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--fs-title-sm);
-  line-height: var(--lh-title);
-}
-.ll-face__role {
-  margin: 0;
-  font-size: var(--fs-small, 0.9375rem);
-  color: var(--porch-muted);
-  line-height: var(--lh-snug);
-}
-.ll-note p {
-  margin: var(--space-2) 0 0;
-  font-size: var(--fs-small, 0.9375rem);
-  line-height: var(--lh-body);
-}
-/* With script: the notes wait behind their faces, and the whole tile is the button. */
-.porch-letter.is-live .ll-note {
-  display: none;
-}
-.ll-face__open {
-  justify-self: start;
-  margin-top: var(--space-2);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--fs-small, 0.9375rem);
-  font-weight: 600;
-  color: var(--porch-brick);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.ll-face__open[hidden] {
-  display: none;
-}
-.ll-face__hit {
-  position: absolute;
-  inset: 0;
-}
-.ll-face__card:has(.ll-face__open:hover) .ll-face__pic,
-.ll-face__card:has(.ll-face__open:focus-visible) .ll-face__pic {
-  border-color: var(--porch-brick);
-  background: var(--porch-on-dark);
-}
-.ll-face__open:focus-visible {
-  outline: 3px solid var(--ring, var(--porch-brick));
-  outline-offset: 3px;
-}
-/* The panel: a brown sheet from the bottom on a phone, a tall panel at the right from 48rem. */
-.ll-panel {
-  margin: auto 0 0;
-  width: 100%;
-  max-width: 100%;
-  max-height: 86vh;
-  padding: 0;
-  border: 0;
-  border-radius: var(--flow-panel-radius) var(--flow-panel-radius) 0 0;
-  background: var(--porch-brown);
-  color: var(--porch-on-dark);
-  box-shadow: var(--shadow-overlay);
-}
-.ll-panel::backdrop {
-  background: rgb(43 19 11 / 0.45);
-}
-@media (min-width: 48rem) {
-  .ll-panel {
-    margin: 0 0 0 auto;
-    width: min(30rem, 92vw);
-    height: 100%;
-    max-height: none;
-    border-radius: var(--flow-panel-radius) 0 0 var(--flow-panel-radius);
-  }
-}
-.ll-panel[open] {
-  animation: ll-sheet 0.35s cubic-bezier(0.215, 0.61, 0.355, 1);
-}
-@keyframes ll-sheet {
-  from {
-    translate: 0 40px;
-    opacity: 0;
-  }
-}
-@media (min-width: 48rem) {
-  @keyframes ll-sheet {
-    from {
-      translate: 40px 0;
-      opacity: 0;
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ll-panel[open] {
-    animation: none;
-  }
-}
-.ll-panel__in {
-  position: relative;
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  padding: var(--space-7) var(--space-6) var(--space-10);
-}
-@media (min-width: 48rem) {
-  .ll-panel__in {
-    padding: var(--space-20) var(--space-10) var(--space-12);
-  }
-}
-.ll-panel__close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--porch-on-dark);
-  font-size: var(--fs-title);
-  line-height: 1;
-  cursor: pointer;
-}
-.ll-panel__close:hover {
-  background: rgb(255 255 255 / 0.1);
-}
-.ll-panel__close:focus-visible {
-  outline: 3px solid var(--porch-sand);
-  outline-offset: 2px;
-}
-.ll-panel__pic {
-  display: grid;
-  place-items: center;
-  width: 8.5rem;
-  aspect-ratio: 1;
-  margin-bottom: var(--space-4);
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--porch-brown-mid);
-}
-.ll-panel__pic img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ll-panel__pic .ll-face__initials {
-  color: var(--porch-sand);
-}
-.ll-panel__name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-h3);
+  font-size: var(--fs-numeral);
   line-height: var(--lh-heading);
 }
-.ll-panel__role {
-  margin: 0;
-  color: var(--porch-sand);
+.ll-row__pic {
+  grid-area: pic;
+  margin-top: var(--space-4);
 }
-.ll-panel__note p {
-  margin: var(--space-4) 0 0;
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+.ll-row__pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ll-row__pic--photo img,
+.ll-from__pic--photo img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  padding: var(--space-1);
+  border: 6px solid var(--porch-brown);
+  border-bottom-width: 5px;
+  background: var(--porch-paper);
+}
+.ll-row__words {
+  grid-area: words;
+  padding-block: var(--space-4);
+}
+.ll-row__words p {
+  margin: 0;
+  max-width: 44ch;
+  line-height: var(--lh-snug);
+}
+.ll-row__words p + p {
+  margin-top: var(--space-2);
+}
+@media (min-width: 48rem) {
+  .ll-row__shelf {
+    grid-template: 'pic who words' auto / 12.5rem 6fr 5fr;
+    column-gap: var(--space-10);
+    align-items: center;
+    padding-top: var(--space-6);
+  }
+  .ll-row__pic {
+    align-self: end;
+    margin-top: 0;
+  }
+  .ll-row__pic--photo {
+    width: 9rem;
+  }
+}
+/* Each thing is set down on its shelf as it comes up the page, and is down before the line is well
+   in sight, so a page that stops anywhere is a finished picture. */
+@supports (animation-timeline: view()) {
+  html.motion .ll-row__pic img {
+    animation: ll-set-down linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+@keyframes ll-set-down {
+  from {
+    translate: 0 calc(var(--space-7) * -1);
+  }
+  82% {
+    translate: 0 0;
+  }
+  91% {
+    translate: 0 -3px;
+  }
+}
+/* More about them: a label on the edge of the shelf, and what is under it opens where it is. */
+.ll-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--porch-brown);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--porch-paper);
+  font-size: var(--fs-action);
+  font-weight: 600;
+  color: var(--porch-brick);
+  cursor: pointer;
+}
+.ll-more summary::-webkit-details-marker {
+  display: none;
+}
+.ll-more summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: var(--space-3);
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -2px;
+  transition: rotate 0.25s;
+}
+.ll-more[open] summary::after {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+.ll-more summary:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ll-more summary:focus-visible {
+  outline: 3px solid var(--ring, var(--porch-brick));
+  outline-offset: 2px;
+}
+.ll-more__in {
+  padding-block: var(--space-5) var(--space-4);
+}
+.ll-more__in p {
+  margin: 0;
+  max-width: 62ch;
+}
+.ll-more__in p + p {
+  margin-top: 1em;
+}
+@media (min-width: 48rem) {
+  /* Under the name, past the picture: the same columns as the shelf above. */
+  .ll-more {
+    padding-left: calc(12.5rem + var(--space-10));
+  }
+}
+@supports selector(::details-content) {
+  .ll-more {
+    interpolate-size: allow-keywords;
+  }
+  html.motion .ll-more::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s cubic-bezier(0.22, 0.7, 0.3, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+  html.motion .ll-more[open]::details-content {
+    block-size: auto;
+  }
 }
 
 /* ══ Pastoral care ═════════════════════════════════════════════════════════════════════════════ */

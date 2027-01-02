@@ -225,7 +225,7 @@ const SECTION_ARMS = `
     _type == "watchCinemaSection" => { ..., ${LATEST_SERMON_FIELD} },
     // Group 3: the letter's signer, and the faces as person cards (the same fields as People).
     _type == "leaderLetterSection" => {
-      ..., person->{ name, role, photo${IMAGE_PROJECTION} }, "people": people[]->${PERSON_FIELDS}
+      ..., "person": person->${PERSON_FIELDS}, "people": people[]->${PERSON_FIELDS}
     },
     // Group 4: the photos (About, Christmas, Plan your visit) and the buttons.
     _type == "christmasCardsSection" => {

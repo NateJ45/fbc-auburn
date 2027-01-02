@@ -214,7 +214,7 @@ export interface ProjectedLeaderLetterSection {
   _key: string;
   eyebrow?: string;
   heading?: string;
-  person?: { name?: string | null; role?: string | null; photo?: ProjectedImage | null } | null;
+  person?: PersonDoc | null;
   letter?: string;
   signOff?: string;
   postscript?: string;

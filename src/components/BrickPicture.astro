@@ -1,0 +1,21 @@
+---
+// Safe to edit by hand
+// One of the small brick pictures (src/lib/brick-pictures.ts), its feet on the bottom edge of its
+// box, so a row of them stands on one line. Used over a column of words (ColumnsBlock.astro) and on
+// Leadership (LeaderLetterBlock.astro). Decoration: the words beside it say the same, so its alt
+// text is empty.
+import type { BrickPicture } from '@/lib/brick-pictures';
+
+interface Props {
+  name: BrickPicture;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+const { name, loading = 'lazy', class: className } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/brand/pictures/*.svg', {
+  eager: true,
+});
+const { src } = files[`../assets/brand/pictures/${name}.svg`].default;
+---
+
+<img {src} alt="" width="308" height="184" {loading} decoding="async" class={className} />

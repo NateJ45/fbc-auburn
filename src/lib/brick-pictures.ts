@@ -1,12 +1,23 @@
 // Safe to edit by hand
 // The small brick pictures an editor can stand over a column of words ("Text in columns", its
-// "Small drawing" choice). They are drawn by scripts/lib/brick-pictures.mjs (npm run gen:pictures);
-// this is the Studio's list. A new one needs a drawing there and a line here.
+// "Small drawing" choice), and the ones that stand in for a photo on Leadership (src/lib/people.ts
+// picks one from a person's role). They are drawn by scripts/lib/brick-pictures.mjs and
+// people-pictures.mjs (npm run gen:pictures); this is the Studio's list. A new one needs a drawing
+// there and a line here.
 export const BRICK_PICTURES = [
   { value: 'coats', title: 'Coats on a rail and a box of food' },
   { value: 'gifts', title: 'A pile of wrapped gifts' },
   { value: 'movie', title: 'A movie screen, a bounce house and popcorn' },
   { value: 'cross-and-sign', title: 'The red cross beside our sign' },
+  { value: 'church', title: 'The church' },
+  { value: 'pulpit', title: 'A pulpit with an open Bible' },
+  { value: 'workday', title: 'A stepladder, a toolbox and a coffee' },
+  { value: 'van', title: 'The church van and a bag of food' },
+  { value: 'music', title: 'A music stand and a microphone' },
+  { value: 'piano', title: 'A piano' },
+  { value: 'desk', title: 'A blackboard and a teacher’s desk' },
+  { value: 'blocks', title: 'Letter blocks, crayons and a Bible' },
+  { value: 'mailbox', title: 'A mailbox with a letter in it' },
 ] as const;
 
 export type BrickPicture = (typeof BRICK_PICTURES)[number]['value'];

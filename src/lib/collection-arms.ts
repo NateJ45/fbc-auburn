@@ -70,6 +70,7 @@ export const PERSON_FIELDS = `{
   role,
   "group": group->{ _id, title, order },
   photo${IMG},
+  art,
   bio,
   "story": story[_type == "block"]{ _type, "children": children[]{ text } },
   "email": select(showEmail == true => email),
