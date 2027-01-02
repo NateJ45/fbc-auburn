@@ -1890,7 +1890,7 @@ html:has(.auburn-menu[open]) {
    flowing ragged across the width. The Contact rows take the last column (or the full width once
    there is no room). The starter's column markup is unchanged; only its layout is. */
 .site-footer__links {
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); /* four across a tablet */
   gap: 24px 28px;
   border-top: 1px solid #4a2a1e;
 }
@@ -1983,6 +1983,7 @@ html:has(.auburn-menu[open]) {
 .sf-bottom__links a {
   display: inline-flex;
   align-items: center;
+  gap: 0.35em; /* "Back to top" and its arrow */
   min-height: 44px;
   color: #d5dae3 !important;
   text-underline-offset: 3px;
@@ -2020,8 +2021,7 @@ html:has(.auburn-menu[open]) {
     margin-block: 6px;
   }
   /* The phone row: the number, Text and the "To confirm" tag about 12px apart, the tag kept with
-     Text if the row has to wrap (at 320 the tag fell to a line of its own). The dot between the
-     number and Text goes: the spacing does its job. */
+     Text if the row has to wrap (at 320 the tag fell to a line of its own). */
   .sf-touch__phone {
     display: flex;
     flex-wrap: wrap;
@@ -2032,9 +2032,6 @@ html:has(.auburn-menu[open]) {
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-  }
-  .sf-touch__text > [aria-hidden='true'] {
-    display: none;
   }
   .sf-touch__text a {
     justify-content: flex-start;
@@ -2162,10 +2159,23 @@ html:has(.auburn-menu[open]) {
   .sf-top .sf-touch__rows {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .sf-top .sf-touch__phone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .sf-top .sf-touch__phone > .block {
+    flex-basis: 100%;
+    margin-top: 6px !important;
   }
   /* Mouse-sized rows, like the link columns beside them. */
   .sf-top .sf-touch__rows a {
+    display: inline-flex;
+    align-items: center;
     min-height: 32px !important;
   }
   .sf-top .sf-touch__social {
@@ -2194,8 +2204,8 @@ html:has(.auburn-menu[open]) {
   gap: 8px clamp(32px, 5vw, 64px);
   margin: 8px 0 0;
 }
-/* A phone keeps the two times side by side, each label wrapping under its own numeral. */
-@media (max-width: 767px) {
+/* Up to a tablet the two times stay side by side, each label wrapping under its own numeral. */
+@media (max-width: 1023px) {
   .sf-close__times {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2224,10 +2234,102 @@ html:has(.auburn-menu[open]) {
     font-size: clamp(2.25rem, 11vw, 3.25rem);
   }
 }
-.sf-close__week {
-  margin: 12px 0 0;
+/* Wednesday keeps to one line until there is room for it beside Sunday (2027-01-02). */
+.sf-close__mid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  margin-top: 12px;
   font-size: var(--fs-lead);
   color: #ffffff;
+}
+.sf-close__mid .sf-close__when {
+  font-weight: inherit;
+}
+.sf-close__mid .sf-close__when::after {
+  content: ':';
+}
+.sf-close__mid .sf-close__times {
+  display: flex;
+  gap: 0 0.3em;
+  margin: 0;
+}
+.sf-close__mid .sf-close__times > div {
+  flex-direction: row;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.sf-close__mid .sf-close__times > div:not(:last-child)::after {
+  content: '·';
+}
+.sf-close__mid .sf-close__times :is(dt, dd) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+/* The address has a line of its own over the links until they fit beside it. */
+@media (max-width: 1023px) {
+  .sf-close__links > span {
+    flex-basis: 100%;
+  }
+}
+/* On a computer the four times stand in a row, a hairline between the two days, and the address and
+   links come down to the foot of the photo. */
+@media (min-width: 64rem) {
+  .sf-close__wrap:has(> .sf-photo) {
+    align-items: stretch !important;
+  }
+  .sf-close__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .sf-close__days {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sf-close__days > * {
+    padding-inline-end: 24px;
+  }
+  .sf-close__days > .sf-close__mid {
+    display: block;
+    margin: 0;
+    padding-inline: clamp(28px, 3.5vw, 48px) 0;
+    border-inline-start: 1px solid #4a2a1e;
+    font-size: inherit;
+    color: inherit;
+  }
+  .sf-close__mid .sf-close__when {
+    font-weight: 700;
+  }
+  .sf-close__mid .sf-close__when::after,
+  .sf-close__mid .sf-close__times > div:not(:last-child)::after {
+    content: none;
+  }
+  .sf-close__days .sf-close__times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 8px 20px;
+    margin-top: 12px;
+  }
+  .sf-close__days .sf-close__times > div {
+    flex-direction: column;
+    gap: 4px;
+    white-space: normal;
+  }
+  .sf-close__days .sf-close__times dt {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 4.4vw, 4.25rem);
+    line-height: 1;
+    color: #ffffff;
+  }
+  .sf-close__days .sf-close__times dd {
+    font-size: var(--fs-body);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
 }
 .sf-close__findus {
   margin: 8px 0 0;
@@ -2237,6 +2339,7 @@ html:has(.auburn-menu[open]) {
 .sf-close__links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 24px;
   margin: 8px 0 0;
 }
@@ -2262,7 +2365,7 @@ html:has(.auburn-menu[open]) {
   .sf-close {
     padding-block: 28px 24px;
   }
-  .sf-close__week {
+  .sf-close__mid {
     margin-top: 8px;
     font-size: var(--fs-body);
   }
@@ -2483,7 +2586,13 @@ html:has(.auburn-menu[open]) {
   .sf-touch__rows {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, max-content));
+    align-items: end;
     gap: 0 32px;
+  }
+  .sf-touch__rows a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .sf-touch__rows > * {
     margin: 0 !important;
