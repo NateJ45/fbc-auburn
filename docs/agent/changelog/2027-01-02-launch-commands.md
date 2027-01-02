@@ -9,8 +9,7 @@ says so. It refuses while `launch:check` still has something that stops the laun
 names it (`--accept "sample events"`), and then the pull request says so.
 
 The stock photo at the top of Home is the one thing it never accepts. Nathan has three ways out: the
-church's own photo or clip, the drawing of the church at dusk once the Studio offers it, or no
-picture. The command never picks one for him, and `launch:check` says in one line which is in force
+church's own photo or clip, the drawing of the church at dusk, or no picture. The command never picks one for him, and `launch:check` says in one line which is in force
 (`homeTop()` in `src/lib/launch-church.ts`).
 
 **`npm run launch:verify -- <address>`** looks at the result from outside (`src/lib/launch-verify.ts`):
@@ -36,5 +35,8 @@ phone that label sat on the Menu button; it is under the header now, wherever a 
 **Empty pages.** News and notes and Sermons told visitors that posts were "on their way" and that
 messages would appear "once the church's video channel is connected", and Sermons promised one after
 each Sunday. They now say that nothing is posted right now and where to look instead
-(`scripts/content/empty-words.mjs`). `launch:check` quotes
-what each empty page says, so the next such sentence is seen before visitors see it.
+(`scripts/content/empty-words.mjs`). `launch:check` quotes what each empty page says, so the next such
+sentence is seen before visitors see it.
+
+**Taking the samples down.** The command `launch:check` gives for it stopped with an error, because the
+folder for its backup did not exist. It makes the folder now.
