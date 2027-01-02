@@ -237,9 +237,9 @@ mark's hidden bricks). Reduced motion and `?still` still switch all of it off: n
 **Page changes: fade and blur** (2026-11-21, the inner-page rhythm pass; the effect of the Details vault's
 "Fade Page Transition", rebuilt on Astro's view transitions, so no Swup and the ClientRouter in
 `BaseLayout.astro` is unchanged, which keeps `astro:page-load` re-init and the preview stack as they were).
-The old `<main>` fades out and blurs to 7px over 180ms with `cubic-bezier(0.25, 0.46, 0.45, 0.94)`; the new one
-runs the same curve back from that state over 320ms, starting at the same time, so the swap reads as one
-soft dissolve and is done in about a third of a second. Header and footer are pinned (`animation: none`). Reduced motion: Astro skips
+Since 2027-01-02 the old `<main>` leaves first (260ms, fading and blurring to 5px) and the new one comes in the same way
+from 220ms on (520ms), so two pages of words never lie on top of each other, which the one-second dissolve of 2026-12-13
+showed for a moment. Header and footer are pinned (`animation: none`). Reduced motion: Astro skips
 view transitions, and `flow.css` sets the two pseudo-elements to `animation: none` as well. Before this it
 was the lift-and-rise of UX-L7 (120ms out, 260ms in).
 
