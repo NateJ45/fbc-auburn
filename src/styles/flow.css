@@ -580,7 +580,7 @@ html.motion .mark-lay:focus-within .mark-lay__whole {
 }
 @supports (animation-timeline: view()) {
   html.motion:not(:has([data-flow-calm]))
-    main:is(:has(.board-head), :has(> .hb))
+    main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
     section:is(.surface-feature, .surface-brick) {
     transform-origin: 50% 0;
     animation: flow-panel-rise linear both;
