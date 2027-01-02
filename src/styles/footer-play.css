@@ -204,4 +204,9 @@
     opacity: 1;
     transform: translateX(calc(50% + var(--space-1))) scale(1);
   }
+  /* The arrow is wider than the gap between two buttons, so it lay over the next one's first letters
+     (2027-01-02): none where a link or button comes right after, nor on one that only copies words. */
+  main .btn-auburn:is(.copy-words, :has(+ :is(a, button)))::after {
+    content: none;
+  }
 }

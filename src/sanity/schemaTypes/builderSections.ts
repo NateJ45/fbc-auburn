@@ -455,7 +455,7 @@ export const photoBreakSection = defineType({
       name: 'image',
       title: 'Photo',
       description:
-        'A wide photo, at least 2000px across. People, the building or the sanctuary all work. Keep the bottom left fairly calm: the line sits there.',
+        'A wide photo, at least 2000px across. People, the building or the sanctuary all work. Keep the bottom left fairly calm: the line sits there. Not a photo of a sign: words over words are hard to read. Use “Image + text” for that one.',
       validation: (R: { required: () => unknown }) => R.required(),
     }),
     defineField({
