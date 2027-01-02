@@ -34,6 +34,16 @@ body:has([data-review]) > :not(#main) {
   .rv:not([data-ready]) .rv-step:not([data-rv-step='start']) {
     display: none;
   }
+  /* The button's place is kept until then, or the list under it would jump. */
+  .rv:not([data-ready]) .rv-foot[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+}
+@media (scripting: none) {
+  .rv-plan {
+    display: none;
+  }
 }
 
 /* ---- Progress ------------------------------------------------------------------------------------ */
@@ -107,7 +117,7 @@ body:has([data-review]) > :not(#main) {
     scroll-padding-block: 5rem 6rem;
   }
   .rv:not([data-at='start'], [data-at='send']) .rv-top,
-  .rv-foot {
+  .rv:not([data-at='start']) .rv-foot {
     position: sticky;
     z-index: 5;
     margin-inline: calc(-1 * var(--gutter));
@@ -118,7 +128,7 @@ body:has([data-review]) > :not(#main) {
     top: 0;
     border-bottom: 1px solid var(--border);
   }
-  .rv-foot {
+  .rv:not([data-at='start']) .rv-foot {
     border-top: 1px solid var(--border);
   }
   .rv:is([data-at='start'], [data-at='send']) .rv-top {
@@ -191,6 +201,24 @@ body:has([data-review]) > :not(#main) {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* The first screen has no strip: its button follows the words, and the list follows the button. As a
+   strip it lay over the list and left a sliver of a line to tap (2027-01-02). */
+.rv[data-at='start'] {
+  grid-template-rows: auto;
+  align-content: start;
+}
+.rv[data-at='start'] .rv-main {
+  padding-bottom: 0;
+}
+.rv[data-at='start'] .rv-foot {
+  padding-block: 0 var(--space-5);
+}
+.rv .rv-plan {
+  margin-bottom: var(--space-12);
+}
+.rv:not([data-at='start']) .rv-plan {
+  display: none;
 }
 .rv-plan li {
   border-top: 1px solid var(--border);
@@ -617,6 +645,15 @@ body:has([data-review]) > :not(#main) {
   .rv-foot :is([data-rv-next], [data-rv-send]) {
     flex: 0 1 18rem;
     margin-left: auto;
+  }
+  .rv[data-at='start'] {
+    grid-template-rows: auto auto 1fr;
+  }
+  .rv-plan {
+    grid-column: 2;
+  }
+  .rv[data-at='start'] [data-rv-next] {
+    margin-left: 0;
   }
   .rv-side {
     display: block;

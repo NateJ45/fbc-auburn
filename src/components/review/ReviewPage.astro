@@ -82,17 +82,6 @@ const numberOf = (path: string) => rows.findIndex((r) => r.path === path) + 1;
         This browser is not keeping your answers. Open this page in Safari or Chrome, or finish in
         one go.
       </p>
-      <ol class="rv-plan">
-        {steps.map((s, i) => (
-          <li>
-            <a href={`#${s.id}`}>
-              <span class="rv-plan__n">{i + 1}</span>
-              <span class="rv-plan__t">{s.title}</span>
-              <small data-rv-tally={s.id}>{s.id === 'send' ? 'One email' : s.count}</small>
-            </a>
-          </li>
-        ))}
-      </ol>
       <noscript>
         <p class="rv-warn">
           This page needs JavaScript to keep your answers. You can also write to me at
@@ -316,6 +305,19 @@ const numberOf = (path: string) => rows.findIndex((r) => r.path === path) + 1;
       Open my email
     </a>
   </div>
+
+  {/* After the button, so that on the first screen nothing lies over the list (styles/review.css). */}
+  <ol class="rv-plan">
+    {steps.map((s, i) => (
+      <li>
+        <a href={`#${s.id}`}>
+          <span class="rv-plan__n">{i + 1}</span>
+          <span class="rv-plan__t">{s.title}</span>
+          <small data-rv-tally={s.id}>{s.id === 'send' ? 'One email' : s.count}</small>
+        </a>
+      </li>
+    ))}
+  </ol>
 </div>
 
 <script>
