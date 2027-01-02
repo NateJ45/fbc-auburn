@@ -77,7 +77,10 @@ const skip = SHORT.test(here);
 
 <style>
   /* The page's own closing band already ends it: one closing device per page. */
-  :global(body:has(main [data-final-cta])) .where-next {
+  :global(body:has(main [data-final-cta])) .where-next,
+  /* Home ends on "Other ways in", four doors to the same kind of places, so these rows right under
+     them said it twice (2027-01-01). Take that band off Home and the rows come back. */
+  :global(body:has(main .hb-ways)) .where-next {
     display: none;
   }
   .where-next {

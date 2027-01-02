@@ -236,10 +236,20 @@ export function initFlow() {
     : Promise.resolve();
 
   let firstBatch = true;
+  let firstLook = true;
   const io = new IntersectionObserver(
     (entries) => {
+      // The first report covers every unit. Anything already on the first screen comes in then, the
+      // bottom 12% included: on a 1280 by 800 laptop Home's two hero buttons sat in that strip, and
+      // stayed invisible until the visitor scrolled (found 2027-01-01).
+      const onFirstScreen = (e: IntersectionObserverEntry) =>
+        firstScreen &&
+        e.boundingClientRect.top < window.innerHeight &&
+        e.boundingClientRect.bottom > 0;
+      const firstScreen = firstLook;
+      firstLook = false;
       const arriving = entries
-        .filter((e) => e.isIntersecting)
+        .filter((e) => e.isIntersecting || onFirstScreen(e))
         .map((e) => e.target as HTMLElement)
         .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
       if (!arriving.length) return;

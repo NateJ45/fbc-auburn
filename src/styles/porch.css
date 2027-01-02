@@ -865,13 +865,9 @@
     margin-left: 0;
   }
 }
-/* From B: with script, stops wait dim until they reach the middle of the screen. */
-.porch-spine.is-live .ps-stop {
-  opacity: 0.45;
-}
-.porch-spine.is-live .ps-stop.is-lit {
-  opacity: 1;
-}
+/* With script, the stop at the middle of the screen fills its brick dot (below). The words and
+   pictures of the other stops stay at full strength: they used to wait at 45% opacity, which left a
+   parent skimming the page on a phone with text too pale to read (2027-01-01). */
 .ps-stop.is-lit::before {
   border-color: var(--porch-brick);
   background: var(--porch-brick);
@@ -924,43 +920,38 @@
   background: var(--porch-paper);
   box-shadow: var(--shadow-button);
 }
+/* A stop with no photo yet: its drawing alone, standing on the page (2027-01-01). It used to sit in
+   an empty photo-sized box, five of them in a row, which doubled the walk to the front door on a
+   phone. On a phone it sits beside the title; on a wide screen in the column across the spine. */
 .ps-pic--drawn {
-  display: grid;
-  place-items: center;
-  background: var(--porch-soft);
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
 }
 .ps-pic--drawn .ps-icon {
   position: static;
-  width: 96px;
-  height: 96px;
+  width: 64px;
+  height: 64px;
   padding: 0;
+  border-radius: 0;
   background: none;
   box-shadow: none;
-  margin-bottom: var(--space-10);
 }
-.ps-wall {
-  position: absolute;
-  left: 50%;
-  bottom: 16%;
-  width: 196px;
-  height: 46px;
-  translate: -50% 0;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: 1fr 1fr;
-  gap: var(--space-1);
-  opacity: 0.75;
+@media (max-width: 63.99rem) {
+  .ps-stop:has(> .ps-pic--drawn) {
+    grid-template-columns: minmax(0, 1fr) 64px;
+    align-items: start;
+  }
 }
-.ps-wall span {
-  border-radius: 2px;
-  background: var(--porch-brick);
-  grid-column: span 2;
-}
-.ps-wall span:nth-child(4) {
-  grid-column: 2 / span 2;
-}
-.ps-wall span:nth-child(5) {
-  grid-column: 4 / span 2;
+@media (min-width: 64rem) {
+  .ps-pic--drawn .ps-icon {
+    width: 112px;
+    height: 112px;
+  }
+  /* The drawing stands next to the spine, on its own side. */
+  .ps-stop:nth-child(even) .ps-pic--drawn .ps-icon {
+    margin-left: auto;
+  }
 }
 
 /* The small clock, pinned to the bottom of the screen while the spine is in view. */

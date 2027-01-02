@@ -101,15 +101,7 @@ const startHands = first?.minutes != null ? clockHands(first.minutes) : { hour: 
                   sizes="(min-width: 64rem) 34rem, 92vw"
                   class="ps-photo"
                 />
-              ) : (
-                <span class="ps-wall" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              )}
+              ) : null}
               {icons[i] && (
                 <img
                   class="ps-icon"

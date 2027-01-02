@@ -836,7 +836,17 @@ function isGroupActive(items: { href: string }[]) {
       root.setAttribute('data-hero-under', '');
       // Over the hero (its foot still below the bar) the bar has no ground; past it, the plain page
       // ground comes back. No frosted bar on Home (Nathan, 2026-12-13).
-      const foot = hero ? hero.getBoundingClientRect().bottom : Infinity;
+      // From 961px the hero stays pinned while the next section rises over it, so its own foot says
+      // nothing then: the first section's top edge is what reaches the bar (2027-01-01; the white
+      // menu used to sit on the cream page and its words for the last stretch of the pin).
+      let next = hero?.closest('.hb-hero-wrap')?.nextElementSibling ?? null;
+      while (next && next.tagName === 'SCRIPT') next = next.nextElementSibling;
+      const foot = hero
+        ? Math.min(
+            hero.getBoundingClientRect().bottom,
+            next?.getBoundingClientRect().top ?? Infinity,
+          )
+        : Infinity;
       header.toggleAttribute('data-over-hero', foot > header.offsetHeight);
     } else {
       root.removeAttribute('data-hero-under');

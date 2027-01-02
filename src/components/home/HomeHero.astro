@@ -91,12 +91,13 @@ const primary = block.primaryCta;
 const secondary = block.secondaryCta;
 const primaryHref = ctaHref(primary, '/plan-your-visit/');
 // The header's red button stays red (re-audit 2026-10-26): a hero button that goes to the same page
-// (Plan your first visit) repeats it, so it draws navy (src/lib/cta-budget.ts, PORTS.md card 187).
+// (Plan your first visit) repeats it, so it is not red (src/lib/cta-budget.ts, PORTS.md card 187). On
+// the photo it is solid cream (.hb-solid): the brown button vanished into the dark photo.
 const primaryClass = repeatsHeaderCta(
   primaryHref,
   resolveSiteSettings(await getSiteSettings()).headerCta,
 )
-  ? 'btn-auburn--navy'
+  ? 'hb-solid'
   : 'btn-auburn--primary';
 ---
 

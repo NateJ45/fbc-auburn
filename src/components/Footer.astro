@@ -189,10 +189,16 @@ const verseRef = siteSettings?.footerVerse?.text?.trim()
 // The closing Sunday times and the calendar link, from the same facts as Home's card.
 const sunday = thisSunday(footerFacts, churchDataNow());
 // The midweek line under them, from the same Church facts; nothing when there is none.
-const midweek = namedTimes(
+// It names its day once, in front ("Wednesdays: Children and youth 6:00 · Bible study 6:30"); the
+// line used to open "Children and youth 6:00" right under the Sunday times, as if that were Sunday.
+const midweekTimes = namedTimes(
   footerFacts.serviceTimes.filter((t) => t.dayIndex === 3),
   'Wednesdays',
 );
+const midweek =
+  midweekTimes && !midweekTimes.startsWith('Wednesdays')
+    ? `Wednesdays: ${midweekTimes.replaceAll('Wednesday ', '')}`
+    : midweekTimes;
 const hasCalendar =
   sundayIcs({ ...footerFacts, title: site.name }, churchDataNow(), site.url) !== null;
 
@@ -249,6 +255,68 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
         </p>
       </blockquote>
     </figure>
+  )}
+
+  {/* The close (content-led design, 2026-12-12): the coming Sunday's times set big, on every
+      page, from Church facts. It replaced the small This Sunday panel beside the links. A group,
+      not an aside: Home's This Sunday card is the page's complementary landmark of that name, and
+      two would clash (axe landmark-unique).
+      Above the link columns since 2027-01-01: when and where is what most people scroll down for, and
+      on a phone it sat under ten rows of links. */}
+  {sunday && (
+    <div class="sf-close" role="group" aria-labelledby="sf-close-title">
+      <div class="sf-close__wrap mx-auto max-w-content px-l">
+        {footerPhoto && (
+          <figure class="sf-photo">
+            <img
+              src={footerPhoto.src}
+              srcset={`${footerPhoto.src} 360w, ${footerPhoto.src2x} 720w`}
+              sizes="(min-width: 64rem) 20rem, 16rem"
+              width={360}
+              height={450}
+              alt={footerPhoto.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        )}
+        <div class="sf-close__body">
+          <p class="sf-close__when" id="sf-close-title">
+            {sunday.isToday ? 'Today' : 'This Sunday'},{' '}
+            <time datetime={sunday.date}>{sunday.dateLabel.replace(/^Sunday, /, '')}</time>
+            {footerAddress && ` at ${footerAddress.street}`}
+            <NotConfirmed confirmed={sunday.confirmed} label="Times to confirm" />
+          </p>
+          <dl class="sf-close__times">
+            {sunday.services.map((s) => (
+              <div>
+                <dt>{s.timeLabel.replace(/ am$/, '')}</dt>
+                <dd>{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+          {/* A different Sunday (2026-10-26): the times above are that date's. */}
+          <SundayChange sunday={sunday} size="compact" />
+          {midweek && <p class="sf-close__week">{midweek}</p>}
+          {footerAddress && (
+            <>
+              {footerAddress.findUs && <p class="sf-close__findus">{footerAddress.findUs}</p>}
+              <p class="sf-close__links">
+                <a href={footerAddress.mapsUrl} rel="noopener" target="_blank">
+                  Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
+                </a>
+                {phone?.confirmed && <a href={phone.tel}>{phone.display}</a>}
+                {hasCalendar && (
+                  <a href="/sunday.ics" download>
+                    Add to my calendar
+                  </a>
+                )}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   )}
 
   <div class="sf-top mx-auto max-w-content px-l">
@@ -632,66 +700,6 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
     <div class="mx-auto max-w-content px-l pt-l">
       <div class="mx-auto max-w-md">
         <NewsletterSignup client:visible newsletter={siteSettings.newsletter} source="footer" />
-      </div>
-    </div>
-  )}
-
-  {/* The close (content-led design, 2026-12-12): the coming Sunday's times set big, on every
-      page, from Church facts. It replaced the small This Sunday panel beside the links. A group,
-      not an aside: Home's This Sunday card is the page's complementary landmark of that name, and
-      two would clash (axe landmark-unique). */}
-  {sunday && (
-    <div class="sf-close" role="group" aria-labelledby="sf-close-title">
-      <div class="sf-close__wrap mx-auto max-w-content px-l">
-        {footerPhoto && (
-          <figure class="sf-photo">
-            <img
-              src={footerPhoto.src}
-              srcset={`${footerPhoto.src} 360w, ${footerPhoto.src2x} 720w`}
-              sizes="(min-width: 64rem) 20rem, 16rem"
-              width={360}
-              height={450}
-              alt={footerPhoto.alt}
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-        )}
-        <div class="sf-close__body">
-          <p class="sf-close__when" id="sf-close-title">
-            {sunday.isToday ? 'Today' : 'This Sunday'},{' '}
-            <time datetime={sunday.date}>{sunday.dateLabel.replace(/^Sunday, /, '')}</time>
-            {footerAddress && ` at ${footerAddress.street}`}
-            <NotConfirmed confirmed={sunday.confirmed} label="Times to confirm" />
-          </p>
-          <dl class="sf-close__times">
-            {sunday.services.map((s) => (
-              <div>
-                <dt>{s.timeLabel.replace(/ am$/, '')}</dt>
-                <dd>{s.label}</dd>
-              </div>
-            ))}
-          </dl>
-          {/* A different Sunday (2026-10-26): the times above are that date's. */}
-          <SundayChange sunday={sunday} size="compact" />
-          {midweek && <p class="sf-close__week">{midweek}</p>}
-          {footerAddress && (
-            <>
-              {footerAddress.findUs && <p class="sf-close__findus">{footerAddress.findUs}</p>}
-              <p class="sf-close__links">
-                <a href={footerAddress.mapsUrl} rel="noopener" target="_blank">
-                  Directions<span class="sr-only"> (opens Google Maps in a new tab)</span>
-                </a>
-                {phone?.confirmed && <a href={phone.tel}>{phone.display}</a>}
-                {hasCalendar && (
-                  <a href="/sunday.ics" download>
-                    Add to my calendar
-                  </a>
-                )}
-              </p>
-            </>
-          )}
-        </div>
       </div>
     </div>
   )}

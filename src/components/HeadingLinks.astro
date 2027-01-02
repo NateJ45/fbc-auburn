@@ -65,6 +65,14 @@
     opacity: 1;
     transition: none;
   }
+  /* A question row is a control already, and on a touch screen the icon sat loose above each row
+     (2027-01-01). The question's own address still works; only the icon goes. */
+  @media (hover: none), (pointer: coarse) {
+    [data-slot='accordion'] .hlink,
+    :where([data-heading-link]:has(> [data-slot='accordion-trigger'])) .hlink {
+      display: none;
+    }
+  }
   /* A mouse: hidden until the heading is hovered or the icon focused (kept in the layout, so the
      heading never shifts when it appears). */
   @media (hover: hover) and (pointer: fine) {
