@@ -156,7 +156,7 @@ export const heroSection = defineType({
     // FBC Auburn: the big stone icon above an inner page's title (ArchHero.astro).
     stoneIconField(
       'Stone icon above the title (optional)',
-      'Inner pages show one large stone icon above the title.',
+      'Inner pages show one large stone icon above the title. A page with Find your place groups draws the church there instead, with a window for each group: leave this and the photo empty to keep it.',
     ),
     defineField({ name: 'eyebrow', title: 'Small line above the heading', type: 'string' }),
     defineField({

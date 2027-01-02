@@ -3264,6 +3264,7 @@ export type FindYourPlaceSection = {
   groups?: Array<{
     title?: string;
     line?: string;
+    windowScene?: 'people' | 'children' | 'table' | 'bible' | 'box' | 'heart' | 'coffee';
     cards?: Array<{
       image?: FypCardImage;
       icon?:
