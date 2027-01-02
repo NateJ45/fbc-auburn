@@ -3071,6 +3071,12 @@ export type MapSection = {
   heading?: string;
   intro?: string;
   note?: string;
+  ways?: Array<{
+    from?: string;
+    steps?: string;
+    _type: 'mapWay';
+    _key: string;
+  }>;
   hidden?: boolean;
 };
 
@@ -3498,7 +3504,7 @@ export type GallerySection = {
 
 export type ImageTextSection = {
   _type: 'imageTextSection';
-  art?: 'photo' | 'rooms' | 'mark' | 'baptism' | 'building' | 'none';
+  art?: 'photo' | 'rooms' | 'way-in' | 'mark' | 'baptism' | 'building' | 'none';
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -3508,6 +3514,8 @@ export type ImageTextSection = {
     caption?: string;
     _type: 'image';
   };
+  wayFront?: string;
+  wayBack?: string;
   imageSide?: 'left' | 'right';
   layout?: 'split' | 'whole' | 'panel';
   eyebrow?: string;
@@ -6197,6 +6205,7 @@ export type ContactPage = {
     _type: 'image';
   };
   heroScriptAccent?: string;
+  formHeading?: string;
   formIntroNote?: string;
   formProjectTypeOptions?: Array<string>;
   formLocationOptions?: Array<string>;

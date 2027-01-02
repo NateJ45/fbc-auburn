@@ -10,7 +10,7 @@ The starter shipped Lenis until 2026-10-17 (PORTS.md card 102), when Nathan had 
 
 What replaced each thing it did:
 
-- **Forward navigation lands at the top; Back/Forward restores the position** (CLAUDE.md rule 5). Astro's router does both itself: `scrollTo({ top: 0, behavior: 'instant' })` on a push, and the saved `scrollX`/`scrollY` on a traverse, inside the swap and before `astro:after-swap`. The old Lenis reset (an `after-swap` `lenis.scrollTo(0, { immediate, force })`) existed only because Lenis's momentum overrode the router; with Lenis gone there is nothing to cancel. `tests/native-scroll.spec.ts` reads `scrollY` at `astro:after-swap` and proves both placements happen in the swap.
+- **Forward navigation lands at the top; Back/Forward restores the position** (CLAUDE.md rule 5). Astro's router does both itself: `scrollTo({ top: 0, behavior: 'instant' })` on a push, and the saved `scrollX`/`scrollY` on a traverse, inside the swap and before `astro:after-swap`. The old Lenis reset (an `after-swap` `lenis.scrollTo(0, { immediate, force })`) existed only because Lenis's momentum overrode the router; with Lenis gone there is nothing to cancel. `tests/native-scroll.spec.ts` reads `scrollY` at `astro:after-swap` and proves both placements happen in the swap. One address is different (2027-01-02): a link that fills in part of the Contact form (`?topic=`, `?about=`, `?visit=`) is given the `#write` it was missing by a small script beside the form (`ContactFormSection.astro`), so the browser opens it at the form as it would any `#` link, and Back still finds the place left. Tests: `tests/forms-404.spec.ts`.
 - **In-page anchors and programmatic scrolls glide** through `html[data-smooth-scroll] { scroll-behavior: smooth }` in `globals.css`, inside `prefers-reduced-motion: no-preference`. The attribute is set by BaseLayout's script on the visitor's first `pointerdown` or `keydown`, never before: with smooth scrolling on from the first paint, Chrome GLIDES its own scroll restoration on a reload (fbcm measured 0 to 600px over 400 ms), which is visible and leaves scroll-driven UI (the sticky header) unseeded. Every anchor click and scroll control follows a press, so nothing a visitor does loses the glide.
 - **The router's placement is never animated.** Its swap copies the incoming document's `<html>` attributes onto the live one, which removes `data-smooth-scroll` before the router scrolls; the next press puts it back.
 - **Anchors clear the sticky header through `scroll-mt-*` on the target**, which native scrolling honours exactly as a plain anchor jump does. The headings and sections already carry `scroll-mt-24`; do not add a manual offset (it double-applies).
@@ -213,10 +213,10 @@ stillness on What we believe and Prayer. `flow.ts` sets `html[data-flow]` on eve
 - **full** when `<main>` holds a `[data-flow-full]` (HomeBoard's root and the 404's section). Everything in
   the table above runs, quicker than before: fade-ups 600ms and 16px (were 1s and 28px), heading lines
   800ms and 80ms apart (1.15s, 110ms), photos 900ms from a 1.06 zoom (1.4s, 1.12), the Sunday card
-  800ms from 32px (1.1s, 64px), 60ms stagger (90ms). The brick laying (the stepped markers, the
-  sill, the mark build, the brick-letter titles) and the footer verse slide run only here.
+  800ms from 32px (1.1s, 64px), 60ms stagger (90ms). The brick laying (the stepped markers,
+  the mark build, the brick-letter titles) and the footer verse slide run only here.
 - **calm** everywhere else: every unit is one rise and fade, **900ms and 14px** (2026-12-12, the content-led design), 40ms apart; nothing is
-  split into lines, zoomed, drifted or laid; the markers, the sill and the mark (About) show already
+  split into lines, zoomed, drifted or laid; the markers and the mark (About) show already
   laid; the footer verse wraps and rests; the first screen shows as it is at every width (no hold, no
   font wait), so a page's main content (the Sermons video on a laptop) never looks missing on arrival.
   The sketch's draw-in on Plan your visit and the stone `.reveal`s keep their own scroll-scrubbed motion.
@@ -237,9 +237,9 @@ mark's hidden bricks). Reduced motion and `?still` still switch all of it off: n
 **Page changes: fade and blur** (2026-11-21, the inner-page rhythm pass; the effect of the Details vault's
 "Fade Page Transition", rebuilt on Astro's view transitions, so no Swup and the ClientRouter in
 `BaseLayout.astro` is unchanged, which keeps `astro:page-load` re-init and the preview stack as they were).
-The old `<main>` fades out and blurs to 7px over 180ms with `cubic-bezier(0.25, 0.46, 0.45, 0.94)`; the new one
-runs the same curve back from that state over 320ms, starting at the same time, so the swap reads as one
-soft dissolve and is done in about a third of a second. Header and footer are pinned (`animation: none`). Reduced motion: Astro skips
+Since 2027-01-02 the old `<main>` leaves first (260ms, fading and blurring to 5px) and the new one comes in the same way
+from 220ms on (520ms), so two pages of words never lie on top of each other, which the one-second dissolve of 2026-12-13
+showed for a moment. Header and footer are pinned (`animation: none`). Reduced motion: Astro skips
 view transitions, and `flow.css` sets the two pseudo-elements to `animation: none` as well. Before this it
 was the lift-and-rise of UX-L7 (120ms out, 260ms in).
 
@@ -306,7 +306,7 @@ squashed, settles).
   slots to run the line and the next starts one slot later, so courses rack back like a wall
   going up. A faint copy of the letters (`.bl-ghost`, `opacity="0"` at rest) shows while it is
   laid, like a chalk line. The share card (unit `px`) keeps the flat markup.
-- The sill (`Sill.astro`) and the stepped section markers (`SectionLabel`, the only marker since
+- The stepped section markers (`SectionLabel`, the only marker since
   2026-10-25: `BoardRule` is whitespace now) have one path per brick, so each brick gets the
   tap in turn; `src/lib/brick-lay.ts` works out the turns from the paths (a face and its rim
   share one).

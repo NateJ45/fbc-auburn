@@ -576,6 +576,13 @@ wall checks `tests/builder-blocks.spec.ts`.
   room for each Sunday gathering and the first one of a weeknight, with the day, time and name under each. Nothing is
   typed: it reads Church facts (`weekRooms` in `details-blocks.ts`, drawn by `ChurchRooms.astro`). Home's "Bring the
   kids" uses it in place of a photograph of children.
+- **Image + text, the ways in** (`art: 'way-in'`, 2027-01-02, `ChurchWayIn.astro`): the church opened up with the ramp
+  in front, the steps inside and the level door at the back, for anyone with a walker or a wheelchair. The two lines
+  under it are typed (`wayFront`, `wayBack`). It is a sketch, not a plan of the building, and it fills the Panel layout.
+- **Map and directions, ways to drive in** (`mapSection.ways`, 2027-01-02): up to six towns, each with its turns, one to a
+  line. Hamilton, Oxford and Fairfield are on the drawn map, so choosing one lays its route in brick (`mapTown` in
+  `details-blocks.ts`); any other town shows its words alone. The roads are `src/data/church-map.ts`, made by
+  `scripts/church-map.mjs`.
 - **Image + text, Layout** (`imageTextSection.layout`, 2026-11-21): "Side by side", the photo cut to the
   roofline (the default; unset means it); "the whole photo" (2027-01-01), the same split with nothing cut, for
   a picture with words in it; or "Panel": the photo fills one half edge to edge and the words sit on the Feature navy in the

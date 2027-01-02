@@ -37,6 +37,7 @@ const { settings, sidebar = true } = Astro.props;
 const page = settings ?? null;
 const siteSettings = await getSiteSettings();
 
+const formHeading = page?.formHeading?.trim() || 'Write to us';
 const formIntroNote = page?.formIntroNote ?? '';
 
 // Editor-written form questions (contactPage.formFields), shaped here so the island receives a
@@ -101,14 +102,20 @@ const hasRoadmap = roadmapSteps.length > 0;
 ---
 
 <section
-  id="write"
+  aria-labelledby="write-to-us"
   class:list={[
     'mx-auto grid max-w-content grid-cols-1 gap-section-md px-m py-section-lg',
     sidebar && 'lg:grid-cols-3',
   ]}
 >
-  {/* Form column */}
-  <div class:list={[sidebar ? 'lg:col-span-2' : 'cf-pair']}>
+  {/* Form column. The jump name is here and not on the section: on a phone the side card comes
+      first, and "Write to us" landed on that. */}
+  <div id="write" class:list={[sidebar ? 'lg:col-span-2' : 'cf-pair']}>
+    {/* The form's own name (2027-01-02): the "Write to us" door and every link that fills in part of
+        the form land here, and a small grey line was all there was to say where that is. */}
+    <h2 id="write-to-us" class="mb-xs font-display text-h2 auburn-h2 leading-tight">
+      {formHeading}
+    </h2>
     {formIntroNote && <p class="mb-m text-base text-foreground/80">{formIntroNote}</p>}
 
     {/* Satisfaction guarantee line — renders above the form when set in
@@ -355,6 +362,20 @@ const hasRoadmap = roadmapSteps.length > 0;
       <ContactSocials links={socials} id="contact-social-phone" />
     </div>
   )}
+  {/* A link that fills in part of the form opens at the form (2027-01-02): ?topic=, ?about= and
+      ?visit= are what ContactForm.tsx reads, and on a phone the form is two screens down the page. The
+      address gets the #write it was missing, so the browser does the scrolling, at once and with focus
+      left alone. Back keeps its place: by then the address has its #. The router reads its own entry
+      back (a # change empties it). Prayers are on their way to /prayer/ (contact.astro). */}
+  <script is:inline>
+    (() => {
+      const asks = /[?&](topic|about|visit)=/i.test(location.search);
+      if (!asks || location.hash || /[?&]topic=pray/i.test(location.search)) return;
+      const entry = history.state;
+      location.replace('#write');
+      if (entry) history.replaceState(entry, '');
+    })();
+  </script>
 </section>
 
 <style>

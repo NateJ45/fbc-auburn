@@ -71,7 +71,7 @@ const faqLd = schema && validItems.length > 0 ? faqPageSchema(validItems) : null
     aria-labelledby={headline ? headingId : undefined}
     aria-label={!headline ? 'Frequently asked questions' : undefined}
   >
-    <div class="mx-auto max-w-content px-m py-section-lg" data-reveal>
+    <div class="faq-in mx-auto max-w-content px-m py-section-lg" data-reveal>
       <SectionHeading
         eyebrow={eyebrow}
         headline={headline}
@@ -82,7 +82,7 @@ const faqLd = schema && validItems.length > 0 ? faqPageSchema(validItems) : null
         headingAccent={headingAccent}
       />
 
-      <div class="mt-l max-w-3xl">
+      <div class="faq-in__list mt-l">
         <FaqAccordion client:visible faqs={validItems} idPrefix={headingId} />
       </div>
 
@@ -100,3 +100,26 @@ const faqLd = schema && validItems.length > 0 ? faqPageSchema(validItems) : null
     {faqLd && <script is:inline type="application/ld+json" set:html={faqLd} />}
   </section>
 )}
+
+<style>
+  .faq-in__list {
+    max-width: 48rem;
+  }
+  /* The heading beside its questions on a wide screen (2027-01-01), like the page's other lists: the
+     list used to stop two thirds of the way across with nothing beside it. */
+  @media (min-width: 64rem) {
+    .faq-in {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: start;
+    }
+    .faq-in__list {
+      max-width: none;
+      margin-top: 0;
+    }
+    .faq-in > :global(:nth-child(n + 3)) {
+      grid-column: 2;
+    }
+  }
+</style>

@@ -942,9 +942,18 @@
   box-shadow: none;
 }
 @media (max-width: 63.99rem) {
-  .ps-stop:has(> .ps-pic--drawn) {
-    grid-template-columns: minmax(0, 1fr) 64px;
-    align-items: start;
+  /* The title makes room for the drawing; the words below run the full width (they were squeezed
+     into a column beside it, eight short lines for two sentences). */
+  .ps-stop > .ps-pic--drawn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .ps-stop:has(> .ps-pic--drawn) :is(.ps-time, .ps-stop__title) {
+    padding-right: 80px; /* off-scale: the 64px drawing and its gap */
+  }
+  .ps-stop:has(> .ps-pic--drawn) .ps-stop__title {
+    min-height: 2.4em;
   }
 }
 @media (min-width: 64rem) {
