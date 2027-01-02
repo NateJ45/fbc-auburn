@@ -121,6 +121,20 @@ test('Home after launch shows none of the stock examples', async ({ page }) => {
   expect(await page.content()).not.toContain('/shot-examples/');
 });
 
+// Launch refuses a stock photo up here, so the label should never show. If a picture carries it all
+// the same, it is readable and the Menu button under the thumb is free.
+test('the "Stand-in photograph" label sits under the header', async ({ page }) => {
+  test.skip(CLIENT_NOTES_ACTIVE, 'Before launch the example is what Home shows, with no label.');
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/', { waitUntil: 'load' });
+    const label = page.locator('.hb-hero .hb-standin');
+    if (!(await label.count())) return;
+    const bar = (await page.locator('.site-header').boundingBox())!;
+    expect((await label.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  }
+});
+
 test.describe('Home before launch', () => {
   test.skip(!CLIENT_NOTES_ACTIVE, LAUNCHED);
   test.use({ reducedMotion: 'no-preference' });
