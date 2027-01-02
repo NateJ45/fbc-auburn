@@ -78,6 +78,19 @@ test('a stock photo at the top of Home stops the launch; one behind the first me
   assert.deepEqual(names(docs), ['home photo', 'message photo']);
 });
 
+test('with the church at dusk behind the welcome, the photo saved under it stops nothing', () => {
+  const docs = finished();
+  const [hero] = docs[0].pageBuilder as Doc[];
+  hero.backgroundImage = photo('image-stock');
+  hero.scene = 'dusk';
+  assert.deepEqual(stops(docs), []);
+  // The choice is Home's: on any other page the photo is what the opening shows.
+  docs[1].pageBuilder = [
+    { _type: 'heroSection', scene: 'dusk', backgroundImage: photo('image-stock') },
+  ];
+  assert.deepEqual(stops(docs), ['photo on /give/']);
+});
+
 test('a stock photo on another page stops the launch, and is named by its page', () => {
   const docs = finished();
   docs[1].pageBuilder = [{ _type: 'textSection', heading: 'By mail', image: photo('image-stock') }];

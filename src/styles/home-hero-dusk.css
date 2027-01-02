@@ -99,11 +99,18 @@ html[data-hero-under]:has(.hb-hero--dusk)
   }
 }
 @media (max-width: 960px) {
+  .hb-hero--dusk .hb-hero__copy {
+    padding-top: 10px;
+  }
   html[data-hero-under] .hb-hero--full.hb-hero--dusk .hb-hero__copy {
     padding-top: calc(var(--hdr-h, 0px) + 10px);
   }
   .hb-dusk {
     min-height: 7.5rem;
+  }
+  /* With no script the hero is as tall as its words, so the drawing says how tall it is itself. */
+  html:not([data-hero-under]) .hb-dusk {
+    min-height: min(74vw, 26rem);
   }
   .hb-dusk .cw {
     left: 50%;
@@ -139,5 +146,8 @@ html[data-hero-under] .hb-hero-wrap .hb-hero.hb-hero--dusk .hb-hero__copy {
 @media print {
   .hb-dusk {
     display: none !important;
+  }
+  html[data-hero-under] .hb-hero--full.hb-hero--dusk .hb-hero__copy {
+    padding-top: 0;
   }
 }
