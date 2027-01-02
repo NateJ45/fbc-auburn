@@ -29,6 +29,22 @@ export const shareImage = (html: string): string =>
 /** A page's own photo (a post, an event) is served by the picture library, which is right too. */
 const LIBRARY = 'https://cdn.sanity.io/';
 
+/** What is wrong, page by page. A fault on more than three pages is said once, with a count. */
+export function sayOnce(sick: { path: string; problem: string }[]): string[] {
+  const kinds = new Map<string, typeof sick>();
+  for (const s of [...sick].sort((a, b) => a.path.localeCompare(b.path))) {
+    const kind = s.problem.replace(/https?:\/\/\S+/g, '');
+    kinds.set(kind, [...(kinds.get(kind) ?? []), s]);
+  }
+  return [...kinds.values()].flatMap((all) =>
+    all.length > 3
+      ? [`${all[0].path} ${all[0].problem}. So do ${all.length - 1} more pages.`]
+      : all.map((s) => `${s.path} ${s.problem}.`),
+  );
+}
+
+const OLD_ADDRESS = /[\w-]+\.workers\.dev/i;
+
 /** What is wrong with a page that should be open to everybody at `https://<domain>`. */
 export function pageProblems(a: Answer, domain: string): string[] {
   if (a.status !== 200) return [`answers ${a.status || 'nothing'} instead of opening`];
@@ -39,6 +55,9 @@ export function pageProblems(a: Answer, domain: string): string[] {
     bad.push('tells Google to stay away (in the page)');
   const canonical = attr(a.html, /<link\b[^>]*rel="canonical"[^>]*>/i, 'href');
   if (canonical !== own) bad.push(`gives its address as ${canonical || 'nothing'}, not ${own}`);
+  const shared = attr(a.html, /<meta\b[^>]*property="og:url"[^>]*>/i, 'content');
+  if (shared !== own)
+    bad.push(`gives a shared link the address ${shared || 'nothing'}, not ${own}`);
   const image = shareImage(a.html);
   if (!image) bad.push('has no picture to show when its link is texted');
   else if (!image.startsWith(`https://${domain}/`) && !image.startsWith(LIBRARY))
@@ -58,8 +77,33 @@ export function pageProblems(a: Answer, domain: string): string[] {
     /<script(?![^>]*ld\+json)\b[\s\S]*?<\/script>|<!--[\s\S]*?-->/gi,
     ' ',
   );
-  if (/[\w-]+\.workers\.dev/i.test(read)) bad.push('still names the review address');
+  if (OLD_ADDRESS.test(read)) bad.push('still names the review address');
   return bad;
+}
+
+/** What is wrong with the page list Google is given: every address in it has to be the church's. */
+export function sitemapProblems(addresses: string[], domain: string): string[] {
+  if (!addresses.length) return ['There is no page list (sitemap), so no page was checked.'];
+  const other = addresses.filter((u) => !u.startsWith(`https://${domain}/`));
+  return other.length
+    ? [
+        `The page list (sitemap) names ${other.length} of ${addresses.length} pages at another address, such as ${other[0]}.`,
+      ]
+    : [];
+}
+
+/** The feeds and calendars a page links to: what other apps read, and nobody looks at. */
+export const feedsOf = (html: string): string[] =>
+  [...html.matchAll(/\shref="(?:https?:\/\/[^/"]+)?(\/[^"?#]+\.(?:xml|ics))"/gi)].map((m) => m[1]);
+
+/** What is wrong with a feed, a calendar or the page for AI assistants. */
+export function feedProblems(
+  a: Pick<Answer, 'path' | 'status' | 'html'>,
+  domain: string,
+): string[] {
+  if (a.status !== 200) return [`${a.path} answers ${a.status || 'nothing'} instead of opening.`];
+  if (OLD_ADDRESS.test(a.html)) return [`${a.path} still names the review address.`];
+  return a.html.includes(`https://${domain}`) ? [] : [`${a.path} does not name https://${domain}.`];
 }
 
 /** What is wrong with robots.txt for a site that is open to everybody. */

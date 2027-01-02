@@ -2,14 +2,26 @@
 // thing that can be wrong is said once, in plain words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pageProblems, robotsProblems, shareImage, type Answer } from './launch-verify.ts';
+import {
+  feedProblems,
+  feedsOf,
+  pageProblems,
+  robotsProblems,
+  sayOnce,
+  shareImage,
+  sitemapProblems,
+  type Answer,
+} from './launch-verify.ts';
 
 const domain = 'firstauburn.org';
 const review = 'https://fbc-auburn.nathanjnixon86.workers.dev';
 
-const html = (over: { canonical?: string; image?: string; head?: string; body?: string } = {}) =>
+const html = (
+  over: { canonical?: string; shared?: string; image?: string; head?: string; body?: string } = {},
+) =>
   `<!doctype html><html><head>
   <link rel="canonical" href="${over.canonical ?? 'https://firstauburn.org/give/'}">
+  <meta property="og:url" content="${over.shared ?? 'https://firstauburn.org/give/'}">
   <meta property="og:image" content="${over.image ?? 'https://firstauburn.org/og/give.png'}">
   ${over.head ?? '<meta name="robots" content="index, follow">'}
   </head><body>${over.body ?? '<h1>Give</h1>'}</body></html>`;
@@ -46,9 +58,51 @@ test('the review address is caught wherever it is left', () => {
     wrong({ html: html({ image: `${review}/og/give.png` }) }).join(),
     /shows a picture from https:\/\/fbc-auburn/,
   );
+  assert.match(
+    wrong({ html: html({ shared: `${review}/give/` }) }).join(),
+    /gives a shared link the address https:\/\/fbc-auburn/,
+  );
   // What Google reads about the church is in a script.
   const body = `<script type="application/ld+json">{"url":"${review}/"}</script>`;
   assert.deepEqual(wrong({ html: html({ body }) }), ['still names the review address']);
+});
+
+test('a fault on every page is said once, and one on a few pages names them', () => {
+  const at = (path: string) => ({
+    path,
+    problem: `gives its address as https://x.dev${path}, not y`,
+  });
+  assert.deepEqual(sayOnce(['/', '/a/', '/b/', '/c/'].map(at)), [
+    '/ gives its address as https://x.dev/, not y. So do 3 more pages.',
+  ]);
+  const few = [at('/b/'), { path: '/a/', problem: 'shows a "photo needed" box' }];
+  assert.deepEqual(sayOnce(few), [
+    '/a/ shows a "photo needed" box.',
+    '/b/ gives its address as https://x.dev/b/, not y.',
+  ]);
+  assert.deepEqual(sayOnce([]), []);
+});
+
+test('the page list has to name every page at the church’s own address', () => {
+  const own = ['https://firstauburn.org/', 'https://firstauburn.org/give/'];
+  assert.deepEqual(sitemapProblems(own, domain), []);
+  assert.match(sitemapProblems([], domain).join(), /no page list/);
+  const [problem] = sitemapProblems([...own, `${review}/about/`], domain);
+  assert.match(problem, /names 1 of 3 pages at another address, such as https:\/\/fbc-auburn/);
+  // An address that only starts the same is another address.
+  assert.equal(sitemapProblems(['https://firstauburn.org.example.com/'], domain).length, 1);
+});
+
+test('the feeds and calendars a page links to are found, and have to name the church’s address', () => {
+  const links =
+    '<link rel="alternate" href="/journal/rss.xml"><a href="https://firstauburn.org/events.ics">x</a><a href="/give/">y</a>';
+  assert.deepEqual(feedsOf(links), ['/journal/rss.xml', '/events.ics']);
+  const feed = (text: string, status = 200) =>
+    feedProblems({ path: '/journal/rss.xml', status, html: text }, domain);
+  assert.deepEqual(feed('<link>https://firstauburn.org/journal/</link>'), []);
+  assert.match(feed(`<link>${review}/journal/</link>`).join(), /still names the review address/);
+  assert.match(feed('<link>/journal/</link>').join(), /does not name/);
+  assert.match(feed('', 404).join(), /answers 404/);
 });
 
 test('a private note, a photo box, a stock photo and a sample are each caught', () => {

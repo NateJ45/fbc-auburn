@@ -30,7 +30,15 @@ import {
   isLaunched,
   siteLines,
 } from '../src/lib/launch-site.ts';
-import { pageProblems, robotsProblems, shareImage } from '../src/lib/launch-verify.ts';
+import {
+  feedProblems,
+  feedsOf,
+  pageProblems,
+  robotsProblems,
+  sayOnce,
+  shareImage,
+  sitemapProblems,
+} from '../src/lib/launch-verify.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [command = 'check', ...args] = process.argv.slice(2);
@@ -509,10 +517,16 @@ async function verify() {
   const index = await get(`${base}/sitemap-index.xml`);
   const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
   const maps = await Promise.all(locs(index.body).map((u) => get(base + new URL(u).pathname)));
-  const paths = [...new Set(maps.flatMap((m) => locs(m.body)).map((u) => new URL(u).pathname))];
-  if (!paths.length) bad('There is no page list (sitemap), so no page was checked.');
+  const listed = maps.flatMap((m) => locs(m.body));
+  const paths = [...new Set(listed.map((u) => new URL(u).pathname))];
+  result(
+    sitemapProblems([...locs(index.body), ...listed], LAUNCH_DOMAIN),
+    `The page list (sitemap) names ${paths.length} pages, all at https://${LAUNCH_DOMAIN}.`,
+  );
 
   const images = new Set();
+  // What AI assistants read has no link on a page. The rest is found from the pages themselves.
+  const feeds = new Set(['/llms.txt', '/llms-full.txt']);
   const sick = [];
   const queue = [...paths];
   await Promise.all(
@@ -525,16 +539,27 @@ async function verify() {
           robots: r.headers.get('x-robots-tag') ?? '',
           html: r.body,
         };
-        for (const problem of pageProblems(answer, LAUNCH_DOMAIN)) sick.push(`${p} ${problem}.`);
+        for (const problem of pageProblems(answer, LAUNCH_DOMAIN)) sick.push({ path: p, problem });
         if (shareImage(r.body)) images.add(shareImage(r.body));
+        for (const f of feedsOf(r.body)) feeds.add(f);
       }
     }),
   );
   if (paths.length)
     result(
-      sick.sort(),
-      `All ${paths.length} pages open, give ${LAUNCH_DOMAIN} as their address, are open to Google and hold no note, no box and nothing made up.`,
+      sayOnce(sick),
+      `All ${paths.length} pages open, give ${LAUNCH_DOMAIN} as their address to Google and to a shared link, are open to Google, and hold no note, no box and nothing made up.`,
     );
+  const unfed = await Promise.all(
+    [...feeds].sort().map(async (path) => {
+      const r = await get(base + path);
+      return feedProblems({ path, status: r.status, html: r.body }, LAUNCH_DOMAIN);
+    }),
+  );
+  result(
+    unfed.flat(),
+    `The news feed, the calendars and what AI assistants read name ${LAUNCH_DOMAIN} too (${feeds.size} files).`,
+  );
 
   const pictures = await Promise.all(
     [...images].map(async (u) => {
