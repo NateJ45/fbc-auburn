@@ -372,17 +372,6 @@ main:has(> .hb) > svg.bgpath {
       justify-content: center;
     }
   }
-  /* A picture slot with no photo yet: a 160px strip with the mark on the left edge, not a 335 x 252
-     box around a 125px mark in its middle. */
-  main:is(:has(.board-head), :has(> .hb)) .auburn-arch--empty {
-    aspect-ratio: auto;
-    height: 160px;
-    place-items: center start;
-    padding-inline: var(--pad-card);
-  }
-  main:is(:has(.board-head), :has(> .hb)) .auburn-arch--empty .auburn-arch__mark {
-    width: 112px;
-  }
 }
 
 /* A collection item's head (a sermon, BoardPageHead `detail`): the one page-title size since the

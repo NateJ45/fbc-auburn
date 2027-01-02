@@ -1,0 +1,83 @@
+---
+// Safe to edit by hand
+// The small label on a stand-in (one component since 2027-01-02): a photograph or a clip that holds
+// a place until the church's own is in. Put it inside the picture's frame, which needs
+// `position: relative`. Every stand-in on the site wears it, so nobody takes another church for this
+// one, and `data-stand-in` carries the slot's name for the launch check.
+//
+// Drawn before launch only: after it no stand-in reaches a page (src/lib/stand-in.ts).
+interface Props {
+  /** The title of the shot the slot is waiting for: 'A meal after church'. */
+  title: string;
+  /** A clip plays here, not a still. */
+  clip?: boolean;
+  /** The picture also wears a yellow "Photo needed" note, which says it while the notes are open. */
+  noted?: boolean;
+  /** Inside a link: left out of the link's name for a screen reader, which hears no picture either. */
+  inLink?: boolean;
+  class?: string;
+}
+const { title, clip = false, noted = false, inLink = false, class: extra } = Astro.props;
+---
+
+<p
+  class:list={['standin', noted && 'standin--noted', extra]}
+  data-stand-in={title}
+  data-pagefind-ignore="all"
+  aria-hidden={inLink ? 'true' : undefined}
+>
+  <span class="standin__full">{clip ? 'Stand-in video' : 'Stand-in photograph'}</span>
+  <span class="standin__short" aria-hidden="true">
+    Stand-in
+  </span>
+</p>
+
+<style is:global>
+  .standin {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 2;
+    margin: 0;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    /* White on it is 8.6:1 even where the picture behind it is white. */
+    background: rgb(43 19 11 / 0.78);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: var(--fs-tag);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .standin__short {
+    display: none;
+  }
+  /* The yellow note on the picture says it while the notes are open. */
+  html:not([data-clean-view]) .standin--noted {
+    display: none;
+  }
+  /* A small tile: one word is enough. */
+  @container (max-width: 240px) {
+    .standin {
+      left: 6px;
+      bottom: 6px;
+      padding: 1px 8px;
+    }
+    .standin__full {
+      display: none;
+    }
+    .standin__short {
+      display: inline;
+    }
+  }
+  /* The smallest, a card's picture on a phone: a strip along its foot. */
+  @container (max-width: 100px) {
+    .standin {
+      inset: auto 0 0;
+      padding: 0;
+      border-radius: 0;
+      text-align: center;
+    }
+  }
+</style>

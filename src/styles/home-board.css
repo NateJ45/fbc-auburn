@@ -609,18 +609,6 @@
   height: 100%;
   object-fit: cover;
 }
-.hb-ph__standin {
-  position: absolute;
-  left: 14px;
-  bottom: 12px;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background: #2b130b;
-  color: #ffffff;
-  font-size: var(--fs-tag);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
 .hb-ph--big {
   grid-column: span 2;
   grid-row: 1 / span 3;
@@ -778,22 +766,25 @@
 .hb-watch__shot .shot__hold {
   display: none;
 }
-/* On a phone the 16:9 card is too short for the note and the words: both go into the flow, the
-   note on top, and the card grows to hold them. */
+/* The stand-in's label, in the top corner: the words stand at the bottom. */
+.standin.hb-watch__standin {
+  inset: 12px 12px auto auto;
+}
+/* With the notes open on a phone, the 16:9 card is too short for the note and the words: both go into
+   the flow, the note on top, and the card grows to hold them. */
 @media (max-width: 600px) {
-  .hb-watch:has(.hb-watch__shot) {
+  html:not([data-clean-view]) .hb-watch:has(.hb-watch__shot) {
     aspect-ratio: auto;
     padding: 16px 16px 24px;
   }
-  .hb-watch__shot,
-  .hb-watch:has(.hb-watch__shot) .hb-watch__text {
+  html:not([data-clean-view]) :is(.hb-watch__shot, .hb-watch:has(.hb-watch__shot) .hb-watch__text) {
     position: relative;
     inset: auto;
   }
   .hb-watch__shot {
     margin-bottom: 28px;
   }
-  .hb-watch:has(.hb-watch__shot) .hb-watch__text {
+  html:not([data-clean-view]) .hb-watch:has(.hb-watch__shot) .hb-watch__text {
     padding-inline: 10px;
   }
 }

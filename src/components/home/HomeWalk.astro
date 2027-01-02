@@ -89,7 +89,7 @@ const panels = steps.map((s, i) => {
             </div>
             {shot ? (
               <figure class="hb-walk__ph">
-                <ShotRequest shot={shot} class="shot--fill" />
+                <ShotRequest shot={shot} picture={photo as never} class="shot--fill" />
               </figure>
             ) : (
               photo && (

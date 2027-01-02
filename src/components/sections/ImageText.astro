@@ -12,16 +12,13 @@ import BuildingSketch from '@/components/church/BuildingSketch.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import ChurchRooms from '@/components/porch/ChurchRooms.astro';
 import ChurchWayIn from '@/components/porch/ChurchWayIn.astro';
-import { isPortraitSlot, shotFor } from '@/data/shot-list';
+import { isPortraitSlot, shotFor, standInFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { imageTextLayout } from '@/lib/layout-variants';
 // Auburn's shape system (2026-10-24): a photo here is cut to the building's gable and set over a
 // navy brick slab that runs to the page edge on the photo's side (src/styles/shapes.css).
 import '@/styles/shapes.css';
 import '@/styles/shapes-auburn.css';
-// With no photo yet, the slot holds the church's mark, not an empty grey shape (2026-10-24).
-import markPrint from '@/assets/brand/mark-print.png';
-import { getImage } from 'astro:assets';
 
 interface Props {
   /** FBC Auburn: a photo, or one of the church's drawings with its scroll motion. */
@@ -70,13 +67,15 @@ const whole = layout === 'whole';
 // strings as the ternary that was here for 'background' and 'muted'.
 const bg = surfaceClass(surface);
 const imageFirst = imageSide === 'left';
-// The empty-arch mark as WebP at the sizes it is drawn (up to 150px, so 150 and 300 for 2x screens),
-// not the 720px master PNG (about 128 KB; audit DEV-L1, 2026-10-25).
-const markImg = await getImage({ src: markPrint, widths: [150, 300], format: 'webp' });
-// Before launch, a photo slot that is empty or holds a stand-in names the photo we want instead
-// (src/data/shot-list.ts, keyed by page and heading). Drawings ('mark', 'baptism', 'building') never.
+// Before launch, a photo slot that is empty or holds a stand-in shows a stand-in photograph with its
+// label (ShotRequest.astro; src/data/shot-list.ts, keyed by page and heading). Drawings ('mark',
+// 'baptism', 'building') never.
 const shot =
   art === 'photo' ? shotFor(Astro.url.pathname, splitStega(heading ?? '').cleaned, 0, image) : null;
+// A person's slot has no stand-in: a visitor gets the words alone until the portrait is in.
+const closes = shot && !standInFor(shot, image) ? '' : undefined;
+// No photo and nothing standing in for one (after launch): the words alone, as with "No picture".
+const wordsOnly = art === 'none' || (art === 'photo' && !shot && !image?.asset);
 // A person's photo (Meet Pastor Jacob, the leadership page's Jacob Wysong; `person` in the shot
 // list) opens in brick courses as it scrolls in, the flow layer's portrait unit (2026-11-09).
 const portrait =
@@ -98,11 +97,11 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
     aria-labelledby={heading ? headingId : undefined}
   >
     <div class="itp__grid" data-reveal data-object>
-      <div class:list={['itp__media', wayIn && 'itp__media--drawn']}>
+      <div class:list={['itp__media', wayIn && 'itp__media--drawn']} data-slot-closes={closes}>
         {wayIn ? (
           <ChurchWayIn front={wayFront} back={wayBack} />
         ) : shot ? (
-          <ShotRequest shot={shot} class="shot--fill" priority={isFirst} />
+          <ShotRequest shot={shot} picture={image} class="shot--fill" priority={isFirst} />
         ) : (
           <SanityImage
             source={image}
@@ -133,7 +132,7 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
       </div>
     </div>
   </section>
-) : art === 'none' ? (
+) : wordsOnly ? (
   // No picture (2026-10-25, the site audit): the words alone, on the page's reading measure.
   <section class={bg} aria-labelledby={heading ? headingId : undefined}>
     <div class="mx-auto max-w-content px-m py-section-lg" data-reveal>
@@ -198,7 +197,7 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
       ]}
       data-reveal
     >
-      <div class:list={[imageFirst ? 'lg:order-1' : 'lg:order-2']}>
+      <div class:list={[imageFirst ? 'lg:order-1' : 'lg:order-2']} data-slot-closes={closes}>
         {wayIn ? (
           <ChurchWayIn front={wayFront} back={wayBack} />
         ) : art === 'rooms' ? (
@@ -211,12 +210,13 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
           <div class="auburn-art">
             <BaptismGraphic class="auburn-art__baptism" />
           </div>
-        ) : shot || image?.asset ? (
-          // A photo (or its Photo needed request): the gable over the brick slab.
+        ) : (
+          // A photo (or a stand-in for it): the gable over the brick slab.
           <div class:list={['shape-slab', imageFirst && 'shape-slab--left']}>
             {shot ? (
               <ShotRequest
                 shot={shot}
+                picture={image}
                 class="auburn-arch shape-gable"
                 priority={isFirst}
                 portrait={portrait}
@@ -233,20 +233,6 @@ const bodyClass = `text-foreground/85 text-lg leading-relaxed ${heading || eyebr
                 portrait={portrait}
               />
             )}
-          </div>
-        ) : (
-          <div class="auburn-arch auburn-arch--empty" aria-hidden="true">
-            <img
-              class="auburn-arch__mark"
-              src={markImg.src}
-              srcset={markImg.srcSet.attribute}
-              sizes="150px"
-              width="720"
-              height="703"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
           </div>
         )}
         {caption && <p class="photo-caption">{caption}</p>}

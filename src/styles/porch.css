@@ -576,10 +576,6 @@
     min-height: 560px;
   }
 }
-.pc-portrait--empty {
-  background: var(--porch-soft)
-    repeating-linear-gradient(135deg, transparent 0 14px, rgba(142, 53, 25, 0.06) 14px 15px);
-}
 .pc-portrait > img,
 .pc-portrait picture,
 .pc-photo {
@@ -623,6 +619,47 @@
 }
 .pc-say {
   align-self: center;
+}
+/* No portrait yet: no picture at all. The welcome takes the left, with the pastor's name under it,
+   and the ways to reach him stand where the picture would have been. */
+.pc-by {
+  display: grid;
+  gap: 2px;
+  margin: var(--space-5) 0 0;
+}
+.pc-by b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-title-sm);
+  line-height: var(--lh-title);
+}
+.pc-by span {
+  color: var(--porch-muted);
+  font-size: var(--fs-small);
+}
+@media (min-width: 64rem) {
+  .pc-in:not(:has(> .pc-portrait)),
+  html[data-clean-view] .pc-in:has(> [data-slot-closes]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pc-in:not(:has(> .pc-portrait)) > .pc-say,
+  html[data-clean-view] .pc-in:has(> [data-slot-closes]) > .pc-say {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: var(--space-block);
+    align-items: start;
+    justify-items: start;
+  }
+  .pc-in:not(:has(> .pc-portrait)) > .pc-say > .pc-doors,
+  html[data-clean-view] .pc-in:has(> [data-slot-closes]) > .pc-say > .pc-doors {
+    grid-area: 1 / 2 / -1;
+    justify-self: stretch;
+  }
+}
+/* With the notes open the picture's place asks for the portrait, and its tag says the name. */
+html:not([data-clean-view]) .pc-in:has(> [data-slot-closes]) .pc-by {
+  display: none;
 }
 .pc-title {
   margin: 0 0 var(--space-4);
@@ -4193,6 +4230,10 @@ a.stage-link:focus-visible {
   position: absolute;
   inset: 0;
   background: linear-gradient(to top, rgb(43 19 11 / 0.78), rgb(43 19 11 / 0.15) 60%, transparent);
+}
+/* The stand-in's label, inside the frame even while it is drawn in at the sides (wh-widen). */
+.standin.wh-standin {
+  inset: 16px calc(4vw + 16px) auto auto;
 }
 .wh-words {
   position: relative;

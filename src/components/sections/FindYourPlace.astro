@@ -37,7 +37,7 @@ import { getChurchFacts } from '@/lib/church-data';
 import { rowWhen, plain } from '@/lib/church-facts';
 import { fypIds, keptGroups } from '@/lib/gatherings';
 import { ctaHref } from '@/lib/church-cta-href';
-import { shotFor } from '@/data/shot-list';
+import { shotFor, standInFor } from '@/data/shot-list';
 import { cardTags, fypChips } from '@/lib/fyp-filter';
 import { surfaceClass } from '@/lib/surfaces';
 import type { ProjectedFypCard, ProjectedFypGroup } from '@/lib/pageBuilder.types';
@@ -178,6 +178,7 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
                 const action = cardAction(card);
                 const shot = shotFor(path, card.title, 0, card.image);
                 const photo = !shot && Boolean(card.image?.asset);
+                const standIn = shot && standInFor(shot, card.image);
                 const ww = whenWhere(card.day, card.place, card.title);
                 const lead = isFirst && gi === 0 && ci === 0;
                 return (
@@ -200,14 +201,14 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
                             fetchpriority={lead ? 'high' : undefined}
                           />
                         </div>
-                      ) : (
+                      ) : !standIn ? (
                         <div class="shape-zoom shape-tile">
                           <StoneIcon name={card.icon} size={96} />
                         </div>
-                      )}
+                      ) : null}
                       {shot && (
-                        <div class="fyp-card__ask">
-                          <ShotRequest shot={shot} inLink class="shot--fill" />
+                        <div class="fyp-card__ask" data-slot-closes={standIn ? undefined : ''}>
+                          <ShotRequest shot={shot} picture={card.image} inLink class="shot--fill" />
                         </div>
                       )}
                     </div>
@@ -695,13 +696,11 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     width: 74%;
     height: auto;
   }
-  /* The photo we are asking for lies over the drawing while the notes are on, and only then. */
+  /* The stand-in fills the tile. On a person's card, which has none, this lies over the small mark
+     while the notes are on, and only then (data-slot-closes, auburn.css). */
   .fyp-card__ask {
     position: absolute;
     inset: 0;
-  }
-  :global(html[data-clean-view]) .fyp-card__ask {
-    display: none;
   }
   @media (min-width: 640px) {
     .fyp-card {

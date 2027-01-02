@@ -278,20 +278,10 @@
   outline: 3px solid #ffffff;
   outline-offset: 3px;
 }
-/* The stand-in label, top right of the photo, until the church's own picture replaces it. */
-.hb-standin {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+/* The stand-in label (StandInLabel.astro), top right of the photo: the words stand at the bottom. */
+.standin.hb-standin {
+  inset: 16px 16px auto auto;
   z-index: 1;
-  margin: 0;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: rgb(43 19 11 / 0.72);
-  font-size: var(--fs-tag);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #ffffff;
 }
 
 /* An inner page (2026-10-26): the photo band without Home's This Sunday card, a little shorter. */

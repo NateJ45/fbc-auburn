@@ -20,9 +20,11 @@
 // "See your first Sunday" and church-anchors.ts point there).
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
+import StandInLabel from '@/components/StandInLabel.astro';
 import { stoneIconSrc } from '@/components/motion/stones';
 import { getChurchFacts } from '@/lib/church-data';
 import { clockHands, spineStops, type SpineService } from '@/lib/porch';
+import { isStandInPhoto } from '@/lib/stand-in';
 import { walkStopIcon } from '@/lib/walk-stops';
 import type { ProjectedSundaySpineSection } from '@/lib/builderBlocks.types';
 
@@ -102,6 +104,9 @@ const startHands = first?.minutes != null ? clockHands(first.minutes) : { hour: 
                   class="ps-photo"
                 />
               ) : null}
+              {isStandInPhoto(s.stop.image) && (
+                <StandInLabel title={s.stop.title ?? 'A Sunday morning'} />
+              )}
               {icons[i] && (
                 <img
                   class="ps-icon"

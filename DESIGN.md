@@ -58,8 +58,24 @@ were brick-filled letters, and the 404 headline and the sermon art with no pictu
 
 Update 2026-10-17, the bold home pass: Home carries a full-height ribbon of stones in the four
 mark colours (`StoneRibbon.astro`, `src/scripts/ribbon.ts`) on a plain white page with no tinted
-bands or dividers, a photo hero on Home with the welcome set over it in white (2026-10-23), and photos (the church’s own; a slot without one draws a brick drawing, 2027-01-01, until the photo
-session). Decision: `docs/design-directions/2026-10-17-fbc-auburn/README.md`.
+bands or dividers, a photo hero on Home with the welcome set over it in white (2026-10-23), and photos
+(the church’s own). Decision: `docs/design-directions/2026-10-17-fbc-auburn/README.md`.
+
+Update 2027-01-02, photographs carry the pages (Nathan, and it stands over anything older in this file).
+Real photographs and short silent clips of the church carry every page, and faces carry Leadership. A
+drawing never stands in for a person, a room or a ministry; the drawings already here that explain
+something (About's history, the map, the Next steps path, the road sign, the end of a page, the small
+brick marks) stay, and no new drawn scene is added. Every picture slot has three finished states
+(`src/lib/stand-in.ts`):
+
+1. The church's own photograph or clip.
+2. Until then a stand-in, saved in the Studio or else the shot list's example, with the small quiet
+   "Stand-in photograph" label (`StandInLabel.astro`), so nobody takes another church for this one.
+3. After launch with nothing of its own in it: the slot closes and the words take its place. No drawing,
+   no empty box, no stand-in.
+
+A slot for a person never shows a stand-in, before launch or after: a stranger beside a real name reads
+as that person. Until the portrait is in, a leader is a name, a role and the ways to reach them.
 
 Update 2026-12-13, the full-screen Home hero (Nathan; reference: the Crestview media hub's public hero).
 The photo fills the first screen and the header lies over it with no ground (white words, a white-letter

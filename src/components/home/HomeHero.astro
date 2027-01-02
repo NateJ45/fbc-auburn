@@ -12,10 +12,10 @@
 // Content: the Home document's hero block (Studio > Home > Page layout > Hero). "Background photo"
 // is the picture; Eyebrow and Headline make the name line ("First Baptist Church of" + "Auburn");
 // "Welcome line" is the big heading; Subhead the sentence; the two buttons. With no photo the
-// hero falls back to the navy brick ground. A stand-in (an Unsplash picture) is labelled
-// "Stand-in photograph" in the corner until the church's own photo replaces it. Before launch a
-// stand-in is not shown at all: the hero keeps the navy ground and a pinned "Photo needed" note
-// names the shot we want (src/data/shot-list.ts, key "hero").
+// hero falls back to the navy brick ground. Until the church's own photo or clip is in, a stand-in
+// fills it with a small label in the corner (2027-01-02, src/lib/stand-in.ts): the one saved here if
+// somebody chose one, else the shot list's example and its clip (src/data/shot-list.ts, key "hero").
+// With the notes on, a pinned note names the shot we want.
 //
 // The video (2026-10-25, "Background video" on the same block, Home only): a short silent clip of
 // church life plays over the photo, under the same shade. The photo is still drawn first and stays
@@ -23,8 +23,8 @@
 // only when hero-video.ts allows it (never with reduced motion, Save-Data, a slow connection or in
 // print), so those visitors get the still and download nothing. The clip fades in once it plays, a
 // small Pause button (WCAG 2.2.2: motion longer than five seconds) sits at the top right, the choice
-// is remembered on this device, and the clip pauses while the hero is off screen. A video fills the
-// shot request, so the "Photo needed" note goes once one is uploaded. Phones (under 768px) play the
+// is remembered on this device, and the clip pauses while the hero is off screen. A video of the
+// church's own fills the shot request, so the note and the label go once one is uploaded. Phones (under 768px) play the
 // "Phone video" copy when there is one (2026-10-26, about 640px and a few hundred KB, not the full
 // clip); the script picks the source before it builds the <video>, so only one copy is fetched.
 //
@@ -48,7 +48,8 @@ import { repeatsHeaderCta } from '@/lib/cta-budget';
 import { townOf } from '@/lib/place-line';
 import { splitStega } from '@/lib/preview-stega';
 import { heroVideoSource } from '@/lib/hero-video';
-import type { ProjectedHeroSection, ProjectedImage } from '@/lib/pageBuilder.types';
+import { isStandInClip, isStandInPhoto, isStockPhoto } from '@/lib/stand-in';
+import type { ProjectedHeroSection } from '@/lib/pageBuilder.types';
 
 interface Props {
   block: ProjectedHeroSection;
@@ -64,28 +65,36 @@ const film = (file: ProjectedHeroSection['backgroundVideo']) =>
     : heroVideoSource({ url: splitStega(file?.url ?? '').cleaned, mimeType: file?.mimeType });
 const video = film(block.backgroundVideo);
 const phoneVideo = film(block.backgroundVideoPhone);
+const filmed = Boolean(video || phoneVideo);
+const filmStandsIn =
+  filmed && (isStandInClip(block.backgroundVideo) || isStandInClip(block.backgroundVideoPhone));
+const saved = block.backgroundImage?.asset ? block.backgroundImage : null;
+// What the opening still waits for: nothing once a clip or a photo of the church's own is in.
 const shot =
-  dusk || video || phoneVideo
+  dusk || (filmed && !filmStandsIn)
     ? null
-    : shotFor(Astro.url.pathname, 'hero', 0, block.backgroundImage);
-// Before launch the shot's example clip (a stock Pexels video, shot-list.ts) plays the same way as a
-// real upload, over the example photo, so Home shows what the hero video will look like. It goes
-// with the shot request at launch (CLIENT_NOTES_ACTIVE), like the example photo.
+    : shotFor(Astro.url.pathname, 'hero', 0, filmStandsIn ? null : saved);
+// The shot's example: a still and the clip that goes with it (shot-list.ts). It fills the opening when
+// nothing is saved, and when what is saved is the old stock photo, which is the example's own still.
+// A photograph somebody chose, stand-in or not, is shown as it is and never covered by a stock clip.
+const ours = shot !== null && !filmed && (!saved || isStockPhoto(saved)) ? shot : null;
 const clip =
-  video ?? (shot?.video ? { url: exampleSrc(shot.video.file, 'mp4'), type: 'video/mp4' } : null);
+  video ?? (ours?.video ? { url: exampleSrc(ours.video.file, 'mp4'), type: 'video/mp4' } : null);
 const phoneClip =
   phoneVideo ??
-  (shot?.video?.phone ? { url: examplePhoneVideoSrc(shot.video.file), type: 'video/mp4' } : null);
-const photo = !dusk && !shot && block.backgroundImage?.asset ? block.backgroundImage : null;
-// Before launch the shot's example photo fills the hero behind its note, so Home reads as finished.
-// It is the page's LCP element, so phones get a smaller copy (29 KB, not the 2000px 166 KB file
-// that pushed Lighthouse's mobile LCP past 4.5 s; heroSrcset in shot-list.ts). On a phone the hero
-// is taller than wide and the landscape photo is cropped to cover it, so it is drawn about 1.5
-// times the screen width: `sizes` says so, or the browser would pick a copy too small and blur it.
-const example = shot?.example ? exampleSrc(shot.example.file) : null;
-const exampleSrcset = shot?.example ? heroSrcset(shot.example.file) : undefined;
-const isStandIn = (img: ProjectedImage | null | undefined) =>
-  (img?.asset as { source?: { name?: string } } | null | undefined)?.source?.name === 'unsplash';
+  (ours?.video?.phone ? { url: examplePhoneVideoSrc(ours.video.file), type: 'video/mp4' } : null);
+const photo = dusk || ours ? null : saved;
+// The example still is the page's LCP element, so phones get a smaller copy (29 KB, not the 2000px
+// 166 KB file that pushed Lighthouse's mobile LCP past 4.5 s; heroSrcset in shot-list.ts). On a phone
+// the hero is taller than wide and the landscape photo is cropped to cover it, so it is drawn about
+// 1.5 times the screen width: `sizes` says so, or the browser would pick a copy too small and blur it.
+const example = ours?.example ? exampleSrc(ours.example.file) : null;
+const exampleSrcset = ours?.example ? heroSrcset(ours.example.file) : undefined;
+// The label in the corner: whenever the still or the clip on show is not the church's own.
+const standIn =
+  ours || filmStandsIn || isStandInPhoto(photo)
+    ? (shot?.title ?? 'The photograph behind the welcome')
+    : null;
 
 // The name line: "First Baptist Church of Auburn", then the town from Church facts so "Auburn" is
 // never read as Alabama. No ZIP (2026-10-25): it wrapped the line to two on a phone, and the
@@ -119,7 +128,9 @@ const primaryClass = repeatsHeaderCta(
     class={dusk ? 'hb-hero--full hb-hero--dusk' : 'hb-hero--full'}
     photo={!!(photo || example || clip || phoneClip)}
     frameHidden={!photo}
-    standIn={isStandIn(photo)}
+    standIn={standIn}
+    standInClip={Boolean(ours?.video) || filmStandsIn}
+    noted={shot !== null}
     data={{
       'data-hero-video': clip?.url ?? phoneClip?.url,
       'data-hero-video-type': clip?.type ?? phoneClip?.type,
