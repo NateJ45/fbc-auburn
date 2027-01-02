@@ -23,8 +23,10 @@ const SKIP = /^(studio|pagefind)(\/|$)/;
  * @type {Record<string, number>}
  */
 export const KNOWN = {
-  // The check payee question in GivingBlock.astro, which another change is editing today.
+  // The check payee question in GivingBlock.astro, which another change is editing today. The
+  // styleguide draws the same block.
   'give/index.html': 1,
+  'styleguide/sections/index.html': 1,
 };
 
 /** Every private note in a page's source, as { file, note }. */
