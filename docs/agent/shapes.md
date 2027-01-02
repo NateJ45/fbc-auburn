@@ -59,8 +59,9 @@ A page-builder block, in the Studio as "Find your place (groups of cards)" under
   `/contact/?topic=question&about=<title>` (the shared contact convention). An own link that is the bare contact page gets
   the same topic and name.
 - **Card anchors** (2026-10-25). Every card has an id, `fyp-<title>` (`/ministries/#fyp-sunday-school`), from `fypIds`
-  in `src/lib/gatherings.ts`: one id space with the groups, a repeat numbered. The Events page's "Every week" list
-  links each gathering to its card by name through the same function, so the two never drift.
+  in `src/lib/gatherings.ts`: one id space with the groups, a repeat numbered. The week on the Events page
+  links each gathering to its card by name through the same function (`src/lib/ministries-hub.ts` reads them), so the
+  two never drift.
 - **Phones** (under 640px). Every ministry is one short row (2026-12-06): the title, one line (its day and time when it
   has them, else the first sentence of its words, whole) and an arrow at the right, the whole row the link. The first
   group is the one the page leads with, so its rows read in full, each beside its drawing (2027-01-01). The group's own

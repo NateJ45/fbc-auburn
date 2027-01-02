@@ -160,23 +160,25 @@ and nothing is retyped (rule 15).
   accepts. Guide: "A different Sunday: change the times for one day" (Housekeeping).
 - `change` and `date` are in `NON_STEGA_FIELDS` (`service` and `time` already were).
 
-## Every week (the Events page, 2026-10-25)
+## Every week (the "Every week" list, 2026-10-25)
 
 Since 2026-12-13 Home draws its week inside the hero's This Sunday card (`SundayCard.astro`, "The week ahead", the same
 `thisWeek()` rows), and `HomeBoard.astro` skips a This week block that comes after the hero; the block stays in the
-Studio, and the Events page's `everyWeek` block is unaffected. The card shows those rows through `sundayCardWeek()`: not
+Studio. The card shows those rows through `sundayCardWeek()`: not
 the Sunday it already lists, and not next Sunday's regular services, which `thisWeek()` adds once today's have started
 (2026-12-20). Events stay, and so does a service moved, cancelled or added that week.
 
 The This week block (`thisWeekSection`) has a `mode`: `thisWeek` (the default, Home: the next seven days, one row per
-day and start time, with dates) or `everyWeek` (Events: `EveryWeekList.astro`, each service time once, Sunday first). Both read the
+day and start time, with dates) or `everyWeek` (`EveryWeekList.astro`, each service time once, Sunday first). The Events page had that one under its
+calendar until 2027-01-02, when the week there took over its links (`docs/agent/events.md`). Both read the
 same Service times, so Home and Events cannot disagree; add a gathering there (Youth on Wednesday was added by
 `scripts/content/audit-collections.mjs`) and it shows in both, in the Plan your visit times and in the Ministries
 card's "when" line. Each Every week row links to the Ministries card it is about (matched by name, `matchMinistry`
 in `src/lib/gatherings.ts`, to the card anchors Find your place draws; a Sunday gathering with no card goes to Plan
 your visit) and, once its time is confirmed, to "Add to calendar": `/calendar/<key>.ics`
 (`src/pages/calendar/[key].ics.ts`, `gatheringIcs`), one weekly event from its next date. An unconfirmed time gets no
-file and no link, the same rule as `/sunday.ics`. The file is written by `buildIcs` (`src/lib/ics.ts`, the starter's PORTABLE copy, card 158), which escapes and folds the lines.
+file and no link, the same rule as `/sunday.ics`. A whole weekday has a file too, `/calendar/every-wednesday.ics`
+(`weekdayIcs`), for "Add every Wednesday to my calendar" on the Events page. The file is written by `buildIcs` (`src/lib/ics.ts`, the starter's PORTABLE copy, card 158), which escapes and folds the lines.
 
 The Events "Coming up" block (`EventsBlock.astro`) draws each dated event as a row: a date tile (month over day), the
 title, weekday, time and place, and one link: "More about it" to the event's own page when it was typed in the Studio

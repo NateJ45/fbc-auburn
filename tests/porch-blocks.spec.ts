@@ -91,38 +91,15 @@ test.describe('porch page openers, group 3', () => {
     await expect(care.locator('.cc-night a[href^="tel:"]').first()).toBeVisible();
   });
 
-  test('Events: the week strip shows a week and pins a day', async ({ page }) => {
+  test('Events: the wall shows the next seven days, one brick each', async ({ page }) => {
     await openWall(page);
     const board = block(page, 'noticeboardSection');
-    const strip = board.locator('[data-board-strip]');
-    await expect(strip).toBeVisible();
-    await expect(board.locator('.nb-day')).toHaveCount(7);
-    // The strip opens on the first week with something on, which is not always this week, so walk
-    // back to this week before looking for today.
+    // It opens on the first week with something on, which is not always this week, so walk back to
+    // this week before looking for today. The whole of it is tests/events-board.spec.ts.
     const earlier = board.getByRole('button', { name: 'Earlier week' });
-    for (let i = 0; i < 6 && (await earlier.isEnabled()); i++) await earlier.click();
-    await expect(board.locator('.nb-day.is-today')).toHaveCount(1);
-    // Walk forward to the first week with something on, then pin that day.
-    const next = board.getByRole('button', { name: 'Later week' });
-    for (let i = 0; i < 6 && (await board.locator('.nb-day.has-events').count()) === 0; i++) {
-      await next.click();
-    }
-    const day = board.locator('.nb-day.has-events').first();
-    const iso = await day.getAttribute('data-day');
-    await day.click();
-    await expect(day).toHaveAttribute('aria-pressed', 'true');
-    const pinned = board.locator(`[data-board-row][data-date="${iso}"]`).first();
-    await expect(pinned).toHaveClass(/is-pinned/);
-    // Every row shown sits in the strip's week.
-    const week = await board
-      .locator('.nb-day')
-      .evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.day));
-    const shown = await board
-      .locator('[data-board-row]:visible')
-      .evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.date));
-    expect(shown.every((d) => week.includes(d))).toBe(true);
-    await day.click();
-    await expect(day).toHaveAttribute('aria-pressed', 'false');
+    for (let n = 0; n < 6 && (await earlier.isEnabled()); n++) await earlier.click();
+    await expect(board.locator('[data-board-day]:visible')).toHaveCount(7);
+    await expect(board.locator('[data-board-day].is-today:visible')).toHaveCount(1);
   });
 
   test('Bulletin: one panel open at a time from 64rem, all stacked on a phone', async ({
@@ -178,8 +155,8 @@ test.describe('porch page openers, group 3', () => {
     await expect(care.locator('[data-care-row]').first()).toBeHidden();
     for (const a of await care.locator('[data-care-answer]').all()) await expect(a).toBeVisible();
     const board = block(page, 'noticeboardSection');
-    await expect(board.locator('[data-board-strip]')).toBeHidden();
-    await expect(board.locator('[data-board-row]').first()).toBeVisible();
+    await expect(board.locator('[data-board-view]')).toBeHidden();
+    await expect(board.locator('[data-board-day]:visible')).toHaveCount(7);
     const fold = block(page, 'bulletinFoldSection');
     await expect(fold.locator('[data-fold-toggle]').first()).toBeHidden();
     for (const b of await fold.locator('.bf-panel__body').all()) await expect(b).toBeVisible();

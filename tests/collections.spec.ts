@@ -91,10 +91,11 @@ test.describe("This week's bulletin", () => {
 test.describe('Events and Ministries (audit 2026-10-25)', () => {
   test('every weekly gathering that has a Ministries card links to it', async ({ page }) => {
     await page.goto('/events/', { waitUntil: 'domcontentloaded' });
-    const links = page.locator('[data-every-week] a[href*="#fyp-"]');
-    test.skip((await links.count()) === 0, 'the Events page still shows the dated week');
-    for (const href of await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')))) {
-      const [path, id] = href!.split('#');
+    const links = page.locator(':is([data-board-day], [data-every-week]) a[href*="#fyp-"]');
+    test.skip((await links.count()) === 0, 'no weekly gathering has a card in this content');
+    const hrefs = await links.evaluateAll((els) => els.map((a) => a.getAttribute('href') ?? ''));
+    for (const href of new Set(hrefs)) {
+      const [path, id] = href.split('#');
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
     }
