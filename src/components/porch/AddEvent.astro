@@ -7,7 +7,9 @@
 // has its own, in its row, its quick panel and its page. A <details>, so it works without script.
 // The file link carries no `download`, so an iPhone opens its own "Add to Calendar" sheet; the
 // links come from addEventLinks (src/lib/sanity-events.ts), null for a sample or a cancelled event.
+// Google's holds the event page's address, moved to the one the visitor is on (this-address.ts).
 import type { AddEventLinks } from '@/lib/sanity-events';
+import { site } from '@/data/site';
 
 interface Props {
   title: string;
@@ -18,7 +20,11 @@ const { title, links, class: className } = Astro.props;
 ---
 
 {links && (
-  <details class:list={['add-ev', className]} data-add-event>
+  <details
+    class:list={['add-ev', className]}
+    data-add-event
+    data-built-host={new URL(site.url).host}
+  >
     <summary class="add-ev__open">
       Add this event<span class="sr-only"> to my calendar: {title}</span>
     </summary>
@@ -30,6 +36,11 @@ const { title, links, class: className } = Astro.props;
         Apple Calendar or Outlook
       </a>
     </p>
+    <script>
+      import { useThisAddress } from '@/lib/this-address';
+      useThisAddress();
+      document.addEventListener('astro:page-load', useThisAddress);
+    </script>
   </details>
 )}
 

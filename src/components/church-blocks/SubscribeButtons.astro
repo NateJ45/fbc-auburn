@@ -6,8 +6,7 @@
 // read as if they saved the event above (that is AddEvent.astro's job). The file holds the weekly
 // gatherings too, so the Events page (`weekly`) offers it before any event is typed in the Studio;
 // elsewhere it waits for the first real one.
-// The links follow the address the visitor is on, not the build's (data/site.ts still names the old
-// review address), so a calendar followed today still updates after the launch.
+// The links follow the address the visitor is on, not the build's (src/lib/this-address.ts).
 import { getChurchFacts } from '@/lib/church-data';
 import { loadChurchEvents } from '@/lib/church-feeds';
 import { gatheringDayNames } from '@/lib/gatherings';
@@ -83,17 +82,7 @@ const label = (name: string) => `${name}<span class="sr-only"> (opens in a new t
 </style>
 
 <script>
-  // Follow the calendar at the address the visitor is on.
-  function useThisAddress() {
-    for (const root of document.querySelectorAll<HTMLElement>('[data-cb-subscribe]')) {
-      const built = root.dataset.builtHost;
-      if (!built || built === location.host) continue;
-      for (const a of root.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-        const here = a.protocol === 'webcal:' ? location.host : encodeURIComponent(location.host);
-        a.href = a.href.replace(built, here);
-      }
-    }
-  }
+  import { useThisAddress } from '@/lib/this-address';
   useThisAddress();
   document.addEventListener('astro:page-load', useThisAddress);
 </script>

@@ -321,7 +321,7 @@ describe('Group 3: noticeboard weeks', () => {
     assert.equal(boardWeek('2026-12-30', 1)[0], '2027-01-06');
   });
   it('labels the week', () => {
-    assert.equal(boardWeekLabel(0, '2027-01-01'), 'The next seven days');
+    assert.equal(boardWeekLabel(0, '2027-01-01'), 'Next seven days');
     assert.equal(boardWeekLabel(1, '2027-01-08'), 'January 8 to 14');
     assert.equal(boardWeekLabel(4, '2027-01-29'), 'January 29 to February 4');
   });

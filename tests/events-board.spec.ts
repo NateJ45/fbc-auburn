@@ -1,7 +1,8 @@
 // FBC Auburn only (not a canonical copy): the Events noticeboard's date column, its List / Month
 // control and the quick panel its rows open (2026-12-14), on the /styleguide/sections/ wall (whose
-// noticeboard borrows the local fixture's events when the dataset has none). Keyboard, Back,
-// no script, axe, and no sideways scroll at 320, 375 and 1280.
+// noticeboard borrows the local fixture's events when the dataset has none). Every day the church
+// meets is marked and gives its times (2027-01-01). Keyboard, Back, no script, axe, and no sideways
+// scroll at 320, 375 and 1280.
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import { settle } from './helpers';
@@ -31,16 +32,100 @@ async function toMonth(page: Page): Promise<void> {
   await expect(month).toHaveAttribute('aria-pressed', 'true');
 }
 
+/** The month opens on the next day the church meets; this presses a day with an event on it. */
+async function toMonthEvent(page: Page): Promise<void> {
+  await toMonth(page);
+  const b = board(page);
+  for (let i = 0; i < 2 && (await b.locator('.nb-cell.has-events').count()) === 0; i++) {
+    await b.getByRole('button', { name: 'Later month' }).click();
+  }
+  await b.locator('.nb-cell.has-events').first().click();
+}
+
 test.describe('Events noticeboard: date column, month view, quick panel', () => {
-  test('each row leads with weekday, big day number and month', async ({ page }) => {
+  test('each row leads with weekday, big day number and month, then its times', async ({
+    page,
+  }) => {
     await openWall(page);
-    const row = board(page).locator('[data-board-row]:visible').first();
-    await expect(row.locator('.nb-row__wd')).toHaveText(/^[A-Z][a-z]{2}$/);
-    await expect(row.locator('.nb-row__day')).toHaveText(/^\d{1,2}$/);
-    await expect(row.locator('.nb-row__mo')).toHaveText(/^[A-Z][a-z]{2}$/);
-    await expect(row.locator('.nb-row__title')).not.toBeEmpty();
-    await expect(row.locator('.nb-row__time')).not.toBeEmpty();
-    await expect(row.locator('.nb-row__where')).not.toBeEmpty();
+    const weekly = board(page).locator('.nb-row--weekly:visible').first();
+    const event = board(page).locator('.nb-row:not(.nb-row--weekly)').first();
+    for (const row of [weekly, event]) {
+      await expect(row.locator('.nb-row__wd')).toHaveText(/^[A-Z][a-z]{2}$/);
+      await expect(row.locator('.nb-row__day')).toHaveText(/^\d{1,2}$/);
+      await expect(row.locator('.nb-row__mo')).toHaveText(/^[A-Z][a-z]{2}$/);
+      await expect(row.locator('.nb-row__title')).not.toBeEmpty();
+      await expect(row.locator('.nb-row__where')).not.toBeEmpty();
+    }
+    await expect(weekly.locator('.nb-slot__time').first()).toHaveText(/\d:\d\d [ap]m/);
+    await expect(event.locator('.nb-row__time')).not.toBeEmpty();
+  });
+
+  // Until 2027-01-01 only the events were marked, and the month read as a church with no Sunday.
+  test('the month marks every day the church meets, and a press gives its times', async ({
+    page,
+  }) => {
+    await openWall(page);
+    const b = board(page);
+    const weekdayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
+    const meets = new Set(
+      (
+        await b
+          .locator('.nb-row--weekly')
+          .evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.date ?? ''))
+      ).map(weekdayOf),
+    );
+    expect(meets.has(0)).toBe(true);
+    await toMonth(page);
+    await b.getByRole('button', { name: 'Later month' }).click();
+    const cells = await b.locator('.nb-cell').evaluateAll((els) =>
+      els.map((el) => ({
+        day: (el as HTMLElement).dataset.day ?? '',
+        weekly: el.classList.contains('has-weekly'),
+        open: !(el as HTMLButtonElement).disabled,
+      })),
+    );
+    const due = cells.filter((c) => meets.has(weekdayOf(c.day)));
+    expect(due.length).toBeGreaterThan(3);
+    expect(due.filter((c) => !c.weekly || !c.open)).toEqual([]);
+    const sunday = due.filter((c) => weekdayOf(c.day) === 0).pop()!;
+    const cell = b.locator(`.nb-cell[data-day="${sunday.day}"]`);
+    await expect(cell).toContainText(/every week at \d/);
+    await cell.click();
+    await expect(b.locator('[data-month-day]')).toHaveText(/^Sunday, /);
+    const row = b.locator('.nb-row--weekly:visible');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.nb-row__title')).toHaveText('Every Sunday');
+    await expect(row.locator('.nb-slot__time').first()).toBeVisible();
+  });
+
+  test('an event is added on its own; the buttons under the board say "the whole calendar"', async ({
+    page,
+  }) => {
+    await openWall(page);
+    const b = board(page);
+    const add = b.locator('.nb-row [data-add-event]').first();
+    const date = await add.evaluate(
+      (el) => (el.closest('[data-board-row]') as HTMLElement).dataset.date,
+    );
+    for (let i = 0; i < 6 && !(await add.isVisible()); i++) {
+      await b.getByRole('button', { name: 'Later week' }).click();
+    }
+    await expect(add, `the event on ${date}`).toBeVisible();
+    await expect(add.getByRole('link')).toHaveCount(0);
+    await add.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(add.getByRole('link', { name: 'Apple Calendar or Outlook' })).toHaveAttribute(
+      'href',
+      /^\/events\/[^/]+\.ics$/,
+    );
+    const google = await add.getByRole('link', { name: /Google Calendar/ }).getAttribute('href');
+    expect(google).toContain('action=TEMPLATE');
+    // The link it keeps is on the address the visitor is on, not the build's.
+    expect(new URL(google!).searchParams.get('details')).toContain(new URL(page.url()).host);
+    await expect(b.getByText('The whole church calendar')).toBeVisible();
+    await expect(
+      b.getByRole('group', { name: 'Follow the whole church calendar' }).getByRole('link'),
+    ).toHaveCount(3);
   });
 
   test('the List / Month control works by keyboard, and a pressed day shows its events', async ({
@@ -77,7 +162,7 @@ test.describe('Events noticeboard: date column, month view, quick panel', () => 
       await expect(b.locator(`[data-board-row][data-date="${iso}"]`).first()).toBeHidden();
     }
     // A day with nothing on cannot be pressed.
-    await expect(b.locator('.nb-cell:not(.has-events)').first()).toBeDisabled();
+    await expect(b.locator('.nb-cell:not(.has-events):not(.has-weekly)').first()).toBeDisabled();
     // Back to the list.
     await list.focus();
     await page.keyboard.press('Space');
@@ -119,7 +204,7 @@ test.describe('Events noticeboard: date column, month view, quick panel', () => 
     await expect(dialog).toHaveCount(0);
     expect(page.url()).not.toMatch(/open=event-/);
     // The same row opens from the month view too.
-    await toMonth(page);
+    await toMonthEvent(page);
     await board(page).locator('.nb-row__link[data-porch-open]:visible').first().click();
     await expect(dialog).toHaveCount(1);
     await page.keyboard.press('Escape');
@@ -157,6 +242,12 @@ test.describe('Events noticeboard: date column, month view, quick panel', () => 
       'href',
       /\/events\//,
     );
+    // Each weekly gathering once, not six weeks of them.
+    const titles = await board(page)
+      .locator('.nb-row--weekly:visible .nb-row__title')
+      .allTextContents();
+    expect(titles.length).toBeGreaterThan(0);
+    expect(new Set(titles).size).toBe(titles.length);
     await context.close();
   });
 
@@ -174,6 +265,8 @@ test.describe('Events noticeboard: date column, month view, quick panel', () => 
       };
       expect(await scan()).toEqual([]);
       await toMonth(page);
+      expect(await scan()).toEqual([]);
+      await toMonthEvent(page);
       expect(await scan()).toEqual([]);
       await board(page).locator('.nb-row__link[data-porch-open]:visible').first().click();
       const r = await new AxeBuilder({ page }).include('dialog.porch-modal[open]').analyze();

@@ -146,13 +146,7 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
     {rows.length > 0 && (
       <div class="nb-board">
         <div class="nb-tools">
-          <div
-            class="nb-view"
-            role="group"
-            aria-label="Show the calendar as"
-            data-board-view
-            hidden
-          >
+          <div class="nb-view" role="group" aria-label="Show the calendar as" data-board-view>
             <button type="button" class="nb-view__btn" data-view="list" aria-pressed="true">
               List
             </button>
@@ -174,14 +168,14 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
           )}
         </div>
 
-        <div class="nb-strip" data-board-strip hidden>
+        <div class="nb-strip" data-board-strip>
           <div class="nb-strip__bar">
             <button type="button" class="nb-strip__step" data-board-prev disabled>
               <span aria-hidden="true">‹</span>
               <span class="sr-only">Earlier week</span>
             </button>
             <p class="nb-strip__label" data-board-label aria-live="polite">
-              The next seven days
+              Next seven days
             </p>
             <button type="button" class="nb-strip__step" data-board-next>
               <span aria-hidden="true">›</span>
@@ -555,7 +549,6 @@ const addOf = (ev: Occurrence) => addEventLinks(ev, site.url, church);
         paint();
       });
 
-      find('board-view')?.removeAttribute('hidden');
       buildDays();
       paint();
     }

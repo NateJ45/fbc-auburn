@@ -424,7 +424,7 @@ export function boardWeek(today: IsoDay, offset = 0): IsoDay[] {
 
 /** "The next seven days", then the days themselves: "January 8 to 14", "January 29 to February 4". */
 export function boardWeekLabel(offset: number, start: IsoDay): string {
-  if (offset === 0) return 'The next seven days';
+  if (offset === 0) return 'Next seven days';
   const end = addDays(start, 6);
   const sameMonth = monthKeyOf(start) === monthKeyOf(end);
   return `${dateLabel(start)} to ${sameMonth ? dayOfMonth(end) : dateLabel(end)}`;

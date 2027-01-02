@@ -2613,7 +2613,7 @@
 }
 .nb-marks {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
   min-height: 7px;
 }
 .nb-marks .nb-mark {
@@ -2730,7 +2730,7 @@
 /* The brick hangs in a column of its own, so the times line up under the name. */
 .nb-row__what {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-columns: var(--space-4) minmax(0, 1fr);
   justify-items: start;
   gap: var(--space-2) var(--space-3);
 }
@@ -2767,7 +2767,7 @@
 }
 /* Under the words when it has no column of its own (a phone, and the month's sheet). */
 .nb-row__where {
-  padding-left: calc(16px + var(--space-3));
+  padding-left: calc(var(--space-4) + var(--space-3));
 }
 .nb-slots {
   list-style: none;
@@ -2835,10 +2835,19 @@
 .is-month .nb-row::before {
   display: none;
 }
-/* The bar above waits for script, which draws it at once: hold its room, so the rows never jump. */
+/* The control and the strip need script, which draws them at once. Until it has they are out of
+   sight but keep their room, so nothing under them moves; with script off they are not there. */
+.porch-board:not(.is-live) :is(.nb-view, .nb-strip) {
+  display: none;
+}
 @media (scripting: enabled) {
-  .porch-board:not(.is-live) .nb-split {
-    padding-top: calc(44px + var(--space-3) + 76px + var(--space-6));
+  .porch-board:not(.is-live) .nb-view {
+    display: inline-flex;
+    visibility: hidden;
+  }
+  .porch-board:not(.is-live) .nb-strip {
+    display: block;
+    visibility: hidden;
   }
 }
 @media (width >= 48rem) {
