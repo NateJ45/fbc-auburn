@@ -168,7 +168,7 @@ export const startGuides: Guide[] = [
       shot('home-live'),
       h('Your setup checklist'),
       p(
-        'Under that card, `Your setup checklist` holds the few things only the pastor can give, such as the first events and the Christmas Eve time. `Do it` opens the right screen. Most of them tick themselves; the rest have `Mark done`.',
+        'Under that card, `Your setup checklist` holds the few things only the pastor can give, such as the first events and a photo for the top of the home page. `Do it` opens the right screen. Most of them tick themselves; the rest have `Mark done`.',
       ),
       h('Further down'),
       table(
