@@ -108,11 +108,19 @@ export function pageOf(d: Doc): { name: string; path: string } | null {
 const sectionsOf = (page: Doc | undefined): Doc[] =>
   Array.isArray(page?.pageBuilder) ? withoutHidden(page.pageBuilder as Doc[]) : [];
 
-/** What a page tells a visitor while it has nothing to show, in its own words. */
-const wordsWhenEmpty = (docs: Doc[], page: string, field: string): string => {
-  const words = sectionsOf(docs.find((d) => d._type === page)).map((b) => text(b[field]));
-  return words.find(Boolean) ?? '';
-};
+/**
+ * What a page tells a visitor while it has nothing to show, in its own words: every one of them,
+ * in quotes, because a page can say it twice. Studio fields, so they are read and not guessed.
+ */
+function wordsWhenEmpty(docs: Doc[], path: string): string {
+  const page = docs.find((d) => pageOf(d)?.path === path && isOnSite(d));
+  return listed(
+    sectionsOf(page)
+      .flatMap((b) => [text(b.fallback), text(b.emptyText)])
+      .filter(Boolean)
+      .map((words) => `"${words}"`),
+  );
+}
 
 /**
  * Walk everything inside a document, telling `see` which block of the page each thing is in. A
@@ -311,34 +319,36 @@ export function churchLines(
       );
   }
 
-  if (!ownEvents(docs).length)
+  if (!ownEvents(docs).length) {
+    const words = wordsWhenEmpty(docs, '/events/');
     add(
       'events',
       false,
       "None of the church's own events is on the calendar.",
-      '/events/ still shows every Sunday and Wednesday, so it reads as looked after.',
+      `/events/ shows every Sunday and Wednesday all the same${words ? `, and tells visitors: ${words}` : '.'}`,
       'Jacob adds the first five in the Studio, or sends the name, day, time and place of each.',
     );
+  }
   if (!ownPosts(docs).length) {
-    const words = wordsWhenEmpty(docs, 'journalPage', 'emptyText');
+    const words = wordsWhenEmpty(docs, '/journal/');
     add(
       'news',
       false,
       'News and notes has no post of its own.',
       words
-        ? `/journal/, which tells visitors once the samples go: "${words}"`
+        ? `/journal/, which tells visitors once the samples go: ${words}`
         : '/journal/, which is empty once the samples go.',
       'One short post from Jacob on the day ("Our new website is here") is enough.',
     );
   }
   if (!ownSermons(docs).length) {
-    const words = wordsWhenEmpty(docs, 'sermonsPage', 'fallback');
+    const words = wordsWhenEmpty(docs, '/sermons/');
     add(
       'sermons',
       false,
       'No message has been posted yet.',
-      words ? `/sermons/, which tells visitors: "${words}"` : '/sermons/, which says how to watch.',
-      `Jacob posts the first one in the Studio.${words ? ' Until then, change those words: Studio > Sermons page > "When there is no video yet".' : ''}`,
+      words ? `/sermons/, which tells visitors: ${words}` : '/sermons/, which says how to watch.',
+      `Jacob posts the first one in the Studio.${words ? ' Until then, check that those words still hold.' : ''}`,
     );
   }
   const bare = withoutPhoto(leaders(docs));

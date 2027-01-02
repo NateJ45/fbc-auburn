@@ -214,12 +214,15 @@ test('with no message yet, the line quotes what the Sermons page tells a visitor
   const sermons = {
     _id: 'sermonsPage',
     _type: 'sermonsPage',
-    pageBuilder: [{ _type: 'watchCinemaSection', fallback: 'Come back on Monday.' }],
+    pageBuilder: [
+      { _type: 'watchCinemaSection', fallback: 'Come back on Monday.' },
+      { _type: 'sermonShelfSection', emptyText: 'The shelf is empty.' },
+    ],
   };
   const docs = [...finished().filter((d) => d._id !== 's'), sermons];
   const [line] = churchLines(docs, pictures);
   assert.equal(line.name, 'sermons');
-  assert.match(line.where, /tells visitors: "Come back on Monday\."/);
+  assert.match(line.where, /tells visitors: "Come back on Monday\." and "The shelf is empty\."$/);
 });
 
 test('with no post yet, the line quotes what News and notes tells a visitor', () => {
