@@ -7645,8 +7645,8 @@ export type AllSanitySchemaTypes =
   | PewNotesSection
   | StackedCardsSection
   | TravelTimeSection
-  | VisitAnswersSection
   | ChildrenTimesSection
+  | VisitAnswersSection
   | PhotoGrowSection
   | TextShowcaseSection
   | WideningHeroSection
