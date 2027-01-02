@@ -10,6 +10,8 @@ import HomeBoard from '@/components/home/HomeBoard.astro';
 import { getHomePage, getSiteSettings } from '@/lib/queries';
 import { site } from '@/data/site';
 import { DEFAULT_HOME_SECTIONS } from '@/data/defaultSections';
+import { getChurchFacts } from '@/lib/church-data';
+import { sundaysKicker } from '@/lib/share-card';
 
 const [page, siteSettings] = await Promise.all([getHomePage(), getSiteSettings()]);
 
@@ -21,6 +23,12 @@ const description =
 const sections = page?.pageBuilder?.length ? page.pageBuilder : DEFAULT_HOME_SECTIONS;
 ---
 
-<BaseLayout {title} {description} {siteSettings} seoImage={page?.seoImage} ogCard={{ home: true }}>
+<BaseLayout
+  {title}
+  {description}
+  {siteSettings}
+  seoImage={page?.seoImage}
+  ogCard={{ home: true, kicker: sundaysKicker(await getChurchFacts()) }}
+>
   <HomeBoard {sections} />
 </BaseLayout>
