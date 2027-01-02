@@ -46,7 +46,14 @@ import {
   previewUnconfiguredResponse,
 } from '@/lib/cms-preview';
 import { readPostedDraft } from '@/lib/preview-posted-draft';
-import { IMAGE_PROJECTION, CTA_PROJECTION, sectionsProjection } from '@/lib/queries';
+import { loadChurchEvents } from '@/lib/church-feeds';
+import { forgetKept } from '@/lib/kept';
+import {
+  IMAGE_PROJECTION,
+  CTA_PROJECTION,
+  getSiteSettings,
+  sectionsProjection,
+} from '@/lib/queries';
 
 // Fresh clone with no project id / no runtime token: say so, do not 500.
 const config = previewConfig();
@@ -159,6 +166,10 @@ const pageFilter = singletonType
   : '*[_type == "page" && slug.current == $slug]';
 const docQuery = `${pageFilter}[0]${PREVIEW_FIELDS}`;
 const docParams = singletonType ? { type: singletonType } : { slug };
+// The parts that read for themselves (the church's times, its events) keep their answers for as long as
+// the Worker runs. Anything older than ten seconds is asked for again, here, while the page is on its way.
+forgetKept(10_000);
+const partsReady = Promise.allSettled([getSiteSettings(), loadChurchEvents()]);
 // THE STUDIO'S OWN COPY OF THE DRAFT (2026-10-26, PORTS.md card 184). The
 // soft refresh POSTs the newest draft the Studio holds, so a structural edit
 // (a new section, a toggle) renders without waiting for the autosave and the
@@ -184,6 +195,7 @@ doc ??= share
 if (share && doc && doc._id.replace(/^drafts\./, '') !== share.d) {
   doc = await previewFetch<PreviewDoc | null>(false, docQuery, docParams);
 }
+await partsReady;
 const sharedUntil = share
   ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'America/New_York' }).format(
       new Date(share.e * 1000),

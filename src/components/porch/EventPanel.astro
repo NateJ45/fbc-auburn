@@ -11,6 +11,7 @@
 // src/components/church/ThisWeekList.astro.
 import SampleNote from '@/components/church/SampleNote.astro';
 import AddEvent from './AddEvent.astro';
+import { opensNewTab } from '@/lib/new-tab';
 import type { AddEventLinks } from '@/lib/sanity-events';
 
 interface Props {
@@ -33,7 +34,7 @@ interface Props {
 }
 const { id, title, when, time, where, description, href, signup, sample, add } = Astro.props;
 const titleId = `${id}-title`;
-const external = signup?.kind === 'link';
+const external = opensNewTab(signup?.url);
 ---
 
 <template id={id}>

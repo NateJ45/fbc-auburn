@@ -35,8 +35,8 @@ export const ctaBlock = defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'Internal page', value: 'internal' },
-          { title: 'External URL', value: 'external' },
+          { title: 'A page on this site', value: 'internal' },
+          { title: 'A web address', value: 'external' },
           { title: 'Email', value: 'email' },
           { title: 'Phone', value: 'phone' },
         ],
@@ -69,7 +69,7 @@ export const ctaBlock = defineType({
     }),
     defineField({
       name: 'externalUrl',
-      title: 'Full URL',
+      title: 'Web address',
       type: 'url',
       // Church systems placeholders such as {giving} (2026-10-24, docs/agent/church-trac.md).
       description: LINK_TOKEN_HINT,
@@ -98,6 +98,8 @@ export const ctaBlock = defineType({
       name: 'openInNewTab',
       title: 'Open in new tab',
       type: 'boolean',
+      description:
+        'Leave this off. Another website opens in a new tab by itself, and our own pages should not: on a phone that takes the back button away.',
       // No initialValue: one would create a half-filled button on every new block.
     }),
   ],

@@ -56,19 +56,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sendContactSubmission } from '@/lib/contact-transport';
+import { TOPIC_MATCH } from '@/lib/contact-topics';
 import { site } from '@/data/site';
 import { track } from '@/lib/track';
 import { parseCustomFieldEntries, type CustomFormField } from '@/lib/custom-form-fields';
 
 const DRAFT_KEY = `${site.storageKeyPrefix}-contact-draft`;
-
-// ?topic= values and the list answers they pick (matched against the editor's own wording).
-const TOPIC_MATCH: Record<string, RegExp> = {
-  visit: /(planning|going|want) to visit/i,
-  care: /needs a visit|hospital/i,
-  question: /question/i,
-  other: /something else|other/i,
-};
 
 /** A field's error id, for aria-describedby. */
 const errId = (name: string) => `${name}-error`;

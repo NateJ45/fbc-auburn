@@ -24,6 +24,7 @@
 // prefers-reduced-motion: no-preference. No layout shift: a modal dialog sits in the top layer.
 import { urlFor } from '@/lib/sanity';
 import { withTrailingSlash } from '@/lib/href';
+import { newTab } from '@/lib/new-tab';
 import { popupSeenKey, type PopupDoc } from '@/lib/popup';
 
 interface Props {
@@ -44,7 +45,6 @@ const imageSrc = image?.asset
 const rawHref = popup.button?.link?.trim() || '';
 const href = rawHref.startsWith('/') ? withTrailingSlash(rawHref) : rawHref;
 const label = popup.button?.label?.trim() || '';
-const external = /^https?:\/\//i.test(href);
 ---
 
 <dialog
@@ -84,7 +84,7 @@ const external = /^https?:\/\//i.test(href);
           class="btn-auburn btn-auburn--primary site-popup__cta"
           href={href}
           data-popup-cta
-          {...(external ? { rel: 'noopener', target: '_blank' } : {})}
+          {...newTab(href)}
         >
           {label}
         </a>

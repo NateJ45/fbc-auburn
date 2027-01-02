@@ -1,0 +1,411 @@
+---
+// Safe to edit by hand
+// The drawing at the end of a page (FinalCta.astro, 2027-01-02). It stands on the bottom edge of the
+// band, so the footer is its ground.
+//   door    the church's own porch, close to. The doors swing open as the page comes to its end, the
+//           light falls down the steps, and somebody at the door puts a hand up to a grown-up and a
+//           child coming in: "Someone will meet you at the door."
+//   coffee  two people behind a table with coffee and an open Bible; the lamp over them comes on.
+// Same hand as the church on Ministries (ChurchWindows.astro), and the same people
+// (src/lib/church-drawing.ts). Which one a page gets: src/lib/end-scene.ts.
+// No script: the movement is a CSS scroll timeline. Where there is none, with reduced motion and on
+// paper the doors simply stand open and the lamp is on.
+import { mortar, person } from '@/lib/church-drawing';
+import type { EndScene } from '@/lib/end-scene';
+
+interface Props {
+  scene: EndScene;
+}
+const { scene } = Astro.props;
+
+const GROUND = 320;
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+// ---- The porch ----
+const cx = 236; // the middle of the door
+const left = 66;
+const right = 406;
+const eaves = 102;
+const floor = 262;
+const open = { top: 162, half: 39 }; // the doorway
+/** Boards across a gable: shorter and shorter toward its peak. */
+const boards = (peak: number, half: number, base: number, step: number) => {
+  let d = '';
+  for (let y = base - step; y > peak + 14; y -= step) {
+    const reach = (half * (y - peak)) / (base - peak) - 10;
+    if (reach > 5) d += `M${r1(cx - reach)} ${y}h${r1(2 * reach)}`;
+  }
+  return d;
+};
+const steps = [0, 1, 2, 3].map((i) => {
+  const half = 50 + i * 7;
+  return `M${cx - half} ${r1(floor + 11 + i * 11.75)}h${2 * half}v11.750h-${2 * half}z`;
+});
+// The ramp comes down from the porch on the right, with its railing.
+const TOP = 324;
+const RUN = 146;
+const rampAt = (x: number) => r1(floor + 5 + ((x - TOP) * (GROUND - floor - 5)) / RUN);
+const posts = (count: number, step: number, from: number, height: number) =>
+  Array.from({ length: count }, (_, i) => TOP + from + i * step)
+    .map((x) => `M${x} ${rampAt(x)}v-${height}`)
+    .join('');
+const rail = `${posts(5, 33, 3, 44)}M${TOP} ${r1(rampAt(TOP) - 44)}L${TOP + 136} ${r1(rampAt(TOP + 136) - 44)}`;
+const bush = (x: number, w: number, h: number) =>
+  `M${x} ${GROUND}c${r1(-w * 0.1)} ${r1(-h * 0.5)} ${r1(w * 0.06)} ${r1(-h * 0.95)} ${r1(w * 0.24)} ${r1(-h * 0.82)}` +
+  `c${r1(w * 0.08)} ${r1(-h * 0.4)} ${r1(w * 0.36)} ${r1(-h * 0.4)} ${r1(w * 0.46)} ${r1(-h * 0.08)}` +
+  `c${r1(w * 0.24)} ${r1(-h * 0.16)} ${r1(w * 0.38)} ${r1(h * 0.3)} ${r1(w * 0.3)} ${r1(h * 0.9)}z`;
+const windows = [
+  { x: 92, who: [person(13, 78, true, 1.9), person(35, 79, false, 2.2)] },
+  { x: 332, who: [person(13, 79, true, 1.8), person(35, 78, true, 1.95)] },
+];
+const greeter = person(cx + 5, floor + 2, true, 3.5);
+const parent = person(104, GROUND, true, 4);
+const child = person(145, GROUND, false, 4.1);
+
+// ---- The table ----
+const table = { x: 86, w: 308, top: 216 };
+const pair = [
+  { ...person(162, table.top + 6, true, 4.7), red: false },
+  { ...person(318, table.top + 6, true, 4.5), red: true },
+];
+const cup = (x: number) =>
+  `M${x - 13} ${table.top - 27}h26v17a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z`;
+const ear = (x: number, side: 1 | -1) =>
+  `M${x + 13 * side} ${table.top - 22}h${4 * side}a6.500 6.500 0 0 ${side > 0 ? 1 : 0} 0 13h-${4 * side}`.replace(
+    '--',
+    '',
+  );
+const steam = (x: number) =>
+  `M${x - 5} ${table.top - 35}c-6-8 6-12 0-20s6-12 0-20M${x + 6} ${table.top - 35}c-6-8 6-12 0-20s6-12 0-20`;
+---
+
+<div class:list={['es', `es--${scene}`]} aria-hidden="true" data-no-bgpath>
+  <svg viewBox={`0 0 480 ${GROUND}`} focusable="false">
+    {scene === 'door' ? (
+      <>
+        <g transform={`translate(${left} ${eaves})`}>
+          <path class="es-brick" d={`M0 0h${right - left}v${floor - eaves}H0z`} />
+          <path class="es-mortar" d={mortar(right - left, floor - eaves, 12.3, 30)} />
+        </g>
+        <path class="es-paper" d={`M${left} ${floor}H${right}V${GROUND}H${left}z`} />
+        <path
+          class="es-edge"
+          d={`M${left} ${eaves}V${GROUND}M${right} ${eaves}V${GROUND}M${left} ${floor}H${right}`}
+        />
+        <path
+          class="es-paper"
+          d={`M${left - 12} ${eaves + 2}L${cx} 6l${right + 12 - cx} ${eaves - 4}z`}
+        />
+        <path class="es-board" d={boards(6, right - cx, eaves + 2, 12)} />
+        <path
+          class="es-gable"
+          d={`M${left - 16} ${eaves + 6}L${cx} 6l${right + 16 - cx} ${eaves}`}
+        />
+
+        {windows.map(({ x, who }) => (
+          <>
+            <svg x={x} y="126" width="48" height="76" viewBox="0 0 48 76">
+              <path class="es-lit" d="M0 0h48v76H0z" />
+              {who.map((p) => (
+                <g class="es-ink">
+                  <path d={p.body} />
+                  <circle cx={p.cx} cy={p.cy} r={p.r} />
+                </g>
+              ))}
+              <path class="es-sash" d="M0 35h48" />
+            </svg>
+            <path class="es-frame" d={`M${x} 126h48v76h-48z`} />
+            <path class="es-paper" d={`M${x - 7} 203h62v7h-62z`} />
+          </>
+        ))}
+
+        <path class="es-shade" d={`M${cx - 74} 146h148v${floor - 146}h-148z`} />
+        <path
+          class="es-lit"
+          d={`M${cx - open.half} ${open.top}h${2 * open.half}v${floor - open.top}h-${2 * open.half}z`}
+        />
+        <g class="es-ink">
+          <path d={greeter.body} />
+          <circle cx={greeter.cx} cy={greeter.cy} r={greeter.r} />
+          <g class="es-arm">
+            <path class="es-limb" d={`M${cx - 11} ${floor - 27}l-13-21`} />
+            <circle cx={cx - 25.5} cy={floor - 51} r="5.600" />
+          </g>
+        </g>
+
+        <path class="es-paper es-edge" d={`M${cx - 84} ${floor}h168v11h-168z`} />
+        {steps.map((d) => (
+          <path class="es-paper es-thin" d={d} />
+        ))}
+        <path
+          class="es-glow"
+          d={`M${cx - open.half} ${floor}h${2 * open.half}l30 ${GROUND - floor}h-${2 * open.half + 60}z`}
+        />
+        {[-1, 1].map((side) => (
+          <g class={`es-leaf es-leaf--${side < 0 ? 'l' : 'r'}`}>
+            <path
+              class="es-paper es-thin"
+              d={`M${cx} ${open.top}h${side * open.half}v${floor - open.top}h${-side * open.half}z`}
+            />
+            <path
+              class="es-pane"
+              d={`M${cx + side * 7} ${open.top + 9}h${side * (open.half - 14)}v${floor - open.top - 34}h${-side * (open.half - 14)}z`}
+            />
+          </g>
+        ))}
+        <path
+          class="es-paper es-thin"
+          d={`M${cx - 78} 142h11v${floor - 142}h-11zM${cx + 67} 142h11v${floor - 142}h-11z`}
+        />
+        <path class="es-paper" d={`M${cx - 88} 146L${cx} 84l88 62z`} />
+        <path class="es-board" d={boards(84, 88, 146, 12)} />
+        <path class="es-edge" d={`M${cx - 88} 146h176`} />
+        <path class="es-gable" d={`M${cx - 92} 148.500L${cx} 84l92 64.500`} />
+
+        <path class="es-rail es-rail--edge" d={rail} />
+        <path class="es-rail es-rail--thin" d={posts(10, 13.6, 9, 40)} />
+        <path class="es-rail" d={rail} />
+        <path class="es-paper es-edge" d={`M${TOP} ${floor + 5}L${TOP + RUN} ${GROUND}H${TOP}z`} />
+        <path class="es-bush" d={bush(16, 72, 46)} />
+        <g class="es-ink">
+          <path d={parent.body} />
+          <circle cx={parent.cx} cy={parent.cy} r={parent.r} />
+        </g>
+        <g class="es-red">
+          <path d={child.body} />
+          <circle cx={child.cx} cy={child.cy} r={child.r} />
+          <path class="es-limb" d="M157 297l11-16" />
+          <circle cx="169.500" cy="278" r="4.800" />
+        </g>
+      </>
+    ) : (
+      <>
+        <path class="es-cord" d="M240 0V40" />
+        <path class="es-cord es-cord--up" d="M240-600V0" />
+        <path class="es-glow" d={`M198 82h84l92 ${table.top - 82}H106z`} />
+        <path class="es-ink" d="M190 82a50 46 0 0 1 100 0z" />
+        <path class="es-lit" d="M226 82h28a14 10 0 0 1-28 0z" />
+        {pair.map((p) => (
+          <g class={p.red ? 'es-red' : 'es-ink'}>
+            <path d={p.body} />
+            <circle cx={p.cx} cy={p.cy} r={p.r} />
+          </g>
+        ))}
+        <path class="es-steam" d={`${steam(118)}${steam(362)}`} />
+        <path class="es-edge" d={`${ear(118, -1)}${ear(362, 1)}`} />
+        <path class="es-paper es-thin" d={`${cup(118)}${cup(362)}`} />
+        <path
+          class="es-paper es-thin"
+          d={`M240 ${table.top - 8}q-17-13-42-6v-24q25-7 42 6 17-13 42-6v24q-25-7-42 6z`}
+        />
+        <path
+          class="es-line"
+          d={`M240 ${table.top - 32}v24M206 ${table.top - 29}q14-3 26 3M206 ${table.top - 21}q14-3 26 3M248 ${table.top - 26}q12-6 26-3M248 ${table.top - 18}q12-6 26-3`}
+        />
+        <path
+          class="es-leg"
+          d={`M${table.x + 34} ${table.top + 20}V${GROUND}M${table.x + table.w - 34} ${table.top + 20}V${GROUND}`}
+        />
+        <path
+          class="es-paper es-edge"
+          d={`M${table.x} ${table.top}h${table.w}v46q-14 9-28 0t-28 0-28 0-28 0-28 0-28 0-28 0-28 0-28 0-28 0-28 0z`}
+        />
+        <path class="es-hem" d={`M${table.x + 2} ${table.top + 35}h${table.w - 4}`} />
+      </>
+    )}
+  </svg>
+</div>
+
+<style>
+  .es {
+    --es-ink: var(--auburn-deep);
+    --es-paper: #fffdf8;
+    --es-candle: #e7b65c;
+    view-timeline: --end block;
+  }
+  .es svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .es path,
+  .es circle {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .es-brick {
+    fill: #98401f;
+  }
+  .es-mortar {
+    fill: none;
+    stroke: #fffdf8;
+    stroke-opacity: 0.16;
+    stroke-width: 1.4;
+  }
+  .es-paper {
+    fill: var(--es-paper);
+  }
+  .es-shade {
+    fill: #702913;
+  }
+  .es-lit {
+    fill: var(--es-candle);
+  }
+  .es-ink {
+    fill: var(--es-ink);
+  }
+  .es-red {
+    fill: #b5503a;
+  }
+  .es-bush {
+    fill: #b5503a;
+    stroke: var(--es-ink);
+    stroke-width: 3;
+  }
+  .es-edge {
+    stroke: var(--es-ink);
+    stroke-width: 3.4;
+  }
+  .es-edge:not(.es-paper) {
+    fill: none;
+  }
+  .es-thin {
+    stroke: var(--es-ink);
+    stroke-width: 2.4;
+  }
+  .es-board {
+    fill: none;
+    stroke: #e6d3c8;
+    stroke-width: 2;
+  }
+  .es-gable {
+    fill: none;
+    stroke: var(--es-ink);
+    stroke-width: 9;
+  }
+  .es-sash,
+  .es-frame {
+    fill: none;
+    stroke: var(--es-paper);
+    stroke-width: 5;
+  }
+  .es-pane {
+    fill: #f1cf8b;
+    stroke: var(--es-ink);
+    stroke-width: 1.6;
+  }
+  .es-limb {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 9;
+  }
+  .es-ink .es-limb {
+    stroke: var(--es-ink);
+  }
+  .es-red .es-limb {
+    stroke: #b5503a;
+    stroke-width: 8;
+  }
+  .es-rail {
+    fill: none;
+    stroke: var(--es-paper);
+    stroke-width: 4.4;
+  }
+  .es-rail--edge {
+    stroke: var(--es-ink);
+    stroke-width: 9;
+  }
+  .es-rail--thin {
+    stroke-width: 2;
+  }
+  .es-glow {
+    fill: var(--es-candle);
+    opacity: 0.42;
+  }
+  .es-cord,
+  .es-line,
+  .es-steam {
+    fill: none;
+    stroke: var(--es-ink);
+    stroke-width: 2.6;
+  }
+  /* Under the words on a phone the lamp hangs from the top of the drawing, not through them. */
+  @media (max-width: 767px) {
+    .es-cord--up {
+      display: none;
+    }
+  }
+  .es-line {
+    stroke: #c9a89a;
+    stroke-width: 2;
+  }
+  .es-steam {
+    stroke: #c9a08c;
+    stroke-width: 3;
+  }
+  .es-leg {
+    fill: none;
+    stroke: var(--es-ink);
+    stroke-width: 10;
+    stroke-linecap: butt !important;
+  }
+  .es-hem {
+    fill: none;
+    stroke: #b5503a;
+    stroke-width: 5;
+    stroke-linecap: butt !important;
+  }
+
+  /* The doors stand open: each leaf is drawn shut and swung out on its hinge. */
+  .es-leaf {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    transform: scaleX(-0.62) skewY(11deg);
+  }
+  .es-leaf--r {
+    transform-origin: 100% 50%;
+    transform: scaleX(-0.62) skewY(-11deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .es-leaf,
+      .es-glow,
+      .es-arm {
+        animation: es-shut linear backwards;
+        animation-timeline: --end;
+        animation-range: entry 70% contain 30%;
+      }
+      .es-glow {
+        animation-name: es-dark;
+      }
+      .es-arm {
+        animation-name: es-down;
+        animation-range: contain 12% contain 40%;
+        transform-box: fill-box;
+        transform-origin: 100% 100%;
+      }
+    }
+  }
+  @keyframes es-shut {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes es-dark {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes es-down {
+    from {
+      transform: rotate(-150deg);
+    }
+  }
+  @media print {
+    .es {
+      display: none;
+    }
+  }
+</style>

@@ -25,15 +25,8 @@
 import { CLIENT_NOTES_ACTIVE } from './client-notes.ts';
 import { publicPath } from '../lib/page-path.ts';
 import { splitStega } from '../lib/preview-stega.ts';
+import { isStandInPhoto } from '../lib/stand-in.ts';
 import type { StoneIconName } from '../lib/stone-icons.ts';
-
-/**
- * Uploaded files named like this are stand-ins: `fbca-fb-*` Facebook photos and `stand-in-*` uploads.
- * Since 2026-11-19 the six Facebook photos the site uses (the building, the road sign, the sanctuary,
- * the fellowship hall and two of Christmas gifts; no people) are renamed `fbca-church-*`, so they
- * count as the church's own and fill their slots (scripts/content/finished-copy.mjs).
- */
-export const STAND_IN_FILE = /^(fbca-fb-|stand-in-)/i;
 
 export interface Shot {
   /** The shot, in a few words: what Jacob points the camera at. */
@@ -357,23 +350,6 @@ const PHOTO_BREAK: Shot = {
   example: { file: 'worship-wide', credit: 'Natalya Ukolova on Unsplash' },
 };
 
-interface AssetLike {
-  originalFilename?: string | null;
-  source?: { name?: string | null } | null;
-}
-
-/**
- * True when a projected image is one of the pre-launch stand-ins: an Unsplash picture (its
- * asset's `source`) or a photo taken from the church's Facebook page (uploaded as `fbca-fb-*`),
- * or anything uploaded as `stand-in-*`. The church's own uploads are never stand-ins.
- */
-export function isStandInPhoto(img: unknown): boolean {
-  const asset = (img as { asset?: AssetLike | null } | null | undefined)?.asset;
-  if (!asset) return false;
-  if (asset.source?.name === 'unsplash') return true;
-  return STAND_IN_FILE.test(asset.originalFilename ?? '');
-}
-
 // American spelling (audit 2026-10-25): a heading still spelled "neighbours" in the Studio finds the
 // same shot as the renamed one.
 // The path is the LIVE one and the heading is cleaned of stega, so the draft preview
@@ -394,10 +370,17 @@ export function shotsForPage(path: string): Shot[] {
 /**
  * The placeholder for one picture slot, or null when the slot should show its photo: after launch,
  * when no shot is listed for it, or when the church's own photo is in it. `heading` must be the
- * plain heading (pass it through splitStega first on preview routes).
+ * plain heading (pass it through splitStega first on preview routes). `active` is for the tests,
+ * which ask about both sides of launch day.
  */
-export function shotFor(path: string, heading: string | undefined, index: number, img: unknown) {
-  if (!CLIENT_NOTES_ACTIVE || !heading) return null;
+export function shotFor(
+  path: string,
+  heading: string | undefined,
+  index: number,
+  img: unknown,
+  active: boolean = CLIENT_NOTES_ACTIVE,
+) {
+  if (!active || !heading) return null;
   const shot = SHOTS[keyOf(path, heading)]?.[index];
   if (!shot) return null;
   const hasPhoto = Boolean((img as { asset?: unknown } | null | undefined)?.asset);
@@ -417,8 +400,8 @@ export function isPortraitSlot(path: string, heading: string | undefined): boole
 }
 
 /** A post's cover slot: the request while the cover is empty or a stand-in, before launch. */
-export function journalCoverShot(img: unknown): Shot | null {
-  if (!CLIENT_NOTES_ACTIVE) return null;
+export function journalCoverShot(img: unknown, active: boolean = CLIENT_NOTES_ACTIVE): Shot | null {
+  if (!active) return null;
   const hasPhoto = Boolean((img as { asset?: unknown } | null | undefined)?.asset);
   return hasPhoto && isStandInPhoto(img) ? JOURNAL_COVER : null;
 }

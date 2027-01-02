@@ -481,7 +481,7 @@ const TICKED_KEY = 'auburn-setup-ticked';
  * The pastor's setup checklist, a "Getting started" card (Expensify, Square): a bar and
  * "N of 6 done", then each step as a row that opens in place to one line on how and the
  * button to the place to do it. The first step still to do starts open; finished steps wear
- * a quiet Done chip. When all six are done it folds into a small "Setup complete" chip, with
+ * a quiet Done chip. When all are done it folds into a small "Setup complete" chip, with
  * the steps a click away.
  */
 function LaunchPart({ config }: { config: KitConfig }) {

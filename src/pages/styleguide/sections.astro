@@ -649,7 +649,7 @@ const SECTIONS: Record<string, unknown>[] = [
   { _type: 'sermonArchiveSection', _key: 'sermon-archive', heading: 'Every sermon' },
   { _type: 'podcastSection', _key: 'podcast', heading: 'Listen on the go' },
   { _type: 'bulletinSection', _key: 'bulletin', postedWhen: 'by Saturday evening' },
-  { _type: 'contactFormSection', _key: 'contact-form', sidebar: true },
+  { _type: 'contactFormSection', _key: 'contact-form', sidebar: false },
   { _type: 'privacyPolicySection', _key: 'privacy-policy', lastUpdated: '2026-10-18' },
   // ── The church section library (churchSections.ts, 2026-10-18) ──
   // Facts-fed blocks (service times, map, giving, contact details, events, calendar buttons,
@@ -1959,6 +1959,45 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
     cta: cta('Find out more'),
   },
 ];
+
+// The church with a window for each group (ChurchWindows.astro, 2027-01-02): an opener with no photo
+// and no icon, over a Find your place with one group for each thing a window can hold. The names are
+// not the ones above, so no two groups on this page share an anchor.
+const WINDOW_CHECKS: Record<string, unknown>[] = [
+  {
+    _type: 'heroSection',
+    _key: 'windows-opener',
+    headline: 'A light on for everyone',
+    subhead: 'Choose a window, and the page goes to that group.',
+  },
+  {
+    _type: 'findYourPlaceSection',
+    _key: 'windows-groups',
+    groups: (
+      [
+        ['Newcomers', 'coffee'],
+        ['All together', 'table'],
+        ['Small ones', 'children'],
+        ['Grown up', 'bible'],
+        ['Lend a hand', 'box'],
+        ['In hard times', 'heart'],
+      ] as const
+    ).map(([title, windowScene], i) => ({
+      _key: `w${i}`,
+      _type: 'fypGroup' as const,
+      title,
+      windowScene,
+      cards: [
+        {
+          _key: `w${i}c`,
+          _type: 'fypCard' as const,
+          title: `${title}, on Sundays`,
+          body: 'One line about what happens there.',
+        },
+      ],
+    })),
+  },
+];
 ---
 
 <BaseLayout
@@ -1979,5 +2018,8 @@ const BUILDER_CHECKS: Record<string, unknown>[] = [
   </div>
   <div data-embed-guard-checks>
     <SectionRenderer sections={GUARD_CHECKS} idPrefix="fx-guard" />
+  </div>
+  <div data-window-checks>
+    <SectionRenderer sections={WINDOW_CHECKS} idPrefix="fx-windows" />
   </div>
 </BaseLayout>

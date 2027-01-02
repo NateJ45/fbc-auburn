@@ -1,7 +1,14 @@
 // The shot list (src/data/shot-list.ts): which picture slots show a "Photo needed" box before launch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isStandInPhoto, shotFor, shotsForPage, journalCoverShot } from '../data/shot-list.ts';
+import * as shots from '../data/shot-list.ts';
+import { shotsForPage } from '../data/shot-list.ts';
+import { isStandInPhoto } from './stand-in.ts';
+
+// Asked as before launch, so these pass on both sides of launch day (RUNBOOK.md, "Launch day").
+const shotFor = (path: string, heading: string | undefined, index: number, img: unknown) =>
+  shots.shotFor(path, heading, index, img, true);
+const journalCoverShot = (img: unknown) => shots.journalCoverShot(img, true);
 
 const facebook = { asset: { originalFilename: 'fbca-fb-70.jpg' } };
 const unsplash = { asset: { originalFilename: 'x.jpg', source: { name: 'unsplash' } } };
@@ -38,6 +45,12 @@ test('the draft preview finds the same shots as the live page (2026-10-26)', () 
   assert.ok(shotFor('/preview/leadership/', 'Jacob Wysong', 0, undefined));
   assert.deepEqual(shotsForPage('/preview/'), shotsForPage('/'));
   assert.ok(shotsForPage('/preview/').length > 0);
+});
+
+test('after launch no slot asks for anything, whatever is in it', () => {
+  assert.equal(shots.shotFor('/', 'A place to belong', 0, facebook, false), null);
+  assert.equal(shots.shotFor('/', 'A place to belong', 2, null, false), null);
+  assert.equal(shots.journalCoverShot(facebook, false), null);
 });
 
 test('an unlisted slot, heading or index asks for nothing', () => {

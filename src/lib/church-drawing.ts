@@ -1,5 +1,4 @@
 // Safe to edit by hand
-// scaffold-file: porch-pages
 // The people and the brickwork in the church's small drawings (ChurchFloors.astro, ChurchRooms.astro),
 // in one place so a family looks the same in each.
 

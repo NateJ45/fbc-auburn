@@ -1001,9 +1001,6 @@ Sanity session (401), and the Studio loads with the plugin, signed out, no conso
   sermon and a journal post, "Suggest a description of the photo" on a person's photo, "Improve this paragraph" (the
   dialog, Use this on a plain paragraph, Copy on one with a link), and "Before you publish" on a page with a missing
   description and example text, "Show me" opening the field.
-- **llms files.** The Checkup will now say 'The summary for AI assistants still has the template's words': `public/llms.txt`
-  and `public/llms-full.txt` are still the starter's. Rewrite `llms.txt` for the church before launch and run
-  `npm run llms:full`.
 
 ### 1t. Card 128 (Studio design language, Site Guide): captures, art, the signed-in checks (opened 2026-10-18)
 

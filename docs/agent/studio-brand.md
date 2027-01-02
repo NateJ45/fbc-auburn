@@ -13,8 +13,8 @@ icon in a browser tab, on a home screen and in the footer (the brand kit's files
   (`Header.astro`, `MobileNav.astro` through `logoUrl`). SVG best; a raster under 400 px wide is an
   error, under 560 px or squarish a warning (`checkLogo`).
 - **`siteIcon`** (new): must be square (2% slack) and, for a raster, at least 512 px
-  (`checkIcon`, an error). It becomes the footer mark (`Footer.astro`), Home's small mark, the mark
-  on every share card, the podcast artwork before the logo, and the whole favicon set:
+  (`checkIcon`, an error). It becomes the footer mark (`Footer.astro`), the mark on every share card,
+  the podcast artwork before the logo, and the whole favicon set:
   `scripts/build-brand-icons.mjs` runs in `npm run build` and writes favicon.ico (16/32/48),
   favicon.svg (the SVG itself, or the PNG wrapped in one), apple-touch-icon, icon-192, icon-512 and
   icon-maskable-512 into `dist/client` over the committed copies. The names do not change, so

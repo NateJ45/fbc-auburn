@@ -224,7 +224,7 @@ line height or hex colour in the porch styles.
   title `--fs-h3` 24 to 32px; card title `--fs-title` 24px; row title `--fs-title-sm` 20px; numerals
   `--fs-numeral` 28 to 36px; intro `--fs-lead` 19 to 21px; body `--fs-body` 18px; button
   `--fs-button` 17px; action link and control label `--fs-action` 16px; meta `--fs-small` 15px;
-  eyebrow and tag `--fs-tag` 13px. Leading: page title 1.05, H2 1.1, titles 1.2, a verse or a
+  eyebrow and tag `--fs-tag` 14px (13px until 2027-01-02; most of the church is near or past retirement). Leading: page title 1.05, H2 1.1, titles 1.2, a verse or a
   two-line label 1.4, reading text 1.6. Measure: 60 to 72 characters (porch ledes cap at 50ch, cards
   at their column).
 - **Colour.** Ink `#2B130B` for reading text, muted `#6B5246` for meta and ledes, brick `#8E3519` for
@@ -258,12 +258,13 @@ where is what people scroll down for. On Home the three "Where next" rows step a
 carries its own Other ways in band.
 
 Compact (2026-10-24): it was 1,523px on desktop (1.7 screens) with a display-size tagline, the
-building sketch and a full-width brick "Auburn" signature. Now: the brick sill; on the left the mark,
-the Give button and the link rows in one row of columns, Contact a little wider (two columns on a
-phone); then the close (2026-12-12): "This Sunday" with the date and street, the service times set
-big in Young Serif (up to 4.25rem since 2026-12-13, was 9.5rem), the Wednesday times, Directions,
-phone and calendar link, on every page; then the slim bottom bar. The building sketch scene
-(2026-11-09 to 2026-12-13) came out to keep the footer short: about 900px at 1280, was 1,300; about 1,230 at 375, was 1,670. The buttons stay because Home, Contact,
+building sketch and a full-width brick "Auburn" signature. Now, on every page: the close (2026-12-12),
+"This Sunday" and "Wednesdays" side by side with their four times in one size of Young Serif (up to
+4.25rem) and a hairline between the days, over the street, Directions, phone and calendar link, beside a
+square photo of the building (2027-01-02; Wednesday is one line of text until 1024px); the mark and the
+Give button; the link columns in one row, Contact a little wider (two columns on a phone); then the slim
+bottom bar. The building sketch scene
+(2026-11-09 to 2026-12-13) came out to keep the footer short: about 960px at 1280, was 1,300; about 1,370 at 375, was 1,670. The buttons stay because Home, Contact,
 Give, Sermons, Bulletin and Privacy end with no closing band of their own.
 
 ## Elevation
@@ -320,6 +321,8 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     happens, where (in brick red) and who is with them, each with the church cut open and the floor the
     children are on laid in brick. Days stand side by side under a course of brick from 64rem; on a phone
     each hour is a row with its drawing at the left. What the church has not said is left out, never guessed.
+  - **The church's sign** (Contact, 2027-01-02): beside the form, after the real one by the road, with a
+    red cross beside it. Its letters answer the choice a visitor makes, set on their tracks left to right.
   - **The church opened up** (Home, 2027-01-01): a doll's-house drawing with a room for each time in the week,
     standing on a stone that carries the day, time and name. It stands in where a photograph of children
     would need releases. The people and bricks are shared with the drawing above (`church-drawing.ts`).
@@ -327,6 +330,11 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     with a clay edge, a pale river, town names in Young Serif, road numbers on small plates, and the chosen route in
     whole bricks laid from the town to the door. The one hard turn is drawn close up in a circle. Words on it follow the
     map's own width and never fall under 13px.
+  - **The church with a light on** (Ministries' page head, 2027-01-02): the real building, flattened, with one window
+    lit for each group and its name on the ground under it. Pointing at a name or a window leaves that light on and puts
+    the others out; pressing either goes to the group, and arriving there leaves its light on. The lights come on along
+    the building as the page opens. On a phone it is a small picture over the title, without the names, because the row
+    of names over the groups already gives the same choice in words.
   - **The two ways in** (Getting in, 2027-01-02): the same opened-up church, with the ramp and its railing in front and
     a level door behind, and someone using each. Drawn on sand in one half of the dark panel.
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
@@ -350,10 +358,20 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     the live player while worship is on). Live, the words change to "Live now", the tiles go and the first
     place turns red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
   - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
-    down the left on a dotted gold trail, from 64rem each step is a row over hairlines (the stone, its
+    down the left on a course of bricks (pale gold dashes until 2027-01-02), from 64rem each step is a row over hairlines (the stone, its
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
     chip lights its step ("Start here"), scrolls to it and sets the rest back; without script every step
-    is lit and the chips are hidden.
+    is lit and the chips are hidden. From 64rem the same path is drawn beside the question, winding up
+    to the church door with a numbered stop for each step, and somebody stands at its near end: choosing
+    an answer walks them there and the bricks behind them turn red, then the page goes to that step's
+    words. A stop can be pressed too (2027-01-02, `PathToTheDoor.astro`, `path-drawing.ts`).
+  - **The end of a page** (Invitation band, 2027-01-02, `FinalCta.astro`, `EndScene.astro`): the words and
+    one button on the left, a drawing on the right that stands on the footer as its ground. The church's
+    porch: the doors swing open as the page comes to its end, light falls down the steps, and somebody at
+    the door puts a hand up to a parent and child. Or two people with coffee and an open Bible, a lamp over
+    them hanging from the top of the band. The first goes with a button that says come, the second with one
+    that goes to Contact; the editor can pick either or none. On a phone the drawing sits under the button.
+    With motion off the doors simply stand open. It replaced a centred logo over a centred line.
   - **Leader letter** (Leadership): the pastor's portrait (or his initials on brown) beside a paper
     letter: his story, signed in display italic with his role, a dashed P.S. and one button. Under it
     the people as soft rounded tiles; a face with a note opens a brown panel (a tall panel from the
@@ -417,10 +435,10 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     just pressed, and the page moves there if it must. A send that fails keeps every word, says so in
     plain words in a tinted box edged in red, and gives a phone number. A link that says who the message
     is for shows as a line over the boxes that can be taken off, never as words in the message box.
-  - **The 404 (2026-12-13):** "4, the round mark, 4" set very large in Young Serif sand, the mark
-    standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
-    soft spring. Then "Off the path", the plain title, the short line, the site search and three
-    ruled rows (Plan your visit, Sermons, Home) with a quiet "Get in touch" under them.
+  - **The page for a link that leads nowhere** (404, 2027-01-02): the church's sign beside the words, "Lost? We can help". It answers
+    the way back somebody points at ("See you Sunday", "Come and listen", "Welcome home"). Then "Off the path", the plain title, the
+    short line, the site search and three ruled rows (Plan your visit, Sermons, Home) with a quiet "Ask a question" under them. On a
+    phone the sign stands over the words, on a line as wide as they are.
   - **Big statement** (any page, 2026-12-13; About and Plan your visit first): one of the church's own
     lines set very large in Young Serif on the page's ground, in a wide column with a brick (or a small
     line) in a narrow one beside it from 64rem; stacked on a phone. A size down over 100 characters. As
@@ -441,7 +459,7 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   it, drawn by code (`scripts/lib/auburn-mark.mjs`, seeded) rather than traced. The upright curls in
   from the lower left and runs straight up, the crossbar arches over it, and both run to the edge of
   the wall; a thin even mortar line follows the cut. The full mark shows at about 64 px and up (Home
-  hero, page head, closing band), the small mark (flat) below that (header, share cards, Studio), and
+  hero, page head), the small mark (flat) below that (header, share cards, Studio), and
   the tiny mark (a solid disc cut into four pieces) at 32 px and under (favicon, Studio side rail).
   The name is always small tracked caps "First Baptist Church of" over a large "Auburn" in Young
   Serif. Colours: brick `#8E3519`, ink `#2B130B`, cream `#FBF6EF`. On a dark ground the mark's own
