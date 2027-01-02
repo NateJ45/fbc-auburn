@@ -22,7 +22,8 @@ const first = REVIEW.questions[0]!;
 const step = (page: Page, id: string) => page.locator(`[data-rv-step="${id}"]`);
 const row = (page: Page, path: string) => page.locator(`[data-rv-page="${path}"]`);
 const count = (page: Page) => page.locator('[data-rv-count]');
-const good = (rows: typeof ROWS) => Object.fromEntries(rows.map((r) => [r.path, { good: true }]));
+const good = (rows: typeof ROWS) =>
+  Object.fromEntries(rows.map((r) => [r.path, { good: true as const }]));
 
 /** Puts answers on the phone, as if he had given them on an earlier visit. */
 const saved = (page: Page, state: Partial<ReviewState>) =>
