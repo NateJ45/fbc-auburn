@@ -1,5 +1,8 @@
 # Share-card directions (2026-10-24)
 
+A record. `night` was picked and went with the navy brand; since 2027-01-02 the cards show the church
+itself on a brown road that says when and where (OPERATIONS.md, "Share images").
+
 The brick letters came off the share cards on 2026-10-24, which left them plain. These are five
 looks for the 1200x630 Open Graph card, each drawn for Home, Ministries, Plan your visit and a
 sermon series. `node docs/design-directions/2026-10-24-og-cards/render.mjs` redraws them (mockups
