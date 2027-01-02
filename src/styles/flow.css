@@ -426,12 +426,14 @@ html.motion .flow-magnetic:not(.btn-auburn) {
    rebuilt on Astro's own view transitions: the ClientRouter in BaseLayout keeps owning fetching,
    history and astro:page-load, so no second navigator (the vault's own guidance for a site with a
    router). Only <main> (named main-content in globals.css) moves; the header and footer stay
-   pinned. Both layers run together for 1s on the vault's curve, the new page above the old,
-   blended normally (not the browser's additive cross-fade), and the group does not morph its
-   size or position between pages. It replaced the 2026-11-21 version (180ms out, 320ms in, 7px),
-   itself a shortened take on the same vault effect. Off with reduced motion. */
+   pinned, and the group does not morph its size or position between pages. Off with reduced motion.
+   The old page leaves before the new one arrives (2027-01-02): both used to run together for a whole
+   second, so for a moment two pages of words lay on top of each other, and a first-time visitor took
+   it for a fault. The same fade and the same blur, done a quarter of a second sooner. */
 :root {
-  --vt-duration: 1s;
+  --vt-out: 260ms;
+  --vt-in: 520ms;
+  --vt-wait: 220ms;
   --vt-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 @keyframes flow-vt-out {
@@ -456,11 +458,11 @@ html.motion .flow-magnetic:not(.btn-auburn) {
   }
   ::view-transition-old(main-content) {
     z-index: 1;
-    animation: flow-vt-out var(--vt-duration) var(--vt-ease) both;
+    animation: flow-vt-out var(--vt-out) var(--vt-ease) both;
   }
   ::view-transition-new(main-content) {
     z-index: 2;
-    animation: flow-vt-in var(--vt-duration) var(--vt-ease) both;
+    animation: flow-vt-in var(--vt-in) var(--vt-ease) var(--vt-wait) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
