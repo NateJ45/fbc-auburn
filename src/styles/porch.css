@@ -3208,7 +3208,7 @@
 }
 .yb-title,
 .gc-title,
-.st-title,
+.stage-title,
 .ss-title,
 .nl-title,
 .xc-title {
@@ -3234,7 +3234,7 @@ h2:is(
   .bf-title,
   .yb-title,
   .gc-title,
-  .st-title,
+  .stage-title,
   .ss-title,
   .nl-title,
   .xc-title
@@ -3702,7 +3702,7 @@ h2:is(
   padding: 0;
   list-style: none;
 }
-.st-link {
+.stage-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3718,8 +3718,8 @@ h2:is(
   text-decoration: none;
   transition: border-color 0.2s ease;
 }
-a.st-link:hover,
-a.st-link:focus-visible {
+a.stage-link:hover,
+a.stage-link:focus-visible {
   border-color: var(--porch-brick);
 }
 .st-link__arrow {

@@ -397,7 +397,7 @@
    candlelight.test.ts pins the two together and measures every pair (all AA). Without the
    script there is no data-cl-ready, so the flames stay lit on cream and the switch stays hidden.
    Prefixed cl- so nothing here can reach another block. */
-.cl {
+.candle-block {
   --cl-up-ground: #f1e8de;
   --cl-up-heading: #33170e;
   --cl-up-text: #6b5246;
@@ -413,13 +413,13 @@
   background: var(--cl-ground);
   transition: background-color 700ms ease;
 }
-.cl[data-lights='down'] {
+.candle-block[data-lights='down'] {
   --cl-ground: var(--cl-down-ground);
   --cl-heading: var(--cl-down-heading);
   --cl-text: var(--cl-down-text);
   --cl-control: var(--cl-down-control);
 }
-.cl .cl__head h2 {
+.candle-block .cl__head h2 {
   color: var(--cl-heading);
   transition: color 700ms ease;
 }
@@ -527,11 +527,11 @@
     opacity 260ms ease,
     transform 260ms ease;
 }
-.cl[data-cl-ready]:not([data-lights='down']) .cl__flame {
+.candle-block[data-cl-ready]:not([data-lights='down']) .cl__flame {
   opacity: 0;
   transform: scale(0.2);
 }
-.cl[data-lights='down'] .cl__flame {
+.candle-block[data-lights='down'] .cl__flame {
   transition-duration: 420ms;
   transition-delay: calc(var(--i) * var(--cl-step));
 }
@@ -539,7 +539,7 @@
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-.cl[data-lights='down'] .cl__flicker {
+.candle-block[data-lights='down'] .cl__flicker {
   /* Each flame starts once it is lit, and keeps a slightly different beat from its neighbours. */
   animation: cl-flicker calc(1.3s + var(--i) * 0.17s) ease-in-out
     calc(var(--i) * var(--cl-step) + 420ms) infinite alternate;
@@ -563,21 +563,21 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cl,
-  .cl .cl__head h2,
+  .candle-block,
+  .candle-block .cl__head h2,
   .cl__text,
   .cl__switch {
     transition-duration: 0s;
   }
   .cl__flame,
-  .cl[data-lights='down'] .cl__flame {
+  .candle-block[data-lights='down'] .cl__flame {
     transition: opacity 160ms ease;
     transition-delay: 0s;
   }
-  .cl[data-cl-ready]:not([data-lights='down']) .cl__flame {
+  .candle-block[data-cl-ready]:not([data-lights='down']) .cl__flame {
     transform: none;
   }
-  .cl[data-lights='down'] .cl__flicker {
+  .candle-block[data-lights='down'] .cl__flicker {
     animation: none;
   }
 }

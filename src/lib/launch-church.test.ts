@@ -1,9 +1,11 @@
 // The church's half of `npm run launch:check` (launch-church.ts): what is read, and what stops launch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   churchLines,
   churchOk,
+  homeTop,
   ownEvents,
   pageOf,
   stockPhotos,
@@ -42,7 +44,7 @@ const stops = (docs: Doc[]) =>
 
 test('a finished church has nothing left', () => {
   assert.deepEqual(churchLines(finished(), pictures), []);
-  assert.equal(churchOk(finished(), []).length, 4);
+  assert.equal(churchOk(finished(), [], homeTop(finished(), pictures)).length, 5);
 });
 
 test('samples stop the launch, by name, and never count as the church’s own', () => {
@@ -76,6 +78,111 @@ test('a stock photo at the top of Home stops the launch; one behind the first me
   watch.image = photo('image-stock');
   assert.deepEqual(stops(docs), ['home photo']);
   assert.deepEqual(names(docs), ['home photo', 'message photo']);
+});
+
+/** Home with this at the top, and nothing else changed. */
+const withTop = (hero: Doc): Doc[] => {
+  const docs = finished();
+  const [, ...rest] = docs[0].pageBuilder as Doc[];
+  docs[0].pageBuilder = [{ _type: 'heroSection', heading: 'Welcome', ...hero }, ...rest];
+  return docs;
+};
+const file = (id: string) => ({ _type: 'file', asset: { _ref: id } });
+
+test('the top of Home has three ways out, and one plain line says which is in force', () => {
+  const ways: [Doc, string, RegExp][] = [
+    [{ backgroundImage: photo('image-own') }, 'photo', /the church's own photo/],
+    [{ backgroundVideo: file('file-own') }, 'clip', /the church's own clip/],
+    [
+      { backgroundVideoPhone: file('file-own'), backgroundImage: photo('image-own') },
+      'clip',
+      /clip/,
+    ],
+    // The stock photo stays saved under the drawing, and nobody sees it.
+    [{ scene: 'dusk', backgroundImage: photo('image-stock') }, 'dusk', /the church at dusk/],
+    [{ scene: 'photo' }, 'nothing', /no picture/],
+    [{}, 'nothing', /no picture/],
+  ];
+  for (const [hero, shows, says] of ways) {
+    const docs = withTop(hero);
+    const top = homeTop(docs, pictures);
+    assert.equal(top.shows, shows);
+    assert.deepEqual(stops(docs), [], shows);
+    assert.match(churchOk(docs, [], top)[0], says);
+  }
+});
+
+test('a stock photo at the top of Home is never let through, and cannot be accepted', () => {
+  const stuck: [Doc, RegExp][] = [
+    [{ backgroundImage: photo('image-stock') }, /Everybody sees the stock picture/],
+    [{ scene: 'photo', backgroundImage: photo('image-stock') }, /Everybody sees the stock picture/],
+    [
+      { backgroundVideo: file('file-own'), backgroundImage: photo('image-stock') },
+      /own clip plays over it/,
+    ],
+  ];
+  for (const [hero, where] of stuck) {
+    const docs = withTop(hero);
+    const [line] = churchLines(docs, pictures);
+    assert.deepEqual([line.name, line.stops, line.firm], ['home photo', true, true]);
+    assert.match(line.where, where);
+    assert.ok(!churchOk(docs, [line], homeTop(docs, pictures)).join().includes('top of Home'));
+  }
+  const clip = { _id: 'file-stock', originalFilename: 'stand-in-pews.mp4' };
+  const docs = withTop({ backgroundVideo: file('file-stock') });
+  assert.equal(homeTop(docs, [...pictures, clip]).shows, 'stock');
+});
+
+test('the top of Home says what everybody sees today, and what launch puts in its place', () => {
+  const docs = withTop({ backgroundImage: photo('image-stock') });
+  const top = homeTop(docs, pictures);
+  const [today] = churchLines(docs, pictures, 0, { ...top, example: 'clip' });
+  assert.match(today.where, /Today everybody sees an example clip of other people/);
+  assert.match(today.where, /At launch .* the stock picture saved in the Studio takes its place/);
+});
+
+// The site opens with the notes off, so a note, a box or a sign never stands between a visitor and
+// a stock photo (2027-01-02: this list once said that one did).
+test('no line says that a note or a sign hides something from visitors', () => {
+  const docs = withTop({ backgroundImage: photo('image-stock') });
+  docs.push({
+    _id: 'page-extra',
+    _type: 'page',
+    title: 'Extra',
+    slug: { current: 'extra' },
+    pageBuilder: [{ _type: 'imageText', heading: 'Us', image: photo('image-stock') }],
+  });
+  const lines = churchLines(docs, pictures, 3, { ...homeTop(docs, pictures), example: 'photo' });
+  assert.ok(lines.some((l) => l.name === 'photo on /extra/'));
+  for (const l of lines)
+    assert.doesNotMatch(`${l.what} ${l.where}`, /photo needed|\bsign\b|covers/i, l.name);
+});
+
+test('the drawing is a way out only for a website that can draw it', () => {
+  const docs = withTop({ scene: 'dusk', backgroundImage: photo('image-stock') });
+  const old = homeTop(docs, pictures, false);
+  assert.equal(old.shows, 'stock');
+  assert.doesNotMatch(churchLines(docs, pictures, 0, old)[0].todo, /dusk/);
+  const now = withTop({ backgroundImage: photo('image-stock') });
+  assert.match(churchLines(now, pictures)[0].todo, /the drawing of the church at dusk/);
+});
+
+test('if the Studio offers the drawing, the website draws it under the same name', () => {
+  const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  assert.equal(
+    read('src/sanity/schemaTypes/sections.ts').includes("value: 'dusk'"),
+    read('src/components/home/HomeHero.astro').includes("scene === 'dusk'"),
+  );
+});
+
+test('a section hidden in the Studio is not on the site, so its picture is not counted', () => {
+  const docs = finished();
+  docs[1].pageBuilder = [{ _type: 'textSection', hidden: true, image: photo('image-stock') }];
+  assert.ok(!names(docs).includes('photo on /give/'));
+  const [hero, ...rest] = withTop({ backgroundImage: photo('image-stock') })[0]
+    .pageBuilder as Doc[];
+  docs[0].pageBuilder = [{ ...hero, hidden: true }, ...rest];
+  assert.equal(homeTop(docs, pictures).shows, 'nothing');
 });
 
 test('with the church at dusk behind the welcome, the photo saved under it stops nothing', () => {
@@ -118,7 +225,7 @@ test('a page with nothing on it stops the launch, unless it is put away', () => 
   assert.deepEqual(stops([...finished(), empty]), ['empty page /watch/']);
   const away = [...finished(), { ...empty, archived: true }];
   assert.deepEqual(stops(away), []);
-  assert.match(churchOk(away, []).join(), /nobody sees them: Watch/);
+  assert.match(churchOk(away, [], homeTop(away, pictures)).join(), /nobody sees them: Watch/);
 });
 
 test('a note in square brackets is listed but does not stop the launch: visitors never see it', () => {
@@ -141,6 +248,39 @@ test('cancelled events, drafts and put-away ones are not the church’s own', ()
   assert.equal(ownEvents(docs).length, 0);
 });
 
+test('with no message yet, the line quotes what the Sermons page tells a visitor', () => {
+  const sermons = {
+    _id: 'sermonsPage',
+    _type: 'sermonsPage',
+    pageBuilder: [
+      { _type: 'watchCinemaSection', fallback: 'Come back on Monday.' },
+      { _type: 'sermonShelfSection', emptyText: 'The shelf is empty.' },
+    ],
+  };
+  const docs = [...finished().filter((d) => d._id !== 's'), sermons];
+  const [line] = churchLines(docs, pictures);
+  assert.equal(line.name, 'sermons');
+  assert.match(line.where, /tells visitors: "Come back on Monday\." and "The shelf is empty\."$/);
+});
+
+test('with no post yet, the line quotes what News and notes tells a visitor', () => {
+  const journal = {
+    _id: 'journalPage',
+    _type: 'journalPage',
+    pageBuilder: [
+      { _type: 'notesLedgerSection', hidden: true, emptyText: 'An old section.' },
+      { _type: 'notesLedgerSection', emptyText: 'News is on its way.' },
+    ],
+  };
+  const docs = [...finished().filter((d) => d._type !== 'journalEntry'), journal];
+  const where = (all: Doc[]) =>
+    churchLines(all, pictures).find((l) => l.name === 'news')?.where ?? '';
+  assert.match(where(docs), /^\/journal\/ tells visitors: "News is on its way\."/);
+  // Made-up posts hide those words until they come down.
+  const made = { _id: 'sample-post-1', _type: 'journalEntry', title: 'Made up' };
+  assert.match(where([...docs, made]), /^Once the samples go, \/journal\/ tells visitors: "News/);
+});
+
 test('open questions are counted, and one is "is"', () => {
   assert.deepEqual(names(finished(), 1), ['questions']);
   assert.match(churchLines(finished(), pictures, 1)[0].what, /^1 question for Jacob is still/);
@@ -150,7 +290,7 @@ test('open questions are counted, and one is "is"', () => {
 test('every line says what, where and what to do, in plain sentences', () => {
   for (const l of churchLines([{ _id: 'homePage', _type: 'homePage' }], pictures, 2)) {
     for (const s of [l.what, l.where, l.todo]) {
-      assert.match(s, /\.$/, s);
+      assert.match(s, /\.[")]?$/, s);
       assert.doesNotMatch(s, /—/, s);
     }
   }

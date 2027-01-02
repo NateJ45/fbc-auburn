@@ -23,7 +23,7 @@
 // The remove mode writes every sample document verbatim to <backup-folder>/sample-content-before-remove.json
 // FIRST, on a dry run too. Keep that folder outside the repo.
 
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { client, apply, done, key, ref, p, bullet, h2, block } from '../lib/sanity-lib.mjs';
 
@@ -457,6 +457,7 @@ if (removeIdx >= 0) {
     console.log('Nothing to remove: no sample documents left. Backup left untouched.');
     done(0);
   } else {
+    mkdirSync(dir, { recursive: true });
     const file = join(dir, 'sample-content-before-remove.json');
     writeFileSync(file, JSON.stringify(docs, null, 2));
     console.log(`Backed up ${docs.length} document(s) to ${file}`);
