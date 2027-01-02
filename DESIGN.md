@@ -449,6 +449,11 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   outline. Pills only for chips and tags.
 - Sunday block: times, address, parking and "what to expect" in one component, reused on Home and
   Plan Your Visit.
+- The pastor's review page (`/review/`, 2027-01-01, `src/styles/review.css`): the site's own type and
+  colours with everything else taken away. One thing to a screen, one loud button to a screen (the next
+  button stays quiet until the step has its answer), and one picture: the church's mark, laid brick by
+  brick as he answers. References: Headspace's check-in, 5 Minute Journal's single question, Hinge's
+  one-at-a-time prompts (Mobbin).
 
 ## Do's and Don'ts
 

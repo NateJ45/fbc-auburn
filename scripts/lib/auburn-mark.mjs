@@ -402,6 +402,8 @@ export function wallMarkParts({
       course: b.course,
       pts: b.pts.map(([x, y]) => [500 + x * k2, 500 + y * k2]),
     })),
+    // The cross itself, as two shapes (the upright and the crossbar), in the same drawing.
+    cross: [dS, dB].map((d) => d.replace(/-?\d+(\.\d+)?/g, (v) => String(500 + Number(v) * k2))),
   };
 }
 /** The mark's drawing alone. */
