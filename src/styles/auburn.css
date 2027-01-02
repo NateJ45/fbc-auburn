@@ -1864,7 +1864,7 @@ html.motion .sill.is-laid .sill-brick {
 .sf-invite__lead {
   display: block;
   margin-bottom: 0.4em;
-  font-size: 0.31em;
+  font-size: 0.31em; /* logo lettering, in the same proportion as the logo picture in the header */
   line-height: 1;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1962,7 +1962,7 @@ html.motion .sill.is-laid .sill-brick {
 /* Small print under the bottom bar: the Legacy Standard Bible notice (2026-12-12). */
 .sf-bottom__scripture {
   padding-bottom: 14px;
-  font-size: 0.75rem;
+  font-size: var(--fs-tag);
   line-height: 1.5;
   color: #cdb8a8;
 }

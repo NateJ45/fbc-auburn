@@ -415,6 +415,23 @@ export function dayWithTimes(
   return `${day}, ${timesPhrase(set.map((s) => s.minutes))}`;
 }
 
+/**
+ * A ministry row's "when" (2027-01-01): the one time to plan around. An evening that opens with
+ * dinner starts at dinner whoever the row is for ("Wednesdays, from 6:00 pm"), where the gatherings
+ * of that evening used to be listed by name on every row. Other days keep `dayWithTimes`.
+ */
+export function rowWhen(
+  day: string,
+  serviceTimes: readonly Pick<ServiceTime, 'dayIndex' | 'minutes' | 'label' | 'dinnerLabel'>[],
+  name?: string,
+): string {
+  const first = plain(day).toLowerCase().split(/[\s,]/)[0]?.replace(/s$/, '') ?? '';
+  const dinner = serviceTimes.find(
+    (s) => s.dayIndex === WEEKDAY_NAMES.indexOf(first as Weekday) && s.dinnerLabel,
+  )?.dinnerLabel;
+  return dinner ? `${day}, from ${dinner}` : dayWithTimes(day, serviceTimes, name);
+}
+
 /** "A", "A and B", "A, B and C". */
 export function andList(items: string[]): string {
   if (items.length <= 1) return items[0] ?? '';

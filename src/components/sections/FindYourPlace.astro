@@ -33,9 +33,8 @@ import '@/styles/shapes-auburn.css';
 import SanityImage from '@/components/SanityImage.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
-import { MARKER } from '@/components/home/stones.generated';
 import { getChurchFacts } from '@/lib/church-data';
-import { dayWithTimes, plain } from '@/lib/church-facts';
+import { rowWhen, plain } from '@/lib/church-facts';
 import { fypIds, keptGroups } from '@/lib/gatherings';
 import { ctaHref } from '@/lib/church-cta-href';
 import { shotFor } from '@/data/shot-list';
@@ -95,13 +94,11 @@ const cardAction = (card: ProjectedFypCard): { href: string; label: string } => 
     const href = ctaHref(card.link);
     return { href: href === '/contact/' ? askHref(title) : href, label: card.link.label };
   }
-  return { href: askHref(title), label: `Ask about ${title}` };
+  return { href: askHref(title), label: 'Ask about this' };
 };
 
 const whenWhere = (day?: string, place?: string, title?: string): string =>
-  [day ? dayWithTimes(day, facts.serviceTimes, title) : '', place ?? '']
-    .filter(Boolean)
-    .join(' · ');
+  [day ? rowWhen(day, facts.serviceTimes, title) : '', place ?? ''].filter(Boolean).join(' · ');
 ---
 
 <section
@@ -134,18 +131,6 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
                   data-fyp-jump={g.id}
                   aria-current={i === 0 ? 'true' : undefined}
                 >
-                  <svg
-                    class="fyp__marker"
-                    viewBox="0 0 78 36"
-                    width="26"
-                    height="12"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    {MARKER.map((s) => (
-                      <path d={s.d} fill={s.fill} />
-                    ))}
-                  </svg>
                   <span>{g.title}</span>
                 </a>
               </li>
@@ -201,33 +186,29 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
                     data-fyp-tags={chips.length ? cardTags(card).join(' ') : undefined}
                   >
                     <div class="fyp-card__pic shape-step">
-                      {shot ? (
-                        <ShotRequest shot={shot} inLink class="shot--fill" priority={lead} />
-                      ) : photo ? (
+                      {photo ? (
                         <div class="shape-zoom">
                           <SanityImage
                             source={card.image}
-                            width={720}
-                            height={600}
-                            sizes="(min-width: 80rem) 22rem, (min-width: 40rem) 45vw, 100vw"
-                            quality={70}
+                            width={480}
+                            height={480}
+                            sizes="(min-width: 64rem) 9rem, 7rem"
+                            quality={72}
                             loading={lead ? 'eager' : 'lazy'}
                             fetchpriority={lead ? 'high' : undefined}
                           />
                         </div>
                       ) : (
                         <div class="shape-zoom shape-tile">
-                          <StoneIcon name={card.icon} size={120} />
+                          <StoneIcon name={card.icon} size={96} />
+                        </div>
+                      )}
+                      {shot && (
+                        <div class="fyp-card__ask">
+                          <ShotRequest shot={shot} inLink class="shot--fill" />
                         </div>
                       )}
                     </div>
-                    {/* The phone row's small picture: the stone icon, where the big frame holds a
-                        Photo needed request that would not read at 96px. */}
-                    {shot && (
-                      <div class="fyp-card__thumb shape-tile" aria-hidden="true">
-                        <StoneIcon name={card.icon} size={64} />
-                      </div>
-                    )}
                     <div class="fyp-card__text">
                       {card.forWho && <p class="fyp-card__for">{card.forWho}</p>}
                       <CardTitle class="fyp-card__title">
@@ -466,25 +447,21 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     color: var(--muted-foreground);
   }
 
-  /* ---- Layout: index beside the groups on a wide screen, chips above them on a phone ---- */
+  /* ---- Layout (2027-01-01): one row of jumps, then every group as a name on the left and its rows
+     on the right. The index used to repeat each group's name beside itself, and the cards sat in
+     threes, so a group of one or two left most of a wide screen empty. Rows read the same with one
+     ministry or twelve, and match what a phone already showed. ---- */
   .fyp__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
-  @media (min-width: 64rem) {
-    .fyp__layout {
-      grid-template-columns: 15.5rem minmax(0, 1fr);
-      gap: clamp(2.5rem, 4vw, 4.5rem);
-      align-items: start;
-    }
-  }
 
   /* ---- The index ---- */
-  /* The index sits under the sticky header and follows it: the base layout hides the header on a
-     scroll down (data-state="hidden", 300ms), so the index slides up to the top with it and comes
-     back down when the header does. --fyp-header is the header's own height, measured by the
-     script below (it changes with the width and as the bar compacts). */
+  /* On a phone and a tablet the index sits under the sticky header and follows it: the base layout
+     hides the header on a scroll down (data-state="hidden", 300ms), so the index slides up to the
+     top with it and comes back down when the header does. --fyp-header is the header's own height,
+     measured by the script below. On a wide screen each group's name follows its rows instead. */
   .fyp__index {
     position: sticky;
     z-index: 5;
@@ -502,49 +479,38 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
   .fyp__jump {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    text-decoration: none;
-    font-family: var(--font-display);
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--heading-solid) 25%, transparent);
+    border-radius: var(--radius-pill);
+    /* Familjen at chip size (audit 2026-10-25, GD-M2: Young Serif is for 24px up). */
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
     line-height: 1.1;
-    color: var(--fyp-quiet);
-    transition: color 200ms ease;
-  }
-  .fyp__jump:hover,
-  .fyp__jump:focus-visible {
+    text-decoration: none;
+    white-space: nowrap;
     color: var(--heading-solid);
-  }
-  .fyp__jump[aria-current='true'] {
-    color: var(--heading-solid);
-  }
-  .fyp__marker {
-    flex: none;
-    opacity: 0;
-    transform: translateX(-4px);
+    background: var(--background);
     transition:
-      opacity 200ms ease,
-      transform 200ms ease;
+      background-color 200ms ease,
+      color 200ms ease;
   }
-  .fyp__jump[aria-current='true'] .fyp__marker {
-    opacity: 1;
-    transform: none;
+  @media (hover: hover) {
+    .fyp__jump:hover {
+      background: var(--heading-solid);
+      color: #fff;
+    }
   }
-  /* The quiet tint: large text, so 3:1 is the bar. It was #7F8DA3, a slate left from the old
-     palette, 2.77:1 on the cream index (axe, 2026-12-13 system pass); now the house muted brown,
-     6.2:1 on #F1E8DE. */
-  .fyp {
-    --fyp-quiet: #6b5246;
+  .fyp__index ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
-
   @media (min-width: 64rem) {
-    .fyp {
-      --fyp-gap: 3rem;
-    }
-    .fyp__index li + li {
-      margin-top: 0.35rem;
-    }
-    .fyp__jump {
-      font-size: clamp(1.7rem, 1rem + 1.1vw, 2.25rem);
-      padding-block: 0.25rem;
+    .fyp__index {
+      position: static;
+      margin-bottom: 1.5rem;
     }
   }
 
@@ -562,30 +528,13 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
       display: none;
     }
     .fyp__index ol {
-      display: flex;
-      gap: 0.5rem;
+      flex-wrap: nowrap;
       width: max-content;
-    }
-    .fyp__jump {
-      min-height: 44px;
-      padding: 0 1rem;
-      border: 1px solid color-mix(in srgb, var(--heading-solid) 25%, transparent);
-      border-radius: var(--radius-pill);
-      /* Familjen at chip size (audit 2026-10-25, GD-M2: Young Serif is for 24px up). */
-      font-family: var(--font-body);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--heading-solid);
-      background: var(--background);
-      white-space: nowrap;
     }
     .fyp__jump[aria-current='true'] {
       background: var(--heading-solid);
       border-color: var(--heading-solid);
       color: #fff;
-    }
-    .fyp__marker {
-      display: none;
     }
   }
   /* Phones (phone polish, 2026-10-24): the chip row runs past the screen's edge (551px at 375) with
@@ -606,7 +555,20 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
   }
   @media (min-width: 64rem) {
     .fyp__group {
-      scroll-margin-top: 1rem;
+      display: grid;
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 5vw, 5.5rem);
+      scroll-margin-top: 1.5rem;
+    }
+    /* The name follows its rows, so a long group never loses its heading. */
+    .fyp__group-head {
+      position: sticky;
+      top: calc(var(--fyp-header, 4rem) + 2rem);
+      align-self: start;
+      transition: top 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    :global(body:has(.site-header[data-state='hidden'])) .fyp__group-head {
+      top: 2rem;
     }
   }
   /* "Any showing group after a showing one": a group the filter hid leaves no gap behind. */
@@ -701,53 +663,114 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     line-height: 1.5;
   }
 
-  /* ---- Cards ---- */
+  /* ---- Rows ---- */
   .fyp__cards {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.75rem, 5vw, 4.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
+    border-top: 1px solid var(--fyp-rule);
   }
-  @media (min-width: 36rem) {
-    .fyp__cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 80rem) {
-    .fyp__cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .fyp {
+    --fyp-rule: color-mix(in srgb, var(--heading-solid) 18%, transparent);
   }
   .fyp-card {
     position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-  .fyp-card__pic {
-    aspect-ratio: 6 / 5;
-    margin-bottom: 1.15rem;
-  }
-  .fyp-card__pic :global(.shot--fill) {
-    position: absolute;
-    inset: 0;
+    border-bottom: 1px solid var(--fyp-rule);
   }
   .fyp-card__pic {
     position: relative;
+    aspect-ratio: 1;
   }
-  /* Phones: 16px from a group card's picture to its words (it was 18.4px, a step off the scale). */
-  @media (max-width: 767px) {
+  .fyp-card__pic :global(:is(img:not(.stone-icon), picture)) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fyp-card__pic :global(.stone-icon) {
+    width: 74%;
+    height: auto;
+  }
+  /* The photo we are asking for lies over the drawing while the notes are on, and only then. */
+  .fyp-card__ask {
+    position: absolute;
+    inset: 0;
+  }
+  :global(html[data-clean-view]) .fyp-card__ask {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .fyp-card {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      column-gap: clamp(1.5rem, 2.5vw, 2.5rem);
+      align-items: start;
+      padding-block: 1.6rem;
+    }
+    /* The whole row answers the pointer: a warm wash behind it and the drawing steps up. */
+    .fyp-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 -1.25rem;
+      border-radius: var(--radius-inner);
+      background: var(--background);
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+    .fyp-card > * {
+      position: relative;
+    }
+  }
+  @media (hover: hover) {
+    .fyp-card:hover::before {
+      opacity: 1;
+    }
+  }
+  @media (min-width: 64rem) {
+    /* Picture, words, and a third column a parent can run an eye down: when, and what to do. */
+    .fyp-card {
+      grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 15.5rem);
+      grid-template-rows: auto auto 1fr;
+    }
     .fyp-card__pic {
-      margin-bottom: 1rem;
+      grid-row: 1 / span 3;
+    }
+    .fyp-card .fyp-card__text {
+      display: contents;
+    }
+    .fyp-card__for,
+    .fyp-card__title,
+    .fyp-card__body {
+      grid-column: 2;
+    }
+    .fyp-card__title {
+      grid-row: 2;
+    }
+    .fyp-card__body {
+      grid-row: 3;
+    }
+    .fyp-card .fyp-card__when {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      margin-top: 0;
+    }
+    .fyp-card .fyp-card__foot {
+      grid-column: 3;
+      grid-row: 3;
+      align-self: start;
+      margin-top: 0.5rem;
+    }
+    /* No time to name: the row's action sits level with its title. */
+    .fyp-card:not(:has(.fyp-card__when)) .fyp-card__foot {
+      grid-row: 1 / span 3;
+      margin-top: 0;
     }
   }
   .fyp-card__for {
-    font-size: var(--fs-tag);
+    font-size: var(--fs-small);
     font-weight: 600;
     letter-spacing: 0;
     color: var(--muted-foreground);
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.25rem;
   }
   .fyp-card__title {
     font-family: var(--font-display);
@@ -784,7 +807,8 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     color: var(--muted-foreground);
   }
   .fyp-card__body {
-    margin-top: 0.6rem;
+    margin-top: 0.5rem;
+    max-width: 34em;
     line-height: 1.6;
     color: var(--foreground);
   }
@@ -815,9 +839,6 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     display: flex;
     flex: 1;
     flex-direction: column;
-  }
-  .fyp-card__thumb {
-    display: none;
   }
   /* "More" sits above the card's link cover, so it toggles instead of following the link. */
   .fyp-card__foot {
@@ -856,17 +877,11 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
      cut with an ellipsis. The photos, the "who it is for" tag and the full words stay from 640px up
      and behind each card's link. */
   @media (max-width: 639px) {
-    .fyp__cards {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-      border-top: 1px solid var(--border);
-    }
     .fyp-card,
     .fyp-card--photo {
       display: block;
       padding: 0.55rem 2rem 0.55rem 0;
       min-height: 3.75rem;
-      border-bottom: 1px solid var(--border);
     }
     /* Keyboard focus on a row's link lands it under the header and the chip row (the link, not the
        card, is what the browser scrolls into view, and it now sits near the row's top). */
@@ -874,7 +889,6 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
       scroll-margin-top: 6.5rem;
     }
     .fyp-card__pic,
-    .fyp-card__thumb,
     .fyp-card__for,
     .fyp-card__toggle,
     .fyp-card__label {
@@ -914,6 +928,29 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
     }
     .fyp-card__arrow {
       margin: 0;
+    }
+    /* The first group is the one the page leads with (Kids and youth), so its rows read in full,
+       each beside its drawing: a parent should not meet "Dinner, then a Bible st..." (2027-01-01). */
+    .fyp__group:first-of-type .fyp-card {
+      display: grid;
+      grid-template-columns: 4.25rem minmax(0, 1fr);
+      column-gap: 1rem;
+      align-items: start;
+      padding: 1rem 2rem 1rem 0;
+    }
+    .fyp__group:first-of-type .fyp-card__pic {
+      display: block;
+      margin: 0.2rem 0 0;
+    }
+    .fyp__group:first-of-type .fyp-card .fyp-card__when {
+      white-space: normal;
+    }
+    .fyp__group:first-of-type .fyp-card .fyp-card__body {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 1rem;
+      line-height: 1.5;
+      white-space: normal;
     }
     .fyp__group:not([hidden]) ~ .fyp__group:not([hidden]) {
       margin-top: 1.75rem;

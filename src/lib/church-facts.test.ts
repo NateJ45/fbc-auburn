@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   clockLabel,
   dayWithTimes,
+  rowWhen,
   FALLBACK_FACTS,
   parseClock,
   resolveChurchFacts,
@@ -427,6 +428,24 @@ test('earlierSundayLine names the gatherings before worship', async () => {
     ),
     null,
   );
+});
+
+test('rowWhen starts an evening with dinner at dinner, and leaves other days to dayWithTimes', () => {
+  const at = (dayIndex: number, minutes: number, label: string, dinnerLabel?: string) => ({
+    dayIndex,
+    minutes,
+    label,
+    dinnerLabel,
+  });
+  const times = [
+    at(0, 585, 'Life Groups'),
+    at(0, 660, 'Worship'),
+    at(3, 360 + 720, 'Children and youth'),
+    at(3, 390 + 720, 'Bible study', '6:00 pm'),
+  ];
+  assert.equal(rowWhen('Wednesdays', times, 'Kids'), 'Wednesdays, from 6:00 pm');
+  assert.equal(rowWhen('Sundays', times, 'Life Groups'), 'Sundays, 9:45 am');
+  assert.equal(rowWhen('Once a month', times, 'Kids'), 'Once a month');
 });
 
 test('dayWithTimes adds the times for that day from Church facts, other text stays', () => {

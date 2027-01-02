@@ -8,6 +8,7 @@
 // first, each time in the display numerals Home uses, with the "To confirm" tag beside any time
 // the church has not confirmed.
 import ChurchBand from './ChurchBand.astro';
+import StoneIcon from '@/components/StoneIcon.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import type { ProjectedServiceTimesSection } from '@/lib/churchBlocks.types';
@@ -33,14 +34,23 @@ const split = (label: string) => {
 const wednesdays = serviceTimes.filter((s) => s.dayIndex === 3);
 const main = wednesdays.find((s) => s.dinnerLabel || s.homeLabel) ?? wednesdays.at(-1);
 const night = block.show === 'wednesday' && main ? main : null;
+// The heading already says which night, so the label drops it ("Bible study for kids and adults").
+const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 const nightTimes = night
   ? [
-      ...(night.dinnerLabel ? [{ at: night.dinnerLabel, label: 'Dinner' }] : []),
-      { at: night.timeLabel, label: night.label },
-      ...(night.homeLabel ? [{ at: night.homeLabel, label: 'Home' }] : []),
+      ...(night.dinnerLabel ? [{ at: night.dinnerLabel, label: 'Dinner', icon: 'plate' }] : []),
+      {
+        at: night.timeLabel,
+        label: sentence(night.label.replace(/^Wednesdays?\s+/i, '')),
+        icon: 'bible',
+      },
+      ...(night.homeLabel ? [{ at: night.homeLabel, label: 'Home', icon: 'home' }] : []),
     ]
   : [];
-const alsoThen = night ? wednesdays.filter((s) => s !== night) : [];
+// A gathering that starts as dinner is served says nothing the numerals do not.
+const alsoThen = night
+  ? wednesdays.filter((s) => s !== night && s.timeLabel !== night.dinnerLabel)
+  : [];
 ---
 
 {night ? (
@@ -52,11 +62,14 @@ const alsoThen = night ? wednesdays.filter((s) => s !== night) : [];
     surface={surface}
     label="Wednesday night"
   >
-    <div class="cb-deep cb-night" data-service-times>
+    <div class="cb-deep cb-night" data-service-times data-no-bgpath>
       <dl class="cb-night__times">
         {nightTimes.map((n) => (
           <div>
             <dt>
+              <span class="cb-night__stone" aria-hidden="true">
+                <StoneIcon name={n.icon} size={88} />
+              </span>
               {split(n.at).time}
               <span class="sr-only"> {split(n.at).half}</span>
             </dt>
@@ -82,7 +95,7 @@ const alsoThen = night ? wednesdays.filter((s) => s !== night) : [];
       surface={surface}
       label="Service times"
     >
-      <div class="cb-deep cb-times" data-service-times data-n={groups.length}>
+      <div class="cb-deep cb-times" data-service-times data-no-bgpath data-n={groups.length}>
         {groups.map((g) => (
           <div class="cb-times__day">
             <p class="cb-times__dayname">{dayName(g[0].day)}</p>

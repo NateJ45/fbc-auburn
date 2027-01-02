@@ -494,7 +494,7 @@ html.motion .flow-magnetic:not(.btn-auburn) {
   display: inline-block;
   margin-left: 0.6em;
   font-family: var(--font-body);
-  font-size: 0.22em;
+  font-size: max(0.22em, var(--fs-tag));
   font-style: normal;
   font-weight: 600;
   letter-spacing: 0;

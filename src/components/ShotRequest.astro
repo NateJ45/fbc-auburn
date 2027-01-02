@@ -22,9 +22,12 @@
 //                    times off the first screen at both widths.
 // `inLink` drops the toggle for a slot inside a link (a News and notes card): a <details> inside an
 // <a> is not allowed, so the note keeps the request only.
+// Visitors never see either (2027-01-01): with the notes off the frame draws one of the church's brick
+// drawings on a brick ledge (shotDrawings in the shot list), so no stock photo passes for the church.
 // Never indexed by site search.
 import type { Shot } from '@/data/shot-list';
-import { exampleSrc, exampleSrcset } from '@/data/shot-list';
+import { exampleSrc, exampleSrcset, shotDrawings } from '@/data/shot-list';
+import StoneIcon from '@/components/StoneIcon.astro';
 
 interface Props {
   shot: Shot;
@@ -69,6 +72,13 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
   data-pagefind-ignore="all"
   data-flow-portrait={portrait ? '' : undefined}
 >
+  {variant === 'frame' && (
+    <div class="shot__drawing" aria-hidden="true">
+      {shotDrawings(shot).map((name) => (
+        <StoneIcon name={name} size={240} />
+      ))}
+    </div>
+  )}
   {example ? (
     <>
       {/* sizes="auto": a lazy image is sized by its slot's real width where the browser can (Chrome);
@@ -268,6 +278,50 @@ const tag = shot.video ? 'Example video' : showExample ? 'Example photo' : 'Phot
     }
     .shot--frame .shot__detail,
     .shot--frame .shot__hold {
+      display: none;
+    }
+  }
+
+  /* ---- frame, as a visitor sees it (the notes are off): a brick drawing on a brick ledge ---- */
+  .shot__drawing {
+    display: none;
+  }
+  html[data-clean-view] .shot--frame {
+    background: #f1e8de;
+  }
+  html[data-clean-view] .shot--frame :is(.shot__example, .shot__corners, .shot__body) {
+    display: none;
+  }
+  html[data-clean-view] .shot__drawing {
+    --ledge: max(14px, 8cqi);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 5cqi;
+    padding-bottom: var(--ledge);
+    background: url('../assets/textures/tile-wall.svg') center bottom / 300px auto;
+  }
+  html[data-clean-view] .shot__drawing::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 var(--ledge);
+    background: #f1e8de;
+  }
+  .shot__drawing .stone-icon {
+    position: relative;
+    width: 34cqi;
+    height: auto;
+  }
+  .shot__drawing .stone-icon:only-child {
+    width: 44cqi;
+  }
+  @container (max-width: 240px) {
+    .shot__drawing .stone-icon {
+      width: 56cqi;
+    }
+    .shot__drawing .stone-icon + .stone-icon {
       display: none;
     }
   }

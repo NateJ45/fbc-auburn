@@ -41,29 +41,34 @@ A page-builder block, in the Studio as "Find your place (groups of cards)" under
 
 - **Groups** (1 to 8), each with a short name, an optional line and 1 to 12 cards. Every group shows at once, stacked.
   The tabs on hppres.org were left out on purpose: with a small church they would leave groups of one card.
-- **The index.** With two or more groups, a list of jump links sits beside the groups on a wide screen (sticky, Young
-  Serif, the current group in ink with the brick marker, the rest a quiet tint at 3.4:1) and becomes a sticky row of
-  chips on a phone or tablet (the current chip filled and scrolled into view). Each group's id comes from its name, so
-  `/ministries/#serve` deep-links and Back and Forward work natively. A small script marks the group in view with
-  `aria-current` and measures the header: the base layout hides the header on a scroll down (`data-state="hidden"`), so
-  the index slides up with it and comes back under it.
-- **A card**: a photo (a plain frame) or its stone icon on the pale panel; who it is for, in small caps; the title;
-  **when and where** in Familjen 15px, weight 600, muted navy (it was a red serif line until 2026-10-25); a sentence or two; and **one action**, which makes the whole card the link (2026-10-25): the card's own link, else "Ask about <title>" to `/contact/?topic=question&about=<title>` (the shared contact convention). An own link that is the bare contact page gets the same topic and name.
+- **The layout** (2027-01-01). From 64rem each group is its name and line on the left, which follow the page, and its
+  ministries as rows on the right: a brick drawing (or the photo), the words, and a third column a parent can run an
+  eye down for the day, the time and the one action. Rows read the same with one ministry or twelve. They replaced cards
+  in threes, which left a group of one or two with most of a wide screen empty, and a sticky index that repeated each
+  group's name beside itself.
+- **The index.** With two or more groups, a row of chips above them jumps to each. It stays put on a wide screen and is
+  a sticky row that scrolls sideways on a phone or tablet (the current chip filled and scrolled into view). Each group's
+  id comes from its name, so `/ministries/#serve` deep-links and Back and Forward work natively. A small script marks the
+  group in view with `aria-current` and measures the header: the base layout hides the header on a scroll down
+  (`data-state="hidden"`), so the chips, and the group names on a wide screen, slide up with it and come back under it.
+- **A row**: its photo or brick drawing; who it is for; the title; a sentence or two; **when and where**; and **one
+  action**, which makes the whole row the link (2026-10-25): the card's own link, else "Ask about this" to
+  `/contact/?topic=question&about=<title>` (the shared contact convention). An own link that is the bare contact page gets
+  the same topic and name.
 - **Card anchors** (2026-10-25). Every card has an id, `fyp-<title>` (`/ministries/#fyp-sunday-school`), from `fypIds`
   in `src/lib/gatherings.ts`: one id space with the groups, a repeat numbered. The Events page's "Every week" list
   links each gathering to its card by name through the same function, so the two never drift.
-- **Phones** (under 640px; rewritten 2026-12-06, UX upgrade PR D). Every card is one short row, no picture: the
-  title, one line (its day and times when it has them, else its description, cut with an ellipsis) and an arrow at the
-  right, the whole row the link. The group's own line, the "who it is for" tag and the "More" button are hidden here
-  and show from 640px with the photo cards. (2026-10-25 had 96px-picture rows with a "More" button: Ministries was
-  8,196px at 375, the groups 4,649px. Now 5,420px and about 1,950px.)
-- **Times are never typed.** "When" is a day ("Wednesdays"). `dayWithTimes` (`src/lib/church-facts.ts`) adds that day's
-  times from Church facts, narrowed to the gathering named after the card when there is one: on a Sunday with Sunday
-  School at 9:45 and Worship at 11:00, "Sunday School" gets 9:45 and "Kids" gets both. Home's bands use the same helper.
+- **Phones** (under 640px). Every ministry is one short row (2026-12-06): the title, one line (its day and time when it
+  has them, else its description, cut with an ellipsis) and an arrow at the right, the whole row the link. The first
+  group is the one the page leads with, so its rows read in full, each beside its drawing (2027-01-01). The group's own
+  line, the "who it is for" tag and the "More" button show from 640px.
+- **Times are never typed.** "When" is a day ("Wednesdays"). `rowWhen` (`src/lib/church-facts.ts`) adds the time from
+  Church facts. An evening that opens with dinner starts at dinner on every row ("Wednesdays, from 6:00 pm"); any other day
+  uses `dayWithTimes`, narrowed to the gathering named after the card when there is one.
 - **A card in two groups** is simply in both (Duplicate in the Studio), but a card that suits everyone belongs once
   in an "Every age" group instead (Sunday School, 2026-10-25); a repeated title links to the first one.
-- **Photos before launch.** Cards are keyed in `src/data/shot-list.ts` by title (`/ministries/|Kids`), so an empty or
-  stand-in photo shows its Photo needed example.
+- **Photos before launch.** Cards are keyed in `src/data/shot-list.ts` by title (`/ministries/|Kids`). With the notes on, an
+  empty or stand-in photo shows its example request over the drawing; a visitor sees the drawing.
 - **Filter chips** (2026-11-09, `src/lib/fyp-filter.ts`). Each card has two optional tick lists, "Who it suits"
   (`audience`: Kids, Students, Adults, Families) and "When it meets" (`when`: Sunday, Weeknight). Above the groups a
   "Show me" row offers All plus one chip per tag at least one card carries, in that fixed order; with no tags anywhere
