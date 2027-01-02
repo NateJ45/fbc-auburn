@@ -725,7 +725,8 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
       opacity: 1;
     }
   }
-  @media (min-width: 64rem) {
+  /* From 80rem, not 64: on a small laptop the third column left the words 200px wide. */
+  @media (min-width: 80rem) {
     /* Picture, words, and a third column a parent can run an eye down: when, and what to do. */
     .fyp-card {
       grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 15.5rem);
@@ -800,6 +801,7 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
      2026-10-25, GD-H2 and GD-M2: it was a 17px auburn serif, red text that read as a warning). */
   .fyp-card__when {
     margin-top: 0.35rem;
+    text-wrap: balance;
     font-family: var(--font-body);
     font-size: var(--fs-small);
     font-weight: 600;
