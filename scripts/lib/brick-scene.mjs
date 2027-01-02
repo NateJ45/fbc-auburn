@@ -323,7 +323,10 @@ export class Part {
         ]);
       }
     }
-    const order = ['G', 'H', 'P', 'S', 'C', 'L', 'B', 'M', 'K'].filter((t) => byTone.has(t));
+    // Pale first, dark last. A tone with a plus ('P+') is printed after all of those, on top:
+    // chalk on a blackboard, a letter in a dark box.
+    const plain = ['G', 'H', 'P', 'S', 'C', 'L', 'B', 'M', 'K'];
+    const order = [...plain, ...plain.map((t) => t + '+')].filter((t) => byTone.has(t));
     const sw = Math.round(rim * scale);
     return {
       width: W,
@@ -337,7 +340,7 @@ export class Part {
         (mortar ? `<path fill="${MORTAR}" d="${mortar}"/>` : '') +
         `<g stroke-width="${sw}" stroke-linejoin="round">` +
         order
-          .map((t) => `<path fill="${TONE[t]}" stroke="${RIM[t]}" d="${byTone.get(t)}"/>`)
+          .map((t) => `<path fill="${TONE[t[0]]}" stroke="${RIM[t[0]]}" d="${byTone.get(t)}"/>`)
           .join('') +
         `</g>` +
         (dust ? `<path fill="#000" fill-opacity=".22" d="${dust}"/>` : '') +

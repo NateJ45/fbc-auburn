@@ -6,6 +6,7 @@
 // scripts/gen-brick-pictures.mjs writes them to src/assets/brand/pictures/.
 import { Part, rect, oval } from './brick-scene.mjs';
 import { cross } from './history-parts.mjs';
+import { PEOPLE_PICTURES } from './people-pictures.mjs';
 
 const RED = [
   ['L', 0.5],
@@ -373,4 +374,10 @@ export function street() {
   return p;
 }
 
-export const PICTURES = { coats, gifts, movie, 'cross-and-sign': crossAndSign };
+export const PICTURES = {
+  coats,
+  gifts,
+  movie,
+  'cross-and-sign': crossAndSign,
+  ...PEOPLE_PICTURES,
+};
