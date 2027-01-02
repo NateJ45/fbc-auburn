@@ -35,6 +35,7 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 // leniency while `astro check` reports it as a missing module.
 import type { SanityImageSource } from '@sanity/image-url';
 import { withoutGaps } from './sanity-gaps';
+import { withoutNotes } from './unfinished';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET ?? 'production';
@@ -157,7 +158,8 @@ export async function sanityFetch<T>(
   }
   try {
     // A link to a deleted document leaves a null in a list; one of those stops a build (card 245).
-    return withoutGaps(await fetchWithRetry<T>(query, params));
+    // A private note ("[Jacob: ...]") or a document named by one never reaches a page (unfinished.ts).
+    return withoutNotes(withoutGaps(await fetchWithRetry<T>(query, params)));
   } catch (err) {
     // A production build must not quietly ship placeholder content: if Sanity
     // is unreachable or refusing requests (a quota block, an outage), fail the

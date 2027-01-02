@@ -16,10 +16,19 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
   the King James wording the posts quote, and practice the posts do not show (the invitation, who
   takes the Lord's Supper, joining) is written the usual Southern Baptist way. What we believe and
   those practice lines read as settled, so they must not launch until Jacob has approved them
-  (`docs/PENDING.md` 1zt). **A fact no post gives stays a `[Jacob: ...]` ask, never a guess**:
+  (`docs/PENDING.md` 1zt). **A fact no post gives is asked for, never guessed** (in the review notes,
+  `src/data/client-notes.ts`, or as a `[Jacob: ...]` note in the Studio, which visitors never see; below):
   the child safety sentence, the nursery, access inside the building, office hours and email, who
   counts the offering, the budget vote, a music team, leaders' names. **No bracket survives launch.**
   The sources read are listed in the studio's private notes, not here.
+- **Private notes never reach a visitor (2027-01-01).** `[Jacob: ...]`, `[Placeholder: ...]`, `[Photo: ...]`,
+  `[Client: ...]` and `[Nathan: ...]` may be typed in any field in the Studio. `sanityFetch()` passes every
+  published answer through `withoutNotes()` (`src/lib/unfinished.ts`): a note is cut out of the words around it,
+  and anything whose NAME is only a note (an example sermon, a question nobody has answered) is left out of every
+  list, page, feed, sitemap and share card. The Studio preview still shows them, and the launch list still counts
+  them. A query that counts or takes the newest must add `FINISHED` to its filter. Never write a bracketed ask in a
+  component. `scripts/check-private-notes.mjs`, near the end of `npm run build`, reads every built page and feed
+  and stops the build on one that got through (its `KNOWN` list is for one being taken out elsewhere).
 - **Facts are never typed.** Times, the address and the phone come from Church facts through
   blocks: the Sunday times band (`heroSection.showTimes`), Contact details (`contactCardSection`),
   Map and directions (`mapSection`), This Sunday. The Plan your visit walk keeps two loose times

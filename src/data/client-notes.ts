@@ -37,14 +37,15 @@ export interface ClientNote {
 
 // Since 2026-11-19 (scripts/content/finished-copy.mjs) the pages hold finished copy, written from
 // the church's own Facebook posts and, for belief and usual practice, the Baptist Faith and
-// Message. The notes below are now what is left to approve or confirm, page by page. Yellow
-// "[Jacob: ...]" text on a page is a fact no post gave us.
+// Message. The notes below are now what is left to approve or confirm, page by page. Since
+// 2027-01-01 a question for him is written HERE, never in square brackets in a page's own words:
+// those brackets were public (src/lib/unfinished.ts cuts them, and the build stops on one).
 const NOTES: Record<string, ClientNote[]> = {
   '/': [
     {
       title: 'The pages are written now: please read and approve.',
       detail:
-        'We filled every page from your own Facebook posts (your times, the Wednesday meal, Easter, the movie nights, the coat giveaway, the Christmas gifts and program) and, for beliefs, from the Baptist Faith and Message. Read it as a visitor would and tell us anything that is not true of Auburn. Yellow "[Jacob: ...]" text is a fact we could not find anywhere, so only you can give it.',
+        'We filled every page from your own Facebook posts (your times, the Wednesday meal, Easter, the movie nights, the coat giveaway, the Christmas gifts and program) and, for beliefs, from the Baptist Faith and Message. Read it as a visitor would and tell us anything that is not true of Auburn.',
     },
     {
       title: 'Your welcome and your hello.',
@@ -59,7 +60,7 @@ const NOTES: Record<string, ClientNote[]> = {
     {
       title: 'Your TikTok in the footer.',
       detail:
-        '[Jacob: the footer links to the auburn.pastor TikTok, labeled "Pastor Jacob on TikTok" so visitors read it as yours, not the church speaking. Does the church want it in the footer on every page, or would you rather it came out (or a church YouTube channel took its place)?]',
+        'The footer links to the auburn.pastor TikTok, labeled "Pastor Jacob on TikTok" so visitors read it as yours, not the church speaking. Does the church want it in the footer on every page, or would you rather it came out (or a church YouTube channel took its place)?',
     },
     {
       title: 'The times are confirmed from your posts and sign.',
@@ -190,7 +191,7 @@ const NOTES: Record<string, ClientNote[]> = {
     {
       title: 'Do you want a Sermons page?',
       detail:
-        'It lists each Sunday’s message with the passage and a video or audio link, and can be a podcast too. The one there now is an example, marked in yellow: replace it with a real one or we delete it before launch.',
+        'It lists each Sunday’s message with the passage and a video or audio link, and can be a podcast too. The example in the editor is hidden from visitors: until the first real one is added, the page says how to watch live.',
     },
     {
       title: 'Where would the recordings come from?',
@@ -218,7 +219,8 @@ const NOTES: Record<string, ClientNote[]> = {
   '/give/': [
     {
       title: 'Giving by mail.',
-      detail: 'If people can mail a check, who should it be made out to and where should it go?',
+      detail:
+        'The page says to make checks out to First Baptist Church of Auburn and mail them to the church. Is that the right name and address?',
     },
     {
       title: 'How gifts are cared for: two facts.',
@@ -242,7 +244,7 @@ const NOTES: Record<string, ClientNote[]> = {
     {
       title: 'The church’s WhatsApp link.',
       detail:
-        '[Jacob: you listed WhatsApp as one of the church’s accounts, with Facebook and TikTok. Do you want it on the website? If so, send us the link: a group invite (it starts https://chat.whatsapp.com/) or a number link (https://wa.me/ and the number). It then shows as a WhatsApp button beside Facebook here, in the footer and in the phone menu. You can add it yourself too: Site settings > Social and footer > Social links, paste the link.]',
+        'You listed WhatsApp as one of the church’s accounts, with Facebook and TikTok. Do you want it on the website? If so, send us the link: a group invite (it starts https://chat.whatsapp.com/) or a number link (https://wa.me/ and the number). It then shows as a WhatsApp button beside Facebook here, in the footer and in the phone menu. You can add it yourself too: Site settings > Social and footer > Social links, paste the link.',
     },
     {
       title: 'The church email address.',

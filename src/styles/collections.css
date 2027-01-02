@@ -16,12 +16,6 @@
   line-height: 1.55;
   color: var(--muted-foreground);
 }
-/* The pre-launch example sermon, alone in the list, is hidden with the other notes in the clean view
-   (the visitor's view, and the default); the warm empty state above it stands in
-   (SermonArchive.astro, WatchLiveLine.astro). */
-html[data-clean-view] [data-placeholder-only] {
-  display: none;
-}
 /* An empty state is a quiet card (2026-10-24): it drew two rules of its own, three lines stacked
    under the section's rule. */
 .c-empty {
