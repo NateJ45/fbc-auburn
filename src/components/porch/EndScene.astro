@@ -79,7 +79,7 @@ const steam = (x: number) =>
   `M${x - 5} ${table.top - 35}c-6-8 6-12 0-20s6-12 0-20M${x + 6} ${table.top - 35}c-6-8 6-12 0-20s6-12 0-20`;
 ---
 
-<div class:list={['es', `es--${scene}`]} aria-hidden="true" data-no-bgpath>
+<div class:list={['end-drawing', `es--${scene}`]} aria-hidden="true" data-no-bgpath>
   <svg viewBox={`0 0 480 ${GROUND}`} focusable="false">
     {scene === 'door' ? (
       <>
@@ -217,20 +217,20 @@ const steam = (x: number) =>
 </div>
 
 <style>
-  .es {
+  .end-drawing {
     --es-ink: var(--auburn-deep);
     --es-paper: #fffdf8;
     --es-candle: #e7b65c;
     view-timeline: --end block;
   }
-  .es svg {
+  .end-drawing svg {
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
   }
-  .es path,
-  .es circle {
+  .end-drawing path,
+  .end-drawing circle {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -404,7 +404,7 @@ const steam = (x: number) =>
     }
   }
   @media print {
-    .es {
+    .end-drawing {
       display: none;
     }
   }

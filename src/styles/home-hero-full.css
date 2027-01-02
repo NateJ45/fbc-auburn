@@ -52,6 +52,16 @@ html[data-hero-under] .hb-hero--full {
   }
 }
 
+/* The "Stand-in photograph" label: under the see-through bar, not on its Menu button, and under the
+   Pause button too where that sits at the top (below 961px). */
+html[data-hero-under] .hb-hero--full .hb-standin {
+  top: calc(var(--hdr-h, 0px) + 68px);
+}
+@media (min-width: 961px) {
+  html[data-hero-under] .hb-hero--full .hb-standin {
+    top: calc(var(--hdr-h, 0px) + 12px);
+  }
+}
 /* Before launch the "Photo needed" note lies over the top of the photo, under the bar, at every width, instead of
    pushing the words below the first screen. */
 html[data-hero-under] .hb-hero--full .hb-hero__shot {

@@ -57,7 +57,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | The Studio's Calendar tool: a month of events, sermons, notices, changed Sundays | `docs/agent/studio-calendar.md` |
 | Editor-driven vs hardcoded | `docs/agent/editor-vs-hardcoded.md` |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check) | `PORTS.md` |
-| Change history (prose ledger; the checkable matrix lives in PORTS.md) | `docs/agent/changelog.md` |
+| Change history (prose ledger; the checkable matrix lives in PORTS.md) | `docs/agent/changelog/` (older: `changelog.md`) |
 | New-project setup runbook + pre-launch checklist | `docs/bootstrap/NEW-PROJECT.md`, `docs/bootstrap/setup-checklist.md` |
 | Per-module enable guides (`events`, `resources`) | `docs/modules/<module-name>.md` |
 | The eleven archived modules: what they are and how to bring one back | `archive/README.md` |
@@ -109,7 +109,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Studio collection tables: sermons, posts, pages, events, notices with status tabs, search, sorting                  | `docs/agent/studio-collections.md`                                   |
 | Editor-driven vs hardcoded                                                                                          | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                                       | `PORTS.md`                                                           |
-| Change history (prose ledger; the checkable matrix lives in PORTS.md)                                               | `docs/agent/changelog.md`                                            |
+| Change history (prose ledger; the checkable matrix lives in PORTS.md)                                               | `docs/agent/changelog/` (older: `changelog.md`)                      |
 | New-project setup runbook + pre-launch checklist                                                                    | `docs/bootstrap/NEW-PROJECT.md`, `docs/bootstrap/setup-checklist.md` |
 | Per-module enable guides (`events`, `resources`)                                                                    | `docs/modules/<module-name>.md`                                      |
 | The eleven archived modules: what they are and how to bring one back                                                | `archive/README.md`                                                  |
@@ -158,7 +158,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | The Studio's Calendar tool: a month of events, sermons, notices, changed Sundays                                    | `docs/agent/studio-calendar.md`                                      |
 | Editor-driven vs hardcoded                                                                                          | `docs/agent/editor-vs-hardcoded.md`                                  |
 | Cross-repo shared improvements (port cards + applied-to matrix + drift check)                                       | `PORTS.md`                                                           |
-| Change history (prose ledger; the checkable matrix lives in PORTS.md)                                               | `docs/agent/changelog.md`                                            |
+| Change history (prose ledger; the checkable matrix lives in PORTS.md)                                               | `docs/agent/changelog/` (older: `changelog.md`)                      |
 | New-project setup runbook + pre-launch checklist                                                                    | `docs/bootstrap/NEW-PROJECT.md`, `docs/bootstrap/setup-checklist.md` |
 | Per-module enable guides (`events`, `resources`)                                                                    | `docs/modules/<module-name>.md`                                      |
 | The eleven archived modules: what they are and how to bring one back                                                | `archive/README.md`                                                  |

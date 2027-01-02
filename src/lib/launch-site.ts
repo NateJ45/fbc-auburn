@@ -41,11 +41,28 @@ export const isLaunched = (files: Files): boolean => currentDomain(files) === LA
 export interface LaunchChange {
   /** What is so today. */
   now: string;
-  /** What the command does about it. */
+  /** What launch does about it: read after "Launch" in the output and "This" in the pull request. */
   then: string;
   files: (files: Files) => string[];
   /** The file's text after launch. Unchanged text means there is nothing to do. */
   apply: (text: string, ctx: { from: string; date: string }) => string;
+}
+
+/**
+ * The new address in place of the old one, except where the two already stand side by side. A list
+ * that names both means both: the review copy goes on being one of our own addresses after launch
+ * (src/lib/new-tab.ts). The site's own address always moves.
+ */
+export function moveAddress(text: string, from: string, to = LAUNCH_DOMAIN): string {
+  const lines = text.split('\n');
+  const besideTheNew = (i: number) => [i - 1, i, i + 1].some((n) => lines[n]?.includes(to));
+  return lines
+    .map((l, i) =>
+      l.includes(from) && (l.startsWith('const _domain = ') || !besideTheNew(i))
+        ? l.replaceAll(from, to)
+        : l,
+    )
+    .join('\n');
 }
 
 /** The rules in public/_headers that hide the church's own address, and the note above them. */
@@ -79,8 +96,8 @@ const only = (file: string) => () => [file];
 
 export const CHANGES: LaunchChange[] = [
   {
-    now: 'The website still gives its review address as its own.',
-    then: `names ${LAUNCH_DOMAIN}`,
+    now: 'The website still gives its review address as its own: to Google, in shared links and in the feeds.',
+    then: `puts ${LAUNCH_DOMAIN} in its place`,
     files: (files) => {
       const from = currentDomain(files);
       return !from || from === LAUNCH_DOMAIN
@@ -88,29 +105,27 @@ export const CHANGES: LaunchChange[] = [
         : Object.keys(files).filter((f) => !LEFT_ALONE(f) && files[f].includes(from));
     },
     apply: (text, { from }) =>
-      text
-        .replaceAll(from, LAUNCH_DOMAIN)
-        .replace(
-          "// Pre-launch: the workers.dev address until the church's own domain is chosen.",
-          "// The church's own address since launch. `npm run launch` (RUNBOOK.md) put it here.",
-        ),
+      moveAddress(text, from).replace(
+        "// Pre-launch: the workers.dev address until the church's own domain is chosen.",
+        "// The church's own address since launch. `npm run launch` (RUNBOOK.md) put it here.",
+      ),
   },
   {
-    now: 'The notes for Jacob, the "photo needed" boxes and the review page are on.',
-    then: 'turns them off; /review/ goes with them',
+    now: 'The notes for Jacob, the example pictures and the review page are on. (Visitors do not see the notes: they open from a link.)',
+    then: 'turns them off, and /review/ goes with them',
     files: only(NOTES),
     apply: (text) =>
       text.replace('export const CLIENT_NOTES_ON = true;', 'export const CLIENT_NOTES_ON = false;'),
   },
   {
     now: `${LAUNCH_DOMAIN} tells Google to stay away.`,
-    then: 'takes out the two rules that hide it (the review copy stays hidden)',
+    then: 'takes out the two rules that say so; the review copy stays hidden',
     files: only(HEADERS),
     apply: (text) => unhide(text),
   },
   {
     now: 'The Report counts from the day the Google account was made.',
-    then: 'counts from launch day',
+    then: 'starts it from launch day',
     files: only(BOARD),
     apply: (text, { from, date }) =>
       from === LAUNCH_DOMAIN
