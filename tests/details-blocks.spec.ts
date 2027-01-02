@@ -40,6 +40,7 @@ async function open(page: Page, width: number, height = 900) {
 async function arrive(page: Page, selector: string) {
   const block = page.locator(selector);
   await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300); // what starts the fades gets its turn on a slow runner too (2027-01-02)
   await block.evaluate(async (el) => {
     const frame = () => new Promise((done) => requestAnimationFrame(done));
     await frame();

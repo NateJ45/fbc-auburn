@@ -230,7 +230,7 @@ export function porchDoors(facts: DoorFacts, writeHref: string | null): PorchDoo
     doors.push({
       kind: 'write',
       title: 'Write to us',
-      note: writeHref ? 'Below, or by email to the office.' : 'By email to the office.',
+      note: writeHref ? 'Below, or by email to the church.' : 'By email to the church.',
       action: writeHref ? 'Send a message' : (facts.email?.display ?? ''),
       href: writeHref ?? facts.email?.href ?? '',
     });

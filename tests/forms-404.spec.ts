@@ -263,8 +263,12 @@ test.describe('chip-first forms', () => {
     const trouble = write.getByRole('alert').filter({ hasText: 'did not send' });
     await expect(trouble).toBeInViewport();
     await expect(trouble).toContainText('What you wrote is still here');
-    const [a, b] = [await trouble.boundingBox(), await button.boundingBox()];
-    expect(Math.abs(b!.y - (a!.y + a!.height))).toBeLessThan(60);
+    // Both read at one moment: the page is still scrolling to the answer (2027-01-02).
+    const gap = await trouble.evaluate(
+      (answer, send) => send!.getBoundingClientRect().top - answer.getBoundingClientRect().bottom,
+      await button.elementHandle(),
+    );
+    expect(Math.abs(gap)).toBeLessThan(60);
     await expect(box).toHaveValue('Hello there.');
 
     up = true;
