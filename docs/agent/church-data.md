@@ -36,6 +36,8 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   service they had never heard of, and missed the page that explains checks. `src/lib/give.ts` writes the
   line beside the button (who is paid, and who handles the card).
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
+- The clock (`src/lib/church-clock.ts`: the time zone, `churchNow`, `clockLabel`) is a file of its own that
+  `church-facts.ts` passes on, so a browser script that needs only the time of day is not sent the rest.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
   `src/lib/church-data.ts`; never read the raw settings document for a fact, and never type a
