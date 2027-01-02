@@ -150,6 +150,16 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     // Under the list (Children, by time of day)
     'promise',
     'handover',
+    // An invitation (2027-01-02): what goes on the card, what the message says, and the friend's page.
+    'sundayCard',
+    'sundayWords',
+    'wednesdayCard',
+    'wednesdayWords',
+    'eventCard',
+    'eventWords',
+    'sundayLine',
+    'wednesdayLine',
+    'wednesdayDoor',
   ],
   pictures: [
     'image',

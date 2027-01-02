@@ -48,6 +48,15 @@ export const eventsConfig: EventsConfig = {
       params: { destination: 'tithely' },
     },
 
+    // Inviting a friend (2027-01-02): a link to the page that makes the card. What is done there is
+    // sent by src/scripts/invite-maker.ts as invite_share, with how and what for, never the name.
+    {
+      own: true,
+      path: /^\/invite(\/|$)/,
+      event: 'invite_open',
+      describe: 'inviting a friend (that it was done and how, never a name or who it was for)',
+    },
+
     // A sermon video kept on Facebook (the Sermon page offers "Watch on Facebook") is a watch,
     // not a social link; the church's Facebook page itself falls through to the social rule.
     { host: 'fb.watch', event: 'watch_click', params: { destination: 'facebook' } },

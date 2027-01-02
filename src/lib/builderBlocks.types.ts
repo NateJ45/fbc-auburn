@@ -399,6 +399,31 @@ export interface ProjectedVisitAnswersSection {
   showTimes?: boolean | null;
   cta?: ProjectedCtaBlock | null;
 }
+/** An invitation (2027-01-02): the page that makes one. The days come from src/lib/invite-days.ts. */
+export interface ProjectedInviteMakerSection {
+  _type: 'inviteMakerSection';
+  _key: string;
+  heading?: string;
+  intro?: string;
+  sundayCard?: string;
+  sundayWords?: string;
+  wednesdayCard?: string;
+  wednesdayWords?: string;
+  eventCard?: string;
+  eventWords?: string;
+}
+/** An invitation: the page the friend opens. `rows` are Plan your visit's own answers. */
+export interface ProjectedInviteWelcomeSection {
+  _type: 'inviteWelcomeSection';
+  _key: string;
+  heading?: string;
+  sundayLine?: string;
+  wednesdayLine?: string;
+  wednesdayDoor?: string;
+  primaryCta?: ProjectedCtaBlock | null;
+  secondaryCta?: ProjectedCtaBlock | null;
+  rows?: ProjectedVisitAnswersSection['rows'];
+}
 /** Six blocks scouted from Details (2026-12-14); the logic is src/lib/details-blocks.ts. */
 export interface ProjectedPhotoGrowSection {
   _type: 'photoGrowSection';
@@ -496,7 +521,9 @@ export type BuilderPageBlock =
   | ProjectedStackedCardsSection
   | ProjectedPewNotesSection
   | ProjectedCircleGallerySection
-  | ProjectedContactPanelSection;
+  | ProjectedContactPanelSection
+  | ProjectedInviteMakerSection
+  | ProjectedInviteWelcomeSection;
 // scaffold:end
 
 /** Every builder block type; SectionRenderer hands these to BuilderBlock.astro. */
@@ -535,6 +562,8 @@ export const BUILDER_BLOCK_TYPES: ReadonlySet<string> = new Set<BuilderPageBlock
   'pewNotesSection',
   'circleGallerySection',
   'contactPanelSection',
+  'inviteMakerSection',
+  'inviteWelcomeSection',
   // scaffold:end
 ]);
 

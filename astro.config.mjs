@@ -249,6 +249,10 @@ const hiddenPagePaths = new Set(
     .map((/** @type {string} */ slug) => `/${slug}`),
 );
 
+// What a friend opens from an invitation: never in search, whatever the Studio page says
+// (src/pages/[slug].astro and src/pages/come/wednesday.astro say noindex).
+hiddenPagePaths.add('/come').add('/come/wednesday');
+
 // Sample events and posts (ids starting "sample-", src/lib/sample-content.ts) are noindex on their
 // own pages, so they leave the sitemap too (2027-01-01).
 for (const path of await cmsQuery(
