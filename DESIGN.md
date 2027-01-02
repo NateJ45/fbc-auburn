@@ -365,6 +365,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     to the church door with a numbered stop for each step, and somebody stands at its near end: choosing
     an answer walks them there and the bricks behind them turn red, then the page goes to that step's
     words. A stop can be pressed too (2027-01-02, `PathToTheDoor.astro`, `path-drawing.ts`).
+  - **The end of a page** (Invitation band, 2027-01-02, `FinalCta.astro`, `EndScene.astro`): the words and
+    one button on the left, a drawing on the right that stands on the footer as its ground. The church's
+    porch: the doors swing open as the page comes to its end, light falls down the steps, and somebody at
+    the door puts a hand up to a parent and child. Or two people with coffee and an open Bible, a lamp over
+    them hanging from the top of the band. The first goes with a button that says come, the second with one
+    that goes to Contact; the editor can pick either or none. On a phone the drawing sits under the button.
+    With motion off the doors simply stand open. It replaced a centred logo over a centred line.
   - **Leader letter** (Leadership): the pastor's portrait (or his initials on brown) beside a paper
     letter: his story, signed in display italic with his role, a dashed P.S. and one button. Under it
     the people as soft rounded tiles; a face with a note opens a brown panel (a tall panel from the
@@ -452,7 +459,7 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   it, drawn by code (`scripts/lib/auburn-mark.mjs`, seeded) rather than traced. The upright curls in
   from the lower left and runs straight up, the crossbar arches over it, and both run to the edge of
   the wall; a thin even mortar line follows the cut. The full mark shows at about 64 px and up (Home
-  hero, page head, closing band), the small mark (flat) below that (header, share cards, Studio), and
+  hero, page head), the small mark (flat) below that (header, share cards, Studio), and
   the tiny mark (a solid disc cut into four pieces) at 32 px and under (favicon, Studio side rail).
   The name is always small tracked caps "First Baptist Church of" over a large "Auburn" in Young
   Serif. Colours: brick `#8E3519`, ink `#2B130B`, cream `#FBF6EF`. On a dark ground the mark's own

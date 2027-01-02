@@ -59,7 +59,7 @@ All six are self-contained in the cadence (each draws the white band its page dr
 | `gallerySection`   | CONTENT        | Image grid with optional lightbox, configurable column count                     |
 | `quoteSection`     | CONTENT        | Pull quote with attribution and optional context line                            |
 | `statSection`      | SELF_CONTAINED | Row of up to 4 labeled numbers (auto-counted up animation)                       |
-| `ctaBandSection`   | SELF_CONTAINED | Full-width call-to-action band, optional background photo                        |
+| `ctaBandSection`   | SELF_CONTAINED | The words, one button and a drawing that stands on the footer; or a dark photo   |
 | `videoSection`     | CONTENT        | YouTube or Vimeo embed with optional heading and caption                         |
 | `spacerSection`    | SELF_CONTAINED | Explicit vertical gap -- ornament, line, or invisible space                      |
 | `logoStripSection` | SELF_CONTAINED | Row or grid of client/partner logos with optional eyebrow and headline           |
@@ -181,6 +181,8 @@ The `<summary>` triggers carry `.nav-underline` and get `aria-current="page"` (w
 Every page ends with one closing device, then a footer of facts and links:
 
 - **One closing device.** A page that ends on its own closing band (`FinalCta.astro`, marked `data-final-cta`) does not also get the footer's where-next rows (`WhereNext.astro` hides itself with `body:has(main [data-final-cta])`); a page without one gets the rows. The rows never list the page you are on. Since 2026-10-26 the short pages get none either: the Bulletin, a sermon's own page and the 404 (`SHORT` in `WhereNext.astro`).
+- **The drawing on the closing band** (2027-01-02): `endScene()` in `src/lib/end-scene.ts` picks it from the button (Contact gets the coffee, anything else the church door) unless the editor has chosen (`drawing` on the block). `EndScene.astro` draws it, with a CSS scroll timeline and no script.
+- **The same picture is not shown twice.** The footer's photo of the building steps aside on a page that already has it (`showsPicture()` in `src/lib/page-pictures.ts`, passed as `footerPhoto` to `BaseLayout.astro`): Plan your visit and About.
 - **No footer buttons.** The footer's "Plan your visit" and "Ask a question" buttons are gone: the header carries the visit button and the page list covers the rest. (`siteSettings.footerSecondaryCta` is no longer drawn.)
 - **The This Sunday panel only where nothing above gives the times.** `Footer.astro` leaves it out on Home and Plan your visit, and CSS hides it on any page whose `<main>` holds `[data-this-sunday]`, `[data-service-times]` or `.times-band-wrap`. Give a new Sunday card one of those markers.
 - **The verse on Home only**, at `clamp(2rem, 1.2rem + 2.5vw, 3.5rem)`: wrapped and still on a phone, sliding with the scroll from 768px (`docs/agent/animation.md`).
