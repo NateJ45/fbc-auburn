@@ -805,8 +805,8 @@ function isGroupActive(items: { href: string }[]) {
 </script>
 
 {/* Board E header states (2026-10-17). data-scrolled: the page has moved, so the bar compacts
-    (64px lockup, hairline and shadow). data-past (Home only): the hero's big lockup has gone under
-    the bar, so the logo slot swaps the Sunday note for the logo. One passive scroll listener,
+    (64px lockup, hairline and shadow). data-past is set on the server and stays: Home's hero has had
+    no big lockup of its own to wait for since 2026-10-23. One passive scroll listener,
     bound once and re-read after every View Transitions navigation. CSS: src/styles/auburn.css. */}
 <script>
   const updateHeaderState = () => {
@@ -849,14 +849,6 @@ function isGroupActive(items: { href: string }[]) {
       root.removeAttribute('data-hero-under');
       header.removeAttribute('data-over-hero');
     }
-    if (!header.hasAttribute('data-home')) return;
-    const masthead = document.querySelector<HTMLElement>('.hb-masthead');
-    // Home opens on a photo hero since 2026-10-23, with no big lockup of its own, so the bar shows
-    // the logo from the start (data-past is also rendered on the server, so nothing flashes).
-    const past = masthead
-      ? masthead.getBoundingClientRect().bottom < header.getBoundingClientRect().height
-      : true;
-    header.toggleAttribute('data-past', past);
   };
   const hw = window as typeof window & { __headerStateBound?: boolean };
   if (!hw.__headerStateBound) {

@@ -696,8 +696,8 @@ html .site-search-dialog {
 
 /* ---- Header, board E (2026-10-17): the lockup at 84px from 1280px (64px below that and once the page
    scrolls), a compact frosted-white bar when scrolled, and on Home at desktop the Sunday note in
-   the logo slot until the hero's own lockup passes under the bar (data-past, set by the script at
-   the end of Header.astro). ---- */
+   the logo slot until the hero's own lockup passes under the bar (data-past, set on the server
+   in Header.astro). ---- */
 .site-header__logo {
   height: 44px;
 }
