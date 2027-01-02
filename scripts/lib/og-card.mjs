@@ -114,6 +114,9 @@ const isEvening = (when) => {
 /**
  * The card as one self-contained HTML string (fonts, drawing and the mark inlined). Exported so
  * the build can hash it: the same HTML always draws the same picture.
+ * @param {{ title: string, kicker?: string, home?: boolean,
+ *   brand?: Partial<typeof DEFAULT_BRAND>, mark?: string }} opts
+ * @returns {string}
  */
 export function cardHtml({ title, kicker, home = false, brand = {}, mark }) {
   brand = { ...DEFAULT_BRAND, ...brand };
