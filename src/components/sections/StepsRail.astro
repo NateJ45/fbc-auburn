@@ -18,7 +18,7 @@
 import SectionHeading from '@/components/SectionHeading.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import MarkBuild from '@/components/motion/MarkBuild.astro';
-import { stoneSrcs, stoneIconSrc } from '@/components/motion/stones';
+import { stoneIconSrc } from '@/components/motion/stones';
 import { surfaceClass } from '@/lib/surfaces';
 import { withTrailingSlash } from '@/lib/href';
 import type { ProjectedStepsRailSection } from '@/lib/pageBuilder.types';
@@ -42,7 +42,6 @@ const {
   primaryVariant = 'primary',
 } = Astro.props as Props;
 
-const stones = await stoneSrcs();
 const rows = await Promise.all(
   steps.filter((s) => s?.title).map(async (s) => ({ ...s, iconSrc: await stoneIconSrc(s.icon) })),
 );
@@ -54,7 +53,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   aria-labelledby={heading ? headingId : undefined}
   data-no-bgpath
   data-bgpath-page
-  data-stones={stones.join(',')}
 >
   <div class="mx-auto max-w-content px-m py-section-lg">
     {heading && (

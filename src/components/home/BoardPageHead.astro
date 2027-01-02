@@ -20,7 +20,6 @@ import StoneHeading from '@/components/StoneHeading.astro';
 import StoneIcon from '@/components/StoneIcon.astro';
 import SectionLabel from './SectionLabel.astro';
 import TimesBand from '@/components/church/TimesBand.astro';
-import { stoneSrcs } from '@/components/motion/stones';
 import { splitHeadingAccent } from '@/lib/heading-accent';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import type { ComponentProps } from 'astro/types';
@@ -66,9 +65,8 @@ const {
 const split = splitHeadingAccent(headline, headingAccent);
 const hasImage = !!image?.asset;
 const side = hasImage || !!icon;
-// The flow rule (2026-12-13): the head hands motion.ts the stone pictures, so the faint stone path
-// runs behind every inner page, not only those with a Walk or a Steps rail (src/styles/section-flow.css).
-const stones = await stoneSrcs();
+// The flow rule (2026-12-13): data-bgpath-page asks for the faint brick path behind the page, on every
+// inner page and not only those with a Walk or a Steps rail (src/scripts/brick-trail.ts).
 ---
 
 <section
@@ -76,7 +74,6 @@ const stones = await stoneSrcs();
   aria-labelledby={headingId}
   data-hero="board"
   data-bgpath-page
-  data-stones={stones.join(',')}
 >
   <div
     class:list={[

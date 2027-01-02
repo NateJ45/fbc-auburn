@@ -83,7 +83,7 @@ Young Serif were each used at every opportunity, so none of them was special. No
   red brick on 2026-10-27 (see Colors).
 - **Sections flow** (2026-12-13, `src/styles/section-flow.css`): no hard line between sections. Breaks paint
   nothing, tinted bands fade in and out, dark bands (Feature, Brick, the Image + text panel) float as rounded
-  panels inset from the window, the footer has no sill and the page fades into its brown, and the faint stone
+  panels inset from the window, the footer has no sill and the page fades into its brown, and the faint brick
   path runs behind every inner page.
 - **Less brick**: no sill (retired by the flow rule); the cream brick wall, the sky and navy tiles behind text and
   the This Sunday card's tile are gone (the card is plain navy with one 12px brick course on top); at most two

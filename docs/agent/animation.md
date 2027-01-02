@@ -499,12 +499,15 @@ only; one moving moment per page; the cross never rotates or tilts; reduced moti
   "The church mark" under Picture (`imageTextSection.art = mark`); About uses it for "The story in our mark", where (a calm page) it shows finished; it is laid only on a full-motion page.
 - **Baptism** (`BaptismGraphic.astro`, `art = baptism`): the green ring turns about 14 degrees across the scroll
   and the ripples swell; `#cross` is never transformed.
-- **Background path**: on a page with a rail or a walk, faint stones on an S-curve behind `<main>`, laid just ahead
-  of the reader; it skips the hero and any `[data-no-bgpath]` section. Script only (it needs layout). `layPath()`
-  reads every rect first, computes the curve's points in plain arithmetic and adds the stones in one
-  write; never append inside the loop or go back to `getPointAtLength` (each call forced a page style
-  recalculation: about 940ms per load on a phone, 2026-10-24). Hidden on the
-  board E inner pages since 2026-10-17 (`src/styles/board.css`): its stones drifted under body text.
+- **Background path** (redrawn 2027-01-02, `src/scripts/brick-trail.ts`): behind an inner page runs a faint brick
+  path, two and a half bricks wide in running bond, led round the words. It was the mark's stepping stones, one every
+  104px, which read as petals. The page is read once into a grid of taken squares (words, controls, pictures, dark
+  panels), the cheapest way down that grid is worked out, and the courses that touch nothing are laid along it; a
+  glimpse under nine courses is left out. `BoardPageHead`, the steps rail and the walk ask for it with
+  `data-bgpath-page`; it skips the page head and any `[data-no-bgpath]` section, and Home hides it. Its script is
+  fetched when the page is idle and only on pages that ask. Every read comes before any write: never append inside the
+  loop (each append once forced a page style recalculation, about 940ms per load on a phone, 2026-10-24). Put
+  `data-object` on anything new it should walk round. `tests/brick-trail.spec.ts` holds it off the words.
 - **Walk in with us** (`walkSection`): since 2026-10-24 a single column of stops down a gold stepping-stone path
   (the timeline's dashes), each stop beside its stone icon, picked in code from the stop's words
   (`src/lib/walk-stops.ts`; the schema has no icon field). No script of its own: the flow layer fades the stops up.

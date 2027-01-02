@@ -726,8 +726,7 @@ dividers, the "Off the path" 404, and church copy on Home, About, Contact, FAQ, 
   welcome in Pastor Jacob's own words.]" until he writes it (Studio: Home, Who we are, Text).
 - Waiting on the church: a Give link (the Give card goes to Contact until there is one).
 - Inner pages are on board E's grammar (2026-10-17): white ground, stepping-stone rules, one left
-  edge, no arch. Still open there: the picture slots show shot requests until the photos come (1x, the shot list), and the faint background path from the motion layer is
-  hidden on these pages (`board.css`); bring it back only if Nathan wants it under the white.
+  edge, no arch. Still open there: the picture slots show shot requests until the photos come (1x, the shot list).
 
 Service times, the 1959 founding and Hebrews 13:8 are still unconfirmed with the church; copy
 marks them "to be confirmed". Since 2026-10-17 the facts themselves live in Site settings > Church

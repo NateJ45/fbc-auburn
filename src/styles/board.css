@@ -311,9 +311,9 @@ main:is(:has(.board-head), :has(> .hb)) .steps-rail__intro > * {
   margin-inline: 0;
 }
 
-/* ---- The faint background path stays off the board pages: their stone moment is the page head
-   or the mark, and its stones drifted under body text. (motion.ts still lays it; it is hidden.) */
-main:is(:has(.board-head), :has(> .hb)) > svg.bgpath {
+/* ---- Home keeps the faint brick path off: its photo hero and ribbon are its thread. On the inner
+   pages it runs behind the whole page, led round the words (src/scripts/brick-trail.ts). */
+main:has(> .hb) > svg.bgpath {
   display: none;
 }
 
