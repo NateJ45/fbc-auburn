@@ -36,7 +36,7 @@ const { entries } = Astro.props;
 
 {entries.length >= INDEX_MIN && (
   <>
-    <nav class="otp" aria-label="On this page" data-otp data-flow="off">
+    <nav class="on-this-page" aria-label="On this page" data-otp data-flow="off">
       <p class="otp__title">On this page</p>
       <ol class="otp__list" role="list">
         {entries.map((e) => (
@@ -160,14 +160,14 @@ const { entries } = Astro.props;
   }
 
   /* ---- From 1024px: the rail ---------------------------------------------------------------- */
-  .otp {
+  .on-this-page {
     display: none;
   }
   @media (width >= 64rem) {
     .otp-bar {
       display: none;
     }
-    .otp {
+    .on-this-page {
       position: fixed;
       z-index: 30;
       top: 50%;
@@ -190,7 +190,7 @@ const { entries } = Astro.props;
       width: 30px;
     }
     /* Away while the footer is on screen (the script sets data-otp-away). */
-    .otp[data-otp-away] {
+    .on-this-page[data-otp-away] {
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
@@ -246,13 +246,13 @@ const { entries } = Astro.props;
       opacity: 0;
       transition: opacity 160ms ease;
     }
-    .otp:is(:hover, :focus-within) {
+    .on-this-page:is(:hover, :focus-within) {
       width: min(19rem, calc(100vw - 32px));
       padding: 14px 16px 14px 8px;
       background: #ffffff;
       box-shadow: var(--shadow-raised);
     }
-    .otp:is(:hover, :focus-within) .otp__title {
+    .on-this-page:is(:hover, :focus-within) .otp__title {
       position: static;
       width: auto;
       height: auto;
@@ -267,7 +267,7 @@ const { entries } = Astro.props;
        grows. Left to wrap inside the widening card, they broke one word per line at the narrow
        in-between widths, the card hit its 70vh cap, and being centred on top: 50% it leapt up the
        screen for a moment before settling (2026-12-12). */
-    .otp:is(:hover, :focus-within) .otp__text {
+    .on-this-page:is(:hover, :focus-within) .otp__text {
       flex: none;
       width: calc(19rem - 48px);
       clip-path: none;
@@ -287,7 +287,7 @@ const { entries } = Astro.props;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .otp,
+    .on-this-page,
     .otp__tick,
     .otp__text,
     .otp-bar,
@@ -298,8 +298,8 @@ const { entries } = Astro.props;
   /* Not on paper. The descendants too: the rail's labels sit at opacity 0 until hover, and the
      print check (tests/print.spec.ts) reads each element's own display, not its ancestors'. */
   @media print {
-    .otp,
-    .otp *,
+    .on-this-page,
+    .on-this-page *,
     .otp-bar,
     .otp-bar * {
       display: none;

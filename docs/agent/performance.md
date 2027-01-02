@@ -67,6 +67,12 @@ router after the first page has settled (scripts in the session scratchpad, `nav
   and with motion on after a full scroll): zero differences. **If a script ever builds a class
   name from pieces** (`'cb-' + kind`), its rule would be dropped: name the prefix in `KEEP` at the
   top of the script.
+- **Name a block in full, and let a shared script look for a marker.** The purge looks for a
+  class's letters, anywhere on the page or in its scripts. `.es` was found inside "images", `.cl`
+  inside "class" and `.st-link` inside the search box's `suggest-link`, so every page kept those
+  blocks' styles. A class that a script on every page asks for (`.itp__grid`) stays everywhere too.
+  Until 2027-01-02 that was 4.4 KB of Home. So write `on-this-page`, not `otp`, and give the
+  script a data attribute to look for (`data-object`, `data-text-body`).
 - **Linked sheets were measured again and lost the first visit** (about 0.3 to 0.4 s later first
   paint, one more round trip before anything draws) while winning the next page by 20 to 40 KB.
   The purge closes most of that gap, so inline stays (`astro.config.mjs` comment).

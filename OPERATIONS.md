@@ -526,8 +526,8 @@ once the organiser has downloaded them (the key is in the RSVPs tool's download 
 ## Studio workflow tools (PORTS.md card 117)
 
 - **Morning change note** (`.github/workflows/change-note.yml`, ON). Daily at 10:00 UTC (6 AM Eastern in summer,
-  5 AM in winter); uses the `SANITY_AUTH_TOKEN` secret and the `SANITY_PROJECT_ID` and `SITE_URL` variables, all
-  already set. The issue "What changed on <date>" emails whoever watches the repo. Try it by hand with Actions >
+  5 AM in winter); uses the `SANITY_AUTH_TOKEN` secret and the `SANITY_PROJECT_ID` variable, both
+  already set, and links to the address in `astro.config.mjs`. The issue "What changed on <date>" emails whoever watches the repo. Try it by hand with Actions >
   Morning change note > Run workflow, or locally: `node --experimental-strip-types scripts/change-note.mjs --dry --hours 72`
   (needs `SANITY_AUTH_TOKEN` in `.env`). Deletions are reported only when they went through the Trash.
 - **Share a preview.** Needs one Worker secret, 32+ random characters:

@@ -6,7 +6,7 @@ Always-loaded rules for this repo, the website for First Baptist Church of Aubur
 **Read `docs/PENDING.md` early in a session.** It is the live registry of open loops: queued work, known gaps, and waiting-on-a-human items. If you finish or discover one, update it in the same commit.
 
 Companion tactical runbook: `OPERATIONS.md`. Setup followed the starter's `docs/bootstrap/NEW-PROJECT.md`; `docs/bootstrap/setup-checklist.md` is its sign-off. `PORTS.md` is a copy of the starter's registry of shared improvements (see Ports below).
-Design context: `PRODUCT.md` (brief) and `DESIGN.md` (brand tokens and rules). The reskin history and the current design layers (board E home, flow layer, shapes, client notes layer, CTA budget) are in `docs/claude/overview.md` ("Design context and reskin history") and `docs/agent/changelog.md`.
+Design context: `PRODUCT.md` (brief) and `DESIGN.md` (brand tokens and rules). The reskin history and the current design layers (board E home, flow layer, shapes, client notes layer, CTA budget) are in `docs/claude/overview.md` ("Design context and reskin history") and the change history, `docs/agent/changelog/` (one file per change; older ones in `docs/agent/changelog.md`).
 
 ## What this is
 
@@ -26,7 +26,7 @@ The must-knows:
 - `npm run dev`: dev server on :4321, Studio at `/studio`.
 - `npm run typegen`: regenerate Sanity types. Run after ANY schema change, before `npm run build`. `npm run build:full` chains both.
 - `npm run build`: `astro build` plus the post-build scripts (CSS purge, brand icons, share cards, CSP, search index), `scripts/check-private-notes.mjs` (stops on a `[Jacob: ...]` note in a built page), then, always last, `scripts/check-deploy-files.mjs` (leaves out any `_redirects` or `_headers` line Cloudflare would refuse; card 245, `docs/agent/seo.md`). Does NOT chain typegen. Full chain in `docs/claude/build-and-scripts.md`.
-- `npm run launch:check`: what stands between today and launch, in plain words, the church's list and the website's (`scripts/launch.mjs`; the rules are in `src/lib/launch-church.ts` and `launch-site.ts`). Reads the code, the published content and GitHub's settings; writes nothing.
+- `npm run launch:check`: what stands between today and launch, in plain words, the church's list and the website's (`scripts/launch.mjs`; the rules are in `src/lib/launch-church.ts` and `launch-site.ts`). Reads the code, the published content and GitHub's settings; writes nothing. `npm run launch` says what launching changes, and `npm run launch -- --write` does it on a branch and opens the pull request (it refuses while something stops the launch, unless Nathan names it with `--accept`; the stock photo at the top of Home has to be settled first). `npm run launch:verify -- <address>` checks the result from outside (`src/lib/launch-verify.ts`). Launching is Nathan's call, never a session's.
 - `npm run check` (`astro check && npm run lint`) is the fast gate; `npm run check:full` is typegen, build and unit tests (`test:unit` includes the scripts tests).
 - `npm run test:unit` (node --test, `src/lib/*.test.ts`, then `npm run test:scripts`; six are GATES: `theme-tokens`, `layout-variants`, `section-fields`, `site-layout`, `corner-shadow-scale`, `porch-scale`). `npm test` is the Playwright suite. Also `npm run format:check` and `npm run check:links`.
 - `npm run preview`: `wrangler dev` on the last build; the only way to exercise SSR routes locally.

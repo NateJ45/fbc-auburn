@@ -10,6 +10,7 @@ import {
   changesLeft,
   currentDomain,
   isLaunched,
+  moveAddress,
   siteLines,
   unhide,
   type Files,
@@ -64,6 +65,21 @@ test('after launch the whole site names the new address, and Google is let in', 
   assert.match(after['src/data/client-notes.ts'], /CLIENT_NOTES_ON = false;/);
   assert.match(after['src/config/accounts.ts'], /id: 'analytics',[^}]*base: 'connected'/);
   assert.doesNotMatch(after['src/config/accounts.ts'], /Switched on when the website launches/);
+});
+
+test('a list that names both addresses keeps both, and the site’s own address always moves', () => {
+  const wide = `const OWN = ['${LAUNCH_DOMAIN}', '${REVIEW}'];`;
+  const tall = `const OWN = [\n  '${LAUNCH_DOMAIN}',\n  '${REVIEW}',\n];`;
+  for (const list of [wide, tall]) assert.equal(moveAddress(list, REVIEW), list);
+  assert.equal(
+    moveAddress(`site: 'https://${REVIEW}',`, REVIEW),
+    `site: 'https://${LAUNCH_DOMAIN}',`,
+  );
+  const noted = `// ${LAUNCH_DOMAIN} once it is open.\nconst _domain = '${REVIEW}';`;
+  assert.match(moveAddress(noted, REVIEW), /const _domain = 'firstauburn\.org';/);
+  // A link to the review copy is still a link to one of our own pages after launch.
+  const links = read('src/lib/new-tab.ts');
+  assert.equal(moveAddress(links, REVIEW), links);
 });
 
 test('the review copy stays hidden from Google, and the church’s address does not', () => {
