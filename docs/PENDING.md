@@ -3,14 +3,14 @@
 Created 2026-08-28 (PORTS.md card 15). This is a **registry, not a narrative**: every
 entry is a live open loop with its blocker, and it is edited in the same commit as the
 thing it tracks. When an item closes, delete it and note the closure in
-`docs/agent/changelog.md`, which is the prose ledger.
+`docs/agent/changelog/` (one file per change; older ones in `changelog.md`), the prose ledger.
 
 Read this early in a session. The point is that a new session inherits the queue instead
 of rediscovering it.
 
 Related registries: `PORTS.md` (what is shared with the rest of the site family, plus the
-applied-to matrix and `npm run sync-check`), `docs/agent/changelog.md` (what happened, in
-sequence).
+applied-to matrix and `npm run sync-check`), `docs/agent/changelog/` (what happened, one file per
+change; older ones in `changelog.md`).
 
 ---
 

@@ -6,7 +6,7 @@ Always-loaded rules for this repo, the website for First Baptist Church of Aubur
 **Read `docs/PENDING.md` early in a session.** It is the live registry of open loops: queued work, known gaps, and waiting-on-a-human items. If you finish or discover one, update it in the same commit.
 
 Companion tactical runbook: `OPERATIONS.md`. Setup followed the starter's `docs/bootstrap/NEW-PROJECT.md`; `docs/bootstrap/setup-checklist.md` is its sign-off. `PORTS.md` is a copy of the starter's registry of shared improvements (see Ports below).
-Design context: `PRODUCT.md` (brief) and `DESIGN.md` (brand tokens and rules). The reskin history and the current design layers (board E home, flow layer, shapes, client notes layer, CTA budget) are in `docs/claude/overview.md` ("Design context and reskin history") and `docs/agent/changelog.md`.
+Design context: `PRODUCT.md` (brief) and `DESIGN.md` (brand tokens and rules). The reskin history and the current design layers (board E home, flow layer, shapes, client notes layer, CTA budget) are in `docs/claude/overview.md` ("Design context and reskin history") and the change history, `docs/agent/changelog/` (one file per change; older ones in `docs/agent/changelog.md`).
 
 ## What this is
 
