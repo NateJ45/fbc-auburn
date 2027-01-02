@@ -30,9 +30,11 @@ no reader left.
 photo at the top of Home. It does not: the site opens with the notes off, so everybody sees the
 example clip, with no label. At launch the example goes, and the stock picture saved in the Studio
 takes its place, this time with "Stand-in photograph" on it. The line now says both, from the same
-shot list the page uses, and a test keeps every other line from claiming a note hides something.
+shot list the page uses, and a test keeps every other line from claiming a note hides something. On a
+phone that label sat on the Menu button; it is under the header now, wherever a picture carries it.
 
 **Empty pages.** News and notes and Sermons told visitors that posts were "on their way" and that
-messages would appear "once the church's video channel is connected". Both now say that nothing is
-posted right now and where to look instead (`scripts/content/empty-words.mjs`). `launch:check` quotes
+messages would appear "once the church's video channel is connected", and Sermons promised one after
+each Sunday. They now say that nothing is posted right now and where to look instead
+(`scripts/content/empty-words.mjs`). `launch:check` quotes
 what each empty page says, so the next such sentence is seen before visitors see it.

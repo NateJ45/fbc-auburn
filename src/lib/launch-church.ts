@@ -372,7 +372,7 @@ export function churchLines(
       'bulletin',
       false,
       'No bulletin has been uploaded yet.',
-      '/bulletin/, which says the first one is not up yet.',
+      '/bulletin/ says that the order of service will be there with the bulletin.',
       "Jacob uploads this week's: Studio > Home > Upload the bulletin.",
     );
 
