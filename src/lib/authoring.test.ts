@@ -381,6 +381,17 @@ const MAX_LENGTH: Record<string, Record<string, number>> = {
   circleGallerySection: { eyebrow: 40 },
   contactPanelSection: { eyebrow: 40, heading: 80, intro: 200, buttonLabel: 30, panelTitle: 60 },
   wideningHeroSection: { eyebrow: 40, heading: 40, intro: 280 },
+  inviteMakerSection: {
+    heading: 40,
+    intro: 160,
+    sundayCard: 40,
+    sundayWords: 240,
+    wednesdayCard: 40,
+    wednesdayWords: 240,
+    eventCard: 30,
+    eventWords: 240,
+  },
+  inviteWelcomeSection: { heading: 40, sundayLine: 60, wednesdayLine: 60, wednesdayDoor: 120 },
   // scaffold:end
 };
 const COUNT: Record<string, [string, number, number]> = {

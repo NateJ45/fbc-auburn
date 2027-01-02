@@ -246,6 +246,12 @@ const SECTION_ARMS = `
           .pageBuilder[_type == "visitAnswersSection" && count(rows) > 0][0].rows
       )
     },
+    // What an invited friend opens: the answers typed on Plan your visit, never typed again.
+    _type == "inviteWelcomeSection" => {
+      ..., primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION},
+      "rows": *[_type == "page" && slug.current == "plan-your-visit"][0]
+        .pageBuilder[_type == "visitAnswersSection" && count(rows) > 0][0].rows
+    },
     _type == "stackedCardsSection" => {
       ..., cards[]{ ..., image${IMAGE_PROJECTION}, link${CTA_PROJECTION} }
     },

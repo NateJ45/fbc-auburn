@@ -128,6 +128,8 @@ export const PAGE_OPENERS = new Set([
   'notesLedgerSection',
   'christmasCardsSection',
   'wideningHeroSection',
+  'inviteMakerSection',
+  'inviteWelcomeSection',
 ]);
 
 /** True when this row is the page's head: the banner, or a porch block that comes first. */
