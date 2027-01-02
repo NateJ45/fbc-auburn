@@ -12,6 +12,10 @@ html[data-hero-under] .hb-hero--full.hb-hero--dusk {
   overflow: clip;
   background: #160904;
 }
+/* The dark the see-through bar takes once the words pass under it (home-hero-full.css). */
+html:has(.hb-hero--dusk) {
+  --hero-dark: #1a0a05;
+}
 .hb-hero--dusk .hb-hero__inner {
   flex: 1 1 auto;
 }
