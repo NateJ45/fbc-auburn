@@ -437,6 +437,12 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
     {/* Copy-link headings and anchor landing (2026-12-13, HeadingLinks.astro). */}
     <HeadingLinks />
 
+    {/* A press during the page-to-page fade ends it and counts (press-through.ts). */}
+    <script>
+      import { initPressThrough } from '@/scripts/press-through';
+      initPressThrough();
+    </script>
+
     {/* The stone path's motion: reveals, the background path, the Walk in with us plan. */}
     <script>
       import '@/scripts/motion';
