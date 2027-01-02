@@ -20,7 +20,11 @@ const events = (n: number): Doc[] =>
 function ready(): Doc[] {
   return [
     ...events(FIRST_EVENTS),
-    { _id: 'homePage', _type: 'homePage', pageBuilder: [{ _type: 'heroSection' }] },
+    {
+      _id: 'homePage',
+      _type: 'homePage',
+      pageBuilder: [{ _type: 'heroSection', backgroundImage: { asset: { _ref: 'image-h' } } }],
+    },
     { _id: 'n1', _type: 'journalEntry', title: 'Our new website is here' },
     { _id: 's1', _type: 'sermon', title: 'John 3' },
     { _id: 'p1', _type: 'person', name: 'Jacob', photo: { asset: { _ref: 'image-x' } } },
@@ -84,19 +88,19 @@ describe('launchItems', () => {
     assert.match(byId(hero('image-b'), 'home-photo').detail, /^Your own photo/);
   });
 
-  it('the drawing of the church, or no picture at all, also closes the top of the home page', () => {
+  it('only a photo or a clip of the church’s own closes the top of the home page', () => {
     const home = (hero: Doc): Doc[] => [
-      { _id: 'image-a', _type: 'sanity.imageAsset', source: { name: 'unsplash' } },
       {
         _id: 'homePage',
         _type: 'homePage',
         pageBuilder: [{ _type: 'heroSection', ...hero }],
       },
     ];
-    const dusk = { scene: 'dusk', backgroundImage: { asset: { _ref: 'image-a' } } };
-    assert.equal(byId(home(dusk), 'home-photo').done, true);
-    assert.match(byId(home(dusk), 'home-photo').detail, /^The drawing of your church/);
-    assert.equal(byId(home({}), 'home-photo').done, true);
+    assert.equal(byId(home({}), 'home-photo').done, false);
+    assert.match(byId(home({}), 'home-photo').detail, /^No picture is there yet/);
+    const clip = { backgroundVideo: { asset: { _ref: 'file-a' } } };
+    assert.equal(byId(home(clip), 'home-photo').done, true);
+    assert.match(byId(home(clip), 'home-photo').detail, /^Your own clip/);
   });
 
   it('the questions stay open until none is left, and open an email', () => {

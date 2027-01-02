@@ -97,13 +97,12 @@ detail: `docs/agent/studio-kit.md`, "The Report".
 | Cloudflare Web Analytics | the firstauburn.org site in manual-snippet mode: the site's own beacon carries its token (repo variable `PUBLIC_CF_ANALYTICS_TOKEN`) and Home reads its site tag (`wrangler.jsonc`); the old workers.dev site is no longer read |
 
 **Nothing is counted until launch.** The tag fires only on the hostname of `site` in `astro.config.mjs`, which stays the
-workers.dev review address until the launch PR (`docs/PENDING.md` 1zz2), and studio-status counts only firstauburn.org and
+workers.dev review address until launch ("Launch day" in `RUNBOOK.md`), and studio-status counts only firstauburn.org and
 www, so review visits never reach the Report. The stored privacy copy already names Google Analytics (dated 2026-12-12),
 but `PUBLIC_BOARD_REPORT` stays **off** until launch: studio-status treats a period with no page views at all as "Google
 did not answer" (its test for a failed GA4 query), so before the first counted visit the Report would show that error.
-**At launch:** set `PUBLIC_BOARD_REPORT` to `true` once GA4 Realtime shows the first visit, submit
-`https://firstauburn.org/sitemap-index.xml` in Search Console (it names workers.dev until then), and correct
-`firstMonth` and `since.all` in `src/config/board.ts`, `events-map.test.ts` and studio-status `src/site-report-email.ts`.
+**From launch on:** steps 7 and 8 of "Launch day" in `RUNBOOK.md`. The launch command sets `firstMonth` and `since.all` in
+`src/config/board.ts` by itself.
 
 What `src/config/events.ts` sends, and from where:
 
@@ -137,41 +136,23 @@ one. If the church's giving link ever moves to another host, add it to the rule 
 ### The Report (card 218)
 
 `src/config/board.ts`: first month 2026-12, `since.all` 2026-12-12 (the day the GA4 property was made; launch is not set),
-time zone America/New_York (Hamilton, Ohio). **On launch day, correct both dates**, and the matching entry in studio-status
-(`src/site-report-email.ts`). `since.all` is the first day Google has anything, never a deploy day; the workers.dev
+time zone America/New_York (Hamilton, Ohio). The launch command corrects both dates here; the matching entry in
+studio-status (`src/site-report-email.ts`) is step 8 of "Launch day" in `RUNBOOK.md`. `since.all` is the first day Google has anything, never a deploy day; the workers.dev
 preview is never counted (the tag's hostname guard), so nothing exists before the church's own address is live. Search
 Console keeps its own history once connected: give `searchClicks` and `searchAppearances` their own earlier `since`
 then. Headlines: Visitors, Forms sent, Watch clicks, Give clicks, Clicks for directions, Clicks from Google. Parts: New
 here?, Sundays and sermons, Events and the calendar, Giving (clicks, not gifts), Found locally. There is no News and
 notes part yet (one post). The bench is `/styleguide/report/?config=site`.
 
-### Turning it on (launch)
+### Turning it on
 
-Steps 1 to 5 were done on 2026-12-12; step 7 was tried and turned back off until launch (see "Nothing is counted until launch" above). Step 6 stays as written (Cloudflare is the Visitors
-source), and step 8 waits for launch, since the tag fires only on the church's own address.
+The accounts, `PUBLIC_GA_ID` and studio-status were done on 2026-12-12. What is left is steps 7 and 8 of "Launch day" in `RUNBOOK.md`.
+Home's Visitors card keeps reading Cloudflare Web Analytics, which is cookieless: leave `ANALYTICS_PROVIDER` unset, and
+set `"ANALYTICS_PROVIDER": "ga4"` only if the church would rather see one source everywhere.
 
-1. Nathan creates the GA4 property and a web stream for the church's own address. Enhanced Measurement stays on.
-2. Add the service account (the one studio-status already uses) as a Viewer on the property and as a user on the Search
-   Console property for the same address.
-3. **Edit the stored privacy copy first** (it is a Sanity document, not code): see "Privacy copy at launch" below.
-4. Set the repository variable `PUBLIC_GA_ID` (the `G-` measurement id) and redeploy. Read the privacy page back.
-5. In studio-status `src/site-data.ts`, add Auburn's GA4 property id and Search Console property, and deploy it. The
-   `auburn` entry in `src/site-series-config.ts` and `src/site-report-email.ts` must already carry the events above and
-   the `hosts` of the church's own address.
-6. Home's Visitors card: leave `ANALYTICS_PROVIDER` unset (it reads Cloudflare Web Analytics, which is cookieless and
-   already set up). Set `"ANALYTICS_PROVIDER": "ga4"` only if the church would rather see one source everywhere.
-7. Set the repository variable `PUBLIC_BOARD_REPORT` to `true` and redeploy. Open `/studio/#/report` signed in.
-8. In a real browser (no content blocker), open the live site and read GA4 Realtime: `page_view`, then a Give click, a
-   directions click and a sermon press by event name.
-
-### Privacy copy at launch
+### Privacy copy
 
 The page renders the stored Sanity text when there is any (`privacyPage.body` and the `privacyPolicySection` in its Page
-layout, "Last updated" 2026-10-18), and the code copy in `PrivacyPolicy.astro` only when there is none. The stored text
-says visits are counted with Cloudflare Web Analytics and that the website sets no cookies of its own. That stays true
-until `PUBLIC_GA_ID` is set, and false the day it is. The code copy already adds the Google Analytics paragraph and the
-derived list of events; the stored copy must say the same. In "Counting visits", add that page visits are also measured
-with Google Analytics, which sets cookies named `_ga` and `_ga_` followed by a stream id; then the sentence
-`eventsSentence(eventsConfig)` returns (print it from `src/lib/event-kinds.ts`); then that it is not used for
-advertising. Replace the "Cookies" paragraph. Change it in both places (the document body and the page-layout block) and
-update "Last updated". Do not retype the event list anywhere else.
+layout), and the code copy in `PrivacyPolicy.astro` only when there is none. Both name Google Analytics, its two cookies
+and what is counted. When the events change, change the stored copy in both places: the sentence is the one
+`eventsSentence(eventsConfig)` returns (`src/lib/event-kinds.ts`). Do not retype the event list anywhere else.

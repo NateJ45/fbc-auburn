@@ -1,6 +1,6 @@
 # SEO
 
-> BaseLayout foundation, JSON-LD schemas, robots.txt, llms.txt, sitemap, OG generation, and pre-launch checklist.
+> BaseLayout foundation, JSON-LD schemas, robots.txt, llms.txt, sitemap, and OG generation.
 
 ## SEO
 
@@ -238,18 +238,8 @@ For Sanity-uploaded images, the alt text field does double duty: accessibility (
 
 See the [Image guidelines for editors](images.md#image-guidelines-for-editors) section for filename, format, and color profile rules.
 
-### Pre-launch SEO checklist
+### Before and after launch
 
-- [ ] Every page has unique `seoTitle` and `seoDescription` in Sanity
-- [ ] No page is left with "Keep this page out of Google" on by mistake (check Pages, then each custom page's Search & sharing tab)
-- [ ] `og-default.png` regenerated with the actual project brand inputs
-- [ ] `src/data/site.ts` `url` set to the production domain (robots.txt is generated from this automatically)
-- [ ] `llms.txt` updated for the actual page set
-- [ ] LocalBusiness JSON-LD validates in Google Rich Results Test
-- [ ] FAQPage JSON-LD validates (if `/faq` is included)
-- [ ] Service schemas validate (if per-service schemas are wired)
-- [ ] BreadcrumbList present on every internal page
-- [ ] OG previews look right in Slack, iMessage, or a social debugger (verify with opengraph.xyz or similar)
-- [ ] All Sanity image alt text is meaningful (no "image1" placeholders, no empty strings)
-- [ ] Sitemap submitted to Google Search Console
-- [ ] Canonical URL points at the production domain on every page
+`npm run launch:verify` reads robots.txt, the sitemap, every page's canonical link and every share picture. Three things
+need a person: Google's Rich Results Test on a few pages, how a link looks when it is texted, and whether the picture
+descriptions in Sanity say what is in the picture.

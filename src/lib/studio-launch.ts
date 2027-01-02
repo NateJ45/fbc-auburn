@@ -85,13 +85,12 @@ export const LAUNCH_QUERY = `*[(
 
 const SITE = 'siteSettings';
 
-/** Where the top of the home page stands. Any answer but the stand-in will do for opening day. */
-const TOP_NOW: Record<HomeTop['shows'], string> = {
-  stock: 'A stand-in is there now. It comes down before the website opens.',
+/** Where the top of the home page stands. Only the church's own photo or clip settles it. */
+const TOP_NOW: Record<HomeTop, string> = {
   photo: 'Your own photo is there.',
   clip: 'Your own clip is there.',
-  dusk: 'The drawing of your church is there. A photo can take its place any time.',
-  nothing: 'No picture is there. A photo can go there any time.',
+  'stand-in': 'A stand-in is there now. It comes down before the website opens.',
+  nothing: 'No picture is there yet.',
 };
 
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
@@ -133,13 +132,13 @@ export function launchItems(
   };
 
   // --- 1. The top of the home page -------------------------------------------
-  const top = homeTop(published, pictures as unknown as Picture[]).shows;
+  const top = homeTop(published, pictures as unknown as Picture[]);
   items.push({
     id: 'home-photo',
-    title: 'Send a photo for the top of the home page',
+    title: 'Send a photo or a short clip for the top of the home page',
     why: 'It is the first thing a visitor sees, so it should be your church and your people.',
     detail: TOP_NOW[top],
-    done: top !== 'stock',
+    done: top === 'photo' || top === 'clip',
     target: { doc: 'homePage', field: 'pageBuilder' },
     type: 'homePage',
   });
