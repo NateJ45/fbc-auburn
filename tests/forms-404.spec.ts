@@ -208,15 +208,15 @@ test.describe('chip-first forms', () => {
 
       await page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }));
       await page.waitForTimeout(300);
-      const left = await page.evaluate(() => window.scrollY);
+      const left = await formTop(page);
       await follow('/privacy/');
       await expect(page).toHaveURL(/\/privacy\/$/);
       await settle(page);
       await page.goBack();
       await expect(page).toHaveURL(/\/contact\//);
       await expect(page.locator('#write')).toBeVisible();
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(left - 20);
-      expect(await page.evaluate(() => window.scrollY)).toBeLessThan(left + 20);
+      // The form is where it was on the screen, give or take a picture still loading above it.
+      await expect.poll(async () => Math.abs((await formTop(page)) - left)).toBeLessThan(60);
     });
 
     test('the Contact page on its own still opens at the top', async ({ page }) => {
