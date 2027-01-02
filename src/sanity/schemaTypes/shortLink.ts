@@ -22,6 +22,7 @@ import { defineType, defineField } from 'sanity';
 import { LinkIcon } from '@sanity/icons/Link';
 import { normalizeShortAddress, shortAddressProblem, shortLinkClash } from '../../lib/short-links';
 import { RESERVED_SLUGS } from '../../lib/reservedSlugs';
+import { privateInShortAddress } from '../../lib/short-address-privacy';
 import { site } from '../../data/site';
 import { ShortLinkAddressInput } from '../components/ShortLinkAddressInput';
 
@@ -66,6 +67,8 @@ export const shortLink = defineType({
       description: `Just the word that goes after ${site.domain}/, like "vbs" or "easter". Letters, numbers and dashes only.`,
       validation: (Rule) => [
         Rule.required().custom((value) => shortAddressProblem(value) ?? true),
+        // The word is public the moment the link is, so never somebody's house or phone number.
+        Rule.custom((value) => privateInShortAddress(value) ?? true),
         // Clashes with a page, a built-in part of the website, a redirect or
         // another short link. The build skips the same ones (pages win).
         Rule.custom(async (value, context) => {

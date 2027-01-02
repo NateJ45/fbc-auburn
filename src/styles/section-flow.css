@@ -38,7 +38,7 @@ html main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap)) .board-rule
    A band gets extra room top and bottom so the fade happens in empty space, never under text. */
 html
   main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
-  section:is(.bg-muted, .surface-stone):not(.final-cta--light, .itp) {
+  section:is(.bg-muted, .surface-stone, .porch-kids):not(.final-cta--light, .itp) {
   background-color: transparent;
   background-image: linear-gradient(
     to bottom,
@@ -51,6 +51,12 @@ html
      the theme tokens wherever they change, and the words keep the contrast they were measured on. */
   --flow-tint: var(--muted);
   padding-block: calc(var(--flow-fade) * 0.5);
+}
+/* The children's hours on Plan your visit carry their own padding, so the fade is added to it. */
+html
+  main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
+  section.porch-kids:not(.final-cta--light, .itp) {
+  padding-block: calc(var(--spacing-section-md) + var(--flow-fade) * 0.5);
 }
 
 /* ---- 3. Dark bands float as panels --------------------------------------------------------
