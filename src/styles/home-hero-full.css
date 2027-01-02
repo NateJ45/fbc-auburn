@@ -176,6 +176,7 @@ html[data-hero-under]
 
 /* ---- The week ahead, inside the This Sunday card ------------------------------------------ */
 .hb-sunday__week {
+  grid-column: 1 / -1; /* the phone strip is a two-column grid: the list takes both */
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid rgb(255 255 255 / 0.22);
@@ -183,10 +184,10 @@ html[data-hero-under]
 .hb-sunday__subtitle {
   margin: 0 0 10px;
   font-family: var(--font-body);
-  font-size: var(--fs-tag);
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0;
-  color: #ead9c8;
+  color: #f1e8de;
 }
 .hb-sunday__weeklist {
   display: grid;
@@ -213,6 +214,7 @@ html[data-hero-under]
 }
 .hb-sunday__wtime {
   color: #ead9c8;
+  white-space: nowrap;
 }
 .hb-sunday__weeklist li.is-cancelled {
   opacity: 0.75;

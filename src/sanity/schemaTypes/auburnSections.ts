@@ -190,6 +190,8 @@ export const findYourPlaceSection = defineType({
                       title: 'A sentence or two',
                       type: 'text',
                       rows: 3,
+                      description:
+                        'On a phone only the first sentence shows, so put the main thing first and keep that sentence under about 80 letters.',
                     }),
                     defineField({ name: 'link', title: 'Link (optional)', type: 'ctaBlock' }),
                     // The filter chips (2026-11-09, src/lib/fyp-filter.ts): a chip shows only

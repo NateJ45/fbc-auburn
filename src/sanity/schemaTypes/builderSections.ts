@@ -54,6 +54,9 @@ import {
   STACK_TEXT_MAX,
   STACK_TITLE_MAX,
   ANSWERS_MAX,
+  CHILD_FLOORS,
+  CHILD_GATHERINGS,
+  CHILD_TIMES_MAX,
   ANSWER_DETAIL_MAX,
   ANSWER_MAX,
   ANSWER_QUESTION_MAX,
@@ -2164,6 +2167,133 @@ export const visitAnswersSection = defineType({
   },
 });
 
+// Where your kids will be (2027-01-01): one place that says where the children are, hour by hour.
+const childrenTime = defineArrayMember({
+  name: 'childrenTime',
+  title: 'Time',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'gathering',
+      title: 'Is this one of the weekly gatherings?',
+      type: 'string',
+      description:
+        'Pick one and its day and time come from Church facts, so they stay right if the time changes.',
+      options: { list: [...CHILD_GATHERINGS], layout: 'radio' },
+    }),
+    defineField({
+      name: 'when',
+      title: 'When (if it is not a gathering)',
+      type: 'string',
+      description: 'A few words, like "After worship". It goes under the day of the row above it.',
+      validation: (R) => R.max(24),
+    }),
+    defineField({
+      name: 'title',
+      title: 'What happens',
+      type: 'string',
+      description: 'Like "Life Groups, for every age".',
+      validation: (R) => R.required().max(50),
+    }),
+    defineField({
+      name: 'floor',
+      title: 'Which floor are the children on?',
+      type: 'string',
+      description:
+        'The small drawing of the church lights this floor. Leave it empty if it changes.',
+      options: { list: CHILD_FLOORS, layout: 'radio' },
+    }),
+    defineField({
+      name: 'where',
+      title: 'Where, in words',
+      type: 'string',
+      description: 'Like "Downstairs, on the lower level". Name the room if there is one.',
+      validation: (R) => R.max(60),
+    }),
+    defineField({
+      name: 'who',
+      title: 'Who is with them, or who to ask',
+      type: 'string',
+      description: 'Like "With Donette Young and Kassaundra Wysong".',
+      validation: (R) => R.max(90),
+    }),
+    defineField({
+      name: 'body',
+      title: 'One more line (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(200),
+    }),
+  ],
+  preview: {
+    select: { title: 'title', gathering: 'gathering', when: 'when', where: 'where' },
+    prepare: ({ title, gathering, when, where }) => ({
+      title: title || 'Time',
+      subtitle: [CHILD_GATHERINGS.find((g) => g.value === gathering)?.title ?? when, where]
+        .filter(Boolean)
+        .join(' · '),
+    }),
+  },
+});
+
+export const childrenTimesSection = defineType({
+  name: 'childrenTimesSection',
+  title: 'Children, by time of day',
+  type: 'object',
+  icon: UsersIcon,
+  description:
+    'For parents: where the children are at each time, on which floor of the church, and who is with them. Each time has a small drawing of the church with that floor lit. Times come from Church facts.',
+  fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Like "Where your kids will be".',
+      validation: (R) => R.required().max(60),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'A sentence or two under the heading (optional)',
+      type: 'text',
+      rows: 2,
+      validation: (R) => R.max(260),
+    }),
+    defineField({
+      name: 'rows',
+      title: 'The times',
+      type: 'array',
+      description: `Up to ${CHILD_TIMES_MAX}, in the order they happen.`,
+      of: [childrenTime],
+      validation: (R) => R.max(CHILD_TIMES_MAX),
+    }),
+    defineField({
+      name: 'promise',
+      title: 'How children are kept safe (optional)',
+      type: 'text',
+      rows: 2,
+      description: 'One sentence, exactly true. Like who is background-checked.',
+      validation: (R) => R.max(200),
+    }),
+    defineField({
+      name: 'handover',
+      title: 'Dropping off and picking up (optional)',
+      type: 'text',
+      rows: 3,
+      description:
+        'Where parents bring a child, how they get the child back, and who may collect them. Parents look for this first. Left empty, the page says nothing about it.',
+      validation: (R) => R.max(260),
+    }),
+    defineField({ name: 'cta', title: 'Button (optional)', type: 'ctaBlock' }),
+  ],
+  preview: {
+    select: { title: 'heading', rows: 'rows' },
+    prepare: ({ title, rows }) => ({
+      title: title || 'Children, by time of day',
+      subtitle: `Children, by time of day${Array.isArray(rows) && rows.length ? `, ${rows.length} times` : ''}`,
+    }),
+  },
+});
+
 // "From Hamilton: 12 min" cards, each a link to directions.
 export const travelTimeSection = defineType({
   name: 'travelTimeSection',
@@ -2468,6 +2598,7 @@ export const builderSectionSchemas = [
   textShowcaseSection,
   photoGrowSection,
   visitAnswersSection,
+  childrenTimesSection,
   travelTimeSection,
   stackedCardsSection,
   pewNotesSection,
@@ -2513,7 +2644,11 @@ export const BUILDER_INSERT_GROUPS: { name: string; title: string; of: string[] 
   // Six blocks from Details (2026-12-14): the wide photo, the travel times and the photo strip join
   // Media and Your first visit; the stacked cards and the contact panel join Basics.
   { name: 'basics', title: 'Basics', of: ['stackedCardsSection', 'contactPanelSection'] },
-  { name: 'visit', title: 'Your first visit', of: ['visitAnswersSection', 'travelTimeSection'] },
+  {
+    name: 'visit',
+    title: 'Your first visit',
+    of: ['visitAnswersSection', 'childrenTimesSection', 'travelTimeSection'],
+  },
   { name: 'media', title: 'Media', of: ['photoGrowSection', 'circleGallerySection'] },
   // scaffold:end
   { name: 'media', title: 'Media', of: ['photoBreakSection', 'memberStoriesSection'] },
