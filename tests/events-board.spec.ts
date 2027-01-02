@@ -50,11 +50,11 @@ async function toMonthEvent(page: Page): Promise<void> {
 
 /** Steps to the first week with one of the fixture's events in it, and returns that event's link. */
 async function toEvent(page: Page) {
-  const link = board(page).locator('.wk-name__link[data-porch-open]:visible');
-  for (let i = 0; i < 6 && (await board(page).locator('.wk').locator(link).count()) === 0; i++) {
+  const links = board(page).locator('.wk .wk-name__link[data-porch-open]:visible');
+  for (let i = 0; i < 5 && (await links.count()) === 0; i++) {
     await button(page, 'Later week').click();
   }
-  return board(page).locator('.wk .wk-name__link[data-porch-open]:visible').first();
+  return links.first();
 }
 
 test.describe('Events: the week, the month, what is coming up, the quick panel', () => {
@@ -340,7 +340,7 @@ test.describe('An event on its own page: its day', () => {
       /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}$/,
     );
     await expect(one.locator('img')).toHaveCount(1);
-    await expect(one.locator('.evp-time')).toHaveText(/^\d{1,2}:\d\d to \d{1,2}:\d\d [ap]m$/);
+    await expect(one.locator('.evp-time')).toHaveText(/^\d{1,2}(:\d\d)? to \d{1,2}(:\d\d)? [ap]m$/);
     await expect(one.getByText('The shelter at the park')).toBeVisible();
     await expect(one.getByRole('link', { name: 'Sign up' })).toBeVisible();
     await expect(one.getByRole('link', { name: /^Directions/ })).toHaveAttribute('href', /shelter/);

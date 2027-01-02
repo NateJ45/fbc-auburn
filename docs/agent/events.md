@@ -130,16 +130,30 @@ same week under "Every week".
 
 ## The event page
 
-`src/pages/events/[slug].astro`, statically built. The board page head (eyebrow "Event", or
-"Cancelled"; the summary as the subhead; a "Sign up" button when there is a sign-up), then the
-when and where in the Event details look (`EventDetailsBlock.astro`, which gained a `heading` prop
-so the card can say "When and where" while the calendar file keeps the event's name), the body,
-the RSVP form at `#signup`, and "See all events". The card's calendar link is "Add this event".
+`src/pages/events/[slug].astro`, statically built, drawn again 2027-01-02 so that somebody who presses a
+drawing on the wall lands on the same thing, larger.
+
+- **Left:** the small line ("Event", "Cancelled" or "Sample event"), the name, the summary, the photo and the
+  words, then "Invite someone to this" and the share row.
+- **Right:** its day (`porch/EventDay.astro`): the drawing for its name on a brick with the date, the time,
+  how it repeats, the place, then "Sign up", "Add this event" and "Directions" in one row. It stays beside
+  the words as they scroll where the window is tall enough for all of it (46rem). On a phone it comes straight
+  after the name.
+- An event of two to seven days is a brick for each day. One that repeats lists the dates after the next one as
+  a second, paler course. A longer stretch is one brick with its first day, and the dates in words under it.
+- The RSVP form is at `#signup`, where "Sign up" goes. Below it, "Also coming up": the next two events.
+- It writes its own structured data (`calendarEventsJsonLd`), one Event for each date, with `EventCancelled`
+  when the church has called it off.
+- No section draws `EventDay`, and the checks' content has no events, so the four kinds of day (one date,
+  monthly, five days, cancelled) stand at the foot of `/styleguide/sections/`; `tests/events-board.spec.ts`.
+- Borrowed: the date and the place in one small block that stays beside the description (Meetup, Mobbin:
+  https://mobbin.com/screens/61cf79d1-c555-4922-a8c6-cf58adce9740); a picture over the date that gives the event
+  its face (Cal.com, Mobbin: https://mobbin.com/screens/dd4f0769-5e35-4f63-924f-a5f60fd76fa8).
 
 - Only events with a date still to come build a page (`hasUpcoming`); the daily rebuild drops a
   finished one-off within a day. A repeating event shows its next six dates.
-- A cancelled event keeps its page, every date labelled "Cancelled", with no sign-up and no calendar
-  file.
+- A cancelled event keeps its page: the small line says "Cancelled", the day is struck through on a pale
+  brick with no drawing, and there is no sign-up, no calendar file and no way to invite anyone.
 - There is no draft preview for event pages (the preview stack covers page-builder documents); the
   pastor publishes and the site rebuilds.
 
