@@ -6,6 +6,7 @@
 // scripts/gen-brick-pictures.mjs writes them to src/assets/brand/pictures/.
 import { Part, rect, oval } from './brick-scene.mjs';
 import { cross } from './history-parts.mjs';
+import { EVENT_PICTURES } from './event-pictures.mjs';
 import { PEOPLE_PICTURES } from './people-pictures.mjs';
 
 const RED = [
@@ -36,14 +37,6 @@ export function framed(part) {
   const left = Math.round((b.x0 + b.x1 - FRAME.width) / 2);
   part.box = () => ({ x0: left, x1: left + FRAME.width, y0: -FRAME.below, y1: FRAME.above });
   return part;
-}
-
-/** Puts another part into this one, moved and scaled, so a drawing can be used again small. */
-function place(p, part, { x = 0, y = 0, k = 1 } = {}) {
-  const move = (pts) => pts.map(([a, b]) => [a * k + x, b * k + y]);
-  for (const b of part.bricks) p.bricks.push({ ...b, pts: move(b.pts) });
-  p.back(...part.backs.map(move));
-  return p;
 }
 
 /**
@@ -319,7 +312,7 @@ export function movie() {
 /** "The tall red cross. It stands beside our sign." From the photo of the sign by the road. */
 export function crossAndSign() {
   const p = new Part('cross-and-sign', 1031);
-  place(p, cross(), { x: 52, k: 0.66 });
+  p.place(cross(), { x: 52, k: 0.66 });
   const x0 = 116;
   const x1 = 262;
   // A low brick wall with a capping.
@@ -380,4 +373,5 @@ export const PICTURES = {
   movie,
   'cross-and-sign': crossAndSign,
   ...PEOPLE_PICTURES,
+  ...EVENT_PICTURES,
 };
