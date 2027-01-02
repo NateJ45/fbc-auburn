@@ -280,29 +280,6 @@ main:has(.board-head)
   background-color: transparent;
 }
 
-/* ---- Closing band: on the left edge, no second mark, the label rule above it -------------------- */
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light {
-  border-top: 0;
-}
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light > div {
-  text-align: left;
-}
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light .final-cta__mark {
-  display: none;
-}
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light p {
-  margin-inline: 0;
-}
-main:is(:has(.board-head), :has(> .hb)) .final-cta--light .flex {
-  justify-content: flex-start;
-}
-main:is(:has(.board-head), :has(> .hb)) .final-cta__h2 {
-  max-width: 22ch;
-  margin-inline: 0;
-  font-size: var(--text-h2);
-  color: var(--heading-solid); /* one H2 colour, navy (audit 2026-10-25, GD-H6) */
-}
-
 /* ---- One left edge for narrow columns: a rich text block's centred reading column moves onto the
    page's edge (the words keep their measure). ---- */
 main:is(:has(.board-head), :has(> .hb)) section > div.mx-auto.py-section-lg:not(.max-w-content) {

@@ -3449,6 +3449,7 @@ export type CtaBandSection = {
     _key: string;
   }>;
   cta?: CtaBlock;
+  drawing?: 'door' | 'coffee' | 'none';
   backgroundImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;

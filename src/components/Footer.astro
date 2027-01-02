@@ -67,6 +67,8 @@ interface NewsletterConfig {
 }
 
 interface Props {
+  /** False when the page already shows this photo. */
+  photo?: boolean;
   siteSettings?:
     | (RawChromeSettings & {
         title?: string;
@@ -89,7 +91,7 @@ interface Props {
     | null;
 }
 
-const { siteSettings } = Astro.props as Props;
+const { siteSettings, photo = true } = Astro.props as Props;
 
 // The chrome (footer columns, the small-print row, the social switch) resolves
 // through one shared helper (see src/lib/siteSettings.ts) so the footer can't
@@ -206,19 +208,25 @@ const hasCalendar =
 // since December 2026), so nothing is uploaded or typed here: no photo set, no photo drawn.
 // A tall 4:5 crop of the square; phones skip it (the footer stays short).
 const photoRef = siteSettings?.menuPhoto?.asset?._ref ?? siteSettings?.menuPhoto?.asset?._id;
-const footerPhoto = photoRef
-  ? {
-      src: urlFor(siteSettings?.menuPhoto).width(360).height(450).fit('crop').auto('format').url(),
-      src2x: urlFor(siteSettings?.menuPhoto)
-        .width(720)
-        .height(900)
-        .fit('crop')
-        .auto('format')
-        .url(),
-      alt:
-        siteSettings?.menuPhoto?.alt?.trim() || 'The red brick church with its white front porch',
-    }
-  : null;
+const footerPhoto =
+  photo && photoRef
+    ? {
+        src: urlFor(siteSettings?.menuPhoto)
+          .width(360)
+          .height(450)
+          .fit('crop')
+          .auto('format')
+          .url(),
+        src2x: urlFor(siteSettings?.menuPhoto)
+          .width(720)
+          .height(900)
+          .fit('crop')
+          .auto('format')
+          .url(),
+        alt:
+          siteSettings?.menuPhoto?.alt?.trim() || 'The red brick church with its white front porch',
+      }
+    : null;
 // The slow line (idea 13): only Site settings' own tagline, never invented copy. None, no line.
 const marqueeText = siteSettings?.tagline?.trim() || '';
 ---

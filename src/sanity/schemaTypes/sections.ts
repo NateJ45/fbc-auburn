@@ -32,6 +32,7 @@ import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { CodeBlockIcon } from '@sanity/icons/CodeBlock';
 import { CodeTextInput } from '../components/CodeTextInput';
 import { codeWarningMessage } from '../../lib/custom-code';
+import { END_SCENES } from '../../lib/end-scene';
 import { makeEmbedPasteInput } from '../components/EmbedPasteInput';
 import {
   describePlan,
@@ -628,6 +629,16 @@ export const ctaBandSection = defineType({
     }),
     richTwin('subheadRich', 'Line under the heading'),
     defineField({ name: 'cta', title: 'Button', type: 'ctaBlock' }),
+    defineField({
+      name: 'drawing',
+      title: 'Drawing beside the words',
+      type: 'string',
+      description:
+        'It stands on the edge of the footer. With nothing picked, a button that goes to Contact gets the coffee, and any other gets the church door.',
+      options: { list: [...END_SCENES], layout: 'radio' },
+      // A background photo takes the drawing's place.
+      hidden: ({ parent }) => !!parent?.backgroundImage?.asset,
+    }),
     imageWithAlt({ name: 'backgroundImage', title: 'Background photo (optional)' }),
   ],
   preview: {

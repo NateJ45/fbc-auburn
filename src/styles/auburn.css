@@ -935,53 +935,6 @@ html .site-search-dialog {
   color: var(--heading-solid);
 }
 
-/* ---- The light close (FinalCta without a photo): the mark, then the invitation. ---- */
-.final-cta--light {
-  border-top: 1px solid var(--border);
-}
-.final-cta__mark {
-  width: clamp(120px, 16vw, 180px);
-  height: auto;
-  margin-bottom: 1.6rem;
-}
-.final-cta__h2 {
-  font-size: var(--text-h2);
-  max-width: 40rem;
-  margin-inline: auto;
-}
-/* The page endings (site audit, 2026-10-25): less ground under the button. The footer's sill sits
-   half over this band, so 32px of it is the sill's; the rest is air above it. */
-.final-cta--light > div {
-  padding-bottom: clamp(64px, 7vw, 96px);
-}
-/* Phones (phone polish, 2026-10-24): the close was the only centred block on Watch, Events, FAQ,
-   the journal and a post. It sits on the 20px gutter like everything above it, the mark smaller and
-   on the left, the button full width like the Home hero's, and about 40px above the mark instead of
-   88px. A close straight under a section rule keeps the rule's 28px (board.css). */
-@media (max-width: 767px) {
-  .final-cta--light > div {
-    padding-top: 40px;
-    padding-inline: 20px;
-    text-align: left;
-  }
-  .final-cta--light .final-cta__mark {
-    width: 96px;
-    margin: 0 0 1.25rem;
-  }
-  .final-cta--light .final-cta__h2,
-  .final-cta--light p {
-    margin-inline: 0;
-  }
-  .final-cta--light .flex {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .final-cta--light .btn-auburn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
 /* ---- Stone divider (SectionDivider "ornament"): three stepping stones, the last one higher. ---- */
 .stone-divider {
   display: inline-flex;
@@ -2777,10 +2730,6 @@ html main [data-slot='accordion-trigger'] [data-slot='accordion-trigger-icon'] {
 .long-form h2 {
   color: var(--heading-solid);
   font-size: clamp(1.875rem, 1.7rem + 0.4vw, 2rem);
-}
-/* The closing band's H2 is navy on every page, a journal post's too (GD-H6). */
-.final-cta--light .final-cta__h2 {
-  color: var(--heading-solid);
 }
 
 /* ---- The footer, four groups and one phone screen (re-audit 2026-10-26) ----------------------

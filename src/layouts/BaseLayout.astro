@@ -70,6 +70,8 @@ interface Props {
   searchType?: string;
   /** The generated share card's words (2026-10-26): `kicker` is the small line over the title (the section or a date), `title` overrides the page title, `home` draws the masthead card. Ignored when the page shares a picture of its own. */
   ogCard?: Partial<CardRequest>;
+  /** False on a page that already shows the footer's photo of the building (src/lib/page-pictures.ts). */
+  footerPhoto?: boolean;
 }
 
 const {
@@ -84,6 +86,7 @@ const {
   ogArticle,
   searchType = 'page',
   ogCard = {},
+  footerPhoto = true,
 } = Astro.props as Props;
 
 // Visitor search (PORTS.md card 126). With search on, <main> carries
@@ -442,7 +445,7 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
       import '@/scripts/motion';
     </script>
 
-    <Footer siteSettings={siteSettings} />
+    <Footer siteSettings={siteSettings} photo={footerPhoto} />
 
     {/* Pre-launch notes for the pastor: the "For Jacob" pill and the yellow placeholder marks.
         Off at launch (CLIENT_NOTES_ACTIVE in src/data/client-notes.ts). */}
