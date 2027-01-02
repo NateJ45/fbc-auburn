@@ -1,6 +1,6 @@
 # Change history
 
-_2027-01-02: short links and the personal-data check._ The first fourteen short links turned the `Static checks` job red on every pull request, because they keep their word in a field called `address` and the check reads that name as a postal address. `public-data-policy.json` now allows that one field on `shortLink`, with the reason. The field would take a street name or a phone number, so the check can no longer catch somebody typing one there.
+_2027-01-02: short links and the personal-data check._ The first fourteen short links turned the `Static checks` job red on every pull request, because they keep their word in a field called `address` and the check reads that name as a postal address. `public-data-policy.json` now allows that one field on `shortLink`, with the reason, and the Studio refuses a short address that reads as a street address or a phone number (`src/lib/short-address-privacy.ts`, `docs/agent/seo.md`).
 
 _2027-01-02: the Wednesday door._ The review page's question about the Wednesday Bible study room also asks which door people use that night, still as one question of the fifteen: he taps the front doors, the basement door or another, and types the room. It has a new id (`wednesday-door`), so an answer already saved about the room alone is not read as an answer about the door.
 

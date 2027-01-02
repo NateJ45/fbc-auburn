@@ -199,6 +199,12 @@ not a Redirect: a Redirect keeps an OLD address working; a short link is new, of
   forward (`/watch`), or an older short link. The Studio shows each as an error on the address
   field (an archived page as a warning); the build skips the same ones and logs
   `[short-links] skipped /x: ...`. Pages always win.
+- **Nothing private**: the address box refuses a house number with a street word at the end
+  ("4241 Hamilton-Scipio Road") and anything with seven or more digits (a phone number), because
+  anybody can open a short address (`src/lib/short-address-privacy.ts`, this site's own, with its
+  test). `public-data-policy.json` lets the personal-data check pass the field on the strength of
+  that, so keep the two together. Only the Studio asks it: a script that writes a short link must
+  ask for itself.
 - **Limits**: Cloudflare allows 2,000 static rules and 1,000 characters a line in `_redirects`.
   Short links are capped at 200 (400 lines); an over-long target is skipped; rules past 2,000
   are left out by the last build step (card 245).

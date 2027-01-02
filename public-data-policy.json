@@ -34,7 +34,7 @@
     },
     "shortLink": {
       "fields": ["address"],
-      "reason": "A web address, not a postal one: the word after firstauburn.org/, like visit or kids. Whatever is typed there is published on purpose, as a link anyone can open. The field would accept a street name, so never use one as a short link."
+      "reason": "A web address, not a postal one: the word after firstauburn.org/, like visit or kids. Whatever is typed there is published on purpose, as a link anyone can open. The Studio refuses one that reads as a house number or a phone number."
     }
   }
 }
