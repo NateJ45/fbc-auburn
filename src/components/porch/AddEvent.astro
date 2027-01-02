@@ -1,0 +1,105 @@
+---
+// scaffold-file: events
+// Safe to edit by hand
+// "Add this event" (2027-01-01): puts ONE event in the visitor's own calendar. Two people who had
+// never seen the site took the Google, Apple and Outlook buttons under the events to mean the event
+// above them, when those follow the whole church calendar (SubscribeButtons.astro). So each event
+// has its own, in its row, its quick panel and its page. A <details>, so it works without script.
+// The file link carries no `download`, so an iPhone opens its own "Add to Calendar" sheet; the
+// links come from addEventLinks (src/lib/sanity-events.ts), null for a sample or a cancelled event.
+// Google's holds the event page's address, moved to the one the visitor is on (this-address.ts).
+import type { AddEventLinks } from '@/lib/sanity-events';
+import { site } from '@/data/site';
+
+interface Props {
+  title: string;
+  links: AddEventLinks | null;
+  class?: string;
+}
+const { title, links, class: className } = Astro.props;
+---
+
+{links && (
+  <details
+    class:list={['add-ev', className]}
+    data-add-event
+    data-built-host={new URL(site.url).host}
+  >
+    <summary class="add-ev__open">
+      Add this event<span class="sr-only"> to my calendar: {title}</span>
+    </summary>
+    <p class="add-ev__ways">
+      <a class="add-ev__way" href={links.google} target="_blank" rel="noopener noreferrer">
+        Google Calendar<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      <a class="add-ev__way" href={links.file} data-astro-reload>
+        Apple Calendar or Outlook
+      </a>
+    </p>
+    <script>
+      import { useThisAddress } from '@/lib/this-address';
+      useThisAddress();
+      document.addEventListener('astro:page-load', useThisAddress);
+    </script>
+  </details>
+)}
+
+<style>
+  /* Takes its colour from where it sits: ink on a row, white on the event page's dark card. */
+  .add-ev {
+    font-size: var(--fs-action);
+  }
+  .add-ev__open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .add-ev__open::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus that turns into a minus. */
+  .add-ev__open::before {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+  }
+  .add-ev[open] .add-ev__open::before {
+    background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat;
+  }
+  .add-ev__open:hover,
+  .add-ev__way:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  .add-ev__ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding-left: calc(12px + var(--space-2));
+  }
+  .add-ev__way {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .add-ev__open:focus-visible,
+  .add-ev__way:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+    border-radius: var(--radius-tag);
+  }
+</style>

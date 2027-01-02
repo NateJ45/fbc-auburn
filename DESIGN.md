@@ -358,11 +358,12 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     card with the pastor's own number, big, and call and text buttons. Then "What has happened?" as
     big ruled rows; the chosen row inks in with a short brick underline and its answer opens beside
     (under it on a phone) on a paper card. Without script every answer is a list.
-  - **Noticeboard** (Events): the coming six weeks as a ruled Date, What, Where board with a soft
-    band on the hovered or focused row, under a week strip (today in a brick pill, a brick tick on
-    days with something on, arrows a week at a time). Tapping a day pins its events up as paper cards
-    with a brick date tab while the rest of the week sits back. Without script the strip is hidden
-    and all six weeks show.
+  - **Noticeboard** (Events): what happens every week and every event in one ruled Date, What, Where
+    board, with a soft band on the hovered or focused row, under a strip of the next seven days. Two
+    bricks carry it, explained by a key: outlined for every week, solid for something extra; today's
+    number is ringed. Tapping a day pins its rows up as paper cards. Month is the grid with the pressed
+    day's times on a paper sheet beside it. Without script the strip is hidden, each weekly gathering
+    shows once and every event shows.
   - **Folded bulletin** (Bulletin): a tri-fold of three panels: this week's file, the order of service
     on a bordered paper panel (times in their own column, hairlines between) and earlier bulletins.
     From 64rem a small plus or minus in each corner opens one panel at a time; on a phone they stack.

@@ -221,10 +221,60 @@ export function eventsIcs(
     });
 }
 
+/** The two ways to put ONE event in a calendar (AddEvent.astro). */
+export interface AddEventLinks {
+  /** Google Calendar's own "add this" page, filled in. */
+  google: string;
+  /** The event's calendar file, which Apple Calendar and Outlook open. */
+  file: string;
+}
+
 /**
- * The address the "Add to your calendar" buttons subscribe to: the site's own /events.ics once
+ * "Add this event" (2027-01-01): links that add the one event, never the whole calendar. Null for
+ * a sample, a cancelled event, or one with no page of its own (its file is built beside the page,
+ * src/pages/events/[slug].ics.ts). Google gets the date on the row; the file holds every date of a
+ * repeating event.
+ */
+export function addEventLinks(
+  ev: Pick<
+    Occurrence,
+    'title' | 'date' | 'startMinutes' | 'durationMinutes' | 'allDayDays' | 'href' | 'sample'
+  > &
+    Partial<Pick<Occurrence, 'location' | 'description' | 'cancelled'>>,
+  siteUrl: string,
+  fallbackLocation = '',
+): AddEventLinks | null {
+  if (ev.sample || ev.cancelled || !ev.href) return null;
+  const day = (d: IsoDay) => d.replace(/-/g, '');
+  const at = (minutes: number) => {
+    const d = addDays(ev.date, Math.floor(minutes / 1440));
+    return `${day(d)}T${hhmm(minutes % 1440).replace(':', '')}00`;
+  };
+  // Google needs an end: an hour when the church gave none.
+  const dates =
+    ev.startMinutes === null
+      ? `${day(ev.date)}/${day(addDays(ev.date, ev.allDayDays))}`
+      : `${at(ev.startMinutes)}/${at(ev.startMinutes + (ev.durationMinutes ?? 60))}`;
+  const page = new URL(ev.href, siteUrl).href;
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: ev.title,
+    dates,
+    ctz: CHURCH_TIME_ZONE,
+    details: [ev.description, page].filter(Boolean).join('\n\n'),
+  });
+  const place = ev.location || fallbackLocation;
+  if (place) q.set('location', place);
+  return {
+    google: `https://calendar.google.com/calendar/render?${q}`,
+    file: `${ev.href.replace(/\/$/, '')}.ics`,
+  };
+}
+
+/**
+ * The address the "whole church calendar" buttons subscribe to: the site's own /events.ics once
  * any real event is on the calendar, else null (no buttons). Samples do not count: they are not in
- * the file, so there would be nothing to subscribe to.
+ * the file. The Events page shows the buttons before then too, for the weekly gatherings in it.
  */
 export function subscribeFeedUrl(
   events: CalendarEvent[] | null | undefined,

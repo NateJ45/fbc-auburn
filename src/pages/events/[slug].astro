@@ -27,9 +27,11 @@ import ShareButtons from '@/components/ShareButtons.astro';
 import SampleNote from '@/components/church/SampleNote.astro';
 import { sanityFetch, urlFor } from '@/lib/sanity';
 import { getSiteSettings, IMAGE_PROJECTION } from '@/lib/queries';
+import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
 import { breadcrumbSchema } from '@/lib/schemas';
 import {
+  addEventLinks,
   hasUpcoming,
   toCalendarEvent,
   upcomingDates,
@@ -111,6 +113,10 @@ const block: ProjectedEventDetailsSection = {
 };
 
 const open = !cancelled && !sample;
+const { address } = await getChurchFacts();
+const add = dates[0]
+  ? addEventLinks(dates[0], site.url, address?.confirmed ? address.oneLine : '')
+  : null;
 const rsvp = open && doc.signup === 'form' ? (doc.section?.[0] ?? null) : null;
 const signupUrl = open && doc.signup === 'link' ? doc.signupUrl : null;
 const signupCta = rsvp
@@ -175,6 +181,7 @@ const kicker = sample ? 'Sample event' : cancelled ? 'Cancelled' : 'Event';
     surface="background"
     now={now}
     {sample}
+    {add}
   />
   {doc.body && doc.body.length > 0 && (
     <section class="bg-background" aria-label="More about it">
