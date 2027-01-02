@@ -382,12 +382,12 @@ test.describe('the path to the church door', () => {
     await expect.poll(() => standing(page)).not.toBe(start);
 
     // The third stop itself: the answer that goes with it is pressed, the other let go.
-    await block(page).locator('[data-path-stop]').nth(2).locator('circle').click();
+    await block(page).locator('[data-path-stop]').nth(2).locator('.walkup__n').click();
     await expect(answer).toHaveAttribute('aria-pressed', 'false');
     await expect(block(page).locator('[aria-current="step"]')).toContainText('Become a member');
 
     // Pressed again it lets go, and he goes back to the near end.
-    await block(page).locator('[data-path-stop]').nth(2).locator('circle').click();
+    await block(page).locator('[data-path-stop]').nth(2).locator('.walkup__n').click();
     await expect(block(page).locator('[aria-current="step"]')).toHaveCount(0);
     await expect.poll(() => standing(page)).toBe(start);
   });

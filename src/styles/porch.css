@@ -1651,6 +1651,7 @@
 .pt-lede {
   margin: 0;
   max-width: 48ch;
+  text-wrap: pretty;
   font-size: var(--fs-lead);
   line-height: var(--lh-body);
   color: var(--porch-muted);
@@ -1802,6 +1803,7 @@
 .pt-body {
   margin: 0;
   max-width: 46ch;
+  text-wrap: pretty;
   color: var(--porch-muted);
   line-height: var(--lh-body);
 }
