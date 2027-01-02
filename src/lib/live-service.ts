@@ -22,8 +22,10 @@
 // hides it even at 11:10, 'unknown' (no key, YouTube failing) leaves the clock in charge.
 // Facebook offers no keyless way to ask, so on Facebook the clock always decides.
 
-import { CHURCH_TIME_ZONE } from './church-calendar.ts';
+import { CHURCH_TIME_ZONE, LIVE_LEAD_MINUTES, LIVE_WINDOW_MINUTES } from './church-clock.ts';
 import { thisSunday, type ChurchFacts } from './church-facts.ts';
+
+export { LIVE_LEAD_MINUTES, LIVE_WINDOW_MINUTES };
 
 /**
  * The site's own watch panel, at the top of Sermons (2027-01-01). Every "Watch live" on the site goes
@@ -57,10 +59,6 @@ export function watchPlaces(
   return places;
 }
 
-/** "Live now" starts this many minutes before worship... */
-export const LIVE_LEAD_MINUTES = 5;
-/** ...and lasts this long after it starts (the hour plus the time a service runs over). */
-export const LIVE_WINDOW_MINUTES = 80;
 /** Ask YouTube from this long before worship starts... */
 export const CHECK_BEFORE_MINUTES = 60;
 /** ...until this long after it starts. */
