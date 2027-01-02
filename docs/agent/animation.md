@@ -403,8 +403,8 @@ motion pass" and "Row peek"), scripts in `src/scripts/`.
   frame's `overflow: clip`. They come from the top and are gone before the caption at the bottom
   is on screen; a first draft rose from the bottom as the band left and covered the caption.
 - **Verses ink in** (Andrea Diego Studio, https://www.details.so/inspo/andreadiego-879ivb, with the
-  Details Vault resource text-reveal-02). A Bible verse's words start at 15% ink and darken one
-  after another as the verse crosses the screen (`cover 12%` to `cover 52%`, per-word ranges from
+  Details Vault resource text-reveal-02). A Bible verse's words start at 65% ink (4.5:1 or more on every ground; 15% until 2027-01-02, which
+  nobody could read ahead in) and darken one after another as the verse crosses the screen (`cover 12%` to `cover 52%`, per-word ranges from
   `inkRange()` in `src/lib/text-reveal.ts`). Where scroll timelines are missing it plays once on a
   timer when the verse is 15% up the screen. Marked `data-text-reveal="verse"`: the Scripture
   block, the Prayer note's verse, a Quote block whose attribution is a reference (About's Psalm
