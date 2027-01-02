@@ -216,6 +216,24 @@
   display: none;
 }
 
+/* The visit reply (RsvpBlock.astro): the shared form says what went wrong at its top, so show that
+   beside the button, and who to phone when it is the sending that failed, not an answer. */
+[data-rsvp] .rsvp-alert {
+  order: 1;
+}
+[data-rsvp] .cb-form button[type='submit'] {
+  order: 2;
+}
+.rsvp-unsent {
+  display: none;
+}
+[data-rsvp]:has(.rsvp-alert):not(:has(.cb-field .cb-error)) .rsvp-unsent {
+  display: block;
+  max-width: 40rem;
+  margin: var(--space-4) 0 0;
+  color: var(--foreground);
+}
+
 /* A phone number never breaks over two lines. */
 :is(.form-trouble, .cb-error, [data-cb-unavailable]) a[href^='tel:'] {
   white-space: nowrap;

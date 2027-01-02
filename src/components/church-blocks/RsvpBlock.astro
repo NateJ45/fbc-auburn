@@ -62,7 +62,6 @@ const reach = pastorPhone && {
         questions={ev.questions}
         maxParty={ev.maxParty}
         closedAtBuild={closed}
-        reach={reach}
         idPrefix={`${headingId}-rsvp`}
         classes={{
           form: 'cb-form',
@@ -72,7 +71,7 @@ const reach = pastorPhone && {
           check: 'cb-check',
           checkbox: '',
           error: 'cb-error',
-          alert: 'cb-error',
+          alert: 'cb-error rsvp-alert',
           note: 'cb-form-note',
           panel: 'cb-form-note',
           text: '',
@@ -81,6 +80,18 @@ const reach = pastorPhone && {
           button: 'btn-auburn btn-auburn--primary press-tactile',
         }}
       />
+      {/* RsvpForm is shared with our other sites and stays the same as theirs, so the church's own part
+          is out here: form-chips.css moves its "what went wrong" line down beside the button, and this
+          shows under the button when a reply did not send. */}
+      {reach && (
+        <p class="form-trouble rsvp-unsent">
+          What you wrote is still here. You can also call or text {reach.label} at{' '}
+          <a class="form-reach" href={reach.tel}>
+            {reach.display}
+          </a>
+          .
+        </p>
+      )}
     </div>
   </ChurchBand>
 )}
