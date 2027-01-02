@@ -495,9 +495,11 @@ wall checks `tests/builder-blocks.spec.ts`.
   `NOT_INDEXED` (`page-index.ts`) and `SELF_CONTAINED_TYPES`. Use the page's own words only;
   `scripts/content/text-showcase.mjs` places About's and Plan your visit's (dry by default).
 - **Children, by time of day**, `childrenTimesSection` (2027-01-01), under Your first visit: where the children are at
-  each time, on which floor, and who is with them. A row picks one of the weekly gatherings, and its day and time come
-  from Church facts; a row with no gathering ("After worship") goes under the day of the row above. "Which floor" lights
-  that floor in a small drawing of the church (`ChurchFloors.astro`); leave it empty when the church has not said.
+  each time and who is with them. A row picks one of the weekly gatherings, and its day and time come from Church
+  facts; a row with no gathering ("After worship") goes under the day of the row above. Each row takes a **Photo** and
+  a **Short video** that plays silently over it (2027-01-02, `PhotoSlot.astro`; the shots are in `shot-list.ts`, in the
+  order of the rows). Until the church's own are in, a stand-in with its small label; after launch a row without a
+  photo is its words alone. No child's face without a signed form. The old `floor` answer stays declared, hidden.
   "Dropping off and picking up" shows nothing until it is filled in, and the page's notes for the pastor ask for it.
   A row can end in a link ("Need a ride? Ask Donette about the van"): a name alone gave a parent no way to ask. Its
   address is the contact form with `&about=For%20<name>, <what>`, so the message says who it is for. Never a
@@ -578,10 +580,9 @@ wall checks `tests/builder-blocks.spec.ts`.
   room for each Sunday gathering and the first one of a weeknight, with the day, time and name under each. Nothing is
   typed: it reads Church facts (`weekRooms` in `details-blocks.ts`, drawn by `ChurchRooms.astro`). Home's "Bring the
   kids" uses it in place of a photograph of children.
-- **Find your place, the church's windows** (`windowScene` on each group, 2027-01-02, `ChurchWindows.astro` and
-  `church-front.ts`): a page whose opening banner has no photo and no stone icon, with three to seven groups on it, draws
-  the church beside its title with a window for each group. "Who is in its window?" picks the people drawn there; left
-  empty, two people stand in it. A photo or an icon on the banner takes the drawing's place.
+- **Find your place, who is in a group's window** (`windowScene` on each group, `church-front.ts`): hidden since
+  2027-01-02, when a photograph took the place of the church drawn at the top of Ministries. Home's evening drawing
+  still reads what was chosen; left empty, two people stand in the window.
 - **Invitation band, the drawing beside the words** (`drawing`, 2027-01-02, `EndScene.astro` and `end-scene.ts`): the
   church door, two people with coffee, or none. Left empty, a button that goes to Contact gets the coffee and any other
   the door. A background photo takes its place, and hides the choice.
@@ -603,6 +604,10 @@ wall checks `tests/builder-blocks.spec.ts`.
   shared frame `PhotoHero.astro`, a little shorter: `.hb-hero--page`). HomeHero uses the same frame; the hero's
   rules moved verbatim from `home-board.css` to `src/styles/photo-hero.css`, and `npm run parity compare home`
   passed byte for byte. The photo style ignores the Sunday times band and the accent word.
+- **The opening banner's photo and video** (`backgroundImage`, `backgroundVideo`; the video on every page since
+  2027-01-02): the large photo beside an inner page's title, or behind the words with that Style, and a short silent
+  clip over it. A clip needs the photo under it: it shows first, and it is all some visitors get. The Studio says so,
+  warns over the size and checks for fast start (`_videoFields.ts`). The phone copy of a clip is Home's only.
 - **What is behind Home's welcome** (`heroSection.scene`, 2027-01-02, shown on Home only): "A photo or a film" (the
   default; unset means it) or "The church at dusk, lights on" (`home/ChurchAtDusk.astro`). With the drawing chosen,
   the photo and both film boxes are hidden, and what is in them stays saved. Its lit windows are the groups of the

@@ -51,9 +51,8 @@ A page-builder block, in the Studio as "Find your place (groups of cards)" under
   id comes from its name, so `/ministries/#serve` deep-links and Back and Forward work natively. A small script marks the
   group in view with `aria-current` and measures the header: the base layout hides the header on a scroll down
   (`data-state="hidden"`), so the chips, and the group names on a wide screen, slide up with it and come back under it.
-- **The church at the top of the page** (2027-01-02, `ChurchWindows.astro`). With three to seven groups and a plain
-  opening banner (no photo, no stone icon), the page head draws the church with a lit window for each group, the same
-  links as the chips. Each group's **Who is in its window?** picks the people in it.
+- **The top of the page** (2027-01-02): Ministries opens on one large photograph or short clip of people together, the
+  banner's background photo (`PhotoSlot.astro`), with a stand-in until the church's own is in. The chips are the ways in.
 - **A row**: its photo or brick drawing; who it is for; the title; a sentence or two; **when and where**; and **one
   action**, which makes the whole row the link (2026-10-25): the card's own link, else "Ask about this" to
   `/contact/?topic=question&about=<title>` (the shared contact convention). An own link that is the bare contact page gets

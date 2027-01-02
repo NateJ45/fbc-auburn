@@ -1,0 +1,113 @@
+/* Safe to edit by hand.
+   A picture that can hold a short silent clip (2027-01-02): the slot itself (PhotoSlot.astro) and the
+   Pause button (PauseClip.astro), which Home's opening and the "Photo behind the words" opening share
+   (its rules were in photo-hero.css). The clip is built by src/scripts/clip-player.ts. */
+
+/* The slot: whatever shape its block gives it, filled by the photograph. */
+.photo-slot {
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
+  container-type: inline-size;
+}
+.photo-slot > img,
+.photo-slot__clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A stand-in fills the same shape: its own dark ground and corners would show at the edges. */
+.photo-slot > .shot--example {
+  border-radius: 0;
+  background: none;
+}
+/* Invisible until it plays, then 0.99, not 1: see .hb-photo__video in photo-hero.css. */
+.photo-slot__clip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.photo-slot.is-video-playing .photo-slot__clip {
+  opacity: 0.99;
+}
+/* The church's own clip over a photo that is still a stand-in: nothing on show is one while it plays. */
+.photo-slot[data-own-clip].is-video-playing .standin {
+  display: none;
+}
+
+/* Pause / Play (WCAG 2.2.2): small, top right, white on the navy shade, keyboard reachable. */
+.hb-video-toggle {
+  position: absolute;
+  top: 16px;
+  right: var(--hb-gutter, 24px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: var(--radius-pill);
+  background: rgb(43 19 11 / 0.6);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.hb-video-toggle[hidden] {
+  display: none;
+}
+.hb-video-toggle:hover {
+  background: rgb(43 19 11 / 0.85);
+}
+.hb-video-toggle:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+/* Two bars for Pause, a triangle for Play. */
+.hb-video-toggle__icon {
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+.hb-video-toggle[aria-pressed='true'] .hb-video-toggle__icon {
+  width: 0;
+  height: 0;
+  border-block: 6px solid transparent;
+  border-inline-start: 10px solid currentColor;
+  border-inline-end: 0;
+}
+/* In a slot the button is the two bars alone, in the corner across from the label (a gable cuts the
+   upper corners off); its words are for a screen reader. */
+.photo-slot .hb-video-toggle {
+  top: auto;
+  right: 8px;
+  bottom: 8px;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+.photo-slot .hb-video-toggle__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-slot__clip,
+  .hb-video-toggle {
+    display: none;
+  }
+}
+@media print {
+  .photo-slot__clip,
+  .hb-video-toggle {
+    display: none !important;
+  }
+}

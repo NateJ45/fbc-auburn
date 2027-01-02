@@ -1,0 +1,43 @@
+---
+// Safe to edit by hand
+// The photograph behind the words of a full-width opening (2027-01-02): Home's (HomeHero.astro) and the
+// inner pages' "Photo behind the words" (PageHeroPhoto.astro). A phone held upright gets a tall cut of
+// it, made by the image server, so the same view is sharp there (src/lib/phone-cut.ts says why).
+// Every other screen gets the whole photo, as SanityImage draws it.
+import SanityImage from '@/components/SanityImage.astro';
+import { PHONE_SCREEN, PHONE_SIZES, phoneCut } from '@/lib/phone-cut';
+import { parseSanityAssetDimensions, urlFor } from '@/lib/sanity';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+
+interface Props {
+  photo: SanityImageObject;
+}
+const { photo } = Astro.props;
+const QUALITY = 65;
+const size = parseSanityAssetDimensions(photo);
+const cut = size && phoneCut({ ...size, crop: photo.crop, hotspot: photo.hotspot });
+const phoneSrcset = cut
+  ? cut.sizes
+      .map(([w, h]) => {
+        const piece = urlFor(photo)
+          .rect(cut.left, cut.top, cut.width, cut.height)
+          .width(w)
+          .height(h);
+        return `${piece.quality(QUALITY).auto('format').url()} ${w}w`;
+      })
+      .join(', ')
+  : undefined;
+---
+
+<picture>
+  {phoneSrcset && <source media={PHONE_SCREEN} srcset={phoneSrcset} sizes={PHONE_SIZES} />}
+  <SanityImage
+    source={photo}
+    width={2000}
+    sizes="100vw"
+    quality={QUALITY}
+    loading="eager"
+    fetchpriority="high"
+    class="hb-photo__img"
+  />
+</picture>

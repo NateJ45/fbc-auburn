@@ -3,11 +3,16 @@
 // scaffold-file: porch-pages
 // Where your kids will be (childrenTimesSection, 2027-01-01). Two people who had never seen the site
 // could not tell where a four-year-old and a nine-year-old go, with whom, or when. This is the one
-// place that says so, hour by hour: the time, a drawing of the church with the floor they are on laid
-// in brick, where that is in words, who is with them, a line more, and a link (a ride on the van).
+// place that says so, hour by hour: a photograph or a short clip, the time, where in words, who is with
+// them, a line more, and a link (a ride on the van).
+//
+// The pictures took the place of four small drawings of the church (Nathan, 2027-01-02: photographs
+// carry the pages). Until the church's own are in, each hour shows a stand-in with its small label; after
+// launch an hour with no photograph is its words alone (PhotoSlot.astro). The shots are in
+// src/data/shot-list.ts, in the order of the rows.
 //
 // The days stand side by side from 64rem (Sunday morning's hours, then Wednesday night); on a phone
-// each hour is a row with its drawing on the left. Times come from Church facts through the gathering
+// each hour is a row with its picture on the left. Times come from Church facts through the gathering
 // picked on the row (childrenDays, src/lib/details-blocks.ts), so they are never typed twice. What the
 // church has not said (where to drop off and pick up) is left out here and listed in the page's "For
 // Jacob" notes: a guess about somebody's child is worse than a gap.
@@ -16,7 +21,7 @@
 import '@/styles/porch.css';
 import CtaLink from '@/components/CtaLink.astro';
 import NotConfirmed from '@/components/church/NotConfirmed.astro';
-import ChurchFloors from '@/components/porch/ChurchFloors.astro';
+import PhotoSlot from '@/components/PhotoSlot.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { childrenDays } from '@/lib/details-blocks';
 import { withTrailingSlash } from '@/lib/href';
@@ -55,7 +60,17 @@ const Title = days.some((d) => d.name) ? 'h4' : 'h3';
             <ol class="kid-times" role="list">
               {d.times.map((t) => (
                 <li class="kid-time">
-                  <ChurchFloors floor={t.floor} night={t.night} class="kid-time__church" />
+                  <PhotoSlot
+                    photo={t.photo}
+                    clip={t.clip}
+                    heading={block.heading}
+                    index={t.index}
+                    width={800}
+                    sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 14rem, 9rem"
+                    shape={[1, 1.5]}
+                    small
+                    class="kid-time__photo"
+                  />
                   <div class="kid-time__words">
                     {t.clock && (
                       <p class="kid-time__clock">

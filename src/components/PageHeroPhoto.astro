@@ -6,19 +6,25 @@
 // line under it and up to two buttons follow (the main one red when it is the page's red, else
 // solid navy; the second the white outline). Drawn in PhotoHero.astro's frame with Home's styles,
 // a little shorter (.hb-hero--page), with no This Sunday card. Hero.astro picks it only when there
-// is a photo; without one the page keeps the arch.
+// is a photo; without one the page keeps the arch. A "Background video" plays over the photo
+// (2027-01-02), by Home's rules and with Home's Pause button (src/scripts/clip-player.ts).
 import PhotoHero from '@/components/PhotoHero.astro';
-import SanityImage from '@/components/SanityImage.astro';
+import OpeningPhoto from '@/components/OpeningPhoto.astro';
+import PauseClip from '@/components/PauseClip.astro';
 import { ctaHref, type CtaTarget } from '@/lib/church-cta-href';
 import { newTab } from '@/lib/new-tab';
-import { isStandInPhoto } from '@/lib/stand-in';
-import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import { heroVideoSource } from '@/lib/hero-video';
+import { splitStega } from '@/lib/preview-stega';
+import { isStandInClip, isStandInPhoto } from '@/lib/stand-in';
+import type { ProjectedClip, SanityImageObject } from '@/lib/pageBuilder.types';
 
 interface Props {
   eyebrow?: string;
   headline: string;
   subhead?: string;
   image: SanityImageObject;
+  /** A short silent clip over the photo. */
+  clip?: ProjectedClip | null;
   primaryCta?: (CtaTarget & { label?: string; openInNewTab?: boolean }) | null;
   secondaryCta?: (CtaTarget & { label?: string; openInNewTab?: boolean }) | null;
   headingId: string;
@@ -30,29 +36,29 @@ const {
   headline,
   subhead,
   image,
+  clip,
   primaryCta,
   secondaryCta,
   headingId,
   primaryVariant = 'primary',
 } = Astro.props;
+const film = heroVideoSource({
+  url: splitStega(clip?.url ?? '').cleaned,
+  mimeType: clip?.mimeType,
+});
+const filmStandsIn = film !== null && isStandInClip(clip);
 ---
 
 <PhotoHero
   headingId={headingId}
   photo
   class="hb-hero--page"
-  standIn={isStandInPhoto(image) ? headline : null}
+  standIn={filmStandsIn || isStandInPhoto(image) ? headline : null}
+  standInClip={filmStandsIn}
+  data={{ 'data-hero-video': film?.url, 'data-hero-video-type': film?.type }}
 >
-  <SanityImage
-    slot="media"
-    source={image}
-    width={2000}
-    sizes="100vw"
-    quality={65}
-    loading="eager"
-    fetchpriority="high"
-    class="hb-photo__img"
-  />
+  <OpeningPhoto slot="media" photo={image} />
+  {film && <PauseClip slot="controls" />}
   {eyebrow && <p class="hb-name">{eyebrow}</p>}
   <h1 class="hb-h1" id={headingId}>
     {headline}

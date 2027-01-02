@@ -19,6 +19,7 @@
 import { plain } from './plain.ts';
 import { findService, spineTime, type SpineService } from './porch.ts';
 import { drawableStories } from './member-stories.ts';
+import type { ProjectedClip, SanityImageObject } from './pageBuilder.types.ts';
 
 export const GROW_LINE_MAX = 80;
 export const TRAVEL_MAX = 6;
@@ -156,11 +157,6 @@ export function drawsNothing(block: { _type?: string; [k: string]: unknown } | n
 // ── Children, by time of day ────────────────────────────────────────────────
 
 export const CHILD_TIMES_MAX = 6;
-export type ChildFloor = 'up' | 'down';
-export const CHILD_FLOORS: { title: string; value: ChildFloor }[] = [
-  { title: 'Upstairs, in the sanctuary', value: 'up' },
-  { title: 'Downstairs, on the lower level', value: 'down' },
-];
 /** The gatherings a row can take its time from: the keys in Church facts > Service times. */
 export const CHILD_GATHERINGS = [
   { title: 'Life Groups (Sunday School)', value: 'sunday-school' },
@@ -174,7 +170,8 @@ export interface RawChildTime {
   gathering?: string | null;
   when?: string | null;
   title?: string | null;
-  floor?: string | null;
+  photo?: SanityImageObject | null;
+  clip?: ProjectedClip | null;
   where?: string | null;
   who?: string | null;
   body?: string | null;
@@ -186,9 +183,10 @@ export interface ChildTime {
   /** "9:45", or the typed words ("After worship"). Empty when the row has neither. */
   clock: string;
   title: string;
-  /** Which floor the drawing lights, or null when the church has not said. */
-  floor: ChildFloor | null;
-  night: boolean;
+  /** The hour's place among the kept rows, which is its place in the shot list. */
+  index: number;
+  photo: SanityImageObject | null;
+  clip: ProjectedClip | null;
   where: string;
   who: string;
   body: string;
@@ -232,8 +230,9 @@ export function childrenDays(
       key: r._key || `time${i}`,
       clock: service ? spineTime(service.minutes) : plain(r.when),
       title,
-      floor: r.floor === 'up' || r.floor === 'down' ? r.floor : null,
-      night,
+      index: days.reduce((n, d) => n + d.times.length, 0),
+      photo: r.photo ?? null,
+      clip: r.clip ?? null,
       where: plain(r.where),
       who: plain(r.who),
       body: plain(r.body),

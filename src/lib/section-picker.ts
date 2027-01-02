@@ -220,7 +220,7 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
   },
   childrenTimesSection: {
     name: 'Children, by time of day',
-    useFor: 'Where the children are at each time, on which floor, and who is with them.',
+    useFor: 'Where the children are at each time and who is with them, with a photo for each.',
     words: ['kids', 'children', 'family', 'nursery', 'Sunday School', 'schedule', 'where', 'visit'],
   },
   visitAnswersSection: {

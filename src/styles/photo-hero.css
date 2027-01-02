@@ -53,7 +53,10 @@
 .hb-photo {
   overflow: hidden;
 }
-.hb-photo picture,
+/* Only there to hand a phone its own cut (OpeningPhoto.astro): the picture itself has no box. */
+.hb-photo picture {
+  display: contents;
+}
 .hb-photo img {
   display: block;
   width: 100%;
@@ -100,60 +103,13 @@
 .hb-hero.is-video-playing .hb-photo__video {
   opacity: 0.99;
 }
-/* Pause / Play (WCAG 2.2.2): small, top right, white on the navy shade, keyboard reachable. */
-.hb-video-toggle {
-  position: absolute;
-  top: 16px;
-  right: var(--hb-gutter, 24px);
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgb(255 255 255 / 0.55);
-  border-radius: var(--radius-pill);
-  background: rgb(43 19 11 / 0.6);
-  color: #ffffff;
-  font-family: var(--font-body);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  cursor: pointer;
-}
-.hb-video-toggle[hidden] {
-  display: none;
-}
-.hb-video-toggle:hover {
-  background: rgb(43 19 11 / 0.85);
-}
-.hb-video-toggle:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 2px;
-}
-/* Two bars for Pause, a triangle for Play. */
-.hb-video-toggle__icon {
-  width: 10px;
-  height: 12px;
-  border-inline: 3px solid currentColor;
-}
-.hb-video-toggle[aria-pressed='true'] .hb-video-toggle__icon {
-  width: 0;
-  height: 0;
-  border-block: 6px solid transparent;
-  border-inline-start: 10px solid currentColor;
-  border-inline-end: 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .hb-photo .hb-photo__video {
     display: none;
   }
-  .hb-video-toggle {
-    display: none;
-  }
 }
 @media print {
-  .hb-photo .hb-photo__video,
-  .hb-video-toggle {
+  .hb-photo .hb-photo__video {
     display: none !important;
   }
 }

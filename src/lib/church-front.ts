@@ -1,13 +1,13 @@
 // Safe to edit by hand
 // The church as it stands on Hamilton-Scipio Road, drawn flat: the long brick side, the porch with its
-// ramp, the steeple, and a window for each group on the Ministries page (ChurchWindows.astro). Four
+// ramp, the steeple, and a window for each group on the Ministries page (ChurchWindows.astro, in
+// Home's evening drawing). Four
 // windows along the side and one each side of the porch is how the building is, which is why six
 // groups fit it exactly; fewer or more are spread along the side wall. This file holds the
 // measurements and the parts worth testing; the component holds the drawing.
-import { fypIds, keptGroups, type FypShape } from './gatherings.ts';
-import { plain } from './church-facts.ts';
+import { keptGroups, type FypShape } from './gatherings.ts';
 
-/** Who can stand in a group's window: the Studio's list, and what ChurchWindows.astro can draw. */
+/** Who can stand in a group's window: what ChurchWindows.astro can draw. */
 export const WINDOW_SCENES = [
   { title: 'Two people', value: 'people' },
   { title: 'Children', value: 'children' },
@@ -20,10 +20,7 @@ export const WINDOW_SCENES = [
 export type WindowScene = (typeof WINDOW_SCENES)[number]['value'];
 
 export interface GroupWindow {
-  /** The group's anchor on the page. */
-  id: string;
-  title: string;
-  /** `empty`: a light that is on, with nobody in the window (roomsAtDusk). */
+  /** Who stands in it. `empty`: a light that is on, with nobody in the window (roomsAtDusk). */
   scene: WindowScene | 'empty';
 }
 
@@ -60,30 +57,26 @@ export function windowsAt(count: number): number[] {
 }
 
 /**
- * The windows for a Find your place section, or none when its groups do not fit the building. The ids
- * are the ones the section gives its groups, so a window goes to its group.
+ * The windows for a Find your place section, or none when its groups do not fit the building.
  */
 export function groupWindows(
   groups: (FypShape & { windowScene?: string | null })[] | null | undefined,
 ): GroupWindow[] {
   const kept = keptGroups(groups ?? []);
   if (kept.length < WINDOWS_MIN || kept.length > WINDOWS_MAX) return [];
-  const ids = fypIds(kept);
-  return kept.map((g, i) => ({
-    id: ids[i].group,
-    title: plain(g.title),
+  return kept.map((g) => ({
     scene: WINDOW_SCENES.find((s) => s.value === g.windowScene)?.value ?? 'people',
   }));
 }
 
 /**
- * The lit rooms of the church at dusk, behind Home's welcome: the groups of the Ministries page in the
- * same windows as over there, or six plain lights when that page has no groups the building can hold.
+ * The lit rooms of the church at dusk, behind Home's welcome: the groups of the Ministries page, or six
+ * plain lights when that page has no groups the building can hold.
  */
 export function roomsAtDusk(groups: Parameters<typeof groupWindows>[0]): GroupWindow[] {
   const rooms = groupWindows(groups);
   if (rooms.length) return rooms;
-  return Array.from({ length: 6 }, (_, i) => ({ id: `light-${i + 1}`, title: '', scene: 'empty' }));
+  return Array.from({ length: 6 }, () => ({ scene: 'empty' }));
 }
 
 /** The same "random" numbers every time, so a tree is the same tree in every build. */

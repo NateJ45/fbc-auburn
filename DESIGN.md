@@ -122,9 +122,10 @@ Young Serif were each used at every opportunity, so none of them was special. No
   A long page also gets photo breaks (a wide photo with one line) and the navy panel layout of Image + text.
 - **Markers only beside words**: the brick marker leads a worded eyebrow and nothing else; the section break
   is whitespace, and the hairline under the header is gone. The big brick cross is About's alone.
-- **Page heads**: shorter (about 350px on desktop), H1 max 88px (64px for a sermon or a post); the page photo
-  in the gable on the right, or the page's icon large at the right edge, centred on the title. Icons match
-  their page and none repeats across the heads.
+- **Page heads**: H1 max 88px (64px for a sermon or a post). The page photo, or a short clip over it, stands large
+  on the right, 3:2 and cut to the gable, a little wider than the words (2027-01-02; under them on a phone).
+  Without one, the page's icon stands at the right edge, centred on the title. Icons match their page and none
+  repeats across the heads.
 - **One H2 colour** (navy), one eyebrow, one button radius, one inline link, one step connector (2px dashed
   light navy), and the gable as the one photo shape (the stepped card corner is retired). Young Serif from
   24px up only. Full list: `docs/agent/design-tokens.md`, shapes: `docs/agent/shapes.md`.
@@ -347,23 +348,18 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     An answer is a fact a parent can act on ("In front, then up the ramp."), never a slogan. On Home it rises
     over the hero on the cream ground.
   - **Where your kids will be** (Plan your visit, 2027-01-01): hour by hour, the time in Young Serif, what
-    happens, where (in brick red) and who is with them, each with the church cut open and the floor the
-    children are on laid in brick. Days stand side by side under a course of brick from 64rem; on a phone
-    each hour is a row with its drawing at the left. What the church has not said is left out, never guessed.
+    happens, where (in brick red) and who is with them, each with a photograph or a short clip over the words.
+    Days stand side by side under a course of brick from 64rem; on a phone each hour is a row with its picture,
+    a small square, at the left. What the church has not said is left out, never guessed.
   - **The church's sign** (Contact, 2027-01-02): beside the form, after the real one by the road, with a
     red cross beside it. Its letters answer the choice a visitor makes, set on their tracks left to right.
   - **The church opened up** (Home, 2027-01-01): a doll's-house drawing with a room for each time in the week,
     standing on a stone that carries the day, time and name. It stands in where a photograph of children
-    would need releases. The people and bricks are shared with the drawing above (`church-drawing.ts`).
+    would need releases. The people and bricks are shared with the church's other drawings (`church-drawing.ts`).
   - **The roads to the church** (Find us, 2027-01-02): a real map in the church's own hand. Sand ground, cream roads
     with a clay edge, a pale river, town names in Young Serif, road numbers on small plates, and the chosen route in
     whole bricks laid from the town to the door. The one hard turn is drawn close up in a circle. Words on it follow the
     map's own width and never fall under 13px.
-  - **The church with a light on** (Ministries' page head, 2027-01-02): the real building, flattened, with one window
-    lit for each group and its name on the ground under it. Pointing at a name or a window leaves that light on and puts
-    the others out; pressing either goes to the group, and arriving there leaves its light on. The lights come on along
-    the building as the page opens. On a phone it is a small picture over the title, without the names, because the row
-    of names over the groups already gives the same choice in words.
   - **The two ways in** (Getting in, 2027-01-02): the same opened-up church, with the ramp and its railing in front and
     a level door behind, and someone using each. Drawn on sand in one half of the dark panel.
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif

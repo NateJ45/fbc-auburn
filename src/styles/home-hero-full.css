@@ -418,7 +418,7 @@ html[data-hero-under] .hb-hero-wrap + script + section {
       animation-timeline: scroll(root);
       animation-range: 0 100svh;
     }
-    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-photo > :not(.hb-photo__shade) {
+    html[data-hero-under] .hb-hero-wrap .hb-hero--full .hb-photo .hb-photo__img {
       animation: hb-away-media linear both;
       animation-timeline: scroll(root);
       animation-range: 0 100svh;

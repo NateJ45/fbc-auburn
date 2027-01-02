@@ -46,6 +46,8 @@ interface Props {
   priority?: boolean;
   /** A person's portrait slot: the box opens in brick courses like the photo it stands in for (flow layer). */
   portrait?: boolean;
+  /** A stand-in clip plays over the picture (PhotoSlot.astro): the label says video. */
+  clip?: boolean;
 }
 const {
   shot,
@@ -56,6 +58,7 @@ const {
   class: className,
   priority = false,
   portrait = false,
+  clip = false,
 } = Astro.props;
 const fold = collapse && variant === 'tag' && !inLink;
 const hold =
@@ -108,9 +111,11 @@ const tag = shot.video ? 'Example video' : standIn ? 'Example photo' : 'Photo ne
           class="shot__example"
         />
       )}
-      <StandInLabel title={shot.title} noted {inLink} />
+      <StandInLabel title={shot.title} {clip} noted {inLink} />
       <div class:list={['shot__note', example?.note === 'end' && 'shot__note--end']}>
-        <p class="shot__tag">Example photo · yours goes here</p>
+        <p class="shot__tag">
+          Example<span class="shot__yours"> photo · yours goes here</span>
+        </p>
         <p class="shot__title">{shot.title}</p>
         {!inLink && (
           <details class="shot__how">
@@ -349,11 +354,19 @@ const tag = shot.video ? 'Example video' : standIn ? 'Example photo' : 'Photo ne
     font-size: var(--fs-tag);
     opacity: 0.75;
   }
-  /* A small tile: the tag only, the photo does the talking. */
+  @container (max-width: 300px) {
+    .shot__yours {
+      display: none;
+    }
+  }
+  /* A small tile: one word on yellow, the photo does the talking. */
   @container (max-width: 240px) {
     .shot__note {
-      margin: 8px;
-      padding: 6px 8px;
+      margin: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
     }
     .shot__note .shot__title,
     .shot__note .shot__how {

@@ -238,7 +238,9 @@ const SECTION_ARMS = `
     },
     // Six blocks from Details (2026-12-14): their photos, the cards' links and the panel's form.
     _type == "photoGrowSection" => { ..., image${IMAGE_PROJECTION} },
-    _type == "childrenTimesSection" => { ..., cta${CTA_PROJECTION} },
+    _type == "childrenTimesSection" => {
+      ..., rows[]{ ..., photo${IMAGE_PROJECTION}, clip${VIDEO_PROJECTION} }, cta${CTA_PROJECTION}
+    },
     // What to know before Sunday: typed once, on Plan your visit; empty anywhere else shows those.
     _type == "visitAnswersSection" => {
       ..., cta${CTA_PROJECTION},
@@ -873,7 +875,7 @@ export async function getPage(slug: string) {
 }
 
 /** The groups on the Ministries page, in order: Home's church at dusk has a light on for each
- *  (ChurchAtDusk.astro), so the two drawings are one building. */
+ *  (ChurchAtDusk.astro). */
 export async function getMinistryGroups(): Promise<
   { title?: string; windowScene?: string; cards?: { title?: string }[] }[]
 > {

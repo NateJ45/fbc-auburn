@@ -1,29 +1,21 @@
 ---
 // Safe to edit by hand
-// The church with a light on for each group: the picture beside the title on a page that has a Find
-// your place section (Ministries, 2027-01-02). Every window is its group, named on the ground under it,
-// and pressing either goes to the group. Pointing at one leaves its light on and puts the others out;
-// so does arriving at a group (/ministries/#care). The building is the real one, flattened: four
-// windows along the side, one each side of the porch, the steps, the ramp, the two cellar windows.
+// The church with a light on in each window: the building of Home's evening drawing
+// (home/ChurchAtDusk.astro), which puts the sky behind it and the lot in front of it. It is the real
+// one, flattened: four windows along the side, one each side of the porch, the steps, the ramp, the
+// two cellar windows. Every color is a variable, so the evening is set in one place, over there.
+// Measurements and tests: src/lib/church-front.ts. No script. With reduced motion the lights are
+// simply on.
 //
-// The drawing is a picture of a choice the page also gives in words (the row of names over the
-// groups), so a phone gets the picture alone. Measurements and tests: src/lib/church-front.ts. Who
-// stands in a window is the group's own choice in the Studio ("Who is in its window").
-// No script. With reduced motion the lights are simply on.
-//
-// Home can stand the same church behind its welcome, at dusk (home/ChurchAtDusk.astro). It asks for
-// the `picture`: no names and no links, a place behind the building and one in front of it, and
-// every color a variable, so the evening is set in one place, over there.
+// It also stood at the top of Ministries, as a menu of the groups, until a photograph took its place
+// (2027-01-02, home/BoardPageHead.astro).
 import { mortar, person } from '@/lib/church-drawing';
 import { FRONT, leaves, windowsAt, type GroupWindow, type WindowScene } from '@/lib/church-front';
 
 interface Props {
   groups: GroupWindow[];
-  /** The building alone, standing on the bottom edge of the drawing: Home at dusk. */
-  picture?: boolean;
 }
-const { groups, picture = false } = Astro.props;
-const Frame = picture ? 'div' : 'nav';
+const { groups } = Astro.props;
 
 const { left, corner, right, eaves, floor, ground, ridge, door, window: win } = FRONT;
 const middles = windowsAt(groups.length);
@@ -175,9 +167,9 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
 ---
 
 {groups.length > 0 && (
-  <Frame class="cw" aria-label={picture ? undefined : 'Choose a group'} data-no-bgpath>
+  <div class="cw" data-no-bgpath>
     <svg
-      viewBox={`0 ${FRONT.top} ${FRONT.width} ${ground + (picture ? 0 : 8) - FRONT.top}`}
+      viewBox={`0 ${FRONT.top} ${FRONT.width} ${ground - FRONT.top}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -305,18 +297,8 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
       <path class="cw-wall cw-edge" d={`M${TOP} ${floor + 4}L${TOP + RUN} ${ground}H${TOP}z`} />
       <path class="cw-bush" d={bushes} />
       <slot name="front" />
-      {!picture && <path class="cw-ground" d={`M4 ${ground}H852`} />}
     </svg>
-    {!picture && (
-      <ul role="list">
-        {groups.map((g, i) => (
-          <li style={`--x: ${((middles[i] / FRONT.width) * 100).toFixed(2)}%`}>
-            <a href={`#${g.id}`}>{g.title}</a>
-          </li>
-        ))}
-      </ul>
-    )}
-  </Frame>
+  </div>
 )}
 
 <style>
@@ -334,96 +316,9 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
     height: auto;
     overflow: visible;
   }
-  .cw ul {
-    display: none;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* The names stand on the ground under their windows once there is room to read them. */
-  @container (min-width: 36rem) {
-    .cw ul {
-      display: block;
-      position: relative;
-      height: 3.25rem;
-    }
-    .cw li {
-      position: absolute;
-      top: var(--space-1);
-      left: var(--x);
-      width: 9.3cqi;
-      transform: translateX(-50%);
-      text-align: center;
-      font-size: var(--fs-small);
-      font-weight: 600;
-      line-height: var(--lh-snug);
-    }
-    .cw a {
-      display: inline-block;
-      color: var(--cw-ink);
-      text-decoration: underline;
-      text-decoration-color: color-mix(in srgb, var(--auburn-red) 45%, transparent);
-      text-underline-offset: 0.25em;
-      transition: color 200ms ease;
-    }
-    /* The link reaches up over its window, so the window is pressed too. */
-    .cw a::after {
-      content: '';
-      position: absolute;
-      inset: -21.5cqi 0.6cqi 0;
-    }
-    .cw a:is(:hover, :focus-visible) {
-      color: var(--auburn-red);
-      text-decoration-color: currentColor;
-      text-decoration-thickness: 2px;
-    }
-  }
-
-  /* ---- One light on ---- */
+  /* ---- The lights ---- */
   .cw-glass {
-    fill: var(--cw-glass, var(--cw-candle));
-    transition: fill 200ms ease;
-  }
-  .cw-scene {
-    opacity: var(--cw-seen, 1);
-    transition: opacity 200ms ease;
-  }
-  .cw:has(a:is(:hover, :focus-visible)) .cw-win,
-  :global(html:has(.fyp__group:target)) .cw:not(:has(a:is(:hover, :focus-visible))) .cw-win {
-    --cw-glass: var(--cw-ink);
-    --cw-seen: 0;
-  }
-  .cw:has(li:nth-child(1) a:is(:hover, :focus-visible)) .cw-win--1,
-  .cw:has(li:nth-child(2) a:is(:hover, :focus-visible)) .cw-win--2,
-  .cw:has(li:nth-child(3) a:is(:hover, :focus-visible)) .cw-win--3,
-  .cw:has(li:nth-child(4) a:is(:hover, :focus-visible)) .cw-win--4,
-  .cw:has(li:nth-child(5) a:is(:hover, :focus-visible)) .cw-win--5,
-  .cw:has(li:nth-child(6) a:is(:hover, :focus-visible)) .cw-win--6,
-  .cw:has(li:nth-child(7) a:is(:hover, :focus-visible)) .cw-win--7,
-  :global(html:has(.fyp__group:nth-of-type(1):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--1,
-  :global(html:has(.fyp__group:nth-of-type(2):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--2,
-  :global(html:has(.fyp__group:nth-of-type(3):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--3,
-  :global(html:has(.fyp__group:nth-of-type(4):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--4,
-  :global(html:has(.fyp__group:nth-of-type(5):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--5,
-  :global(html:has(.fyp__group:nth-of-type(6):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--6,
-  :global(html:has(.fyp__group:nth-of-type(7):target))
-    .cw:not(:has(a:is(:hover, :focus-visible)))
-    .cw-win--7 {
-    --cw-glass: var(--cw-candle);
-    --cw-seen: 1;
+    fill: var(--cw-candle);
   }
   /* The lights come on along the building, one after another, as the page opens. */
   @media (prefers-reduced-motion: no-preference) {
@@ -460,8 +355,7 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
   .cw-line,
   .cw-cross,
   .cw-arm,
-  .cw-knob,
-  .cw-ground {
+  .cw-knob {
     stroke: var(--cw-ink);
     stroke-width: 3.2;
     stroke-linejoin: round;
@@ -477,8 +371,7 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
   .cw-shingle,
   .cw-mortar,
   .cw-frame,
-  .cw-sash,
-  .cw-ground {
+  .cw-sash {
     fill: none;
   }
   .cw-thin {
@@ -500,10 +393,6 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
   }
   .cw-knob {
     stroke-width: 5;
-    stroke-linecap: round;
-  }
-  .cw-ground {
-    stroke-width: 4;
     stroke-linecap: round;
   }
   .cw-ink {

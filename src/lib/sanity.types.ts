@@ -107,6 +107,28 @@ export type SpineStopImage = {
   _type: 'image';
 };
 
+export type ChildrenTimePhoto = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "childrenTime.photo.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'sanity.fileAsset';
+};
+
+export type Clip = {
+  asset?: SanityFileAssetReference;
+  media?: unknown; // Unable to locate the referenced type "clip.media" in schema
+  _type: 'file';
+};
+
 export type StackCardImage = {
   asset?: SanityImageAssetReference;
   media?: unknown; // Unable to locate the referenced type "stackCard.image.media" in schema
@@ -596,13 +618,6 @@ export type SanityImageHotspot = {
   y?: number;
   height?: number;
   width?: number;
-};
-
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: 'reference';
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: 'sanity.fileAsset';
 };
 
 export type Download = {
@@ -1693,7 +1708,9 @@ export type ChildrenTimesSection = {
     gathering?: 'sunday-school' | 'worship' | 'youth' | 'wednesday';
     when?: string;
     title?: string;
-    floor?: 'up' | 'down';
+    photo?: ChildrenTimePhoto;
+    clip?: Clip;
+    floor?: string;
     where?: string;
     who?: string;
     body?: string;
@@ -7720,6 +7737,9 @@ export type AllSanitySchemaTypes =
   | PhotoCardImage
   | Photo
   | SpineStopImage
+  | ChildrenTimePhoto
+  | SanityFileAssetReference
+  | Clip
   | StackCardImage
   | PewNotePhoto
   | PageReference
@@ -7739,7 +7759,6 @@ export type AllSanitySchemaTypes =
   | Event
   | SanityImageCrop
   | SanityImageHotspot
-  | SanityFileAssetReference
   | Download
   | JournalCategory
   | FaqCategoryReference

@@ -1,0 +1,23 @@
+---
+// Safe to edit by hand
+// The Pause button of a silent clip (WCAG 2.2.2), and with it the player (2027-01-02, moved here from
+// HomeHero.astro): a page with no clip on it loads neither. Hidden until the player has a clip to
+// pause (src/scripts/clip-player.ts). Draw it inside the element that carries data-hero-video.
+import '@/styles/clip.css';
+---
+
+<button
+  type="button"
+  class="hb-video-toggle"
+  data-hero-video-toggle
+  aria-pressed="false"
+  title="Pause or play the video"
+  hidden
+>
+  <span class="hb-video-toggle__icon" aria-hidden="true"></span>
+  <span class="hb-video-toggle__label">Pause video</span>
+</button>
+
+<script>
+  import '@/scripts/clip-player';
+</script>

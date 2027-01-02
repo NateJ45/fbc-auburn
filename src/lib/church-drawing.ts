@@ -1,6 +1,6 @@
 // Safe to edit by hand
-// The people and the brickwork in the church's small drawings (ChurchFloors.astro, ChurchRooms.astro),
-// in one place so a family looks the same in each.
+// The people and the brickwork in the church's small drawings (ChurchRooms.astro, EndScene.astro,
+// ChurchWindows.astro), in one place so a family looks the same in each.
 
 export interface DrawnPerson {
   body: string;

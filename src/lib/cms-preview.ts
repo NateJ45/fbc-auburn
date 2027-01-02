@@ -233,7 +233,7 @@ const NON_STEGA_FIELDS = new Set([
   // compared to pick a card's chips. They are arrays of strings, so the path ends in an index;
   // the filter below looks at the last NAMED segment for that reason.
   'audience',
-  // FBC Auburn, 2027-01-02: who is drawn in a group's window of the church (ChurchWindows.astro).
+  // FBC Auburn, 2027-01-02: who is drawn in a group's window in Home's evening drawing (ChurchWindows.astro).
   'windowScene',
   'when',
 ]);

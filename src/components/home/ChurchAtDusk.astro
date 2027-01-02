@@ -5,9 +5,9 @@
 // anybody: the church's own building with a light on for each group, and the light from its open door
 // falling across the lot to "Come as you are."
 //
-// The building is the one on Ministries (porch/ChurchWindows.astro), the same groups in the same
-// windows, in evening colors. This file adds what is around it: the sky, the far trees, the light,
-// the doors, and a grown-up and a child on their way in.
+// The building is porch/ChurchWindows.astro, a window for each group on the Ministries page, in
+// evening colors. This file adds what is around it: the sky, the far trees, the light, the doors, and
+// a grown-up and a child on their way in.
 //
 // As the page opens the windows come on one after another, the doors open and the light reaches the
 // words: about a second and a half, once. The words and the buttons are there from the first paint and
@@ -67,7 +67,7 @@ const shadow = (x: number, half: number, length: number) => {
 ---
 
 <div class="hb-dusk" aria-hidden="true">
-  <ChurchWindows groups={rooms} picture>
+  <ChurchWindows groups={rooms}>
     <g slot="behind">
       <defs>
         <path id="dusk-far" d={treeline(STRETCH, 11, 14, 38)}></path>
