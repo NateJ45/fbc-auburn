@@ -1,34 +1,42 @@
 ---
 // Safe to edit by hand
 // scaffold-file: porch-pages
-// Leadership: a letter and the faces (leaderLetterSection, 2026-12-13): the Leadership page in
-// "Letters from the porch", group 3 (docs/design-directions/2026-12-13-inner-pages/README.md, "What
-// carries over": a letter from Jacob with portrait and sign-off, and B's "tap a face, read that
-// person's note"). The page opens on the letter: the portrait (or initials) on the left, the paper
-// letter on the right, signed with the person's name and role, a P.S. and one button. Then the
-// people as a quiet grid of faces. A face whose person card has a bio is a button: it opens that
-// person's panel (a larger portrait, the role, the note) while the page dims; on a phone the panel
-// is a sheet from the bottom. Esc, the close button or a tap outside close it, and focus goes back
-// to the face. Without script there are no buttons: every note shows under its face.
-// Borrowed, not copied (2026-12-13): the grid that dims while one person's panel opens beside it
-// (Details: Inversa's team page; here a brown porch panel, a sheet on phones, no custom cursor);
-// soft rounded portrait tiles (Mobbin: Until's team grid); a "Read Tim's note" line under each name
-// (Mobbin: Intercom's "Read the full bio" links).
-// When this block opens the page it draws the page's h1; "Meet the people" is then h2 and each
-// name h3. Logic: src/lib/porch.ts. Styles: src/styles/porch.css.
-// Their story (2026-12-13): a face also opens when the person has "Their story" (People in the
-// Studio) or a photo, and the panel then carries the story under the note. The panel takes part in
-// the porch modals' Back button and scroll lock (data-porch-history, src/scripts/porch-modal.ts;
-// docs/agent/modals.md), and its button shows the "Read" cursor label on a desktop mouse.
+// Leadership: a letter and the people (leaderLetterSection, 2026-12-13; drawn again 2027-01-02, for a
+// church whose photographs have not been taken yet). "Letters from the porch", group 3
+// (docs/design-directions/2026-12-13-inner-pages/README.md).
+//
+// THE LETTER. The page's title, then who is writing (his picture, his name, what he does) beside a
+// paper letter with a stamp, signed, with a P.S. and one button. Until his card has a photo, a brick
+// mailbox with its flag up stands in for it.
+//
+// THE PEOPLE. A directory: the name set large, the role, and the note from their person card. Each
+// line is a shelf, and something stands on it: a framed photo if there is one, and until then a small
+// brick picture of what they do, read from their role (src/lib/people.ts; the Studio can choose
+// another). Photos and drawings share one place, so a page with some of each still looks meant, and
+// a photo added in the Studio is the only step there is. The writer of the letter is not listed
+// again. A short note shows whole; a long one shows its first sentence, and the rest opens under the
+// shelf together with "Their story" (native <details>, so it needs no script).
+//
+// Borrowed, not copied (2027-01-02):
+//   - Details, Griflan (https://www.details.so/inspo/griflan-ffeae0): names in large serif type, the
+//     role off to the side, thin rules between;
+//   - Mobbin, Complex Law (https://mobbin.com/sites/sections/40f61b7b-dc9d-46fd-9dbf-90ea46b0904a):
+//     a row for each person that opens where it is instead of in a window;
+//   - Mobbin, Studio Freight (https://mobbin.com/sites/sections/a05caf3c-12d7-4cb8-a150-d43397743939):
+//     a team page that needs no portraits to look finished.
+// When this block opens the page it draws the page's h1. Styles: src/styles/porch.css.
 import '@/styles/porch.css';
+import BrickPicture from '@/components/BrickPicture.astro';
 import SanityImage from '@/components/SanityImage.astro';
-import { firstNameOf, initialsOf, letterParagraphs } from '@/lib/porch';
+import { brickPicture } from '@/lib/brick-pictures';
 import { withTrailingSlash } from '@/lib/href';
 import { newTab, opensNewTab } from '@/lib/new-tab';
+import { noteParts, peoplePictures } from '@/lib/people';
+import { firstNameOf, letterParagraphs } from '@/lib/porch';
+import { storyParagraphs } from '@/lib/porch-modal';
 import type { PersonDoc } from '@/lib/sermons';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
-import PorchModals from '@/components/porch/PorchModals.astro';
-import { modalHash, personOpensModal, storyParagraphs } from '@/lib/porch-modal';
 
 interface Props {
   block: ProjectedLeaderLetterSection;
@@ -40,9 +48,14 @@ const { block, headingId, opens = false } = Astro.props;
 const Heading = opens ? 'h1' : 'h2';
 const SubHeading = opens ? 'h2' : 'h3';
 const NameHeading = opens ? 'h3' : 'h4';
-const person = block.person;
+const photoOf = (p?: PersonDoc | null) => {
+  const photo = p?.photo as SanityImageObject | null | undefined;
+  return photo?.asset ? photo : null;
+};
+
+const person = block.person?.name ? block.person : null;
+const writerPhoto = photoOf(person);
 const paragraphs = letterParagraphs(block.letter);
-const people = (block.people ?? []).filter((p): p is PersonDoc => Boolean(p?.name));
 const psLink =
   block.psLinkLabel?.trim() && block.psLinkHref?.trim()
     ? { label: block.psLinkLabel.trim(), href: block.psLinkHref.trim() }
@@ -51,53 +64,32 @@ const ask =
   block.askLabel?.trim() && block.askHref?.trim()
     ? { label: block.askLabel.trim(), href: block.askHref.trim() }
     : null;
-const idOf = (i: number) => `${headingId}-p${i}`;
-// A face opens when there is more to read or see than the grid shows: a note, a story or a photo.
-const storyOf = (p: PersonDoc) => storyParagraphs(p.story);
-const opensFor = (p: PersonDoc) => Boolean(p.bio) || personOpensModal(p);
-const openLabel = (p: PersonDoc) => {
-  const who = firstNameOf(p.name) || p.name;
-  if (storyOf(p).length) return `Read ${who}’s story`;
-  if (p.bio) return `Read ${who}’s note`;
-  return `See ${who}’s photo`;
-};
+
+// No letter yet: the title and the people are the page, without an empty sheet of paper.
+const hasLetter = paragraphs.length > 0;
+
+// Everyone but the writer of the letter, who already has the top of the page.
+const people = (block.people ?? []).filter(
+  (p): p is PersonDoc => Boolean(p?.name) && p?._id !== person?._id,
+);
+const pictures = peoplePictures(people);
+const rows = people.map((p, i) => {
+  const parts = noteParts(p.bio);
+  return {
+    p,
+    photo: photoOf(p),
+    picture: pictures[i],
+    note: parts ? parts.first : p.bio,
+    more: [...(parts?.rest ?? []), ...storyParagraphs(p.story)],
+    who: firstNameOf(p.name) || p.name,
+  };
+});
 ---
 
-<section
-  class="porch-letter"
-  data-builder-block="leaderLetterSection"
-  data-letter
-  aria-labelledby={headingId}
->
+<section class="porch-letter" data-builder-block="leaderLetterSection" aria-labelledby={headingId}>
   <div class="ll-in">
-    <div class="ll-top">
-      <figure class="ll-portrait">
-        <span class="ll-portrait__frame">
-          {person?.photo?.asset ? (
-            <SanityImage
-              source={person.photo}
-              width={720}
-              height={900}
-              sizes="(min-width: 64rem) 26rem, 70vw"
-              alt={person.name ? `${person.name}` : ''}
-              loading={opens ? 'eager' : 'lazy'}
-              class="ll-portrait__img"
-            />
-          ) : (
-            <span class="ll-initials" aria-hidden="true">
-              {initialsOf(person?.name)}
-            </span>
-          )}
-        </span>
-        {person?.name && (
-          <figcaption class="ll-portrait__tag">
-            <b>{person.name}</b>
-            {person.role && <span>{person.role}</span>}
-          </figcaption>
-        )}
-      </figure>
-
-      <div class="ll-paper">
+    <div class:list={['ll-top', hasLetter && 'll-top--letter']}>
+      <div class="ll-side">
         {block.eyebrow && (
           <p class="porch-eyebrow">
             <span class="porch-brick" aria-hidden="true" />
@@ -107,94 +99,130 @@ const openLabel = (p: PersonDoc) => {
         <Heading id={headingId} class="ll-title">
           {block.heading}
         </Heading>
-        {paragraphs.length > 0 && (
-          <div class="ll-letter">
-            {paragraphs.map((p) => (
-              <p>{p}</p>
-            ))}
+        {person && (
+          <div class="ll-from">
+            <div class:list={['ll-from__pic', writerPhoto && 'll-from__pic--photo']}>
+              {writerPhoto ? (
+                <SanityImage
+                  source={writerPhoto}
+                  width={720}
+                  height={900}
+                  sizes="(min-width: 64rem) 26rem, 8rem"
+                  alt={writerPhoto.alt || (person.name ?? '')}
+                  loading={opens ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <BrickPicture
+                  name={brickPicture(person.art) ?? 'mailbox'}
+                  loading={opens ? 'eager' : 'lazy'}
+                />
+              )}
+            </div>
+            <div class="ll-from__who">
+              <SubHeading class="ll-from__name">{person.name}</SubHeading>
+              {person.role && <p class="ll-role">{person.role}</p>}
+            </div>
+            {person.bio && <p class="ll-from__note">{person.bio}</p>}
           </div>
         )}
-        {(block.signOff || person?.name) && (
-          <p class="ll-sign">
-            {block.signOff && <span class="ll-sign__off">{block.signOff}</span>}
-            {person?.name && <span class="ll-sign__name">{person.name}</span>}
-            {person?.role && <span class="ll-sign__role">{person.role}</span>}
-          </p>
-        )}
-        {block.postscript && (
-          <p class="ll-ps">
-            <span class="ll-ps__mark">P.S.</span> {block.postscript}
-            {psLink && (
-              <>
-                {' '}
-                <a class="ll-link" href={withTrailingSlash(psLink.href)} {...newTab(psLink.href)}>
-                  {psLink.label}
-                  {opensNewTab(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
-                </a>
-              </>
-            )}
-          </p>
-        )}
-        {ask && (
-          <a
-            class="btn-auburn btn-auburn--secondary press-tactile ll-ask"
-            href={withTrailingSlash(ask.href)}
-          >
-            {ask.label}
-          </a>
-        )}
       </div>
+
+      {hasLetter && (
+        <div class="ll-paper">
+          <span class="ll-stamp" aria-hidden="true">
+            <BrickPicture name="church" loading={opens ? 'eager' : 'lazy'} />
+          </span>
+          {paragraphs.length > 0 && (
+            <div class="ll-letter">
+              {paragraphs.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          )}
+          {(block.signOff || person) && (
+            <p class="ll-sign">
+              {block.signOff && <span class="ll-sign__off">{block.signOff}</span>}
+              {person && <span class="ll-sign__name">{person.name}</span>}
+              {person?.role && <span class="ll-sign__role">{person.role}</span>}
+            </p>
+          )}
+          {block.postscript && (
+            <p class="ll-ps">
+              <span class="ll-ps__mark">P.S.</span> {block.postscript}
+              {psLink && (
+                <>
+                  {' '}
+                  <a class="ll-link" href={withTrailingSlash(psLink.href)} {...newTab(psLink.href)}>
+                    {psLink.label}
+                    {opensNewTab(psLink.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+          {ask && (
+            <a
+              class="btn-auburn btn-auburn--secondary press-tactile ll-ask"
+              href={withTrailingSlash(ask.href)}
+            >
+              {ask.label}
+            </a>
+          )}
+        </div>
+      )}
     </div>
 
-    {people.length > 0 && (
+    {rows.length > 0 && (
       <div class="ll-people">
         {block.peopleHeading && (
           <SubHeading id={`${headingId}-people`} class="ll-people__title">
             {block.peopleHeading}
           </SubHeading>
         )}
-        <ul class="ll-faces" role="list">
-          {people.map((p, i) => (
-            <li class="ll-face" data-letter-face>
-              <div class="ll-face__card">
-                <span class="ll-face__pic" aria-hidden="true">
-                  {p.photo?.asset ? (
+        <ul class="ll-roster" role="list">
+          {rows.map(({ p, photo, picture, note, more, who }) => (
+            <li class="ll-row" data-person-row>
+              <div class="ll-row__shelf">
+                <div class="ll-row__who">
+                  <NameHeading class="ll-row__name">{p.name}</NameHeading>
+                  {p.role && <p class="ll-role">{p.role}</p>}
+                </div>
+                <div class:list={['ll-row__pic', photo && 'll-row__pic--photo']}>
+                  {photo ? (
                     <SanityImage
-                      source={p.photo as never}
+                      source={photo}
                       width={320}
                       height={320}
-                      sizes="10rem"
-                      alt=""
-                      class="ll-face__img"
+                      sizes="9rem"
+                      alt={photo.alt || (p.name ?? '')}
                     />
                   ) : (
-                    <span class="ll-face__initials">{initialsOf(p.name)}</span>
+                    picture && <BrickPicture name={picture} />
                   )}
-                </span>
-                <NameHeading class="ll-face__name">{p.name}</NameHeading>
-                {p.role && <p class="ll-face__role">{p.role}</p>}
-                {opensFor(p) && (
-                  <button
-                    type="button"
-                    class="ll-face__open"
-                    data-letter-open={idOf(i)}
-                    data-porch-key={modalHash('person', p._id)}
-                    data-cursor-label={storyOf(p).length || p.bio ? 'Read' : 'View'}
-                    aria-haspopup="dialog"
-                    hidden
-                  >
-                    <span class="ll-face__hit" aria-hidden="true" />
-                    {openLabel(p)}
-                  </button>
-                )}
-              </div>
-              {opensFor(p) && (
-                <div class="ll-note" id={idOf(i)} data-letter-note>
-                  {p.bio && <p>{p.bio}</p>}
-                  {storyOf(p).map((para) => (
-                    <p>{para}</p>
-                  ))}
                 </div>
+                <div class="ll-row__words">
+                  {note && <p>{note}</p>}
+                  {p.location && <p>Serving in {p.location}</p>}
+                  {p.email && (
+                    <p>
+                      <a class="ll-link" href={`mailto:${p.email}`}>
+                        Email {who}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </div>
+              {more.length > 0 && (
+                <details class="ll-more">
+                  <summary>
+                    <span>More about {who}</span>
+                  </summary>
+                  <div class="ll-more__in">
+                    {more.map((para) => (
+                      <p>{para}</p>
+                    ))}
+                  </div>
+                </details>
               )}
             </li>
           ))}
@@ -202,83 +230,4 @@ const openLabel = (p: PersonDoc) => {
       </div>
     )}
   </div>
-
-  {people.some(opensFor) && (
-    <dialog
-      class="ll-panel"
-      data-letter-panel
-      data-porch-history="person"
-      aria-labelledby={`${headingId}-panel-name`}
-    >
-      <div class="ll-panel__in">
-        <button type="button" class="ll-panel__close" data-letter-close>
-          <span aria-hidden="true">×</span>
-          <span class="sr-only">Close</span>
-        </button>
-        <span class="ll-panel__pic" data-letter-pic aria-hidden="true" />
-        <p class="ll-panel__name" id={`${headingId}-panel-name`} data-letter-name />
-        <p class="ll-panel__role" data-letter-role />
-        <div class="ll-panel__note" data-letter-body />
-      </div>
-    </dialog>
-  )}
-  {people.some(opensFor) && <PorchModals />}
 </section>
-
-<script>
-  // Tap a face, read that person's note. The panel is a native <dialog> opened as a modal, so focus
-  // stays inside it and Esc closes it; closing hands focus back to the face that opened it.
-  function runLetters() {
-    for (const root of document.querySelectorAll<HTMLElement>('[data-letter]')) {
-      const panel = root.querySelector<HTMLDialogElement>('[data-letter-panel]');
-      if (!panel || root.dataset.letterReady) continue;
-      root.dataset.letterReady = '1';
-      root.classList.add('is-live');
-      let opener: HTMLButtonElement | null = null;
-      const pic = panel.querySelector<HTMLElement>('[data-letter-pic]');
-      const name = panel.querySelector<HTMLElement>('[data-letter-name]');
-      const role = panel.querySelector<HTMLElement>('[data-letter-role]');
-      const body = panel.querySelector<HTMLElement>('[data-letter-body]');
-      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-letter-open]')) {
-        btn.hidden = false;
-        btn.addEventListener('click', () => {
-          const face = btn.closest<HTMLElement>('[data-letter-face]');
-          const note = document.getElementById(btn.dataset.letterOpen ?? '');
-          if (!face || !note || !pic || !name || !role || !body) return;
-          pic.replaceChildren(
-            ...[...(face.querySelector('.ll-face__pic')?.childNodes ?? [])].map((n) =>
-              n.cloneNode(true),
-            ),
-          );
-          name.textContent = face.querySelector('.ll-face__name')?.textContent ?? '';
-          role.textContent = face.querySelector('.ll-face__role')?.textContent ?? '';
-          body.replaceChildren(...[...note.childNodes].map((n) => n.cloneNode(true)));
-          opener = btn;
-          // The ?open= value Back closes (src/scripts/porch-modal.ts watches this dialog).
-          panel.dataset.porchHistory = btn.dataset.porchKey || 'person';
-          root.classList.add('is-reading');
-          panel.showModal();
-          panel.querySelector<HTMLElement>('[data-letter-close]')?.focus();
-        });
-      }
-      panel
-        .querySelector<HTMLElement>('[data-letter-close]')
-        ?.addEventListener('click', () => panel.close());
-      // A tap on the dimmed page outside the panel closes it (the click lands on the dialog itself).
-      panel.addEventListener('click', (e) => {
-        if (e.target === panel) panel.close();
-      });
-      panel.addEventListener('close', () => {
-        root.classList.remove('is-reading');
-        opener?.focus();
-        opener = null;
-      });
-    }
-  }
-  document.addEventListener('astro:page-load', runLetters);
-  // A swap away with the panel open leaves no modal behind.
-  document.addEventListener('astro:before-swap', () => {
-    for (const d of document.querySelectorAll<HTMLDialogElement>('[data-letter-panel][open]'))
-      d.close();
-  });
-</script>

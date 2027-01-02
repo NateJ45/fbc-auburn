@@ -11,7 +11,7 @@
 // rule and no gap and does not move the bands' alternation.
 // =============================================================================
 
-import { plain } from './church-facts.ts';
+import { plain } from './plain.ts';
 
 export const MEMBER_STORIES_HEADING = 'Why I stayed';
 export const MEMBER_STORIES_MAX = 6;

@@ -256,6 +256,11 @@ main:is(:has(.board-head), :has(> .hb)) .board-rule-wrap + * > section.statement
 main:is(:has(.board-head), :has(> .hb)) section.bg-muted {
   background-color: var(--background);
 }
+/* The band that ends a page stays on the ground on the pages that open with a porch block too
+   (2027-01-02), so a tinted band before it does not leave a pale strip between two tints. */
+main:has(.board-rule-wrap) .final-cta--light {
+  background-color: var(--background);
+}
 /* The inner-page rhythm pass (2026-11-21): on the inner pages the cadence's alternate band is
    white (--card, #FFFFFF), one of the three surfaces (DESIGN.md), so two text bands in a row read
    as two bands instead of one cream sheet. Home is untouched (its ground is already white, and
@@ -319,9 +324,9 @@ main:is(:has(.board-head), :has(> .hb)) .steps-rail__intro > * {
   margin-inline: 0;
 }
 
-/* ---- The faint background path stays off the board pages: their stone moment is the page head
-   or the mark, and its stones drifted under body text. (motion.ts still lays it; it is hidden.) */
-main:is(:has(.board-head), :has(> .hb)) > svg.bgpath {
+/* ---- Home keeps the faint brick path off: its photo hero and ribbon are its thread. On the inner
+   pages it runs behind the whole page, led round the words (src/scripts/brick-trail.ts). */
+main:has(> .hb) > svg.bgpath {
   display: none;
 }
 

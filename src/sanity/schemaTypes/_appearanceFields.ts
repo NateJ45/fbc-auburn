@@ -171,7 +171,7 @@ export function lookField(type: string) {
     title: 'Look',
     type: 'string',
     description:
-      'How this section sits on the page. Standard is the plain white page. Two sections with the same look never sit side by side (the second shows as Standard), and a Feature next to a photo banner shows as Standard.',
+      'How this section sits on the page. Standard is the plain page. Two sections with the same look never sit side by side (the second shows as Standard), and a Feature next to a photo banner shows as Standard.',
     options: {
       list: lookOptionsFor(type).map((l) => ({ title: l.title, value: l.value })),
       layout: 'radio',

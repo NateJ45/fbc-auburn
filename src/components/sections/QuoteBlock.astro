@@ -5,6 +5,12 @@
 // is a statement band: full width, the page's peak, one paragraph per typed line, the "set larger"
 // line in the biggest size. Each line rises in turn (the site's one reveal, so all of it is still
 // under reduced motion).
+//
+// A signed quote with words under it, or a button, is set as a spread on a wide screen (2027-01-02):
+// the quote large on the left, and what follows it, the name and the button on the right, on the
+// quote's last line.
+import type { ComponentProps } from 'astro/types';
+import CtaLink from '@/components/CtaLink.astro';
 import { surfaceClass, type CadenceSurface } from '@/lib/surfaces';
 import { splitStega } from '@/lib/preview-stega';
 import { GOSPEL_MIN_CHARS, isScriptureRef } from '@/lib/text-reveal';
@@ -17,6 +23,7 @@ interface Props {
   after?: string;
   attribution?: string;
   detail?: string;
+  cta?: ComponentProps<typeof CtaLink>['cta'];
   /** From SectionRenderer's cadence, including the band an editor's look asks for. */
   surface?: CadenceSurface;
   headingId?: string;
@@ -30,6 +37,7 @@ const {
   after,
   attribution,
   detail,
+  cta,
   surface = 'background',
   headingId,
 } = Astro.props as Props;
@@ -47,6 +55,7 @@ const long = bigAt >= 0 || clean(quote).length > 150;
 // Quote marks only where it is somebody's one sentence or verse.
 const marks = Boolean(attribution) && lines.length === 1;
 const who = [attribution, detail].filter(Boolean);
+const spread = !band && !long && Boolean(after || cta?.label);
 // The word reveals (src/scripts/text-reveal.ts, 2026-12-13): a Bible verse inks in word by word;
 // a long passage (the gospel on What we believe) rises word by word. Anything else keeps the
 // flow layer's fade. Read from the cleaned strings, so a stega-encoded preview string is never
@@ -64,7 +73,7 @@ const reveal = isScriptureRef(clean(attribution))
     aria-labelledby={heading ? headingId : undefined}
   >
     <div class:list={['mx-auto max-w-content px-m', band ? 'py-section-peak' : 'py-section-lg']}>
-      <div class="statement__in">
+      <div class:list={['statement__in', spread && 'statement__in--spread']}>
         {heading && (
           <h2 id={headingId} class="statement__label" data-reveal>
             {heading}
@@ -100,15 +109,24 @@ const reveal = isScriptureRef(clean(attribution))
             </p>
           ))}
         </blockquote>
-        {after && (
-          <p class="statement__after" data-reveal>
-            {after}
-          </p>
-        )}
-        {who.length > 0 && (
-          <p class="statement__who" data-reveal>
-            {who.join(' · ')}
-          </p>
+        {(after || who.length > 0 || cta?.label) && (
+          <div class="statement__foot">
+            {after && (
+              <p class="statement__after" data-reveal>
+                {after}
+              </p>
+            )}
+            {who.length > 0 && (
+              <p class="statement__who" data-reveal>
+                {who.join(' · ')}
+              </p>
+            )}
+            {cta?.label && (
+              <div class="statement__go" data-reveal>
+                <CtaLink cta={cta} variant="secondary" onDark={band} />
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -144,6 +162,11 @@ const reveal = isScriptureRef(clean(attribution))
     color: var(--heading-solid);
     text-wrap: balance;
   }
+  /* Every paragraph in the page body takes the reading line height (auburn.css); these are set large,
+     so they keep the tight one above. */
+  .statement__words p {
+    line-height: inherit;
+  }
   .statement__words p + p {
     margin-top: 0.12em;
   }
@@ -175,6 +198,30 @@ const reveal = isScriptureRef(clean(attribution))
     margin-top: 1.25rem;
     font-weight: 600;
     color: var(--heading-solid);
+  }
+
+  .statement__go {
+    margin-top: 1.5rem;
+  }
+
+  /* The spread: the quote takes the left, its words and name the right, level with its last line. */
+  @media (width >= 64rem) {
+    .statement__in--spread {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: end;
+      max-width: none;
+    }
+    .statement__in--spread > :not(.statement__foot, .statement__words),
+    .statement__in--spread::before {
+      grid-column: 1 / -1;
+    }
+    .statement__in--spread .statement__after {
+      margin-top: 0;
+      font-size: var(--fs-lead);
+      line-height: 1.55;
+    }
   }
 
   /* The signed quote on the ground: a short brick rule above, red quote marks. */

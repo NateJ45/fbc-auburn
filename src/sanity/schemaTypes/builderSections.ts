@@ -1193,14 +1193,15 @@ export const stonePathSection = defineType({
 // ── Letters from the porch, group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ──
 // Same family again: each opens its page (h1 when first), draws its own ground, logic in porch.ts.
 
-// Leadership: a letter from the pastor, signed, then the people as faces; a face opens its note.
+// Leadership: a letter from the pastor, signed, then everyone who serves, a line each (2026-12-13;
+// a directory that needs no photographs since 2027-01-02).
 export const leaderLetterSection = defineType({
   name: 'leaderLetterSection',
-  title: 'Leadership: a letter and the faces',
+  title: 'Leadership: a letter and the people',
   type: 'object',
   icon: LeadersIcon,
   description:
-    'A letter from the pastor with his portrait and signature, then the people who serve as faces. Tapping a face opens that person’s note (the short line on their person card).',
+    'A letter from the pastor, then everyone who serves, a line each: their name, their role and the note from their person card. Until someone has a photo, a small brick drawing of what they do stands beside their name. Add a photo to their person card and it takes the drawing’s place.',
   fields: [
     smallLineField(),
     defineField({
@@ -1215,7 +1216,8 @@ export const leaderLetterSection = defineType({
       title: 'Who the letter is from',
       type: 'reference',
       to: [{ type: 'person' }],
-      description: 'Their photo (or initials), name and role sign the letter.',
+      description:
+        'Their name, role and note stand beside the letter, with their photo once they have one (a brick mailbox until then). They are not listed again among the people below.',
     }),
     defineField({
       name: 'letter',
@@ -1252,7 +1254,7 @@ export const leaderLetterSection = defineType({
     ),
     defineField({
       name: 'peopleHeading',
-      title: 'Heading over the faces',
+      title: 'Heading over the people',
       type: 'string',
       initialValue: 'Meet the people who serve',
       validation: (R) => R.max(60),
@@ -1263,7 +1265,7 @@ export const leaderLetterSection = defineType({
       type: 'array',
       of: [{ type: 'reference', to: [{ type: 'person' }] }],
       description:
-        'In the order they should appear. Each one’s note is the bio on their person card.',
+        'In the order they should appear. Everything on their line comes from their person card: change it there and it changes here. A long note shows its first sentence and opens when tapped.',
       validation: (R) => R.max(16),
     }),
   ],
@@ -1271,7 +1273,7 @@ export const leaderLetterSection = defineType({
     select: { title: 'heading', people: 'people' },
     prepare: ({ title, people }) => ({
       title: title || 'Leadership',
-      subtitle: `A letter and ${Array.isArray(people) ? people.length : 0} faces`,
+      subtitle: `A letter and ${Array.isArray(people) ? people.length : 0} people`,
     }),
   },
 });

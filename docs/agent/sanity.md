@@ -611,6 +611,15 @@ wall checks `tests/builder-blocks.spec.ts`.
   stone icons, Row of buttons, Cards with photos and Event details (Standard, Stone: their navy buttons and cards
   would vanish on Feature). `section-fields.test.ts` now reads `auburnSections.ts`, `churchSections.ts` and
   `builderSections.ts` too. `SectionRenderer` hands a look-enabled block its real surface (`blockSurface`).
+- **Text in columns, two more ways** (2027-01-02, `ColumnsBlock.astro`, `src/lib/brick-pictures.ts`): a small brick
+  drawing over each column (`art`), all standing on one pavement, a row you walk along sideways on a phone; and the
+  Brick wall look, each column one big brick in running bond with plain bricks filling the courses. A new drawing is a
+  function in `scripts/lib/brick-pictures.mjs`, `npm run gen:pictures`, and a line in `BRICK_PICTURES`.
+- **Leadership with or without photos** (2027-01-02, `LeaderLetterBlock.astro`): everything on a person's line comes from
+  their person card. `src/lib/people.ts` picks the drawing from the role (`pictureForRole`), never the same one twice
+  (`peoplePictures`), and cuts a long note after its first sentence (`noteParts`; `NOTE_WHOLE` characters or fewer show
+  whole). The card's `art` ("Small drawing") overrides the role and hides once there is a photo; it is in
+  `NON_STEGA_FIELDS`. The person who writes the letter is left out of the list, so his card can stay in it.
 - Rule 8b: `heroStyle`, `startTime` and `endTime` are in `NON_STEGA_FIELDS`.
 
 ## Authoring kit (moved from CLAUDE.md)

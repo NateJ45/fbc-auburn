@@ -440,10 +440,13 @@ export const morePageGuides: Guide[] = [
       table(
         ['Look', 'What it is'],
         ['`Standard`', 'The plain page. Every section starts here'],
-        ['`Feature`', 'Church blue with white words. For the part that matters most'],
-        ['`Stone`', 'A pale blue band. A gentler way to set something apart'],
+        ['`Feature`', 'Dark brown with white words. For the part that matters most'],
+        ['`Stone`', 'A soft sand band. A gentler way to set something apart'],
         ['`Brick band`', 'Brick red with large white words. Quotes only, once a page'],
-        ['`Brick wall`', 'Numbered cards on a blue wall. Cards with stone icons only'],
+        [
+          '`Brick wall`',
+          'Cards with stone icons as numbered stones on a wall, or Text in columns as the bricks themselves',
+        ],
       ),
       fix(
         'I picked a look and the website shows Standard',

@@ -61,6 +61,12 @@ describe('privateAddressProblem', () => {
     }
   });
 
+  it('leaves a number that is no house alone', () => {
+    for (const typed of ['12-days-of-christmas', '5-loaves', 'easter2027', '2027']) {
+      assert.equal(privateAddressProblem(typed), null, typed);
+    }
+  });
+
   it('says nothing about an empty box, which the field already asks for', () => {
     for (const typed of [undefined, null, '', '   ', 7]) {
       assert.equal(privateAddressProblem(typed), null);

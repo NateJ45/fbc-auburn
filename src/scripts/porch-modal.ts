@@ -18,10 +18,9 @@
 //   - closing empties it (a playing sermon stops) and gives focus back to the link that opened it.
 // Reduced motion: the CSS has no entrance or exit animation, and this script does not wait for one.
 //
-// THE SAME BACK BUTTON FOR TWO DIALOGS THIS FILE DOES NOT OWN: the photo viewer
-// (src/components/Lightbox.astro, a PORTABLE copy from the starter) and any dialog marked
-// `data-porch-history` (the Leadership letter's person panel). They are watched, not changed: when
-// one opens, the address gains its ?open= value; Back closes it with its own close button.
+// THE SAME BACK BUTTON FOR A DIALOG THIS FILE DOES NOT OWN: the photo viewer
+// (src/components/Lightbox.astro, a PORTABLE copy from the starter). It is watched, not changed: when
+// it opens, the address gains ?open=photo; Back closes it with its own close button.
 //
 // THE PHOTO VIEWER'S STEP (Details: Tengile MalaMala's gallery): when the "3 of 8" counter changes,
 // the new photo is revealed from the side it came from. On a desktop mouse, a click on the left or
@@ -267,15 +266,12 @@ document.addEventListener(
 // ── Dialogs this file watches but does not own ──────────────────────────────
 
 /** The ?open= value a watched dialog writes while open. */
-const watchedHash = (d: HTMLDialogElement) =>
-  d.classList.contains('lightbox') ? 'photo' : (d.dataset.porchHistory ?? '');
+const watchedHash = (d: HTMLDialogElement) => (d.classList.contains('lightbox') ? 'photo' : '');
 const isWatched = (d: HTMLDialogElement) => d !== dialog && watchedHash(d) !== '';
 const watchedOpen = new Set<HTMLDialogElement>();
 
 function closeWatched(d: HTMLDialogElement) {
-  const btn = d.querySelector<HTMLButtonElement>(
-    '.lightbox__close, [data-letter-close], [data-porch-close]',
-  );
+  const btn = d.querySelector<HTMLButtonElement>('.lightbox__close');
   if (btn) btn.click();
   else d.close();
 }
