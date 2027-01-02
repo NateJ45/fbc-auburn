@@ -327,6 +327,11 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     with a clay edge, a pale river, town names in Young Serif, road numbers on small plates, and the chosen route in
     whole bricks laid from the town to the door. The one hard turn is drawn close up in a circle. Words on it follow the
     map's own width and never fall under 13px.
+  - **The church with a light on** (Ministries' page head, 2027-01-02): the real building, flattened, with one window
+    lit for each group and its name on the ground under it. Pointing at a name or a window leaves that light on and puts
+    the others out; pressing either goes to the group, and arriving there leaves its light on. The lights come on along
+    the building as the page opens. On a phone it is a small picture over the title, without the names, because the row
+    of names over the groups already gives the same choice in words.
   - **The two ways in** (Getting in, 2027-01-02): the same opened-up church, with the ramp and its railing in front and
     a level door behind, and someone using each. Drawn on sand in one half of the dark panel.
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif

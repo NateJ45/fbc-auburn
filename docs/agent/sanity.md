@@ -576,6 +576,10 @@ wall checks `tests/builder-blocks.spec.ts`.
   room for each Sunday gathering and the first one of a weeknight, with the day, time and name under each. Nothing is
   typed: it reads Church facts (`weekRooms` in `details-blocks.ts`, drawn by `ChurchRooms.astro`). Home's "Bring the
   kids" uses it in place of a photograph of children.
+- **Find your place, the church's windows** (`windowScene` on each group, 2027-01-02, `ChurchWindows.astro` and
+  `church-front.ts`): a page whose opening banner has no photo and no stone icon, with three to seven groups on it, draws
+  the church beside its title with a window for each group. "Who is in its window?" picks the people drawn there; left
+  empty, two people stand in it. A photo or an icon on the banner takes the drawing's place.
 - **Image + text, the ways in** (`art: 'way-in'`, 2027-01-02, `ChurchWayIn.astro`): the church opened up with the ramp
   in front, the steps inside and the level door at the back, for anyone with a walker or a wheelchair. The two lines
   under it are typed (`wayFront`, `wayBack`). It is a sketch, not a plan of the building, and it fills the Panel layout.
