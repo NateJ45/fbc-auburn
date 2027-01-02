@@ -32,7 +32,7 @@ import { site } from '@/data/site';
 import { IconBrandFacebook, IconPlayerPlay } from '@tabler/icons-react';
 import { resolveSocialLinks, socialLabel, type SocialLink } from '@/lib/social-links';
 import { socialIcon } from '@/lib/social-icons';
-import { HandHeart, Mail, Phone } from 'lucide-react';
+import { HandHeart, Phone } from 'lucide-react';
 import { GIVE_PATH } from '@/lib/give';
 import { WATCH_PATH } from '@/lib/live-service';
 import CopyEmailButton from '@/components/CopyEmailButton.astro';
@@ -150,7 +150,6 @@ const latestProjects = allProjects.slice(0, 3);
 const footerFacts = await getChurchFacts();
 const footerGive = GIVE_PATH;
 const footerSundays = footerFacts.serviceTimes.filter((t) => t.dayIndex === 0);
-const footerSundaysConfirmed = footerSundays.every((t) => t.confirmed);
 const footerAddress = footerFacts.address;
 // Phone, email, the Facebook page and the live stream link, all from Church facts and each null
 // until filled in (visitor audit, 2026-10-18).
