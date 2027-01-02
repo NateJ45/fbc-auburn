@@ -209,7 +209,11 @@ test('an empty part is left out, and a finished review says so in the subject', 
   const { subject, body } = composeEmail(REVIEW, state);
   assert.equal(subject, 'Auburn website: I approve the design');
   assert.doesNotMatch(body, /PLEASE CHANGE|NOT SURE|STILL TO COME|PHOTOS/);
-  assert.match(body, /LOOK GOOD\nAll 16 of them\.\nWhat we believe: approved, word for word\./);
+  assert.ok(
+    body.includes(
+      `LOOK GOOD\nAll ${rows.length} of them.\nWhat we believe: approved, word for word.`,
+    ),
+  );
 });
 
 test('a short email goes in the link; a long one is pasted, and the email says how', () => {

@@ -1,6 +1,6 @@
 // Safe to edit by hand
 // The one call components make for the church's facts: Site settings,
-// resolved (src/lib/church-facts.ts). getSiteSettings() is memoized for the
+// resolved (src/lib/church-facts.ts). getSiteSettings() is kept for the
 // whole build, so any number of components calling this costs one fetch.
 // Kept apart from church-facts.ts so that file stays pure for `node --test`.
 

@@ -17,6 +17,7 @@
 import type { CalendarEvent } from './church-calendar.ts';
 import { EVENTS_QUERY, toCalendarEvents, type SanityEventDoc } from './sanity-events.ts';
 import type { ChurchFacts } from './church-facts.ts';
+import { kept } from './kept.ts';
 import {
   feedUrl,
   latestVideo,
@@ -95,16 +96,12 @@ async function youtubeFixture(): Promise<string | null | undefined> {
   return (await import('../../tests/fixtures/church-youtube.xml?raw')).default;
 }
 
-let entriesShared: Promise<FeedEntry[] | null> | null = null;
-let eventsShared: Promise<CalendarEvent[] | null> | null = null;
-
 /** The channel feed's entries, once per build, or null (the replay and the upcoming stream). */
-function loadYoutubeEntries(
-  facts: Pick<ChurchFacts, 'youtubeChannelId'>,
-  fetchImpl: Fetch,
-): Promise<FeedEntry[] | null> {
-  if (entriesShared) return entriesShared;
-  entriesShared = (async () => {
+const loadYoutubeEntries = kept(
+  async (
+    facts: Pick<ChurchFacts, 'youtubeChannelId'>,
+    fetchImpl: Fetch,
+  ): Promise<FeedEntry[] | null> => {
     let xml = await youtubeFixture();
     if (xml === undefined) {
       if (!facts.youtubeChannelId) return null;
@@ -116,9 +113,8 @@ function loadYoutubeEntries(
       );
     }
     return xml ? parseYoutubeFeed(xml) : null;
-  })();
-  return entriesShared;
-}
+  },
+);
 
 /** The channel's latest watched video, or null. */
 export async function loadLatestVideo(
@@ -165,22 +161,18 @@ const readSanityEvents: ReadEvents = async () => {
  * The church's events, once per build, or null when there are none to draw: the event documents
  * typed in the Studio. Null (not an empty list) keeps every caller's "nothing yet" state.
  */
-export function loadChurchEvents(
-  readEvents: ReadEvents = readSanityEvents,
-): Promise<CalendarEvent[] | null> {
-  if (eventsShared) return eventsShared;
-  eventsShared = (async () => {
+export const loadChurchEvents = kept(
+  async (readEvents: ReadEvents = readSanityEvents): Promise<CalendarEvent[] | null> => {
     const all = toCalendarEvents(await readEvents());
     return all.length ? all : null;
-  })();
-  return eventsShared;
-}
+  },
+);
 
 /** The published event documents (or the fixture), for the event pages. */
 export const loadEventDocs: ReadEvents = () => readSanityEvents();
 
 /** Test hook: forget the once-per-build answers. */
 export function resetChurchFeeds(): void {
-  entriesShared = null;
-  eventsShared = null;
+  loadYoutubeEntries.forget();
+  loadChurchEvents.forget();
 }

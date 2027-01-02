@@ -78,6 +78,11 @@ export const REVIEW: ReviewContent = {
           line: 'How to call, text, write to or find the church.',
         },
         { path: '/give/', name: 'Give', line: 'Why we give, and the ways to do it.' },
+        {
+          path: '/invite/',
+          name: 'Invite a friend',
+          line: 'A card your people send to a friend from their own phone.',
+        },
       ],
     },
     {

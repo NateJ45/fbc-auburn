@@ -27,6 +27,7 @@ import {
   type Occurrence,
   type Recurrence,
 } from './church-calendar.ts';
+import { placeWithAddress } from './church-facts.ts';
 import type { IcsEvent, IcsLocalTime } from './ics.ts';
 import { isSample } from './sample-content.ts';
 
@@ -205,7 +206,9 @@ export function eventsIcs(
         start,
         summary: ev.title,
         ...(ev.description ? { description: ev.description } : {}),
-        ...(ev.location || fallbackLocation ? { location: ev.location || fallbackLocation } : {}),
+        ...(ev.location || fallbackLocation
+          ? { location: placeWithAddress(ev.location, fallbackLocation) }
+          : {}),
         ...(ev.href ? { url: new URL(ev.href, site).href } : {}),
       };
       if (ev.startMinutes === null) {
@@ -263,7 +266,7 @@ export function addEventLinks(
     ctz: CHURCH_TIME_ZONE,
     details: [ev.description, page].filter(Boolean).join('\n\n'),
   });
-  const place = ev.location || fallbackLocation;
+  const place = placeWithAddress(ev.location, fallbackLocation);
   if (place) q.set('location', place);
   return {
     google: `https://calendar.google.com/calendar/render?${q}`,
