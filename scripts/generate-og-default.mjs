@@ -1,7 +1,8 @@
 // Foundation, edit with care
 // Generates public/og-default.png, the fallback share image for any route without its own
 // /og/<slug>.png. Run via `npm run og`. Drawn by scripts/lib/og-card.mjs (the Auburn card, home
-// layout: the masthead and the Site settings tagline). The tagline is read from Sanity when a
+// layout: the church's name and the Site settings tagline; no times, since this file is committed and
+// would not change with them). The tagline is read from Sanity when a
 // project is configured, else from brand/brand.config.json. Writes only when the bytes change.
 
 import { readFileSync } from 'node:fs';

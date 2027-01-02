@@ -19,6 +19,8 @@ import { getPage, getAllPageSlugs, getSiteSettings } from '@/lib/queries';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
 import { BUILT_IN_PAGES } from '@/data/defaultSections';
+import { getChurchFacts } from '@/lib/church-data';
+import { invitedKicker, sundaysKicker } from '@/lib/share-card';
 
 export async function getStaticPaths() {
   // Defined inside getStaticPaths, and it has to be: CLAUDE.md rule 10. Astro
@@ -91,10 +93,17 @@ const seoImage = (pageDoc as any).seoImage ?? undefined;
 // switch is the sitemap filter in astro.config.mjs, which drops the same page.
 // The page behind an invitation is for the friend who was sent it, so it is never in search.
 const noindex = (pageDoc as any).hideFromSearch === true || slug === 'come';
-// The generated share card's small line: the opening banner's eyebrow ("Through the week").
-const shareKicker: string | undefined =
+// The generated share card's small line: the opening banner's eyebrow ("Through the week"). Plan your
+// visit and the page behind an invitation also say when and where (src/lib/share-card.ts).
+const bannerLine: string | undefined =
   withoutHidden<any>((pageDoc as any).pageBuilder).find((s: any) => s?._type === 'heroSection')
     ?.eyebrow || undefined;
+const shareKicker =
+  slug === 'come'
+    ? invitedKicker(await getChurchFacts())
+    : slug === 'plan-your-visit'
+      ? sundaysKicker(await getChurchFacts())
+      : bannerLine;
 
 const schemas = [
   breadcrumbSchema([

@@ -25,7 +25,7 @@ import {
   plain,
   weekdayOf,
 } from './church-facts.ts';
-import type { ChurchFacts, PlannedService } from './church-facts.ts';
+import type { ChurchFacts } from './church-facts.ts';
 import { COME_PATH, COME_WEDNESDAY_PATH, INVITE_WORDS } from './invite.ts';
 import type { InviteChoice, InviteDay } from './invite.ts';
 
@@ -42,7 +42,7 @@ const EVENING_MINUTES = 90;
 type Facts = Pick<ChurchFacts, 'serviceTimes'> & Partial<Pick<ChurchFacts, 'timeChanges'>>;
 
 /** The one a friend is asked to on a Sunday: worship, or whatever comes last. */
-export const mainSunday = (services: readonly PlannedService[]): PlannedService | undefined =>
+export const mainSunday = <T extends { label: string }>(services: readonly T[]): T | undefined =>
   services.find((s) => /worship/i.test(s.label)) ?? services[services.length - 1];
 
 /** A date at the church, with what the friend's page says about it. */
@@ -184,12 +184,30 @@ const ROOM =
 /** The slug of an event's own page: "/events/vbs/" is "vbs". */
 const eventSlug = (href: string): string => href.replace(/\/+$/, '').split('/').pop() ?? '';
 
-function eventDay(ev: DatedItem): InviteDay {
+/** One date of an event: what the invitation and its share card (share-card.ts) need of it. */
+export type EventDate = Pick<
+  DatedItem,
+  'date' | 'startMinutes' | 'durationMinutes' | 'allDayDays'
+> & {
+  through?: DatedItem['through'];
+};
+
+/** An evening starts at six: the card is drawn with the lights on. */
+const EVENING_FROM = 18 * 60;
+
+/** Where an event is, line by line: a room in this building has the church's own lines under it. */
+export function eventPlace(location: string | null | undefined, church: string[]): string[] {
+  const where = plain(location);
+  if (!where) return church;
+  return ROOM.test(where) ? [where, ...church] : where.split(/\r?\n/);
+}
+
+export function eventDay(ev: EventDate): InviteDay {
   const start = ev.startMinutes;
   const end = start === null ? 23 * 60 + 59 : start + (ev.durationMinutes ?? EVENING_MINUTES);
   const last = ev.allDayDays > 1 ? addDays(ev.date, ev.allDayDays - 1) : ev.date;
   return {
-    day: eventWhen(ev),
+    day: eventWhen({ ...ev, through: ev.through ?? null }),
     time: start === null ? '' : clockLabel(start),
     starts: churchIso(ev.date, start ?? 23 * 60 + 59),
     over: churchIso(last, Math.min(end, 23 * 60 + 59)),
@@ -251,17 +269,16 @@ export function inviteChoices(opts: {
     const id = eventSlug(ev.href);
     // One button for an event that repeats: its next date.
     if (!id || out.some((c) => c.id === id)) continue;
-    const where = plain(ev.location);
     out.push({
       id,
       kind: 'event',
       label: plain(ev.title),
-      look: 'event',
+      look: (ev.startMinutes ?? 0) >= EVENING_FROM ? 'evening' : 'event',
       path: ev.href,
       lead: typed(w.eventCard, INVITE_WORDS.eventCard),
       title: plain(ev.title),
       words: typed(w.eventWords, INVITE_WORDS.eventWords),
-      place: !where ? place : ROOM.test(where) ? [where, ...place] : where.split(/\r?\n/),
+      place: eventPlace(ev.location, place),
       days: [eventDay(ev)],
     });
   }

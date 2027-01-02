@@ -14,21 +14,24 @@
 //   await closeCards(); // once, at the end: the shared browser keeps the process alive otherwise
 //
 //   title   the page title, from data (Sanity), never hard-coded. Up to about 70 characters reads
-//           well: the type steps down from 108px to 60px and wraps to three lines at most.
-//   kicker  optional small line above the title (a date, "Sermon series", "News and notes").
+//           well: the type steps down from 104px to 50px and wraps to four lines at most.
+//   kicker  optional small line above the title (a date, "Sermon series", "News and notes"). Lines
+//           after the first are FACTS and stand on the road: when, then where
+//           ('\nSundays 9:45 and 11:00 am\n4241 Hamilton-Scipio Road, Hamilton'). src/lib/share-card.ts
+//           writes them, and a "when" of 6 pm or later draws the evening card with the lights on.
 //   home    true draws the home card instead: the church's full name as the title
-//           and `title` as the line under it (the Site settings tagline), kicker "Hamilton, Ohio".
+//           and `title` as the line under it (the Site settings tagline).
 //   brand   optional { name, place } for the lockup; defaults to the church's name.
 //
-// DETERMINISTIC: no clock, no randomness (the bricks are seeded, brick-courses.mjs), fonts come
+// DETERMINISTIC: no clock, no randomness (the bricks are drawn once, church-scene.mjs), fonts come
 // from src/assets/fonts, and the PNG is written only when its bytes change, so re-running the
 // generators leaves git clean unless a title or the design changed.
 //
-// The design ("night", picked 2026-10-24 from five directions in
-// docs/design-directions/2026-10-24-og-cards/): the navy stone-tile ground of the site's dark bands,
-// the white mark and the church's name top left, a small auburn kicker, the title in cream Young
-// Serif, the building sketch faint in pale navy on the right, and a two-course brick sill along the
-// foot. Home sets the church's name as the title with the Site settings tagline under it.
+// The design (2027-01-02, one family with the invitation at /invite/; the navy "night" card of
+// 2026-10-24 went with the navy brand): the church itself, brick by brick, on the cream ground or at
+// night, standing on a brown road. The words stand in the sky in Young Serif, and the road carries
+// when and where. Made to be read at 300px wide, which is how a text message shows it: nothing is
+// set under 30px (8px there). DESIGN.md, "The church itself".
 //
 // BUILD TIME (2026-10-26). scripts/build-og-cards.mjs draws every page's card during
 // `npm run build` through cardHtml() + renderHtml() below, caching each by a hash of its HTML, so
@@ -37,52 +40,56 @@
 // which is what a GitHub runner has (no download step needed).
 //
 // `mark` (optional): a data: URI for the church's icon from Site settings (`siteIcon`). Left out,
-// the card uses the brand kit's white mark.
+// the card uses the brand kit's mark.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BRICK_PATH_PRESETS, brickPath } from './brick-courses.mjs';
-import { printMask } from './brick-print.mjs';
+import { DOORS, ROAD_FOOT, churchSvg } from './church-scene.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-// The night palette: the site's dark-band ground, cream type, pale navy, a light auburn kicker.
-const NIGHT = {
-  ground: '#11294A',
-  cream: '#FBF8F3',
-  pale: '#7F98B8',
-  kicker: '#E0876F',
+/** The sky and the words in it, by day and by night. The road is brown in both. */
+const LIGHT = {
+  morning: { sky: '#FBF6EF', title: '#2B130B', accent: '#8E3519', quiet: '#6B5246' },
+  evening: { sky: '#1F0D07', title: '#FFFFFF', accent: '#E0B65F', quiet: '#E3BFA6' },
 };
+const ROAD = { ground: '#33170E', when: '#FFFFFF', where: '#E3BFA6' };
 const b64 = (rel) => readFileSync(resolve(root, rel)).toString('base64');
 const FONTS = {
   serif: b64('src/assets/fonts/young-serif-latin-400.woff2'),
   sans: b64('src/assets/fonts/familjen-grotesk-latin-wght.woff2'),
 };
-const MARK_SVG = `data:image/svg+xml;base64,${b64('src/assets/brand/fbc-auburn-icon-white.svg')}`;
-const TILE_NAVY = `data:image/svg+xml;base64,${b64('src/assets/textures/tile-navy.svg')}`;
-// The building sketch's lines (scripts/brand-sketch.mjs), used as a mask so it takes any ink.
-const SKETCH = `data:image/webp;base64,${b64('src/assets/brand/building-sketch-lines.webp')}`;
+const mark64 = (name) => `data:image/svg+xml;base64,${b64(`src/assets/brand/${name}.svg`)}`;
+const MARK = {
+  morning: mark64('fbc-auburn-icon-full-color'),
+  evening: mark64('fbc-auburn-icon-white'),
+};
 
-/** The sill along the foot of the card: two full courses, generated once (seeded). */
-const SILL_H = 60;
-const SILL_SVG = (() => {
-  const stones = brickPath({ width: OG_WIDTH, height: SILL_H, preset: 'sill', seed: 7 });
-  const paths = stones.map((s) => `<path d="${s.d}" fill="${s.fill}"/>`).join('');
-  // The linocut flecks (scripts/lib/brick-print.mjs), punched through the bricks.
-  const defs = printMask('og-print', {
-    x: 0,
-    y: 0,
-    w: OG_WIDTH,
-    h: SILL_H,
-    u: BRICK_PATH_PRESETS.sill.h,
-    seed: 53,
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${OG_WIDTH} ${SILL_H}" width="${OG_WIDTH}" height="${SILL_H}">${defs}<g mask="url(#og-print)">${paths}</g></svg>`;
-})();
+/** How big the church is drawn, where its doors stand across the card, and how tall the road is. */
+const SCALE = 0.78;
+const DOORS_AT = 945;
+const ROAD_H = { plain: 92, facts: 168 };
+const SCENE_TOP = 530;
+const scenes = {};
+/** The church, once by day and once at night. The sign and the cross would stand in the words' way. */
+function scene(light) {
+  scenes[light] ??= `data:image/svg+xml;base64,${Buffer.from(
+    churchSvg({
+      x0: DOORS.x - DOORS_AT / SCALE,
+      x1: DOORS.x + (OG_WIDTH - DOORS_AT) / SCALE,
+      y0: ROAD_FOOT,
+      y1: SCENE_TOP,
+      evening: light === 'evening',
+      leave: ['sign', 'cross'],
+    }),
+  ).toString('base64')}`;
+  return scenes[light];
+}
+const SCENE_H = Math.round((SCENE_TOP - ROAD_FOOT) * SCALE);
 
 const esc = (s) =>
   String(s)
@@ -98,54 +105,66 @@ export const cleanText = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Six in the evening or later: the lights are on. */
+const isEvening = (when) => {
+  const m = /(\d{1,2}):\d\d pm/.exec(when ?? '');
+  return !!m && Number(m[1]) >= 6 && Number(m[1]) < 12;
+};
+
 /**
- * The card as one self-contained HTML string (fonts, textures and the mark inlined). Exported so
+ * The card as one self-contained HTML string (fonts, drawing and the mark inlined). Exported so
  * the build can hash it: the same HTML always draws the same picture.
+ * @param {{ title: string, kicker?: string, home?: boolean,
+ *   brand?: Partial<typeof DEFAULT_BRAND>, mark?: string }} opts
+ * @returns {string}
  */
 export function cardHtml({ title, kicker, home = false, brand = {}, mark }) {
   brand = { ...DEFAULT_BRAND, ...brand };
   title = cleanText(title);
-  kicker = kicker ? cleanText(kicker) : '';
-  const markSrc = mark || MARK_SVG;
-  const head = `<!doctype html><html><head><meta charset="utf-8"><style>
+  const [small = '', when = '', where = ''] = String(kicker ?? '')
+    .split('\n')
+    .map(cleanText);
+  const light = isEvening(when) ? 'evening' : 'morning';
+  const c = LIGHT[light];
+  const road = when ? ROAD_H.facts : ROAD_H.plain;
+  const name = `${brand.lead} ${brand.place}`;
+  const markSrc = mark || MARK[light];
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
   @font-face{font-family:YoungSerif;src:url(data:font/woff2;base64,${FONTS.serif}) format('woff2');font-display:block}
   @font-face{font-family:Familjen;src:url(data:font/woff2;base64,${FONTS.sans}) format('woff2');font-weight:400 700;font-display:block}
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:${OG_WIDTH}px;height:${OG_HEIGHT}px;overflow:hidden;background:${NIGHT.ground}}
-  .card{position:relative;width:${OG_WIDTH}px;height:${OG_HEIGHT}px;overflow:hidden;
-    background:${NIGHT.ground} url(${TILE_NAVY}) 0 0/420px 420px;color:${NIGHT.cream};
+  html,body{width:${OG_WIDTH}px;height:${OG_HEIGHT}px;overflow:hidden;background:${c.sky}}
+  .card{position:relative;width:${OG_WIDTH}px;height:${OG_HEIGHT}px;overflow:hidden;background:${c.sky};color:${c.title};
     font-family:Familjen,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  .sketch{position:absolute;right:-60px;bottom:52px;width:660px;height:440px;background:${NIGHT.pale};opacity:.32;
-    -webkit-mask:url(${SKETCH}) right bottom/contain no-repeat;mask:url(${SKETCH}) right bottom/contain no-repeat}
-  .sill{position:absolute;left:0;bottom:0;width:${OG_WIDTH}px;height:${SILL_H}px}
-  .lockup{position:absolute;left:76px;top:64px;display:flex;align-items:center;gap:17px}
-  .lockup img{width:68px;height:68px;display:block;object-fit:contain;border-radius:${mark ? '12px' : '0'}}
-  .lockup .n1{font-family:YoungSerif,serif;font-size:12.5px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:${NIGHT.pale}}
-  .lockup .n2{font-family:YoungSerif,serif;font-size:42px;line-height:.95;color:${NIGHT.cream};margin-top:5px}
-  .body{position:absolute;left:76px;top:200px;width:760px;height:310px;display:flex;flex-direction:column;justify-content:center}
-  .kicker{font-weight:700;font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:${NIGHT.kicker};margin-bottom:20px}
-  .title{font-family:YoungSerif,serif;line-height:1.02;letter-spacing:-.015em;text-wrap:balance;color:${NIGHT.cream}}
-  .name{font-family:YoungSerif,serif;font-size:76px;line-height:1;letter-spacing:-.015em;color:${NIGHT.cream}}
-  .tagline{font-family:YoungSerif,serif;line-height:1.15;text-wrap:balance;color:${NIGHT.pale};margin-top:22px}
-  </style></head><body><div class="card"><div class="sketch"></div>
-  <div class="lockup"><img src="${markSrc}" alt="">
-    <div><div class="n1">${esc(brand.line1)}</div><div class="n2">${esc(brand.line2)}</div></div></div>`;
-  const foot = `<div class="sill">${SILL_SVG}</div></div></body></html>`;
-  if (home) {
-    return `${head}
-  <div class="body">
-    <div class="kicker">${esc(brand.home)}</div>
-    <div class="name">${esc(brand.lead)} ${esc(brand.place)}</div>
-    <div class="tagline" id="fit">${esc(title)}</div>
-  </div>
-  ${foot}`;
-  }
-  return `${head}
-  <div class="body">
-    ${kicker ? `<div class="kicker">${esc(kicker)}</div>` : ''}
-    <div class="title" id="fit">${esc(title)}</div>
-  </div>
-  ${foot}`;
+  .church{position:absolute;left:0;bottom:${road}px;width:${OG_WIDTH}px;height:${SCENE_H}px;display:block}
+  .road{position:absolute;left:0;right:0;bottom:0;height:${road + 1}px;background:${ROAD.ground};padding:0 64px;
+    display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .when{font-weight:600;font-size:52px;line-height:1.1;color:${ROAD.when};white-space:nowrap}
+  .where{font-weight:500;font-size:34px;line-height:1.2;color:${ROAD.where};white-space:nowrap}
+  .road>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .lockup{position:absolute;left:64px;top:48px;display:flex;align-items:center;gap:18px}
+  .lockup img{width:72px;height:72px;display:block;object-fit:contain;border-radius:${mark ? '12px' : '0'}}
+  .lockup span{font-family:YoungSerif,serif;font-size:33px;line-height:1.05;color:${c.title}}
+  .body{position:absolute;left:64px;top:140px;width:624px;height:${OG_HEIGHT - road - 108 - 140}px;
+    display:flex;flex-direction:column;justify-content:${when ? 'flex-start' : 'center'}}
+  .kicker{font-weight:600;font-size:34px;line-height:1.15;color:${c.accent};margin-bottom:10px}
+  .title,.name{font-family:YoungSerif,serif;line-height:1.04;letter-spacing:-.01em;text-wrap:balance;color:${c.title}}
+  .name{font-size:70px}
+  .tagline{font-family:Familjen,sans-serif;font-weight:500;line-height:1.2;text-wrap:balance;color:${c.quiet};margin-top:16px}
+  </style></head><body><div class="card">
+  <img class="church" src="${scene(light)}" alt="">
+  <div class="lockup"><img src="${markSrc}" alt="">${home ? '' : `<span>${esc(name)}</span>`}</div>
+  <div class="body">${
+    home
+      ? `<div class="name">${esc(name)}</div><div class="tagline" id="fit">${esc(title)}</div>`
+      : `${small ? `<div class="kicker">${esc(small)}</div>` : ''}<div class="title" id="fit">${esc(title)}</div>`
+  }</div>
+  <div class="road">${
+    when
+      ? `<div class="when">${esc(when)}</div>${where ? `<div class="where">${esc(where)}</div>` : ''}`
+      : `<div class="where">${esc(brand.home)}</div>`
+  }</div>
+  </div></body></html>`;
 }
 
 // ONE BROWSER FOR THE WHOLE RUN (launching chromium per card is minutes on a full site).
@@ -178,12 +197,9 @@ export async function closeCards() {
 }
 
 export const DEFAULT_BRAND = {
-  // The lockup beside the mark: small caps over the place, as in the logo (brand/logo/).
-  line1: 'First Baptist Church of',
-  line2: 'Auburn',
   lead: 'First Baptist Church of',
   place: 'Auburn',
-  // The Home card's kicker.
+  // What the road says on a page with no time of its own.
   home: 'Hamilton, Ohio',
 };
 
@@ -202,7 +218,20 @@ export async function renderHtml(html, { home = false, type = 'png', quality = 8
   try {
     await page.setContent(html, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    // Fit the title: the largest size, in 2px steps, at which it fits its box in three lines or
+    // The road's two lines never wrap: a long one is set smaller, down to a size that still reads
+    // at 300px wide, and only then cut.
+    await page.evaluate(() => {
+      for (const [sel, min] of [
+        ['.when', 40],
+        ['.where', 28],
+      ]) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        let px = parseFloat(getComputedStyle(el).fontSize);
+        while (el.scrollWidth > el.clientWidth && px > min) el.style.fontSize = `${(px -= 2)}px`;
+      }
+    });
+    // Fit the title: the largest size, in 2px steps, at which it fits its box in four lines or
     // fewer (two for the home tagline). Measured in the browser with the real font, so the result
     // is the same on every run.
     const size = await page.evaluate(
@@ -212,8 +241,8 @@ export async function renderHtml(html, { home = false, type = 'png', quality = 8
         const box = { w: body.clientWidth, h: body.clientHeight };
         // Everything else in the column (the kicker, Home's name) takes its room first.
         const others = [...body.children].filter((c) => c !== el);
-        const room = box.h - others.reduce((h, c) => h + c.offsetHeight + 22, 0);
-        const [max, min, maxLines] = isHome ? [40, 30, 2] : [108, 60, 3];
+        const room = box.h - others.reduce((h, c) => h + c.offsetHeight + 16, 0);
+        const [max, min, maxLines] = isHome ? [36, 30, 2] : [104, 50, 4];
         let s = max;
         for (; s > min; s -= 2) {
           el.style.fontSize = `${s}px`;

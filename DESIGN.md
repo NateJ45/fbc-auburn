@@ -459,7 +459,7 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   cream disc is its plate (the footer).
   Horizontal lockup in the header; Auburn-led lockup where the place name should lead.
 - **The church itself** (2027-01-02): one drawing of the building, brick by brick, for anything that goes out into the
-  world with its name on it: the invitation card and the friend's page. Steeple, porch, ramp, road sign and red
+  world with its name on it: the invitation card, the friend's page and every page's share card. Steeple, porch, ramp, road sign and red
   cross, standing on a brown road that carries the facts. Two lights: morning on the cream ground, and evening on
   `--porch-night` with the windows and doors lit in candle gold, for a Wednesday. The words stand in the sky, in
   Young Serif; a person's name is brick in the morning and gold in the evening. Never crop the steeple, never set

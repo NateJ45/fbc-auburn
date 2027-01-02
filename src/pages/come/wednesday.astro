@@ -11,6 +11,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getPage, getSiteSettings } from '@/lib/queries';
 import { BUILT_IN_PAGES } from '@/data/defaultSections';
+import { getChurchFacts } from '@/lib/church-data';
+import { invitedKicker } from '@/lib/share-card';
 
 const [fetched, siteSettings] = await Promise.all([getPage('come'), getSiteSettings()]);
 const page = fetched ?? BUILT_IN_PAGES.come;
@@ -21,6 +23,7 @@ const title = ('seoTitle' in page && page.seoTitle) || page.title;
   {title}
   description={page.seoDescription ?? BUILT_IN_PAGES.come.seoDescription}
   {siteSettings}
+  ogCard={{ kicker: invitedKicker(await getChurchFacts(), true) }}
   noindex
 >
   <SectionRenderer sections={page.pageBuilder} idPrefix="page" leadImage />

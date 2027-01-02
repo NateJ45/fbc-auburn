@@ -145,14 +145,23 @@ test('a real event is offered with its own page; a sample, a cancelled or a past
     }),
     doc({ _id: 'event-hall', title: 'In the hall', slug: 'hall', location: 'Fellowship Hall' }),
     doc({ _id: 'event-away', title: 'Away', slug: 'away', location: 'Hueston Woods State Park' }),
+    doc({
+      _id: 'event-carols',
+      title: 'Carols',
+      slug: 'carols',
+      start: '2027-01-17T00:00:00Z',
+      end: null,
+    }),
   ] as never);
   const offered = choices(SATURDAY, { events }).filter((c) => c.kind === 'event');
-  assert.deepEqual(offered.map((c) => c.id).sort(), ['away', 'hall', 'soup-supper']);
+  assert.deepEqual(offered.map((c) => c.id).sort(), ['away', 'carols', 'hall', 'soup-supper']);
   const by = (id: string) => offered.find((c) => c.id === id)!;
   const soup = by('soup-supper');
   assert.equal(soup.path, '/events/soup-supper/');
   assert.equal(whenLine(soup.days[0]), 'Saturday, January 16, 5:00 pm');
   assert.deepEqual(soup.place, [church, '1 Main St, Hamilton']);
+  assert.equal(soup.look, 'event');
+  assert.equal(by('carols').look, 'evening', 'at seven the card has its lights on');
   assert.deepEqual(by('hall').place, ['Fellowship Hall', church, '1 Main St, Hamilton']);
   assert.deepEqual(
     by('away').place,
