@@ -241,10 +241,13 @@ const scene = hasBackground ? null : endScene(drawing, ctaHref(cta, '/plan-your-
     font-size: var(--text-h2);
   }
   .final-cta__inner--drawn > :global(.es) {
-    width: min(100%, 19rem);
+    width: min(100%, 14rem);
     justify-self: center;
   }
   @media (max-width: 767px) {
+    .final-cta__inner--drawn {
+      gap: var(--space-5);
+    }
     .final-cta__inner--drawn .final-cta__words {
       padding-bottom: 0;
     }
