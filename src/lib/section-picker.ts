@@ -147,8 +147,8 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     words: ['next steps', 'steps', 'path', 'baptism', 'membership', 'faith', 'grow'],
   },
   leaderLetterSection: {
-    name: 'Leadership: a letter and the faces',
-    useFor: 'A signed letter from the pastor, then the people as faces that open their notes.',
+    name: 'Leadership: a letter and the people',
+    useFor: 'A letter from the pastor, then everyone who serves, with or without photos.',
     words: ['leadership', 'leaders', 'pastor', 'letter', 'staff', 'team', 'people', 'deacons'],
   },
   careChooserSection: {

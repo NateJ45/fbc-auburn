@@ -101,6 +101,8 @@ export const person = defineType({
       title: 'A few sentences about them (optional)',
       type: 'text',
       rows: 4,
+      description:
+        'What they do, or what to ask them about. One or two sentences show whole; of a longer note the Leadership page shows the first sentence, and the rest opens when tapped.',
       validation: (R) => R.max(600).warning('Shorter reads better on a card.'),
     }),
     // 2026-12-13: the longer story behind a card. Plain paragraphs only (no headings, lists,
@@ -111,7 +113,7 @@ export const person = defineType({
       title: 'Their story (optional)',
       type: 'array',
       description:
-        'A longer story about this person: how they came to the church, their family, what they love about serving. Write it in ordinary paragraphs. Visitors see it when they tap the person’s card. Leave it empty and the card stays as it is.',
+        'A longer story about this person: how they came to the church, their family, what they love about serving. Write it in ordinary paragraphs. Visitors see it when they tap the person’s card, or “More about” them on the Leadership page. Leave it empty and nothing changes.',
       of: [
         {
           type: 'block',

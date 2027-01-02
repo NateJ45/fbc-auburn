@@ -8,7 +8,7 @@ cream paper, brown ink, one brick.
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | A sermon (watch room)  | The sermon shelf (`SermonShelfBlock.astro`) and sermon lists (`SermonRow.astro`)                                                   | A dark stage with the YouTube player or the audio file, the paper panel beside it (stacked on a phone) with a link to the page                   | Mario Roudil: the info panel slides in from the right while the video steps aside |
 | An event (quick panel) | The events list (`EventsBlock.astro`), the Events page noticeboard (`NoticeboardBlock.astro`) and This week (`ThisWeekList.astro`) | When, time, where, what it is, Sign up (the page's form or the outside link), "Add this event" and "See the full event page"; a sheet on a phone | OH Architecture: a drawer wiping in from the right edge, lines rising             |
-| A person (their story) | People cards (`PersonCard.astro`) and the Leadership faces (`LeaderLetterBlock.astro`)                                             | The photo large (or initials), the role, the name, "Their story", email or place when shown                                                      | dhk Architects: portrait left, biography right, fading in together                |
+| A person (their story) | People cards (`PersonCard.astro`)                                                                                                  | The photo large (or initials), the role, the name, "Their story", email or place when shown                                                      | dhk Architects: portrait left, biography right, fading in together                |
 | A photo                | Galleries and photo blocks (the starter's PORTABLE `Lightbox.astro`, not changed here)                                             | The viewer, restyled to cream paper with brown controls and the count at the bottom right; a step reveals from its side                          | Tengile MalaMala: a gallery whose photo sweeps in from the side it came from      |
 | The cursor label       | Anything with `data-cursor-label`, and every gallery photo                                                                         | A small round brown label ("Play", "Open", "Read", "View", "Previous", "Next") trailing beside the pointer                                       | Studio Namma: a follower that becomes a tilted badge over a link                  |
 
@@ -59,8 +59,9 @@ Rules the runtime keeps for every window:
   or `{ kind: 'link', url }`.
 - **Contact panel** (`contactPanelSection`): a button, always a real link to `/contact/` first; its window is the quick panel's drawer (`data-kind="event"`) holding a church form (`ContactPanelForm.astro`).
 - **People:** a card opens only when the person has "Their story" or a photo
-  (`personOpensModal`). Anyone else's card is exactly as before. On the Leadership faces a note
-  (the short bio) still opens the panel too, as it did; the story is added under the note.
+  (`personOpensModal`). Anyone else's card is exactly as before. Leadership opens no window since
+  2027-01-02: the rest of a long note, and the story, open under that person's line (a native
+  `<details>` in `LeaderLetterBlock.astro`).
 
 ## Their story (Studio)
 

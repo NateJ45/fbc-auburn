@@ -457,6 +457,17 @@ one brick drawing stands under the years and grows with them.
   stepping-stone path, and the column is the path. Sideways would break the path and add a second
   moving moment to a page that already has the widening photo.
 
+## The mailbox flag and the shelves (Leadership, 2027-01-02)
+
+Two small motions, neither with a script. The brick mailbox beside the pastor's letter puts its flag up
+0.9s after the page opens: the motion is CSS written **inside the SVG file** by `turns()` in
+`scripts/lib/brick-scene.mjs`, so it runs in a plain `<img>` and its own media query leaves it out for
+reduced motion. And each thing in the directory is set down on its shelf as the line comes up the page
+(`ll-set-down` in `porch.css`, `animation-timeline: view()`, over by `cover 24%`, before the line is
+well in sight). `?still`, print and a browser without scroll timelines show the shelves already set.
+The flag belongs to the picture, not the page, so `?still` does not hold it: wait a second and a half
+before photographing that page.
+
 ## Row peek (2026-12-13)
 
 Studio375's awards list (Details, https://www.details.so/inspo/375-6cde99): with a mouse, a list row

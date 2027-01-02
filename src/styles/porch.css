@@ -2066,7 +2066,7 @@
   margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) var(--space-2) var(--space-4);
   padding: var(--space-2);
   background:
-    radial-gradient(var(--hole), #0000 96%, var(--porch-sand)) round calc(var(--hole) * -1.5)
+    radial-gradient(var(--hole), transparent 96%, var(--porch-sand)) round calc(var(--hole) * -1.5)
       calc(var(--hole) * -1.5) / calc(var(--hole) * 3) calc(var(--hole) * 3),
     linear-gradient(var(--porch-sand) 0 0) no-repeat center / calc(100% - var(--hole) * 3)
       calc(100% - var(--hole) * 3);
@@ -2209,6 +2209,9 @@
     align-self: end;
     margin-top: 0;
   }
+  .ll-row__who {
+    padding-bottom: var(--space-4);
+  }
   .ll-row__pic--photo {
     width: 9rem;
   }
@@ -2287,7 +2290,7 @@
 @media (min-width: 48rem) {
   /* Under the name, past the picture: the same columns as the shelf above. */
   .ll-more {
-    padding-left: calc(12.5rem + var(--space-10));
+    margin-left: calc(12.5rem + var(--space-10)); /* off-scale: the picture's own column */
   }
 }
 @supports selector(::details-content) {

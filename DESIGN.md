@@ -349,12 +349,14 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
     chip lights its step ("Start here"), scrolls to it and sets the rest back; without script every step
     is lit and the chips are hidden.
-  - **Leader letter** (Leadership): the pastor's portrait (or his initials on brown) beside a paper
-    letter: his story, signed in display italic with his role, a dashed P.S. and one button. Under it
-    the people as soft rounded tiles; a face with a note opens a brown panel (a tall panel from the
-    right on a wide screen, a sheet from the bottom on a phone) with a larger portrait, the role and
-    the note, while the page dims. Esc or Close hands focus back to the face. Without script every
-    note shows under its face.
+  - **Leader letter** (Leadership): the title, then who is writing (his photo, or a brick mailbox
+    with its flag up until there is one) beside a paper letter with a stamp: his story, signed in
+    display italic, a dashed P.S. and one button. Under it a directory of everyone else: the name set
+    large, the role, and their own note. Each line is a shelf and something stands on it, a framed
+    photo or, until there is one, a small brick picture of what they do. The two share one place, so a
+    page with some of each still looks meant. A long note shows its first sentence and the rest opens
+    under the shelf. The flag goes up as the page opens, and each thing is set down as its shelf comes
+    into view (2027-01-02; before that, tiles with initials that opened a window).
   - **Care chooser** (Pastoral care): the heading beside one brown "If it is the middle of the night"
     card with the pastor's own number, big, and call and text buttons. Then "What has happened?" as
     big ruled rows; the chosen row inks in with a short brick underline and its answer opens beside

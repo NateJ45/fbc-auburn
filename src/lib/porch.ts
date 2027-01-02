@@ -352,17 +352,6 @@ export function countdownParts(minutes: number): { days: string; hours: string; 
 
 // ── Group 3 (2026-12-13): Leadership, Pastoral care, Events, Bulletin ───────────────────────────
 
-/** "Jacob Wysong" -> "JW"; "Dr. Roger Sheldon" -> "RS" (a title is not an initial). */
-export function initialsOf(name?: string | null): string {
-  return plain(name)
-    .split(/\s+/)
-    .filter((w) => w && !/^(dr|mr|mrs|ms|rev|brother|sister|pastor)\.?$/i.test(w))
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
-
 /** A letter typed as plain text: paragraphs split on blank lines, single breaks kept as spaces. */
 export function letterParagraphs(text?: string | null): string[] {
   return plain(text)
