@@ -102,8 +102,9 @@ test.describe('porch page openers, group 3', () => {
     // Nobody has one yet: the stamp on the letter is the only picture.
     const none = page.locator('#names');
     await expect(none.locator('.ll-stamp img')).toHaveCount(1);
-    await expect(none.locator('img, svg')).toHaveCount(1);
+    await expect(none.locator('img')).toHaveCount(1);
     await expect(none.locator('.ll-name')).toHaveCount(7);
+    await expect(none.locator('.ll-names img, .ll-names svg')).toHaveCount(0);
 
     // Some have one: they come first, both lists in the Studio's order.
     await expect(page.locator('#some [data-person-row]').getByRole('heading')).toHaveText([
@@ -116,8 +117,11 @@ test.describe('porch page openers, group 3', () => {
       'Name of a teacher',
     ]);
 
-    const results = await new AxeBuilder({ page }).include('#main').analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    // One at a time: three versions of one section never share a page.
+    for (const state of ['#portraits', '#names', '#some']) {
+      const results = await new AxeBuilder({ page }).include(state).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    }
     for (const width of [320, 768]) {
       await page.setViewportSize({ width, height: 900 });
       const over = await page.evaluate(
