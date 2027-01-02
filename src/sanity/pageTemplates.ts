@@ -177,7 +177,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
             'blocks',
             'Your children',
             example(
-              'Children are welcome in worship. There is also a checked-in room with background-checked volunteers.',
+              'Children are welcome in worship. If you would like a hand with little ones, two background-checked adults will look after them.',
             ),
           ),
         ]),

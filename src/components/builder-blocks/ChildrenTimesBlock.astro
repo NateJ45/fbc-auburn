@@ -4,7 +4,7 @@
 // Where your kids will be (childrenTimesSection, 2027-01-01). Two people who had never seen the site
 // could not tell where a four-year-old and a nine-year-old go, with whom, or when. This is the one
 // place that says so, hour by hour: the time, a drawing of the church with the floor they are on laid
-// in brick, where that is in words, who is with them, and a line more.
+// in brick, where that is in words, who is with them, a line more, and a link (a ride on the van).
 //
 // The days stand side by side from 64rem (Sunday morning's hours, then Wednesday night); on a phone
 // each hour is a row with its drawing on the left. Times come from Church facts through the gathering
@@ -19,6 +19,8 @@ import NotConfirmed from '@/components/church/NotConfirmed.astro';
 import ChurchFloors from '@/components/porch/ChurchFloors.astro';
 import { getChurchFacts } from '@/lib/church-data';
 import { childrenDays } from '@/lib/details-blocks';
+import { withTrailingSlash } from '@/lib/href';
+import { newTab, opensNewTab } from '@/lib/new-tab';
 import type { ProjectedChildrenTimesSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -64,10 +66,24 @@ const Title = days.some((d) => d.name) ? 'h4' : 'h3';
                     <Title class="kid-time__title">{t.title}</Title>
                     {t.where && <p class="kid-time__where">{t.where}</p>}
                   </div>
-                  {(t.body || t.who) && (
+                  {(t.body || t.who || t.link) && (
                     <div class="kid-time__words kid-time__more">
                       {t.body && <p>{t.body}</p>}
                       {t.who && <p>{t.who}</p>}
+                      {t.link && (
+                        <p>
+                          <a
+                            class="kid-time__ask"
+                            href={withTrailingSlash(t.link.href)}
+                            {...newTab(t.link.href)}
+                          >
+                            {t.link.label}
+                            {opensNewTab(t.link.href) && (
+                              <span class="sr-only"> (opens in a new tab)</span>
+                            )}
+                          </a>
+                        </p>
+                      )}
                     </div>
                   )}
                 </li>

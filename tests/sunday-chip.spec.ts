@@ -20,6 +20,19 @@ async function worship(page: import('@playwright/test').Page) {
   return targets[0];
 }
 
+// The bar a phone keeps at the foot of this page (SundayBar.astro): its longer button once ran off a
+// 320px screen.
+test('the phone bar fits the narrowest phone and stays one button tall', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(ROUTE, { waitUntil: 'load' });
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  const bar = page.locator('[data-sundaybar]');
+  await expect(bar).toBeVisible();
+  const button = (await bar.locator('.sundaybar__visit').boundingBox())!;
+  expect(button.x + button.width).toBeLessThanOrEqual(304);
+  expect(button.height).toBeLessThanOrEqual(46);
+});
+
 test.describe('Sunday chip', () => {
   test('the built line names worship and needs no script', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });

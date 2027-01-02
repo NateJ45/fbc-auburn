@@ -196,6 +196,15 @@ describe('childrenDays', () => {
       ],
     );
   });
+  it('has a link only when both the words and the address are typed', () => {
+    const row = { gathering: 'youth', title: 'Dinner', linkLabel: 'Need a ride?' };
+    const link = (r: object) => childrenDays([r], WEEK)[0].times[0].link;
+    assert.equal(link(row), null);
+    assert.deepEqual(link({ ...row, linkHref: '/contact/' }), {
+      label: 'Need a ride?',
+      href: '/contact/',
+    });
+  });
   it('leaves out a row with no title, and draws nothing when every row is empty', () => {
     assert.deepEqual(childrenDays([{ gathering: 'worship' }, {}], WEEK), []);
     assert.equal(drawsNothing({ _type: 'childrenTimesSection', rows: [{}] }), true);

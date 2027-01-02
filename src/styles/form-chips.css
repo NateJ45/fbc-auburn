@@ -104,7 +104,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1) var(--space-4);
-  margin: 0;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--muted);

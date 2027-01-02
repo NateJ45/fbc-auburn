@@ -256,8 +256,8 @@ line height or hex colour in the porch styles.
   44px pills at 17px. Every standalone link or control is at least 44px to tap: real height, or the
   invisible hit area in `auburn.css` (`.hit-44`, PORTS.md card 82), so nothing visible moves.
 - **Deliberately off the scale** (each marked `off-scale:` in the CSS): Home's masthead and the
-  widening hero's display word, the portrait initials (sized to their circle), the writing-paper
-  ruled lines, and the end card on Next steps that clears the stone column. The footer's link rows
+  widening hero's display word, the portrait initials (sized to their circle) and the writing-paper
+  ruled lines. The footer's link rows
   stay 32 to 40px tall, a choice made to keep the footer short (they meet the 24px floor of WCAG
   2.5.8 with space between), and the desktop menu's 24px summaries are for a mouse.
 
@@ -370,14 +370,15 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     link, with a plain note when one of them asks for a log-in. The latest message is big underneath (or
     the live player while worship is on). Live, the words change to "Live now", the tiles go and the first
     place turns red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
-  - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
-    down the left on a course of bricks (pale gold dashes until 2027-01-02), from 64rem each step is a row over hairlines (the stone, its
-    boxed number and title, then its words), every other stone stepping across so the trail winds. A
-    chip lights its step ("Start here"), scrolls to it and sets the rest back; without script every step
-    is lit and the chips are hidden. From 64rem the same path is drawn beside the question, winding up
-    to the church door with a numbered stop for each step, and somebody stands at its near end: choosing
-    an answer walks them there and the bricks behind them turn red, then the page goes to that step's
-    words. A stop can be pressed too (2027-01-02, `PathToTheDoor.astro`, `path-drawing.ts`).
+  - **The brick path** (Next steps, `stonePathSection`): one path, drawn twice. From 64rem the whole of
+    it stands beside the question, winding up to the church door with a numbered stop for each step and
+    somebody at its near end (`PathToTheDoor.astro`, `path-drawing.ts`). Under it, at every width, the
+    same bricks and the same numbered stops run down the left of the steps, each with its brick picture
+    standing free, and after the last one the path turns and runs along to the church, beside "You belong
+    here." (Until 2027-01-02 each picture stood on a flat red stone.) The "Where are you?" chips tie the
+    two together: an answer walks the person to its stop, the bricks behind turn red in both, the step
+    lights ("Start here"), the rest sit back, and the page goes to its words. A stop in the drawing can be
+    pressed too. Without script every step is lit and the chips are hidden.
   - **The end of a page** (Invitation band, 2027-01-02, `FinalCta.astro`, `EndScene.astro`): the words and
     one button on the left, a drawing on the right that stands on the footer as its ground. The church's
     porch: the doors swing open as the page comes to its end, light falls down the steps, and somebody at

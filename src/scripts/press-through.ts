@@ -45,7 +45,7 @@ export function initPressThrough(): void {
   let change: ViewTransition | undefined;
   /** When the new page was put in place. Infinity while it is not there yet. */
   let swappedAt = Infinity;
-  /** Where the last press on a page landed: the one that started the change, once there is one. */
+  /** Where the last press landed, on a page or on the pictures: the one that started this change. */
   let last: Spot | null = null;
   /** The press that ended a change, until it becomes a click. */
   let held: { again: boolean; since: number } | null = null;
@@ -71,11 +71,14 @@ export function initPressThrough(): void {
     (event) => {
       held = null;
       const spot = { x: event.clientX, y: event.clientY };
+      // Every press is remembered: one made on the pictures can start the next change.
+      const again = sameSpot(last, spot);
+      last = spot;
       // The pictures belong to the root element, so a press that lands on them lands on <html>.
       if (change && event.target === document.documentElement) {
-        held = { again: sameSpot(last, spot), since: performance.now() - swappedAt };
+        held = { again, since: performance.now() - swappedAt };
         change.skipTransition();
-      } else last = spot;
+      }
     },
     true,
   );

@@ -198,8 +198,8 @@ export const DEFAULT_PLAN_VISIT_SECTIONS: PageBuilderBlock[] = [
         _type: 'walkStop',
         _key: 'default-stop-4',
         time: '10:52',
-        title: 'Kids check in, if you like',
-        body: "Little ones can stay in the children's room with trained, background-checked volunteers. Children are always welcome in the service too (to be confirmed).",
+        title: 'Bring the children in with you',
+        body: 'Children are welcome in worship, and wiggles are fine. If you would like a hand with little ones, two background-checked adults will look after them.',
       },
       {
         _type: 'walkStop',
