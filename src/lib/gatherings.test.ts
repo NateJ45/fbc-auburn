@@ -5,12 +5,15 @@ import assert from 'node:assert/strict';
 import {
   everyWeek,
   fypIds,
+  gatheringDayNames,
+  gatheringDays,
   gatheringIcs,
+  gatheringIcsEvents,
   matchMinistry,
   ministryCards,
   nextDateFor,
 } from './gatherings.ts';
-import type { ServiceTime } from './church-facts.ts';
+import type { ServiceTime, TimeChange } from './church-facts.ts';
 
 const time = (over: Partial<ServiceTime>): ServiceTime => ({
   key: 'k',
@@ -86,4 +89,99 @@ test('gatheringIcs: nothing until the time is confirmed, then a weekly event', (
   assert.match(ics, /RRULE:FREQ=WEEKLY;BYDAY=WE/);
   assert.match(ics, /SUMMARY:Youth\\, First Baptist Church of Auburn/);
   assert.equal(gatheringIcs(facts, 'missing', now, 'https://example.org'), null);
+});
+
+// The Events calendar (2027-01-01): every Sunday and Wednesday used to read "nothing on".
+const week = [
+  time({
+    key: 'school',
+    label: 'Life Groups',
+    minutes: 585,
+    timeLabel: '9:45 am',
+    confirmed: true,
+  }),
+  time({ key: 'worship', note: 'about an hour', confirmed: true }),
+  time({
+    key: 'wed',
+    label: 'Children and youth',
+    day: 'wednesday',
+    dayIndex: 3,
+    minutes: 1080,
+    timeLabel: '6:00 pm',
+    confirmed: true,
+  }),
+];
+const change = (over: Partial<TimeChange>): TimeChange => ({
+  key: 'c',
+  date: '2027-01-10',
+  kind: 'time',
+  service: 'worship',
+  minutes: 630,
+  label: '',
+  note: '',
+  ...over,
+});
+
+test('gatheringDays: every Sunday and Wednesday in the stretch, both ends included', () => {
+  const days = gatheringDays({ serviceTimes: week }, '2027-01-03', '2027-01-13');
+  assert.deepEqual(
+    days.map((d) => [d.date, d.title]),
+    [
+      ['2027-01-03', 'Every Sunday'],
+      ['2027-01-06', 'Every Wednesday'],
+      ['2027-01-10', 'Every Sunday'],
+      ['2027-01-13', 'Every Wednesday'],
+    ],
+  );
+  assert.deepEqual(days[0].slots, [
+    { timeLabel: '9:45 am', what: 'Life Groups', note: '', confirmed: true },
+    { timeLabel: '11:00 am', what: 'Worship', note: 'about an hour', confirmed: true },
+  ]);
+  assert.equal(days[0].said, 'every week at 9:45 and 11:00 am');
+  assert.equal(days[0].start, 585);
+  assert.equal(days[0].change, '');
+});
+
+test('gatheringDays: a different Sunday says what is different, and a day off stays on the list', () => {
+  const moved = gatheringDays(
+    { serviceTimes: week, timeChanges: [change({})] },
+    '2027-01-10',
+    '2027-01-10',
+  )[0];
+  assert.equal(moved.title, 'Sunday');
+  assert.equal(moved.change, 'Worship at 10:30 am instead of 11:00 am.');
+  assert.equal(moved.said, 'Worship at 10:30 am instead of 11:00 am');
+  assert.deepEqual(
+    moved.slots.map((s) => s.timeLabel),
+    ['9:45 am', '10:30 am'],
+  );
+  const off = gatheringDays(
+    {
+      serviceTimes: week,
+      timeChanges: [change({ kind: 'cancelled', service: '', minutes: null, note: 'Snow' })],
+    },
+    '2027-01-10',
+    '2027-01-10',
+  )[0];
+  assert.deepEqual(off.slots, []);
+  assert.match(off.change, /^No .*Snow\.$/);
+  assert.equal(off.start, 585);
+});
+
+test('gatheringDays and gatheringDayNames: nothing set, nothing said', () => {
+  assert.deepEqual(gatheringDays({ serviceTimes: [] }, '2027-01-03', '2027-01-13'), []);
+  assert.equal(gatheringDayNames({ serviceTimes: [] }), '');
+  assert.equal(gatheringDayNames({ serviceTimes: week }), 'Sunday and Wednesday');
+});
+
+test('gatheringIcsEvents: the whole church calendar carries each confirmed gathering once', () => {
+  const now = new Date('2027-01-01T16:00:00Z');
+  const facts = { serviceTimes: [...week, time({ key: 'x' })], address: null, title: 'A church' };
+  const all = facts.serviceTimes.flatMap((s) =>
+    gatheringIcsEvents(facts, s.key, now, 'https://example.org'),
+  );
+  assert.deepEqual(
+    all.map((e) => e.uid),
+    ['weekly-school@example.org', 'weekly-worship@example.org', 'weekly-wed@example.org'],
+  );
 });
