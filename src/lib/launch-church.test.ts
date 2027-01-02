@@ -163,7 +163,7 @@ test('a place with only an example stops the launch, by page and place, and may 
       '/give/',
       { place: 'By mail', wanted: 'The mailbox' },
       { place: 'In person', wanted: 'You with a coffee' },
-      { kind: 'saved', place: 'Online' },
+      { kind: 'own', place: 'Online' },
     ),
     seen('/new/', {}),
   ];
@@ -239,6 +239,27 @@ test('a stand-in saved on any other page stops the launch, cannot be accepted, a
     'Give, "Our story": stand-in-pews.mp4.',
   ]);
   assert.deepEqual(others, []);
+});
+
+test('the page has the last word: a stand-in from a document with no page of its own counts too', () => {
+  const docs = finished();
+  docs.push({ _id: 'g', _type: 'person', name: 'A deacon', photo: photo('image-stock') });
+  assert.deepEqual(names(docs), []);
+  const saved = (path: string, place: string) => seen(path, { kind: 'saved', place });
+  const lines = (...pages: PagePhotos[]) => churchLines(docs, pictures, 0, pages);
+  const [line] = lines(saved('/leadership/', 'Our deacons'), seen('/', { kind: 'saved' }));
+  assert.deepEqual([line.name, line.firm], ['saved stand-ins', true]);
+  assert.equal(line.where, '/leadership/, "Our deacons".');
+  // One that the document and the page both show is named once, with its file.
+  docs[1].pageBuilder = [{ _type: 'textSection', heading: 'By mail', image: photo('image-stock') }];
+  assert.equal(lines(saved('/give/', 'By mail'))[0].where, 'Give, "By mail": x.jpg.');
+  // The card for the first message, once a message is up and uses its photo.
+  const home = finished();
+  (home[0].pageBuilder as Doc[])[1].image = photo('image-stock');
+  assert.deepEqual(
+    churchLines(home, pictures, 0, [saved('/', 'Last Sunday')]).map((l) => l.name),
+    ['saved stand-ins', 'message photo'],
+  );
 });
 
 test('a picture on a sample, or on a page put away, is not counted', () => {

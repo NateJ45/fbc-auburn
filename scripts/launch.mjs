@@ -499,7 +499,15 @@ async function launch() {
   await run('git', ['-C', ROOT, 'fetch', '--quiet', 'origin', 'main']);
   const before = git('branch', '--show-current');
   const start = git('rev-parse', 'HEAD');
-  const branch = `${rehearsal ? 'launch-rehearsal' : 'launch'}-${date}`;
+  // A second try on the same day gets a name of its own: launch-2027-03-01-2.
+  const first = `${rehearsal ? 'launch-rehearsal' : 'launch'}-${date}`;
+  const there = new Set(
+    [git('branch', '--list', `${first}*`), git('ls-remote', '--heads', 'origin', `${first}*`)]
+      .join('\n')
+      .match(/[\w-]+$/gm),
+  );
+  let branch = first;
+  for (let n = 2; there.has(branch); n++) branch = `${first}-${n}`;
   git('switch', '--quiet', '--no-track', '-c', branch, rehearsal ? 'HEAD' : 'origin/main');
   const left = changesLeft(readFiles(), date);
   const changed = new Map(left.flatMap((c) => Object.entries(c.text)));
@@ -688,7 +696,7 @@ async function verify() {
   say();
   // Right after the merge the old copy is still up for a few minutes, and nothing is wrong with it.
   const old = (u) => new URL(u).host !== LAUNCH_DOMAIN;
-  if (real && listed.length && listed.every(old)) {
+  if (real && addresses.length && addresses.every(old)) {
     say(bold('It is not launched yet: it still calls itself by its review address.'));
     say(
       wrap(

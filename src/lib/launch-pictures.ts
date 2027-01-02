@@ -37,16 +37,16 @@ const plain = (html: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Whose picture this address is, or null for a drawing, an icon or anything else. */
+/** Whose picture or clip this address is, or null for a drawing, an icon or anything else. */
 function kindOf(src: string, library: Map<string, Picture>): Photo['kind'] | null {
   if (src.includes('/shot-examples/')) return 'example';
-  const file = src.match(/cdn\.sanity\.io\/images\/[^/]+\/[^/]+\/([\w-]+)\.(\w+)/);
+  const file = src.match(/cdn\.sanity\.io\/(image|file)s\/[^/]+\/[^/]+\/([\w-]+)\.(\w+)/);
   if (!file) return null;
-  const picture = library.get(`image-${file[1]}-${file[2]}`);
+  const picture = library.get(file.slice(1).join('-'));
   return picture && isStandInPhoto({ asset: picture }) ? 'saved' : 'own';
 }
 
-/** Every picture in the main part of a page, in order. */
+/** Every picture and clip in the main part of a page, in order. */
 export function photosOn(html: string, pictures: Picture[]): Photo[] {
   const library = new Map(pictures.map((p) => [p._id, p]));
   const main = (html.match(/<main\b[\s\S]*<\/main>/i)?.[0] ?? '').replace(
@@ -60,13 +60,21 @@ export function photosOn(html: string, pictures: Picture[]): Photo[] {
     // The section with the page's own title is its top. One with no heading belongs to the last.
     if (level) place = level === '1' ? '' : plain(words);
     const here: Photo[] = [];
-    for (const [tag] of section.matchAll(/<img\b[^>]*>/gi)) {
-      const attr = (name: string) =>
-        plain(tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? '');
+    const attrOf = (tag: string, name: string) =>
+      plain(tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? '');
+    for (const [tag] of section.matchAll(/<(?:img|video)\b[^>]*>/gi)) {
+      const attr = (name: string) => attrOf(tag, name);
       const kind = kindOf(attr('src'), library);
       // ShotRequest.astro describes an example as "Example: the children's room".
       const asked = attr('alt').match(/^Example: (.+)/)?.[1] ?? '';
       if (kind) here.push({ kind, place, wanted: kind === 'own' ? '' : asked });
+    }
+    // The clip at the top of Home starts by itself over its still (HomeHero.astro): one place, and a
+    // visitor sees the clip.
+    const clip = kindOf(attrOf(section, 'data-hero-video'), library);
+    if (clip && !here.some((p) => p.kind !== 'own')) {
+      if (here[0]) here[0].kind = clip;
+      else here.push({ kind: clip, place, wanted: '' });
     }
     // The label on a stand-in can name the picture too. One name to a stand-in, in the same order;
     // anything else is not guessed at.

@@ -69,6 +69,19 @@ Step 8. On GitHub, in this repository: Settings, Secrets and variables, Actions,
 repository, put the launch date in Auburn's two dates, `firstMonth` and `since.all`, in
 `src/site-report-email.ts`.
 
+### A day or two before
+
+Launching changes the site in ways no test sees until then, so try it on a copy first:
+
+```powershell
+git pull
+npm run launch -- --rehearse --write
+```
+
+It opens a draft pull request, "Rehearsal, do not merge", with every launch change in it, and GitHub runs
+all the tests on the launched site. Nothing reaches the website. Fix on `main` whatever turns red, then
+close the draft. On the day, step 5 is then only a matter of waiting.
+
 ### If something is wrong
 
 A small thing is quicker to fix than to undo. Publish the fix in the Studio, or merge it, and it is

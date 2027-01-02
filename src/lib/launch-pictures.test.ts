@@ -67,10 +67,32 @@ test('a drawing, an icon and a picture nobody sees are not counted', () => {
     `<template>${example()}</template>`,
     `<noscript>${own}</noscript>`,
     `<!-- ${example()} -->`,
-    '<section data-hero-video="/shot-examples/hero-pews.mp4"></section>',
   ];
   assert.deepEqual(read(none.join('')), []);
   assert.deepEqual(photosOn('', pictures), []);
+});
+
+test('a clip counts like a picture, and the one at the top of Home is one place with its still', () => {
+  const file = (hash: string) => `https://cdn.sanity.io/files/p/production/${hash}.mp4`;
+  const clips = [
+    ...pictures,
+    { _id: 'file-ddd-mp4', originalFilename: 'stand-in-hands.mp4' },
+    { _id: 'file-eee-mp4', originalFilename: 'sunday.mp4' },
+  ];
+  const label = '<p class="standin" data-stand-in="The sanctuary">Stand-in video</p>';
+  const top = (clip: string, still = '') =>
+    photosOn(
+      page(`<section data-hero-video="${clip}"><h1>Welcome</h1>${still}${label}</section>`),
+      clips,
+    ).map((p) => [p.kind, p.wanted]);
+  assert.deepEqual(top(file('ddd'), own), [['saved', 'The sanctuary']]);
+  assert.deepEqual(top(file('ddd'), saved), [['saved', 'The sanctuary']]);
+  assert.deepEqual(top('/shot-examples/hero-pews.mp4'), [['example', 'The sanctuary']]);
+  assert.deepEqual(top(file('eee'), own), [['own', '']]);
+  const card = `<h2>Last Sunday</h2><video class="x" src="/shot-examples/hands.mp4"></video>${label}`;
+  assert.deepEqual(read(card), [
+    { kind: 'example', place: 'Last Sunday', wanted: 'The sanctuary' },
+  ]);
 });
 
 test('the count covers every page', () => {

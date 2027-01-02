@@ -59,6 +59,22 @@ export default [
     },
   },
 
+  // ── A name that nothing defines, in a script ────────────────────────────
+  // Nothing type-checks the .mjs scripts, so a name left behind by a rename showed only when its line
+  // ran: for `npm run launch:verify` that was the last one, on launch day (found 2027-01-02).
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        // Node's own, and the three of a browser that a script uses inside a page.
+        [...Object.getOwnPropertyNames(globalThis), 'document', 'window', 'getComputedStyle'].map(
+          (name) => [name, 'readonly'],
+        ),
+      ),
+    },
+    rules: { 'no-undef': 'error' },
+  },
+
   // ── Astro sources ───────────────────────────────────────────────────────
   // eslint-plugin-astro ships its own parser; spread the full recommended
   // config array so the parser, processor, and rules all land correctly.

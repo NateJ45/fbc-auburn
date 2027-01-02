@@ -47,6 +47,7 @@ on:
       - 'README.md'
       - 'CLAUDE.md'
       - 'OPERATIONS.md'
+      - 'RUNBOOK.md'
       - 'PORTS.md'
       - '.github/**/*.md'
       - '.claude/**/*.md'

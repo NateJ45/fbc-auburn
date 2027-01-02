@@ -10,7 +10,7 @@
 // `stops` means the launch command refuses while the line is there, unless Nathan names it with
 // --accept. Keep it for what a visitor would see and be misled by. The rest is worth doing.
 // =============================================================================
-import { byPlace, type PagePhotos } from './launch-pictures.ts';
+import { byPlace, type PagePhotos, type Photo } from './launch-pictures.ts';
 import { isSample } from './sample-content.ts';
 import { isHidden, withoutHidden } from './section-hidden.ts';
 import { isStandInPhoto } from './stand-in.ts';
@@ -243,20 +243,22 @@ export function churchLines(
   // The pictures. An example goes at launch; a stand-in saved in the Studio would stay, so that one
   // can never be accepted.
   const nameOf = new Map(docs.flatMap((d) => pageOf(d) ?? []).map((p) => [p.path, p.name]));
-  const examples = pages.flatMap(({ path, photos }) =>
-    photos
-      .filter((p) => p.kind === 'example')
-      // The shot list speaks to Jacob ("You with a coffee"), and this list to Nathan.
-      .map((p) => ({
-        path,
-        page: nameOf.get(path) ?? path,
-        place: p.place,
-        name: p.wanted.replace(/^You\b/, 'Jacob'),
-      })),
-  );
+  const shown = (kind: Photo['kind']) =>
+    pages.flatMap(({ path, photos }) =>
+      photos
+        .filter((p) => p.kind === kind)
+        // The shot list speaks to Jacob ("You with a coffee"), and this list to Nathan.
+        .map((p) => ({
+          path,
+          page: nameOf.get(path) ?? path,
+          place: p.place,
+          name: p.wanted.replace(/^You\b/, 'Jacob'),
+        })),
+    );
   const isTop = (e: { path: string; place: string }) => e.path === '/' && e.place === '';
+  const notTop = (e: { path: string; place: string }) => !isTop(e);
   const top = homeTop(docs, pictures);
-  const now = examples.some(isTop)
+  const now = shown('example').some(isTop)
     ? 'Home (/). Everybody sees an example with other people in it today. At launch it goes, and the'
     : 'Home (/). The';
   if (top.shows === 'stock')
@@ -285,7 +287,14 @@ export function churchLines(
   // with a picture of its own (or a YouTube one) never uses this photo.
   const inStudio = savedStandIns(docs, pictures);
   const waiting = inStudio.filter((s) => s.block === 'watchSection');
-  const saved = inStudio.filter((s) => s.block !== 'watchSection');
+  // The page has the last word on how many there are: one can also come from a document with no page
+  // of its own (a person, a group), or from that card once it is up.
+  const onPages = shown('saved').filter(notTop);
+  const onDocs = inStudio.filter((s) => s.block !== 'watchSection');
+  const saved = [...new Set([...onDocs, ...onPages].map((s) => s.path))].flatMap((path) => {
+    const [a, b] = [onDocs, onPages].map((all) => all.filter((s) => s.path === path));
+    return b.length > a.length ? b : a;
+  });
   if (saved.length)
     lines.push({
       name: 'saved stand-ins',
@@ -295,7 +304,7 @@ export function churchLines(
       where: byPlace(saved),
       todo: "Put the church's own photo or clip in its place, or take the picture out and the place closes.",
     });
-  const empty = examples.filter((e) => !isTop(e));
+  const empty = shown('example').filter(notTop);
   if (empty.length)
     add(
       'empty pictures',
