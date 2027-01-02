@@ -25,7 +25,7 @@ import RsvpBlock from '@/components/church-blocks/RsvpBlock.astro';
 import PortableTextStatic from '@/components/PortableTextStatic.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
 import SampleNote from '@/components/church/SampleNote.astro';
-import { sanityFetch, urlFor } from '@/lib/sanity';
+import { sanityFetch } from '@/lib/sanity';
 import { getSiteSettings, IMAGE_PROJECTION } from '@/lib/queries';
 import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
@@ -42,6 +42,7 @@ import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
 import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
 import type { ProjectedImage } from '@/lib/pageBuilder.types';
 import { buildableAddress } from '@/lib/web-address';
+import { eventKicker } from '@/lib/share-card';
 
 interface EventPage extends SanityEventDoc {
   image?: ProjectedImage | null;
@@ -113,7 +114,8 @@ const block: ProjectedEventDetailsSection = {
 };
 
 const open = !cancelled && !sample;
-const { address } = await getChurchFacts();
+const facts = await getChurchFacts();
+const { address } = facts;
 const add = dates[0]
   ? addEventLinks(dates[0], site.url, address?.confirmed ? address.oneLine : '')
   : null;
@@ -132,15 +134,6 @@ const signupCta = rsvp
 
 const pageUrl = `${site.url}/events/${slug}/`;
 const description = ev.description || `${ev.title} at ${site.name}.`;
-const ogImage = block.image
-  ? urlFor(block.image as never)
-      .width(1200)
-      .height(630)
-      .fit('crop')
-      .quality(80)
-      .format('jpg')
-      .url()
-  : undefined;
 const schemas = sample
   ? []
   : [
@@ -151,6 +144,9 @@ const schemas = sample
       ]),
     ];
 const kicker = sample ? 'Sample event' : cancelled ? 'Cancelled' : 'Event';
+// The share card carries the event's own date, time and place (2027-01-02), which its photo could not:
+// in a text message the picture and the title are all a friend sees.
+const cardLines = eventKicker(dates[0], doc.location, facts, open ? '' : kicker);
 ---
 
 <BaseLayout
@@ -158,8 +154,7 @@ const kicker = sample ? 'Sample event' : cancelled ? 'Cancelled' : 'Event';
   {description}
   {schemas}
   {siteSettings}
-  {ogImage}
-  ogCard={{ kicker }}
+  ogCard={{ kicker: cardLines }}
   noindex={sample}
 >
   <BoardPageHead
