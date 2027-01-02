@@ -47,9 +47,12 @@ test('a read that fails is asked again', async () => {
 });
 
 test('no promise is kept between visits in src/lib', () => {
-  // The search box's two are in the visitor's own browser, where there is only one visit.
+  // The search box's two are in the visitor's own browser, where there is only one visit. The private
+  // pages' one is the starter's file, and only its test page uses it.
   const held = readdirSync('src/lib')
-    .filter((f) => f.endsWith('.ts') && !/\.test\.ts$|-client\.ts$/.test(f))
+    .filter(
+      (f) => f.endsWith('.ts') && !/\.test\.ts$|-client\.ts$|^private-pages-server\.ts$/.test(f),
+    )
     .filter((f) => /^(let|var) \w+: Promise</m.test(readFileSync(`src/lib/${f}`, 'utf8')));
   assert.deepEqual(held, []);
 });

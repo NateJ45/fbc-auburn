@@ -14,7 +14,6 @@
 import { env } from 'cloudflare:workers';
 import { getPreviewClient } from '@/lib/cms-preview';
 import { sectionsProjection, IMAGE_PROJECTION } from '@/lib/queries';
-import { kept } from '@/lib/kept';
 import {
   FailureLimiter,
   hashPassword,
@@ -41,18 +40,19 @@ interface PrivateEnv {
  */
 export const FIXTURE_SLUG = 'test-private-page';
 export const FIXTURE_PASSWORD = 'correct horse battery';
-const fixtureRecord = kept(() => hashPassword(FIXTURE_PASSWORD, { iterations: PBKDF2_ITERATIONS }));
+let fixtureRecord: Promise<PasswordRecord> | null = null;
 
 function fixtureOn(): boolean {
   return (env as unknown as PrivateEnv).PRIVATE_PAGE_TEST_FIXTURE === '1';
 }
 
 async function fixturePage(): Promise<PrivatePageDoc> {
+  fixtureRecord ??= hashPassword(FIXTURE_PASSWORD, { iterations: PBKDF2_ITERATIONS });
   return {
     _id: `privatePage.${FIXTURE_SLUG}`,
     title: 'Test private page',
     slug: FIXTURE_SLUG,
-    password: await fixtureRecord(),
+    password: await fixtureRecord,
     pageBuilder: [
       {
         _type: 'richTextSection',
