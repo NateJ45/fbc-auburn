@@ -115,10 +115,7 @@ test('an all-day event over several days is on while it lasts', () => {
     allDayDays: 2,
   });
   assert.deepEqual(days([sale], '2026-10-24', '2026-10-31'), ['2026-10-23']);
-  assert.equal(
-    whenLine({ date: '2026-10-23', through: null, allDayDays: 2 }),
-    'October 23 to October 24',
-  );
+  assert.equal(whenLine({ date: '2026-10-23', through: null, allDayDays: 2 }), 'October 23 to 24');
 });
 
 test('words: times, ranges and days', () => {

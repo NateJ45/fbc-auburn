@@ -1,0 +1,121 @@
+---
+// Safe to edit by hand
+// scaffold-file: events
+// The day of an event on its own page (2027-01-02, src/pages/events/[slug].astro), as it stands on the
+// wall of the Events page (WallDay.astro), only larger: the drawing on its brick, a brick for each day
+// when it lasts for several, the dates after it as a second course, then the time, the place and what to
+// do. So somebody who pressed the drawing on the calendar sees at once that this is the same thing.
+// The page used to say "When and where" beside an empty half with the details in a dark box.
+//
+// A cancelled event has no drawing: its brick is the pale one of a day with nothing on, struck through.
+// Patterns, not copies (Mobbin): date and place in one small block that stays beside the description
+// (Meetup, https://mobbin.com/screens/61cf79d1-c555-4922-a8c6-cf58adce9740), and a picture over the date
+// that gives the event its face (Cal.com, https://mobbin.com/screens/dd4f0769-5e35-4f63-924f-a5f60fd76fa8).
+import '@/styles/porch.css';
+import BrickPicture from '@/components/BrickPicture.astro';
+import NotConfirmed from '@/components/church/NotConfirmed.astro';
+import AddEvent from '@/components/porch/AddEvent.astro';
+import type { EventPlace } from '@/lib/builder-blocks';
+import {
+  addDays,
+  dateLabel,
+  dayName,
+  dayOfMonth,
+  dayShort,
+  monthShort,
+  spanLabel,
+  timeRange,
+  type Occurrence,
+} from '@/lib/church-calendar';
+import { eventPicture } from '@/lib/event-picture';
+import { newTab } from '@/lib/new-tab';
+import type { AddEventLinks } from '@/lib/sanity-events';
+
+interface Props {
+  /** The dates still to come, soonest first: at least one (upcomingDates). */
+  dates: Occurrence[];
+  /** How it repeats, in words ("Second Tuesday of every month"), or ''. */
+  repeats?: string;
+  place: EventPlace | null;
+  /** The form further down the page ("#signup") or the church's link elsewhere. */
+  signup?: string | null;
+  add?: AddEventLinks | null;
+}
+const { dates, repeats = '', place, signup = null, add = null } = Astro.props;
+const [next, ...later] = dates;
+const off = next.cancelled;
+const last = addDays(next.date, next.allDayDays - 1);
+/** A brick a day, as long as a week's worth still fits across a phone. */
+const course =
+  !off && next.allDayDays > 1 && next.allDayDays <= 7
+    ? Array.from({ length: next.allDayDays }, (_, i) => addDays(next.date, i))
+    : [];
+const time =
+  next.allDayDays > 1
+    ? spanLabel(next.date, last)
+    : timeRange(next.startMinutes, next.durationMinutes);
+---
+
+<div class="evp-day" data-event-day>
+  {!off && <BrickPicture name={eventPicture(next.title)} loading="eager" class="evp-pic" />}
+  <h2 class="evp-wall">
+    {course.length > 0 ? (
+      <>
+        <span class="sr-only">
+          {`${dayName(next.date)}, ${dateLabel(next.date)} to ${dayName(last)}, ${dateLabel(last)}`}
+        </span>
+        {course.map((d) => (
+          <span class="wk-brick evp-brick--part" aria-hidden="true">
+            <span>{dayShort(d)}</span>
+            <b>{dayOfMonth(d)}</b>
+          </span>
+        ))}
+      </>
+    ) : (
+      <span class:list={['wk-brick', off && 'evp-brick--off']}>
+        <Fragment>
+          {off ? <s>{dayName(next.date)}</s> : <span>{dayName(next.date)}</span>}
+          <span class="sr-only">, </span>
+          <span class="evp-date">{dateLabel(next.date)}</span>
+        </Fragment>
+      </span>
+    )}
+  </h2>
+  {!off && later.length > 0 && (
+    <ul class="evp-later" role="list" aria-label="And after that">
+      {later.map((o) => (
+        <li>{`${monthShort(o.date)} ${dayOfMonth(o.date)}`}</li>
+      ))}
+    </ul>
+  )}
+
+  <p class="evp-time">{off ? 'Cancelled' : time}</p>
+  {!off && repeats && <p class="evp-repeats">{repeats}</p>}
+  {place && !off && (
+    <p class="evp-place">
+      {place.lines.map((line) => (
+        <span>{line}</span>
+      ))}
+      {place.atChurch && <NotConfirmed confirmed={place.confirmed} />}
+    </p>
+  )}
+  {!off && (
+    <div class="evp-do">
+      {signup && (
+        <a
+          class="btn-auburn btn-auburn--primary press-tactile evp-signup"
+          href={signup}
+          {...newTab(signup)}
+        >
+          Sign up
+        </a>
+      )}
+      <AddEvent class="wk-add" title={next.title} links={add} />
+      {place && (
+        <a class="wk-link" href={place.mapsUrl} target="_blank" rel="noopener noreferrer">
+          Directions<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  )}
+</div>

@@ -1,26 +1,29 @@
 ---
 // scaffold-file: events
 // Safe to edit by hand
-// /events/<slug>/: one event typed in the Studio (2026-12-12, docs/agent/events.md). The page head
-// names it (with its sign-up button when it has one), then the when and where in the Event details
-// look (EventDetailsBlock: the next dates on the navy card, the place, "Add to my calendar",
-// Directions), anything more the pastor wrote, and the sign-up form.
+// /events/<slug>/: one event typed in the Studio (2026-12-12, drawn again 2027-01-02,
+// docs/agent/events.md). Its title and its words on the left; on the right its day as it stands on the
+// Events page's wall (EventDay.astro: the drawing on its brick, the time, the place, "Add this event",
+// the sign-up), which stays beside the words as they scroll. On a phone the day comes straight after the
+// title. Then the sign-up form, and the next two events.
 //
 // Worked out at build time (rule 15): the dates come from the same calendar code the Events page
 // uses (src/lib/sanity-events.ts), so a repeating event shows its next six. A one-off that has
 // finished stops building its page; the daily rebuild (deploy.yml) keeps that within a day. A
-// cancelled event keeps its page, every date marked "Cancelled", and offers no sign-up.
+// cancelled event keeps its page, marked "Cancelled", and offers no sign-up.
 //
 // A sample event (src/lib/sample-content.ts) says so in its head, and has no sign-up, no calendar
 // file, no share buttons and no structured data; the page stays out of search and the sitemap.
-// The block stylesheets the page-builder wrappers (BuilderBlock, ChurchBlock) import; this page
-// draws two of those blocks directly, so it brings their styles itself.
+// The stylesheet the sign-up block's page-builder wrapper (ChurchBlock) imports; this page draws that
+// block directly, so it brings the styles itself.
 import '@/styles/church-blocks.css';
-import '@/styles/builder-blocks.css';
+import '@/styles/board.css';
+import '@/styles/porch.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import BoardPageHead from '@/components/home/BoardPageHead.astro';
-import BoardRule from '@/components/home/BoardRule.astro';
-import EventDetailsBlock from '@/components/builder-blocks/EventDetailsBlock.astro';
+import SectionLabel from '@/components/home/SectionLabel.astro';
+import SanityImage from '@/components/SanityImage.astro';
+import EventDay from '@/components/porch/EventDay.astro';
+import ComingUpRow from '@/components/porch/ComingUpRow.astro';
 import RsvpBlock from '@/components/church-blocks/RsvpBlock.astro';
 import PortableTextStatic from '@/components/PortableTextStatic.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
@@ -29,7 +32,11 @@ import InvitedBy from '@/components/church/InvitedBy.astro';
 import { sanityFetch } from '@/lib/sanity';
 import { getSiteSettings, IMAGE_PROJECTION, inviteIsOn } from '@/lib/queries';
 import { getChurchFacts } from '@/lib/church-data';
-import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
+import { churchDataNow, loadChurchEvents, loadEventDocs } from '@/lib/church-feeds';
+import { churchClock, comingUp, repeatSaid } from '@/lib/church-calendar';
+import { churchJsonLd } from '@/lib/church-facts';
+import { eventPlace } from '@/lib/builder-blocks';
+import { calendarEventsJsonLd } from '@/lib/structured-data';
 import { breadcrumbSchema } from '@/lib/schemas';
 import {
   addEventLinks,
@@ -39,7 +46,6 @@ import {
   type SanityEventDoc,
 } from '@/lib/sanity-events';
 import { site } from '@/data/site';
-import type { ProjectedEventDetailsSection } from '@/lib/builderBlocks.types';
 import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
 import type { ProjectedImage } from '@/lib/pageBuilder.types';
 import { buildableAddress } from '@/lib/web-address';
@@ -92,48 +98,32 @@ if (!doc || !ev) throw new Error(`[events] "${slug}" was listed but is missing`)
 const now = churchDataNow();
 const cancelled = ev.cancelled;
 const sample = ev.sample === true;
-const hhmm = (m: number) =>
-  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const dates = upcomingDates(ev, now);
-const block: ProjectedEventDetailsSection = {
-  _type: 'eventDetailsSection',
-  _key: doc._id,
-  title: ev.title,
-  place: doc.location ?? undefined,
-  image: doc.image?.asset ? doc.image : null,
-  // A cancelled event goes in nobody's calendar, and neither does a sample.
-  showCalendar: !cancelled && !sample,
-  occurrences: dates.map((o, i) => ({
-    _key: `${o.date}-${i}`,
-    date: o.date,
-    startTime: o.startMinutes === null ? null : hhmm(o.startMinutes),
-    endTime:
-      o.startMinutes !== null && o.durationMinutes && o.startMinutes + o.durationMinutes < 1440
-        ? hhmm(o.startMinutes + o.durationMinutes)
-        : null,
-    label: cancelled ? 'Cancelled' : o.allDayDays > 1 ? `${o.allDayDays} days` : null,
-  })),
-};
 
 const open = !cancelled && !sample;
 // "Invite someone to this": only to a real event, and only while "Invite a friend" is on the website.
 const inviteHref = open && (await inviteIsOn()) ? `${INVITE_PATH}?for=${slug}` : null;
 const facts = await getChurchFacts();
 const { address } = facts;
-const add = dates[0]
-  ? addEventLinks(dates[0], site.url, address?.confirmed ? address.oneLine : '')
-  : null;
+const church = address?.confirmed ? address.oneLine : '';
+const place = eventPlace(doc.location, address);
+const add = dates[0] ? addEventLinks(dates[0], site.url, church) : null;
 const rsvp = open && doc.signup === 'form' ? (doc.section?.[0] ?? null) : null;
-const signupUrl = open && doc.signup === 'link' ? doc.signupUrl : null;
-const signupCta = rsvp
-  ? { label: 'Sign up', linkType: 'internal' as const, href: '#signup' }
-  : signupUrl
-    ? {
-        label: 'Sign up',
-        linkType: 'external' as const,
-        externalUrl: signupUrl,
-      }
-    : null;
+const signup = rsvp ? '#signup' : open && doc.signup === 'link' ? doc.signupUrl || null : null;
+const photo = doc.image?.asset ? doc.image : null;
+
+// What is on next, for somebody who cannot make this one: the next two events, each once.
+const clock = churchClock(now);
+const others = comingUp((await loadChurchEvents()) ?? [], clock.date, clock.date)
+  .flatMap((m) => m.items)
+  .filter(
+    (it) =>
+      it.uid !== ev.uid &&
+      (it.date !== clock.date ||
+        it.startMinutes === null ||
+        it.startMinutes + (it.durationMinutes ?? 60) > clock.minutes),
+  )
+  .slice(0, 2);
 
 const pageUrl = `${site.url}/events/${slug}/`;
 const description = ev.description || `${ev.title} at ${site.name}.`;
@@ -146,6 +136,22 @@ const schemas = sample
         { name: ev.title, url: pageUrl },
       ]),
     ];
+// schema.org Events for search, one for each date, at the church's address when no place is typed.
+const ld = calendarEventsJsonLd(
+  dates.map((o) => ({
+    ...o,
+    key: o.date,
+    location: place && !place.atChurch ? place.oneLine : '',
+    through: null,
+    times: 1,
+  })),
+  {
+    siteUrl: site.url,
+    organizerId: `${site.url}/#business`,
+    churchName: site.name,
+    address: churchJsonLd(facts).address,
+  },
+);
 const kicker = sample ? 'Sample event' : cancelled ? 'Cancelled' : 'Event';
 // The share card carries the event's own date, time and place (2027-01-02), which its photo could not:
 // in a text message the picture and the title are all a friend sees.
@@ -160,87 +166,80 @@ const cardLines = eventKicker(dates[0], doc.location, facts, open ? '' : kicker)
   ogCard={{ kicker: cardLines }}
   noindex={sample}
 >
-  <BoardPageHead
-    eyebrow={kicker}
-    headline={ev.title}
-    subhead={ev.description || undefined}
-    primaryCta={signupCta}
-    headingId="event-heading"
-    quiet
-    detail
+  <section
+    class="board-head porch-event"
+    aria-labelledby="event-heading"
+    data-hero="board"
+    data-bgpath-page
   >
-    <SampleNote {sample} kind="event" />
-    {open && <InvitedBy />}
-  </BoardPageHead>
-  <BoardRule />
-  <EventDetailsBlock
-    block={block}
-    heading={cancelled ? 'This is not happening' : 'When and where'}
-    headingId="event-when"
-    surface="background"
-    now={now}
-    {sample}
-    {add}
-  />
-  {doc.body && doc.body.length > 0 && (
-    <section class="bg-background" aria-label="More about it">
-      <div class="mx-auto max-w-content px-m pb-section-lg">
-        <PortableTextStatic value={doc.body} className="ev-body" />
+    <div class="board-head__inner evp-in">
+      <div class="board-head__copy evp-head">
+        <SectionLabel text={kicker} as="p" marker="steps" />
+        <h1 id="event-heading" class="board-head__title">
+          {ev.title}
+        </h1>
+        {ev.description && <p class="board-head__sub">{ev.description}</p>}
+        <SampleNote {sample} kind="event" />
+        {open && <InvitedBy />}
       </div>
-    </section>
-  )}
+      <EventDay {dates} repeats={repeatSaid(ev)} {place} {signup} {add} headingId="event-when" />
+      <div class="evp-more">
+        {photo && (
+          <SanityImage
+            source={photo}
+            width={960}
+            sizes="(min-width: 64rem) 55vw, 100vw"
+            quality={75}
+            loading="eager"
+            class="evp-photo"
+          />
+        )}
+        {doc.body && doc.body.length > 0 && (
+          <PortableTextStatic value={doc.body} className="evp-body" />
+        )}
+        {/* Pass it on (2026-12-13): the same share row as a sermon or a News post, the phone's own
+            share sheet first. Not for a cancelled event or a sample. */}
+        {open && (
+          <div class="evp-pass">
+            {inviteHref && (
+              <a
+                class="btn-auburn btn-auburn--secondary press-tactile"
+                href={inviteHref}
+                data-pagefind-ignore
+              >
+                Invite someone to this
+              </a>
+            )}
+            <ShareButtons
+              title={ev.title}
+              path={`/events/${slug}/`}
+              heading="Share this event"
+              buttonClass="btn-auburn btn-auburn--secondary press-tactile gap-2"
+            />
+          </div>
+        )}
+      </div>
+    </div>
+    {ld && <script is:inline type="application/ld+json" set:html={ld} />}
+  </section>
   {rsvp && (
     <div id="signup">
       <RsvpBlock block={rsvp} headingId="event-signup" surface="muted" />
     </div>
   )}
-  <section class="bg-background" aria-label="More events">
-    <div class="mx-auto max-w-content px-m py-section">
-      {/* Pass it on (2026-12-13, the polish pass): the same share row as a sermon or a News post,
-          the phone's own share sheet first, a copy-link fallback. Not for a cancelled event or a
-          sample. */}
-      {inviteHref && (
-        <p class="ev-invite" data-pagefind-ignore>
-          <a class="btn-auburn btn-auburn--secondary press-tactile" href={inviteHref}>
-            Invite someone to this
-          </a>
-        </p>
-      )}
-      {open && (
-        <ShareButtons
-          title={ev.title}
-          path={`/events/${slug}/`}
-          heading="Share this event"
-          buttonClass="btn-auburn btn-auburn--secondary press-tactile gap-2"
-          class="mb-l"
-        />
-      )}
-      <a class="ev-all" href="/events/">
-        See all events <span aria-hidden="true">→</span>
-      </a>
-    </div>
+  <section class="porch-event evp-next" aria-labelledby="event-next" data-pagefind-ignore>
+    <h2 id="event-next" class="cu-title">
+      {others.length > 0 ? 'Also coming up' : 'What else is on'}
+    </h2>
+    {others.length > 0 && (
+      <ul class="cu-rows" role="list">
+        {others.map((it) => (
+          <ComingUpRow item={it} level={3} />
+        ))}
+      </ul>
+    )}
+    <a class="btn-auburn btn-auburn--secondary press-tactile" href="/events/">
+      See all events
+    </a>
   </section>
 </BaseLayout>
-
-<style>
-  .ev-invite {
-    margin-bottom: var(--space-6);
-  }
-  .ev-body {
-    max-width: 40rem;
-  }
-  .ev-all {
-    font-weight: 600;
-    color: var(--foreground);
-    text-decoration: none;
-    border-bottom: 2px solid currentColor;
-    padding-bottom: 2px;
-  }
-  .ev-all:hover {
-    border-bottom-width: 3px;
-  }
-  .ev-all:focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: 3px;
-  }
-</style>

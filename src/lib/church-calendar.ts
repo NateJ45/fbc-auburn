@@ -496,6 +496,10 @@ export const monthShort = (iso: IsoDay): string => MONTHS[Number(iso.slice(5, 7)
 export const dateLabel = (iso: IsoDay): string =>
   `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${dayOfMonth(iso)}`;
 
+/** Two days as a stretch: "June 21 to 25", or "June 29 to July 3" across two months. */
+export const spanLabel = (from: IsoDay, to: IsoDay): string =>
+  `${dateLabel(from)} to ${from.slice(0, 7) === to.slice(0, 7) ? dayOfMonth(to) : dateLabel(to)}`;
+
 /** Wall-clock minutes as "9:30 am", "7 pm", "12 noon". */
 export function timeLabel(minutes: number): string {
   const m = ((minutes % 1440) + 1440) % 1440;
@@ -529,8 +533,7 @@ export function daysPlural(days: number[]): string {
 export function whenLine(it: Pick<DatedItem, 'date' | 'through' | 'allDayDays'>): string {
   if (it.through) return `${dayName(it.date)}s, ${dateLabel(it.date)} to ${dateLabel(it.through)}`;
   if (it.allDayDays > 1) {
-    const last = addDays(it.date, it.allDayDays - 1);
-    return `${dateLabel(it.date)} to ${dateLabel(last)}`;
+    return spanLabel(it.date, addDays(it.date, it.allDayDays - 1));
   }
   return `${dayName(it.date)}, ${dateLabel(it.date)}`;
 }

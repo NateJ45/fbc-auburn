@@ -52,6 +52,9 @@ test('matchMinistry: a gathering finds the card it is about', () => {
   assert.equal(matchMinistry('Bible study and prayer', cards)?.id, 'fyp-bible-study-and-prayer');
   assert.equal(matchMinistry('Youth', cards)?.id, 'fyp-youth');
   assert.equal(matchMinistry('Worship', cards), null);
+  const giving = [{ title: 'Giving', id: 'giving' }];
+  assert.equal(matchMinistry('Thanksgiving Eve service', giving), null);
+  assert.equal(matchMinistry('Giving, explained', giving)?.id, 'giving');
   // The first of a repeated name wins.
   assert.equal(matchMinistry('Music', cards)?.id, 'fyp-music');
 });

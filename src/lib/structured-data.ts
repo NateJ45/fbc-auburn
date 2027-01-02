@@ -47,7 +47,10 @@ export interface EventsLdOptions {
 }
 
 /** One schema.org Event per calendar row (samples left out); null when there are none. */
-export function calendarEventsJsonLd(all: DatedItem[], opts: EventsLdOptions): string | null {
+export function calendarEventsJsonLd(
+  all: (DatedItem & { cancelled?: boolean })[],
+  opts: EventsLdOptions,
+): string | null {
   const rows = all.filter((r) => !r.sample);
   if (!rows.length) return null;
   const events = rows.map((r) => {
@@ -66,7 +69,7 @@ export function calendarEventsJsonLd(all: DatedItem[], opts: EventsLdOptions): s
       startDate: start,
       ...(end ? { endDate: end } : {}),
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      eventStatus: 'https://schema.org/EventScheduled',
+      eventStatus: `https://schema.org/${r.cancelled ? 'EventCancelled' : 'EventScheduled'}`,
       location: {
         '@type': 'Place',
         name: r.location?.trim() || opts.churchName,

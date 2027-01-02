@@ -1,0 +1,84 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// One event in a list by date: the day of the week over its number, the title with its time and place,
+// and its drawing standing on the row's line, picked from the title (src/lib/event-picture.ts). Used by
+// "Coming up" on the Events page (ComingUp.astro) and under an event's own page. A press on the title
+// opens the quick panel when the list has one (`panel`), and the event's page when it has not.
+import BrickPicture from '@/components/BrickPicture.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
+import AddEvent from '@/components/porch/AddEvent.astro';
+import {
+  dayOfMonth,
+  dayShort,
+  timeRange,
+  whenLine,
+  type CalendarEvent,
+  type DatedItem,
+} from '@/lib/church-calendar';
+import { eventPicture } from '@/lib/event-picture';
+import { newTab } from '@/lib/new-tab';
+import type { AddEventLinks } from '@/lib/sanity-events';
+
+interface Props {
+  item: DatedItem;
+  /** The heading level of the title. */
+  level: 3 | 4 | 5;
+  /** How the event repeats, in words, or ''. */
+  repeats?: string;
+  /** Where to sign up, and the links that add it to a calendar. */
+  signup?: CalendarEvent['signup'] | null;
+  add?: AddEventLinks | null;
+  panel?: { id: string; hash: string } | null;
+}
+const { item, level, repeats, signup, add = null, panel } = Astro.props;
+const Name = `h${level}` as 'h3' | 'h4' | 'h5';
+const opens = panel
+  ? {
+      'data-porch-open': panel.id,
+      'data-porch-hash': panel.hash,
+      'data-cursor-label': 'Open',
+      'aria-haspopup': 'dialog' as const,
+    }
+  : {};
+---
+
+<li class="cu-row">
+  <p class="cu-date">
+    <span class="sr-only">{whenLine(item)}</span>
+    <span aria-hidden="true">{dayShort(item.date)}</span>
+    <b aria-hidden="true">{dayOfMonth(item.date)}</b>
+  </p>
+  <div class="cu-what">
+    <Name class="wk-name">
+      {item.href ? (
+        <a class="wk-name__link" href={item.href} {...opens}>
+          {item.title}
+        </a>
+      ) : (
+        item.title
+      )}
+      <SampleTag sample={item.sample} />
+    </Name>
+    <p class="wk-when">
+      {[
+        item.allDayDays > 1 || item.through ? whenLine(item) : '',
+        timeRange(item.startMinutes, item.durationMinutes),
+        item.location,
+      ]
+        .filter(Boolean)
+        .join(', ')}
+    </p>
+    {repeats && <p class="wk-when">{repeats}</p>}
+    {item.description && <p class="cu-line">{item.description}</p>}
+    <div class="cu-ways">
+      {signup && (
+        <a class="wk-link" href={signup.url} {...newTab(signup.url)}>
+          Sign up<span class="sr-only"> for {item.title}</span>
+        </a>
+      )}
+      <AddEvent class="wk-add" title={item.title} links={add} />
+    </div>
+  </div>
+  <BrickPicture name={eventPicture(item.title)} class="cu-pic" />
+</li>

@@ -88,15 +88,22 @@ export function ministryCards(groups: FypShape[]): MinistryCard[] {
 /**
  * The card that describes a gathering: its label contains the card's title or the other way
  * round ("Sunday School for all ages" finds "Sunday School"), the longest title winning; null
- * when nothing matches.
+ * when nothing matches. Whole words only: a Thanksgiving service is not about Giving.
  */
 export function matchMinistry(label: string, cards: MinistryCard[]): MinistryCard | null {
-  const want = plain(label).toLowerCase();
-  if (!want) return null;
+  const words = (t: string) =>
+    ` ${
+      t
+        .toLowerCase()
+        .match(/[\p{L}\p{N}'’]+/gu)
+        ?.join(' ') ?? ''
+    } `;
+  const want = words(plain(label));
+  if (!want.trim()) return null;
   let best: MinistryCard | null = null;
   for (const c of cards) {
-    const t = c.title.toLowerCase();
-    if (!(want.includes(t) || t.includes(want))) continue;
+    const t = words(c.title);
+    if (!t.trim() || !(want.includes(t) || t.includes(want))) continue;
     if (!best || c.title.length > best.title.length) best = c;
   }
   return best;
