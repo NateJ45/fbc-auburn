@@ -38,8 +38,10 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - The clock (`src/lib/church-clock.ts`: the time zone, `churchNow`, `clockLabel`) is a file of its own that
   `church-facts.ts` passes on, so a browser script that needs only the time of day is not sent the rest. The same
-  for `plain()` (`src/lib/plain.ts`). In anything a browser script imports, ask those two files, never
-  `church-facts.ts`: one helper from there brings the calendar's arithmetic with it, 10 KB on every page.
+  for `plain()` (`src/lib/plain.ts`) and for the two windows around worship (`src/lib/live-clock.ts`, which
+  `live-service.ts` passes on). In anything a browser script imports, ask those files, never
+  `church-facts.ts` or a file that reads it: one helper from there brings the calendar's arithmetic with it,
+  10 KB on every page. `browser-imports.test.ts` follows every script's imports and names the chain.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
   `src/lib/church-data.ts`; never read the raw settings document for a fact, and never type a
@@ -231,7 +233,7 @@ Facebook now and gets better by itself once the YouTube channel id is filled in.
   log in first" (`facebookNeedsLogin`): untick it once the church's Page is open to everyone.
 - **The Live now banner** (`LiveBanner.astro`, in `BaseLayout` above the header on every page) is
   built hidden. `src/lib/live-client.ts` shows it from 5 minutes before worship (the last Sunday
-  gathering) to 80 minutes after, on the church's clock (`src/lib/live-service.ts`). The same
+  gathering) to 80 minutes after, on the church's clock (`src/lib/live-clock.ts`). The same
   script shows Home's "Live now" tag on the watch card, points that card at the watch panel, and turns
   the phone menu's "Watch live on Sunday" row into "Live now" (via `window.__churchLive` and the
   `church:live` event). Contract: `[data-live-show]` is shown while live, `a[data-live-link]` goes
