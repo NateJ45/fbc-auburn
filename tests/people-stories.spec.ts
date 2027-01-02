@@ -91,16 +91,16 @@ test.describe('Sermons and Bulletin: the warm empty states', () => {
     await expect(empty.locator('[data-empty-watch]')).toContainText(/Watch live Sundays at \d/);
   });
 
-  test('/bulletin/ with nothing posted says the same, with the ask-the-office line', async ({
-    page,
-  }) => {
+  test('/bulletin/ with nothing posted says the same, and who to ask', async ({ page }) => {
     await page.goto('/bulletin/', { waitUntil: 'domcontentloaded' });
     await settle(page);
     const empty = page.locator('[data-empty-watch]');
     test.skip((await empty.count()) === 0, 'a bulletin is posted: no empty state to see');
     await expect(empty).toContainText('The first bulletin is not up yet.');
     await expect(empty).toContainText(/Watch live Sundays at \d/);
-    await expect(empty.getByRole('link', { name: /ask the church office/ })).toBeVisible();
+    await expect(empty.getByRole('link', { name: 'Ask the church' })).toBeVisible();
+    // One day for the next one, not two (2027-01-02: "Sunday morning" stood beside "on Saturday").
+    await expect(empty).not.toContainText('Sunday morning');
   });
 });
 

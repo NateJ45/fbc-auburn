@@ -72,6 +72,19 @@ timeline; no script, nothing under reduced motion). Phones keep the words at the
 and the card below. Styles: `src/styles/home-hero-full.css`; it only switches on once the header script
 has measured the bar, so with no JavaScript Home draws as before.
 
+Update 2027-01-02, the church at dusk: the other way Home can open, chosen in the Studio ("What is behind the
+welcome?"). The photo stays the default. It is the building from Ministries with its lights on, standing right
+above the words, and the light from its open door falls across "Come as you are." It is an evening in a picture,
+not a dark theme: the page under it is the same cream. What to keep if it is ever redrawn:
+
+- **The windows tell the truth.** Each lit room is a group on Ministries, in the same window as over there. No
+  group, no people in the window. Nobody has a face.
+- **The light is the one moment.** Windows, doors, then the light on the words, once, in under a second and a
+  half. The words and the buttons never move and are never waited for.
+- **Flat shapes.** Two plain wedges of light, no blur and no glow. The words are measured against the lightest
+  part of the beam (at least 4.5 to 1 at six screen sizes, `tests/home-dusk.spec.ts`).
+- **The steeple stays below the menu** at every width.
+
 Update 2026-10-25, the restraint pass (site audit, graphic design and UX reviews). The motif, the red and
 Young Serif were each used at every opportunity, so none of them was special. Now:
 

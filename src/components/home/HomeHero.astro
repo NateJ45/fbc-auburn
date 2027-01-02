@@ -27,16 +27,22 @@
 // shot request, so the "Photo needed" note goes once one is uploaded. Phones (under 768px) play the
 // "Phone video" copy when there is one (2026-10-26, about 640px and a few hundred KB, not the full
 // clip); the script picks the source before it builds the <video>, so only one copy is fetched.
+//
+// The church at dusk (2027-01-02): "What is behind the welcome?" on the same block can put a drawing
+// there instead (ChurchAtDusk.astro). Then no photo, film, example or "Photo needed" note is drawn or
+// downloaded, and the words stand still from the first paint (data-flow="off").
 import SanityImage from '@/components/SanityImage.astro';
 import PhotoHero from '@/components/PhotoHero.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import { examplePhoneVideoSrc, exampleSrc, heroSrcset, shotFor } from '@/data/shot-list';
+import ChurchAtDusk from './ChurchAtDusk.astro';
 import SundayCard from './SundayCard.astro';
 // The full-screen opening with the header over it (2026-12-13): src/styles/home-hero-full.css.
 import '@/styles/home-hero-full.css';
 import { getChurchFacts } from '@/lib/church-data';
 import { ctaHref } from '@/lib/church-cta-href';
-import { getSiteSettings } from '@/lib/queries';
+import { roomsAtDusk } from '@/lib/church-front';
+import { getMinistryGroups, getSiteSettings } from '@/lib/queries';
 import { resolveSiteSettings } from '@/lib/siteSettings';
 import { repeatsHeaderCta } from '@/lib/cta-budget';
 import { townOf } from '@/lib/place-line';
@@ -48,18 +54,20 @@ interface Props {
   block: ProjectedHeroSection;
 }
 const { block } = Astro.props;
+const dusk = block.scene === 'dusk';
+const rooms = dusk ? roomsAtDusk(await getMinistryGroups()) : [];
 
 // The clip's URL, cleaned of preview markers so the src is a real address in the draft preview too.
-const video = heroVideoSource({
-  url: splitStega(block.backgroundVideo?.url ?? '').cleaned,
-  mimeType: block.backgroundVideo?.mimeType,
-});
-const phoneVideo = heroVideoSource({
-  url: splitStega(block.backgroundVideoPhone?.url ?? '').cleaned,
-  mimeType: block.backgroundVideoPhone?.mimeType,
-});
+const film = (file: ProjectedHeroSection['backgroundVideo']) =>
+  dusk
+    ? null
+    : heroVideoSource({ url: splitStega(file?.url ?? '').cleaned, mimeType: file?.mimeType });
+const video = film(block.backgroundVideo);
+const phoneVideo = film(block.backgroundVideoPhone);
 const shot =
-  video || phoneVideo ? null : shotFor(Astro.url.pathname, 'hero', 0, block.backgroundImage);
+  dusk || video || phoneVideo
+    ? null
+    : shotFor(Astro.url.pathname, 'hero', 0, block.backgroundImage);
 // Before launch the shot's example clip (a stock Pexels video, shot-list.ts) plays the same way as a
 // real upload, over the example photo, so Home shows what the hero video will look like. It goes
 // with the shot request at launch (CLIENT_NOTES_ACTIVE), like the example photo.
@@ -68,7 +76,7 @@ const clip =
 const phoneClip =
   phoneVideo ??
   (shot?.video?.phone ? { url: examplePhoneVideoSrc(shot.video.file), type: 'video/mp4' } : null);
-const photo = !shot && block.backgroundImage?.asset ? block.backgroundImage : null;
+const photo = !dusk && !shot && block.backgroundImage?.asset ? block.backgroundImage : null;
 // Before launch the shot's example photo fills the hero behind its note, so Home reads as finished.
 // It is the page's LCP element, so phones get a smaller copy (29 KB, not the 2000px 166 KB file
 // that pushed Lighthouse's mobile LCP past 4.5 s; heroSrcset in shot-list.ts). On a phone the hero
@@ -108,7 +116,7 @@ const primaryClass = repeatsHeaderCta(
 <div class="hb-hero-wrap">
   <PhotoHero
     headingId="hb-h1"
-    class="hb-hero--full"
+    class={dusk ? 'hb-hero--full hb-hero--dusk' : 'hb-hero--full'}
     photo={!!(photo || example || clip || phoneClip)}
     frameHidden={!photo}
     standIn={isStandIn(photo)}
@@ -117,6 +125,7 @@ const primaryClass = repeatsHeaderCta(
       'data-hero-video-type': clip?.type ?? phoneClip?.type,
       'data-hero-video-phone': phoneClip?.url,
       'data-hero-video-phone-type': phoneClip?.type,
+      'data-flow': dusk ? 'off' : undefined,
     }}
   >
     {example && (
@@ -166,6 +175,7 @@ const primaryClass = repeatsHeaderCta(
       </div>
     )}
 
+    {dusk && <ChurchAtDusk {rooms} />}
     {nameLine && (
       <p class="hb-name">
         {nameLine}

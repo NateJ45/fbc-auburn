@@ -601,6 +601,12 @@ wall checks `tests/builder-blocks.spec.ts`.
   shared frame `PhotoHero.astro`, a little shorter: `.hb-hero--page`). HomeHero uses the same frame; the hero's
   rules moved verbatim from `home-board.css` to `src/styles/photo-hero.css`, and `npm run parity compare home`
   passed byte for byte. The photo style ignores the Sunday times band and the accent word.
+- **What is behind Home's welcome** (`heroSection.scene`, 2027-01-02, shown on Home only): "A photo or a film" (the
+  default; unset means it) or "The church at dusk, lights on" (`home/ChurchAtDusk.astro`). With the drawing chosen,
+  the photo and both film boxes are hidden, and what is in them stays saved. Its lit windows are the groups of the
+  Ministries page (`getMinistryGroups()`), so a group added or renamed there shows here after the next build. It is
+  in `NON_STEGA_FIELDS` (rule 8b) and in `PICTURE_CHOICE_FIELDS`, and `launch-church.ts` does not count a stock
+  photo saved under it.
 - **Looks** (rule 9): `look` now also on Text in columns and Schedule (Standard, Feature, Stone) and on Cards with
   stone icons, Row of buttons, Cards with photos and Event details (Standard, Stone: their navy buttons and cards
   would vanish on Feature). `section-fields.test.ts` now reads `auburnSections.ts`, `churchSections.ts` and

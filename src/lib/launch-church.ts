@@ -118,6 +118,10 @@ function placeOf(page: string, block: Doc | null): string {
   return title ? `"${title}" on ${page}` : page;
 }
 
+/** Home with the church at dusk behind its welcome: the photo is saved, but nobody is shown it. */
+const putAside = (d: Doc, block: Doc | null): boolean =>
+  d._type === 'homePage' && block?._type === 'heroSection' && block.scene === 'dusk';
+
 /** Every stock picture on a page of the site, once for each place it sits. */
 export function stockPhotos(docs: Doc[], pictures: Picture[]) {
   const stock = new Map(
@@ -131,7 +135,7 @@ export function stockPhotos(docs: Doc[], pictures: Picture[]) {
     walk(d, (v, block) => {
       const ref = text(((v as Doc | null)?.asset as Doc | undefined)?._ref);
       const pic = stock.get(ref);
-      if (!pic) return;
+      if (!pic || putAside(d, block)) return;
       const place = placeOf(page.name, block);
       if (!found.some((f) => f.place === place))
         found.push({

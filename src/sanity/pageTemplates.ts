@@ -479,7 +479,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
         ]),
         askBand(
           'Want to talk with one of us?',
-          'Call or email the church office and we will put you in touch.',
+          'Call the church, or send a message, and we will put you in touch.',
         ),
       ),
   },
@@ -553,14 +553,17 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
           ),
           qa(
             'Will I get a record for my taxes?',
-            example('Yes. The church office sends a giving statement each January.'),
+            example('Yes. The church sends a giving statement each January.'),
           ),
           qa(
             'Am I expected to give when I visit?',
             example('No. Nobody is expected to give on a first visit. You are our guest.'),
           ),
         ]),
-        askBand('Questions about giving?', 'The church office is glad to help.'),
+        askBand(
+          'Questions about giving?',
+          'Call the church, or send a message. We are glad to help.',
+        ),
       ),
   },
   {
@@ -605,7 +608,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
         people('The search committee', example('The members the church chose to lead the search.')),
         askBand(
           'Questions about the search?',
-          'Write to the search committee through the church office.',
+          'Write to the search committee, care of the church.',
           'Contact the committee',
         ),
       ),
@@ -864,7 +867,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
           card(
             'praying-hands',
             example('Visits and calls'),
-            example('If you cannot get out, we will come to you. Call the church office.'),
+            example('If you cannot get out, we will come to you. Call the church.'),
           ),
         ]),
         scripture(
@@ -1295,7 +1298,10 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
           'Therefore shall a man leave his father and his mother, and shall cleave unto his wife: and they shall be one flesh.',
           'Genesis 2:24',
         ),
-        contactCard('Start planning', example('Call or email the church office to check a date.')),
+        contactCard(
+          'Start planning',
+          example('Call the church, or send a message, to check a date.'),
+        ),
       ),
   },
   {
@@ -1324,7 +1330,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
           qa(
             'Who do I call first?',
             example(
-              'Call the funeral home of your choice, then the church office. The pastor will come to you.',
+              'Call the funeral home of your choice, then the church. The pastor will come to you.',
             ),
           ),
           qa(
@@ -1373,7 +1379,9 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
           ),
           qa(
             'How do I ask for a date?',
-            example('Call or email the church office with the date, the time and what it is for.'),
+            example(
+              'Call the church, or send a message, with the date, the time and what it is for.',
+            ),
           ),
           qa(
             'Are there rules?',

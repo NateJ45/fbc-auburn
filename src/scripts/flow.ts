@@ -155,7 +155,13 @@ export function initFlow() {
   }
   // The This Sunday card slides in from the side on Home as one piece, like a photo arriving.
   const sundayCard = main.querySelector<HTMLElement>('.hb-hero__card');
-  if (full && sundayCard && !sundayCard.dataset.flowOn && !inFirstScreen(sundayCard)) {
+  if (
+    full &&
+    sundayCard &&
+    !sundayCard.closest(SKIP) &&
+    !sundayCard.dataset.flowOn &&
+    !inFirstScreen(sundayCard)
+  ) {
     const kept = units.filter((u) => !sundayCard.contains(u.el));
     units.length = 0;
     units.push(...kept, { el: sundayCard, kind: 'side' });
