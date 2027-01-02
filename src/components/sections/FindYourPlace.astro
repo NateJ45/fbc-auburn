@@ -88,6 +88,8 @@ const CardTitle = heading ? 'h4' : 'h3';
 // same topic, so the message says which ministry it is about.
 const askHref = (title: string) =>
   `/contact/?topic=question&about=${encodeURIComponent(plain(title))}`;
+/** A card's first sentence: all a phone shows of its words. */
+const opening = (words: string): string => words.match(/^[\s\S]+?[.!?](?=\s|$)/)?.[0] ?? words;
 const cardAction = (card: ProjectedFypCard): { href: string; label: string } => {
   const title = plain(card.title) || 'this';
   if (card.link?.label) {
@@ -220,7 +222,10 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
                       {ww && <p class="fyp-card__when">{ww}</p>}
                       {card.body && (
                         <p class="fyp-card__body" data-fyp-body>
-                          {card.body}
+                          {opening(card.body)}
+                          <span class="fyp-card__rest">
+                            {card.body.slice(opening(card.body).length)}
+                          </span>
                         </p>
                       )}
                       <div class="fyp-card__foot">
@@ -725,7 +730,8 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
       opacity: 1;
     }
   }
-  @media (min-width: 64rem) {
+  /* From 80rem, not 64: on a small laptop the third column left the words 200px wide. */
+  @media (min-width: 80rem) {
     /* Picture, words, and a third column a parent can run an eye down: when, and what to do. */
     .fyp-card {
       grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 15.5rem);
@@ -800,6 +806,7 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
      2026-10-25, GD-H2 and GD-M2: it was a 17px auburn serif, red text that read as a warning). */
   .fyp-card__when {
     margin-top: 0.35rem;
+    text-wrap: balance;
     font-family: var(--font-body);
     font-size: var(--fs-small);
     font-weight: 600;
@@ -873,9 +880,9 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
   }
   /* Phones: every card is one compact row, name over one line, the whole row a link with an arrow
      (UX PR D, 2026-12-06: the page was 8,196px at 375 after the 96px-picture rows of UX-H3). No
-     picture, no "More"; the one line is when and where if the card has them, else its description,
-     cut with an ellipsis. The photos, the "who it is for" tag and the full words stay from 640px up
-     and behind each card's link. */
+     picture, no "More"; under the name is when and where if the card has them, else the first
+     sentence of its words, whole (it used to be one line cut with "...", mid-thought). The photos,
+     the "who it is for" tag and the full words stay from 640px up and behind each card's link. */
   @media (max-width: 639px) {
     .fyp-card,
     .fyp-card--photo {
@@ -902,9 +909,10 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
       margin-top: 0.15rem;
       font-size: var(--fs-small);
       line-height: var(--lh-snug);
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      text-wrap: pretty;
+    }
+    .fyp-card__rest {
+      display: none;
     }
     .fyp-card__when {
       color: var(--muted-foreground);
@@ -942,15 +950,14 @@ const whenWhere = (day?: string, place?: string, title?: string): string =>
       display: block;
       margin: 0.2rem 0 0;
     }
-    .fyp__group:first-of-type .fyp-card .fyp-card__when {
-      white-space: normal;
-    }
     .fyp__group:first-of-type .fyp-card .fyp-card__body {
       display: block;
       margin-top: 0.35rem;
       font-size: 1rem;
       line-height: 1.5;
-      white-space: normal;
+    }
+    .fyp__group:first-of-type .fyp-card__rest {
+      display: inline;
     }
     .fyp__group:not([hidden]) ~ .fyp__group:not([hidden]) {
       margin-top: 1.75rem;

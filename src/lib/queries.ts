@@ -233,6 +233,7 @@ const SECTION_ARMS = `
     },
     // Six blocks from Details (2026-12-14): their photos, the cards' links and the panel's form.
     _type == "photoGrowSection" => { ..., image${IMAGE_PROJECTION} },
+    _type == "childrenTimesSection" => { ..., cta${CTA_PROJECTION} },
     // What to know before Sunday: typed once, on Plan your visit; empty anywhere else shows those.
     _type == "visitAnswersSection" => {
       ..., cta${CTA_PROJECTION},
@@ -427,6 +428,7 @@ export const SITE_SETTINGS_PROJECTION = `{
     pastorPhoneLabel,
     emailConfirmed,
     givingUrl,
+    facebookNeedsLogin,
     liveStreamUrl,
     officeHours,
     foundedYear,

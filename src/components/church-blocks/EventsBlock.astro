@@ -7,7 +7,9 @@
 // over the day in display numerals), then the title, the weekday, time and place on one line, and
 // one link: "More about it" to the event's own page (src/pages/events/[slug].astro, 2026-12-12),
 // or "Ask about it", the contact form with the name filled in, for a row with no page. Hairlines
-// between. Empty state: a warm panel, not a bare line (see below).
+// between. Empty state: a warm panel, not a bare line (see below). From 64rem a row uses the whole
+// width (2027-01-02): tile, title, when and where, and the link at the far right; and the heading's
+// line ends in "The full calendar", except on the Events page itself.
 // The quick panel (2026-12-13): a row with its own page opens a panel over the page with the time,
 // place, what it is, the sign-up and the way to the full page (src/components/porch/EventPanel.astro,
 // docs/agent/modals.md; a sheet on phones). Without script the link goes to the event's page.
@@ -34,6 +36,7 @@ import EventPanel from '@/components/porch/EventPanel.astro';
 import SampleTag from '@/components/church/SampleTag.astro';
 import PorchModals from '@/components/porch/PorchModals.astro';
 import { modalHash } from '@/lib/porch-modal';
+import { addEventLinks } from '@/lib/sanity-events';
 
 interface Props {
   block: ProjectedEventsSection;
@@ -80,6 +83,11 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
     headingId={headingId}
     surface={surface}
     label="Upcoming events"
+    headLink={
+      rows.length > 0 && Astro.url.pathname !== '/events/'
+        ? { label: 'The full calendar', href: '/events/' }
+        : null
+    }
   >
     {rows.length > 0 ? (
       <ul class="cb-events" role="list">
@@ -105,7 +113,9 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 <SampleTag sample={r.sample} />
               </Title>
               <p class="cb-event__meta">
-                {whenLine(r)}, {timeRange(r.startMinutes, r.durationMinutes)}
+                <span class="cb-event__when">{whenLine(r)}</span>
+                <span class="cb-event__comma">,</span>{' '}
+                {timeRange(r.startMinutes, r.durationMinutes)}
                 {r.location && `, ${r.location}`}
               </p>
               <p class="cb-event__ask" aria-hidden="true">
@@ -123,6 +133,11 @@ const show = rows.length > 0 || Astro.url.pathname !== '/';
                 href={r.href}
                 signup={signupOf.get(r.href)}
                 sample={r.sample}
+                add={addEventLinks(
+                  r,
+                  site.url,
+                  facts.address?.confirmed ? facts.address.oneLine : '',
+                )}
               />
             )}
           </li>

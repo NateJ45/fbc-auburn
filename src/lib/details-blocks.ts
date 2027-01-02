@@ -17,6 +17,7 @@
 // =============================================================================
 
 import { plain } from './church-facts.ts';
+import { findService, spineTime, type SpineService } from './porch.ts';
 import { drawableStories } from './member-stories.ts';
 
 export const GROW_LINE_MAX = 80;
@@ -145,9 +146,130 @@ export function drawsNothing(block: { _type?: string; [k: string]: unknown } | n
       return !block.form;
     case 'visitAnswersSection':
       return visitAnswerRows(block as Parameters<typeof visitAnswerRows>[0]).length === 0;
+    case 'childrenTimesSection':
+      return !Array.isArray(block.rows) || !block.rows.some((r) => plain(r?.title) !== '');
     default:
       return false;
   }
+}
+
+// ── Children, by time of day ────────────────────────────────────────────────
+
+export const CHILD_TIMES_MAX = 6;
+export type ChildFloor = 'up' | 'down';
+export const CHILD_FLOORS: { title: string; value: ChildFloor }[] = [
+  { title: 'Upstairs, in the sanctuary', value: 'up' },
+  { title: 'Downstairs, on the lower level', value: 'down' },
+];
+/** The gatherings a row can take its time from: the keys in Church facts > Service times. */
+export const CHILD_GATHERINGS = [
+  { title: 'Life Groups (Sunday School)', value: 'sunday-school' },
+  { title: 'Worship', value: 'worship' },
+  { title: 'Wednesday dinner', value: 'youth' },
+  { title: 'Wednesday Bible study', value: 'wednesday' },
+] as const;
+
+export interface RawChildTime {
+  _key?: string;
+  gathering?: string | null;
+  when?: string | null;
+  title?: string | null;
+  floor?: string | null;
+  where?: string | null;
+  who?: string | null;
+  body?: string | null;
+}
+export interface ChildTime {
+  key: string;
+  /** "9:45", or the typed words ("After worship"). Empty when the row has neither. */
+  clock: string;
+  title: string;
+  /** Which floor the drawing lights, or null when the church has not said. */
+  floor: ChildFloor | null;
+  night: boolean;
+  where: string;
+  who: string;
+  body: string;
+  confirmed: boolean;
+}
+export interface ChildDay {
+  /** "Sunday morning", "Wednesday night". Empty when no row above has a gathering. */
+  name: string;
+  times: ChildTime[];
+}
+
+/**
+ * The rows of "Where your kids will be", under the day they belong to. A row's time comes from
+ * Church facts when it is one of the weekly gatherings; any other row ("After worship") belongs to
+ * the day of the row above it. A row with no title is left out.
+ */
+export function childrenDays(
+  rows: RawChildTime[] | null | undefined,
+  services: (SpineService & { day: string })[],
+): ChildDay[] {
+  const days: (ChildDay & { day: string; night: boolean })[] = [];
+  for (const [i, r] of (rows ?? []).slice(0, CHILD_TIMES_MAX).entries()) {
+    const title = plain(r?.title);
+    if (!title) continue;
+    const service = r.gathering
+      ? (findService(services, r.gathering) as (SpineService & { day: string }) | null)
+      : null;
+    const above = days.at(-1);
+    const night = service ? service.minutes >= 17 * 60 : (above?.night ?? false);
+    const day = service?.day ?? above?.day ?? '';
+    const part = night ? 'night' : service && service.minutes >= 12 * 60 ? 'afternoon' : 'morning';
+    if (!above || above.day !== day || above.night !== night) {
+      const name = day ? `${day[0].toUpperCase()}${day.slice(1)} ${part}` : '';
+      days.push({ day, night, name, times: [] });
+    }
+    days.at(-1)!.times.push({
+      key: r._key || `time${i}`,
+      clock: service ? spineTime(service.minutes) : plain(r.when),
+      title,
+      floor: r.floor === 'up' || r.floor === 'down' ? r.floor : null,
+      night,
+      where: plain(r.where),
+      who: plain(r.who),
+      body: plain(r.body),
+      confirmed: service ? service.confirmed : true,
+    });
+  }
+  return days.map(({ name, times }) => ({ name, times }));
+}
+
+export interface WeekRoom {
+  /** What the room is drawn as: a class, a pew under the cross, or a table. */
+  room: 'class' | 'worship' | 'table';
+  day: string;
+  clock: string;
+  name: string;
+  confirmed: boolean;
+}
+
+/**
+ * The rooms of the opened-up church (ChurchRooms.astro): each Sunday gathering and the first one of
+ * a weeknight, in order, three at most. A name drops its brackets ("Life Groups (Sunday School for
+ * all ages)" is "Life Groups"), which would not fit under a room.
+ */
+export function weekRooms(services: (SpineService & { day: string })[]): WeekRoom[] {
+  const week = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const sorted = [...services].sort(
+    (a, b) => week.indexOf(a.day) - week.indexOf(b.day) || a.minutes - b.minutes,
+  );
+  return sorted
+    .filter((s, i) => s.day === 'sunday' || sorted.findIndex((o) => o.day === s.day) === i)
+    .slice(0, 3)
+    .map((s) => ({
+      room: /worship/i.test(`${s.key} ${s.label}`)
+        ? 'worship'
+        : s.day === 'sunday'
+          ? 'class'
+          : 'table',
+      day: `${s.day[0].toUpperCase()}${s.day.slice(1)}`,
+      clock: spineTime(s.minutes),
+      name: plain(s.label.replace(/\s*\([^)]*\)/g, '')),
+      confirmed: s.confirmed,
+    }));
 }
 
 export const ANSWERS_MAX = 8;

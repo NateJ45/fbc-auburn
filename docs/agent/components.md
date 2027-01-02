@@ -93,7 +93,7 @@ The Portable Text renderer (`JournalPortableText.tsx`) detects image orientation
 
 **Contact page pieces:**
 
-- `ContactForm.tsx` -- Name / Email / Phone / Message, plus any project-specific fields. See form section in `docs/agent/sanity.md`.
+- `ContactForm.tsx` -- Name / Email / Phone / Message, plus any project-specific fields. See form section in `docs/agent/sanity.md`. A link's `?about=` shows as its own line over the boxes ("For: Pastor Jacob", with "Take this off"), never as words already typed in the message; it is sent as the message's first line. A send that fails says so beside the button, keeps every word and offers the phone number (`reach`); it gives up after 25 seconds. What was typed before the script woke up is kept. `RsvpForm.tsx` and the church forms (`src/scripts/church-form.ts`) answer in the same place.
 - `CopyEmailButton.astro` -- mailto link + a copy button (one small script, no React since 2026-10-25); says "Email address copied" in its own live region.
 - `CalendlyInline.tsx` -- click-to-load Calendly iframe placeholder. Heavy widget stays off the budget until the visitor opts in.
 

@@ -30,7 +30,11 @@ the usage note for the drop-in components; see them all at once on `/styleguide/
   The footer carries the LSB copyright notice on every page, and its fallback verse is Hebrews 13:8
   (LSB).
 - **Giving** (2026-12-12): `givingUrl` (the Tithely giving page, "Online giving link (Tithely)")
-  sits on the Church facts tab in `churchFacts.ts` and resolve through `resolveChurchFacts` like every fact.
+  sits on the Church facts tab in `churchFacts.ts` and resolves through `resolveChurchFacts` like every fact.
+  Since 2027-01-01 every Give link (header, menu, footer) opens the site's own `/give/`, and only that
+  page's "Give online" buttons open Tithely: two people trying the site met a payment page headed by a
+  service they had never heard of, and missed the page that explains checks. `src/lib/give.ts` writes the
+  line beside the button (who is paid, and who handles the card).
 - Schema: `src/sanity/schemaTypes/churchFacts.ts`, spread into `siteSettings.ts`.
 - Resolver: `src/lib/church-facts.ts` (`resolveChurchFacts`, `thisSunday`, `thisWeek`,
   `churchJsonLd`), pure and unit-tested. Components call `getChurchFacts()` from
@@ -211,16 +215,21 @@ Facebook now and gets better by itself once the YouTube channel id is filled in.
 
 - **Where to watch** is Church facts `liveUrl`: the Live stream link, else the YouTube channel's
   `/live` page once `youtubeChannelId` is set, else the Facebook page from Social links
-  (`liveVia` says which, for the words). Footer, Livestream block, the This Sunday card, the menu
-  and the banner all use it.
+  (`liveVia` says which, for the words). **Every "Watch live" on the site opens our own panel first**
+  (2027-01-01, `WATCH_PATH`, `/sermons/#live`: footer, Livestream block, the This Sunday card, the
+  menu, the banner, `{watch}` links), because Facebook shows a signed-out visitor "This content isn't
+  available". The panel (`WatchCinemaBlock.astro`) leads with the day and time, says what to do then,
+  and links every place worship streams (`watchPlaces(facts)`: the live link, then TikTok from Social
+  links). Its note that Facebook asks for a log-in follows the Church facts box "Facebook asks people to
+  log in first" (`facebookNeedsLogin`): untick it once the church's Page is open to everyone.
 - **The Live now banner** (`LiveBanner.astro`, in `BaseLayout` above the header on every page) is
   built hidden. `src/lib/live-client.ts` shows it from 5 minutes before worship (the last Sunday
   gathering) to 80 minutes after, on the church's clock (`src/lib/live-service.ts`). The same
-  script shows Home's "Live now" tag on the watch card, points that card at the stream, and turns
-  the phone menu's "Watch live on Facebook" row into "Live now" (via `window.__churchLive` and the
+  script shows Home's "Live now" tag on the watch card, points that card at the watch panel, and turns
+  the phone menu's "Watch live on Sunday" row into "Live now" (via `window.__churchLive` and the
   `church:live` event). Contract: `[data-live-show]` is shown while live, `a[data-live-link]` goes
   to the stream while live, the first `[data-live-start]` carries the settings.
-- **The This Sunday card** says "Can't be there? Watch live on Facebook at 11:00." With a YouTube
+- **The This Sunday card** says "Can't be there? Watch live at 11:00." With a YouTube
   channel it names the coming Sunday's scheduled stream instead ("Watch "<title>" live on
   YouTube"), read from the channel feed at build time (`upcomingStream` in `church-video.ts`: a
   zero-view upload published in the week ending on that Sunday; two different titles name none).
@@ -245,8 +254,9 @@ a Live stream link or a YouTube channel id).
 - `/sermons/` opens with the Watch band (no ghost word any more), then "Every sermon" as soon as there is one, newest
   first: date, title, passage, preacher, series, length (the sermon's optional `minutes` field, which also feeds the
   podcast's duration). The series, preacher and book menus appear only when a menu has two or more options, and the
-  tally only when there is a choice or a second page. "Listen on the go" and a "Subscribe to the podcast" link are
-  always there; before the first MP3 a `[Jacob: ...]` line asks for one.
+  tally only when there is a choice or a second page. "Listen on the go" shows once a sermon has an MP3 (2027-01-01;
+  an empty podcast is a promise the page cannot keep). Its feed address is the one the visitor is on, read in the
+  browser, so it is right on the review address and after launch.
 - A sermon with no picture, series picture or YouTube thumbnail gets the stones art (`SermonArt.astro`) with the
   church sketch faint in cream and the series, else the book, else its own title. `shapes.css` used to paint the
   Watch band's art beige over that ground; the tint now skips `.c-art--blank`.
@@ -260,8 +270,9 @@ a Live stream link or a YouTube channel id).
   `(min-width: 64rem) and (hover: hover) and (scripting: enabled)`, the cards everywhere else (phones, tablets,
   touch, no JS, browsers without `scripting`). No inline script, so the CSP hash list is unchanged. The CI snapshot
   has no series, so `tests/series-preview.spec.ts` runs on the three-series fixture on `/styleguide/sections/`.
-- Each sermon page lists Passage, Preacher, Series and Length; before launch a missing one shows a `[Jacob: ...]`
-  line in its place (`CLIENT_NOTES_ON`). YouTube plays in place; Facebook opens Facebook.
+- Each sermon page lists Passage, Preacher, Series and Length; a missing one leaves its row out. YouTube plays in
+  place; Facebook opens Facebook. An example sermon titled with a `[Jacob: ...]` note has no page and is in no list
+  (`src/lib/unfinished.ts`, [private notes](content-pages.md)).
 - `/bulletin/` shows `bulletinToShow` (`src/lib/sermons.ts`): the newest current Bulletin, else the newest one even
   if it has come down, labelled "Last week's bulletin" when it is more than six days old, with a line saying when
   the next goes up (the block's "When a new bulletin goes up" field since 2026-10-26, when /bulletin/ became a Studio page; empty shows the ask before launch, nothing after).

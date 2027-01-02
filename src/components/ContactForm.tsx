@@ -7,9 +7,16 @@
 // aria-describedby, and focus goes to the first one (audit 2026-10-25, DEV-M4 / UX-M7). Every
 // required field carries the same "*" cue.
 //
-// Prefill (the shared link convention, audit 2026-10-25): /contact/?topic=visit|question|other
-// picks the matching answer in the first editor-written list question, and &about=<short text>
-// starts the message with it ("About Music: "). ?visit=sunday-11 (Plan your visit) still works.
+// Prefill (the shared link convention, audit 2026-10-25): /contact/?topic=visit|care|question|other
+// picks the matching answer in the first editor-written list question, and &about=<short text> shows
+// as a line above the questions ("About: Music", "For: Pastor Jacob") that can be taken off, and is
+// sent as the message's first line. Until 2027-01-01 it was typed into the message box, where "About
+// For Pastor Jacob: " read as a mistake. ?visit=sunday-11 (Plan your visit) still works.
+//
+// The answer to pressing Send, good or bad, is beside the button (2027-01-01): a send that failed
+// used to say so at the top of the form, off the screen, and a visitor pressed again and again. It
+// says what they wrote is still there and offers the phone (`reach`). The thank-you takes focus and
+// scrolls into view.
 // ?topic=prayer is not a topic here (re-audit 2026-10-26): contact.astro sends it to /prayer/.
 //
 // With JavaScript off the form posts to /api/contact/ (method="post"), never a GET, so nothing
@@ -57,13 +64,30 @@ const DRAFT_KEY = `${site.storageKeyPrefix}-contact-draft`;
 
 // ?topic= values and the list answers they pick (matched against the editor's own wording).
 const TOPIC_MATCH: Record<string, RegExp> = {
-  visit: /visit/i,
+  visit: /(planning|going|want) to visit/i,
+  care: /needs a visit|hospital/i,
   question: /question/i,
   other: /something else|other/i,
 };
 
 /** A field's error id, for aria-describedby. */
 const errId = (name: string) => `${name}-error`;
+
+const NOT_SENT = 'That did not send. Please try again in a minute.';
+/** A send that never answers (a weak phone signal) is given up after this long. */
+const SEND_TIMEOUT_MS = 25_000;
+
+/** Who the message is for, or what it is about, from ?about=. Null for nothing, or for an address. */
+function aboutFrom(raw: string | null): { label: 'For' | 'About'; words: string } | null {
+  // A short, plain label only: no control characters, no links, at most 80 characters.
+  const words = (raw ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .trim()
+    .slice(0, 80);
+  if (!words || /https?:|www\.|[<>@\\]/i.test(words)) return null;
+  const person = words.match(/^for\s+(.+)$/i)?.[1];
+  return person ? { label: 'For', words: person } : { label: 'About', words };
+}
 
 /** The draft store: this tab only. Falls back to nothing when storage is blocked. */
 function draftStore(): Storage | null {
@@ -162,6 +186,8 @@ interface ContactFormProps {
    * project questions. Empty or absent leaves the form exactly as it was.
    */
   customFields?: CustomFormField[];
+  /** Optional. Who to phone when a message will not send, or cannot wait (Church facts). */
+  reach?: { label: string; display: string; tel: string; texts: boolean } | null;
 }
 
 interface Draft {
@@ -201,6 +227,18 @@ function RequiredCue() {
   );
 }
 
+/** "call or text Pastor Jacob at (555) 555-0100", for a message that will not send or cannot wait. */
+function ReachLine({ reach }: { reach: NonNullable<ContactFormProps['reach']> }) {
+  return (
+    <>
+      {reach.texts ? 'call or text' : 'call'} {reach.label} at{' '}
+      <a className="form-reach" href={reach.tel}>
+        {reach.display}
+      </a>
+    </>
+  );
+}
+
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 export default function ContactForm({
@@ -210,6 +248,7 @@ export default function ContactForm({
   timelines,
   sources,
   customFields,
+  reach,
 }: ContactFormProps = {}) {
   // Editor-written questions. Empty list -> the built-in form, unchanged.
   const custom = customFields ?? [];
@@ -232,7 +271,10 @@ export default function ContactForm({
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [errorMessage, setErrorMessage] = useState('');
+  const [about, setAbout] = useState<ReturnType<typeof aboutFrom>>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
+  const troubleRef = useRef<HTMLDivElement | null>(null);
+  const sentRef = useRef<HTMLDivElement | null>(null);
   // When this form was rendered. The endpoint uses it to reject a submission
   // that arrived faster than a person could have typed it; a ref rather than
   // state because reading it must never trigger a re-render.
@@ -246,6 +288,21 @@ export default function ContactForm({
   useEffect(() => {
     if (restoredOnce.current) return;
     restoredOnce.current = true;
+
+    // On a slow phone the boxes can be filled in before this script wakes up (2027-01-01). Take
+    // what is already there, or the first render would empty it again.
+    const early: Partial<Draft> = {};
+    const earlyAnswers: Record<number, string | boolean> = {};
+    for (const el of formRef.current?.querySelectorAll<HTMLInputElement>('input, textarea') ?? []) {
+      const question = el.name.match(/^custom_(\d+)$/)?.[1];
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        if (question && el.checked)
+          earlyAnswers[Number(question)] = el.type === 'radio' ? el.value : true;
+      } else if (el.value && question) earlyAnswers[Number(question)] = el.value;
+      else if (el.value && /^(name|email|phone)$/.test(el.name))
+        early[el.name as 'name' | 'email' | 'phone'] = el.value;
+    }
+    if (Object.keys(earlyAnswers).length) setCustomValues((m) => ({ ...m, ...earlyAnswers }));
 
     // Read the ?type= query param before touching localStorage.
     let preselectedType = '';
@@ -276,16 +333,23 @@ export default function ContactForm({
         setDraft({
           ...EMPTY,
           ...parsed,
+          ...early,
           // URL param always wins for projectType on first load.
           ...(preselectedType ? { projectType: preselectedType } : {}),
         });
-      } else if (preselectedType) {
-        setDraft((d) => ({ ...d, projectType: preselectedType }));
+      } else {
+        setDraft((d) => ({
+          ...d,
+          ...early,
+          ...(preselectedType ? { projectType: preselectedType } : {}),
+        }));
       }
     } catch {
-      if (preselectedType) {
-        setDraft((d) => ({ ...d, projectType: preselectedType }));
-      }
+      setDraft((d) => ({
+        ...d,
+        ...early,
+        ...(preselectedType ? { projectType: preselectedType } : {}),
+      }));
     }
   }, []);
 
@@ -295,7 +359,7 @@ export default function ContactForm({
   // empty answers, and only on first load.
   //
   // The shared prefill (audit 2026-10-25): ?topic= picks the matching answer in the first list
-  // question, and &about= starts the message, so "Ask about Music" lands ready to type.
+  // question, and &about= says what the message is about, so "Ask about Music" lands ready to type.
   useEffect(() => {
     let params: URLSearchParams;
     try {
@@ -305,18 +369,13 @@ export default function ContactForm({
     }
     const visit = params.get('visit') ?? '';
     const topic = (params.get('topic') ?? (visit ? 'visit' : '')).toLowerCase();
-    // A short, plain label only: no control characters, at most 80 characters.
-    const about = (params.get('about') ?? '')
-      .replace(/[\u0000-\u001f\u007f]/g, ' ')
-      .trim()
-      .slice(0, 80);
+    setAbout(aboutFrom(params.get('about')));
     const hour = visit.match(/^sunday-(\d{1,2})$/)?.[1];
-    const visitLine = visit
+    const opener = visit
       ? hour
         ? `Hello! I am planning to visit this Sunday for worship at ${hour}:00.`
         : 'Hello! I am planning to visit.'
       : '';
-    const opener = [about ? `About ${about}: ` : '', visitLine].filter(Boolean).join('');
     if (!useCustom) {
       if (opener) setDraft((d) => (d.message ? d : { ...d, message: opener }));
       return;
@@ -344,6 +403,17 @@ export default function ContactForm({
       /* storage may be full or disabled */
     }
   }, [draft]);
+
+  // The answer to pressing Send is where the eye already is: a failure beside the button, the
+  // thank-you in the middle of the screen with focus on it.
+  useEffect(() => {
+    if (errorMessage) troubleRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [errorMessage]);
+  useEffect(() => {
+    if (status !== 'success') return;
+    sentRef.current?.focus({ preventScroll: true });
+    sentRef.current?.scrollIntoView({ block: 'center' });
+  }, [status]);
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -374,7 +444,7 @@ export default function ContactForm({
     const errs: Record<string, string> = {};
     if (!d.name.trim()) errs.name = 'Please enter your name.';
     if (!d.email.trim()) errs.email = 'Please enter an email address.';
-    else if (!/.+@.+\..+/.test(d.email)) errs.email = 'That email address looks off.';
+    else if (!/.+@.+\..+/.test(d.email)) errs.email = 'That email address does not look right.';
     // The built-in project questions only exist when the Studio has no
     // editor-written ones, so only gate on them in that case.
     if (useCustom) {
@@ -390,7 +460,7 @@ export default function ContactForm({
                 ? 'Please check this box.'
                 : 'Please fill this in.';
         } else if (f.kind === 'email' && !empty && !/.+@.+\..+/.test(String(v))) {
-          errs[key] = 'That email address looks off.';
+          errs[key] = 'That email address does not look right.';
         }
       });
       return errs;
@@ -440,7 +510,8 @@ export default function ContactForm({
     // Fold the lines into the message. This is the whole point of the design:
     // whatever receives the submission still sees one `message`, so nothing
     // downstream has to learn about editor-written questions.
-    const message = useCustom ? parsed.lines.join('\n') : draft.message;
+    const words = useCustom ? parsed.lines.join('\n') : draft.message;
+    const message = about ? `${about.label}: ${about.words}\n${words}` : words;
 
     // NO KEY CHECK HERE any more. The site's own /api/contact endpoint needs no
     // client-side key, so a missing Web3Forms key is only fatal when there is
@@ -455,7 +526,7 @@ export default function ContactForm({
 
       // The site's own endpoint first; the Web3Forms request below is used only
       // when there is no endpoint to post to. See src/lib/contact-transport.ts.
-      const result = await sendContactSubmission(
+      const sending = sendContactSubmission(
         {
           name: draft.name,
           email: draft.email,
@@ -468,7 +539,7 @@ export default function ContactForm({
           if (!ACCESS_KEY) {
             return {
               ok: false,
-              error: `This form is not connected yet. Please email ${site.name} directly.`,
+              error: 'That did not send. Please check your connection and try again in a minute.',
             };
           }
           const res = await fetch(WEB3FORMS_ENDPOINT, {
@@ -504,8 +575,8 @@ export default function ContactForm({
               replyto: draft.email,
               autoresponse: true,
               autoresponse_from: `${site.name} <noreply@${site.domain}>`,
-              autoresponse_subject: `Got your note. We'll be in touch soon.`,
-              autoresponse_message: `Hi ${draft.name},\n\nThank you for reaching out! We read every inquiry personally and will get back to you within a couple of business days.\n\nIf your project is time-sensitive, just mention that in your reply to this email and we'll prioritize accordingly.\n\n${site.name}\n${site.domain}`,
+              autoresponse_subject: 'We have your message',
+              autoresponse_message: `Hello ${draft.name},\n\nThank you for writing to us. Someone from the church will read your message and write back.\n\n${site.name}\n${site.domain}`,
             }),
           });
           const body = await res.json().catch(() => ({}));
@@ -513,12 +584,19 @@ export default function ContactForm({
             ? { ok: true }
             : {
                 ok: false,
-                error:
-                  body.message ||
-                  "Couldn't send right now. Try again in a minute, or contact us directly.",
+                error: body.message || NOT_SENT,
               };
         },
       );
+      const result = await Promise.race([
+        sending,
+        new Promise<Awaited<typeof sending>>((settle) => {
+          window.setTimeout(
+            () => settle({ ok: false, error: 'That is taking too long, so it may not have sent.' }),
+            SEND_TIMEOUT_MS,
+          );
+        }),
+      ]);
 
       if (result.ok) {
         setStatus('success');
@@ -533,21 +611,20 @@ export default function ContactForm({
       } else {
         setStatus('error');
         if (result.errors) setErrors(result.errors as Record<string, string>);
-        setErrorMessage(
-          result.error ?? "Couldn't send right now. Try again in a minute, or contact us directly.",
-        );
+        setErrorMessage(result.error ?? NOT_SENT);
       }
     } catch {
       setStatus('error');
-      setErrorMessage("Couldn't send right now. Check your connection, or contact us directly.");
+      setErrorMessage('That did not send. Please check your connection and try again in a minute.');
     }
   }
 
   if (status === 'success') {
     return (
       <div
+        ref={sentRef}
+        tabIndex={-1}
         role="status"
-        aria-live="polite"
         className="form-sent rounded-md border border-primary bg-muted p-l"
       >
         <svg className="form-sent__check" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -561,10 +638,17 @@ export default function ContactForm({
           />
           <path className="form-sent__tick" d="M15 24.5l6.5 6.5L33.5 18" pathLength={1} />
         </svg>
-        <h3 className="font-display text-h3 text-foreground">Thanks, your note's on its way.</h3>
+        <h3 className="font-display text-h3 text-foreground">
+          Thank you. Your message is on its way.
+        </h3>
         <p className="mt-s text-foreground/80">
-          We read everything personally and get back within a couple of business days. If your
-          project's time-sensitive, mention that when you reply.
+          Someone from the church will read it and write back.
+          {reach && (
+            <>
+              {' '}
+              If it cannot wait, <ReachLine reach={reach} />.
+            </>
+          )}
         </p>
       </div>
     );
@@ -582,14 +666,15 @@ export default function ContactForm({
       className="space-y-m"
       aria-busy={status === 'submitting'}
     >
-      {errorMessage && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="rounded-md border border-destructive bg-destructive/10 p-m text-foreground"
-        >
-          {errorMessage}
-        </div>
+      {about && (
+        <p className="form-about">
+          <span>
+            {about.label}: <strong>{about.words}</strong>
+          </span>
+          <button type="button" onClick={() => setAbout(null)}>
+            Take this off
+          </button>
+        </p>
       )}
 
       <p className="text-sm text-muted-foreground">
@@ -1065,6 +1150,21 @@ export default function ContactForm({
         );
       })}
 
+      {errorMessage && (
+        <div ref={troubleRef} role="alert" className="form-trouble">
+          <p>{errorMessage}</p>
+          <p>
+            What you wrote is still here.
+            {reach && (
+              <>
+                {' '}
+                You can also <ReachLine reach={reach} />.
+              </>
+            )}
+          </p>
+        </div>
+      )}
+
       <button
         type="submit"
         disabled={status === 'submitting'}
@@ -1073,8 +1173,8 @@ export default function ContactForm({
         {status === 'submitting' ? 'Sending…' : 'Send message'}
       </button>
 
-      <p className="text-xs text-muted-foreground">
-        We never sign you up for anything. We read every note personally.
+      <p className="text-sm text-muted-foreground">
+        We never sign you up for anything. A person from the church reads every message.
       </p>
     </form>
   );

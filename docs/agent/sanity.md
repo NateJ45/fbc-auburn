@@ -494,6 +494,13 @@ wall checks `tests/builder-blocks.spec.ts`.
   small script sets each word's opacity from the scroll (0.5 to 1). Its line is a `<p>`, so it is in
   `NOT_INDEXED` (`page-index.ts`) and `SELF_CONTAINED_TYPES`. Use the page's own words only;
   `scripts/content/text-showcase.mjs` places About's and Plan your visit's (dry by default).
+- **Children, by time of day**, `childrenTimesSection` (2027-01-01), under Your first visit: where the children are at
+  each time, on which floor, and who is with them. A row picks one of the weekly gatherings, and its day and time come
+  from Church facts; a row with no gathering ("After worship") goes under the day of the row above. "Which floor" lights
+  that floor in a small drawing of the church (`ChurchFloors.astro`); leave it empty when the church has not said.
+  "Dropping off and picking up" shows nothing until it is filled in, and the page's notes for the pastor ask for it.
+  Drawn by `ChildrenTimesBlock.astro`, logic in `details-blocks.ts` (`childrenDays`), styles `.porch-kids` in
+  `porch.css`. Up to 6 rows. On Plan your visit it keeps the key `pyv-kids`, so `/plan-your-visit/#kids` lands on it.
 - **What to know before Sunday (quick answers)**, `visitAnswersSection` (2027-01-01), under Your first visit: the
   five things a family asks the night before, each a short question, its answer in a few words and an optional
   sentence. Up to 8 rows are typed on Plan your visit; the block anywhere else with no rows of its own shows that
@@ -562,6 +569,13 @@ wall checks `tests/builder-blocks.spec.ts`.
   time is confirmed. Its button is the navy one, never the page's red. Own cream band, no look,
   `SELF_CONTAINED_TYPES`; `who` is in `NON_STEGA_FIELDS`. Scaffold capability `planner`. Home's copy is
   written by `scripts/content/home-classic.mjs`.
+- **Image + text, captions** (`image.caption`, and on each of Home's two extra photos, 2027-01-02): a few words under
+  the photo for someone who was not there. Say only what the church has said about the picture. Under about 90 letters
+  (a warning past 110); the Panel layout shows none.
+- **Image + text, the church opened up** (`art: 'rooms'`, 2027-01-01): a drawing of the church like a doll's house, a
+  room for each Sunday gathering and the first one of a weeknight, with the day, time and name under each. Nothing is
+  typed: it reads Church facts (`weekRooms` in `details-blocks.ts`, drawn by `ChurchRooms.astro`). Home's "Bring the
+  kids" uses it in place of a photograph of children.
 - **Image + text, Layout** (`imageTextSection.layout`, 2026-11-21): "Side by side", the photo cut to the
   roofline (the default; unset means it); "the whole photo" (2027-01-01), the same split with nothing cut, for
   a picture with words in it; or "Panel": the photo fills one half edge to edge and the words sit on the Feature navy in the

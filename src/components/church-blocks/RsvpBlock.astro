@@ -15,6 +15,7 @@ import StoneIcon from '@/components/StoneIcon.astro';
 import RsvpForm from '@/components/RsvpForm';
 import { eventKey, normalizeRsvpBlock, whenWords } from '@/lib/mail-rsvp';
 import { TIME_ZONE } from '@/lib/newsletter-content';
+import { getChurchFacts } from '@/lib/church-data';
 import type { ProjectedRsvpSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -28,6 +29,13 @@ const ev = normalizeRsvpBlock(block, pageId);
 const key = eventKey(pageId, block._key ?? '');
 const when = whenWords(ev?.startsAt ?? null, TIME_ZONE);
 const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
+// Who to phone when a reply will not send.
+const { pastorPhone } = await getChurchFacts();
+const reach = pastorPhone && {
+  label: pastorPhone.label,
+  display: pastorPhone.display,
+  tel: pastorPhone.tel,
+};
 ---
 
 {ev && key && (
@@ -68,7 +76,7 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
           check: 'cb-check',
           checkbox: '',
           error: 'cb-error',
-          alert: 'cb-error',
+          alert: 'cb-error rsvp-alert',
           note: 'cb-form-note',
           panel: 'cb-form-note',
           text: '',
@@ -77,6 +85,18 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
           button: 'btn-auburn btn-auburn--primary press-tactile',
         }}
       />
+      {/* RsvpForm is shared with our other sites and stays the same as theirs, so the church's own part
+          is out here: form-chips.css moves its "what went wrong" line down beside the button, and this
+          shows under the button when a reply did not send. */}
+      {reach && (
+        <p class="form-trouble rsvp-unsent">
+          What you wrote is still here. You can also call or text {reach.label} at{' '}
+          <a class="form-reach" href={reach.tel}>
+            {reach.display}
+          </a>
+          .
+        </p>
+      )}
     </div>
   </ChurchBand>
 )}

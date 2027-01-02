@@ -10,6 +10,8 @@
 // (.pm-event). Callers: src/components/church-blocks/EventsBlock.astro and
 // src/components/church/ThisWeekList.astro.
 import SampleNote from '@/components/church/SampleNote.astro';
+import AddEvent from './AddEvent.astro';
+import type { AddEventLinks } from '@/lib/sanity-events';
 
 interface Props {
   /** The template's id; the opener's data-porch-open names it. */
@@ -26,8 +28,10 @@ interface Props {
   signup?: { kind: 'form' | 'link'; url: string } | null;
   /** A sample event (src/lib/sample-content.ts): the panel says so first. */
   sample?: boolean;
+  /** The links that add this one event to a calendar (addEventLinks). */
+  add?: AddEventLinks | null;
 }
-const { id, title, when, time, where, description, href, signup, sample } = Astro.props;
+const { id, title, when, time, where, description, href, signup, sample, add } = Astro.props;
 const titleId = `${id}-title`;
 const external = signup?.kind === 'link';
 ---
@@ -77,6 +81,7 @@ const external = signup?.kind === 'link';
         See the full event page
         <span aria-hidden="true">→</span>
       </a>
+      {add && <AddEvent title={title} links={add} />}
     </div>
   </div>
 </template>

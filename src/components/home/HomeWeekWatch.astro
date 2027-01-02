@@ -23,6 +23,7 @@ import { getChurchFacts } from '@/lib/church-data';
 import { monthDay, thisWeek, weeklyRhythm } from '@/lib/church-facts';
 import { churchDataNow, loadChurchEvents, loadLatestVideo } from '@/lib/church-feeds';
 import { ctaHref } from '@/lib/church-cta-href';
+import { WATCH_PATH } from '@/lib/live-service';
 import type {
   ProjectedThisWeekSection,
   ProjectedWatchSection,
@@ -131,11 +132,14 @@ const CardTag = cardHref ? 'a' : 'div';
 // A stale card steps aside (2026-12-12): when the newest thing the card can name (the YouTube
 // replay, else the hand-typed message, else the newest sermon) is over three weeks old, the
 // public page drops the Watch column, and the whole band when This week is not beside it. The
-// draft preview keeps it, so an editor never wonders where the block went.
+// draft preview keeps it, so an editor never wonders where the block went. Since 2027-01-01 it waits
+// for the first message too: "Last Sunday" with a play button over the block's own picture promised
+// a recording the church does not have yet.
 const replay = watch && !sermonNow ? await loadLatestVideo(facts) : null;
 const namedDate = sermonNow ? null : (replay?.date ?? (fresh ? lm?.date : sermon?.date));
 const inPreview = Astro.url.pathname.startsWith('/preview');
-const showWatch = Boolean(watch) && (inPreview || !watchIsStale(namedDate, now));
+const named = Boolean(sermonNow) || (Boolean(namedDate) && !watchIsStale(namedDate, now));
+const showWatch = Boolean(watch) && (inPreview || named);
 ---
 
 {(week || showWatch) && (
@@ -192,7 +196,7 @@ const showWatch = Boolean(watch) && (inPreview || !watchIsStale(namedDate, now))
                 slot="fallback"
                 class:list={['hb-watch', cardHref && 'hb-lift']}
                 href={cardHref}
-                data-live-link={cardHref && facts.liveUrl ? facts.liveUrl : undefined}
+                data-live-link={cardHref && facts.liveUrl ? WATCH_PATH : undefined}
               >
                 {posterShot && (
                   <>

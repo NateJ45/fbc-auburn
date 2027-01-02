@@ -663,7 +663,7 @@ export const livestreamSection = defineType({
   type: 'object',
   icon: DocumentVideoIcon,
   description:
-    'A button to watch the service live. During Sunday worship it says "Live now"; the rest of the week it gives the next service time. The link and the times come from Church facts.',
+    'A button to the place on Sermons that says how to watch live. During Sunday worship it says "Live now"; the rest of the week it gives the next service time. The times come from Church facts.',
   fields: [
     headingField('Watch live'),
     introField(),

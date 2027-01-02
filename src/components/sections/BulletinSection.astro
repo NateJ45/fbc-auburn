@@ -12,7 +12,6 @@ import WatchLiveLine from '@/components/church/WatchLiveLine.astro';
 import { getBulletins } from '@/lib/collection-queries';
 import { churchDataNow } from '@/lib/church-feeds';
 import { bulletinToShow, currentDownloads, fileLabel, longDate } from '@/lib/sermons';
-import { CLIENT_NOTES_ACTIVE } from '@/data/client-notes';
 
 interface Props {
   /** When the next one goes up, in the church's words ("by Saturday evening"). */
@@ -24,13 +23,9 @@ const { postedWhen, earlierHeading, headingId } = Astro.props;
 const bulletins = await getBulletins();
 const now = churchDataNow();
 const { bulletin, thisWeek } = bulletinToShow(bulletins, now);
-// Empty: no line. Before launch, the ask for it shows in its place.
+// Empty: no line. The question for the pastor is in the review notes (src/data/client-notes.ts).
 const when = (postedWhen ?? '').trim().replace(/\.$/, '');
-const nextLine = when
-  ? `A new bulletin goes up each week, ${when}.`
-  : CLIENT_NOTES_ACTIVE
-    ? '[Jacob: which day is the new bulletin posted here, and who posts it? We will say it on this page, like "A new one goes up by Saturday evening", so people know when to look.]'
-    : '';
+const nextLine = when ? `A new bulletin goes up each week, ${when}.` : '';
 const earlier = currentDownloads(
   bulletins.filter((b) => b._id !== bulletin?._id),
   now,

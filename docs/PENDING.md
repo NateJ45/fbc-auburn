@@ -24,13 +24,11 @@ folder, dry run, then `NCS_PRODUCTION_WRITE=yes ... --apply`). It adds `about-st
 `about-cta` and `pyv-statement` before `pyv-rsvp`, in the pages' own words. Close this when both
 pages show the statement live.
 
-### 1zz7. System pass follow-ups: 320px overflow from two same-day features (opened 2026-12-13)
+### 1zz7. System pass follow-ups: the About page's bar at 320px (opened 2026-12-13)
 
-The system pass (DESIGN.md, "The system") left two sideways scrolls at 320px that were there before it
-and come from other work: the copy-link heading icon (`.hlink`, `HeadingLinks.astro`) hangs up to
-22px past the edge on a few event, journal, Ministries and Pastoral care headings until its script
-measures and wraps it (seen in a load-time sweep, not in the Playwright reflow test), and the About
-page's on-this-page bar (`.otp-bar__list`) is 13px too wide. Fix each in its own feature. Also:
+The system pass (DESIGN.md, "The system") left two sideways scrolls at 320px. The copy-link icon beside
+headings is done (2027-01-01: no icon on touch screens or narrow windows, `HeadingLinks.astro`). Left: the
+About page's on-this-page bar (`.otp-bar__list`) is 13px too wide. Also:
 `visual.yml` diffs /styleguide, so its baselines may need the update job after the pass merges.
 
 ### 1zz6. Inner pages: one idea per page, and sections that flow (opened 2026-12-13)
@@ -227,9 +225,12 @@ Launch gate, still open (the pastor's own share of it is Studio Home's "Your set
 - **Jacob reads the pages in his words** once more on the preview, since a few were trimmed to fit
   (Home's Meet Pastor Jacob is a short version of his story; Life Groups is the name he gave Sunday
   School).
-- **`[Jacob:` text left (three):** the Christmas page's two time asks (Christmas Eve time and
-  Christmas Sunday plans), and the example sermon (`sermon-placeholder`; he will upload sermons
-  downloaded from TikTok until a YouTube channel exists).
+- **`[Jacob:` text left (two documents, hidden from visitors since 2027-01-01):** the Christmas page's
+  time ask, and the example sermon (`sermon-placeholder`; he will upload sermons downloaded from
+  TikTok until a YouTube channel exists). Both still show in the Studio. Delete the example once a
+  real sermon is posted.
+- **The check payee ask in `GivingBlock.astro`** is the one bracketed line still in the code; when it
+  goes, empty `KNOWN` in `scripts/check-private-notes.mjs`.
 - **Still to come from him:** how online giving works (settled: Tithely),
   photos and photo releases (his daughter Jayla takes them; no photo Sunday has happened), a recent
   bulletin, his 30-second hello video, member quotes (1zt5), ministry card tags (1zt2).

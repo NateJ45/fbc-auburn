@@ -316,6 +316,13 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     laid on each rule as it arrives. The heading and the page's one button stay beside the rows from 64rem.
     An answer is a fact a parent can act on ("In front, then up the ramp."), never a slogan. On Home it rises
     over the hero on the cream ground.
+  - **Where your kids will be** (Plan your visit, 2027-01-01): hour by hour, the time in Young Serif, what
+    happens, where (in brick red) and who is with them, each with the church cut open and the floor the
+    children are on laid in brick. Days stand side by side under a course of brick from 64rem; on a phone
+    each hour is a row with its drawing at the left. What the church has not said is left out, never guessed.
+  - **The church opened up** (Home, 2027-01-01): a doll's-house drawing with a room for each time in the week,
+    standing on a stone that carries the day, time and name. It stands in where a photograph of children
+    would need releases. The people and bricks are shared with the drawing above (`church-drawing.ts`).
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
     brick red on one side, a photo or, with no photo yet, the stop's brick drawing alone (no empty
     photo-sized box since 2027-01-01) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a
@@ -327,11 +334,15 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     title: rows of where a gift goes with dotted leaders and a small brick tick, never an amount. The
     rows ink in one after another as the card comes into view, then the line nearest the middle of the
     screen is the one in hand (full ink under a thin brick rule) while the others sit back in a muted
-    brown that still reads. The ways to give stay their own block under it.
-  - **Watch cinema** (Watch): one floating brown panel, the heading and a short word over "Live in" and
-    dark tiles counting down (days, hours, minutes) on the church's clock, the Watch live button below,
-    and the latest message big underneath (or the live player while worship is on). Live, the tiles give
-    way to a red-lit "Live now" pill. Without script a "Next live: Sunday 11:00 am" pill stands in.
+    brown that still reads. The opener has the page's red button, "Give online", with one line on who is
+    paid and who handles the card, and "By check or cash" beside it, which goes down to those ways
+    (2027-01-01). The ways to give stay their own block under it.
+  - **Watch cinema** (Sermons): one floating brown panel, the heading and a short word, then a ruled strip
+    for watching from home (`#live`, where every "Watch live" on the site goes): "Sunday at 11:00" and what
+    to do then, dark tiles counting down on the church's clock, and every place worship streams as a quiet
+    link, with a plain note when one of them asks for a log-in. The latest message is big underneath (or
+    the live player while worship is on). Live, the words change to "Live now", the tiles go and the first
+    place turns red. The strip never leads with a button that opens an empty page on a Tuesday (2027-01-01).
   - **Stone path** (Next steps): "Where are you?" chips over numbered steps; on a phone the stones run
     down the left on a dotted gold trail, from 64rem each step is a row over hairlines (the stone, its
     boxed number and title, then its words), every other stone stepping across so the trail winds. A
@@ -347,11 +358,12 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     card with the pastor's own number, big, and call and text buttons. Then "What has happened?" as
     big ruled rows; the chosen row inks in with a short brick underline and its answer opens beside
     (under it on a phone) on a paper card. Without script every answer is a list.
-  - **Noticeboard** (Events): the coming six weeks as a ruled Date, What, Where board with a soft
-    band on the hovered or focused row, under a week strip (today in a brick pill, a brick tick on
-    days with something on, arrows a week at a time). Tapping a day pins its events up as paper cards
-    with a brick date tab while the rest of the week sits back. Without script the strip is hidden
-    and all six weeks show.
+  - **Noticeboard** (Events): what happens every week and every event in one ruled Date, What, Where
+    board, with a soft band on the hovered or focused row, under a strip of the next seven days. Two
+    bricks carry it, explained by a key: outlined for every week, solid for something extra; today's
+    number is ringed. Tapping a day pins its rows up as paper cards. Month is the grid with the pressed
+    day's times on a paper sheet beside it. Without script the strip is hidden, each weekly gathering
+    shows once and every event shows.
   - **Folded bulletin** (Bulletin): a tri-fold of three panels: this week's file, the order of service
     on a bordered paper panel (times in their own column, hairlines between) and earlier bulletins.
     From 64rem a small plus or minus in each corner opens one panel at a time; on a phone they stack.
@@ -390,6 +402,10 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     (44px tall), so it posts like the dropdown did and works without script. Sent, the form gives way
     to a brick ring and tick that draw in (0.4s, eased out, the tick after the ring) over the form's
     own thank-you line; still with reduced motion (`src/styles/form-chips.css`).
+  - **A form answers beside its button (2027-01-01):** sent or not, what happened is said where the person
+    just pressed, and the page moves there if it must. A send that fails keeps every word, says so in
+    plain words in a tinted box edged in red, and gives a phone number. A link that says who the message
+    is for shows as a line over the boxes that can be taken off, never as words in the message box.
   - **The 404 (2026-12-13):** "4, the round mark, 4" set very large in Young Serif sand, the mark
     standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
     soft spring. Then "Off the path", the plain title, the short line, the site search and three

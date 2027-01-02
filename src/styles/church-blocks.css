@@ -30,6 +30,33 @@
 .cb-head h2 {
   color: var(--heading-solid);
 }
+/* A heading with one link at the end of its line; it drops under the heading where there is no room. */
+.cb-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 2rem;
+  max-width: none;
+}
+.cb-head--row .cb-intro {
+  order: 1;
+  flex-basis: 100%;
+  max-width: 44rem;
+}
+.cb-head__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.cb-head__link:hover {
+  text-decoration-thickness: 2px;
+}
 .cb-intro {
   margin-top: 0.8rem;
   font-size: var(--fs-lead);
@@ -1273,6 +1300,67 @@
   }
   .cb-event__date {
     min-height: 3.9rem;
+  }
+}
+
+/* A computer (2027-01-02): one row across the page, the day and the time in their own column and the
+   way in at the far right. It was all in the left third, over two thirds of nothing. */
+@media (min-width: 64rem) {
+  .cb-event {
+    grid-template-columns: 5.5rem minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    gap: 0 2rem;
+    padding: 1.1rem 0;
+  }
+  .cb-event__date {
+    min-height: 5.5rem;
+  }
+  .cb-event__text {
+    display: contents;
+  }
+  .cb-event__title {
+    font-size: var(--fs-title);
+  }
+  .cb-event__meta,
+  .cb-event__ask {
+    margin: 0;
+  }
+  .cb-event__when {
+    display: block;
+    font-weight: 600;
+    color: var(--heading-solid, var(--foreground));
+  }
+  .cb-event__comma {
+    display: none;
+  }
+  .cb-event__ask {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 1rem;
+  }
+  .cb-event__arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--background);
+  }
+}
+@media (min-width: 64rem) and (hover: hover) {
+  .cb-event__arrow {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  .cb-event:hover .cb-event__arrow {
+    transform: none;
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 

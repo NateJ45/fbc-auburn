@@ -6,7 +6,10 @@
 // one:
 //
 //   - Desktop (a mouse): a small link icon after the heading, shown while the heading is hovered or
-//     the icon has keyboard focus. Touch screens: always there, faint, with a 44px target.
+//     the icon has keyboard focus. Touch screens and narrow windows: no icon (2027-01-01). It was
+//     always there, faint, and read as something unfinished beside every heading; at 320px it also
+//     pushed a few pages 22px too wide. The addresses still work, and the phone's own Share button
+//     sends the page.
 //   - A belief's title sits inside the row's <summary>, where a second button would be a control
 //     inside a control, so its link is a small "Copy link to this belief" button at the top of the
 //     open row instead.
@@ -31,14 +34,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    width: 44px;
+    width: 20px;
     height: 44px;
     /* No room taken: the end margin cancels the width, so the icon hangs after the last word and
-       a heading never rewraps or grows when it arrives (measured 2026-12-13: an inline 44px box
-       pushed a word onto a new line on a dozen headings). */
+       a heading never rewraps or grows when it arrives. 20px is the page's narrowest side margin,
+       so a last line that fills its column still keeps the icon on the screen (2027-01-01; it was
+       44px wide, measured and moved by the script). Only a mouse ever sees it. */
     margin-block: -22px;
-    margin-inline: 0 -44px;
-    padding: 0 0 0 6px;
+    margin-inline: 0 -20px;
+    padding: 0 0 0 4px;
     border: 0;
     border-radius: var(--radius-tag, 8px);
     background: transparent;
@@ -51,8 +55,9 @@
       color 160ms ease;
   }
   .hlink svg {
-    width: 18px;
-    height: 18px;
+    flex: none;
+    width: 16px;
+    height: 16px;
   }
   .hlink:hover {
     color: var(--heading-solid);
@@ -65,11 +70,10 @@
     opacity: 1;
     transition: none;
   }
-  /* A question row is a control already, and on a touch screen the icon sat loose above each row
-     (2027-01-01). The question's own address still works; only the icon goes. */
-  @media (hover: none), (pointer: coarse) {
-    [data-slot='accordion'] .hlink,
-    :where([data-heading-link]:has(> [data-slot='accordion-trigger'])) .hlink {
+  /* No icon where there is no mouse to bring it up, or no room for it (2027-01-01). The worded
+     button inside an open belief stays. */
+  @media (hover: none), (pointer: coarse), (max-width: 39.99rem) {
+    .hlink:not(.hlink--text) {
       display: none;
     }
   }
@@ -83,12 +87,6 @@
     .hlink:focus-visible {
       opacity: 1;
     }
-  }
-  /* A last line that already reaches the screen's edge: the hanging icon would push the page wider
-     than the screen, so it takes its own room instead and drops under the last word (the script
-     sets this after measuring; a handful of headings at 320 to 375px). */
-  .hlink--wrap {
-    margin-inline-end: 0;
   }
   /* The text version, at the top of an open belief. */
   .hlink--text {
@@ -232,14 +230,6 @@
     return btn;
   }
 
-  /** Hang the icon after the last word, unless that would run past the screen's edge. */
-  function fit(btn: HTMLElement) {
-    btn.classList.remove('hlink--wrap');
-    if (btn.getBoundingClientRect().right > document.documentElement.clientWidth - 1) {
-      btn.classList.add('hlink--wrap');
-    }
-  }
-
   function wire(heading: HTMLElement) {
     if (heading.dataset.hlinkReady !== undefined || !heading.id) return;
     heading.dataset.hlinkReady = '';
@@ -249,10 +239,8 @@
       body?.prepend(makeButton(heading, true));
       return;
     }
-    const btn = makeButton(heading, false);
-    heading.append(btn);
+    heading.append(makeButton(heading, false));
     wired.push(heading);
-    requestAnimationFrame(() => fit(btn));
   }
 
   function headings(): HTMLElement[] {
@@ -301,8 +289,6 @@
         if (h.isConnected && !h.closest('summary') && !h.querySelector('.hlink')) {
           h.append(makeButton(h, false));
         }
-        const btn = h.querySelector<HTMLElement>('.hlink:not(.hlink--text)');
-        if (btn) fit(btn);
       }
     }, 400);
   }
@@ -353,9 +339,8 @@
       }
     }
     land();
-    // The flow layer splits headings into line spans once the fonts are in (or after 600ms), which
-    // can move a hanging icon past the screen's edge after fit() measured it (2026-12-13: two
-    // headings at 320px on Pastoral care and Sermons). Measure again once that has happened.
+    // The flow layer splits headings into line spans once the fonts are in (or after 600ms): look
+    // once more after that.
     void Promise.resolve(document.fonts?.ready).then(() => window.setTimeout(ensure, 700));
   }
 

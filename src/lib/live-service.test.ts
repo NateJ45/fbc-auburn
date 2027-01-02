@@ -11,6 +11,7 @@ import {
   safeLiveUrl,
   watchLabel,
   watchLive,
+  watchPlaces,
   weekMinutesIn,
   worshipStart,
 } from './live-service.ts';
@@ -97,7 +98,8 @@ test('the page settings: nothing without a live link; the check only with a YouT
       liveVia: 'Facebook',
       youtubeChannelId: null,
     } as never),
-    { href: 'https://www.facebook.com/fbcauburn', via: 'Facebook', start: 660, check: false },
+    { href: '/sermons/#live', via: 'Facebook', start: 660, check: false },
+    'the site’s own watch panel, never straight to Facebook',
   );
   const yt = watchLive({
     ...base,
@@ -108,4 +110,31 @@ test('the page settings: nothing without a live link; the check only with a YouT
   assert.equal(yt?.check, true);
   assert.equal(watchLabel('Facebook'), 'Watch live on Facebook');
   assert.equal(watchLabel(null), 'Watch live');
+});
+
+test('where worship streams: the live link first, then TikTok, and who asks for a log-in', () => {
+  const facebook = {
+    liveUrl: 'https://www.facebook.com/fbc',
+    liveVia: 'Facebook' as const,
+    tiktokUrl: 'https://www.tiktok.com/@fbc',
+    facebookLogin: true,
+  };
+  assert.deepEqual(
+    watchPlaces(facebook).map((p) => [p.name, p.login]),
+    [
+      ['Facebook', true],
+      ['TikTok', false],
+    ],
+  );
+  assert.equal(watchPlaces({ ...facebook, facebookLogin: false })[0].login, false);
+  assert.equal(
+    watchPlaces({ ...facebook, liveUrl: 'https://www.youtube.com/@fbc', liveVia: 'YouTube' })[0]
+      .login,
+    false,
+    'only Facebook asks',
+  );
+  assert.equal(
+    watchPlaces({ ...facebook, liveUrl: null, tiktokUrl: null, liveVia: null }).length,
+    0,
+  );
 });
