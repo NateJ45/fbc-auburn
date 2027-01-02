@@ -101,12 +101,12 @@ export function pageOf(d: Doc): { name: string; path: string } | null {
   return folder && slug ? { name: text(d.title) || slug, path: `${folder}${slug}/` } : null;
 }
 
-/** What a page tells a visitor while there is no message to play, in its own words. */
-const wordsWithoutMessage = (docs: Doc[], page: string): string => {
+/** What a page tells a visitor while it has nothing to show, in its own words. */
+const wordsWhenEmpty = (docs: Doc[], page: string, field: string): string => {
   const blocks = docs.find((d) => d._type === page)?.pageBuilder;
   const words = (Array.isArray(blocks) ? (blocks as Doc[]) : [])
     .filter((b) => b.hidden !== true)
-    .map((b) => text(b.fallback));
+    .map((b) => text(b[field]));
   return words.find(Boolean) ?? '';
 };
 
@@ -252,16 +252,20 @@ export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): La
       '/events/ still shows every Sunday and Wednesday, so it reads as looked after.',
       'Jacob adds the first five in the Studio, or sends the name, day, time and place of each.',
     );
-  if (!ownPosts(docs).length)
+  if (!ownPosts(docs).length) {
+    const words = wordsWhenEmpty(docs, 'journalPage', 'emptyText');
     add(
       'news',
       false,
       'News and notes has no post of its own.',
-      '/journal/, which is empty once the samples go.',
+      words
+        ? `/journal/, which tells visitors once the samples go: "${words}"`
+        : '/journal/, which is empty once the samples go.',
       'One short post from Jacob on the day ("Our new website is here") is enough.',
     );
+  }
   if (!ownSermons(docs).length) {
-    const words = wordsWithoutMessage(docs, 'sermonsPage');
+    const words = wordsWhenEmpty(docs, 'sermonsPage', 'fallback');
     add(
       'sermons',
       false,
@@ -276,7 +280,7 @@ export function churchLines(docs: Doc[], pictures: Picture[], questions = 0): La
       'leaders',
       false,
       `${plural(bare.length, 'leader')} ${bare.length === 1 ? 'has' : 'have'} no photo.`,
-      '/leadership/, which shows their names and what they do.',
+      '/leadership/, which shows their initials in place of a photo.',
       'Jacob sends the photos, with a yes from each person in them.',
     );
   if (!bulletins(docs).length)

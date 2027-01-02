@@ -140,6 +140,20 @@ test('with no message yet, the line quotes what the Sermons page tells a visitor
   assert.match(line.where, /tells visitors: "Come back on Monday\."/);
 });
 
+test('with no post yet, the line quotes what News and notes tells a visitor', () => {
+  const journal = {
+    _id: 'journalPage',
+    _type: 'journalPage',
+    pageBuilder: [
+      { _type: 'notesLedgerSection', hidden: true, emptyText: 'An old section.' },
+      { _type: 'notesLedgerSection', emptyText: 'News is on its way.' },
+    ],
+  };
+  const docs = [...finished().filter((d) => d._type !== 'journalEntry'), journal];
+  const line = churchLines(docs, pictures).find((l) => l.name === 'news');
+  assert.match(line?.where ?? '', /once the samples go: "News is on its way\."/);
+});
+
 test('open questions are counted, and one is "is"', () => {
   assert.deepEqual(names(finished(), 1), ['questions']);
   assert.match(churchLines(finished(), pictures, 1)[0].what, /^1 question for Jacob is still/);
