@@ -46,6 +46,8 @@ interface Props {
   primaryVariant?: 'primary' | 'navy';
   isFirst?: boolean;
   now?: Date;
+  /** A sample event (src/lib/sample-content.ts): no calendar file and no structured data. */
+  sample?: boolean;
 }
 const {
   block,
@@ -55,6 +57,7 @@ const {
   isFirst = false,
   now = churchDataNow(),
   heading,
+  sample = false,
 } = Astro.props;
 
 const rows = upcomingOccurrences(block.occurrences, churchToday(now));
@@ -65,7 +68,7 @@ const photo = block.image?.asset ? block.image : null;
 const host = new URL(site.url).host;
 const pageUrl = new URL(Astro.url.pathname, site.url).href;
 const ics =
-  block.showCalendar === false
+  block.showCalendar === false || sample
     ? ''
     : eventIcs({
         title,
@@ -93,6 +96,7 @@ const ld = calendarEventsJsonLd(
     allDayDays: 1,
     through: null,
     times: 1,
+    sample,
   })),
   {
     organizerId: `${site.url}/#business`,

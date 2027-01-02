@@ -1,0 +1,56 @@
+---
+// Safe to edit by hand
+// The small "Sample" tag beside the title of a sample event or post (2027-01-01), so nobody turns
+// up for a breakfast that was only ever there to show the page. Dashed like everything on this site
+// that is waiting to become real (the unlit steps on Prayer), where "To confirm" is a solid tag on a
+// fact that is probably right (NotConfirmed.astro).
+//
+// DRIVEN BY DATA. Pass `sample` from the event or post (src/lib/sample-content.ts reads it from the
+// document's id); the tag draws nothing for a real one, so no caller writes the condition.
+//
+// Colours: brick on paper 7.2:1; on a dark panel cream on the panel's brown, over 12:1.
+
+interface Props {
+  sample?: boolean | null;
+  /** The tag's words. */
+  label?: string;
+  /** On a brown panel or a photo. */
+  onDark?: boolean;
+  class?: string;
+}
+const { sample, label = 'Sample', onDark = false, class: className = '' } = Astro.props;
+---
+
+{/* The space is a real one, so a tag that wraps to the next line starts at the edge. */}
+{sample === true && (
+  <>
+    {' '}
+    <span class:list={['sample-tag', onDark && 'sample-tag--dark', className]} data-sample-tag>
+      {label}
+    </span>
+  </>
+)}
+
+<style>
+  .sample-tag {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    border: 1px dashed #8e3519;
+    border-radius: var(--radius-tag);
+    background: #fffdf8;
+    color: #8e3519;
+    font-family: var(--font-body, 'Familjen Grotesk', sans-serif);
+    font-size: var(--fs-tag);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .sample-tag--dark {
+    border-color: #e3bfa6;
+    background: rgb(251 246 239 / 0.1);
+    color: #fbf6ef;
+  }
+</style>

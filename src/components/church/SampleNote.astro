@@ -1,0 +1,47 @@
+---
+// Safe to edit by hand
+// The note at the top of a sample event's or post's own page (2027-01-01): what it is and, for an
+// event, that nothing is planned for the date. A dashed paper slip, the larger cousin of
+// SampleTag.astro. Draws nothing for a real one.
+
+interface Props {
+  sample?: boolean | null;
+  kind: 'event' | 'post';
+  class?: string;
+}
+const { sample, kind, class: className = '' } = Astro.props;
+---
+
+{sample === true && (
+  <p class:list={['sample-note', className]} data-sample-note>
+    {kind === 'event' ? (
+      <>
+        <strong>This is a sample event.</strong> It is here to show how an event will look. Nothing
+        is planned at the church for this date.
+      </>
+    ) : (
+      <>
+        <strong>This is a sample post.</strong> It is here to show how News and notes will look once
+        the church writes its own.
+      </>
+    )}
+  </p>
+)}
+
+<style>
+  .sample-note {
+    max-width: 38rem;
+    margin: var(--space-5) 0 0;
+    padding: var(--space-4) var(--space-5);
+    border: 1px dashed #8e3519;
+    border-radius: var(--radius-card);
+    background: #fffdf8;
+    color: #2b130b;
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+  .sample-note strong {
+    font-weight: 700;
+    color: #8e3519;
+  }
+</style>

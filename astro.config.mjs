@@ -249,6 +249,17 @@ const hiddenPagePaths = new Set(
     .map((/** @type {string} */ slug) => `/${slug}`),
 );
 
+// Sample events and posts (ids starting "sample-", src/lib/sample-content.ts) are noindex on their
+// own pages, so they leave the sitemap too (2027-01-01).
+for (const path of await cmsQuery(
+  `*[string::startsWith(_id, "sample-") && _type in ["event", "journalEntry"] && defined(slug.current)]{
+    "path": select(_type == "event" => "/events/", "/journal/") + slug.current
+  }.path`,
+  [],
+)) {
+  if (typeof path === 'string') hiddenPagePaths.add(path);
+}
+
 // The commit this build came from, for /build-info.json (Studio kit, PORTS.md
 // card 106). Read HERE, in Node, because the route prerenders inside workerd,
 // where process.env.GITHUB_SHA is not visible (the deployed file said

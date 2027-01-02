@@ -52,6 +52,8 @@ export interface CalendarEvent {
   href?: string;
   /** How to sign up, when the Studio asks for sign-ups: the event page's form, or a link elsewhere. */
   signup?: { kind: 'form' | 'link'; url: string };
+  /** A made-up event that only shows how the page looks (src/lib/sample-content.ts). */
+  sample?: boolean;
 }
 
 export interface Occurrence {
@@ -67,6 +69,8 @@ export interface Occurrence {
   cancelled: boolean;
   /** The event's own page, when it has one. */
   href?: string;
+  /** A sample event (CalendarEvent.sample). */
+  sample?: boolean;
 }
 
 // ── The church's clock ──────────────────────────────────────────────────────
@@ -203,6 +207,7 @@ export function occurrences(
         allDayDays: ev.allDayDays,
         cancelled: ev.cancelled,
         ...(ev.href ? { href: ev.href } : {}),
+        ...(ev.sample ? { sample: true } : {}),
       });
     }
   }
@@ -230,6 +235,8 @@ export interface WeeklyItem {
   next: IsoDay;
   /** The event's own page, when it has one. */
   href?: string;
+  /** A sample event (CalendarEvent.sample). */
+  sample?: boolean;
 }
 
 /** A dated row: one event, or a run of the same event on consecutive weeks. */
@@ -248,6 +255,8 @@ export interface DatedItem {
   times: number;
   /** The event's own page, when it has one. */
   href?: string;
+  /** A sample event (CalendarEvent.sample). */
+  sample?: boolean;
 }
 
 export interface MonthGroup {
@@ -337,6 +346,7 @@ export function whatsOn(events: CalendarEvent[], now: Date, horizonDays = HORIZO
         durationMinutes: ev.durationMinutes,
         next: next.date,
         ...(ev.href ? { href: ev.href } : {}),
+        ...(ev.sample ? { sample: true } : {}),
       });
     }
   }
@@ -409,6 +419,7 @@ function runs(list: Occurrence[]): DatedItem[] {
       through: isRun ? run[run.length - 1].date : null,
       times: isRun ? run.length : 1,
       ...(o.href ? { href: o.href } : {}),
+      ...(o.sample ? { sample: true } : {}),
     });
   }
   return out;

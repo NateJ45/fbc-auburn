@@ -107,8 +107,10 @@ Close this when one of each is live and checked on a phone.
 forms, a five-day VBS) and six sample News and notes posts are in the live dataset so he can see the
 Events page, This week, event pages, `/events.ics` and News and notes full. Written by
 `scripts/content/sample-content.mjs`; every id starts `sample-` and each body ends with an italic "Sample
-event/post" line. He may edit one into a real event (the id stays `sample-`; the remove step would then
-delete his edit, so check titles first). To take them out: `node scripts/content/sample-content.mjs
+event/post" line. **Tagged since 2027-01-01:** everything that lists one shows a "Sample" tag, its own page says
+nothing is planned for the date, and samples stay out of the calendar files, sign-ups, the newsletter,
+search and structured data (`docs/agent/events.md`, "Samples"). Editing one leaves it a sample; Duplicate
+makes a real one (check titles before the remove step all the same). To take them out: `node scripts/content/sample-content.mjs
 --remove <backup-folder>` (dry), then the same with `--apply` and `NCS_PRODUCTION_WRITE=yes`. They are not
 in `ci/sanity-snapshot.ndjson.gz` on purpose: a snapshot refresh while they are live bakes them into CI, so remove them first (1zz5). Post covers
 are the church's own photos, because a stock cover shows the "Photo needed" box before launch.

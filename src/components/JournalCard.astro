@@ -11,10 +11,13 @@ import SanityImage from '@/components/SanityImage.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import { journalCoverShot } from '@/data/shot-list';
 import JournalCategoryChip from '@/components/JournalCategoryChip.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
 import { formatDate } from '@/lib/format-date';
+import { isSample } from '@/lib/sample-content';
 
 interface Props {
   entry: {
+    _id?: string;
     title?: string;
     slug?: { current?: string };
     excerpt?: string;
@@ -90,6 +93,7 @@ const titleClass = featured
           {dateLabel}
         </time>
       )}
+      <SampleTag sample={isSample(entry._id)} />
     </div>
     <h3 class:list={[titleClass, 'mt-s transition-colors group-hover:text-primary-dark']}>
       {entry.title}

@@ -103,6 +103,8 @@ const stones = await stoneSrcs();
         <StoneHeading text={headline} id={headingId} accent={headingAccent} />
       )}
       {subhead && <p class="board-head__sub">{subhead}</p>}
+      {/* Something more under the words (a sample event's note, 2027-01-01). */}
+      <slot />
       {(primaryCta || secondaryCta) && (
         <div class="board-head__ctas">
           {primaryCta && <CtaLink cta={primaryCta} variant={primaryVariant} />}

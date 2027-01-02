@@ -16,6 +16,8 @@
 import '@/styles/porch.css';
 import SanityImage from '@/components/SanityImage.astro';
 import NewsletterSignup from '@/components/NewsletterSignup';
+import SampleTag from '@/components/church/SampleTag.astro';
+import { isSample } from '@/lib/sample-content';
 import { getAllJournalEntries, getSiteSettings } from '@/lib/queries';
 import { formatDate } from '@/lib/format-date';
 import { urlFor } from '@/lib/sanity';
@@ -93,6 +95,7 @@ const newsletter = block.showNewsletter !== false && settings?.newsletter?.enabl
             <p class="nl-kicker">
               {categoryOf(newest) && <span class="nl-cat">{categoryOf(newest)}</span>}
               {newest.publishedAt && <time datetime={newest.publishedAt}>{dateOf(newest)}</time>}
+              <SampleTag sample={isSample(newest._id)} class="nl-sample" />
             </p>
             <Sub class="nl-lead__title">
               <a href={hrefOf(newest)}>{newest.title}</a>
@@ -121,6 +124,7 @@ const newsletter = block.showNewsletter !== false && settings?.newsletter?.enabl
                     {categoryOf(n) && <span class="nl-cat">{categoryOf(n)}</span>}
                     <Item class="nl-row__title">
                       <a href={hrefOf(n)}>{n.title}</a>
+                      <SampleTag sample={isSample(n._id)} />
                     </Item>
                   </div>
                 </li>

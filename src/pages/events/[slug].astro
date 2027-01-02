@@ -10,6 +10,9 @@
 // uses (src/lib/sanity-events.ts), so a repeating event shows its next six. A one-off that has
 // finished stops building its page; the daily rebuild (deploy.yml) keeps that within a day. A
 // cancelled event keeps its page, every date marked "Cancelled", and offers no sign-up.
+//
+// A sample event (src/lib/sample-content.ts) says so in its head, and has no sign-up, no calendar
+// file, no share buttons and no structured data; the page stays out of search and the sitemap.
 // The block stylesheets the page-builder wrappers (BuilderBlock, ChurchBlock) import; this page
 // draws two of those blocks directly, so it brings their styles itself.
 import '@/styles/church-blocks.css';
@@ -21,6 +24,7 @@ import EventDetailsBlock from '@/components/builder-blocks/EventDetailsBlock.ast
 import RsvpBlock from '@/components/church-blocks/RsvpBlock.astro';
 import PortableTextStatic from '@/components/PortableTextStatic.astro';
 import ShareButtons from '@/components/ShareButtons.astro';
+import SampleNote from '@/components/church/SampleNote.astro';
 import { sanityFetch, urlFor } from '@/lib/sanity';
 import { getSiteSettings, IMAGE_PROJECTION } from '@/lib/queries';
 import { churchDataNow, loadEventDocs } from '@/lib/church-feeds';
@@ -82,6 +86,7 @@ if (!doc || !ev) throw new Error(`[events] "${slug}" was listed but is missing`)
 
 const now = churchDataNow();
 const cancelled = ev.cancelled;
+const sample = ev.sample === true;
 const hhmm = (m: number) =>
   `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const dates = upcomingDates(ev, now);
@@ -91,8 +96,8 @@ const block: ProjectedEventDetailsSection = {
   title: ev.title,
   place: doc.location ?? undefined,
   image: doc.image?.asset ? doc.image : null,
-  // A cancelled event goes in nobody's calendar.
-  showCalendar: !cancelled,
+  // A cancelled event goes in nobody's calendar, and neither does a sample.
+  showCalendar: !cancelled && !sample,
   occurrences: dates.map((o, i) => ({
     _key: `${o.date}-${i}`,
     date: o.date,
@@ -105,8 +110,9 @@ const block: ProjectedEventDetailsSection = {
   })),
 };
 
-const rsvp = !cancelled && doc.signup === 'form' ? (doc.section?.[0] ?? null) : null;
-const signupUrl = !cancelled && doc.signup === 'link' ? doc.signupUrl : null;
+const open = !cancelled && !sample;
+const rsvp = open && doc.signup === 'form' ? (doc.section?.[0] ?? null) : null;
+const signupUrl = open && doc.signup === 'link' ? doc.signupUrl : null;
 const signupCta = rsvp
   ? { label: 'Sign up', linkType: 'internal' as const, href: '#signup' }
   : signupUrl
@@ -129,32 +135,38 @@ const ogImage = block.image
       .format('jpg')
       .url()
   : undefined;
-const schemas = [
-  breadcrumbSchema([
-    { name: 'Home', url: site.url },
-    { name: 'Events', url: `${site.url}/events/` },
-    { name: ev.title, url: pageUrl },
-  ]),
-];
+const schemas = sample
+  ? []
+  : [
+      breadcrumbSchema([
+        { name: 'Home', url: site.url },
+        { name: 'Events', url: `${site.url}/events/` },
+        { name: ev.title, url: pageUrl },
+      ]),
+    ];
+const kicker = sample ? 'Sample event' : cancelled ? 'Cancelled' : 'Event';
 ---
 
 <BaseLayout
-  title={ev.title}
+  title={sample ? `${ev.title} (sample)` : ev.title}
   {description}
   {schemas}
   {siteSettings}
   {ogImage}
-  ogCard={{ kicker: cancelled ? 'Cancelled' : 'Event' }}
+  ogCard={{ kicker }}
+  noindex={sample}
 >
   <BoardPageHead
-    eyebrow={cancelled ? 'Cancelled' : 'Event'}
+    eyebrow={kicker}
     headline={ev.title}
     subhead={ev.description || undefined}
     primaryCta={signupCta}
     headingId="event-heading"
     quiet
     detail
-  />
+  >
+    <SampleNote {sample} kind="event" />
+  </BoardPageHead>
   <BoardRule />
   <EventDetailsBlock
     block={block}
@@ -162,6 +174,7 @@ const schemas = [
     headingId="event-when"
     surface="background"
     now={now}
+    {sample}
   />
   {doc.body && doc.body.length > 0 && (
     <section class="bg-background" aria-label="More about it">
@@ -178,8 +191,9 @@ const schemas = [
   <section class="bg-background" aria-label="More events">
     <div class="mx-auto max-w-content px-m py-section">
       {/* Pass it on (2026-12-13, the polish pass): the same share row as a sermon or a News post,
-          the phone's own share sheet first, a copy-link fallback. Not for a cancelled event. */}
-      {!cancelled && (
+          the phone's own share sheet first, a copy-link fallback. Not for a cancelled event or a
+          sample. */}
+      {open && (
         <ShareButtons
           title={ev.title}
           path={`/events/${slug}/`}

@@ -4,6 +4,7 @@
 // the Published/Draft pill and give the editor an at-a-glance read on a document's
 // state without opening it or hunting through fields:
 //
+//   - "Sample"        — a made-up event or post that only shows how the page looks
 //   - "Featured"      — a project or post pinned to a prominent spot
 //   - "Needs a photo" — a project/post whose cover image is still empty
 //   - "Add search text" — an indexable page whose SEO title or description is blank
@@ -17,6 +18,7 @@ import { StarIcon } from '@sanity/icons/Star';
 import { ImageIcon } from '@sanity/icons/Image';
 import { SearchIcon } from '@sanity/icons/Search';
 import type { DocumentBadgeComponent, DocumentBadgeProps } from 'sanity';
+import { isSample } from '../../lib/sample-content';
 
 // Indexable page singletons that carry seoTitle + seoDescription and are
 // expected to have them filled before launch. Deliberately excludes:
@@ -56,6 +58,18 @@ function currentDoc(props: DocumentBadgeProps): Record<string, any> {
 function hasStarted(doc: Record<string, any>): boolean {
   return Object.keys(doc).some((key) => !key.startsWith('_'));
 }
+
+// A sample keeps its "Sample" tag for good, because the website reads it from the document's id
+// (src/lib/sample-content.ts). A duplicate gets an id of its own, so that is how one becomes real.
+const SampleBadge: DocumentBadgeComponent = (props) => {
+  if (!isSample(props.id)) return null;
+  return {
+    label: 'Sample',
+    title:
+      'Made up, to show how the page looks. The website tags it "Sample" and hides any sign-up. To make a real one from it, choose Duplicate and edit the copy.',
+    color: 'warning',
+  };
+};
 
 const FeaturedBadge: DocumentBadgeComponent = (props) => {
   const doc = currentDoc(props);
@@ -102,6 +116,6 @@ const SeoBadge: DocumentBadgeComponent = (props) => {
 };
 
 // Order matters — badges render left to right in this order.
-export const documentBadges = [FeaturedBadge, NeedsPhotoBadge, SeoBadge];
+export const documentBadges = [SampleBadge, FeaturedBadge, NeedsPhotoBadge, SeoBadge];
 
 export default documentBadges;
