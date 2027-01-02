@@ -21,6 +21,7 @@
 
 import { splitStega } from './preview-stega.ts';
 import type { ChurchFacts } from './church-facts.ts';
+import { WATCH_PATH } from './live-service.ts';
 
 /**
  * Every link token, the Church facts value it reads, the box's name in the Studio, and the site's
@@ -36,7 +37,7 @@ export const CHURCH_LINKS = [
   },
   {
     token: '{watch}',
-    box: 'Church facts > Live stream link (else Facebook)',
+    box: 'The watch panel on Sermons (needs a live stream link or the Facebook page)',
     fallback: '/sermons/',
   },
 ] as const;
@@ -73,7 +74,7 @@ export function linkValues(facts: Pick<ChurchFacts, 'givingUrl' | 'liveUrl'>): L
     '{giving}': facts.givingUrl,
     '{prayer}': '/prayer/',
     '{calendar}': '/events/',
-    '{watch}': facts.liveUrl,
+    '{watch}': facts.liveUrl ? WATCH_PATH : null,
   };
 }
 

@@ -265,7 +265,7 @@ const who = form?.recipientName || 'the church office';
       </form>
       <FormSent id={fid('sent')} class="cb-form-done" message={form.successMessage} />
       <div class="cb-form-note" id={fid('off')} data-cb-unavailable hidden style="max-width: 40rem">
-        <p>
+        <p data-cb-off-lead>
           This form is not switched on yet, so please get in touch directly
           {email || phone || pastorPhone ? ':' : '.'}
         </p>

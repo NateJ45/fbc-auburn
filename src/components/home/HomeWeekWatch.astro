@@ -23,6 +23,7 @@ import { getChurchFacts } from '@/lib/church-data';
 import { monthDay, thisWeek, weeklyRhythm } from '@/lib/church-facts';
 import { churchDataNow, loadChurchEvents, loadLatestVideo } from '@/lib/church-feeds';
 import { ctaHref } from '@/lib/church-cta-href';
+import { WATCH_PATH } from '@/lib/live-service';
 import type {
   ProjectedThisWeekSection,
   ProjectedWatchSection,
@@ -195,7 +196,7 @@ const showWatch = Boolean(watch) && (inPreview || named);
                 slot="fallback"
                 class:list={['hb-watch', cardHref && 'hb-lift']}
                 href={cardHref}
-                data-live-link={cardHref && facts.liveUrl ? facts.liveUrl : undefined}
+                data-live-link={cardHref && facts.liveUrl ? WATCH_PATH : undefined}
               >
                 {posterShot && (
                   <>

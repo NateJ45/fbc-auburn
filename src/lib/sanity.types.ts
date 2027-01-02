@@ -1011,6 +1011,7 @@ export type SiteSettings = {
   pastorPhoneLabel?: string;
   emailConfirmed?: boolean;
   liveStreamUrl?: string;
+  facebookNeedsLogin?: boolean;
   officeHours?: string;
   foundedYear?: number;
   foundedConfirmed?: boolean;

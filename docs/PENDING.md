@@ -24,13 +24,11 @@ folder, dry run, then `NCS_PRODUCTION_WRITE=yes ... --apply`). It adds `about-st
 `about-cta` and `pyv-statement` before `pyv-rsvp`, in the pages' own words. Close this when both
 pages show the statement live.
 
-### 1zz7. System pass follow-ups: 320px overflow from two same-day features (opened 2026-12-13)
+### 1zz7. System pass follow-ups: the About page's bar at 320px (opened 2026-12-13)
 
-The system pass (DESIGN.md, "The system") left two sideways scrolls at 320px that were there before it
-and come from other work: the copy-link heading icon (`.hlink`, `HeadingLinks.astro`) hangs up to
-22px past the edge on a few event, journal, Ministries and Pastoral care headings until its script
-measures and wraps it (seen in a load-time sweep, not in the Playwright reflow test), and the About
-page's on-this-page bar (`.otp-bar__list`) is 13px too wide. Fix each in its own feature. Also:
+The system pass (DESIGN.md, "The system") left two sideways scrolls at 320px. The copy-link icon beside
+headings is done (2027-01-01: no icon on touch screens or narrow windows, `HeadingLinks.astro`). Left: the
+About page's on-this-page bar (`.otp-bar__list`) is 13px too wide. Also:
 `visual.yml` diffs /styleguide, so its baselines may need the update job after the pass merges.
 
 ### 1zz6. Inner pages: one idea per page, and sections that flow (opened 2026-12-13)

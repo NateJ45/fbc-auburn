@@ -292,7 +292,7 @@ const anonymousOk = Boolean(form?.askForContact && form.allowAnonymous);
         </form>
         <FormSent id={fid('sent')} class="pp-done" message={form.successMessage} />
         <div class="pp-note pp-off" id={fid('off')} data-cb-unavailable hidden>
-          <p>
+          <p data-cb-off-lead>
             This form is not switched on yet, so please get in touch directly
             {email || phone || pastorPhone ? ':' : '.'}
           </p>

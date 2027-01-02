@@ -18,7 +18,7 @@ import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.typ
 import { getChurchFacts } from '@/lib/church-data';
 import { churchDataNow } from '@/lib/church-feeds';
 import { clockLabel, monthDay } from '@/lib/church-facts';
-import { worshipStart } from '@/lib/live-service';
+import { WATCH_PATH, worshipStart } from '@/lib/live-service';
 import SermonArt from '@/components/collections/SermonArt.astro';
 import { sermonHref, watchSermon, type SermonDoc } from '@/lib/sermons';
 import { fixtureNewestSermon } from '@/lib/collection-queries';
@@ -81,10 +81,8 @@ const sermonLabel = sermonNow ? 'Last Sunday' : 'Latest message';
           {liveUrl && (
             <a
               class="btn-auburn btn-auburn--primary press-tactile"
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-live-link={liveUrl}
+              href={WATCH_PATH}
+              data-live-link={WATCH_PATH}
               data-watch-live
             >
               {/* The label follows the clock (audit 2026-10-25): "Live now" during worship (the
@@ -94,7 +92,6 @@ const sermonLabel = sermonNow ? 'Last Sunday' : 'Latest message';
                 Live now
               </span>
               <span data-live-off>{offLabel}</span>
-              <span class="sr-only"> (opens in a new tab)</span>
             </a>
           )}
           {link?.label && <CtaLink cta={link} variant="secondary" />}

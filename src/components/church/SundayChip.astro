@@ -49,14 +49,7 @@ const live = watchLive(facts);
     </span>
     <NotConfirmed confirmed={next.confirmed} />
     {live && (
-      <a
-        class="sunday-chip__live"
-        href={live.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-sunday-chip-live
-        hidden
-      >
+      <a class="sunday-chip__live" href={live.href} data-sunday-chip-live hidden>
         {watchLabel(null)}
         <span class="sr-only"> (opens in a new tab)</span>
       </a>

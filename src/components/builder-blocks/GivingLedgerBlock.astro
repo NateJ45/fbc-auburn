@@ -24,11 +24,15 @@
 // line nearest the middle of the screen is the one in hand, its words full ink under a thin brick
 // rule drawn across its top, while the others step back to the muted brown. The muted lines stay
 // readable (#80695C is 5:1 on the paper), so nothing is ever hidden; without script all are ink.
-// When this block opens the page it draws the page's h1, and the
+// Under the words, what a giver came for (2027-01-01): Give online, and the way down to giving by
+// check or cash, on the first screen. When this block opens the page it draws the page's h1, and the
 // ledger's title drops to h2. The ways to give (givingSection) stay their own block below it.
 // Logic: src/lib/porch.ts (ledgerRows). Styles: src/styles/porch.css.
 import '@/styles/porch.css';
 import { ledgerRows } from '@/lib/porch';
+import { getChurchFacts } from '@/lib/church-data';
+import { givingLine } from '@/lib/give';
+import { site } from '@/data/site';
 import type { ProjectedGivingLedgerSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -36,8 +40,11 @@ interface Props {
   headingId: string;
   /** The first section on the page: its heading is the page's h1. */
   opens?: boolean;
+  /** 'primary' when this block holds the page's one red button (SectionRenderer decides). */
+  primaryVariant?: 'primary' | 'navy';
 }
-const { block, headingId, opens = false } = Astro.props;
+const { block, headingId, opens = false, primaryVariant = 'navy' } = Astro.props;
+const { givingUrl } = await getChurchFacts();
 const Heading = opens ? 'h1' : 'h2';
 const CardHeading = opens ? 'h2' : 'h3';
 const rows = ledgerRows(block.rows);
@@ -62,6 +69,24 @@ const ledgerTitle = block.ledgerTitle?.trim() || 'Where a gift goes';
         {block.heading}
       </Heading>
       {block.intro && <p class="pl-lede">{block.intro}</p>}
+      {givingUrl && (
+        <div class="pl-act">
+          <a
+            class:list={['btn-auburn press-tactile', `btn-auburn--${primaryVariant}`]}
+            href={givingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Give online<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          {opens && (
+            <a class="c-link" href="#check-or-cash">
+              By check or cash
+            </a>
+          )}
+          <p class="pl-act__note">{givingLine(site.name, givingUrl)}</p>
+        </div>
+      )}
       {block.verse && (
         <blockquote class="pl-verse">
           <p>{block.verse}</p>
