@@ -14,74 +14,90 @@ import { CHURCH_TIME_ZONE } from './church-calendar.ts';
 
 // ── The Bible ────────────────────────────────────────────────────────────────
 
-/** The 66 books in canonical order, with the other spellings people type. */
-export const BIBLE_BOOKS: { name: string; aliases?: string[] }[] = [
-  { name: 'Genesis', aliases: ['Gen'] },
-  { name: 'Exodus', aliases: ['Exod', 'Ex'] },
-  { name: 'Leviticus', aliases: ['Lev'] },
-  { name: 'Numbers', aliases: ['Num'] },
-  { name: 'Deuteronomy', aliases: ['Deut'] },
-  { name: 'Joshua', aliases: ['Josh'] },
-  { name: 'Judges', aliases: ['Judg'] },
-  { name: 'Ruth' },
-  { name: '1 Samuel', aliases: ['1 Sam', 'I Samuel', 'First Samuel'] },
-  { name: '2 Samuel', aliases: ['2 Sam', 'II Samuel', 'Second Samuel'] },
-  { name: '1 Kings', aliases: ['1 Kgs', 'I Kings', 'First Kings'] },
-  { name: '2 Kings', aliases: ['2 Kgs', 'II Kings', 'Second Kings'] },
-  { name: '1 Chronicles', aliases: ['1 Chron', 'I Chronicles', 'First Chronicles'] },
-  { name: '2 Chronicles', aliases: ['2 Chron', 'II Chronicles', 'Second Chronicles'] },
-  { name: 'Ezra' },
-  { name: 'Nehemiah', aliases: ['Neh'] },
-  { name: 'Esther', aliases: ['Esth'] },
-  { name: 'Job' },
-  { name: 'Psalms', aliases: ['Psalm', 'Ps', 'Psa'] },
-  { name: 'Proverbs', aliases: ['Prov'] },
-  { name: 'Ecclesiastes', aliases: ['Eccl', 'Eccles'] },
-  { name: 'Song of Solomon', aliases: ['Song of Songs', 'Song'] },
-  { name: 'Isaiah', aliases: ['Isa'] },
-  { name: 'Jeremiah', aliases: ['Jer'] },
-  { name: 'Lamentations', aliases: ['Lam'] },
-  { name: 'Ezekiel', aliases: ['Ezek'] },
-  { name: 'Daniel', aliases: ['Dan'] },
-  { name: 'Hosea', aliases: ['Hos'] },
-  { name: 'Joel' },
-  { name: 'Amos' },
-  { name: 'Obadiah', aliases: ['Obad'] },
-  { name: 'Jonah' },
-  { name: 'Micah', aliases: ['Mic'] },
-  { name: 'Nahum', aliases: ['Nah'] },
-  { name: 'Habakkuk', aliases: ['Hab'] },
-  { name: 'Zephaniah', aliases: ['Zeph'] },
-  { name: 'Haggai', aliases: ['Hag'] },
-  { name: 'Zechariah', aliases: ['Zech'] },
-  { name: 'Malachi', aliases: ['Mal'] },
-  { name: 'Matthew', aliases: ['Matt', 'Mt'] },
-  { name: 'Mark', aliases: ['Mk'] },
-  { name: 'Luke', aliases: ['Lk'] },
-  { name: 'John', aliases: ['Jn'] },
-  { name: 'Acts' },
-  { name: 'Romans', aliases: ['Rom'] },
-  { name: '1 Corinthians', aliases: ['1 Cor', 'I Corinthians', 'First Corinthians'] },
-  { name: '2 Corinthians', aliases: ['2 Cor', 'II Corinthians', 'Second Corinthians'] },
-  { name: 'Galatians', aliases: ['Gal'] },
-  { name: 'Ephesians', aliases: ['Eph'] },
-  { name: 'Philippians', aliases: ['Phil'] },
-  { name: 'Colossians', aliases: ['Col'] },
-  { name: '1 Thessalonians', aliases: ['1 Thess', 'I Thessalonians', 'First Thessalonians'] },
-  { name: '2 Thessalonians', aliases: ['2 Thess', 'II Thessalonians', 'Second Thessalonians'] },
-  { name: '1 Timothy', aliases: ['1 Tim', 'I Timothy', 'First Timothy'] },
-  { name: '2 Timothy', aliases: ['2 Tim', 'II Timothy', 'Second Timothy'] },
-  { name: 'Titus' },
-  { name: 'Philemon', aliases: ['Philem'] },
-  { name: 'Hebrews', aliases: ['Heb'] },
-  { name: 'James', aliases: ['Jas'] },
-  { name: '1 Peter', aliases: ['1 Pet', 'I Peter', 'First Peter'] },
-  { name: '2 Peter', aliases: ['2 Pet', 'II Peter', 'Second Peter'] },
-  { name: '1 John', aliases: ['1 Jn', 'I John', 'First John'] },
-  { name: '2 John', aliases: ['2 Jn', 'II John', 'Second John'] },
-  { name: '3 John', aliases: ['3 Jn', 'III John', 'Third John'] },
-  { name: 'Jude' },
-  { name: 'Revelation', aliases: ['Rev', 'Revelations'] },
+/** The 66 books in canonical order, how many chapters each has, and the other spellings people type. */
+export const BIBLE_BOOKS: { name: string; chapters: number; aliases?: string[] }[] = [
+  { name: 'Genesis', chapters: 50, aliases: ['Gen'] },
+  { name: 'Exodus', chapters: 40, aliases: ['Exod', 'Ex'] },
+  { name: 'Leviticus', chapters: 27, aliases: ['Lev'] },
+  { name: 'Numbers', chapters: 36, aliases: ['Num'] },
+  { name: 'Deuteronomy', chapters: 34, aliases: ['Deut'] },
+  { name: 'Joshua', chapters: 24, aliases: ['Josh'] },
+  { name: 'Judges', chapters: 21, aliases: ['Judg'] },
+  { name: 'Ruth', chapters: 4 },
+  { name: '1 Samuel', chapters: 31, aliases: ['1 Sam', 'I Samuel', 'First Samuel'] },
+  { name: '2 Samuel', chapters: 24, aliases: ['2 Sam', 'II Samuel', 'Second Samuel'] },
+  { name: '1 Kings', chapters: 22, aliases: ['1 Kgs', 'I Kings', 'First Kings'] },
+  { name: '2 Kings', chapters: 25, aliases: ['2 Kgs', 'II Kings', 'Second Kings'] },
+  { name: '1 Chronicles', chapters: 29, aliases: ['1 Chron', 'I Chronicles', 'First Chronicles'] },
+  {
+    name: '2 Chronicles',
+    chapters: 36,
+    aliases: ['2 Chron', 'II Chronicles', 'Second Chronicles'],
+  },
+  { name: 'Ezra', chapters: 10 },
+  { name: 'Nehemiah', chapters: 13, aliases: ['Neh'] },
+  { name: 'Esther', chapters: 10, aliases: ['Esth'] },
+  { name: 'Job', chapters: 42 },
+  { name: 'Psalms', chapters: 150, aliases: ['Psalm', 'Ps', 'Psa'] },
+  { name: 'Proverbs', chapters: 31, aliases: ['Prov'] },
+  { name: 'Ecclesiastes', chapters: 12, aliases: ['Eccl', 'Eccles'] },
+  { name: 'Song of Solomon', chapters: 8, aliases: ['Song of Songs', 'Song'] },
+  { name: 'Isaiah', chapters: 66, aliases: ['Isa'] },
+  { name: 'Jeremiah', chapters: 52, aliases: ['Jer'] },
+  { name: 'Lamentations', chapters: 5, aliases: ['Lam'] },
+  { name: 'Ezekiel', chapters: 48, aliases: ['Ezek'] },
+  { name: 'Daniel', chapters: 12, aliases: ['Dan'] },
+  { name: 'Hosea', chapters: 14, aliases: ['Hos'] },
+  { name: 'Joel', chapters: 3 },
+  { name: 'Amos', chapters: 9 },
+  { name: 'Obadiah', chapters: 1, aliases: ['Obad'] },
+  { name: 'Jonah', chapters: 4 },
+  { name: 'Micah', chapters: 7, aliases: ['Mic'] },
+  { name: 'Nahum', chapters: 3, aliases: ['Nah'] },
+  { name: 'Habakkuk', chapters: 3, aliases: ['Hab'] },
+  { name: 'Zephaniah', chapters: 3, aliases: ['Zeph'] },
+  { name: 'Haggai', chapters: 2, aliases: ['Hag'] },
+  { name: 'Zechariah', chapters: 14, aliases: ['Zech'] },
+  { name: 'Malachi', chapters: 4, aliases: ['Mal'] },
+  { name: 'Matthew', chapters: 28, aliases: ['Matt', 'Mt'] },
+  { name: 'Mark', chapters: 16, aliases: ['Mk'] },
+  { name: 'Luke', chapters: 24, aliases: ['Lk'] },
+  { name: 'John', chapters: 21, aliases: ['Jn'] },
+  { name: 'Acts', chapters: 28 },
+  { name: 'Romans', chapters: 16, aliases: ['Rom'] },
+  { name: '1 Corinthians', chapters: 16, aliases: ['1 Cor', 'I Corinthians', 'First Corinthians'] },
+  {
+    name: '2 Corinthians',
+    chapters: 13,
+    aliases: ['2 Cor', 'II Corinthians', 'Second Corinthians'],
+  },
+  { name: 'Galatians', chapters: 6, aliases: ['Gal'] },
+  { name: 'Ephesians', chapters: 6, aliases: ['Eph'] },
+  { name: 'Philippians', chapters: 4, aliases: ['Phil'] },
+  { name: 'Colossians', chapters: 4, aliases: ['Col'] },
+  {
+    name: '1 Thessalonians',
+    chapters: 5,
+    aliases: ['1 Thess', 'I Thessalonians', 'First Thessalonians'],
+  },
+  {
+    name: '2 Thessalonians',
+    chapters: 3,
+    aliases: ['2 Thess', 'II Thessalonians', 'Second Thessalonians'],
+  },
+  { name: '1 Timothy', chapters: 6, aliases: ['1 Tim', 'I Timothy', 'First Timothy'] },
+  { name: '2 Timothy', chapters: 4, aliases: ['2 Tim', 'II Timothy', 'Second Timothy'] },
+  { name: 'Titus', chapters: 3 },
+  { name: 'Philemon', chapters: 1, aliases: ['Philem'] },
+  { name: 'Hebrews', chapters: 13, aliases: ['Heb'] },
+  { name: 'James', chapters: 5, aliases: ['Jas'] },
+  { name: '1 Peter', chapters: 5, aliases: ['1 Pet', 'I Peter', 'First Peter'] },
+  { name: '2 Peter', chapters: 3, aliases: ['2 Pet', 'II Peter', 'Second Peter'] },
+  { name: '1 John', chapters: 5, aliases: ['1 Jn', 'I John', 'First John'] },
+  { name: '2 John', chapters: 1, aliases: ['2 Jn', 'II John', 'Second John'] },
+  { name: '3 John', chapters: 1, aliases: ['3 Jn', 'III John', 'Third John'] },
+  { name: 'Jude', chapters: 1 },
+  { name: 'Revelation', chapters: 22, aliases: ['Rev', 'Revelations'] },
 ];
 
 /** For the Studio's "Book of the Bible" dropdown on a series. */
@@ -156,14 +172,38 @@ export const isFacebookVideo = (url?: string | null): boolean => {
   }
 };
 
+const hostOf = (url?: string | null): string => {
+  try {
+    return new URL((url ?? '').trim()).hostname.replace(/^(www|m)\./, '');
+  } catch {
+    return '';
+  }
+};
+export const isTiktokVideo = (url?: string | null): boolean =>
+  /(^|\.)tiktok\.com$/.test(hostOf(url));
+
+/**
+ * The number of a TikTok video, from its full address (tiktok.com/@name/video/7312345678901234567) or
+ * its player's. A link copied inside the app is a short one (tiktok.com/t/ZT8x...) with no number in
+ * it, so it says null: that video opens on TikTok instead of playing here.
+ */
+export function tiktokId(url?: string | null): string | null {
+  if (!isTiktokVideo(url)) return null;
+  const path = new URL((url as string).trim()).pathname;
+  return /\/(?:video|player\/v1|embed(?:\/v2)?|v)\/(\d{12,24})/.exec(path)?.[1] ?? null;
+}
+
 export interface SermonVideo {
-  kind: 'youtube' | 'facebook' | 'other';
+  kind: 'youtube' | 'tiktok' | 'facebook' | 'other';
+  /** Where it opens, for the words: "Watch on TikTok". Empty for a site we do not know. */
+  site: 'YouTube' | 'TikTok' | 'Facebook' | '';
   watchUrl: string;
-  /** youtube only: the privacy-enhanced player, loaded on a press. */
+  /** YouTube and TikTok: the site's own player, loaded on a press. */
   embedUrl?: string;
+  /** A video filmed on a phone: a tall picture, 9 by 16. */
+  tall?: boolean;
   /** youtube only: hqdefault.jpg, 480 by 360. */
   thumbnailUrl?: string;
-  /** youtube only. */
   id?: string;
 }
 
@@ -175,24 +215,41 @@ export function sermonVideo(url?: string | null): SermonVideo | null {
   if (id) {
     return {
       kind: 'youtube',
+      site: 'YouTube',
       id,
       watchUrl: `https://www.youtube.com/watch?v=${id}`,
       embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
       thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
     };
   }
-  return { kind: isFacebookVideo(raw) ? 'facebook' : 'other', watchUrl: raw };
+  // TikTok's own player (developers.tiktok.com/doc/embed-player). rel=0: at the end it offers more of
+  // the pastor's videos, not strangers'.
+  const tt = tiktokId(raw);
+  if (tt) {
+    return {
+      kind: 'tiktok',
+      site: 'TikTok',
+      id: tt,
+      tall: true,
+      watchUrl: raw,
+      embedUrl: `https://www.tiktok.com/player/v1/${tt}?autoplay=1&rel=0`,
+    };
+  }
+  if (isTiktokVideo(raw)) return { kind: 'other', site: 'TikTok', watchUrl: raw };
+  return isFacebookVideo(raw)
+    ? { kind: 'facebook', site: 'Facebook', watchUrl: raw }
+    : { kind: 'other', site: '', watchUrl: raw };
 }
 
 /**
  * Can this sermon play in the watch room on the page it is listed on (2026-12-13,
- * src/components/porch/SermonWatch.astro)? A YouTube video or an audio file. A Facebook or other
- * link cannot be embedded, so that sermon's link goes to its own page as before.
+ * src/components/porch/SermonWatch.astro)? A YouTube or TikTok video, or an audio file. A Facebook or
+ * other link cannot be embedded, so that sermon's link goes to its own page as before.
  */
 export const playsInPlace = (s: {
   videoUrl?: string | null;
   audio?: { url?: string | null } | null;
-}): boolean => sermonVideo(s.videoUrl)?.kind === 'youtube' || Boolean(s.audio?.url);
+}): boolean => Boolean(sermonVideo(s.videoUrl)?.embedUrl) || Boolean(s.audio?.url);
 
 // ── Dates ────────────────────────────────────────────────────────────────────
 
@@ -765,7 +822,7 @@ export function sermonJsonLd(
       },
     };
   }
-  // Neither (notes only, or a Facebook link): a plain CreativeWork.
+  // Neither (notes only, or a Facebook or TikTok link): a plain CreativeWork.
   return {
     ...base,
     '@type': 'CreativeWork',

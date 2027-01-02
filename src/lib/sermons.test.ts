@@ -13,6 +13,7 @@ import {
   isFreshSermon,
   itunesDuration,
   newestBulletin,
+  playsInPlace,
   bulletinToShow,
   podcastEpisodes,
   podcastXml,
@@ -27,6 +28,7 @@ import {
   seriesUsesPreview,
   sortSeries,
   sortSermons,
+  tiktokId,
   watchIsStale,
   watchSermon,
   youtubeId,
@@ -97,6 +99,54 @@ describe('video links', () => {
     assert.match(yt?.embedUrl ?? '', /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
     assert.equal(sermonVideo('javascript:alert(1)'), null);
     assert.equal(sermonVideo(''), null);
+  });
+  it('plays a TikTok video here when its address has the number in it', () => {
+    const id = '7312345678901234567';
+    for (const url of [
+      `https://www.tiktok.com/@auburn.pastor/video/${id}`,
+      `https://www.tiktok.com/@auburn.pastor/video/${id}?is_from_webapp=1&sender_device=pc`,
+      `https://m.tiktok.com/v/${id}.html`,
+      `https://www.tiktok.com/player/v1/${id}`,
+      `https://www.tiktok.com/embed/v2/${id}`,
+    ]) {
+      assert.equal(tiktokId(url), id, url);
+    }
+    const v = sermonVideo(`https://www.tiktok.com/@auburn.pastor/video/${id}`);
+    assert.equal(v?.kind, 'tiktok');
+    assert.equal(v?.tall, true);
+    assert.equal(v?.embedUrl, `https://www.tiktok.com/player/v1/${id}?autoplay=1&rel=0`);
+  });
+  it('opens TikTok for a link copied inside the app, which has no number', () => {
+    for (const url of ['https://www.tiktok.com/t/ZT8abcDEF/', 'https://vm.tiktok.com/ZMabcDEF/']) {
+      assert.equal(tiktokId(url), null, url);
+      const v = sermonVideo(url);
+      assert.equal(v?.site, 'TikTok');
+      assert.equal(v?.embedUrl, undefined);
+      assert.equal(v?.watchUrl, url);
+    }
+    // The account's own page is not a video, and a look-alike address is not TikTok.
+    assert.equal(tiktokId('https://www.tiktok.com/@auburn.pastor'), null);
+    assert.equal(tiktokId('https://tiktok.com.evil.example/video/7312345678901234567'), null);
+    assert.equal(
+      sermonVideo('https://tiktok.com.evil.example/video/7312345678901234567')?.site,
+      '',
+    );
+  });
+  it('names where each link opens', () => {
+    assert.equal(sermonVideo('https://youtu.be/dQw4w9WgXcQ')?.site, 'YouTube');
+    assert.equal(sermonVideo('https://fb.watch/abc/')?.site, 'Facebook');
+    assert.equal(sermonVideo('https://vimeo.com/123')?.site, '');
+  });
+  it('knows which sermons play on the page', () => {
+    assert.equal(playsInPlace({ videoUrl: 'https://youtu.be/dQw4w9WgXcQ' }), true);
+    assert.equal(
+      playsInPlace({ videoUrl: 'https://www.tiktok.com/@a/video/7312345678901234567' }),
+      true,
+    );
+    assert.equal(playsInPlace({ audio: { url: 'https://cdn.example/a.mp3' } }), true);
+    assert.equal(playsInPlace({ videoUrl: 'https://www.facebook.com/x/videos/1' }), false);
+    assert.equal(playsInPlace({ videoUrl: 'https://vm.tiktok.com/ZMabcDEF/' }), false);
+    assert.equal(playsInPlace({}), false);
   });
 });
 
