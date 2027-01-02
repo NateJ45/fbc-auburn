@@ -818,12 +818,23 @@ Note: the MCP lighthouse_audit only returns Accessibility / BP / SEO / Agentic. 
 
 ## Share images (Open Graph)
 
-Every page shares a 1200x630 card in the church's brand, the "night" card (picked 2026-10-24 from
-five, `docs/design-directions/2026-10-24-og-cards/`): the navy stone-tile ground, the mark and
-name top left, a small auburn kicker (the section or a date), the title in cream Young Serif, the
-building sketch faint on the right and a two-course brick sill along the foot. Home sets the
-church's full name with the Site settings tagline under it. Drawn by `scripts/lib/og-card.mjs`
+Every page shares a 1200x630 card in the church's brand (2027-01-02, one family with the invitation
+at `/invite/`): the church itself, brick by brick, on the cream ground, standing on a brown road. The
+mark and name are top left, then a small brick-red line (the section or a date) and the title in
+Young Serif. Home sets the church's full name with the Site settings tagline under it. It is made to
+be read at 300px wide, which is how a text message shows it. Drawn by `scripts/lib/og-card.mjs`
 (site-specific; the starter's PORTABLE `scripts/lib/render-og.mjs` is not called here).
+
+The road says when and where (`src/lib/share-card.ts`, from Church facts and Events, never typed):
+
+| Page                         | The road says                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Home, Plan your visit        | every Sunday time with its name, and the address                                          |
+| `/come/`, `/come/wednesday/` | the day of the week, the time and the address; never a date, as a phone keeps the picture |
+| An event                     | its own date, time and place, also when the event has a photo                             |
+| Every other page             | Hamilton, Ohio                                                                            |
+
+A time of six in the evening or later draws the church at night with its lights on.
 
 **The cards make themselves (2026-10-26).** `npm run build` draws them: nothing is committed and
 there is nothing to remember after a title changes or a page is added.
@@ -833,9 +844,10 @@ there is nothing to remember after a title changes or a page is added.
    Studio, then the generated card at `/og/<route>.jpg`, then Site settings' default share image
    (only reachable on the password pages, which render on request), then `og-default.png`. For the
    card it writes an `x-og-card` marker in the head with the title and kicker. Pages say their
-   kicker through the `ogCard` prop (`{ kicker }`, `{ title }`, `{ home: true }`).
+   kicker through the `ogCard` prop (`{ kicker }`, `{ title }`, `{ home: true }`). Lines two and
+   three of the kicker are when and where.
 2. `scripts/build-og-cards.mjs` (after `astro build`) reads every marker in `dist/client`, draws
-   the card as a JPEG (about 100 KB) into `dist/client/og/`, adds `?v=<hash>` to the og:image URL
+   the card as a JPEG (about 150 KB) into `dist/client/og/`, adds `?v=<hash>` to the og:image URL
    so Facebook and text apps fetch a changed card, and removes the marker.
 3. Each card is cached by a hash of its HTML in `node_modules/.cache/og-cards` (restored between
    CI and deploy runs by `actions/cache`). Measured 2026-10-26 on 29 pages: 3.2 s cold, 0.1 s warm.
@@ -848,9 +860,10 @@ The machinery is the starter's (PORTS.md card 169): `scripts/build-og-cards.mjs`
 them in the starter. The design is Auburn's own: `scripts/lib/og-card.mjs` keeps the three exports
 the build calls (`cardHtml`, `renderHtml`, `closeCards`).
 
-`npm run og` still draws `public/og-default.png` (committed) from the Site settings tagline. A
+`npm run og` still draws `public/og-default.png` (committed) from the Site settings tagline, with no
+times on it, since a committed picture would not change with them. A
 square icon uploaded in Site settings replaces the brand kit's mark on every card at the next
-build. Titles up to about 70 characters fit (108px down to 60px, three lines at most); em and en
+build. Titles up to about 70 characters fit (104px down to 50px, four lines at most); em and en
 dashes become colons.
 
 To try a card by hand:
