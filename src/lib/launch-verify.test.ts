@@ -81,6 +81,7 @@ test('a fault on every page is said once, and one on a few pages names them', ()
     '/b/ gives its address as https://x.dev/b/, not y.',
   ]);
   assert.deepEqual(sayOnce([]), []);
+  assert.match(sayOnce(['/a', '/b', '/c', '/d'].map(at), 'files')[0], /So do 3 more files\.$/);
 });
 
 test('the page list has to name every page at the church’s own address', () => {

@@ -557,11 +557,12 @@ async function verify() {
   const unfed = await Promise.all(
     [...feeds].sort().map(async (path) => {
       const r = await get(base + path);
-      return feedProblems({ path, status: r.status, html: r.body }, LAUNCH_DOMAIN);
+      const found = feedProblems({ path, status: r.status, html: r.body }, LAUNCH_DOMAIN);
+      return found.map((problem) => ({ path, problem }));
     }),
   );
   result(
-    unfed.flat(),
+    sayOnce(unfed.flat(), 'files'),
     `The news feed, the calendars and what AI assistants read name ${LAUNCH_DOMAIN} too (${feeds.size} files).`,
   );
 
@@ -643,6 +644,19 @@ async function verify() {
     skip(`www, plain http and the review copy can only be checked at https://${LAUNCH_DOMAIN}.`);
 
   say();
+  // Right after the merge the old copy is still up for a few minutes, and nothing is wrong with it.
+  const old = (u) => new URL(u).host !== LAUNCH_DOMAIN;
+  if (real && listed.length && listed.every(old)) {
+    say(bold('It is not launched yet: it still calls itself by its review address.'));
+    say(
+      wrap(
+        'If the launch pull request is merged, wait until its Deploy run on GitHub is green, then run this again.',
+      ),
+    );
+    say();
+    process.exitCode = 1;
+    return;
+  }
   say(
     wrong
       ? bold(

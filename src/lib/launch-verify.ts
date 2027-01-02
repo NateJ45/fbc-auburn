@@ -29,8 +29,8 @@ export const shareImage = (html: string): string =>
 /** A page's own photo (a post, an event) is served by the picture library, which is right too. */
 const LIBRARY = 'https://cdn.sanity.io/';
 
-/** What is wrong, page by page. A fault on more than three pages is said once, with a count. */
-export function sayOnce(sick: { path: string; problem: string }[]): string[] {
+/** What is wrong, page by page. A fault on more than three of them is said once, with a count. */
+export function sayOnce(sick: { path: string; problem: string }[], them = 'pages'): string[] {
   const kinds = new Map<string, typeof sick>();
   for (const s of [...sick].sort((a, b) => a.path.localeCompare(b.path))) {
     const kind = s.problem.replace(/https?:\/\/\S+/g, '');
@@ -38,7 +38,7 @@ export function sayOnce(sick: { path: string; problem: string }[]): string[] {
   }
   return [...kinds.values()].flatMap((all) =>
     all.length > 3
-      ? [`${all[0].path} ${all[0].problem}. So do ${all.length - 1} more pages.`]
+      ? [`${all[0].path} ${all[0].problem}. So do ${all.length - 1} more ${them}.`]
       : all.map((s) => `${s.path} ${s.problem}.`),
   );
 }
@@ -65,9 +65,10 @@ export function pageProblems(a: Answer, domain: string): string[] {
   // The words a visitor can read: no scripts, no styles, no comments.
   const words = a.html.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi, ' ');
   const note = words.match(NOTE)?.[0];
-  if (note) bad.push(`shows a private note: ${note}`);
+  if (note) bad.push(`holds a private note: ${note}`);
   for (const [found, say] of [
-    [/Photo needed|yours goes here/i, 'shows a "photo needed" box'],
+    // Visitors do not see these before launch (the site opens with the notes off), so "holds".
+    [/Photo needed|yours goes here/i, 'still holds the notes for Jacob or a "photo needed" box'],
     [/Stand-in photograph/i, 'shows a stock photo, labelled "Stand-in photograph"'],
     [/\bdata-sample-tag\b/i, 'lists something made up (a "Sample" tag)'],
   ] as const)
@@ -101,9 +102,9 @@ export function feedProblems(
   a: Pick<Answer, 'path' | 'status' | 'html'>,
   domain: string,
 ): string[] {
-  if (a.status !== 200) return [`${a.path} answers ${a.status || 'nothing'} instead of opening.`];
-  if (OLD_ADDRESS.test(a.html)) return [`${a.path} still names the review address.`];
-  return a.html.includes(`https://${domain}`) ? [] : [`${a.path} does not name https://${domain}.`];
+  if (a.status !== 200) return [`answers ${a.status || 'nothing'} instead of opening`];
+  if (OLD_ADDRESS.test(a.html)) return ['still names the review address'];
+  return a.html.includes(`https://${domain}`) ? [] : [`does not name https://${domain}`];
 }
 
 /** What is wrong with robots.txt for a site that is open to everybody. */
