@@ -110,6 +110,10 @@ const footerMarkSrc = chrome.icon
   ? urlFor(chrome.icon).width(144).height(144).fit('crop').auto('format').url()
   : markAsset.src;
 
+// Lazy everywhere but the styleguide: that page's full-length picture test must always hold the
+// mark, and it now sits further down than Chrome fetches ahead (2027-01-01).
+const markLoading = Astro.url.pathname.startsWith('/styleguide') ? 'eager' : 'lazy';
+
 // Social links: the one shared list (src/lib/social-links.ts), the same one the header strip
 // and the phone menu show. The footer's own "show social buttons" switch (Site Settings ->
 // Navigation); unset means yes, so an untouched site is unchanged.
@@ -330,7 +334,7 @@ const marqueeText = siteSettings?.tagline?.trim() || '';
           width={72}
           height={72}
           alt=""
-          loading="lazy"
+          loading={markLoading}
           decoding="async"
         />
         {brandParts ? (

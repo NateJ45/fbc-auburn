@@ -39,15 +39,13 @@ function initMotion() {
     const io = new IntersectionObserver(
       (entries) => {
         // As in flow.ts: what is already on the first screen lands at once, its bottom strip included.
-        const firstScreen = firstLook;
-        firstLook = false;
         for (const e of entries) {
-          const r = e.boundingClientRect;
-          if (e.isIntersecting || (firstScreen && r.top < window.innerHeight && r.bottom > 0)) {
+          if (e.isIntersecting || (firstLook && e.boundingClientRect.top < innerHeight)) {
             e.target.classList.add('in');
             io.unobserve(e.target);
           }
         }
+        firstLook = false;
       },
       { rootMargin: '0px 0px -12% 0px' },
     );
