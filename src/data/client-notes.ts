@@ -156,6 +156,11 @@ const NOTES: Record<string, ClientNote[]> = {
         'Which room downstairs is for children at 9:45 and after worship, who teaches them at 9:45, and may a parent stay? Is Kids after worship every Sunday, and how long is it? Which room is the Wednesday Bible study in?',
     },
     {
+      title: 'How far is the church after the light by the BP?',
+      detail:
+        'Your directions say 3.5 miles. Measured on the map, 4241 Hamilton-Scipio Road is about 2.4 miles after that light. Which should the page say?',
+    },
+    {
       title: 'What worship is like: three to check.',
       detail:
         'We kept to what your posts show, and wrote three things the usual Southern Baptist way: a time to respond at the close of the service, the Lord’s Supper open to anyone who has trusted Jesus (your posts show it at Easter and Christmas), and someone baptized as a baby being invited to be baptized as a believer. Tell us if any is not how Auburn does it.',

@@ -323,6 +323,12 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
   - **The church opened up** (Home, 2027-01-01): a doll's-house drawing with a room for each time in the week,
     standing on a stone that carries the day, time and name. It stands in where a photograph of children
     would need releases. The people and bricks are shared with the drawing above (`church-drawing.ts`).
+  - **The roads to the church** (Find us, 2027-01-02): a real map in the church's own hand. Sand ground, cream roads
+    with a clay edge, a pale river, town names in Young Serif, road numbers on small plates, and the chosen route in
+    whole bricks laid from the town to the door. The one hard turn is drawn close up in a circle. Words on it follow the
+    map's own width and never fall under 13px.
+  - **The two ways in** (Getting in, 2027-01-02): the same opened-up church, with the ramp and its railing in front and
+    a level door behind, and someone using each. Drawn on sand in one half of the dark panel.
   - **Sunday spine** (Plan your visit): the morning down a column of bricks, times in Young Serif
     brick red on one side, a photo or, with no photo yet, the stop's brick drawing alone (no empty
     photo-sized box since 2027-01-01) on the other, swapping sides on a wide screen and stacking beside a left-hand spine on a

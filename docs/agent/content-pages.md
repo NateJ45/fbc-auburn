@@ -92,9 +92,9 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
   Sunday times band (times, address, Directions); Walk in with us (`#walk`, the section's own id;
   the guest parking is an ask; Life Groups an optional 9:45 step since 2026-12-12, when the planner came off the page); Your kids (the
   nursery and the child safety sentence are asks); By age (`pyv-kids-ages`: a nursery ask,
-  children, students); What worship is like; Find us (map; the note names the road sign, which
-  reads "Auburn Baptist Church"); Getting in and getting around (the ramp; access inside is an
-  ask); Questions people ask; Tell us you're coming (`pyv-rsvp`, an RSVP with no start time, so
+  children, students; both became "Children, by time of day" in January 2027); What worship is like (six drawn cards
+  since 2027-01-02); Find us (the real roads and a button for each town; the note names the road sign, which
+  reads "Auburn Baptist Church"); Getting in and getting around (the drawing of the two ways in); Questions people ask; Tell us you're coming (`pyv-rsvp`, an RSVP with no start time, so
   it never closes; it says "open here soon" until the RSVP database and email are switched on,
   PENDING 1h). The "On this page" rail gives the in-page links. The photo break and the closing
   band came off (in the backup).
