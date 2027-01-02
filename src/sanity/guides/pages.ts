@@ -515,6 +515,56 @@ export const morePageGuides: Guide[] = [
   },
   {
     ...base,
+    checked: '2027-01-02',
+    group: 'Forms, links and extras',
+    slug: 'invite-a-friend',
+    title: 'Change the invitation people send',
+    icon: 'mail',
+    lead: 'People make a card on the website and text it to a friend. You write the words. The days fill in by themselves.',
+    body: [
+      path(['Content', 'Pages'], { pane: 'pages' }),
+      h('Change the words on the card'),
+      steps(
+        'Open `Content`, then `Pages`, and choose the page **Invite a friend**.',
+        'Click the section `Invite a friend: make a card and send it`.',
+        'Change the big words on the card or the message under it. Write it the way one person would say it to another.',
+        'Press `Publish`.',
+      ),
+      p(
+        'The day, the time and the address come from `Church facts`, and the website adds them and a link under every message. Anyone can change the message on their own phone before they send it.',
+      ),
+      h('Change what the friend sees'),
+      p(
+        'The link opens the page **You’re invited**. It starts with the name of the person who sent it: "Ruth would love to see you this Sunday." Its answers are the ones from `What to know before Sunday` on **Plan your visit**, so change them there and both pages change.',
+      ),
+      steps(
+        'Open `Content`, then `Pages`, and choose the page **You’re invited**.',
+        'Click the section `You’re invited: what the friend opens`.',
+        'Change the words after the name, or say which door to use on a Wednesday night.',
+        'Press `Publish`.',
+      ),
+      h('What people can invite a friend to'),
+      bullets(
+        'This Sunday and Wednesday night, always. If you [call off a Sunday](guide:snow-sunday), the card moves to the next one.',
+        'Every coming event on the website. One that is cancelled, over or tagged **Sample** is left out.',
+      ),
+      h('Turn it off'),
+      steps(
+        'Open the page **Invite a friend**, then the three dots at the bottom right, and choose `Archive`.',
+        'Press `Publish`. The page leaves the website.',
+        'To bring it back, choose `Restore` in the same place, then press `Publish`.',
+      ),
+      p('Invitations people already sent still open, so nobody finds a broken link.'),
+      note(
+        'tip',
+        'Nobody’s name is kept',
+        'The first name travels inside the link, from one phone to the other. The website does not save it and never counts it.',
+      ),
+      related('tell-about-an-event', 'edit-a-page'),
+    ],
+  },
+  {
+    ...base,
     group: 'Forms, links and extras',
     slug: 'put-up-a-popup',
     title: 'Put up a popup',

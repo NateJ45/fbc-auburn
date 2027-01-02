@@ -42,6 +42,8 @@ import StackedCardsBlock from './StackedCardsBlock.astro';
 import PewNotesBlock from './PewNotesBlock.astro';
 import CircleGalleryBlock from './CircleGalleryBlock.astro';
 import ContactPanelBlock from './ContactPanelBlock.astro';
+import InviteMakerBlock from './InviteMakerBlock.astro';
+import InviteWelcomeBlock from './InviteWelcomeBlock.astro';
 // scaffold:end
 
 interface Props {
@@ -187,4 +189,15 @@ b._type === 'circleGallerySection' ? (
 ) : // scaffold-branch: porch-pages
 b._type === 'contactPanelSection' ? (
   <ContactPanelBlock block={b} headingId={headingId} primaryVariant={primaryVariant} />
+) : // scaffold-branch: porch-pages
+b._type === 'inviteMakerSection' ? (
+  <InviteMakerBlock block={b} headingId={headingId} opens={opens} />
+) : // scaffold-branch: porch-pages
+b._type === 'inviteWelcomeSection' ? (
+  <InviteWelcomeBlock
+    block={b}
+    headingId={headingId}
+    opens={opens}
+    primaryVariant={primaryVariant}
+  />
 ) : null}

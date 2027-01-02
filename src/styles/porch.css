@@ -36,7 +36,9 @@
 .porch-stack,
 .porch-pew,
 .porch-strip,
-.porch-cpanel {
+.porch-cpanel,
+.porch-invite,
+.porch-come {
   /* The porch palette. The brand colours come from auburn.css (--auburn-*, fixed in every band);
      ink, muted, hairline and tint are the house values (globals.css :root) typed here as fixed hex,
      like Home's --hb-muted, because a surface band re-points --foreground and --muted-foreground.

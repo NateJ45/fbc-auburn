@@ -208,6 +208,16 @@ export const SECTION_CATALOG: Record<string, SectionInfo> = {
     useFor: 'One sentence from the page set very large, inking in word by word as you scroll.',
     words: ['statement', 'mission', 'welcome', 'large', 'words', 'saying', 'quote'],
   },
+  inviteMakerSection: {
+    name: 'Invite a friend',
+    useFor: 'A card a member makes and sends from their own phone, for Sunday or an event.',
+    words: ['invite', 'friend', 'share', 'text', 'card', 'bring', 'neighbor', 'send'],
+  },
+  inviteWelcomeSection: {
+    name: 'You’re invited',
+    useFor: 'What a friend sees when they open an invitation: when, where and what to expect.',
+    words: ['invited', 'friend', 'welcome', 'come', 'first time', 'visit', 'invitation'],
+  },
   childrenTimesSection: {
     name: 'Children, by time of day',
     useFor: 'Where the children are at each time, on which floor, and who is with them.',
@@ -684,6 +694,8 @@ const ONCE = new Set([
   'notesLedgerSection',
   'christmasCardsSection',
   'wideningHeroSection',
+  'inviteMakerSection',
+  'inviteWelcomeSection',
   // scaffold:end
   'sermonArchiveSection',
   'journalPostsSection',
@@ -731,6 +743,13 @@ export const PAGE_RULES: PageRule[] = [
       'contactCardSection',
     ],
   },
+  // scaffold: porch-pages
+  {
+    match: /invit|friend|neighbou?r|^come$/,
+    why: 'For an invitation page',
+    types: ['inviteMakerSection', 'inviteWelcomeSection'],
+  },
+  // scaffold:end
   {
     match: /give|giving|donat|tithe|offering/,
     why: 'For a giving page',

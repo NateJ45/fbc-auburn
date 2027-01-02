@@ -272,6 +272,8 @@ const drawsRed = (block: unknown, repeatsToo = false): boolean => {
   if (b._type === 'watchCinemaSection') return !!rendererFacts.liveUrl; // scaffold: porch-pages
   // The Give opener (2027-01-01): Give online is that page's own step.
   if (b._type === 'givingLedgerSection') return !!rendererFacts.givingUrl; // scaffold: porch-pages
+  // Invite a friend (2027-01-02): "Send by text" is that page's own step, and draws its own red.
+  if (b._type === 'inviteMakerSection') return true; // scaffold: porch-pages
   // An event's sign-up button (Event details, 2026-10-26): on an event page it is the next step.
   if (b._type === 'eventDetailsSection') {
     const button = (block as { button?: (CtaTarget & { label?: string }) | null }).button;

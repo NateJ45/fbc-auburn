@@ -28,6 +28,8 @@ const schema = [
   // The collection-fed and page blocks (2026-10-26: every main page a page builder), and the church library.
   'collectionSections.ts',
   'churchSections.ts',
+  // The porch blocks, for the page behind an invitation (2027-01-02).
+  'builderSections.ts',
 ]
   .map((f) => readFileSync(new URL('../sanity/schemaTypes/' + f, import.meta.url), 'utf8'))
   .join('\n');

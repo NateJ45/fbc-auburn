@@ -1,0 +1,30 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// What a friend opens from a Wednesday night invitation (2027-01-02). The same Studio page as /come/
+// ("You're invited"), drawn for the evening: InviteWelcomeBlock.astro reads the address. It has an
+// address of its own, and not /come/?for=wednesday, because a text message shows a picture of the page
+// it links to, and that picture belongs to an address.
+//
+// Always built, and never in search or the sitemap (astro.config.mjs).
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionRenderer from '@/components/SectionRenderer.astro';
+import { getPage, getSiteSettings } from '@/lib/queries';
+import { BUILT_IN_PAGES } from '@/data/defaultSections';
+import { getChurchFacts } from '@/lib/church-data';
+import { invitedKicker } from '@/lib/share-card';
+
+const [fetched, siteSettings] = await Promise.all([getPage('come'), getSiteSettings()]);
+const page = fetched ?? BUILT_IN_PAGES.come;
+const title = ('seoTitle' in page && page.seoTitle) || page.title;
+---
+
+<BaseLayout
+  {title}
+  description={page.seoDescription ?? BUILT_IN_PAGES.come.seoDescription}
+  {siteSettings}
+  ogCard={{ kicker: invitedKicker(await getChurchFacts(), true) }}
+  noindex
+>
+  <SectionRenderer sections={page.pageBuilder} idPrefix="page" leadImage />
+</BaseLayout>

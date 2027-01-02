@@ -1,0 +1,497 @@
+---
+// Safe to edit by hand
+// scaffold-file: porch-pages
+// Invite a friend (2027-01-02): one screen where a member makes a card and sends it from their own
+// phone. Pick what for (this Sunday, Wednesday night, or a real event), add a first name or leave it,
+// and the card is drawn again with each choice: choose Wednesday and it turns to evening with the
+// lights on in the church. Then send it by text, share it, copy the words, save the picture or print
+// four to a page.
+//
+// Nothing is sent or kept by the site. "Send by text" opens the person's own messages with the words
+// in place; the name is in the link after a # and never reaches a server (src/lib/invite.ts).
+// The card is src/lib/invite-card.ts, the days and events src/lib/invite-days.ts, and the page's
+// script src/scripts/invite-maker.ts. Before the script runs, the page already holds this Sunday's
+// words and a working "Send by text", so it is useful on the slowest phone.
+//
+// Borrowed, not copied:
+//   - Mobbin, Timeleft's "Bring a +1": full-width buttons with words on them, and a plain line that
+//     says it is copied.
+//   - Mobbin, AllTrails' "Share this trail": the card large, its actions under it.
+import '@/styles/porch.css';
+import '@/styles/form-chips.css';
+import { getChurchFacts } from '@/lib/church-data';
+import { churchDataNow, loadChurchEvents } from '@/lib/church-feeds';
+import { inviteChoices } from '@/lib/invite-days';
+import {
+  INVITE_WORDS,
+  factLines,
+  inviteLink,
+  inviteMessage,
+  nextDay,
+  textHref,
+} from '@/lib/invite';
+import { site } from '@/data/site';
+import morning from '@/assets/brand/invite/card-morning.svg?url';
+import evening from '@/assets/brand/invite/card-evening.svg?url';
+import type { ProjectedInviteMakerSection } from '@/lib/builderBlocks.types';
+
+interface Props {
+  block: ProjectedInviteMakerSection;
+  headingId: string;
+  opens?: boolean;
+}
+const { block, headingId, opens = false } = Astro.props;
+const Heading = opens ? 'h1' : 'h2';
+
+const now = churchDataNow();
+const choices = inviteChoices({
+  facts: await getChurchFacts(),
+  events: await loadChurchEvents(),
+  now,
+  churchName: site.name,
+  words: block,
+});
+const first = choices[0];
+const day = first && (nextDay(first.days, now) ?? first.days[0]);
+const facts = first ? factLines(first, day) : [];
+const link = first ? inviteLink(site.url, first.path) : '';
+const message = first ? inviteMessage(first.words, facts, link) : '';
+/** More than this many is a list to read. A later event is still there for its own "Invite" link. */
+const OFFERED = 6;
+const data = JSON.stringify({ choices, art: { morning, evening } }).replace(/</g, '\\u003c');
+---
+
+<section
+  class="porch-invite"
+  data-builder-block="inviteMakerSection"
+  data-flow="off"
+  aria-labelledby={headingId}
+>
+  <div class="im-in" data-invite>
+    <div class="im-head">
+      <Heading id={headingId} class="im-title">
+        {block.heading || INVITE_WORDS.heading}
+      </Heading>
+      {block.intro && first && <p class="im-lede">{block.intro}</p>}
+      {!first && (
+        <p class="im-lede">
+          There is nothing to invite a friend to just now. Please look again soon.
+        </p>
+      )}
+    </div>
+
+    {first && (
+      <>
+        <div class="im-pick">
+          <fieldset class="chip-field">
+            <legend class="im-label">What for?</legend>
+            <div class="chip-set">
+              {choices.map((c, i) => (
+                <label class="chip" data-invite-chip={c.id} hidden={i >= OFFERED}>
+                  <input
+                    class="chip__input"
+                    type="radio"
+                    name="invite-for"
+                    value={c.id}
+                    checked={i === 0}
+                  />
+                  <span class="chip__face">{c.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p class="im-name">
+            <label class="im-label" for={`${headingId}-name`}>
+              Your first name <span class="im-optional">(if you like)</span>
+            </label>
+            <input
+              id={`${headingId}-name`}
+              class="im-input"
+              type="text"
+              autocomplete="given-name"
+              autocapitalize="words"
+              enterkeyhint="done"
+              spellcheck="false"
+              maxlength="40"
+              data-invite-name
+            />
+          </p>
+        </div>
+
+        <div class="im-card" data-invite-panel data-look="morning">
+          <div class="im-paper" data-invite-paper>
+            <img
+              class="im-picture"
+              data-invite-card
+              src={first.look === 'evening' ? evening : morning}
+              width="1080"
+              height="1350"
+              alt="An invitation card with a drawing of our church"
+            />
+          </div>
+        </div>
+
+        <div class="im-words">
+          <label class="im-label" for={`${headingId}-words`}>
+            Your message <span class="im-optional">(change it if you like)</span>
+          </label>
+          <textarea
+            id={`${headingId}-words`}
+            class="im-input im-textarea"
+            rows="3"
+            maxlength="600"
+            data-invite-words
+            set:text={first.words}
+          />
+          <button type="button" class="im-link" data-invite-undo hidden>
+            Put the words back
+          </button>
+          <p class="im-added">The day, the address and a link go with it.</p>
+        </div>
+
+        <p class="im-main">
+          <a class="btn-auburn btn-auburn--primary im-go" href={textHref(message)} data-invite-text>
+            Send by text
+          </a>
+          <button
+            type="button"
+            class="btn-auburn btn-auburn--primary im-go"
+            data-invite-email
+            hidden
+          >
+            Send by email
+          </button>
+        </p>
+        <div class="im-more" data-invite-more>
+          <p class="im-said" role="status" data-invite-said />
+          <div class="im-others">
+            <button type="button" class="btn-auburn btn-auburn--secondary" data-invite-share hidden>
+              Share the card
+            </button>
+            <button type="button" class="btn-auburn btn-auburn--secondary" data-invite-copy hidden>
+              Copy the words
+            </button>
+            <button type="button" class="btn-auburn btn-auburn--secondary" data-invite-save hidden>
+              Save the picture
+            </button>
+          </div>
+          <div class="im-small">
+            <button type="button" class="im-link" data-invite-print hidden>
+              Print four to a page
+            </button>
+            <a class="im-link" href={first.path} data-invite-see>
+              See what your friend will see
+            </a>
+          </div>
+          <noscript>
+            <p class="im-lede">
+              “Send by text” works as it is, for this Sunday. To add your name or pick another day,
+              turn on JavaScript in your browser.
+            </p>
+          </noscript>
+        </div>
+        <script is:inline type="application/json" data-invite-data set:html={data} />
+      </>
+    )}
+  </div>
+</section>
+
+<script>
+  import { startInviteMaker } from '@/scripts/invite-maker';
+  document.addEventListener('astro:page-load', startInviteMaker);
+</script>
+
+<style>
+  .porch-invite {
+    background: var(--porch-ground);
+    /* Starts at the header, over the small space every page leaves above its first section. */
+    margin-top: calc(-1 * var(--space-6));
+    padding-block: var(--space-12) var(--spacing-section-md);
+  }
+  .im-in {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: var(--container-content);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .im-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-page-title);
+    line-height: var(--lh-heading);
+  }
+  .im-lede {
+    margin: var(--space-2) 0 0;
+    max-width: 44ch;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    color: var(--porch-muted);
+  }
+  .im-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-8);
+  }
+  .im-name {
+    flex: 1 1 15rem;
+    margin: 0;
+  }
+  .im-label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+    font-weight: 600;
+  }
+  .im-optional {
+    font-weight: 400;
+    color: var(--porch-muted);
+  }
+  .im-input {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--porch-muted);
+    border-radius: var(--radius-control);
+    background: var(--porch-paper);
+    color: var(--porch-ink);
+    font-family: inherit;
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+  }
+  .im-input:focus-visible {
+    outline: 3px solid var(--porch-brick);
+    outline-offset: 2px;
+  }
+  .im-textarea {
+    resize: vertical;
+    field-sizing: content;
+  }
+  .im-card {
+    padding: var(--space-4);
+    border-radius: var(--flow-panel-radius);
+    background: var(--porch-soft);
+    transition: background-color 600ms ease;
+  }
+  /* The light around the card goes with it: day, then dusk. */
+  .im-card[data-look='evening'] {
+    background: var(--porch-sand);
+  }
+  .im-paper {
+    position: relative;
+    max-width: 25rem;
+    margin-inline: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-card);
+    overflow: clip;
+    background: linear-gradient(var(--porch-ground) 78%, var(--porch-brown) 78%);
+  }
+  .im-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Until the card is drawn, the church stands where it will stand, with no words yet. */
+  .im-picture:not([data-drawn]) {
+    inset: auto auto 21% 50%;
+    width: 130%;
+    height: auto;
+    max-width: none;
+    transform: translateX(-54%);
+  }
+  /* The card before, fading off the new one when the day turns to evening. */
+  .im-paper :global(.im-before) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 600ms ease;
+    pointer-events: none;
+  }
+  .im-paper :global(.im-before--there) {
+    opacity: 1;
+  }
+  .im-added {
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+    color: var(--porch-muted);
+  }
+  .im-go,
+  .im-others .btn-auburn {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: var(--fs-body);
+    cursor: pointer;
+  }
+  .im-go[hidden],
+  .im-others .btn-auburn[hidden],
+  .im-link[hidden] {
+    display: none;
+  }
+  .chip[hidden] {
+    display: none;
+  }
+  /* On a phone the one button everyone needs is always there, at the foot of the screen. */
+  .im-main {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: var(--space-5) var(--gutter) var(--space-3);
+    background: linear-gradient(transparent, var(--porch-ground) 24px);
+  }
+  @media (max-width: 47.99rem) {
+    :global(html:has(.im-main)) {
+      scroll-padding-bottom: 7rem;
+    }
+  }
+  .im-others {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .im-said {
+    margin: 0;
+    font-size: var(--fs-body);
+    line-height: var(--lh-snug);
+    font-weight: 600;
+  }
+  .im-more > .im-said:not(:empty) {
+    margin-bottom: var(--space-4);
+  }
+  .im-said:not(:empty) {
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--porch-soft);
+  }
+  .im-small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-8);
+    margin-top: var(--space-3);
+  }
+  .im-small .im-said {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .im-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-body);
+    font-weight: 600;
+    color: var(--porch-brick);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .im-link:focus-visible {
+    outline: 3px solid var(--porch-brick);
+    outline-offset: 3px;
+  }
+  @media (min-width: 48rem) {
+    .im-in {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-rows: repeat(4, auto) 1fr;
+      gap: var(--space-5) var(--space-12);
+    }
+    .im-head,
+    .im-pick,
+    .im-words,
+    .im-main,
+    .im-more {
+      grid-column: 1;
+    }
+    .im-card {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: start;
+      padding: var(--pad-card);
+    }
+    .im-main {
+      position: static;
+      margin: 0;
+      padding: 0;
+    }
+    .im-others {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .im-others .btn-auburn {
+      flex: 1 1 0;
+    }
+    .im-others .im-said {
+      order: 1;
+      flex: 1 0 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .im-card,
+    .im-paper :global(.im-before) {
+      transition: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Four to a page: only the sheet the script adds to the page is printed, each card 3.85 inches wide
+     with a line to cut along and the address a friend can type. */
+  .im-sheet {
+    display: none;
+  }
+  @page {
+    margin: 0.25in; /* off-scale: a sheet of paper, in inches */
+  }
+  @media print {
+    html.im-printing,
+    html.im-printing body {
+      display: block;
+      min-height: 0;
+      background: none;
+    }
+    /* The church's name that closes every other printed page would need a sheet of its own. */
+    html.im-printing body::after {
+      content: none;
+    }
+    html.im-printing body > :not(.im-sheet) {
+      display: none !important;
+    }
+    html.im-printing .im-sheet {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 4in));
+      justify-content: center;
+    }
+    .im-sheet figure {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0.07in; /* off-scale: inches on paper */
+      outline: 1px dashed var(--border);
+      text-align: center;
+      break-inside: avoid;
+    }
+    .im-sheet img {
+      width: 100%;
+      height: auto;
+    }
+    .im-sheet figcaption {
+      font-size: var(--fs-small);
+      font-weight: 600;
+    }
+    html.im-printing {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>
