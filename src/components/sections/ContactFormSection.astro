@@ -25,6 +25,7 @@ import { getSiteSettings } from '@/lib/queries';
 import { Mail, Phone } from 'lucide-react';
 import PostInquiryRoadmap from '@/components/PostInquiryRoadmap.astro';
 import ChurchSign from '@/components/porch/ChurchSign.astro';
+import { signAnswers, signWorship } from '@/lib/church-sign';
 import { resolveSocialLinks } from '@/lib/social-links';
 import ContactSocials from '@/components/church/ContactSocials.astro';
 import type { ContactFormSettings } from '@/lib/pageBuilder.types';
@@ -105,8 +106,6 @@ const next = hasRoadmap ? null : (page?.whatToExpectContent ?? null);
 // The church's sign beside the form (2027-01-02). With the side card on, the card has that place.
 const sign = !sidebar && !page?.formSign?.hide;
 const answers = questions.find((q) => q.options?.length)?.options ?? [];
-const worship = serviceTimes.find((t) => t.dayIndex === 0 && /worship/i.test(t.label));
-const worshipLine = worship && `Sunday worship ${worship.timeLabel.replace(/ ?[ap]m$/i, '')}`;
 ---
 
 <section
@@ -232,7 +231,14 @@ const worshipLine = worship && `Sunday worship ${worship.timeLabel.replace(/ ?[a
     )}
     {(sign || next) && (
       <div class="cf-side">
-        {sign && <ChurchSign settings={page?.formSign} options={answers} always={worshipLine} />}
+        {sign && (
+          <ChurchSign
+            says={page?.formSign?.rest}
+            answers={signAnswers(answers, page?.formSign)}
+            thanks={page?.formSign?.thanks}
+            always={signWorship(serviceTimes)}
+          />
+        )}
         {next && (
           <div class="cf-next border-t border-border-soft pt-l">
             {page?.whatToExpectEyebrow && (
@@ -388,7 +394,16 @@ const worshipLine = worship && `Sunday worship ${worship.timeLabel.replace(/ ?[a
 
 <style>
   /* No details card: the sign and what happens next stand beside the form from 1024px and stay in
-     view, so the fields keep a comfortable width and somebody writing sees the sign answer. */
+     view, so the fields keep a comfortable width and somebody writing sees the sign answer. Under
+     that the sign waits for the thank you: a phone has the form and nothing beside it. */
+  @media (max-width: 63.99rem) {
+    .cf-side > :global(.csign:not([data-sent])) {
+      display: none;
+    }
+    .cf-side > :global(.csign:not([data-sent]) + *) {
+      margin-top: 0;
+    }
+  }
   .cf-side {
     margin-top: var(--spacing-section-lg);
   }

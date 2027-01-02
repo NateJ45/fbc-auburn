@@ -1,25 +1,28 @@
 ---
 // Safe to edit by hand
-// Custom 404, in "Letters from the porch" (2026-12-13; it was the broken brick path). A big "4, the
-// church's mark, 4" across the top: the round mark stands in for the zero (the site's own artwork,
-// src/assets/brand/fbc-auburn-icon-full-color.svg; no new drawing). On a computer the mark answers
-// the pointer: the zero is split into four invisible quarters, and resting on one tips and nudges
-// the mark that way on a soft spring, then it settles back (the Details "Kiel Foods" 404, whose
-// produce collage takes one of four arrangements by quadrant; here one mark, CSS only). With
-// reduced motion, or on a touch screen, it simply sits still.
+// The page for a link that leads nowhere. The church's own sign by the road stands beside the words
+// and says "Lost? We can help" (ChurchSign.astro, 2027-01-02; it was "4, the church's mark, 4", a
+// trick any site could do). Point at a way back, or reach it with the keyboard, and the sign answers:
+// "See you Sunday", "Come and listen", "Welcome home". On a phone it stands over the words.
 //
-// Under it: "Off the path" as the small line, the title saying plainly the page was not found
+// The words: "Off the path" as the small line, the title saying plainly the page was not found
 // (audit 2026-10-25), the short line, the site search (a plain form to /search/, so it works without
-// JavaScript), then Plan your visit, Sermons and Home as three ruled rows, and "Get in touch" as a
-// quiet line. The words and buttons can be set in the Studio (Not Found Page); these are the
-// fallbacks. Every length and colour is a token (src/styles/auburn.css).
+// JavaScript), then Plan your visit, Sermons and Home as three ruled rows, and "Ask a question" as a
+// quiet line. The words, the sign and the last two links are set in the Studio (Page not found); these
+// are the fallbacks. Every length and colour is a token (src/styles/auburn.css).
 import { withTrailingSlash } from '@/lib/href';
+import { getChurchFacts } from '@/lib/church-data';
+import { SIGN_LOST, signSays, signWorship } from '@/lib/church-sign';
 import { site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getNotFoundPage, getSiteSettings } from '@/lib/queries';
-import mark from '@/assets/brand/fbc-auburn-icon-full-color.svg';
+import ChurchSign from '@/components/porch/ChurchSign.astro';
 
-const [notFoundPage, siteSettings] = await Promise.all([getNotFoundPage(), getSiteSettings()]);
+const [notFoundPage, siteSettings, { serviceTimes }] = await Promise.all([
+  getNotFoundPage(),
+  getSiteSettings(),
+  getChurchFacts(),
+]);
 
 const seoTitle = notFoundPage?.seoTitle ?? 'Page not found';
 const seoDescription =
@@ -27,6 +30,7 @@ const seoDescription =
 
 // "Off the path" was the title until 2026-10-25; it is the eyebrow now, so an old Studio value
 // does not repeat it as the heading.
+const eyebrow = notFoundPage?.eyebrow?.trim() || 'Off the path';
 const studioHeadline = notFoundPage?.headline?.trim();
 const headline =
   studioHeadline && studioHeadline !== 'Off the path'
@@ -48,30 +52,34 @@ const ways = [
     href: '/plan-your-visit/',
     label: 'Plan your visit',
     note: 'Times, parking and your first Sunday',
+    sign: 'See you Sunday',
   },
-  { href: '/sermons/', label: 'Sermons', note: 'Watch or listen to a recent message' },
-  { href: primaryHref, label: primaryLabel, note: '' },
+  {
+    href: '/sermons/',
+    label: 'Sermons',
+    note: 'Watch or listen to a recent message',
+    sign: 'Come and listen',
+  },
+  { href: primaryHref, label: primaryLabel, note: '', sign: 'Welcome / home' },
 ];
 ---
 
 <BaseLayout title={seoTitle} description={seoDescription} siteSettings={siteSettings} noindex>
-  <section class="lost" data-flow-full data-page-not-found aria-labelledby="not-found-heading">
-    <div class="lost__art" aria-hidden="true" data-lost-art>
-      <span class="lost__digit">4</span>
-      <span class="lost__zero">
-        <img class="lost__mark" src={mark.src} alt="" width="320" height="320" decoding="async" />
-        <span class="lost__q lost__q--1"></span>
-        <span class="lost__q lost__q--2"></span>
-        <span class="lost__q lost__q--3"></span>
-        <span class="lost__q lost__q--4"></span>
-      </span>
-      <span class="lost__digit">4</span>
+  <section
+    class="lost"
+    data-flow-full
+    data-page-not-found
+    data-sign-scope
+    aria-labelledby="not-found-heading"
+  >
+    <div class="lost__sign">
+      <ChurchSign says={notFoundPage?.signWords ?? SIGN_LOST} always={signWorship(serviceTimes)} />
     </div>
 
     <div class="lost__words">
       <p class="lost__eyebrow">
         <span class="lost__brick" aria-hidden="true"></span>
-        Off the path
+        {eyebrow}
       </p>
       <h1 id="not-found-heading" class="lost__h1">
         {headline}
@@ -79,7 +87,13 @@ const ways = [
       <p class="lost__body">{body}</p>
 
       {site.search.enabled && (
-        <form class="lost__search" role="search" action="/search/" method="get">
+        <form
+          class="lost__search"
+          role="search"
+          action="/search/"
+          method="get"
+          data-sign-says={signSays('Looking for something?')}
+        >
           <label for="lost-search" class="lost__search-label">
             Search the site
           </label>
@@ -91,7 +105,7 @@ const ways = [
               name="q"
               autocomplete="off"
               enterkeyhint="search"
-              placeholder={site.search.placeholder}
+              placeholder="Try “kids”"
             />
             <button type="submit" class="btn-auburn btn-auburn--secondary press-tactile">
               Search
@@ -103,7 +117,7 @@ const ways = [
       <ul class="lost__ways" role="list" aria-label="Pages people often look for">
         {ways.map((w) => (
           <li>
-            <a href={w.href} class="lost__way">
+            <a href={w.href} class="lost__way" data-sign-says={signSays(w.sign)}>
               <span class="lost__way-label">{w.label}</span>
               {w.note && <span class="lost__way-note">{w.note}</span>}
               <span class="lost__way-arrow" aria-hidden="true">
@@ -115,7 +129,11 @@ const ways = [
       </ul>
 
       <p class="lost__else">
-        <a href={secondaryHref} class="lost__else-link">
+        <a
+          href={secondaryHref}
+          class="lost__else-link"
+          data-sign-says={signSays('Ask us anything')}
+        >
           {secondaryLabel}
         </a>
       </p>
@@ -131,74 +149,52 @@ const ways = [
     color: var(--foreground);
   }
 
-  /* ---- 4, the mark, 4 ---------------------------------------------------------------------- */
-  .lost__art {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.06em;
-    font-family: var(--font-display);
-    /* At most 28vw, so 4, the mark and 4 fit a 320px phone with its gutters. */
-    font-size: min(calc(var(--fs-page-title) * 2.6), 28vw);
-    line-height: 1;
-    color: var(--auburn-sky);
-    user-select: none;
-  }
-  .lost__digit {
-    display: block;
-  }
-  .lost__zero {
-    position: relative;
+  /* ---- The sign: over the words on a phone, standing on a line as wide as they are; beside them
+     from a tablet up ---------------------------------------------------------------------------- */
+  .lost__sign {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    width: 0.82em;
-    aspect-ratio: 1;
+    justify-items: center;
+    border-bottom: 1.5px solid var(--foreground);
   }
-  .lost__mark {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+  .lost__sign :global(.csign) {
+    width: min(17rem, 78vw);
+    margin-bottom: -2%; /* its own ground line gives way to the long one */
   }
-  .lost__q {
-    position: relative;
-    z-index: 1;
+  .lost__sign :global(.csign__ground) {
+    display: none;
   }
-  /* Kiel's four quarters: resting on one tips the mark toward it. Pointer screens only. */
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .lost__mark {
-      /* The spring: 0.7s with a little overshoot (Kiel: duration 0.7, bounce 0.2). */
-      transition:
-        rotate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
-        translate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
-        scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  @media (min-width: 48rem) {
+    .lost {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      align-items: center;
+      gap: var(--spacing-l) var(--spacing-section-md);
     }
-    .lost__zero:has(.lost__q--1:hover) .lost__mark {
-      rotate: -12deg;
-      translate: -0.04em -0.04em;
+    .lost__sign {
+      grid-area: 1 / 2;
+      justify-items: end;
+      border-bottom: 0;
     }
-    .lost__zero:has(.lost__q--2:hover) .lost__mark {
-      rotate: 12deg;
-      translate: 0.04em -0.04em;
+    .lost__sign :global(.csign) {
+      width: 100%;
+      max-width: 26rem;
+      margin-bottom: 0;
     }
-    .lost__zero:has(.lost__q--3:hover) .lost__mark {
-      rotate: -6deg;
-      scale: 1.08;
-      translate: -0.03em 0.03em;
-    }
-    .lost__zero:has(.lost__q--4:hover) .lost__mark {
-      rotate: 6deg;
-      scale: 1.08;
-      translate: 0.03em 0.03em;
+    .lost__sign :global(.csign__ground) {
+      display: block;
     }
   }
 
   /* ---- The words ------------------------------------------------------------------------------ */
   .lost__words {
     max-width: 40rem;
-    margin: var(--space-block) auto 0;
+    margin-top: var(--space-block);
+  }
+  @media (min-width: 48rem) {
+    .lost__words {
+      grid-area: 1 / 1;
+      margin-top: 0;
+    }
   }
   .lost__eyebrow {
     display: inline-flex;

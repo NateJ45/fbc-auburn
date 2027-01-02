@@ -38,6 +38,11 @@
     grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
     gap: var(--space-12);
   }
+  /* A square here: the building from its steeple down, and less of the car park. */
+  .sf-photo img {
+    aspect-ratio: 1;
+    object-position: 50% 15%;
+  }
 }
 
 /* ---- 13. The slow line ------------------------------------------------------------------------

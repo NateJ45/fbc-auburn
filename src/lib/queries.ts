@@ -650,10 +650,9 @@ export async function getNotFoundPage() {
     eyebrow,
     headline,
     body,
-    heroImage${IMAGE_PROJECTION},
+    signWords,
     primaryCtaLabel, primaryCtaHref,
-    secondaryCtaLabel, secondaryCtaHref,
-    tertiaryCtaLabel, tertiaryCtaHref
+    secondaryCtaLabel, secondaryCtaHref
   }`,
     {},
     null,

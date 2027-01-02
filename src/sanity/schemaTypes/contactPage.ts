@@ -10,13 +10,7 @@ import { additionalSectionsField, sectionArrayOptions } from './sections';
 import { CONTACT_SECTION_TYPES } from './richSections';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 import { imageWithAlt } from './_imageWithAlt';
-import { SIGN_LETTERS, SIGN_REST, SIGN_THANKS, signRows } from '../../lib/church-sign';
-
-/** Words that fit the church's sign, or nothing. */
-const fitsSign = (words?: string) =>
-  !words?.trim() || signRows(words)
-    ? true
-    : `Too long for the sign. It has two rows of ${SIGN_LETTERS} letters, spaces included.`;
+import { SIGN_REST, SIGN_THANKS, fitsSign } from '../../lib/church-sign';
 
 export const contactPage = defineType({
   name: 'contactPage',

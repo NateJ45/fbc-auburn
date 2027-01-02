@@ -1,39 +1,38 @@
 ---
 // Safe to edit by hand
-// The church's sign, drawn beside the Contact form (2027-01-02). The real one stands by the road: a
-// name board over a board of letters, on two posts, on a low brick base, with a red cross beside it.
-// Picking "What is this about?" changes the letters ("See you Sunday"), and once the message has
-// gone they say thank you with the visitor's first name. The words are in the Studio (Contact page >
-// The form > The church sign beside the form) and the rules for setting them in
-// src/lib/church-sign.ts. Decoration: the form itself says everything that matters, so a screen
-// reader skips it. Styles: src/styles/form-chips.css, "The church's sign".
+// The church's sign, drawn (2027-01-02). The real one stands by the road: a name board over a board of
+// letters, on two posts, on a low brick base, with a red cross beside it. Two pages have it.
+//   Beside the Contact form, picking "What is this about?" changes the letters ("See you Sunday"), and
+//   once the message has gone they say thank you with the visitor's first name.
+//   On the page for a link that leads nowhere (404.astro), they answer whatever somebody points at:
+//   any link or box in [data-sign-scope] with data-sign-says={signSays('Welcome home')}.
+// The rules for setting words are in src/lib/church-sign.ts. Decoration: the page itself says
+// everything that matters, so a screen reader skips it. Styles: src/styles/church-sign.css.
+import '@/styles/church-sign.css';
 import { mortar } from '@/lib/church-drawing';
-import {
-  SIGN_REST,
-  SIGN_THANKS,
-  signAnswers,
-  signRows,
-  type SignSettings,
-} from '@/lib/church-sign';
+import { SIGN_REST, SIGN_THANKS, signRows } from '@/lib/church-sign';
 
 interface Props {
-  settings?: SignSettings | null;
-  /** The answers of the form's first "choose one" question. */
-  options: readonly string[];
-  /** The line that never changes, as on the real sign: when worship is. From Church facts. */
+  /** What is up before anything happens. Words that do not fit fall back to SIGN_REST. */
+  says?: string | null;
+  /** The rows for each answer of the form beside it, by the answer's own words (signAnswers). */
+  answers?: Record<string, string[]>;
+  /** What goes up once a message has gone, over the visitor's first name. */
+  thanks?: string | null;
+  /** The line that never changes, as on the real sign: when worship is (signWorship). */
   always?: string | null;
 }
-const { settings, options, always } = Astro.props;
-const rest = signRows(settings?.rest ?? '') ?? signRows(SIGN_REST) ?? [];
-const answers = signAnswers(options, settings);
+const { says, answers = {}, thanks, always } = Astro.props;
+const rest = signRows(says ?? '') ?? signRows(SIGN_REST) ?? [];
 ---
 
 <div
   class="csign"
   aria-hidden="true"
   data-church-sign
+  data-now={rest.join('|')}
   data-words={JSON.stringify(answers)}
-  data-thanks={settings?.thanks?.trim() || SIGN_THANKS}
+  data-thanks={thanks?.trim() || SIGN_THANKS}
 >
   <svg class="csign__art" viewBox="0 0 340 300" focusable="false">
     <path class="csign__cross" d="M20 4h10v288H20zM2 34h46v10H2z"></path>
@@ -63,12 +62,11 @@ const answers = signAnswers(options, settings);
   import { signThanks } from '@/lib/church-sign';
 
   function wire(sign: HTMLElement): void {
-    const write = sign.closest<HTMLElement>('#write');
+    const scope = sign.closest<HTMLElement>('#write, [data-sign-scope]');
     const board = sign.querySelector<HTMLElement>('[data-sign-rows]');
-    if (!write || !board || sign.dataset.wired) return;
+    if (!scope || !board || sign.dataset.wired) return;
     sign.dataset.wired = 'true';
-    const answers = JSON.parse(sign.dataset.words ?? '{}') as Record<string, string[]>;
-    let name = '';
+    const rest = sign.dataset.now ?? '';
 
     const put = (rows?: string[] | null): void => {
       if (!rows || sign.dataset.now === rows.join('|')) return;
@@ -89,24 +87,39 @@ const answers = signAnswers(options, settings);
         }),
       );
     };
+
+    // Whatever is pointed at, or reached with the keyboard, has its words; anything else puts the
+    // first ones back. A move, not "over": scrolling a row under a resting pointer is not pointing.
+    if (scope.querySelector('[data-sign-says]')) {
+      const answer = (e: Event): void => {
+        const on = (e.target as Element).closest('[data-sign-says]');
+        put((on?.getAttribute('data-sign-says') ?? rest).split('|'));
+      };
+      scope.addEventListener('pointermove', answer);
+      scope.addEventListener('focusin', answer);
+      scope.addEventListener('pointerleave', () => put(rest.split('|')));
+      return;
+    }
+
+    const answers = JSON.parse(sign.dataset.words ?? '{}') as Record<string, string[]>;
+    let name = '';
     const look = (): void => {
-      if (write.querySelector('.form-sent')) {
+      if (scope.querySelector('.form-sent')) {
         sign.dataset.sent = 'true';
         put(signThanks(sign.dataset.thanks ?? '', name));
       }
-      const on = write.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      const on = scope.querySelector<HTMLInputElement>('input[type="radio"]:checked');
       if (on) put(answers[on.value]);
     };
-
-    write.addEventListener('change', look);
-    write.addEventListener(
+    scope.addEventListener('change', look);
+    scope.addEventListener(
       'submit',
-      () => (name = write.querySelector<HTMLInputElement>('input[name="name"]')?.value ?? ''),
+      () => (name = scope.querySelector<HTMLInputElement>('input[name="name"]')?.value ?? ''),
       true,
     );
     // The form can wake up with an answer already picked (a link, or a message left half written),
     // and it makes way for a thank you once the message has gone.
-    const form = write.querySelector('astro-island');
+    const form = scope.querySelector('astro-island');
     if (form)
       new MutationObserver(() => {
         look();

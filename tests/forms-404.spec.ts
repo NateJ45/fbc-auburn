@@ -6,7 +6,7 @@
 // (plain form post to /api/form/), and the redirect back to #<the thank-you> shows it. Nothing here
 // reaches a real endpoint: every post is answered by page.route, the way church-blocks.spec.ts does.
 //
-// 404: "4, the mark, 4", the plain title, the site search and the three ways back; axe at 375 and
+// 404: the church's sign (it answers what is pointed at), the plain title, the site search and the three ways back; axe at 375 and
 // 1280; no sideways scroll at 320.
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
@@ -312,13 +312,12 @@ test.describe('chip-first forms', () => {
 });
 
 test.describe('the 404 page', () => {
-  test('renders the mark between two fours, the title, the search and three ways back', async ({
-    page,
-  }) => {
+  test('renders the sign, the title, the search and three ways back', async ({ page }) => {
     await page.goto('/404.html', { waitUntil: 'domcontentloaded' });
     const lost = page.locator('[data-page-not-found]');
-    await expect(lost.locator('[data-lost-art]')).toHaveAttribute('aria-hidden', 'true');
-    await expect(lost.locator('.lost__mark')).toBeVisible();
+    const sign = lost.locator('[data-church-sign]');
+    await expect(sign).toHaveAttribute('aria-hidden', 'true');
+    await expect(sign.locator('.csign__row')).toHaveText(['LOST?', 'WE CAN HELP']);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const search = page.getByRole('search');
     await expect(search).toHaveAttribute('action', '/search/');
@@ -328,6 +327,13 @@ test.describe('the 404 page', () => {
     await expect(ways.nth(0)).toHaveAttribute('href', '/plan-your-visit/');
     await expect(ways.nth(1)).toHaveAttribute('href', '/sermons/');
     await expect(ways.nth(2)).toHaveAttribute('href', /^\//);
+    // The sign answers a way back that is pointed at or reached with the keyboard, then goes back.
+    await ways.nth(0).hover();
+    await expect(sign.locator('.csign__row')).toHaveText(['SEE YOU', 'SUNDAY']);
+    await page.getByRole('heading', { level: 1 }).hover();
+    await expect(sign.locator('.csign__row')).toHaveText(['LOST?', 'WE CAN HELP']);
+    await ways.nth(2).focus();
+    await expect(sign.locator('.csign__row')).toHaveText(['WELCOME', 'HOME']);
   });
 
   for (const width of [375, 1280]) {
