@@ -194,6 +194,20 @@ test.describe('before launch', () => {
     await expect(page.locator('[data-rv-left]')).toBeHidden();
   });
 
+  test('with one question left, the last step says so and leads to it', async ({ page }) => {
+    await page.goto('/review/');
+    const [missed, ...rest] = [...REVIEW.questions].reverse();
+    await saved(page, {
+      pages: good(ROWS),
+      answers: Object.fromEntries(rest.map((q) => [q.id, { pick: UNSURE }])),
+    });
+    await page.goto('/review/#send');
+    await page.reload();
+    await expect(page.locator('[data-rv-left]')).toContainText('Still blank: 1 question.');
+    await page.getByRole('link', { name: 'Go back to it' }).click();
+    await expect(page.getByText(missed!.ask)).toBeVisible();
+  });
+
   test('the phone’s Back button walks back through the steps', async ({ page }) => {
     await page.goto('/review/');
     await page.getByRole('link', { name: /Answer a few questions/ }).click();
