@@ -54,7 +54,7 @@ All publicly-visible content lives in Sanity, not in code or markdown files. San
 - `faqCategory` — FAQ category documents. `faqItem` has a `categoryRef` field (reference to `faqCategory`) that supersedes the legacy hardcoded `category` string; the frontend coalesces `categoryRef.title` with the legacy field for backwards compatibility.
 - `faqItem` — FAQ questions. Each has a `categoryRef` (reference to `faqCategory`; preferred) and a legacy `category` string field for existing items. Displayed on the FAQ page grouped by category.
 - `philosophyPoint` — value statements, auto-populated by `valuesSection`. Visible numbers (01/02/03) are assigned by render position, not by a stored order field.
-- `ctaBlock` — reusable object type (label + linkType + target) embedded in other schemas.
+- `ctaBlock` — reusable object type (label + linkType + target) embedded in other schemas. Whether the link opens a new tab is never read from `linkType`: `newTab()` in `src/lib/new-tab.ts` says yes only for another website or a ticked "Open in new tab".
 
 All `*Page` singletons have `seoTitle` and `seoDescription` fields.
 

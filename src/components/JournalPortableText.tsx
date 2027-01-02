@@ -20,6 +20,7 @@
 // for the large intro paragraph.
 
 import { withTrailingSlash } from '@/lib/href';
+import { newTab } from '@/lib/new-tab';
 import { PortableText as PT, type PortableTextComponents } from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
 import { urlFor, parseSanityAssetDimensions } from '@/lib/sanity';
@@ -164,14 +165,11 @@ function makeComponents(headingIds: Record<string, string> = {}): PortableTextCo
       ),
       link: ({ children, value }) => {
         const href = withTrailingSlash(value?.href) ?? '#';
-        const isExternal = /^https?:\/\//.test(href);
-        const newTab = value?.openInNewTab || isExternal;
         return (
           <a
             href={href}
             className="text-link underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary"
-            target={newTab ? '_blank' : undefined}
-            rel={newTab ? 'noopener noreferrer' : undefined}
+            {...newTab(href, value?.openInNewTab)}
           >
             {children}
           </a>

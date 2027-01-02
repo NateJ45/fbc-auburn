@@ -10,6 +10,7 @@
 import PhotoHero from '@/components/PhotoHero.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import { ctaHref, type CtaTarget } from '@/lib/church-cta-href';
+import { newTab } from '@/lib/new-tab';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 
 interface Props {
@@ -17,8 +18,8 @@ interface Props {
   headline: string;
   subhead?: string;
   image: SanityImageObject;
-  primaryCta?: (CtaTarget & { label?: string }) | null;
-  secondaryCta?: (CtaTarget & { label?: string }) | null;
+  primaryCta?: (CtaTarget & { label?: string; openInNewTab?: boolean }) | null;
+  secondaryCta?: (CtaTarget & { label?: string; openInNewTab?: boolean }) | null;
   headingId: string;
   primaryVariant?: 'primary' | 'navy';
 }
@@ -36,8 +37,6 @@ const {
 
 const standIn =
   (image?.asset as { source?: { name?: string } } | null | undefined)?.source?.name === 'unsplash';
-const newTab = (c?: (CtaTarget & { openInNewTab?: boolean }) | null) =>
-  !!c && (c.openInNewTab || c.linkType === 'external');
 ---
 
 <PhotoHero headingId={headingId} photo class="hb-hero--page" standIn={standIn}>
@@ -65,8 +64,7 @@ const newTab = (c?: (CtaTarget & { openInNewTab?: boolean }) | null) =>
             primaryVariant === 'primary' ? 'btn-auburn--primary' : 'btn-auburn--navy',
           ]}
           href={ctaHref(primaryCta)}
-          target={newTab(primaryCta) ? '_blank' : undefined}
-          rel={newTab(primaryCta) ? 'noopener noreferrer' : undefined}
+          {...newTab(ctaHref(primaryCta), primaryCta.openInNewTab)}
         >
           {primaryCta.label}
         </a>
@@ -75,8 +73,7 @@ const newTab = (c?: (CtaTarget & { openInNewTab?: boolean }) | null) =>
         <a
           class="hb-ghost"
           href={ctaHref(secondaryCta)}
-          target={newTab(secondaryCta) ? '_blank' : undefined}
-          rel={newTab(secondaryCta) ? 'noopener noreferrer' : undefined}
+          {...newTab(ctaHref(secondaryCta), secondaryCta.openInNewTab)}
         >
           {secondaryCta.label}
         </a>

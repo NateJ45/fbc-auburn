@@ -718,7 +718,7 @@ The items below apply to any project built on this starter. Replace the angle-br
 
 - [ ] Lighthouse: Performance 95+, Accessibility 100, Best Practices 100, SEO 100 on the deployed Cloudflare URL
 - [ ] Contact form test submission reaches the correct inbox
-- [ ] All external links open in a new tab with correct `rel` attributes
+- [ ] Links to other websites open in a new tab with correct `rel` attributes, and none of our own pages do (`src/lib/new-tab.ts` decides, for every block)
 - [ ] Sitemap submitted to Google Search Console
 
 ---

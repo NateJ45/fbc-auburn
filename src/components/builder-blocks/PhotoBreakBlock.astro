@@ -17,6 +17,7 @@
 import SanityImage from '@/components/SanityImage.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
 import { ctaHref } from '@/lib/church-cta-href';
+import { newTab } from '@/lib/new-tab';
 import { photoBreakShot } from '@/data/shot-list';
 import type { ProjectedPhotoBreakSection } from '@/lib/builderBlocks.types';
 
@@ -32,10 +33,7 @@ const shot = photoBreakShot(block.image);
 const hasPhoto = Boolean(block.image?.asset);
 const line = block.line?.trim();
 const link = block.link?.label ? block.link : null;
-const newTab = link?.openInNewTab || link?.linkType === 'external';
 const href = link ? ctaHref(link) : '';
-// A link to another site opens in a new tab; one inside this site does not.
-const external = newTab && /^https?:/i.test(href);
 ---
 
 {(shot || hasPhoto) && (
@@ -70,12 +68,7 @@ const external = newTab && /^https?:/i.test(href);
               {line}
             </p>
             {link && (
-              <a
-                class="pbreak__link"
-                href={href}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
-              >
+              <a class="pbreak__link" href={href} {...newTab(href, link.openInNewTab)}>
                 {link.label} <span aria-hidden="true">→</span>
               </a>
             )}

@@ -27,6 +27,7 @@ import { stoneIconSrc, stoneSrcs } from '@/components/motion/stones';
 import PathToTheDoor from '@/components/porch/PathToTheDoor.astro';
 import { pathStones } from '@/lib/porch';
 import { withTrailingSlash } from '@/lib/href';
+import { newTab, opensNewTab } from '@/lib/new-tab';
 import type { ProjectedStonePathSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -42,7 +43,6 @@ const stones = pathStones(block.stones);
 const icons = await Promise.all(stones.map((s) => stoneIconSrc(s.stone.icon)));
 const steps = await stoneSrcs();
 const chips = stones.filter((s) => s.where);
-const isExternal = (href: string) => /^https?:\/\//.test(href);
 const idOf = (key: string) => `${headingId}-${key}`;
 ---
 
@@ -117,14 +117,9 @@ const idOf = (key: string) => `${headingId}-${key}`;
             <div class="pt-more">
               {s.stone.body && <p class="pt-body">{s.stone.body}</p>}
               {s.link && (
-                <a
-                  class="pt-go"
-                  href={isExternal(s.link.href) ? s.link.href : withTrailingSlash(s.link.href)}
-                  target={isExternal(s.link.href) ? '_blank' : undefined}
-                  rel={isExternal(s.link.href) ? 'noopener noreferrer' : undefined}
-                >
+                <a class="pt-go" href={withTrailingSlash(s.link.href)} {...newTab(s.link.href)}>
                   {s.link.label}
-                  {isExternal(s.link.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                  {opensNewTab(s.link.href) && <span class="sr-only"> (opens in a new tab)</span>}
                 </a>
               )}
             </div>

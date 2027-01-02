@@ -15,6 +15,7 @@
 // Light only (rule 3). The statement's lines come from the one text field, split at line breaks.
 import '@/styles/porch.css';
 import StoneIcon from '@/components/StoneIcon.astro';
+import { anchorFor } from '@/lib/church-anchors';
 import type { ProjectedGospelColumnSection } from '@/lib/builderBlocks.types';
 
 interface Props {
@@ -26,6 +27,9 @@ interface Props {
 const { block, headingId, opens = false } = Astro.props;
 const Heading = opens ? 'h1' : 'h2';
 const Sub = opens ? 'h2' : 'h3';
+// Opening the page, this block's own heading is the page's title and carries no name, so the name that
+// Home and Next steps link to (/what-we-believe/#the-gospel) belongs to the gospel's heading beside it.
+const columnId = opens ? anchorFor(block._key, `${headingId}-col`) : `${headingId}-col`;
 const lines = (block.quote ?? '')
   .split('\n')
   .map((l) => l.trim())
@@ -51,12 +55,9 @@ const hasColumn = !!(block.columnHeading || block.highlight || lines.length);
       {block.intro && <p class="gc-lede">{block.intro}</p>}
 
       {hasColumn && (
-        <article
-          class="gc-column"
-          aria-labelledby={block.columnHeading ? `${headingId}-col` : undefined}
-        >
+        <article class="gc-column" aria-labelledby={block.columnHeading ? columnId : undefined}>
           {block.columnHeading && (
-            <Sub id={`${headingId}-col`} class="gc-col-title">
+            <Sub id={columnId} class="gc-col-title">
               {block.columnHeading}
             </Sub>
           )}

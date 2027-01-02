@@ -11,6 +11,7 @@
 import ChurchBand from '@/components/church-blocks/ChurchBand.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import { ctaHref } from '@/lib/church-cta-href';
+import { newTab } from '@/lib/new-tab';
 import { photoCardColumns } from '@/lib/builder-blocks';
 import type { CadenceSurface } from '@/lib/surfaces';
 import type { ProjectedPhotoCardsSection } from '@/lib/builderBlocks.types';
@@ -48,7 +49,6 @@ const sizes =
     >
       {cards.map((c, i) => {
         const link = c.link?.label ? c.link : null;
-        const newTab = link?.openInNewTab || link?.linkType === 'external';
         return (
           <li class:list={['pcard', link && 'shape-card pcard--link']}>
             <div class="pcard__pic shape-step">
@@ -73,8 +73,7 @@ const sizes =
                 <a
                   href={ctaHref(link)}
                   class="pcard__link"
-                  target={newTab ? '_blank' : undefined}
-                  rel={newTab ? 'noopener noreferrer' : undefined}
+                  {...newTab(ctaHref(link), link.openInNewTab)}
                 >
                   {c.title}
                 </a>
