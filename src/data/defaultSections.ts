@@ -17,6 +17,7 @@
 // that a seeded project receives as its first content.
 
 import type { PageBuilderBlock } from '@/lib/pageBuilder.types';
+import { WELCOME_WORDS } from '@/lib/invite';
 
 /** One plain Portable Text paragraph. */
 function para(key: string, text: string) {
@@ -342,6 +343,24 @@ export const DEFAULT_BULLETIN_SECTIONS: PageBuilderBlock[] = [
 ];
 
 /**
+ * The page a friend opens from an invitation (/come/, and /come/wednesday/). Built even when its
+ * Studio page is unpublished, so an invitation that was sent never leads nowhere.
+ */
+export const DEFAULT_COME_SECTIONS: PageBuilderBlock[] = [
+  {
+    _type: 'inviteWelcomeSection',
+    _key: 'default-come',
+    ...WELCOME_WORDS,
+    primaryCta: { _type: 'ctaBlock', label: 'Plan your visit', href: '/plan-your-visit/' },
+    secondaryCta: {
+      _type: 'ctaBlock',
+      label: 'Tell us you’re coming',
+      href: '/plan-your-visit/#coming',
+    },
+  },
+];
+
+/**
  * The Studio pages whose addresses are always built (the built-in buttons and menus point at
  * them), with what each shows when there is no such page in Sanity. Keyed by slug; the slugs are
  * repeated as literals inside getStaticPaths in [slug].astro (rule 10).
@@ -362,6 +381,12 @@ export const BUILT_IN_PAGES: Record<
     seoDescription:
       "The newest Sunday bulletin from First Baptist Church of Auburn: the order of service, the week's news and the dates to keep.",
     pageBuilder: DEFAULT_BULLETIN_SECTIONS,
+  },
+  come: {
+    title: 'You’re invited',
+    seoDescription:
+      'When to come, where to go and what to expect at First Baptist Church of Auburn in Hamilton, Ohio.',
+    pageBuilder: DEFAULT_COME_SECTIONS,
   },
 };
 

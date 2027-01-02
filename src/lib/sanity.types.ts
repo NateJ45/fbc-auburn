@@ -482,6 +482,12 @@ export type PrivatePage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -1560,12 +1566,42 @@ export type SectionPreset = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & FaqSection)
     | ({
         _key: string;
       } & DynamicListSection)
   >;
   note?: string;
+};
+
+export type InviteWelcomeSection = {
+  _type: 'inviteWelcomeSection';
+  heading?: string;
+  sundayLine?: string;
+  wednesdayLine?: string;
+  wednesdayDoor?: string;
+  primaryCta?: CtaBlock;
+  secondaryCta?: CtaBlock;
+  hidden?: boolean;
+};
+
+export type InviteMakerSection = {
+  _type: 'inviteMakerSection';
+  heading?: string;
+  intro?: string;
+  sundayCard?: string;
+  sundayWords?: string;
+  wednesdayCard?: string;
+  wednesdayWords?: string;
+  eventCard?: string;
+  eventWords?: string;
+  hidden?: boolean;
 };
 
 export type FormReference = {
@@ -3887,6 +3923,12 @@ export type PrivacyPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -4183,6 +4225,12 @@ export type PrivacyPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -4436,6 +4484,12 @@ export type Page = {
     | ({
         _key: string;
       } & ContactPanelSection)
+    | ({
+        _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -4886,6 +4940,12 @@ export type SermonsPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -5162,6 +5222,12 @@ export type SermonsPage = {
     | ({
         _key: string;
       } & ContactPanelSection)
+    | ({
+        _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -5549,6 +5615,12 @@ export type JournalPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -5835,6 +5907,12 @@ export type JournalPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6086,6 +6164,12 @@ export type ContactPage = {
     | ({
         _key: string;
       } & ContactPanelSection)
+    | ({
+        _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -6403,6 +6487,12 @@ export type ContactPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6694,6 +6784,12 @@ export type FaqPage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
   >;
 };
@@ -6945,6 +7041,12 @@ export type AboutPage = {
     | ({
         _key: string;
       } & ContactPanelSection)
+    | ({
+        _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
     | ({
         _key: string;
       } & SyncedSection)
@@ -7307,6 +7409,12 @@ export type HomePage = {
       } & ContactPanelSection)
     | ({
         _key: string;
+      } & InviteMakerSection)
+    | ({
+        _key: string;
+      } & InviteWelcomeSection)
+    | ({
+        _key: string;
       } & SyncedSection)
     | ({
         _key: string;
@@ -7640,6 +7748,8 @@ export type AllSanitySchemaTypes =
   | SectionPresetReference
   | SyncedSection
   | SectionPreset
+  | InviteWelcomeSection
+  | InviteMakerSection
   | FormReference
   | ContactPanelSection
   | CircleGallerySection

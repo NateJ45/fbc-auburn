@@ -60,7 +60,8 @@ export async function getStaticPaths() {
   // always built. With no such page in Sanity (a fresh clone, or no project), the page below
   // renders its BUILT_IN_PAGES sections. The literals live here for the same isolated-scope
   // reason as RESERVED (rule 10); keep them in step with BUILT_IN_PAGES in defaultSections.ts.
-  const ALWAYS = ['plan-your-visit', 'give', 'bulletin'];
+  // 'come' is the page behind a sent invitation, so it is never missing (2027-01-02).
+  const ALWAYS = ['plan-your-visit', 'give', 'bulletin', 'come'];
   const all = [...slugs, ...ALWAYS.filter((s) => !slugs.includes(s))];
   return all.filter((slug) => !RESERVED.has(slug)).map((slug) => ({ params: { slug } }));
 }
@@ -87,7 +88,8 @@ const description = (pageDoc as any).seoDescription ?? '';
 const seoImage = (pageDoc as any).seoImage ?? undefined;
 // "Keep this page out of Google" (page.hideFromSearch). The other half of that
 // switch is the sitemap filter in astro.config.mjs, which drops the same page.
-const noindex = (pageDoc as any).hideFromSearch === true;
+// The page behind an invitation is for the friend who was sent it, so it is never in search.
+const noindex = (pageDoc as any).hideFromSearch === true || slug === 'come';
 // The generated share card's small line: the opening banner's eyebrow ("Through the week").
 const shareKicker: string | undefined =
   withoutHidden<any>((pageDoc as any).pageBuilder).find((s: any) => s?._type === 'heroSection')

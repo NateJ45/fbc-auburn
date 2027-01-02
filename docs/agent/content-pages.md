@@ -77,6 +77,26 @@ A section whose block key is in `src/lib/church-anchors.ts` gets that name as it
 | `/plan-your-visit/#coming`         | `pyv-rsvp`    | The page head                               |
 | `/pastoral-care/#reach`            | `pc-reach`    | (free to link)                              |
 
+## An invitation (2027-01-02)
+
+Two Studio pages that are two halves of one thing. Neither has a field for a day, a time or an address: those are
+Church facts, and events are Events (`src/lib/invite-days.ts`).
+
+- **Invite a friend** (`page-invite`, `/invite/`): `InviteMakerBlock.astro` with `src/scripts/invite-maker.ts`. Words left
+  empty fall back to `INVITE_WORDS` (`src/lib/invite.ts`). `/invite/?for=<event address>` opens with that event chosen.
+  Samples, cancelled and past events are never offered, and a Sunday that is called off moves to the next one.
+- **You're invited** (`page-come`, `/come/`, and `/come/wednesday/` from the same document): `InviteWelcomeBlock.astro`. Its
+  answers are the rows of `visitAnswersSection` on Plan your visit. Always built, even with the page archived or
+  missing, so an invitation that was already sent never breaks. Never in search or the sitemap (`astro.config.mjs`).
+- **Turning it off** is archiving `Invite a friend`.
+- **The name.** The link ends in `#from=Ruth`: letters, spaces, hyphens and apostrophes, 24 characters at most, one rule in
+  `inviteName()` and again in `src/scripts/invite-greeting.js` (a raw inline script, so it runs before anything that counts
+  visits). It is written with `textContent`, taken out of the address, and kept only in that tab's history entry. Anything
+  else reads "You're invited." `invite-greeting.test.ts` holds the hostile list: add to it, never loosen the rule.
+- **Each day has an address of its own** because a text message shows the picture of the page it links to.
+- **The drawing** is `scripts/lib/church-scene.mjs`, from the church's own front. After changing it run
+  `node scripts/build-invite-art.mjs`; `church-scene.test.mjs` fails while the four pictures in `src/assets/brand/invite/` are old.
+
 ## The pages, in order
 
 - **Home** (`homePage`, drawn by HomeBoard): hero (the welcome is the one "Come as you are"; the

@@ -27,6 +27,10 @@ const CASES: Array<[string, string, Expected]> = [
     { event: 'give_click', params: { destination: 'give_page', location: 'page' } },
   ],
   ['/giveaway/', 'page', null],
+  ['/invite/?for=soup-supper', 'page', { event: 'invite_open', params: { location: 'page' } }],
+  ['/invited/', 'page', null],
+  // The invitation itself is never looked at: not the words, the link, or whose name is in it.
+  ['sms:?&body=Hi%20https%3A%2F%2Fchurch.example.org%2Fcome%2F%23from%3DRuth', 'page', null],
   [
     'https://tithe.ly/give_new/www/#/tithely/give-one-time/123',
     'page',
@@ -108,6 +112,8 @@ test('privacy sentence names what is sent and nothing that is not', () => {
   for (const word of [
     'giving links',
     'calendar files',
+    'inviting a friend',
+    'never a name',
     'social media pages',
     'video links',
     'map and directions links',

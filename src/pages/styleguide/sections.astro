@@ -29,6 +29,7 @@ import { FIXTURE_FORMS } from '@/lib/church-form-fixtures';
 import { FIXTURE_RSVP_BLOCK } from '@/lib/mail-fixtures';
 import { churchDataNow } from '@/lib/church-feeds';
 import { addDays, churchNow } from '@/lib/church-facts';
+import { INVITE_WORDS, WELCOME_WORDS } from '@/lib/invite';
 
 /** A church day `n` days from the build (negative: before it). */
 const SOON = (n: number) => addDays(churchNow(churchDataNow()).date, n);
@@ -1598,6 +1599,45 @@ const SECTIONS: Record<string, unknown>[] = [
     _key: 'bb-text-showcase',
     statement:
       'Together we seek to know Christ, make Him known, and glorify God in all that we do.',
+  },
+  // An invitation (2027-01-02): the card a member makes, and the page their friend opens.
+  { _type: 'inviteMakerSection', _key: 'bb-invite-maker', ...INVITE_WORDS },
+  // The answers are sample text here; on the page they are the ones from Plan your visit.
+  {
+    _type: 'inviteWelcomeSection',
+    _key: 'bb-invite-welcome',
+    ...WELCOME_WORDS,
+    primaryCta: {
+      label: 'Plan your visit',
+      linkType: 'external',
+      externalUrl: '/plan-your-visit/',
+    },
+    secondaryCta: {
+      label: 'Tell us you’re coming',
+      linkType: 'external',
+      externalUrl: '/contact/',
+    },
+    rows: [
+      {
+        _key: 'w1',
+        _type: 'visitAnswer',
+        question: 'Where do I park?',
+        answer: 'Sample answer about parking.',
+        detail: 'A sample line about the lot and the front doors.',
+      },
+      {
+        _key: 'w2',
+        _type: 'visitAnswer',
+        question: 'What about my kids?',
+        answer: 'Sample answer about children.',
+      },
+      {
+        _key: 'w3',
+        _type: 'visitAnswer',
+        question: 'What do I wear?',
+        answer: 'Sample answer about clothes.',
+      },
+    ],
   },
   // Six blocks scouted from Details (2026-12-14). Every minute, quote, name and line below is SAMPLE
   // text for the thumbnail; the church types the real ones (a block with none draws nothing).
