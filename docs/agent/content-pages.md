@@ -45,7 +45,10 @@ write). Edit the words in the Studio, but keep the block keys: anchors hang off 
   visitor's first name once the message has gone. The words are in Contact page > The form > The church
   sign beside the form; empty lines use the sign's own (`src/lib/church-sign.ts`), and the Studio
   refuses words that do not fit its two rows of 13 letters. The bottom line is worship from Church
-  facts. Under 1024px it shows only with the thank you; with the side card on it is left out.
+  facts. Under 1024px it shows only with the thank you; with the side card on it is left out. The same
+  sign stands on the page for a link that leads nowhere (`404.astro`): "Lost? We can help", set in Page
+  not found > What the church sign says. Any page can carry it: put it in `data-sign-scope` and give a
+  link `data-sign-says={signSays('Welcome home')}`.
 - **One child safety sentence, worded the same everywhere**: Plan your visit's Your kids, and the
   Kids and The children's room cards on Ministries. Since 2026-11-19 all three hold the same ASK
   (`SAFETY_ASK` in `finished-copy.mjs`), not a guess: it must be exactly true, so only Jacob can

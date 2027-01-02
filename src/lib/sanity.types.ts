@@ -779,6 +779,7 @@ export type NotFoundPage = {
   eyebrow?: string;
   headline?: string;
   body?: string;
+  signWords?: string;
   heroImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;

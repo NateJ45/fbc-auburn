@@ -427,10 +427,10 @@ The content-led design (2026-12-12, `docs/design-directions/2026-12-12-content-l
     just pressed, and the page moves there if it must. A send that fails keeps every word, says so in
     plain words in a tinted box edged in red, and gives a phone number. A link that says who the message
     is for shows as a line over the boxes that can be taken off, never as words in the message box.
-  - **The 404 (2026-12-13):** "4, the round mark, 4" set very large in Young Serif sand, the mark
-    standing in for the zero; on a computer resting on a quarter of the mark tips it that way on a
-    soft spring. Then "Off the path", the plain title, the short line, the site search and three
-    ruled rows (Plan your visit, Sermons, Home) with a quiet "Get in touch" under them.
+  - **The page for a link that leads nowhere** (404, 2027-01-02): the church's sign beside the words, "Lost? We can help". It answers
+    the way back somebody points at ("See you Sunday", "Come and listen", "Welcome home"). Then "Off the path", the plain title, the
+    short line, the site search and three ruled rows (Plan your visit, Sermons, Home) with a quiet "Ask a question" under them. On a
+    phone the sign stands over the words, on a line as wide as they are.
   - **Big statement** (any page, 2026-12-13; About and Plan your visit first): one of the church's own
     lines set very large in Young Serif on the page's ground, in a wide column with a brick (or a small
     line) in a narrow one beside it from 64rem; stacked on a phone. A size down over 100 characters. As
