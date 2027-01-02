@@ -16,6 +16,7 @@
 import LastSunday from '@/components/church/LastSunday.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import ShotRequest from '@/components/ShotRequest.astro';
+import SampleTag from '@/components/church/SampleTag.astro';
 import { exampleSrc, shotFor } from '@/data/shot-list';
 import { splitStega } from '@/lib/preview-stega';
 import { getChurchFacts } from '@/lib/church-data';
@@ -167,6 +168,7 @@ const showWatch = Boolean(watch) && (inPreview || !watchIsStale(namedDate, now))
                     <span class="hb-week__what">
                       {r.what} · {r.time}
                       {r.where && `, ${r.where}`}
+                      <SampleTag sample={r.sample} />
                     </span>
                     {r.note && !r.cancelled && <span class="hb-week__note">{r.note}</span>}
                   </p>

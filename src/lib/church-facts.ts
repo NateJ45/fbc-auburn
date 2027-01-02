@@ -1006,6 +1006,8 @@ export interface WeekRow {
   note: string;
   /** The event's own page on this site (an event typed in the Studio), when it has one. */
   href?: string;
+  /** A sample event, drawn with its "Sample" tag (src/lib/sample-content.ts). */
+  sample?: boolean;
 }
 
 /** How many days ahead "This week" looks (today plus six). */
@@ -1116,6 +1118,7 @@ export function thisWeek(
       note: '',
       start: o.startMinutes ?? -1,
       ...(o.href ? { href: o.href } : {}),
+      ...(o.sample ? { sample: true } : {}),
     });
   }
 

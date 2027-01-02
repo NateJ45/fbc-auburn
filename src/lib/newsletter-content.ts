@@ -100,7 +100,8 @@ interface RawIssue {
  * the Worker).
  */
 async function comingUp(days: number): Promise<MailItem[]> {
-  const events = toCalendarEvents(await loadEventDocs().catch(() => null));
+  // Samples never go out in an email (src/lib/sample-content.ts).
+  const events = toCalendarEvents(await loadEventDocs().catch(() => null)).filter((e) => !e.sample);
   if (!events.length) return [];
   const now = new Date();
   const until = addDays(churchClock(now).date, days);

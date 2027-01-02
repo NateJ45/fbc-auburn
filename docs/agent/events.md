@@ -51,6 +51,24 @@ dates, runs of weeks and "today's has finished" all come from `church-calendar.t
 - **Sign-up** (2026-12-13). `EVENTS_QUERY` reads `signup` and `signupUrl`, and `CalendarEvent.signup`
   carries the page's form (`/events/<slug>/#signup`) or the outside link, for the quick panel.
 
+## Samples (2027-01-01)
+
+Until launch, six made-up events and six made-up posts are live so the pages can be seen full
+(`scripts/content/sample-content.mjs`). `isSample()` in `src/lib/sample-content.ts` tells them by their
+id, which starts `sample-`; `toCalendarEvent` puts `sample: true` on the event, and the flag travels on
+`Occurrence`, `WeeklyItem`, `DatedItem` and `WeekRow`.
+
+- **Shown, with a tag:** `SampleTag.astro` (a small dashed "Sample") sits beside the title on Home's hero
+  card and Coming up, This week, the noticeboard (list, pinned card and month), the News and notes list,
+  cards, related posts and newer/older links. The quick panel, the event page and the post page carry
+  `SampleNote.astro`, which says nothing is planned for the date.
+- **Left out:** `/events.ics` and the event page's "Add to my calendar"; the subscribe buttons while every
+  event is a sample; sign-up forms and links; share buttons; the newsletter's "Coming up"; the news feed;
+  the Christmas page's service cards; JSON-LD; the sitemap; and site search (a sample's page is noindex).
+- **In the Studio** a sample shows "Sample" in the lists and as a badge in the editor. Editing one leaves it a
+  sample, because its id does not change. Duplicate makes a copy with an id of its own, which is a real one.
+- Tests: `src/lib/sample-content.test.ts`.
+
 ## The noticeboard's views (2026-12-14)
 
 The Events page's `noticeboardSection` leads each row with a date column (weekday, the day in display numerals, the month), then the title, time and place. Above the board a two-button control, **List** (default) and **Month** (`aria-pressed` buttons, both Tab and Enter or Space operable), is built in the browser. List is the week strip and the rows of the chosen week; Month is a seven-column grid of the month with the day pressed showing that day's rows beneath it (Calendly's month picker, Details: https://www.details.so/inspo/calendly-b1fafb). A day with nothing on is a disabled button, so the keyboard only stops on days with events; the month steps from today's month to the month six weeks ahead. The grid keeps seven columns at 320px (day number and a dot), so the control stays on phones. Without script the control and grid stay hidden and all six weeks of rows show. Logic: `monthGrid`, `shiftMonth`, `monthKeyOf` in `src/lib/porch.ts`; spec `tests/events-board.spec.ts`.

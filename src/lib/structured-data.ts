@@ -46,8 +46,9 @@ export interface EventsLdOptions {
   address?: unknown;
 }
 
-/** One schema.org Event per calendar row; null when there are none. */
-export function calendarEventsJsonLd(rows: DatedItem[], opts: EventsLdOptions): string | null {
+/** One schema.org Event per calendar row (samples left out); null when there are none. */
+export function calendarEventsJsonLd(all: DatedItem[], opts: EventsLdOptions): string | null {
+  const rows = all.filter((r) => !r.sample);
   if (!rows.length) return null;
   const events = rows.map((r) => {
     const timed = r.startMinutes !== null;
