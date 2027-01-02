@@ -1,0 +1,129 @@
+/* Safe to edit by hand.
+   The church at dusk behind Home's welcome (ChurchAtDusk.astro; the Studio's "What is behind the
+   welcome?"). This sheet stands it in the hero. The drawing is the first thing in the column of words
+   and takes the height they leave, so its ground line is always right above them, its steeple always
+   below the menu, and the light from its door always falls across them, at any width and height. The
+   sky goes up from the ground line and the lot down from it, edge to edge.
+   Loaded with Home's full hero (home-hero-full.css), which it follows. Light only (rule 3): an
+   evening in a picture, not a dark theme. */
+
+.hb-hero.hb-hero--dusk,
+html[data-hero-under] .hb-hero--full.hb-hero--dusk {
+  overflow: clip;
+  background: #160904;
+}
+.hb-hero--dusk .hb-hero__inner {
+  flex: 1 1 auto;
+}
+.hb-hero--dusk .hb-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: flex-start;
+}
+
+.hb-dusk {
+  position: relative;
+  z-index: -1;
+  flex: 1 1 0;
+  min-height: 10.5rem;
+  margin-bottom: 22px;
+  container-type: size;
+}
+.hb-dusk::before,
+.hb-dusk::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 300vw;
+  height: 200vh;
+  translate: -50% 0;
+}
+/* The sky, from the horizon up: the last of the light, then the evening. */
+.hb-dusk::before {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    #d58a49 0,
+    #a9562b 13cqh,
+    #71311a 34cqh,
+    #43190c 66cqh,
+    #260f07 100cqh,
+    #1a0a05 150cqh
+  );
+}
+/* The lot, from the horizon down. */
+.hb-dusk::after {
+  top: 100%;
+  background: linear-gradient(to bottom, #2c130a 0, #1d0c06 7rem, #160904 22rem);
+}
+.hb-dusk .cw {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: min(100cqh, 56cqw);
+  aspect-ratio: 860 / 444;
+}
+.hb-dusk .cw > svg {
+  height: 100%;
+}
+
+/* One line for the welcome, so the building keeps its size. */
+@media (min-width: 961px) {
+  html[data-hero-under] .hb-hero--full.hb-hero--dusk {
+    padding-top: calc(var(--hdr-h, 0px) + 8px);
+  }
+  /* On a short laptop screen the church gives up height, so both buttons are still on it. */
+  html[data-hero-under] .hb-hero--dusk .hb-hero__copy {
+    max-height: calc(100svh - var(--hdr-h, 0px) - 3rem);
+  }
+  html[data-hero-under] .hb-hero--full.hb-hero--dusk .hb-h1,
+  .hb-hero--dusk .hb-h1 {
+    font-size: clamp(50px, 6vw, 80px);
+  }
+}
+@media (max-width: 960px) {
+  html[data-hero-under] .hb-hero--full.hb-hero--dusk .hb-hero__copy {
+    padding-top: calc(var(--hdr-h, 0px) + 10px);
+  }
+  .hb-dusk {
+    min-height: 7.5rem;
+  }
+  .hb-dusk .cw {
+    left: 50%;
+    height: min(100cqh, 61cqw, 24rem);
+    translate: -50% 0;
+  }
+}
+
+/* The words stand still: the scroll layer leaves this hero alone (data-flow="off"), and as the page
+   moves on only the words lift and fade. The church stays where it is and the evening goes darker. */
+html.motion .hb-hero.hb-hero--dusk .hb-hero__copy,
+html[data-hero-under] .hb-hero-wrap .hb-hero.hb-hero--dusk .hb-hero__copy {
+  animation: none;
+}
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html[data-hero-under] .hb-hero-wrap .hb-hero--dusk .hb-hero__copy > :not(.hb-dusk) {
+      animation: hb-away-copy linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 calc(var(--hand) * 0.6);
+    }
+    html[data-hero-under] .hb-hero-wrap .hb-hero--dusk .hb-hero__copy > :focus-within {
+      animation: none;
+    }
+    html[data-hero-under] .hb-hero-wrap .hb-hero--dusk .hb-dusk {
+      animation: hb-away-dim linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+
+@media print {
+  .hb-dusk {
+    display: none !important;
+  }
+}

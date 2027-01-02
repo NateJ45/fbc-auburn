@@ -70,9 +70,11 @@ interface Props {
         menuPhoto?: { asset?: { _ref?: string; _id?: string } | null } | null;
       })
     | null;
+  /** Draw Home's header on a styleguide page that stands for Home (/styleguide/home-dusk/). */
+  home?: boolean;
 }
 
-const { siteSettings } = Astro.props as Props;
+const { siteSettings, home = false } = Astro.props as Props;
 
 const brandName = siteSettings?.siteName ?? siteSettings?.title ?? site.name;
 const availability = siteSettings?.availabilityStatus ?? '';
@@ -166,7 +168,7 @@ const navComplete = NAV_ITEMS.length <= DESKTOP_ITEMS;
 
 // The live path, so the draft preview of Home draws Home's header too (src/lib/page-path.ts).
 const pathname = publicPath(Astro.url.pathname);
-const isHome = pathname === '/';
+const isHome = home || pathname === '/';
 // Home's Sunday note (board E), derived from Church facts; never typed. The menu carries the same
 // facts on every page (Home audit research, 2026-10-17: people open the menu to find times).
 const noteFacts = isHome ? allFacts : null;

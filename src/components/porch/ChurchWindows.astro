@@ -10,13 +10,20 @@
 // groups), so a phone gets the picture alone. Measurements and tests: src/lib/church-front.ts. Who
 // stands in a window is the group's own choice in the Studio ("Who is in its window").
 // No script. With reduced motion the lights are simply on.
+//
+// Home can stand the same church behind its welcome, at dusk (home/ChurchAtDusk.astro). It asks for
+// the `picture`: no names and no links, a place behind the building and one in front of it, and
+// every color a variable, so the evening is set in one place, over there.
 import { mortar, person } from '@/lib/church-drawing';
 import { FRONT, leaves, windowsAt, type GroupWindow, type WindowScene } from '@/lib/church-front';
 
 interface Props {
   groups: GroupWindow[];
+  /** The building alone, standing on the bottom edge of the drawing: Home at dusk. */
+  picture?: boolean;
 }
-const { groups } = Astro.props;
+const { groups, picture = false } = Astro.props;
+const Frame = picture ? 'div' : 'nav';
 
 const { left, corner, right, eaves, floor, ground, ridge, door, window: win } = FRONT;
 const middles = windowsAt(groups.length);
@@ -99,7 +106,8 @@ const bushes = [bush(52, 64, 31), bush(122, 76, 38), bush(206, 60, 28), bush(270
 // ---- Who is in a window ----
 // Each scene is drawn in a box 52 wide and 88 high, heads under the sash. `red` is someone in red.
 type Who = [x: number, y: number, grown: boolean, size: number, red?: boolean];
-const people: Record<WindowScene, Who[]> = {
+const people: Record<WindowScene | 'empty', Who[]> = {
+  empty: [],
   people: [
     [14, 90, true, 2.1],
     [38, 91, true, 1.95, true],
@@ -128,7 +136,8 @@ const people: Record<WindowScene, Who[]> = {
   ],
 };
 /** The things in a window, over and around the people: [what it is made of, its shape]. */
-const things: Record<WindowScene, [string, string][]> = {
+const things: Record<WindowScene | 'empty', [string, string][]> = {
+  empty: [],
   people: [
     ['line', 'M26 0v9'],
     ['ink', 'M13 21a13 13 0 0 1 26 0z'],
@@ -166,17 +175,18 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
 ---
 
 {groups.length > 0 && (
-  <nav class="cw" aria-label="Choose a group" data-no-bgpath>
+  <Frame class="cw" aria-label={picture ? undefined : 'Choose a group'} data-no-bgpath>
     <svg
-      viewBox={`0 ${FRONT.top} ${FRONT.width} ${ground + 8 - FRONT.top}`}
+      viewBox={`0 ${FRONT.top} ${FRONT.width} ${ground + (picture ? 0 : 8) - FRONT.top}`}
       aria-hidden="true"
       focusable="false"
     >
+      <slot name="behind" />
       {trees.map((t) => (
         <>
           <path class="cw-trunk" d={t.trunk} />
           {t.crown.map((d, i) => (
-            <path fill={tones[i]} d={d} />
+            <path fill={`var(--cw-leaf-${i + 1}, ${tones[i]})`} d={d} />
           ))}
         </>
       ))}
@@ -196,8 +206,8 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
       />
       <path class="cw-board" d={boards(door, ridge, (right - corner) / 2, eaves, 11)} />
       {[
-        { x: left, y: FASCIA, w: corner - left, fill: 'var(--auburn-red)' },
-        { x: corner, y: eaves, w: right - corner, fill: '#98401f' },
+        { x: left, y: FASCIA, w: corner - left, fill: 'var(--cw-brick, var(--auburn-red))' },
+        { x: corner, y: eaves, w: right - corner, fill: 'var(--cw-brick-front, #98401f)' },
       ].map((w) => (
         <g transform={`translate(${w.x} ${w.y})`}>
           <path fill={w.fill} d={`M0 0h${w.w}v${floor - w.y}H0z`} />
@@ -220,7 +230,7 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
       />
 
       {groups.map((g, i) => (
-        <g class={`cw-win cw-win--${i + 1}`}>
+        <g class={`cw-win cw-win--${i + 1}`} style={`--i: ${i}`}>
           <svg
             x={middles[i] - win.width / 2}
             y={win.top}
@@ -264,11 +274,19 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
         <circle cx={door - 19.5} cy={floor - 37.5} r="4.3" />
         <path class="cw-arm" d={`M${door - 8} ${floor - 18}l-10-16`} />
       </g>
+      {[-1, 1].map((side) => (
+        <g class="cw-leaf">
+          <path
+            class="cw-wall cw-thin"
+            d={`M${door + side * 29} 244l${side * 19} 6v${floor - 250}h${side * -19}z`}
+          />
+          <path class="cw-knob" d={`M${door + side * 35} 292v.01`} />
+        </g>
+      ))}
       <path
         class="cw-wall cw-thin"
-        d={`M${door - 29} 244l-19 6v${floor - 250}h19zM${door + 29} 244l19 6v${floor - 250}h-19zM${door - 66} 216h9v${floor - 216}h-9zM${door + 57} 216h9v${floor - 216}h-9z`}
+        d={`M${door - 66} 216h9v${floor - 216}h-9zM${door + 57} 216h9v${floor - 216}h-9z`}
       />
-      <path class="cw-knob" d={`M${door - 35} 292v.01M${door + 35} 292v.01`} />
       <path class="cw-wall" d={`M${door - 74} 218L${door} 167l74 51z`} />
       <path class="cw-board" d={boards(door, 167, 74, 218, 10)} />
       <path class="cw-edge" d={`M${door - 74} 218h148`} />
@@ -286,16 +304,19 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
       <path class="cw-rail" d={rail} />
       <path class="cw-wall cw-edge" d={`M${TOP} ${floor + 4}L${TOP + RUN} ${ground}H${TOP}z`} />
       <path class="cw-bush" d={bushes} />
-      <path class="cw-ground" d={`M4 ${ground}H852`} />
+      <slot name="front" />
+      {!picture && <path class="cw-ground" d={`M4 ${ground}H852`} />}
     </svg>
-    <ul role="list">
-      {groups.map((g, i) => (
-        <li style={`--x: ${((middles[i] / FRONT.width) * 100).toFixed(2)}%`}>
-          <a href={`#${g.id}`}>{g.title}</a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+    {!picture && (
+      <ul role="list">
+        {groups.map((g, i) => (
+          <li style={`--x: ${((middles[i] / FRONT.width) * 100).toFixed(2)}%`}>
+            <a href={`#${g.id}`}>{g.title}</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Frame>
 )}
 
 <style>
@@ -406,32 +427,13 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
   }
   /* The lights come on along the building, one after another, as the page opens. */
   @media (prefers-reduced-motion: no-preference) {
-    .cw-glass {
-      animation: cw-on 500ms ease-out backwards;
+    .cw-glass,
+    .cw-scene {
+      animation: cw-on var(--cw-slow, 500ms) ease-out
+        calc(var(--cw-first, 250ms) + var(--i) * var(--cw-next, 180ms)) backwards;
     }
     .cw-scene {
-      animation: cw-in 500ms ease-out backwards;
-    }
-    .cw-win--1 * {
-      animation-delay: 250ms;
-    }
-    .cw-win--2 * {
-      animation-delay: 430ms;
-    }
-    .cw-win--3 * {
-      animation-delay: 610ms;
-    }
-    .cw-win--4 * {
-      animation-delay: 790ms;
-    }
-    .cw-win--5 * {
-      animation-delay: 970ms;
-    }
-    .cw-win--6 * {
-      animation-delay: 1150ms;
-    }
-    .cw-win--7 * {
-      animation-delay: 1330ms;
+      animation-name: cw-in;
     }
   }
   @keyframes cw-on {
@@ -446,9 +448,11 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
   }
 
   /* ---- The drawing ---- */
-  .cw-wall,
   .cw-paper {
     fill: var(--cw-paper);
+  }
+  .cw-wall {
+    fill: var(--cw-trim, var(--cw-paper));
   }
   .cw-edge,
   .cw-thin,
@@ -512,7 +516,7 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
     fill: var(--cw-candle);
   }
   .cw-shade {
-    fill: var(--auburn-red-dark);
+    fill: var(--cw-porch, var(--auburn-red-dark));
   }
   .cw-roof {
     fill: var(--cw-ink);
@@ -521,24 +525,22 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
     stroke-linejoin: round;
   }
   .cw-shingle {
-    stroke: #7a4b38;
+    stroke: var(--cw-tile, #7a4b38);
     stroke-width: 1.5;
     stroke-dasharray: 15 3;
   }
   .cw-board {
-    stroke: #e0d0bf;
+    stroke: var(--cw-boards, #e0d0bf);
     stroke-width: 1.5;
   }
   .cw-mortar {
-    stroke: var(--auburn-gold);
+    stroke: var(--cw-joints, var(--auburn-gold));
     stroke-width: 1;
     opacity: 0.6;
   }
   .cw-frame,
-  .cw-sash,
-  .cw-steam,
-  .cw-cup {
-    stroke: var(--cw-paper);
+  .cw-sash {
+    stroke: var(--cw-trim, var(--cw-paper));
     stroke-width: 6;
   }
   .cw-sash {
@@ -546,11 +548,12 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
   }
   .cw-steam,
   .cw-cup {
+    stroke: var(--cw-paper);
     stroke-width: 2.6;
     stroke-linecap: round;
   }
   .cw-rail {
-    stroke: var(--cw-paper);
+    stroke: var(--cw-trim, var(--cw-paper));
     stroke-width: 3.4;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -563,14 +566,14 @@ const greeter = person(door + 4, floor + 2, true, 2.5);
     stroke-width: 2;
   }
   .cw-bush {
-    fill: var(--auburn-gold);
+    fill: var(--cw-hedge, var(--auburn-gold));
     stroke: var(--cw-ink);
     stroke-width: 2.4;
     stroke-linejoin: round;
   }
   .cw-trunk {
-    fill: var(--auburn-green);
-    stroke: var(--auburn-green);
+    fill: var(--cw-trunks, var(--auburn-green));
+    stroke: var(--cw-trunks, var(--auburn-green));
     stroke-width: 5;
     stroke-linecap: round;
     stroke-linejoin: round;
