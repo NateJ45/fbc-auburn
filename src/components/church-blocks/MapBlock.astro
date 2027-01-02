@@ -4,9 +4,17 @@
 // address from Church facts, Google Maps and Apple Maps buttons, nothing loaded from a map service
 // until a visitor taps one), with Church facts' "How to find us" line and the block's own extra
 // directions above it. Renders nothing when no address is set.
+//
+// With ways to drive in (2027-01-01) the drawn strip gives way to something a driver can use: pick
+// your town, and its turns run down a brick path to the church. The picker is a plain group of radio
+// buttons and CSS, so it needs no script, and a printout carries every way.
 import ChurchBand from './ChurchBand.astro';
 import ChurchMap from '@/components/church/ChurchMap.astro';
+import NotConfirmed from '@/components/church/NotConfirmed.astro';
+import StoneIcon from '@/components/StoneIcon.astro';
 import { getChurchFacts } from '@/lib/church-data';
+import { waySteps } from '@/lib/details-blocks';
+import { surfaceClass } from '@/lib/surfaces';
 import type { ProjectedMapSection } from '@/lib/churchBlocks.types';
 
 interface Props {
@@ -17,9 +25,86 @@ interface Props {
 const { block, surface, headingId } = Astro.props;
 const { address } = await getChurchFacts();
 const lines = [address?.findUs, block.note].filter((l): l is string => Boolean(l?.trim()));
+const ways = (block.ways ?? [])
+  .map((w) => ({ from: w.from?.trim() ?? '', steps: waySteps(w.steps) }))
+  .filter((w) => w.from && w.steps.length);
 ---
 
-{address && (
+{address && ways.length > 0 && (
+  <section
+    class:list={[surfaceClass(surface), 'cb way']}
+    data-church-block={block._type}
+    aria-labelledby={block.heading ? headingId : undefined}
+    aria-label={!block.heading ? 'Map and directions' : undefined}
+  >
+    <div class="way__in mx-auto max-w-content px-m py-section-lg" data-reveal>
+      <div class="way__where">
+        {block.heading && (
+          <h2 id={headingId} class="font-display text-h2 auburn-h2">
+            {block.heading}
+          </h2>
+        )}
+        {block.intro && <p class="cb-intro">{block.intro}</p>}
+        <address class="way__address">
+          {address.lines.map((line, i) => (
+            <span>
+              {line}
+              {i === address.lines.length - 1 && <NotConfirmed confirmed={address.confirmed} />}
+            </span>
+          ))}
+        </address>
+        <div class="way__buttons">
+          <a class="btn-auburn btn-auburn--secondary press-tactile" href={address.mapsUrl} target="_blank" rel="noopener">
+            Open in Google Maps<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a class="btn-auburn btn-auburn--secondary press-tactile" href={address.appleMapsUrl} target="_blank" rel="noopener">
+            Apple Maps<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+        {lines.map((l) => (
+          <p class="way__note">{l}</p>
+        ))}
+      </div>
+      <div class="way__card" role="radiogroup" aria-labelledby={`${headingId}-ways`}>
+        <h3 class="way__ask" id={`${headingId}-ways`}>
+          Which way are you coming?
+        </h3>
+        {ways.map((w, i) => (
+          <>
+            <input
+              class="way__pick"
+              type="radio"
+              name={`${headingId}-way`}
+              id={`${headingId}-way-${i}`}
+              checked={i === 0}
+            />
+            <label class="way__town" for={`${headingId}-way-${i}`}>
+              From {w.from}
+            </label>
+          </>
+        ))}
+        {ways.map((w) => (
+          <ol class="way__steps" aria-label={`From ${w.from}`}>
+            {w.steps.map((step, n) => (
+              <li class="way__step">
+                {n === w.steps.length - 1 ? (
+                  <StoneIcon name="church" size={96} class="way__church" />
+                ) : (
+                  <span class="way__dot" aria-hidden="true">
+                    {n + 1}
+                  </span>
+                )}
+                <p>{step}</p>
+              </li>
+            ))}
+          </ol>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{address && ways.length === 0 && (
   <ChurchBand
     type={block._type}
     heading={block.heading}

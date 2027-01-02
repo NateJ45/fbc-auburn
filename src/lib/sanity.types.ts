@@ -3015,6 +3015,12 @@ export type MapSection = {
   heading?: string;
   intro?: string;
   note?: string;
+  ways?: Array<{
+    from?: string;
+    steps?: string;
+    _type: 'mapWay';
+    _key: string;
+  }>;
   hidden?: boolean;
 };
 

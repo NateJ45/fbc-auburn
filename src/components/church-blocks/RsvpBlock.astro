@@ -11,6 +11,7 @@
 // above the form ("You told us: grown-ups, kids"). With no `?party=` the line stays hidden. The
 // words come from partyWords() in src/lib/planner.ts, which keeps only the known keys.
 import ChurchBand from './ChurchBand.astro';
+import StoneIcon from '@/components/StoneIcon.astro';
 import RsvpForm from '@/components/RsvpForm';
 import { eventKey, normalizeRsvpBlock, whenWords } from '@/lib/mail-rsvp';
 import { TIME_ZONE } from '@/lib/newsletter-content';
@@ -39,6 +40,10 @@ const closed = ev?.closesAt ? Date.parse(ev.closesAt) <= Date.now() : false;
     label={`RSVP: ${ev.name}`}
     beside
   >
+    <div slot="under" class="cb-welcome" aria-hidden="true">
+      <StoneIcon name="open-door" size={148} />
+      <StoneIcon name="handshake" size={120} />
+    </div>
     <div class="cb-form-wrap" data-rsvp={key}>
       <p class="cb-form-note rsvp-party" data-rsvp-party hidden></p>
       {/* A date or a place, led by the event's name; the name alone would only repeat the heading. */}

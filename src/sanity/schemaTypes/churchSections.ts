@@ -56,6 +56,7 @@ import { TimelineIcon } from '@sanity/icons/Timeline';
 import { imageWithAlt } from './_imageWithAlt';
 import { lookField } from './_appearanceFields';
 import { rsvpSection } from './rsvpSection';
+import { WAYS_MAX } from '../../lib/details-blocks';
 
 // ── Shared fields ────────────────────────────────────────────────────────────
 
@@ -198,6 +199,42 @@ export const mapSection = defineType({
       rows: 2,
       description:
         'Like "Park in the side lot and use the glass doors." The address and the short "How to find us" line come from Church facts.',
+    }),
+    // 2027-01-01: the turns from each town, drawn as a brick path that ends at the church. With none
+    // the block keeps its drawn map strip.
+    defineField({
+      name: 'ways',
+      title: 'Ways to drive in (optional)',
+      type: 'array',
+      description:
+        'One for each town people come from. Visitors pick their town and see its turns as a path to the church.',
+      validation: (R) => R.max(WAYS_MAX),
+      of: [
+        defineArrayMember({
+          name: 'mapWay',
+          title: 'Way in',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'from',
+              title: 'Coming from',
+              type: 'string',
+              description: 'Just the town, like "Hamilton".',
+              validation: (R) => R.required().max(24),
+            }),
+            defineField({
+              name: 'steps',
+              title: 'The turns, each on its own line',
+              type: 'text',
+              rows: 4,
+              description:
+                'Press Enter after each turn. The last line is the arrival, like "The church is 3.5 miles on the left."',
+              validation: (R) => R.required().max(400),
+            }),
+          ],
+          preview: { select: { title: 'from', subtitle: 'steps' } },
+        }),
+      ],
     }),
   ],
   preview: {

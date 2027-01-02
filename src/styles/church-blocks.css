@@ -1691,3 +1691,191 @@ fieldset.cb-field legend {
 .cb.bg-muted .cb-moment__card {
   background: var(--background);
 }
+
+/* ---- Map and directions, with ways to drive in (2027-01-01) ---------------------------------
+   Where we are on the left; on the right a card with a course of brick along its top, where a
+   visitor picks their town and follows a brick path down to the church. */
+.way__in {
+  display: grid;
+  gap: 2.25rem;
+}
+.way__address {
+  display: grid;
+  margin-top: 1.5rem;
+  font-style: normal;
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+.way__address span:first-child {
+  font-weight: 700;
+}
+.way__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.25rem;
+}
+.way__note {
+  max-width: 30rem;
+  margin: 1.5rem 0 0;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.way__card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.6rem;
+  overflow: hidden;
+  padding: calc(var(--pad-card) + 12px) var(--pad-card) var(--pad-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+}
+.way__card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  background: var(--brick-course);
+}
+.way__ask {
+  flex: 1 0 100%;
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: 1.2;
+}
+.way__pick {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.way__town {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--heading-solid) 25%, transparent);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .way__town:hover {
+    border-color: var(--heading-solid);
+  }
+}
+.way__pick:checked + .way__town {
+  border-color: var(--heading-solid);
+  background: var(--heading-solid);
+  color: #fff;
+}
+.way__pick:focus-visible + .way__town {
+  outline: 3px solid var(--ring, var(--heading-solid));
+  outline-offset: 2px;
+}
+.way__steps {
+  display: none;
+  position: relative;
+  flex: 1 0 100%;
+  gap: 1.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.way__pick:nth-of-type(1):checked ~ .way__steps:nth-of-type(1),
+.way__pick:nth-of-type(2):checked ~ .way__steps:nth-of-type(2),
+.way__pick:nth-of-type(3):checked ~ .way__steps:nth-of-type(3),
+.way__pick:nth-of-type(4):checked ~ .way__steps:nth-of-type(4),
+.way__pick:nth-of-type(5):checked ~ .way__steps:nth-of-type(5),
+.way__pick:nth-of-type(6):checked ~ .way__steps:nth-of-type(6) {
+  display: grid;
+}
+/* The path: bricks laid end to end from the first turn to the church door. */
+.way__steps::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: 3rem;
+  left: calc(3rem - 5px);
+  width: 10px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(#8e3519 0 22px, transparent 22px 26px);
+}
+.way__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.1rem;
+}
+.way__step p {
+  margin: 0;
+  max-width: 30em;
+  line-height: 1.5;
+}
+.way__dot {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border: 4px solid var(--heading-solid);
+  border-radius: 50%;
+  background: var(--background);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.way__church {
+  width: 6rem;
+  height: auto;
+  background: var(--background);
+}
+.way__step:last-child p {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: 1.25;
+}
+@media (min-width: 64rem) {
+  .way__in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+}
+@media print {
+  .way__card .way__steps {
+    display: grid;
+  }
+  .way__pick,
+  .way__town {
+    display: none;
+  }
+}
+
+/* ---- RSVP: a door held open beside the form, on a wide screen where the form runs long ------ */
+.cb-welcome {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .cb-welcome {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 1.5rem;
+    max-width: 24rem;
+    margin-top: 3rem;
+    padding: 2.5rem 1.5rem 0;
+    border-bottom: 12px solid transparent;
+    border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+    background:
+      linear-gradient(#f1e8de, #f1e8de) padding-box,
+      var(--brick-course) border-box;
+  }
+}

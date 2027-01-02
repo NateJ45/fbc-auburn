@@ -203,3 +203,15 @@ export function visitAnswerRows(
 export function withoutEmptyDetails<T extends { _type?: string }>(sections: T[]): T[] {
   return sections.filter((s) => !drawsNothing(s as { _type?: string }));
 }
+
+/** The most towns the Map and directions block takes (one row of buttons on a phone is three). */
+export const WAYS_MAX = 6;
+
+/**
+ * The turns of one way in (the Map and directions block): a line each. One long line is cut at its
+ * sentences, so directions pasted as a paragraph still read as steps. "3.5 miles" is not an end.
+ */
+export function waySteps(text: string | null | undefined): string[] {
+  const lines = (text ?? '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  return lines.length === 1 ? lines[0].split(/(?<=[.!?])\s+/) : lines;
+}

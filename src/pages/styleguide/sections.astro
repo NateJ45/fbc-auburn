@@ -662,6 +662,25 @@ const SECTIONS: Record<string, unknown>[] = [
     note: 'Park in the side lot and come in through the glass doors.',
   },
   {
+    _type: 'mapSection',
+    _key: 'cb-map-ways',
+    heading: 'Find us, with ways to drive in',
+    intro: 'Easy to reach from either side of the river.',
+    note: 'Look for the white steeple.',
+    ways: [
+      {
+        _key: 'w1',
+        from: 'Northtown',
+        steps: 'Take Main Street south.\nTurn right at the second light.\nThe church is a mile on the left.',
+      },
+      {
+        _key: 'w2',
+        from: 'Southtown',
+        steps: 'Take the bridge north. Turn left at the school. The church is on the right.',
+      },
+    ],
+  },
+  {
     _type: 'beliefsSection',
     _key: 'cb-beliefs',
     heading: 'What we believe',
