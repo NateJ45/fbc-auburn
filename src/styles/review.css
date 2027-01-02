@@ -1,15 +1,14 @@
 /* ---- The review page (/review/, 2027-01-01) ------------------------------------------------------
-   ReviewPage.astro. One person, one phone, one thing at a time: large type, rows a thumb can hit
-   (64px), one button at the foot of the screen. The only picture of progress is the wall at the top:
-   one brick for each thing, laid from the bottom course up. Values are the site's own tokens
-   (auburn.css :root). The site's header, footer and bars step aside, so nothing competes with the task. */
+   ReviewPage.astro. One person, one phone, one thing at a time: large type, rows a thumb can hit,
+   one loud button to a screen. The one picture is progress itself (ReviewProgress.astro): large on
+   the first and last steps, small in the strip at the top between them. Values are the site's own
+   tokens (auburn.css :root). The site's header, footer and bars step aside, so nothing competes. */
 
 body:has([data-review]) > :not(#main) {
   display: none;
 }
 
 .rv {
-  --rv-brick: var(--space-2);
   display: grid;
   grid-template-rows: auto 1fr auto; /* the foot stays at the foot, however short the step */
   min-height: 100svh;
@@ -37,88 +36,102 @@ body:has([data-review]) > :not(#main) {
   }
 }
 
-/* ---- The wall ---------------------------------------------------------------------------------- */
+/* ---- Progress ------------------------------------------------------------------------------------ */
 .rv-top {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   align-items: center;
-  column-gap: var(--space-4);
-  row-gap: var(--space-1);
-  padding-block: var(--space-3);
-  background: var(--background);
+  gap: var(--space-4);
+  padding-block: var(--space-2);
 }
 .rv-home {
-  display: block;
-  grid-row: span 2;
-  border-radius: var(--radius-control);
-}
-.rv-home img {
-  display: block;
-  width: 44px;
-  height: 44px;
-  object-fit: cover;
-  object-position: left center;
-}
-.rv-wall {
-  --joint: 2px;
-  --brick: calc((100% - 9 * var(--joint)) / 10 - 0.01px);
-  display: flex;
-  flex-wrap: wrap-reverse; /* the first course is the bottom one */
-  gap: var(--joint);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rv-wall li {
   flex: none;
-  width: var(--brick);
-  height: var(--rv-brick);
-  border: 1px solid var(--border);
-  border-radius: 1px;
-  background: var(--muted);
+  border-radius: var(--radius-pill);
 }
-/* Running bond: every other course begins and ends with half a brick. */
-.rv-wall li:nth-child(21n + 11),
-.rv-wall li:nth-child(21n) {
-  width: calc((var(--brick) - var(--joint)) / 2);
+.rv-mark {
+  display: block;
+  width: 48px;
+  height: 48px;
 }
-.rv-wall li[data-laid] {
-  border-color: transparent;
-  background: var(--auburn-red);
+.rv-mark__ring {
+  fill: #fffdf8;
+  stroke: var(--border);
+  stroke-width: 16;
 }
-.rv-wall li[data-laid]:nth-child(3n) {
-  background: color-mix(in srgb, var(--auburn-red) 84%, black);
+.rv-mark path {
+  fill: var(--border);
 }
-.rv-wall li[data-laid]:nth-child(5n + 2) {
-  background: color-mix(in srgb, var(--auburn-red) 88%, white);
+.rv-mark .rv-mark__cross {
+  fill: #fffdf8;
+}
+.rv-mark [data-laid] path {
+  fill: var(--tone);
+}
+.rv[data-finished] .rv-mark__ring {
+  stroke: var(--auburn-red);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rv-wall li[data-new] {
-    animation: rv-lay 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  .rv-mark [data-new] {
+    animation: rv-lay 460ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .rv-mark path,
+  .rv-mark__ring {
+    transition:
+      fill 200ms,
+      stroke 600ms 400ms;
   }
 }
 @keyframes rv-lay {
   from {
     opacity: 0;
-    transform: translateY(-14px);
+    transform: translateY(-130px);
   }
 }
 .rv-count {
+  display: grid;
   margin: 0;
-  font-size: var(--fs-small);
   line-height: 1.3;
+  text-wrap: balance;
+}
+.rv-count small {
+  font-size: var(--fs-small);
   color: var(--muted-foreground);
 }
 .rv-side {
   display: none;
 }
 
-/* ---- Words -------------------------------------------------------------------------------------- */
+/* On a phone the strips at the top and the foot run the full width of the screen. */
+@media (width < 64rem) {
+  .rv:not([data-at='start'], [data-at='send']) .rv-top,
+  .rv-foot {
+    position: sticky;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: var(--background);
+  }
+  .rv:not([data-at='start'], [data-at='send']) .rv-top {
+    top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rv-foot {
+    border-top: 1px solid var(--border);
+  }
+  .rv:is([data-at='start'], [data-at='send']) .rv-top {
+    padding-top: var(--space-6);
+  }
+  .rv:is([data-at='start'], [data-at='send']) .rv-mark {
+    width: 112px;
+    height: 112px;
+  }
+  .rv[data-at='start'] .rv-count small {
+    display: none;
+  }
+}
+
+/* ---- Words --------------------------------------------------------------------------------------- */
 .rv-main {
-  padding-block: var(--space-6) var(--space-16);
+  padding-block: var(--space-6) var(--space-12);
 }
 .rv-h1,
 .rv-h2,
@@ -143,7 +156,7 @@ body:has([data-review]) > :not(#main) {
 }
 .rv-lead {
   max-width: 36em;
-  margin: var(--space-4) 0 var(--space-6);
+  margin: var(--space-3) 0 var(--space-5);
   font-size: var(--fs-lead);
   line-height: 1.5;
   text-wrap: pretty;
@@ -163,36 +176,14 @@ body:has([data-review]) > :not(#main) {
 .rv-note:empty {
   display: none;
 }
+.rv-hint {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--muted-foreground);
+}
 
 /* ---- Start: what there is to do ------------------------------------------------------------------ */
-.rv[data-at='start'] {
-  --rv-brick: clamp(1.25rem, 6vw, 2rem);
-}
-.rv[data-at='start'] .rv-top {
-  position: static;
-  grid-template-columns: 1fr;
-  row-gap: var(--space-4);
-  padding-top: var(--space-5);
-}
-.rv[data-at='start'] .rv-home {
-  justify-self: start;
-  grid-row: auto;
-}
-.rv[data-at='start'] .rv-home img {
-  width: auto;
-  height: 52px;
-  object-fit: contain;
-}
-.rv[data-at='start'] .rv-wall {
-  --joint: 3px;
-}
-.rv[data-at='start'] .rv-main {
-  padding-top: var(--space-4);
-}
-.rv-plan,
-.rv-pages,
-.rv-photos,
-.rv-side ol {
+.rv :is(ol, ul) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -214,6 +205,8 @@ body:has([data-review]) > :not(#main) {
 }
 .rv-plan__n {
   font-family: var(--font-display);
+  font-size: var(--fs-title);
+  line-height: 1;
   color: var(--auburn-red);
 }
 .rv-plan__t {
@@ -230,11 +223,11 @@ body:has([data-review]) > :not(#main) {
   color: var(--muted-foreground);
 }
 
-/* ---- The pages ------------------------------------------------------------------------------------ */
+/* ---- The pages: a contents page, one entry open at a time ------------------------------------------ */
 .rv-group {
-  margin: var(--space-10) 0 var(--space-2);
-  font-size: var(--fs-small);
-  font-weight: 600;
+  margin: var(--space-8) 0 var(--space-2);
+  font: 600 var(--fs-small) / 1.4 var(--font-body);
+  letter-spacing: 0;
   color: var(--muted-foreground);
 }
 .rv-page {
@@ -247,10 +240,10 @@ body:has([data-review]) > :not(#main) {
 .rv-page summary {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  align-items: baseline;
+  align-items: center;
   column-gap: var(--space-3);
-  row-gap: var(--space-1);
-  padding-block: var(--space-4);
+  min-height: 60px;
+  padding-block: var(--space-3);
   cursor: pointer;
   list-style: none;
 }
@@ -258,8 +251,8 @@ body:has([data-review]) > :not(#main) {
   display: none;
 }
 .rv-page__brick {
-  width: 26px;
-  height: 13px;
+  width: 27px;
+  height: 14px;
   border: 1.5px solid var(--input);
   border-radius: 2px;
 }
@@ -277,15 +270,14 @@ body:has([data-review]) > :not(#main) {
   font-size: var(--fs-small);
   color: var(--muted-foreground);
 }
-.rv-page__line {
-  grid-column: 2 / -1;
-  line-height: 1.45;
-  color: var(--muted-foreground);
-}
 .rv-page__in {
   display: grid;
   gap: var(--space-3);
   padding-bottom: var(--space-6);
+}
+.rv-page__line {
+  margin: 0 0 var(--space-2);
+  line-height: 1.5;
 }
 .rv-open {
   width: 100%;
@@ -293,15 +285,15 @@ body:has([data-review]) > :not(#main) {
 }
 .rv-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 5fr 7fr;
   gap: var(--space-3);
 }
 .rv-pick {
   min-height: 56px;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: 1.5px solid var(--input);
   border-radius: var(--radius-control);
-  background: var(--background);
+  background: #fffdf8;
   color: inherit;
   font: 600 var(--fs-button) / 1.25 var(--font-body);
   cursor: pointer;
@@ -315,7 +307,7 @@ body:has([data-review]) > :not(#main) {
   color: #ffffff;
 }
 
-/* ---- Boxes and choices ------------------------------------------------------------------------------ */
+/* ---- Boxes and choices ----------------------------------------------------------------------------- */
 .rv-box {
   display: grid;
   gap: var(--space-2);
@@ -332,11 +324,12 @@ body:has([data-review]) > :not(#main) {
   background: #fffdf8;
   color: inherit;
   font: 400 var(--fs-body) / 1.5 var(--font-body);
-  resize: vertical;
+  resize: none;
 }
 .rv-box textarea {
   field-sizing: content;
-  min-height: 7.5rem;
+  min-height: 7rem;
+  max-height: 60vh;
 }
 .rv-q {
   min-width: 0;
@@ -349,7 +342,7 @@ body:has([data-review]) > :not(#main) {
 }
 .rv-q__n {
   display: block;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   font-size: var(--fs-small);
   color: var(--muted-foreground);
 }
@@ -374,7 +367,7 @@ body:has([data-review]) > :not(#main) {
 .rv-opt span {
   display: flex;
   align-items: center;
-  min-height: 64px;
+  min-height: 60px;
   padding: var(--space-3) var(--space-5);
   border: 1.5px solid var(--input);
   border-radius: var(--radius-control);
@@ -384,8 +377,9 @@ body:has([data-review]) > :not(#main) {
   line-height: 1.3;
 }
 .rv-opt--quiet span {
-  background: transparent;
   border-style: dashed;
+  background: transparent;
+  color: var(--muted-foreground);
 }
 .rv-opt input:hover + span {
   background: var(--muted);
@@ -415,8 +409,7 @@ body:has([data-review]) > :not(#main) {
 .rv-logo {
   display: grid;
   place-items: center;
-  padding: var(--space-8) var(--space-5);
-  border: 1px solid var(--border);
+  padding: var(--space-6) var(--space-5);
   border-radius: var(--radius-card);
   background: #fffdf8;
 }
@@ -430,69 +423,57 @@ body:has([data-review]) > :not(#main) {
   min-height: 44px;
   color: var(--link);
   font-weight: 600;
+  text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* ---- Photos -------------------------------------------------------------------------------------------- */
+/* ---- Photos: a contact sheet, ticked off ------------------------------------------------------------ */
 .rv-photos {
-  display: grid;
-  gap: var(--space-8) var(--space-6);
-  margin-top: var(--space-8);
+  border-bottom: 1px solid var(--border);
 }
 .rv-photo {
   display: grid;
+  grid-template-columns: 84px 1fr 28px;
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border);
+  line-height: 1.4;
   cursor: pointer;
 }
-.rv-photo__pic {
-  position: relative;
-  margin-bottom: var(--space-3);
-}
-.rv-photo__pic img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
+.rv-photo img {
+  grid-area: 1 / 1 / -1 / 2;
+  width: 84px;
+  height: 104px;
   object-fit: cover;
-  object-position: center 30%;
   border-radius: var(--radius-card);
 }
-.rv-photo__pic small {
-  position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-3);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-tag, 4px);
-  background: #fffdf8;
-  font-size: var(--fs-small);
-}
-.rv-photo__t {
-  font-family: var(--font-display);
-  font-size: var(--fs-title);
-  line-height: 1.2;
-  color: var(--auburn-deep);
-}
-.rv-photo__u {
-  margin-top: var(--space-1);
-  color: var(--muted-foreground);
-}
-.rv-photo__tick {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 48px;
-  font-weight: 600;
-}
-.rv-photo__tick input {
-  width: 26px;
-  height: 26px;
+.rv-photo input {
+  grid-area: 1 / 3;
+  width: 28px;
+  height: 28px;
   margin: 0;
   accent-color: var(--auburn-red);
+  cursor: pointer;
+}
+.rv-photo__t {
+  grid-area: 1 / 2;
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rv-photo :is(.rv-photo__u, .rv-photo__h) {
+  grid-column: 2 / -1;
+}
+.rv-photo__u {
+  color: var(--muted-foreground);
 }
 
-/* ---- Send ------------------------------------------------------------------------------------------------ */
+/* ---- Send ------------------------------------------------------------------------------------------- */
 .rv-last {
-  margin-top: var(--space-12);
-  padding-top: var(--space-8);
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--border);
 }
 .rv-last > p {
@@ -501,17 +482,18 @@ body:has([data-review]) > :not(#main) {
 .rv-left a {
   color: var(--link);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.rv-sendrow {
-  display: grid;
-  gap: var(--space-3);
+.rv-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-3) var(--space-6);
   margin-top: var(--space-5);
 }
-.rv-sendrow .btn-auburn {
-  min-height: 60px;
-}
-.rv-read {
-  margin-top: var(--space-6);
+.rv-read[open] {
+  flex: 1 0 100%; /* the email takes the whole width, and the button moves under it */
 }
 .rv-read summary {
   display: inline-flex;
@@ -525,7 +507,6 @@ body:has([data-review]) > :not(#main) {
 .rv-read pre {
   margin: var(--space-2) 0 0;
   padding: var(--space-5);
-  border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: #fffdf8;
   font: 400 var(--fs-body) / 1.55 var(--font-body);
@@ -533,83 +514,109 @@ body:has([data-review]) > :not(#main) {
   overflow-wrap: anywhere;
 }
 
-/* ---- The foot: Back and the one next thing ------------------------------------------------------------------ */
+/* ---- The foot: Back, and the one next thing ---------------------------------------------------------- */
 .rv-foot {
-  position: sticky;
   bottom: 0;
-  z-index: 5;
   display: flex;
-  gap: var(--space-3);
-  align-self: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-  background: var(--background);
 }
 .rv-foot .btn-auburn {
   min-height: 56px;
+  color: var(--foreground);
 }
-.rv-foot [data-rv-next] {
+.rv-foot :is(.btn-auburn--navy, .btn-auburn--primary) {
+  color: #ffffff;
+}
+.rv-foot__say {
+  flex: 1 0 100%;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rv-foot__say:empty {
+  display: none;
+}
+.rv-foot [data-rv-back] {
+  justify-content: start; /* the word lines up with the margin; the thumb gets the whole box */
+  min-width: 5rem;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rv-foot :is([data-rv-next], [data-rv-send]) {
   flex: 1;
 }
 
-@media (min-width: 40rem) {
-  .rv-photos {
-    grid-template-columns: 1fr 1fr;
+/* A phone with its address bar showing is short: a question and all its answers still fit on it. */
+@media (width < 64rem) and (height < 720px) {
+  .rv-main {
+    padding-top: var(--space-4);
   }
-  .rv-sendrow {
-    display: flex;
+  .rv-lead {
+    margin-block: var(--space-2) var(--space-4);
+    line-height: 1.4;
+  }
+  .rv-opts {
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .rv-opt span {
+    min-height: 56px;
+  }
+  .rv-box textarea {
+    min-height: 6rem;
+  }
+  .rv-logo {
+    padding-block: var(--space-4);
+  }
+  .rv-foot {
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
   }
 }
 
-/* ---- On a computer: the wall and the four steps stand beside the work ------------------------------------------ */
+/* ---- On a computer: the mark and the four steps stand beside the work --------------------------------- */
 @media (min-width: 64rem) {
   .rv {
-    grid-template-columns: 18rem minmax(0, 42rem);
+    grid-template-columns: 17rem minmax(0, 40rem);
     grid-template-rows: 1fr auto;
     justify-content: center;
     column-gap: clamp(4rem, 8vw, 8rem);
     max-width: none;
   }
-  .rv .rv-top,
-  .rv[data-at='start'] .rv-top {
-    --rv-brick: 1.25rem;
+  .rv-top {
     position: sticky;
+    top: 0;
     grid-row: 1 / -1;
-    grid-template-columns: 1fr;
-    align-content: start;
     align-self: start;
-    row-gap: var(--space-4);
+    flex-direction: column;
+    align-items: start;
     padding-block: var(--space-12);
   }
-  .rv .rv-home,
-  .rv[data-at='start'] .rv-home {
-    grid-row: auto;
-    margin-bottom: var(--space-6);
+  .rv-mark {
+    width: 196px;
+    height: 196px;
   }
-  .rv .rv-home img,
-  .rv[data-at='start'] .rv-home img {
-    width: auto;
-    height: 64px;
-    object-fit: contain;
-  }
-  .rv .rv-wall {
-    --joint: 3px;
-  }
-  .rv .rv-main,
-  .rv[data-at='start'] .rv-main {
+  .rv-main {
     grid-column: 2;
-    padding-top: var(--space-12);
+    padding-top: var(--space-16);
   }
   .rv-foot {
-    grid-column: 2;
+    grid-column: 2; /* at the foot of the window on a short step, after the list on a long one */
+    padding-bottom: var(--space-10);
   }
-  .rv-foot [data-rv-next] {
+  .rv-foot :is([data-rv-next], [data-rv-send]) {
     flex: 0 1 18rem;
     margin-left: auto;
   }
   .rv-side {
     display: block;
+    align-self: stretch;
     margin-top: var(--space-4);
+    border-bottom: 1px solid var(--border);
   }
   .rv-side a {
     display: flex;
@@ -636,8 +643,14 @@ body:has([data-review]) > :not(#main) {
     font-size: var(--fs-small);
     color: var(--muted-foreground);
   }
+  .rv[data-at='start'] .rv-side {
+    display: none;
+  }
   .rv-open {
     width: auto;
     justify-self: start;
+  }
+  .rv-pair {
+    grid-template-columns: repeat(2, minmax(0, 13rem));
   }
 }

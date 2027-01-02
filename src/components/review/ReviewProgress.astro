@@ -1,0 +1,78 @@
+---
+// Safe to edit by hand
+// The review page's picture of progress: the church's own mark, a round wall of brick with the cross
+// left open in it. Every answer lays its bricks, bottom course first, so the cross comes clear as he
+// goes, and the finished wall is the logo.
+//
+// This piece is the site's own. Another site draws its own picture here: whatever carries
+// [data-rv-brick] is laid, in order, by review-page.ts, and the last one only when everything is
+// done. Colours and the small drop are in src/styles/review.css.
+import { MARK_BRICKS, MARK_CROSS, MARK_WALL } from '@/components/motion/mark-bricks.generated';
+
+// The brick tones of the logo itself.
+const TONES = ['#8E3519', '#7C2C17', '#96391B', '#A24B2B', '#893420', '#B05A38', '#9B4122'];
+
+type Shape = [number, number][];
+const shape = (d: string): Shape =>
+  [...d.matchAll(/(-?\d+) (-?\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const inside = (s: Shape, x: number, y: number) =>
+  s.reduce((within, [x1, y1], i) => {
+    const [x2, y2] = s[(i || s.length) - 1]!;
+    return y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !within : within;
+  }, false);
+const cross = MARK_CROSS.map(shape);
+
+/** How much of a brick is left to see, once the round edge and the cross have had their share. */
+function seen(d: string): number {
+  const brick = shape(d);
+  const xs = brick.map(([x]) => x);
+  const ys = brick.map(([, y]) => y);
+  const STEP = 8;
+  let area = 0;
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) {
+    for (let y = Math.min(...ys); y < Math.max(...ys); y += STEP) {
+      if (
+        Math.hypot(x - MARK_WALL.cx, y - MARK_WALL.cy) < MARK_WALL.r &&
+        inside(brick, x, y) &&
+        !cross.some((c) => inside(c, x, y))
+      ) {
+        area += STEP * STEP;
+      }
+    }
+  }
+  return area;
+}
+
+// A whole brick is about 11,500. Some are only slivers, and the first is hidden altogether: those
+// are laid along with the one after, so that every press of a button puts down something to see.
+const ENOUGH = 4500;
+const laid: { d: string; tone: string }[][] = [[]];
+let area = 0;
+MARK_BRICKS.forEach((b, i) => {
+  if (area >= ENOUGH) {
+    laid.push([]);
+    area = 0;
+  }
+  laid.at(-1)!.push({ d: b.d, tone: TONES[(i * 3 + b.course) % TONES.length]! });
+  area += seen(b.d);
+});
+---
+
+<svg class="rv-mark" viewBox="32 32 936 936" aria-hidden="true">
+  <clipPath id="rv-wall">
+    <circle cx={MARK_WALL.cx} cy={MARK_WALL.cy} r={MARK_WALL.r}></circle>
+  </clipPath>
+  <circle class="rv-mark__ring" cx={MARK_WALL.cx} cy={MARK_WALL.cy} r="459"></circle>
+  <g clip-path="url(#rv-wall)">
+    {laid.map((bricks) => (
+      <g data-rv-brick>
+        {bricks.map((b) => (
+          <path d={b.d} style={`--tone:${b.tone}`} />
+        ))}
+      </g>
+    ))}
+    {MARK_CROSS.map((d) => (
+      <path class="rv-mark__cross" d={d} />
+    ))}
+  </g>
+</svg>

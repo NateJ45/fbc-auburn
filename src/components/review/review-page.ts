@@ -1,7 +1,9 @@
 // Foundation, edit with care
 // Moves the review page (ReviewPage.astro) from step to step and keeps every answer as it is given.
 //
-// The address carries the step, so the phone's Back button works. The site's page transitions would
+// The address carries the step (#pages, #q-logo), so the phone's Back button works. Nothing on the
+// page has those ids on purpose: the browser would jump to them after this script has put him back
+// at the page he was looking at. The site's page transitions would
 // answer a Back press between two steps by fetching the page again, so this page's history entries
 // carry no router state (the router leaves those alone), and the links that leave it are ordinary
 // page loads (data-astro-reload).
@@ -14,6 +16,7 @@ import {
   pageDone,
   photoMessage,
   progress,
+  questionDone,
   reviewRows,
   type DesignAnswer,
 } from '@/lib/review';
@@ -51,24 +54,46 @@ export function mountReview(root: HTMLElement) {
     for (const el of all(sel)) el.textContent = words;
   };
 
+  const bricks = [...root.querySelectorAll('[data-rv-brick]')];
+  const device = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ? 'computer'
+    : 'phone';
+  text('[data-rv-device]', device);
+
   let state = load();
   let laid = -1;
+  let begun = false;
   let copied = false;
 
   const keep = () => {
+    const kept = save(state);
     const note = one('[data-rv-nokeep]');
-    if (note) note.hidden = save(state);
+    if (note) note.hidden = kept;
+    text('[data-rv-kept]', kept ? `Saved on this ${device}` : 'This browser will not save it');
   };
 
   // ---- What the page shows for the answers so far ----------------------------------------------
   const paint = () => {
     const p = progress(REVIEW, state);
-    all('.rv-wall li').forEach((brick, i) => {
-      brick.toggleAttribute('data-laid', i < p.done);
-      brick.toggleAttribute('data-new', laid >= 0 && i >= laid && i < p.done);
+    begun = p.done > 0;
+    // The last brick waits for the last thing, and the first thing always lays one.
+    const up = begun ? Math.max(1, Math.floor((p.done / p.total) * bricks.length)) : 0;
+    bricks.forEach((brick, i) => {
+      brick.toggleAttribute('data-laid', i < up);
+      brick.toggleAttribute('data-new', laid >= 0 && i >= laid && i < up);
     });
-    laid = p.done;
-    text('[data-rv-done]', String(p.done));
+    laid = up;
+    root.toggleAttribute('data-finished', p.done === p.total);
+    const hello = one('[data-rv-hello]');
+    if (hello && begun) hello.textContent = hello.dataset.rvHello ?? '';
+    for (const el of all('[data-rv-again]')) el.hidden = !begun;
+    for (const el of all('[data-rv-first]')) el.hidden = begun;
+    text(
+      '[data-rv-count]',
+      begun
+        ? `${p.done === p.total ? 'All' : `${p.done} of`} ${p.total} done`
+        : `${p.total} things to do, and a brick for each`,
+    );
     text('[data-rv-tally="pages"]', `${p.pages} of ${p.pagesTotal}`);
     text('[data-rv-tally="questions"]', `${p.questions} of ${p.questionsTotal}`);
     text('[data-rv-tally="photos"]', p.photos ? `${p.photos} in the folder` : 'When you can');
@@ -135,15 +160,16 @@ export function mountReview(root: HTMLElement) {
     text('[data-rv-email]', `${email.subject}\n\n${email.body}`);
     copied = false;
     text('[data-rv-send]', 'Open my email');
+    text('[data-rv-sent]', '');
   };
 
   // ---- One step at a time ----------------------------------------------------------------------
-  const openRow = (path: string | undefined, focus: boolean) => {
+  const openRow = (path: string | undefined, go?: 'there' | 'on') => {
     const row = all<HTMLDetailsElement>('[data-rv-page]').find((r) => r.dataset.rvPage === path);
     if (!row) return;
     for (const other of all<HTMLDetailsElement>('[data-rv-page]')) other.open = other === row;
-    row.scrollIntoView({ block: 'center' });
-    if (focus) one('summary', row)?.focus({ preventScroll: true });
+    if (go) row.scrollIntoView({ block: 'center', behavior: go === 'there' ? 'instant' : 'auto' });
+    if (go === 'on') one('summary', row)?.focus({ preventScroll: true });
   };
   const nextRow = (after: string) => {
     const from = ROWS.findIndex((r) => r.path === after) + 1;
@@ -169,7 +195,6 @@ export function mountReview(root: HTMLElement) {
       else link.removeAttribute('aria-current');
     }
 
-    const begun = laid > 0;
     const foot = one('[data-rv-foot]');
     const back = one<HTMLAnchorElement>('[data-rv-back]');
     const next = one<HTMLAnchorElement>('[data-rv-next]');
@@ -178,6 +203,9 @@ export function mountReview(root: HTMLElement) {
       back.hidden = step === 'start';
       back.href = `#${STOPS[at - 1] ?? 'start'}`;
     }
+    const send = one('[data-rv-send]');
+    if (send) send.hidden = step !== 'send';
+    text('[data-rv-sent]', '');
     if (next) {
       const to = STOPS[at + 1];
       next.hidden = !to;
@@ -196,18 +224,36 @@ export function mountReview(root: HTMLElement) {
                 : 'Next';
     }
 
+    ready();
+
+    // Back from a page: to that page's row, or the next one when it has its answer.
     const seen = trip.get('page');
-    if (step === 'pages') {
-      if (!moved && seen) return openRow(pageDone(state, seen) ? nextRow(seen) : seen, false);
-      openRow(nextRow(''), false);
+    if (step === 'pages' && !moved && seen) {
+      return openRow(pageDone(state, seen) ? (nextRow(seen) ?? seen) : seen, 'there');
     }
+    const open = step === 'pages' ? nextRow('') : undefined;
+    openRow(open);
+    if (open && open !== ROWS[0]?.path) return openRow(open, 'there');
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (!moved) return;
-    window.scrollTo(0, 0);
     const heading =
       step === 'questions'
         ? one('[data-rv-q]:not([hidden]) [data-rv-focus]')
         : one(`[data-rv-step="${step}"] [tabindex="-1"]`);
     heading?.focus({ preventScroll: true });
+  };
+  /** One loud button to a screen: Next is quiet until this step has its answer. */
+  const ready = () => {
+    const stop = root.querySelector<HTMLElement>('[data-rv-q]:not([hidden])')?.dataset.rvQ;
+    const q = root.dataset.at === 'questions' && REVIEW.questions.find((x) => x.id === stop);
+    const wait =
+      root.dataset.at === 'pages' ? Boolean(nextRow('')) : q ? !questionDone(state, q) : false;
+    const next = one('[data-rv-next]');
+    next?.classList.toggle('btn-auburn--navy', !wait);
+    next?.classList.toggle('btn-auburn--secondary', wait);
+    const send = one('[data-rv-send]');
+    send?.classList.toggle('btn-auburn--primary', Boolean(state.design));
+    send?.classList.toggle('btn-auburn--secondary', !state.design);
   };
   const allGood = () => Object.fromEntries(ROWS.map((r) => [r.path, { good: true as const }]));
 
@@ -215,6 +261,7 @@ export function mountReview(root: HTMLElement) {
   const changed = () => {
     keep();
     paint();
+    ready();
   };
 
   root.addEventListener(
@@ -237,7 +284,12 @@ export function mountReview(root: HTMLElement) {
         else state.pages[path] = { good: true };
         changed();
         const next = state.pages[path] && nextRow(path);
-        if (next) openRow(next, true);
+        if (next) openRow(next, 'on');
+      } else if (row && el.closest('summary')) {
+        // Opening a row closes the one above it, which can carry this one off the screen.
+        requestAnimationFrame(() => {
+          if ((row as HTMLDetailsElement).open) row.scrollIntoView({ block: 'nearest' });
+        });
       } else if (row && el.closest('[data-rv-change]')) {
         const area = one<HTMLTextAreaElement>('textarea', row);
         if (state.pages[path]?.change !== undefined) delete state.pages[path];
@@ -257,8 +309,8 @@ export function mountReview(root: HTMLElement) {
         text(
           '[data-rv-sent]',
           ok
-            ? `Copied. Paste it into an email or a text to ${REVIEW.to.name}.`
-            : 'Your phone did not allow that. Open “Read the email first” below, then press and hold the words to copy them.',
+            ? `Copied. Now paste it into an email to ${REVIEW.to.email}.`
+            : `Your ${device} did not allow that. Open “Read the email first” above and copy the words from there.`,
         );
       } else if (link?.matches('[data-rv-send]')) {
         const mail = mailLink(REVIEW.to.email, composeEmail(REVIEW, state));
@@ -270,8 +322,8 @@ export function mountReview(root: HTMLElement) {
           text(
             '[data-rv-sent]',
             copied
-              ? 'You had a lot to say, so your answers are copied. Now open the email, press and hold in it, and tap Paste.'
-              : 'Your phone did not allow copying. Open “Read the email first” below and copy the words into the email.',
+              ? 'You had a lot to say, so your answers are copied. Now open the email and paste them in.'
+              : `Your ${device} did not allow copying. Open “Read the email first” above and copy the words into the email.`,
           );
           text('[data-rv-send]', 'Open the email and paste');
           copied = true;
@@ -280,8 +332,8 @@ export function mountReview(root: HTMLElement) {
         text(
           '[data-rv-sent]',
           mail.fits
-            ? 'Your email is open, with everything in it. Press Send there and you are finished. Thank you.'
-            : 'Press and hold in the email, tap Paste, then press Send there. Thank you.',
+            ? 'Press Send in the email that opened, and you are finished. Thank you. If nothing opened, use “Copy my answers”.'
+            : 'Paste your answers into the email that opened, then press Send there. Thank you.',
         );
       }
     },
@@ -314,16 +366,6 @@ export function mountReview(root: HTMLElement) {
       changed();
     },
     on,
-  );
-
-  // Opening a row closes the one above it, which can carry the row off the top of the screen.
-  root.addEventListener(
-    'toggle',
-    (event) => {
-      const row = event.target as HTMLDetailsElement;
-      if (row.open && row.matches('[data-rv-page]')) row.scrollIntoView({ block: 'nearest' });
-    },
-    { ...on, capture: true },
   );
 
   window.addEventListener('hashchange', () => show(true), on);

@@ -1,6 +1,7 @@
 /* ---- The bar at the foot of a page that is being looked over (ReviewBar.astro, 2027-01-01) ---------
-   Brown, so it is plainly not part of the page above it. It takes the place of the phone Sunday bar
-   and lifts the notes pill clear of itself. Review mode only; gone from the built site at launch. */
+   Brown, so it is plainly not part of the page above it. On a phone it keeps to one row, because he
+   is there to read the page. It takes the place of the phone Sunday bar and lifts the notes pill
+   clear of itself. Review mode only; gone from the built site at launch. */
 .rvb {
   position: fixed;
   inset: auto 0 0;
@@ -32,12 +33,13 @@
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) 10px;
   border: 1.5px solid #e3bfa6;
   border-radius: var(--radius-control);
   background: transparent;
   color: #ffffff;
   font: 600 var(--fs-action) / 1.2 var(--font-body);
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
 }
@@ -71,15 +73,28 @@
   background: #fffdf8;
   color: var(--foreground);
   font: 400 var(--fs-body) / 1.45 var(--font-body);
+  resize: none;
+}
+@media (width < 64rem) {
+  /* The page says its own name. Only what he cannot see there is written out. */
+  .rvb__name:not([data-say]),
+  .rvb__far {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 html[data-reviewing] body {
-  padding-bottom: 7.5rem;
+  padding-bottom: 5rem;
 }
 html[data-reviewing] .sundaybar {
   display: none;
 }
 html[data-reviewing] :is(.fj, .fj-back) {
-  bottom: 8.5rem;
+  bottom: 5.5rem;
 }
 @media (min-width: 64rem) {
   .rvb {
@@ -89,6 +104,7 @@ html[data-reviewing] :is(.fj, .fj-back) {
   .rvb__box {
     grid-column: 1 / -1;
     grid-row: 2;
+    max-width: 44rem;
   }
   .rvb__btn {
     flex: none;

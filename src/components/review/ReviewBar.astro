@@ -21,7 +21,7 @@ const row = reviewRows(REVIEW).find((p) => p.path === path);
     aria-label="Your review"
     hidden
   >
-    <p class="rvb__name">
+    <p class="rvb__name" data-say={row ? undefined : ''}>
       {row ? row.name : 'This page is not on your list'}
       <span data-rvb-said />
     </p>
@@ -33,7 +33,9 @@ const row = reviewRows(REVIEW).find((p) => p.path === path);
     )}
     <div class="rvb__row">
       <a class="rvb__btn" href={`${REVIEW_PATH}#pages`} data-rvb-back data-astro-reload>
-        <span data-rvb-back-words>Back to your list</span>
+        <span data-rvb-back-words>
+          Back<span class="rvb__far"> to your list</span>
+        </span>
       </a>
       {row && (
         <>
@@ -89,11 +91,14 @@ const row = reviewRows(REVIEW).find((p) => p.path === path);
       if (box) box.hidden = !yes;
       change?.setAttribute('aria-expanded', String(yes));
       bar.toggleAttribute('data-writing', yes);
-      if (words) words.textContent = yes ? 'Keep this and go back' : 'Back to your list';
+      if (words && yes) words.textContent = 'Keep this and go back';
     };
     const answer = load().pages[path];
     const said = find('[data-rvb-said]');
-    if (said && answer?.good) said.textContent = ': you said it looks good';
+    if (said && answer?.good) {
+      said.textContent = ': you said it looks good';
+      said.parentElement?.setAttribute('data-say', '');
+    }
     if (area && answer?.change) {
       area.value = answer.change;
       open(true);
