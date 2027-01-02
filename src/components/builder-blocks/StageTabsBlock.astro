@@ -56,7 +56,7 @@ const id = (i: number) => `${headingId}-stage-${i}`;
           {block.eyebrow}
         </p>
       )}
-      <Heading id={headingId} class="st-title">
+      <Heading id={headingId} class="stage-title">
         {block.heading}
       </Heading>
       {block.intro && <p class="st-lede">{block.intro}</p>}
@@ -90,7 +90,7 @@ const id = (i: number) => `${headingId}-stage-${i}`;
                 {s.links.map((l) =>
                   l.href ? (
                     <li>
-                      <a class="st-link" href={l.href}>
+                      <a class="stage-link" href={l.href}>
                         <span>{l.label}</span>
                         <span class="st-link__arrow" aria-hidden="true">
                           →
@@ -99,7 +99,7 @@ const id = (i: number) => `${headingId}-stage-${i}`;
                     </li>
                   ) : (
                     <li>
-                      <span class="st-link st-link--plain">{l.label}</span>
+                      <span class="stage-link stage-link--plain">{l.label}</span>
                     </li>
                   ),
                 )}
