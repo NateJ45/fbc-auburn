@@ -71,8 +71,11 @@
 /* From 768px, and only on a full-motion page (Home, the 404): phones and calm pages show their
    first screen as it is (flow.ts), so there is nothing to hold. */
 @media (min-width: 768px) {
-  html.motion:not(.flow-armed):has([data-flow-full]) :where(.hb-hero__copy, .board-head__copy) > *,
-  html.motion:not(.flow-armed):has([data-flow-full]) :where(.hb-hero__card, .board-head__photo) {
+  html.motion:not(.flow-armed):has([data-flow-full])
+    :where(.hb-hero__copy, .board-head__copy):not([data-flow='off'] *)
+    > *,
+  html.motion:not(.flow-armed):has([data-flow-full])
+    :where(.hb-hero__card, .board-head__photo):not([data-flow='off'] *) {
     animation: flow-hold 1.6s linear;
   }
 }
@@ -582,7 +585,7 @@ html.motion .mark-lay:focus-within .mark-lay__whole {
 }
 @supports (animation-timeline: view()) {
   html.motion:not(:has([data-flow-calm]))
-    main:is(:has(.board-head), :has(> .hb))
+    main:is(:has(.board-head), :has(> .hb), :has(.board-rule-wrap))
     section:is(.surface-feature, .surface-brick) {
     transform-origin: 50% 0;
     animation: flow-panel-rise linear both;
@@ -638,11 +641,12 @@ html.motion .mark-lay:focus-within .mark-lay__whole {
 /* ---- A verse inks in word by word (Details Vault text-reveal-02, "Fade In Text Reveal", scrub;
    the same reading pace as Andrea Diego Studio's statement) ----------------------------------
    text-reveal.ts cuts the verse into word spans and gives each its slice of the verse's crossing
-   (--tr-a to --tr-b). From a faint 0.15 to full ink, opacity only. The word's resting value is
+   (--tr-a to --tr-b). From 0.65 to full ink, opacity only: a word still waiting is read at 4.5:1 or
+   more on every ground we have (it was 0.15 until 2027-01-02, too faint to read ahead). The word's resting value is
    full ink, so with the animation off the verse is simply there. */
 @keyframes tr-ink {
   from {
-    opacity: 0.15;
+    opacity: 0.65;
   }
 }
 @supports (animation-timeline: view()) {

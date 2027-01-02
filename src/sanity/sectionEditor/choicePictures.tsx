@@ -181,7 +181,44 @@ function Tiles({ n }: { n: number }) {
 
 type Drawings = Record<string, () => ReactNode>;
 
+/** The church at dusk, small: lit windows, an open door, and its light across the words. */
+function Dusk() {
+  const light = L['--accent'];
+  return (
+    <g>
+      <rect x="0.5" y="0.5" width={W - 1} height={H - 1} rx="6" fill={C.deep} />
+      <rect x="0.5" y="24" width={W - 1} height="16" fill={C.brick} opacity={0.55} />
+      <path d="M0.5 40 H119.5 V69.5 a6 6 0 0 1 -6 6 H6.5 a6 6 0 0 1 -6 -6 Z" fill={C.ink} />
+      <path d="M66 40 H74 L100 75.5 H40 Z" fill={light} opacity={0.3} />
+      <path d="M58 24 L61.5 5 L65 24 Z" fill={C.line} />
+      <path d="M16 24 L22 15 H78 L86 24 Z" fill={C.ink} />
+      <rect x="18" y="24" width="66" height="16" fill={C.brick} />
+      <path d="M58 26 L70 16 L82 26 Z" fill={C.brick} stroke={C.line} strokeWidth="1.2" />
+      {[22, 31, 40, 49].map((x) => (
+        <rect key={x} x={x} y="28" width="5.5" height="8" fill={light} />
+      ))}
+      <rect x="66" y="28" width="8" height="12" fill={light} />
+      <Words x={12} y={48} w={56} lines={2} ink={C.card} soft={C.card} />
+    </g>
+  );
+}
+
 export const CHOICE_PICTURES: Record<string, Drawings> = {
+  'heroSection.scene': {
+    photo: () => (
+      <Frame>
+        <Photo x={0.5} y={0.5} w={W - 1} h={H - 1} r={6} />
+        <rect x="0.5" y="0.5" width={W - 1} height={H - 1} rx="6" fill={C.deep} opacity={0.35} />
+        <path d="M54 20 L70 29 L54 38 Z" fill={C.card} opacity={0.9} />
+        <Words x={12} y={48} w={56} lines={2} ink={C.card} soft={C.card} />
+      </Frame>
+    ),
+    dusk: () => (
+      <Frame>
+        <Dusk />
+      </Frame>
+    ),
+  },
   'heroSection.heroStyle': {
     arch: () => (
       <Frame>

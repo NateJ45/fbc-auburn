@@ -4,14 +4,13 @@
 // THE MODALS FIXTURE (2026-12-13): every porch modal on one page with fixed data, so
 // tests/porch-modals.spec.ts can drive them without sermons, events or stories in the Studio, and
 // so their look can be checked at any width: the sermon shelf and a sermon list (the watch room),
-// the events list and This week (the quick panel), people cards and the Leadership faces (their
-// story) and a gallery (the photo viewer). noindex, filtered from the sitemap (astro.config.mjs
-// matches '/styleguide'), and 'styleguide' is a reserved slug. Docs: docs/agent/modals.md.
+// the events list and This week (the quick panel), people cards (their story) and a gallery (the
+// photo viewer). noindex, filtered from the sitemap (astro.config.mjs matches '/styleguide'), and
+// 'styleguide' is a reserved slug. Docs: docs/agent/modals.md.
 import BaseLayout from '@/layouts/BaseLayout.astro';
 // The church blocks' styles, which a page normally gets through ChurchBlock.astro.
 import '@/styles/church-blocks.css';
 import SermonShelfBlock from '@/components/builder-blocks/SermonShelfBlock.astro';
-import LeaderLetterBlock from '@/components/builder-blocks/LeaderLetterBlock.astro';
 import SermonRow from '@/components/collections/SermonRow.astro';
 import PeopleSection from '@/components/sections/PeopleSection.astro';
 import EventsBlock from '@/components/church-blocks/EventsBlock.astro';
@@ -19,7 +18,6 @@ import ThisWeekList from '@/components/church/ThisWeekList.astro';
 import GalleryGrid from '@/components/sections/GalleryGrid.astro';
 import { toCalendarEvents, type SanityEventDoc } from '@/lib/sanity-events';
 import { sortSermons, type PersonDoc, type SermonDoc } from '@/lib/sermons';
-import type { ProjectedLeaderLetterSection } from '@/lib/builderBlocks.types';
 import type { ProjectedEventsSection } from '@/lib/churchBlocks.types';
 import { site } from '@/data/site';
 import collections from '../../../tests/fixtures/collections.json';
@@ -100,20 +98,6 @@ const people: PersonDoc[] = [
   { _id: 'fx-plain', name: 'Sam Carter', role: 'Deacon', bio: 'Ask Sam about the parking lot.' },
 ];
 
-const leader = {
-  _type: 'leaderLetterSection',
-  _key: 'fx-leader',
-  heading: 'Leadership',
-  person: { name: 'Daniel Reed', role: 'Pastor' },
-  letter: 'A short letter for the fixture.',
-  peopleHeading: 'Meet the people who serve',
-  people: [
-    { ...people[0], _id: 'fx-face-1' },
-    { _id: 'fx-face-2', name: 'Ruth Allen', role: 'Pianist', bio: 'Plays for the hymns.' },
-    { _id: 'fx-face-3', name: 'Tim Wisecup', role: 'Deacon' },
-  ],
-} as unknown as ProjectedLeaderLetterSection;
-
 const photos = [1, 2, 3, 4].map((n) => image(`Fixture photo ${n}`, n));
 ---
 
@@ -153,6 +137,5 @@ const photos = [1, 2, 3, 4].map((n) => image(`Fixture photo ${n}`, n));
     <ThisWeekList now={NOW} events={events} />
   </section>
   <PeopleSection heading="Our people" mode="hand" items={people} headingId="fx-people" />
-  <LeaderLetterBlock block={leader} headingId="fx-leader" />
   <GalleryGrid heading="Photos" images={photos} columns={2} headingId="fx-gallery" />
 </BaseLayout>

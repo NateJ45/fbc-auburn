@@ -57,7 +57,7 @@ All six are self-contained in the cadence (each draws the white band its page dr
 | `richTextSection`  | CONTENT        | Portable Text with heading, prose, optional alignment and width controls         |
 | `imageTextSection` | CONTENT        | Side-by-side image and text, configurable image side                             |
 | `gallerySection`   | CONTENT        | Image grid with optional lightbox, configurable column count                     |
-| `quoteSection`     | CONTENT        | Pull quote with attribution and optional context line                            |
+| `quoteSection`     | CONTENT        | Pull quote with attribution, optional context line and button                    |
 | `statSection`      | SELF_CONTAINED | Row of up to 4 labeled numbers (auto-counted up animation)                       |
 | `ctaBandSection`   | SELF_CONTAINED | The words, one button and a drawing that stands on the footer; or a dark photo   |
 | `videoSection`     | CONTENT        | YouTube or Vimeo embed with optional heading and caption                         |

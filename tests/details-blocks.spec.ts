@@ -33,6 +33,29 @@ async function open(page: Page, width: number, height = 900) {
   return errors;
 }
 
+/**
+ * Scroll to a block and wait until what came into view has finished fading in. On a slow runner axe
+ * used to read a line halfway through its fade and report the contrast of half-drawn words.
+ */
+async function arrive(page: Page, selector: string) {
+  const block = page.locator(selector);
+  await block.scrollIntoViewIfNeeded();
+  await block.evaluate(async (el) => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    await frame();
+    await frame();
+    const fades = el
+      .getAnimations({ subtree: true })
+      .filter(
+        (a) =>
+          a.playState === 'running' &&
+          a.timeline === document.timeline &&
+          a.effect?.getComputedTiming().endTime !== Infinity,
+      );
+    await Promise.all(fades.map((a) => a.finished.catch(() => undefined)));
+  });
+}
+
 test.describe('details blocks', () => {
   test.use({ reducedMotion: 'no-preference' });
 
@@ -139,7 +162,7 @@ test.describe('details blocks', () => {
     test(`axe finds nothing at ${width}px`, async ({ page }) => {
       await open(page, width);
       for (const t of TYPES) {
-        await page.locator(sel(t)).scrollIntoViewIfNeeded();
+        await arrive(page, sel(t));
         const results = await new AxeBuilder({ page })
           .include(sel(t))
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])

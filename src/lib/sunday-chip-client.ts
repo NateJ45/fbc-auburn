@@ -1,6 +1,6 @@
 // Safe to edit by hand
 // The browser half of the "This Sunday" chip (2026-12-13). The words are decided in
-// sunday-chip.ts, where the unit tests are; this file reads the targets the page carries
+// sunday-chip-words.ts (unit tests: sunday-chip.test.ts); this file reads the targets the page carries
 // ([data-sunday-chip] with data-targets, built from Church facts), asks the church's clock, and
 // writes the sentence back into the page. Once a minute, on load and after every View
 // Transitions navigation. No aria-live: the text is plain, read when a visitor reaches it, and
@@ -11,7 +11,7 @@
 // tests/sunday-chip.spec.ts) and wherever Intl cannot tell the church's time, the built line
 // stays, which is always true.
 
-import { chipText, type ChipTarget } from './sunday-chip';
+import { chipText, type ChipTarget } from './sunday-chip-words';
 
 function update(): void {
   for (const el of document.querySelectorAll<HTMLElement>('[data-sunday-chip]')) {

@@ -67,9 +67,11 @@ interface Props {
         menuPhoto?: { asset?: { _ref?: string; _id?: string } | null } | null;
       })
     | null;
+  /** Draw Home's header on a styleguide page that stands for Home (/styleguide/home-dusk/). */
+  home?: boolean;
 }
 
-const { siteSettings } = Astro.props as Props;
+const { siteSettings, home = false } = Astro.props as Props;
 
 const brandName = siteSettings?.siteName ?? siteSettings?.title ?? site.name;
 const availability = siteSettings?.availabilityStatus ?? '';
@@ -158,7 +160,7 @@ const navComplete = NAV_ITEMS.length <= DESKTOP_ITEMS;
 
 // The live path, so the draft preview of Home draws Home's header too (src/lib/page-path.ts).
 const pathname = publicPath(Astro.url.pathname);
-const isHome = pathname === '/';
+const isHome = home || pathname === '/';
 const menuMinutes = allFacts.serviceTimes.filter((t) => t.dayIndex === 0).map((t) => t.minutes);
 // The menu's This Sunday card (2026-10-18): the same facts as Home's card, derived, never typed.
 const menuThisSunday = thisSunday(allFacts, churchDataNow());

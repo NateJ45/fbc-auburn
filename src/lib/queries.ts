@@ -98,6 +98,10 @@ const SECTION_ARMS = `
       extraImages[]${IMAGE_PROJECTION},
       cta${CTA_PROJECTION}
     },
+    _type == "quoteSection" => {
+      ...,
+      cta${CTA_PROJECTION}
+    },
     _type == "gallerySection" => {
       ...,
       images[]${IMAGE_PROJECTION}
@@ -214,9 +218,9 @@ const SECTION_ARMS = `
     _type == "sundaySpineSection" => { ..., stops[]{ ..., image${IMAGE_PROJECTION} } },
     // Group 2: the cinema panel names the newest sermon, like the Watch block (watchSermon).
     _type == "watchCinemaSection" => { ..., ${LATEST_SERMON_FIELD} },
-    // Group 3: the letter's signer, and the faces as person cards (the same fields as People).
+    // Group 3: the letter's writer and the people, with the same fields as People.
     _type == "leaderLetterSection" => {
-      ..., person->{ name, role, photo${IMAGE_PROJECTION} }, "people": people[]->${PERSON_FIELDS}
+      ..., "person": person->${PERSON_FIELDS}, "people": people[]->${PERSON_FIELDS}
     },
     // Group 4: the photos (About, Christmas, Plan your visit) and the buttons.
     _type == "christmasCardsSection" => {
@@ -859,6 +863,21 @@ export async function getPage(slug: string) {
     { slug },
     null,
   );
+}
+
+/** The groups on the Ministries page, in order: Home's church at dusk has a light on for each
+ *  (ChurchAtDusk.astro), so the two drawings are one building. */
+export async function getMinistryGroups(): Promise<
+  { title?: string; windowScene?: string; cards?: { title?: string }[] }[]
+> {
+  const groups = await sanityFetch(
+    `*[_type == "page" && slug.current == "ministries" && archived != true][0]
+      .pageBuilder[_type == "findYourPlaceSection" && hidden != true][0]
+      .groups[]{ title, windowScene, cards[]{ title } }`,
+    {},
+    [],
+  );
+  return groups ?? [];
 }
 
 // Slugs of every published custom page, for getStaticPaths in [slug].astro.

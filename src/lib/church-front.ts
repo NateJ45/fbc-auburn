@@ -23,7 +23,8 @@ export interface GroupWindow {
   /** The group's anchor on the page. */
   id: string;
   title: string;
-  scene: WindowScene;
+  /** `empty`: a light that is on, with nobody in the window (roomsAtDusk). */
+  scene: WindowScene | 'empty';
 }
 
 /** The drawing's own measurements, in the units of its viewBox. */
@@ -75,6 +76,16 @@ export function groupWindows(
   }));
 }
 
+/**
+ * The lit rooms of the church at dusk, behind Home's welcome: the groups of the Ministries page in the
+ * same windows as over there, or six plain lights when that page has no groups the building can hold.
+ */
+export function roomsAtDusk(groups: Parameters<typeof groupWindows>[0]): GroupWindow[] {
+  const rooms = groupWindows(groups);
+  if (rooms.length) return rooms;
+  return Array.from({ length: 6 }, (_, i) => ({ id: `light-${i + 1}`, title: '', scene: 'empty' }));
+}
+
 /** The same "random" numbers every time, so a tree is the same tree in every build. */
 function dice(seed: number): () => number {
   let s = seed;
@@ -115,4 +126,21 @@ export function leaves(
     }
   }
   return out;
+}
+
+/** A far row of trees on the horizon, round tops of different heights, `width` long. It ends as it
+ *  starts, so it can be set down again beside itself and the join cannot be seen. */
+export function treeline(width: number, seed: number, low: number, high: number): string {
+  const roll = dice(seed);
+  const tops: [number, number][] = [];
+  let x = 0;
+  while (x < width) {
+    const w = Math.min(Math.round(24 + roll() * 40), width - x);
+    // A sliver left over at the end goes to the tree before it.
+    if (width - x - w < 20) tops.push([width - x, Math.round(low + roll() * (high - low))]);
+    else tops.push([w, Math.round(low + roll() * (high - low))]);
+    x += tops[tops.length - 1][0];
+  }
+  const crowns = tops.map(([w, h]) => `a${w / 2} ${h} 0 0 1 ${w} 0`).join('');
+  return `M0 ${FRONT.ground}v${-Math.round(low / 2)}${crowns}v${Math.round(low / 2)}z`;
 }

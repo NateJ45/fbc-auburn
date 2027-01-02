@@ -17,7 +17,6 @@ import {
   countdownParts,
   findService,
   firstNameOf,
-  initialsOf,
   letterParagraphs,
   litLine,
   ledgerRows,
@@ -266,11 +265,7 @@ describe('countdownParts', () => {
 });
 
 describe('Group 3: leadership letter', () => {
-  it('initials and first names skip titles', () => {
-    assert.equal(initialsOf('Jacob Wysong'), 'JW');
-    assert.equal(initialsOf('Dr. Roger Sheldon'), 'RS');
-    assert.equal(initialsOf('Brother Tim Wisecup'), 'TW');
-    assert.equal(initialsOf(''), '');
+  it('first names skip titles', () => {
     assert.equal(firstNameOf('Brother Tim Wisecup'), 'Tim');
     assert.equal(firstNameOf('Dr. Roger Sheldon'), 'Roger');
     assert.equal(firstNameOf(null), '');

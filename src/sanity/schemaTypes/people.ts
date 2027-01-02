@@ -17,6 +17,7 @@ import { defineType, defineField } from 'sanity';
 import { UserIcon } from '@sanity/icons/User';
 import { UsersIcon } from '@sanity/icons/Users';
 import { imageWithAlt } from './_imageWithAlt';
+import { BRICK_PICTURES } from '../../lib/brick-pictures';
 
 export const personGroup = defineType({
   name: 'personGroup',
@@ -82,11 +83,26 @@ export const person = defineType({
       description:
         'A friendly head-and-shoulders photo. After uploading, click the photo and drag the circle onto their face so it crops well.',
     }),
+    // 2027-01-02: what stands on their line on Leadership until there is a photo. Empty is the usual
+    // answer: the website reads one from their role (src/lib/people.ts). Logic-driving, so 'art' is in
+    // NON_STEGA_FIELDS (rule 8b).
+    defineField({
+      name: 'art',
+      title: 'Small drawing (optional)',
+      type: 'string',
+      description:
+        'Until there is a photo, a small brick drawing stands beside their name on the Leadership page. Leave this empty and the website picks one from their role. A photo takes its place.',
+      options: { list: [...BRICK_PICTURES] },
+      hidden: ({ document }) =>
+        Boolean((document?.photo as { asset?: unknown } | undefined)?.asset),
+    }),
     defineField({
       name: 'bio',
       title: 'A few sentences about them (optional)',
       type: 'text',
       rows: 4,
+      description:
+        'What they do, or what to ask them about. One or two sentences show whole; of a longer note the Leadership page shows the first sentence, and the rest opens when tapped.',
       validation: (R) => R.max(600).warning('Shorter reads better on a card.'),
     }),
     // 2026-12-13: the longer story behind a card. Plain paragraphs only (no headings, lists,
@@ -97,7 +113,7 @@ export const person = defineType({
       title: 'Their story (optional)',
       type: 'array',
       description:
-        'A longer story about this person: how they came to the church, their family, what they love about serving. Write it in ordinary paragraphs. Visitors see it when they tap the person’s card. Leave it empty and the card stays as it is.',
+        'A longer story about this person: how they came to the church, their family, what they love about serving. Write it in ordinary paragraphs. Visitors see it when they tap the person’s card, or “More about” them on the Leadership page. Leave it empty and nothing changes.',
       of: [
         {
           type: 'block',

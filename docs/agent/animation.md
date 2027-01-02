@@ -76,6 +76,23 @@ The first slide stays the eager `fetchpriority="high"` LCP image; the rest lazy-
 
 ---
 
+## Home's church at dusk (FBC Auburn, 2027-01-02)
+
+When Home's opening banner is set to the church at dusk (`home/ChurchAtDusk.astro`), the page opens with the lights
+coming on. CSS only, once, and over in 1,440 ms at the latest:
+
+| When (ms)    | What                                                                           |
+| ------------ | ------------------------------------------------------------------------------ |
+| 120 to 905   | Six windows, 105 apart, each over 260 (`--cw-first`, `--cw-next`, `--cw-slow`) |
+| 800 to 1,140 | The doors open                                                                 |
+| 880 to 1,440 | The light grows from the doorsill across the lot and the words                 |
+
+- The words and the buttons stand still from the first paint: the hero carries `data-flow="off"`, which
+  `flow.css` and `flow.ts` leave alone. `tests/home-dusk.spec.ts` compares their places at the first and last moment.
+- Every animation fills backwards only, so with reduced motion, or in a browser that runs none, everything is on.
+- As the page moves on, the words lift and fade and the evening goes darker, and the church stays where it is
+  (a CSS scroll timeline, from 961px, like the photo hero's).
+
 ## Home hero video (FBC Auburn, 2026-10-25)
 
 Home's hero (`src/components/home/HomeHero.astro`, not the starter's `HeroBackground`) can play
@@ -405,8 +422,8 @@ motion pass" and "Row peek"), scripts in `src/scripts/`.
   frame's `overflow: clip`. They come from the top and are gone before the caption at the bottom
   is on screen; a first draft rose from the bottom as the band left and covered the caption.
 - **Verses ink in** (Andrea Diego Studio, https://www.details.so/inspo/andreadiego-879ivb, with the
-  Details Vault resource text-reveal-02). A Bible verse's words start at 15% ink and darken one
-  after another as the verse crosses the screen (`cover 12%` to `cover 52%`, per-word ranges from
+  Details Vault resource text-reveal-02). A Bible verse's words start at 65% ink (4.5:1 or more on every ground; 15% until 2027-01-02, which
+  nobody could read ahead in) and darken one after another as the verse crosses the screen (`cover 12%` to `cover 52%`, per-word ranges from
   `inkRange()` in `src/lib/text-reveal.ts`). Where scroll timelines are missing it plays once on a
   timer when the verse is 15% up the screen. Marked `data-text-reveal="verse"`: the Scripture
   block, the Prayer note's verse, a Quote block whose attribution is a reference (About's Psalm
@@ -459,6 +476,17 @@ one brick drawing stands under the years and grows with them.
   stepping-stone path, and the column is the path. Sideways would break the path and add a second
   moving moment to a page that already has the widening photo.
 
+## The mailbox flag and the shelves (Leadership, 2027-01-02)
+
+Two small motions, neither with a script. The brick mailbox beside the pastor's letter puts its flag up
+0.9s after the page opens: the motion is CSS written **inside the SVG file** by `turns()` in
+`scripts/lib/brick-scene.mjs`, so it runs in a plain `<img>` and its own media query leaves it out for
+reduced motion. And each thing in the directory is set down on its shelf as the line comes up the page
+(`ll-set-down` in `porch.css`, `animation-timeline: view()`, over by `cover 24%`, before the line is
+well in sight). `?still`, print and a browser without scroll timelines show the shelves already set.
+The flag belongs to the picture, not the page, so `?still` does not hold it: wait a second and a half
+before photographing that page.
+
 ## Row peek (2026-12-13)
 
 Studio375's awards list (Details, https://www.details.so/inspo/375-6cde99): with a mouse, a list row
@@ -506,12 +534,15 @@ only; one moving moment per page; the cross never rotates or tilts; reduced moti
   "The church mark" under Picture (`imageTextSection.art = mark`); About uses it for "The story in our mark", where (a calm page) it shows finished; it is laid only on a full-motion page.
 - **Baptism** (`BaptismGraphic.astro`, `art = baptism`): the green ring turns about 14 degrees across the scroll
   and the ripples swell; `#cross` is never transformed.
-- **Background path**: on a page with a rail or a walk, faint stones on an S-curve behind `<main>`, laid just ahead
-  of the reader; it skips the hero and any `[data-no-bgpath]` section. Script only (it needs layout). `layPath()`
-  reads every rect first, computes the curve's points in plain arithmetic and adds the stones in one
-  write; never append inside the loop or go back to `getPointAtLength` (each call forced a page style
-  recalculation: about 940ms per load on a phone, 2026-10-24). Hidden on the
-  board E inner pages since 2026-10-17 (`src/styles/board.css`): its stones drifted under body text.
+- **Background path** (redrawn 2027-01-02, `src/scripts/brick-trail.ts`): behind an inner page runs a faint brick
+  path, two and a half bricks wide in running bond, led round the words. It was the mark's stepping stones, one every
+  104px, which read as petals. The page is read once into a grid of taken squares (words, controls, pictures, dark
+  panels), the cheapest way down that grid is worked out, and the courses that touch nothing are laid along it; a
+  glimpse under nine courses is left out, and a phone (under 48rem) has no room for one at all. `BoardPageHead`, the steps rail and the walk ask for it with
+  `data-bgpath-page`; it skips the page head and any `[data-no-bgpath]` section, and Home hides it. Its script is
+  fetched when the page is idle and only on pages that ask. Every read comes before any write: never append inside the
+  loop (each append once forced a page style recalculation, about 940ms per load on a phone, 2026-10-24). Put
+  `data-object` on anything new it should walk round. `tests/brick-trail.spec.ts` holds it off the words.
 - **Walk in with us** (`walkSection`): since 2026-10-24 a single column of stops down a gold stepping-stone path
   (the timeline's dashes), each stop beside its stone icon, picked in code from the stop's words
   (`src/lib/walk-stops.ts`; the schema has no icon field). No script of its own: the flow layer fades the stops up.

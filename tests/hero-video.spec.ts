@@ -111,6 +111,13 @@ test.describe('by default', () => {
   });
 });
 
+/** Home can open on the church at dusk instead (home-dusk.spec.ts): then it has no film to check. */
+async function openHome(page: Page) {
+  await page.goto('/', { waitUntil: 'load' });
+  const drawn = (await page.locator('.hb-dusk').count()) > 0;
+  test.skip(drawn, 'Home opens on the church at dusk, not on a photo or a film');
+}
+
 // Before launch Home has no uploaded clip, so the hero's shot request plays its stock example
 // (shot-list.ts, hero-pews.mp4) over the example photo, by the same rules as a real upload.
 const LAUNCHED = 'Launched: Home asks for no photo, so it shows no example.';
@@ -140,7 +147,7 @@ test.describe('Home before launch', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('plays the example clip over the example photo, with the Pause button', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' });
+    await openHome(page);
     const hero = page.locator('.hb-hero');
     await expect(hero).toHaveAttribute('data-hero-video', '/shot-examples/hero-pews.mp4');
     await expect(hero.locator('video')).toHaveCount(1);
@@ -165,7 +172,7 @@ test.describe('Home before launch, on a phone', () => {
     page.on('request', (r) => {
       if (r.url().endsWith('.mp4')) asked.push(new URL(r.url()).pathname);
     });
-    await page.goto('/', { waitUntil: 'load' });
+    await openHome(page);
     const hero = page.locator('.hb-hero');
     await expect(hero).toHaveAttribute('data-hero-video-phone', '/shot-examples/hero-pews-640.mp4');
     await expect(hero.locator('video source')).toHaveAttribute(
@@ -183,7 +190,7 @@ test.describe('Home before launch, on a phone', () => {
         get: () => ({ effectiveType: '4g', downlink: 0.4, saveData: false }),
       });
     });
-    await page.goto('/', { waitUntil: 'load' });
+    await openHome(page);
     await expect(page.locator('.hb-photo img').first()).toBeVisible();
     await page.waitForTimeout(500);
     await expect(page.locator('.hb-hero video')).toHaveCount(0);
@@ -195,7 +202,7 @@ test.describe('Home before launch, reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('keeps the example photo and adds no video', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' });
+    await openHome(page);
     await expect(page.locator('.hb-photo img').first()).toBeVisible();
     await page.waitForTimeout(500);
     await expect(page.locator('.hb-hero video')).toHaveCount(0);

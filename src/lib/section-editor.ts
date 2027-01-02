@@ -162,6 +162,7 @@ export const FIELD_GROUPS: Readonly<Record<SectionGroup, readonly string[]>> = {
     'wednesdayDoor',
   ],
   pictures: [
+    'scene',
     'image',
     'images',
     'backgroundImage',
@@ -484,6 +485,7 @@ export function problemsByGroup(
  * None of them is a colour (rule 9): they show a shape, a side or a size.
  */
 export const PICTURE_CHOICE_FIELDS: readonly string[] = [
+  'heroSection.scene',
   'heroSection.heroStyle',
   'heroSection.size',
   'richTextSection.width',

@@ -2847,10 +2847,24 @@ export type ColumnsSection = {
       _type: 'block';
       _key: string;
     }>;
+    art?:
+      | 'coats'
+      | 'gifts'
+      | 'movie'
+      | 'cross-and-sign'
+      | 'church'
+      | 'pulpit'
+      | 'workday'
+      | 'van'
+      | 'music'
+      | 'piano'
+      | 'desk'
+      | 'blocks'
+      | 'mailbox';
     _type: 'textColumn';
     _key: string;
   }>;
-  look?: 'standard' | 'feature' | 'stone';
+  look?: 'standard' | 'feature' | 'stone' | 'bricks';
   hidden?: boolean;
 };
 
@@ -3484,6 +3498,7 @@ export type QuoteSection = {
   after?: string;
   attribution?: string;
   detail?: string;
+  cta?: CtaBlock;
   look?: 'standard' | 'feature' | 'stone' | 'brick';
   hidden?: boolean;
 };
@@ -3631,6 +3646,7 @@ export type HeroSection = {
   showTimes?: boolean;
   welcome?: string;
   subhead?: string;
+  scene?: 'photo' | 'dusk';
   backgroundImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -4663,6 +4679,20 @@ export type Person = {
     alt?: string;
     _type: 'image';
   };
+  art?:
+    | 'coats'
+    | 'gifts'
+    | 'movie'
+    | 'cross-and-sign'
+    | 'church'
+    | 'pulpit'
+    | 'workday'
+    | 'van'
+    | 'music'
+    | 'piano'
+    | 'desk'
+    | 'blocks'
+    | 'mailbox';
   bio?: string;
   story?: Array<{
     children?: Array<{

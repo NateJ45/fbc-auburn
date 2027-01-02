@@ -185,6 +185,19 @@ test('a section hidden in the Studio is not on the site, so its picture is not c
   assert.equal(homeTop(docs, pictures).shows, 'nothing');
 });
 
+test('with the church at dusk behind the welcome, the photo saved under it stops nothing', () => {
+  const docs = finished();
+  const [hero] = docs[0].pageBuilder as Doc[];
+  hero.backgroundImage = photo('image-stock');
+  hero.scene = 'dusk';
+  assert.deepEqual(stops(docs), []);
+  // The choice is Home's: on any other page the photo is what the opening shows.
+  docs[1].pageBuilder = [
+    { _type: 'heroSection', scene: 'dusk', backgroundImage: photo('image-stock') },
+  ];
+  assert.deepEqual(stops(docs), ['photo on /give/']);
+});
+
 test('a stock photo on another page stops the launch, and is named by its page', () => {
   const docs = finished();
   docs[1].pageBuilder = [{ _type: 'textSection', heading: 'By mail', image: photo('image-stock') }];
